@@ -1,426 +1,549 @@
 # Dynamic dispatch, dynamic typing, and prototypal inheritance
 
-Dynamically typed languages resolve almost everything at runtime. A method call is *dynamically
-dispatched* to an implementation chosen from the receiver, an object's behavior is looked up in a
-*vtable* or a method dictionary, code is written in *duck-typed* style that trusts a value to
-respond to the messages sent to it, and shared behavior is inherited by *delegation* along a
-prototype chain. CGP reproduces the openness all of this buys: many interchangeable implementations
-behind one interface, behavior assembled by delegation, defaults inherited from a shared table, and
-provider code that reads as if it sends messages to an object. But CGP resolves every bit of it at
-compile time into direct, monomorphized calls, so its vtable is a type-level table erased before the
-program runs and its delegation chain is walked by the type checker rather than the CPU.
+Dynamic dispatch answers one question at runtime: which code does this call run? Languages answer it in several
+ways: a tag matched against a closed set, a table of function pointers chosen by the receiver's type, a name looked
+up along a chain of dictionaries, a dictionary passed as an argument, and a choice made on several arguments. CGP
+answers the same question at compile time. A context's wiring is a lookup keyed by the context and walked by the
+compiler, shaped like a prototype chain, and it chooses associated types as well as methods. It serves choices known
+when the program is built, beside runtime dispatch rather than in place of it.
 
 ## Purpose
 
-Dynamic dispatch decouples a call site from the implementation it invokes, so one piece of code
-works over many implementations chosen later. When code calls `shape.area()`, dynamic dispatch lets
-the receiver decide the concrete implementation rather than fixing it where the call is written,
-which is what makes polymorphism, plugins, and open extension possible. Dynamically typed languages
-take this to its limit. Nothing about the receiver's type is fixed at compile time, so a value is
-whatever it can *do*, behavior is shared by pointing one object at another, and the whole program is
-malleable at runtime. The appeal is flexibility and immediacy: write against an interface without
-declaring it, extend without recompiling, explore in a REPL.
+Dynamic dispatch decouples a call site from the implementation it invokes, so one piece of code works over many
+implementations chosen later. Readers who know objects, vtables, prototypes, or dynamic languages already hold most
+of CGP's structure under other names. This document explains each family of dispatch as its users know it, then
+places CGP among them.
 
-CGP performs the same decoupling, and the knowledge base already draws the connection. The
-[`delegate_components!`](../cgp/reference/macros/delegate_components.md) reference describes a
-context's wiring table as one that "behaves like a method table that the compiler resolves", and
-adds that, unlike a vtable, nothing exists at runtime, so each call "compiles to a direct,
-statically dispatched one". Both paradigms answer the question "how does a call reach an
-implementation chosen elsewhere?", dynamic languages by looking it up at runtime and CGP by
-resolving it at compile time through the trait system. This document meets the reader who thinks in
-objects, messages, vtables, and prototypes, and shows where CGP's static mirror of those mechanisms
-lands. It is the object-oriented, dynamic-language counterpart to the type-theoretic
-[type classes](type-classes.md) and [ML modules](ml-modules.md) comparisons. The *type-system* side
-of duck typing, structural versus nominal typing, is developed in
-[row polymorphism](row-polymorphism.md), so this document leans on that one for the shape theory and
-keeps its own focus on dispatch, delegation, and the feel of the code.
+The framing: CGP is a static dispatch system that dispatches methods, and also types, at compile time, for
+polymorphic behavior usually written with dynamic dispatch. The boundary comes with it: CGP does not choose at
+runtime, so runtime choice stays with the mechanisms below, which a CGP context can hold. The type-system side of duck typing, structural against nominal typing, is in
+[row polymorphism](row-polymorphism.md), and dictionary passing in depth is in [type classes](type-classes.md) and
+[Rust's own proposals](rust-language-proposals.md).
 
 ## The concept in depth
 
-Dynamic languages layer several ideas that are worth keeping distinct: *dynamic typing* and the
-*duck typing* style it enables, *dynamic dispatch* as the runtime resolution of a call, the *vtable*
-and method-dictionary machinery that implements it, and *prototypal inheritance* as the runtime
-sharing of behavior by delegation. The subsections build up in that order and close on the property
-of delegation, that `self` stays bound to the original object, which lines up with CGP most
-precisely.
+**Dynamic dispatch chooses the code a call runs from a value known only at runtime, and dynamic typing is a separate
+question.** Dynamic typing decides when a call's validity is checked: Rust's `dyn Trait` dispatches dynamically and
+is checked statically, while Python checks and dispatches at runtime
+([*Dynamic dispatch*, Wikipedia](https://en.wikipedia.org/wiki/Dynamic_dispatch);
+[*Duck typing*, Python glossary](https://docs.python.org/3/glossary.html#term-duck-typing)).
 
-### Dynamic typing and duck typing
+**Ordinary Rust generics dispatch statically.** A call through `T: Describe` is compiled once per concrete type and
+calls the implementation directly. CGP's contribution is therefore not static dispatch itself but a choice recorded
+per context in a table.
 
-A dynamically typed language checks types at runtime, and *duck typing* is the programming style
-this permits: an object's usability is decided by the methods and properties it has, not by a class
-it declares or an interface it implements. The maxim is "if it walks like a duck and quacks like a
-duck, then it is a duck". A function that calls `x.quack()` works for *any* `x` that responds to
-`quack`, with no declared relationship between them
-([*Duck typing*, Wikipedia](https://en.wikipedia.org/wiki/Duck_typing)). Code written this way sends
-messages to a value and trusts it to respond, deferring the question "does it have this method?" to
-the moment the call runs. Python, Ruby, JavaScript, and Smalltalk are the canonical homes of the
-style, and its whole appeal is that an interface need never be spelled out: you write the calls, and
-any object that can service them qualifies.
+The examples share one running case: `describe` answered by `Bar`, reached from `Child` through `Parent`, the chain
+that [type-level tables](../cgp/concepts/type-level-tables.md#prototype-chains) builds in plain Rust. Each snippet
+is a cut of a probe that ran against the toolchain named in [Sources](#sources).
 
-### Dynamic dispatch and late binding
+### A tag matched against a closed set
 
-Dynamic dispatch is the runtime selection of which implementation a method call invokes, based on
-the receiver. Also called *late binding*, it resolves the association between a call and the code it
-runs at runtime rather than at compile time, and it is what lets a single interface invoke different
-methods depending on the object's actual type
-([*Dynamic dispatch*, Wikipedia](https://en.wikipedia.org/wiki/Dynamic_dispatch)). Smalltalk gave
-the purest form. Every call is a *message send*, resolved by a `send` operation that takes the
-receiver and the message name and, *at call time*, consults the receiver's class method dictionary
-to find the method to run. Statically typed object languages such as C++, Java, and Rust offer the
-same late binding for methods marked virtual, dispatching on the single receiver. A few languages
-(CLOS, Julia) generalize to *multiple dispatch*, choosing on the runtime types of several arguments
-at once.
+**An enum and a `match`, or a C `switch` on a tag, choose code from a runtime value among cases fixed in one
+place:**
 
-### Vtables and method dictionaries
+```rust
+pub enum Object {
+    Bar,
+    Baz,
+}
 
-A vtable stores the method implementations used for dynamic calls. Rust's trait-object pointers pair
-a pointer to the value with a pointer to a vtable containing the relevant method pointers. The call
-therefore follows an indirect route, as described in the
-[Rust Reference](https://doc.rust-lang.org/reference/types/trait-object.html).
+impl Object {
+    pub fn describe(&self) -> &'static str {
+        match self {
+            Object::Bar => "Bar",
+            Object::Baz => "Baz",
+        }
+    }
+}
+```
 
-Indirect dispatch can limit optimization, but its cost depends on the call and compiler.
-Devirtualization can recover a direct call when the target is known. Dynamic-language runtimes also
-optimize property and method lookup; V8's hidden classes help it identify object layouts. The
-[V8 documentation](https://v8.dev/docs/hidden-classes) describes that mechanism. A comparison of
-dispatch mechanisms alone does not establish a performance ranking for whole programs.
+This family is the simplest form of dynamic dispatch, and the one to prefer for a small closed set, as
+[policy-based design](policy-based-design.md) discusses.
 
-### Prototypal inheritance and delegation
+### Function pointers chosen by the type
 
-Prototype-based languages share behavior not through classes but by *delegation*. An object holds a
-link to another object, its prototype, and a message the object does not handle is forwarded to the
-prototype, walking a chain until the message is answered or the chain ends. Henry Lieberman
-introduced this model in 1986 and the Self language realized it. It needs no classes: an object is a
-blueprint for others, and behavior is inherited by pointing at it
-([Lieberman, *Using Prototypical Objects to Implement Shared Behavior in Object-Oriented Systems*](https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html)).
-JavaScript is its most widely used descendant. Every object has a `[[Prototype]]` link,
-`Object.create(proto)` sets it, and a property lookup walks the prototype chain, with an own
-property *shadowing* an inherited one
-([MDN, *Inheritance and the prototype chain*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)).
-Lua expresses the same idea through the `__index` metamethod, and a missing method can even be
-caught by a fallback hook: Ruby's `method_missing`, Python's `__getattr__`, Lua's `__index`
-function.
+**A slot table gives each method a fixed position, and each implementation supplies a table of function pointers.**
+The call site knows the position at compile time and reads the pointer at runtime. A C struct of function pointers
+is the same idea written by hand:
 
-The property that distinguishes *delegation* from mere forwarding is the one that matters most for
-CGP: `self` stays bound to the original receiver. When an object delegates a message to its
-prototype and the prototype's method refers to `self`, that `self` denotes the object that
-*originally received* the message, not the prototype the method was found on
-([Lieberman 1986](https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html)). This
-is what makes delegation a form of inheritance rather than plain message forwarding. The delegate
-supplies the *behavior*, but the original object remains the *identity* that behavior runs against,
-so a method inherited from a prototype still sees the receiver's own state. Forwarding, by contrast,
-rebinds `self` to the object the message was passed to, and loses that connection. This rule is the
-hinge on which the CGP comparison turns.
+- **C++:** each object of a class with a virtual function holds a pointer to its class's vtable.
+  - **Layout:** under the [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html), which GCC and Clang
+    use on Linux, the vtable also stores offset-to-top and RTTI; the standard fixes neither.
+  - **Size:** a class with a virtual method is one pointer larger than the same fields without one, on GCC 15.3.1.
+- **Java:** an instance method that is neither private nor static dispatches on the receiver.
+  - **Selection:** the receiver's class, then its superclasses, then a maximally specific default method of an
+    interface ([JVM specification](https://docs.oracle.com/javase/specs/), §5.4.6 and `invokevirtual` in §6.5).
+  - **Implementation:** HotSpot's vtables and itables are details the specification leaves open.
+- **Rust `dyn Trait`:** a `&dyn Trait` is a pointer to the value and a pointer to a vtable for the concrete type.
+  - **Vtable:** it holds "for each method of SomeTrait and its supertraits that T implements, a pointer to T's
+    implementation" ([Reference, trait objects](https://doc.rust-lang.org/reference/types/trait-object.html)).
+  - **Dyn compatibility:** a method without a receiver fails with `E0038`, and `dyn HasError` fails with `E0191`
+    until it fixes `Error = String`; trait-object upcasting is stable since
+    [Rust 1.86](https://blog.rust-lang.org/2025/04/03/Rust-1.86.0/).
+- **Go:** an interface value pairs a pointer to the data with an itab of method pointers for that pair of interface
+  and concrete type ([Russ Cox, *Go Data Structures: Interfaces*](https://research.swtch.com/interfaces)).
+
+The running example in C++, where `Child` inherits `Bar`'s slot through `Parent` and `Shadow` overrides it:
+
+```cpp
+#include <cstdio>
+
+struct Bar {
+    virtual ~Bar() = default;
+    virtual const char* describe() const { return "Bar"; }
+};
+struct Parent : Bar {};
+struct Child : Parent {};
+struct Shadow : Parent {
+    const char* describe() const override { return "Own"; }
+};
+
+int main() {
+    Child child;
+    Shadow shadow;
+    const Bar* objects[] = {&child, &shadow};
+    for (const Bar* object : objects) std::puts(object->describe());  // Bar, then Own
+}
+```
+
+Rust lacks implementation inheritance, so a trait object's implementations forward by hand:
+
+```rust
+pub trait Describe {
+    fn describe(&self) -> &'static str;
+}
+
+pub struct Bar;
+pub struct Parent {
+    pub proto: Bar,
+}
+
+impl Describe for Bar {
+    fn describe(&self) -> &'static str { "Bar" }
+}
+
+impl Describe for Parent {
+    fn describe(&self) -> &'static str { self.proto.describe() } // forwarded by hand
+}
+
+fn main() {
+    let objects: Vec<Box<dyn Describe>> = vec![Box::new(Bar), Box::new(Parent { proto: Bar })];
+    for object in &objects {
+        println!("{}", object.describe()); // Bar, then Bar
+    }
+}
+```
+
+Go promotes methods through embedding instead, and a method on the outer type wins
+([Go specification](https://go.dev/ref/spec), *Struct types* and *Method sets*):
+
+```go
+package main
+
+import "fmt"
+
+type Describer interface{ Describe() string }
+
+type Bar struct{}
+
+func (Bar) Describe() string { return "Bar" }
+
+type Parent struct{ Bar }   // embedding promotes Bar's Describe
+type Child struct{ Parent } // and Parent promotes it again
+
+func main() {
+	var d Describer = Child{} // an interface value: data and an itab
+	fmt.Println(d.Describe()) // Bar
+}
+```
+
+**A slot table flattens the chain when the program is compiled.** `Child`'s vtable holds `Bar::describe` itself, and
+Go's promotion resolves the same way, so the call reads one slot. This flattened table is the nearest runtime
+picture of what CGP's compiled code does.
+
+**A slot table chooses functions, not the types they mention.** A statically typed trait object fixes its associated
+types in its own type, as `E0191` shows, so two implementations behind one `dyn HasError<Error = String>` share their
+error type.
+
+### Names looked up along a chain of dictionaries
+
+**A dictionary-based language looks a method up by name, in the object and then along a chain, while the call
+runs.** The chain is data, so the program can change it:
+
+- **JavaScript:** `[[Get]]` checks the object's own properties, then asks its `[[Prototype]]`.
+  - **Rule:** `[[Get]]` calls `OrdinaryGet`, which passes the original receiver down unchanged
+    ([ECMAScript, ordinary objects](https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html);
+    [V8, *Understanding the ECMAScript spec, part 2*](https://v8.dev/blog/understanding-ecmascript-part-2)).
+  - **`this`:** "the value of `this` depends on how the function is called"
+    ([MDN, `this`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this)), so a
+    detached method loses its receiver.
+  - **Change at runtime:** `Object.setPrototypeOf` rewires a chain, and `class` syntax builds the same chain.
+- **Python:** lookup searches data descriptors along the class's MRO, the instance's `__dict__`, other class
+  attributes, then `__getattr__`.
+  - **Sources:** the [descriptor guide](https://docs.python.org/3/howto/descriptor.html) and the
+    [data model](https://docs.python.org/3/reference/datamodel.html#customizing-attribute-access); C3 linearization
+    orders multiple inheritance ([*The Python 2.3 MRO*](https://docs.python.org/3/howto/mro.html)).
+  - **Special methods:** an implicit call such as `len(s)` looks `__len__` up on the type, as
+    [*Special method lookup*](https://docs.python.org/3/reference/datamodel.html#special-method-lookup) states.
+- **Smalltalk and Self:** a Smalltalk message send consults the receiver's class method dictionary at call time, and
+  Self shares behavior by delegation to prototype objects, the model
+  [Lieberman (1986)](https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html) described, which
+  JavaScript's lookup rule also follows. Neither source traces JavaScript's design to Self, so state the resemblance,
+  not a lineage.
+
+The running example in JavaScript:
+
+```js
+const bar = { describe() { return "Bar"; } };
+const parent = Object.create(bar);   // parent's prototype is bar
+const child = Object.create(parent); // child's prototype is parent
+
+console.log(child.describe());       // Bar, found on bar through parent
+child.describe = () => "Own";        // an own property shadows the inherited one
+console.log(child.describe());       // Own
+child.missing();                     // TypeError, raised only when this line runs
+```
+
+The type-level tables' lookups, in JavaScript, are objects read by key at runtime:
+
+```js
+const myTable = { FooKey: "Bar", BarKey: "Baz" };
+const outerTable = { InnerKey: myTable };
+
+console.log(myTable.FooKey);             // Bar
+console.log(outerTable.InnerKey.FooKey); // Bar, a lookup in two steps
+console.log(myTable.OtherKey);           // undefined: the missing key shows up at runtime
+```
+
+And in Python, where a class is a value, so the same lookup can choose a type:
+
+```python
+class Bar:
+    def describe(self):
+        return "Bar"
+
+class Parent(Bar): pass
+class Child(Parent): pass
+
+print(Child().describe())                   # Bar
+print([k.__name__ for k in Child.__mro__])  # the search order
+
+class App:
+    Error = ValueError          # a class is a value, so lookup can choose one
+
+class TestApp(App):
+    Error = KeyError
+
+print(TestApp.Error.__name__)               # KeyError
+```
+
+**Caching makes dictionary lookup fast without removing it.** Inline caches record the receiver's shape at a call
+site, and polymorphic inline caches record several
+([Hölzle, Chambers, and Ungar, ECOOP '91](https://bibliography.selflanguage.org/pics.html)); V8's hidden classes give
+objects of one layout a shared shape to cache on ([V8, *Maps (Hidden Classes)*](https://v8.dev/docs/hidden-classes)).
+These reduce the cost; they do not rank whole programs.
+
+### Dictionaries passed as arguments
+
+**Type classes pass a dictionary of methods to generic code.** Wadler and Blott's
+[*How to make ad-hoc polymorphism less ad hoc*](https://homepages.inf.ed.ac.uk/wadler/topics/type-classes.html)
+(POPL 1989) defines type classes by this translation:
+
+```haskell
+class Describe a where
+  describe :: a -> String
+
+data Bar = Bar
+instance Describe Bar where describe _ = "Bar"
+
+-- The constraint `Describe a` is passed to `twice` as a dictionary argument ...
+twice :: Describe a => a -> String
+twice x = describe x ++ describe x
+
+-- ... which this version writes out by hand.
+newtype DescribeDict a = DescribeDict { describeD :: a -> String }
+
+twiceD :: DescribeDict a -> a -> String
+twiceD d x = describeD d x ++ describeD d x
+
+main :: IO ()
+main = do
+  putStrLn (twice Bar)                                -- BarBar
+  putStrLn (twiceD (DescribeDict (const "Bar")) Bar)  -- BarBar
+```
+
+An existential wrapper stores the dictionary with each value for a runtime choice, which the probe checks.
+[Type classes](type-classes.md) carries the full account.
+
+### Choosing on several arguments
+
+**Multiple dispatch chooses a method from the runtime types of every argument**, as in CLOS and Julia
+([Julia manual, *Methods*](https://docs.julialang.org/en/v1/manual/methods/)):
+
+```julia
+abstract type Shape end
+struct Rect <: Shape end
+struct Circle <: Shape end
+
+collide(::Shape, ::Shape) = "generic"
+collide(::Rect, ::Circle) = "rect-circle"
+collide(::Circle, ::Rect) = "circle-rect"
+
+shapes = Shape[Rect(), Circle()]
+println(collide(shapes[1], shapes[2]))  # rect-circle, chosen by both runtime types
+println(collide(shapes[2], shapes[1]))  # circle-rect
+println(collide(shapes[1], shapes[1]))  # generic
+```
+
+### What every family shares
+
+**The common shape is a lookup keyed by the receiver, whose result is code.** The families differ on four
+attributes:
+
+| Family | Key known | Table lives | Table can change | Result can be a type |
+| --- | --- | --- | --- | --- |
+| Tag and `match` | at runtime, among fixed cases | in one `match` | no | no |
+| Function-pointer table | slot at compile time, table at runtime | one per type | no | no; types fixed in the object's type |
+| Dictionary chain | name at runtime | on each object | yes | yes, as a class value checked at runtime |
+| Passed dictionary | at compile time, passed at runtime | one per instance | no | not compared here |
+| Multiple dispatch | at runtime, on every argument | one generic function | yes, by adding methods | no |
+| CGP wiring | at compile time | on the context's type | no, fixed at build | yes, checked at every use |
 
 ## How CGP expresses it
 
-CGP reproduces dynamic dispatch, vtables, and prototypal delegation, but resolves each at compile
-time. What is a runtime lookup in a dynamic language is a type-resolution step in CGP that
-monomorphizes to a direct call. A [component](../cgp/reference/macros/cgp_component.md) is the
-interface, a [provider](../cgp/reference/macros/cgp_impl.md) is an implementation, the context's
-[wiring table](../cgp/reference/macros/delegate_components.md) is its vtable, and
-[aggregate providers](../cgp/concepts/aggregate-providers.md) and
-[namespaces](../cgp/concepts/namespaces.md) are its delegation chain. The correspondence is close
-construct by construct, and it breaks in exactly one place, that everything is static, which is the
-source of both what CGP gains and what it gives up.
+**CGP's wiring is a prototype chain walked by the compiler.** A component's provider trait carries a blanket impl
+that reads a type's entry for the component's key and asks the value found there, which may be another table:
+
+```rust
+impl<__Provider__, __Context__> Greeter<__Context__> for __Provider__
+where
+    __Provider__: DelegateComponent<GreeterComponent>
+        + IsProviderFor<GreeterComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<GreeterComponent>>::Delegate: Greeter<__Context__>,
+{
+    fn greet(__context__: &__Context__) -> String {
+        <__Provider__ as DelegateComponent<GreeterComponent>>::Delegate::greet(__context__)
+    }
+}
+```
+
+This is the expansion of `#[cgp_component(Greeter)]`, and the `Describe` blanket impl in
+[type-level tables](../cgp/concepts/type-level-tables.md#prototype-chains) is the same impl in plain Rust. The
+component marker is the fixed key, which lets the blanket impl coexist with every provider; the consumer blanket
+impl, `impl<__Context__> CanGreet for __Context__ where __Context__: Greeter<__Context__>`, makes the context the first
+object in the chain. A [component](../cgp/reference/macros/cgp_component.md) is the interface, a
+[provider](../cgp/reference/macros/cgp_impl.md) an implementation, and
+[aggregate providers](../cgp/concepts/aggregate-providers.md) and [namespaces](../cgp/concepts/namespaces.md) the
+tables in the middle of the chain.
 
 ### Calls on a generic receiver
 
-The most immediate resemblance is stylistic. A CGP provider is written against an unknown context
-and reads like duck-typed code that sends messages to a receiver and trusts it to respond. A
-provider calls methods on `self` and reads values from it without naming a concrete type or
-declaring the interface it depends on in its signature:
+**A provider reads like duck-typed code, but its trust is discharged at compile time.** It calls methods on `self`
+without naming a concrete type:
 
 ```rust
 #[cgp_impl(new GreetHello)]
 #[uses(HasName)]
 impl Greeter {
-    fn greet(&self) {
-        println!("Hello, {}!", self.name());
+    fn greet(&self) -> String {
+        format!("Hello, {}!", self.name())
     }
 }
-```
 
-The body `self.name()` is a message send to a context whose type is not written down. With an
-[`#[implicit]`](../cgp/reference/attributes/implicit.md) argument the dynamic feel is stronger
-still: a value appears from the context, as an unbound name would in Ruby or Python:
-
-```rust
 #[cgp_fn]
-pub fn greet(&self, #[implicit] name: &str) -> String {
+pub fn greet_implicitly(&self, #[implicit] name: &str) -> String {
     format!("Hello, {name}!")
 }
 ```
 
-This is unlike ordinary statically typed Rust, where calling `x.name()` demands a concrete
-`x: Person` or a spelled-out bound `fn greet<C: HasName>(c: &C)` that names the trait in the
-signature. CGP moves the bound into [`#[uses]`](../cgp/reference/attributes/uses.md) and abstracts
-the context away, so the provider body carries *less* visible type ceremony than a plain generic
-function and reads as if it were duck-typed: assume the context has a `name`, and greeting works.
-The decisive difference is *when* the trust is discharged. A duck-typed program finds out at runtime
-whether the object responds, and fails with an `AttributeError` or `NoMethodError` if not. CGP finds
-out at compile time, because trait resolution and
-[`check_components!`](../cgp/reference/macros/check_components.md) check the `#[uses(HasName)]`
-dependency and the field access. That is Ruby's `respond_to?` guard moved to compile time and made
-total. The field-based half of this is structural rather than merely stylistic: an `#[implicit]`
-argument or a [`#[cgp_auto_getter]`](../cgp/reference/macros/cgp_auto_getter.md) resolves against
-*any* context carrying a matching field, the duck-typing-as-a-type-system idea that
-[row polymorphism](row-polymorphism.md) develops in full. CGP code looks duck-typed on the surface
-while its resolution stays static and, at the wiring, nominal. The greeter here wires a **value
-context**: the `Person` that is greeted carries the `name` field.
+A duck-typed program finds out at runtime whether the object responds. CGP finds out when the component is used or
+checked, because `#[uses(HasName)]` and the `#[implicit]` field are trait bounds. A wiring entry alone checks
+nothing, so [`check_components!`](../cgp/reference/macros/check_components.md) forces the check. The `Person` greeted
+here is a **value context**: it carries the `name` field.
 
-### Static dispatch with the flexibility of dynamic dispatch
+### Compile-time prototype chains
 
-CGP delivers the openness of dynamic dispatch (one interface, many implementations, the choice made
-late) but resolves the choice at compile time and compiles it to a direct call. A caller writes
-`context.area()` against the `CanCalculateArea` consumer trait without naming an implementation,
-exactly as a dynamic call names a method and lets the receiver decide. The difference is that CGP's
-"receiver decides" happens during type checking. The consumer-trait blanket impl generated by
-[`#[cgp_component]`](../cgp/reference/macros/cgp_component.md) routes the call through the context's
-[`DelegateComponent`](../cgp/reference/traits/delegate_component.md) table to the wired provider,
-and the compiler resolves the whole routing and
-[monomorphizes it to a direct call](../cgp/reference/macros/delegate_components.md): no fat pointer,
-no vtable load, no indirect jump. Rust already offers *real* dynamic dispatch through `dyn Trait`,
-and CGP is its static sibling. Both let an implementation be chosen after the calling code is
-written; one pays a runtime vtable indirection to do it and the other resolves it away entirely.
-Where a component carries a generic parameter, CGP even reproduces *multiple* dispatch: the
-[`open` statement](../cgp/reference/macros/delegate_components.md) selects a provider per value of a
-type argument, dispatching on the context *and* that argument the way multimethods dispatch on
-several runtime types, but decided at compile time.
-
-### Wiring as a vtable
-
-The type-level table a context carries is a vtable that exists only during compilation. Each
-[`DelegateComponent<Key>`](../cgp/reference/traits/delegate_component.md) impl on a context maps one
-component key to the provider that implements it, precisely as a vtable slot maps a method to its
-implementation:
+**Delegation through an aggregate provider keeps the original context, as prototype delegation keeps `self`:**
 
 ```rust
 delegate_components! {
-    Rectangle {
-        AreaCalculatorComponent: RectangleArea,
+    new Defaults {
+        GreeterComponent: GreetHello,
+        ErrorTypeProviderComponent: UseType<String>,
     }
 }
 
-// expands to the type-level table entry:
-// impl DelegateComponent<AreaCalculatorComponent> for Rectangle {
-//     type Delegate = RectangleArea;
-// }
-```
-
-A wiring table resembles a vtable in its selection role, but its entries are trait impls mapping
-component keys to provider types. Components may contain several methods, associated types, and
-consts, so a component entry is not necessarily one method slot. The compiler resolves the table
-without a runtime lookup.
-
-Static wiring can coexist with runtime trait objects. A dyn-compatible consumer trait can be used as
-`dyn CanCalculateArea`, including in a heterogeneous collection of concrete CGP contexts. Each
-concrete context still uses its own static provider selection inside that dynamic call.
-
-### Delegation and the original context
-
-CGP's delegation chain is delegation in Lieberman's exact sense, because the context stays bound to
-the original as lookup walks the chain. An
-[aggregate provider](../cgp/concepts/aggregate-providers.md) bundles a group of component wirings,
-and a context delegates a whole group to it in one entry, so resolution walks from the context
-through the bundle to a leaf provider:
-
-```rust
-delegate_components! {
-    new GeometryComponents {
-        AreaCalculatorComponent: RectangleArea,
-        PerimeterCalculatorComponent: RectanglePerimeter,
-    }
+#[derive(HasField)]
+pub struct Person {
+    pub name: String,
 }
 
 delegate_components! {
-    Rectangle {
-        [AreaCalculatorComponent, PerimeterCalculatorComponent]: GeometryComponents,
+    Person {
+        [GreeterComponent, ErrorTypeProviderComponent]: Defaults,
+    }
+}
+
+check_components! {
+    Person {
+        GreeterComponent,
+        ErrorTypeProviderComponent,
     }
 }
 ```
 
-When `rect.area()` resolves, the lookup walks `Rectangle`, then `GeometryComponents`, then
-`RectangleArea`, and the *context stays `Rectangle`* at every step. The
-[aggregate providers](../cgp/concepts/aggregate-providers.md) concept states outright that "the
-context argument is `Rectangle` at every step; `GeometryComponents` appears only in the
-`Self`/delegate position, never as the `Context`", so the leaf provider reads its fields and finds
-its trait dependencies on `Rectangle`, the real context, not on the bundle. That is delegation's
-defining property. The delegate chain supplies the *behavior* while `self`, the context, remains the
-original *identity* that behavior runs against, never rebound to the prototype the method was found
-on. The [`UseContext`](../cgp/reference/providers/use_context.md) provider is the same relationship
-pointed the other way, letting a provider route a call back to the context's own wiring: the
-prototype consulting its delegator. On the axis that separates delegation from forwarding, CGP's
-delegation *is* delegation, resolved statically.
+`person.greet()` resolves from `Person` through `Defaults` to `GreetHello`, and `GreetHello` reads `Person`'s `name`:
+the context is `Person` at every step, which is delegation in
+[Lieberman's](https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html) sense rather than
+forwarding. The guarantee belongs to the chain: a provider called directly, as
+`<GreetHello as Greeter<Robot>>::greet(&Robot)`, receives whatever context its caller passes, checked against its
+bounds. [`UseContext`](../cgp/reference/providers/use_context.md) points the other way, letting a provider route a
+call back to the context's own wiring.
+
+### Choosing types too
+
+**The same chain chooses an associated type.** `Defaults` wires `ErrorTypeProviderComponent` to `UseType<String>`, so
+`Person: HasErrorType<Error = String>` holds through the same lookup that chose `GreetHello`. A slot table cannot do
+this, because a trait object fixes its associated types; a dynamic language can, but its class value is checked when
+the code runs. CGP's chosen type is a type the compiler checks at every use.
+
+### Answer or delegate
+
+**A type either answers a component itself or delegates it, never both.** A type with both an entry and its own
+provider impl overlaps the blanket impl with `E0119`, as the
+[type-level tables](../cgp/concepts/type-level-tables.md#prototype-chains) fixture shows. A JavaScript own property
+shadows an inherited one; CGP refuses the second implementation, because coherence forbids two impls that could both
+apply.
 
 ### Namespaces and inheritance
 
-A CGP namespace is a shared table of wirings that many contexts inherit, which is the prototype's
-job. But the override rule differs from JavaScript's, and the difference matters enough to state
-precisely. In a prototype chain an own property *shadows* an inherited one. In CGP, **a key the
-namespace binds is not overridable**: joining a namespace generates a forwarding impl covering every
-key the namespace answers, so a direct entry for one of those keys overlaps it and is rejected with
-`E0119` ([namespaces](../cgp/concepts/namespaces.md)). What a context may supply is a *path the
-namespace routes to but leaves unbound*, an open slot the namespace deliberately left for each
-context to fill:
-
-```rust
-delegate_components! {
-    AppA {
-        namespace DefaultNamespace;      // inherit every wiring the namespace binds
-
-        @test.ShowImplComponent.u64:     // fill a slot the namespace routes but does not bind
-            ShowWithDisplay,
-    }
-}
-```
-
-Namespaces inherit from one another, so a base namespace can be extended into a richer one that
-contexts downstream pick up. The child may add entries and reroute subtrees the parent leaves open,
-but it may not redefine a key the parent binds, which the same `E0119` catches:
+**A namespace is a shared table many contexts inherit, and it shares the same rule: a bound key cannot be
+overridden.** Joining a namespace generates a forwarding impl for every key it answers, so a direct entry for one of
+them overlaps with `E0119` ([namespaces](../cgp/concepts/namespaces.md);
+[override conflict](../cgp/errors/wiring/namespace-override-conflict.md)). A context fills a path the namespace
+leaves unbound:
 
 ```rust
 cgp_namespace! {
-    new ExtendedNamespace: DefaultNamespace {
-        @cgp.core.error => @app,         // reroute an open subtree to the app's own entries
+    new AppDefaults: AppNamespace {
+        @app.FarewellComponent: SayGoodbye,
+    }
+}
+
+delegate_components! {
+    AppA {
+        namespace AppDefaults;
+
+        @app.GreeterComponent: GreetHello,
+    }
+}
+
+cgp_namespace! {
+    new QuietDefaults: AppDefaults {
+        @app.GreeterComponent: GreetQuietly,
     }
 }
 ```
 
-`ExtendedNamespace` resolves everything `DefaultNamespace` does plus its own entries. The lookup
-that walks these layers is the [`RedirectLookup`](../cgp/reference/providers/redirect_lookup.md)
-provider tracing a type-level path, which is the prototype chain being walked, and the redirect that
-fires when a key is not bound directly is the compile-time analogue of an `__index` or
-`method_missing` fallback. The closer object-oriented analogy is therefore an abstract base class
-rather than a prototype: the namespace fixes what every context agrees on and declares abstract
-slots each context must fill, and it does not let a child silently redefine a concrete inherited
-member. As with everything else in CGP, the chain is walked by trait resolution during compilation
-rather than by property lookup at runtime, so the inheritance pays nothing at runtime and cannot be
-mutated once the program is built.
+`AppA` and the contexts that join `QuietDefaults` are **environmental contexts**. The lookup is the
+[`RedirectLookup`](../cgp/reference/providers/redirect_lookup.md) provider tracing a type-level path, and the closer
+object-oriented analogy is an abstract base class with abstract slots, since a child cannot redefine a concrete
+inherited member.
+
+### Runtime values inside a context
+
+**Static wiring coexists with runtime dispatch.** A dyn-compatible consumer trait can be used as `dyn Trait`,
+including in a heterogeneous collection of CGP contexts, each still using its own static wiring inside the call, and a
+context may hold trait objects or enums for choices made at runtime.
 
 ## What users like and dislike
 
-Dynamic dispatch and dynamic typing are loved for the immediacy and flexibility they give, and the
-praise is consistent across their communities. Duck typing lets a function work over any object that
-responds to the messages it sends, which programmers value for *flexibility and reuse* (no interface
-to declare, no hierarchy to fit into) and for *shorter code* and *rapid prototyping*, the reasons
-Ruby and Python developers reach for it
-([SitePoint, *Making Ruby Quack*](https://www.sitepoint.com/making-ruby-quack-why-we-love-duck-typing/);
-[GeeksforGeeks, *Type Systems*](https://www.geeksforgeeks.org/python/type-systemsdynamic-typing-static-typing-duck-typing/)).
-Dynamic dispatch is what makes polymorphism and open extension work, and prototypal inheritance is
-prized for its malleability. Objects can be created, linked, and modified at runtime, behavior can
-be shared without a class hierarchy, and a running program can be reshaped live. Metaprogramming
-hooks such as `method_missing` and `__getattr__` let a single object answer messages it was never
-written to handle, which powers proxies, DSLs, and ORMs.
+Users of dynamic dispatch value the openness it gives, in their own documentation's words:
 
-The complaints are the mirror image of that flexibility, and they cluster on safety and cost.
-Because type checks are deferred, a mistake surfaces as a *runtime error* (an `AttributeError`, a
-`NoMethodError`, an "undefined is not a function") discovered only when the offending line runs,
-which makes refactoring hazardous and large systems harder to trust. The standard mitigation is to
-add tests, type annotations, or a `respond_to?` guard before the call
-([DevGex, *Duck Typing*](https://devgex.com/en/article/00035033);
-[SitePoint](https://www.sitepoint.com/making-ruby-quack-why-we-love-duck-typing/)). Dynamic dispatch
-has a *performance cost*. Indirect calls can limit optimization, though devirtualization and inline
-caches may reduce the cost. Dynamic runtimes also use hidden classes to optimize property lookup
-([V8, *Hidden Classes*](https://v8.dev/docs/hidden-classes)). Prototypal inheritance draws its own
-gripes: a mutable prototype chain is easy to get confused about, and JavaScript's `this` binding,
-the very self-binding that makes delegation work, is a notorious source of bugs when a method is
-detached from its receiver. And tooling suffers throughout, since an IDE cannot reliably know what a
-value responds to when its type is not fixed.
+- **Duck typing:** the Python glossary describes the style as one that "does not look at an object's type to
+  determine if it has the right interface", which allows polymorphic substitution
+  ([duck-typing](https://docs.python.org/3/glossary.html#term-duck-typing);
+  [EAFP](https://docs.python.org/3/glossary.html#term-EAFP)).
+- **Runtime change:** prototype chains and classes can be rewired and patched while the program runs, which powers
+  proxies and fallbacks such as `__getattr__`.
+- **Runtime choice:** vtables and interfaces let one collection hold values of many types.
+
+The costs are stated in the same sources:
+
+- **Runtime failures:** a missing method fails only when the call runs, as `TypeError` or `AttributeError`.
+- **`this` binding:** a detached JavaScript method loses its receiver, because `this` depends on how the function is
+  called (MDN).
+- **Lookup cost:** dictionary lookup needs caches and hidden classes to run fast (V8), and indirect calls can limit
+  optimization, though devirtualization may recover a direct call.
+- **Refactoring:** the [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/),
+  which over 1,000 people answered about type hints, reports that respondents "value the ability to catch potential
+  bugs early and the ease of refactoring code"; it measures developers who use type hints, not those who do not.
 
 ## How CGP compares
 
-Dynamic dispatch supports runtime choice, including mixed collections of implementations.
-Dynamically typed languages also allow programs to accept objects without an explicit interface
-declaration, and mutable object systems can change behavior while running. Those freedoms are useful
-for interactive work and runtime extensibility.
-
-Dynamic typing can defer unsupported-operation errors until execution. That cost does not apply to
-every form of dynamic dispatch: Rust checks a trait object's interface at compile time. Runtime
-lookup and indirect calls also have costs, though optimizations can reduce them. Prototype mutation
-and call-dependent `this` binding add separate reasoning demands, as the
-[MDN guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)
-explains.
-
-CGP moves implementation selection into compilation and requires declarations and wiring to express
-it. The learning cost includes tracing consumer traits through provider tables; the compile-time
-cost includes trait resolution and monomorphization. Static wiring itself cannot discover plugins,
-replace a provider on a live value, or handle an undeclared operation. Those features need other
-runtime mechanisms, which CGP code can use alongside its wiring.
-
-CGP's raw diagnostics expose generated traits and types.
-[`cargo cgp check`](../cargo-cgp/reference/usage.md) leads with the root cause for the classes it
-recognizes, and the tool does not yet reshape every class. The
-[Modularity Hierarchy](../cgp/concepts/modularity-hierarchy.md) compares these costs with ordinary
-traits, generics, and trait objects.
+**Runtime dispatch supports runtime choice, and CGP does not.** Static wiring cannot discover plugins, replace a
+provider on a live value, or handle an undeclared operation. CGP moves the choice into compilation and pays for it in
+declarations, wiring, compile-time work, and the cycle limit, where a lookup that needs its own answer overflows the
+solver. Its raw diagnostics expose generated traits and types; `cargo cgp check` leads with the root cause for the
+classes it recognizes, and the tool does not yet reshape every class. The
+[modularity hierarchy](../cgp/concepts/modularity-hierarchy.md) compares these costs with traits, generics, and trait
+objects.
 
 ### Where the other approach fits
 
-Runtime dispatch fits implementations chosen while the program runs, such as mixed collections or
-runtime-selected services. Dynamic object systems additionally support changing object behavior and
-intercepting otherwise unknown messages. Plugin loading requires an appropriate loading and
-interface mechanism as well as dispatch; a vtable alone does not provide it.
-
-Rust's `dyn Trait` is useful for runtime polymorphism and can coexist with CGP. A context may hold a
-trait object, or a dyn-compatible consumer trait may be used as a trait object. CGP wiring fits
-implementation choices known at build time, where reusable providers justify the additional tables.
+Runtime dispatch fits implementations chosen while the program runs: heterogeneous collections, runtime-selected
+services, plugins, and live rebinding. An enum fits a small closed set. Plugin loading also needs a loading and
+interface mechanism; a vtable alone does not provide it. CGP wiring fits choices known at build time, where reusable
+providers justify the tables.
 
 ## Presenting CGP
 
-Separate dynamic dispatch, dynamic typing, and prototype mutation before mapping them to CGP. Rust
-trait objects select implementations at runtime while checking their interfaces statically. A
-missing-method failure associated with duck typing is not a cost of every dynamically dispatched
-call.
-
-Use the vtable analogy for selection, with its limits stated immediately. CGP wiring maps component
-keys to provider types and is resolved statically; a component can group multiple items. Provider
-bodies run at runtime, and static calls are not guaranteed to inline. The receiver remains the
-original context through delegation, while namespaces customize unbound paths rather than shadowing
-bound entries.
-
-Present static and dynamic dispatch as composable. A dyn-compatible consumer trait can be used as a
-trait object, and a context can hold runtime-selected services. CGP wiring itself does not implement
-plugin loading or live rebinding. Avoid blanket performance rankings without measurements.
+- **The question first:** present dispatch families before CGP, and name static generics as the baseline, so CGP is
+  not credited with static dispatch itself.
+- **The prototype framing:** CGP's chain is a prototype chain walked by the compiler; state its limits beside it: it
+  neither shadows an inherited entry nor changes at runtime.
+- **The vtable analogy:** use it only for the compiled result, where the chain has been flattened to direct calls.
+- **Types:** CGP chooses types through the same lookup; concede that dynamic languages choose classes as values, and
+  draw the contrast as compile-time checking.
+- **The receiver:** say that the chain keeps the original context, not that no call can detach it.
+- **The running example:** `describe` through `Child`, `Parent`, and `Bar` replaces the canonical examples here,
+  because it carries over from *Type-level tables* and runs in every language compared.
+- **Avoid:** performance rankings without measurements, and a lineage claim from Self to JavaScript.
 
 ## Sources
 
 The public version of this document is the website's
-[dynamic-dispatch comparison page](https://contextgeneric.dev/docs/comparisons/dynamic-dispatch),
-ported per the [comparison page guide](../website/writing-guides/related-work.md); a change here
-updates that page in the same change.
+[dynamic-dispatch comparison page](https://contextgeneric.dev/docs/comparisons/dynamic-dispatch), ported per the
+[comparison page guide](../website/writing-guides/related-work.md); a change here updates that page in the same
+change.
 
-The account of the related work draws on standard references for dynamic dispatch and object models,
-the primary literature on prototype-based programming, and cited community writing for sentiment.
-The CGP snippets are drawn from the knowledge base's
-[aggregate providers](../cgp/concepts/aggregate-providers.md),
-[namespaces](../cgp/concepts/namespaces.md), and
-[consumer/provider](../cgp/concepts/consumer-and-provider-traits.md) material, and the namespace
-override rule from the namespaces concept and the
-[override-conflict error class](../cgp/errors/wiring/namespace-override-conflict.md).
+The foreign snippets ran as written with Node 25.4.0, Python 3.14.10, GCC 15.3.1 (`-std=c++23`), Go 1.27.4, GHC
+9.12.4, and Julia 1.13.4, the last three from nixpkgs; the Java behavior was checked with OpenJDK 25.0.5 and is stated
+in prose. The Rust snippets ran with rustc 1.100.0, and the CGP snippets against `cgp` 0.8.0, with a
+`check_components!` assertion per wired context, in the website's `example-code` mirror.
 
-- [*Dynamic dispatch* (Wikipedia)](https://en.wikipedia.org/wiki/Dynamic_dispatch) and
-  [*Virtual method table* (Wikipedia)](https://en.wikipedia.org/wiki/Virtual_method_table): late
-  binding as runtime resolution of a call, Smalltalk's message-send `send`, single versus multiple
-  dispatch, and the per-class vtable of function pointers reached through an object's vtable
-  pointer.
-- [*Duck typing* (Wikipedia)](https://en.wikipedia.org/wiki/Duck_typing): an object's usability
-  decided by the methods and properties it has rather than a declared class or interface.
-- [geo-ant, *Rust Dyn Trait Objects and Fat Pointers*](https://geo-ant.github.io/blog/2023/rust-dyn-trait-objects-fat-pointers/)
-  and
-  [*Trait objects*, The Rust Programming Language Book](https://doc.rust-lang.org/book/ch18-02-trait-objects.html):
-  Rust's own dynamic dispatch as a data-pointer/vtable-pointer fat pointer, and the vtable's
-  contents, the runtime counterpart to CGP's compile-time table.
+- [*Dynamic dispatch* (Wikipedia)](https://en.wikipedia.org/wiki/Dynamic_dispatch): late binding, single and multiple
+  dispatch, and Smalltalk's method-dictionary send.
+- [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html): the vtable layout GCC and Clang use.
+- [JVM specification](https://docs.oracle.com/javase/specs/): method selection (§5.4.6) and `invokevirtual` (§6.5).
+- [The Rust Reference, *Trait object types*](https://doc.rust-lang.org/reference/types/trait-object.html) and
+  [Rust 1.86.0](https://blog.rust-lang.org/2025/04/03/Rust-1.86.0/): the vtable's contents and upcasting.
+- [Russ Cox, *Go Data Structures: Interfaces*](https://research.swtch.com/interfaces) and the
+  [Go specification](https://go.dev/ref/spec): itabs, embedding, and method sets.
+- [ECMAScript, ordinary objects](https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html),
+  [V8, *Understanding the ECMAScript spec, part 2*](https://v8.dev/blog/understanding-ecmascript-part-2), and
+  [MDN, `this`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this): prototype lookup,
+  the unchanged receiver, and call-dependent `this`.
+- [Python descriptor guide](https://docs.python.org/3/howto/descriptor.html),
+  [data model](https://docs.python.org/3/reference/datamodel.html), [*The Python 2.3 MRO*](https://docs.python.org/3/howto/mro.html),
+  and [glossary](https://docs.python.org/3/glossary.html): attribute lookup, special method lookup, C3, duck typing,
+  and EAFP.
 - [Lieberman, *Using Prototypical Objects to Implement Shared Behavior in Object-Oriented Systems* (OOPSLA 1986)](https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html):
-  delegation as forwarding unhandled messages to a prototype, and the defining rule that `self`
-  stays bound to the original receiver, which distinguishes delegation from forwarding and matches
-  CGP's context binding.
-- [MDN, *Inheritance and the prototype chain*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain):
-  JavaScript's `[[Prototype]]` link, `Object.create`, prototype-chain lookup, and own-property
-  shadowing, the shadowing rule CGP namespaces do not share.
-- [*Maps (Hidden Classes) in V8*](https://v8.dev/docs/hidden-classes): hidden classes and inline
-  caches descending from the Self language's maps and polymorphic inline caches, the engineering
-  that dynamic dispatch's runtime cost demands.
-- [SitePoint, *Making Ruby Quack: Why We Love Duck Typing*](https://www.sitepoint.com/making-ruby-quack-why-we-love-duck-typing/),
-  [GeeksforGeeks, *Type Systems: Dynamic, Static & Duck Typing*](https://www.geeksforgeeks.org/python/type-systemsdynamic-typing-static-typing-duck-typing/),
-  and [DevGex, *Duck Typing*](https://devgex.com/en/article/00035033): community sentiment on what
-  duck typing and dynamic typing buy (flexibility, brevity, rapid development) and cost (runtime
-  errors, the `respond_to?` guard, refactoring hazards).
+  delegation, and `self` staying bound to the original receiver.
+- [Hölzle, Chambers, and Ungar, ECOOP '91](https://bibliography.selflanguage.org/pics.html) and
+  [V8, *Maps (Hidden Classes)*](https://v8.dev/docs/hidden-classes): inline caches and hidden classes.
+- [Wadler and Blott, POPL 1989](https://homepages.inf.ed.ac.uk/wadler/topics/type-classes.html): type classes by
+  dictionary passing.
+- [Julia manual, *Methods*](https://docs.julialang.org/en/v1/manual/methods/): multiple dispatch.
+- [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/):
+  what developers who use type hints value.

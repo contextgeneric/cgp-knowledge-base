@@ -605,8 +605,9 @@ it stale.
   Koka, OCaml, Flix, and Eff, and the limits of comparing static providers with tail-resumptive handlers.
 - [dependency-injection.md](related-work/dependency-injection.md) — the IoC-container model of Spring,
   Guice, and Dagger, and injection without a container or reflection.
-- [dynamic-dispatch.md](related-work/dynamic-dispatch.md) — late binding, vtables, duck typing, and
-  prototypal delegation, compared with CGP static wiring and coexistence with trait objects.
+- [dynamic-dispatch.md](related-work/dynamic-dispatch.md) — the families of dispatch (tags, function-pointer
+  tables, dictionary chains, passed dictionaries, multiple dispatch), and CGP's wiring as a compile-time
+  prototype chain that chooses methods and types, beside trait objects.
 - [implicit-parameters.md](related-work/implicit-parameters.md) — Scala's `given`/`using` and Haskell's
   `ImplicitParams`, and CGP context fields and provider selection within Rust coherence.
 - [ml-modules.md](related-work/ml-modules.md) — signatures, structures, functors, and modular

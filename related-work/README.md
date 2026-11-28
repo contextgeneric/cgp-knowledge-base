@@ -96,12 +96,12 @@ policy-based design and the comparison of trait systems without coherence.
 - [Dependency injection](dependency-injection.md): the IoC-container and constructor-injection model
   of Spring, Guice, Dagger, and their kin, and how CGP's impl-side dependencies and per-context
   wiring inject dependencies without a container, reflection, or runtime graph.
-- [Dynamic dispatch, dynamic typing, and prototypal inheritance](dynamic-dispatch.md): late binding
-  and message passing, the vtables and method dictionaries that implement them, duck typing, and
-  prototype-based delegation in Self, JavaScript, and Lua. CGP reproduces their openness (many
-  implementations behind one interface, behavior shared by delegation with `self` staying bound,
-  defaults inherited from a namespace) while resolving all of it statically, so its vtable is a
-  type-level table erased before runtime.
+- [Dynamic dispatch, dynamic typing, and prototypal inheritance](dynamic-dispatch.md): how a call finds
+  its implementation, in the families of dispatch: a tag matched in a `match`, function-pointer tables in
+  C++, Java, Rust `dyn`, and Go, name lookup along prototype and class chains in JavaScript, Python, and
+  Self, dictionary passing, and multiple dispatch in Julia. CGP's wiring is a prototype chain walked by the
+  compiler, keeping the original context and choosing associated types as well as methods, for choices
+  known when the program is built.
 - [Reflection and compile-time introspection](reflection.md): Bevy's runtime reflection, Zig's
   `comptime` as the compile-time model, and Rust's nightly reflection MVP read from its source, set
   against Go, Java, C++26, D, and facet. CGP reaches the same generic-over-structure payoff by
