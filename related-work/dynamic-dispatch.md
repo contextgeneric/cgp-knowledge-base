@@ -506,6 +506,7 @@ build time, where reusable providers justify the tables.
   name the features that go further (base types, casts, reflection) without showing them as dispatch.
 - **The vtable analogy:** use it only for the compiled result, where the chain has been flattened to direct calls.
 - **The receiver:** say that the chain keeps the original context, not that no call can detach it.
+- **The page's scope:** the website page leaves out C++ and multiple dispatch, which this document keeps in prose.
 - **Avoid:** performance rankings without measurements, and a lineage claim from Self to JavaScript.
 
 ## Sources

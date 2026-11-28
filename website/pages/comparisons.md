@@ -47,8 +47,8 @@ Every page explains its analogy point first, with explicit limits:
 - **Dependency injection:** provider selection against object construction and lifecycle management.
 - **Dynamic dispatch:** dynamic typing against runtime polymorphism; coexistence with trait objects.
   It follows one greeting through the families of dispatch: names looked up in JavaScript and Python
-  objects, with one level of JavaScript prototype; method tables in Java, Rust `dyn`, and Go, with C++ and
-  multiple dispatch in prose; and method reuse across fields, which method tables reach only through
+  objects, with one level of JavaScript prototype; method tables in Java, Rust `dyn`, and Go, leaving C++ and
+  multiple dispatch to the knowledge-base document; and method reuse across fields, which method tables reach only through
   other features. CGP answers each piece with a consumer trait, providers reading `#[implicit]` fields,
   a table on the context, checks that reject the wrong greeter and the missing entry, and an aggregate
   provider as the prototype; it chooses methods only, and supports the front page's zero-cost feature,
