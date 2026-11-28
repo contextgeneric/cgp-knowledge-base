@@ -97,11 +97,10 @@ policy-based design and the comparison of trait systems without coherence.
   of Spring, Guice, Dagger, and their kin, and how CGP's impl-side dependencies and per-context
   wiring inject dependencies without a container, reflection, or runtime graph.
 - [Dynamic dispatch, dynamic typing, and prototypal inheritance](dynamic-dispatch.md): how a call finds
-  its implementation, in the families of dispatch: a tag matched in a `match`, function-pointer tables in
-  C++, Java, Rust `dyn`, and Go, name lookup along prototype and class chains in JavaScript, Python, and
-  Self, dictionary passing, and multiple dispatch in Julia. CGP's wiring is a prototype chain walked by the
-  compiler, keeping the original context and choosing associated types as well as methods, for choices
-  known when the program is built.
+  its implementation, through one greeting: name lookup in JavaScript and Python objects and prototypes,
+  method tables in Java, Rust `dyn`, Go, and C++, and multiple dispatch. CGP's consumer and provider
+  traits, wiring, field reads, and checks answer each piece at compile time, with an aggregate provider as
+  the prototype, for choices known when the program is built.
 - [Reflection and compile-time introspection](reflection.md): Bevy's runtime reflection, Zig's
   `comptime` as the compile-time model, and Rust's nightly reflection MVP read from its source, set
   against Go, Java, C++26, D, and facet. CGP reaches the same generic-over-structure payoff by
