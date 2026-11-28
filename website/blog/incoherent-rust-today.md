@@ -49,11 +49,12 @@ Five movements, long because each is taken at the precision its audience expects
 - **Incoherent Rust desugared into CGP**, feature by feature: incoherent traits, named impls,
   incoherent trait bounds, and binding an implementation to a struct by its context or by its
   provider. Its sharpest idea is that **the context type is the dictionary**, one top-level
-  dictionary carrying the others, which makes dependency instantiation tractable. A runtime
-  dictionary does not need an instantiation order, but CGP's wiring rejects a cycle with `E0275`, so
-  recursive providers need a provider written for the concrete context, which the post presents as a
-  use case for the cyclic-impl work, linking *Rust's own proposals* for the workaround. Context and
-  capabilities is a special case, worked as an arena-allocating deserializer.
+  dictionary carrying the others. CGP code could therefore be desugared naturally into
+  dictionary-passing style, such as Nadrieril's PolyMiniRust, where the dictionaries would need no
+  instantiation order. Cycles are the exception: CGP's wiring rejects one with `E0275`, which the
+  post presents as a use case for the cyclic-impl work, linking *Rust's own proposals* for the limit
+  and its workaround. Context and capabilities is a special case, worked as an arena-allocating
+  deserializer.
 - **Limitations, which make the post credible:** a `&self` context cannot supply mutable or owned
   values without interior mutability, and all bindings are declared in one place, so the nested
   dynamically scoped bindings *scoped impls* envision have no CGP equivalent short of something like
