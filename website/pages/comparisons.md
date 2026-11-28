@@ -33,8 +33,8 @@ injection*, *Dynamic dispatch*, *Reflection*, and *Capabilities*, and last *Poli
 *Without coherence* (*Traits without coherence*).
 
 Fourteen concept pages end *Where to go next* with one entry per relevant comparison, labelled
-*Comparison:*; *Dispatching*, *Monadic handlers*, *Type-level DSLs*, and *Recovering `Send` bounds*
-carry none.
+*Comparison:*; *Dispatching*, *Monadic handlers*, *Namespaces*, *Type-level DSLs*, and *Recovering `Send`
+bounds* carry none.
 
 ### What each page must preserve
 
@@ -46,12 +46,13 @@ Every page explains its analogy point first, with explicit limits:
   the enforcement environment.
 - **Dependency injection:** provider selection against object construction and lifecycle management.
 - **Dynamic dispatch:** dynamic typing against runtime polymorphism; coexistence with trait objects.
-  It is organized by the families of dispatch (a tag, function-pointer tables, dictionary chains, passed
-  dictionaries, multiple dispatch), with one running example, the keyed lookup of *Type-level tables*
-  (`MyTable` answering `FooKey` with `"Bar"`), and the prototype chain shown only in JavaScript; CGP's
-  wiring is a table on the context, then a chain walked by the compiler that keeps the original context and
-  chooses types; it supports the front page's zero-cost
-  feature, which links it, and stays within the longest comparison's prose length.
+  It follows one greeting through the families of dispatch: names looked up in JavaScript and Python
+  objects, with one level of JavaScript prototype; method tables in Java, Rust `dyn`, and Go, with C++ and
+  multiple dispatch in prose; and method reuse across fields, which method tables reach only through
+  other features. CGP answers each piece with a consumer trait, providers reading `#[implicit]` fields,
+  a table on the context, checks that reject the wrong greeter and the missing entry, and an aggregate
+  provider as the prototype; it chooses methods only, and supports the front page's zero-cost feature,
+  which links it.
 - **Implicit parameters:** Scala's scoped givens, Haskell's named implicit parameters, and global
   type-class instances kept apart; CGP keeps Rust's coherence checks.
 - **ML modules:** associated-type selection against sealing; scoped selection in modular implicits;
@@ -119,8 +120,8 @@ Nothing is stale, and two things decay on their own:
   [tracking issue #146922](https://github.com/rust-lang/rust/issues/146922) and the project goal.
 - Every page pins the toolchains that compiled its foreign snippets (GHC 9.10, Scala 3.8.4, OCaml
   5.5.0, Cairo 2.21.0, Koka 3.2.3, Flix 0.76.0, Zig 0.16, PureScript 0.15.15, Agda 2.8.0, Lean 4.34.0,
-  GCC 15.2.0, `cap-std` 3, and for *Dynamic dispatch* Node 25.4.0, Python 3.14.10, GCC 15.3.1, Go 1.27.4,
-  GHC 9.12.4, Julia 1.13.4, and OpenJDK 25.0.5), which the internal documents own.
+  GCC 15.2.0, `cap-std` 3, and for *Dynamic dispatch* Node 25.4.0, Python 3.14.10, OpenJDK 25.0.5, and
+  Go 1.27.4), which the internal documents own.
 
 ## Maintaining it
 
