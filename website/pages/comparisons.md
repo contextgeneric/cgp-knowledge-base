@@ -46,8 +46,11 @@ Every page explains its analogy point first, with explicit limits:
   the enforcement environment.
 - **Dependency injection:** provider selection against object construction and lifecycle management.
 - **Dynamic dispatch:** dynamic typing against runtime polymorphism; coexistence with trait objects.
-  Its namespace example uses the [namespaces concept](../../cgp/concepts/namespaces.md)'s compiled
-  open-slot shape rather than the internal document's `@cgp.core.error => @app` redirect.
+  It is organized by the families of dispatch (a tag, function-pointer tables, dictionary chains, passed
+  dictionaries, multiple dispatch), with one running example, `describe` answered by `Bar` through
+  `Child` and `Parent`, carried from *Type-level tables*; CGP's wiring is a prototype chain walked by the
+  compiler that keeps the original context and chooses types; it supports the front page's zero-cost
+  feature, which links it, and stays within the longest comparison's prose length.
 - **Implicit parameters:** Scala's scoped givens, Haskell's named implicit parameters, and global
   type-class instances kept apart; CGP keeps Rust's coherence checks.
 - **ML modules:** associated-type selection against sealing; scoped selection in modular implicits;
@@ -115,7 +118,8 @@ Nothing is stale, and two things decay on their own:
   [tracking issue #146922](https://github.com/rust-lang/rust/issues/146922) and the project goal.
 - Every page pins the toolchains that compiled its foreign snippets (GHC 9.10, Scala 3.8.4, OCaml
   5.5.0, Cairo 2.21.0, Koka 3.2.3, Flix 0.76.0, Zig 0.16, PureScript 0.15.15, Agda 2.8.0, Lean 4.34.0,
-  GCC 15.2.0, `cap-std` 3), which the internal documents own.
+  GCC 15.2.0, `cap-std` 3, and for *Dynamic dispatch* Node 25.4.0, Python 3.14.10, GCC 15.3.1, Go 1.27.4,
+  GHC 9.12.4, Julia 1.13.4, and OpenJDK 25.0.5), which the internal documents own.
 
 ## Maintaining it
 
