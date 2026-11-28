@@ -66,10 +66,8 @@ transformations make the port, and the first decides whether it is publishable:
   concept to its Concepts page, a reference link to its reference page, an example to the tutorial
   or Projects example page with the same scenario or inlined code, a blog record to the live post,
   and a communication-strategy link dropped. A point drawn from the
-  [unpublished incoherent-Rust draft](../blog/incoherent-rust-today.md) is never cited: attribute it
-  to the [RustLab transcript](../blog/rustlab-2025-coherence.md) where the transcript makes it,
-  state it as the project's own analysis where it does not, and otherwise hold it until the post
-  publishes.
+  [incoherent-Rust post](../blog/incoherent-rust-today.md) links the live post's section that makes
+  it, and a point from the [RustLab transcript](../blog/rustlab-2025-coherence.md) links the talk.
 - **Keep the Sources section**, including the sentence recording which toolchain compiled each family
   of snippets, since it says what was verified and what was transcribed.
 
