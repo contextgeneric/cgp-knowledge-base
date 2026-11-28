@@ -94,7 +94,7 @@ project's analysis too: the Rust proposals page states the context-as-dictionary
 single-context limits as the project's analysis, and attributes to the transcript what the
 transcript makes; the algebraic-effects page states the coeffect reading as the project's analysis.
 *Rust's own proposals* and *Traits without coherence* cite the post's sections and list it under
-*Where to go next*, merging with the post.
+*Where to go next*, and these citations reach `main` with the post.
 
 **The pages' CGP code differs from the internal documents' in two places,** so a later
 synchronization should not "fix" it:

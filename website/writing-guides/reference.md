@@ -233,9 +233,9 @@ written by an AI agent from the CGP knowledge base. Its content was verified aga
 source. See How AI is used in this project.", the last phrase linking the disclosure's documentation
 section, per
 [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page). Other
-footers follow its sentence structure, with the page as the subject: "revised" for a revision alone,
-"written and revised" for both; tooling pages keep their claims about verification against the tool,
-each in a sentence of its own, and a check the agent made says "The agent also checked"; a footer
+footers follow its structure, with the page as the subject: "revised" for a revision alone, and
+"written and revised" for both. Tooling pages keep their claims about verification against the tool,
+each in a sentence of its own, and a check the agent made reads "The agent also checked". A footer
 never attributes verification to a person or agent the record does not name. Pages without a note
 and the skill snapshot are outside this convention.
 

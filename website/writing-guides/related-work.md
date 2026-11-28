@@ -61,13 +61,13 @@ transformations make the port, and the first decides whether it is publishable:
   compared idea; the public reader already knows it. Keep the terms the comparison needs, one cited
   snippet per sub-concept, and a link to the primary source. The test, and the port's one judgement
   call: a practitioner skims it without irritation, and a curious Rust reader can still follow.
-- **Re-point every link**, per the
-  [one-way rule](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links): a
-  concept to its Concepts page, a reference link to its reference page, an example to the tutorial
-  or Projects example page with the same scenario or inlined code, a blog record to the live post,
-  and a communication-strategy link dropped. A point drawn from the
-  [incoherent-Rust post](../blog/incoherent-rust-today.md) links the live post's section that makes
-  it, and a point from the [RustLab transcript](../blog/rustlab-2025-coherence.md) links the talk.
+- **Re-point every link**, per the [one-way
+  rule](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links): a concept
+  to its Concepts page, a reference link to its reference page, an example to the tutorial or
+  Projects example page with the same scenario or inlined code, a blog record to the live post, and
+  a communication-strategy link dropped. A point drawn from the [incoherent-Rust
+  post](../blog/incoherent-rust-today.md) links the post's section that makes the point, and a point
+  from the [RustLab transcript](../blog/rustlab-2025-coherence.md) links the talk.
 - **Keep the Sources section**, including the sentence recording which toolchain compiled each family
   of snippets, since it says what was verified and what was transcribed.
 
