@@ -117,28 +117,23 @@ A table can answer a question itself by asking the value of one of its own entri
 object asks its prototype:
 
 ```rust
-pub struct KeyForDescribe;
-
-pub trait Describe {
-    fn describe() -> &'static str;
-}
-
-impl<Table> Describe for Table
+impl<Table> HasStaticStringFor<FooKey> for Table
 where
-    Table: HasEntry<KeyForDescribe>,
-    Table::Value: Describe,
+    Table: HasEntry<FooKey>,
+    Table::Value: HasStaticStringFor<FooKey>,
 {
-    fn describe() -> &'static str {
-        Table::Value::describe()
+    fn static_string() -> &'static str {
+        <Table::Value as HasStaticStringFor<FooKey>>::static_string()
     }
 }
 ```
 
-With `Bar` implementing `Describe` itself, `Parent`'s entry `Bar`, and `Child`'s entry `Parent`,
-`Child::describe()` returns `"Bar"`. The pattern's rules:
+With `Bar` implementing `HasStaticStringFor<FooKey>` itself, `Parent`'s entry `Bar`, and `Child`'s entry `Parent`,
+`<Child as HasStaticStringFor<FooKey>>::static_string()` returns `"Bar"`, and so does `MyTable`, whose entry is `Bar`.
+The pattern's rules:
 
-- **One key per trait:** the key is a fixed type the trait's crate owns, so the blanket impl coexists with
-  leaves; with a key parameter it overlaps `Lookup` with `E0119`, "downstream crates may implement trait
+- **A fixed key:** the impl covers one key the tables' crate owns, so it coexists with leaves and with
+  `Lookup`; over every key it overlaps `Lookup` with `E0119`, "downstream crates may implement trait
   `HasEntry<_>` for type `Lookup<_>`", which is why the readers are types rather than tables.
 - **Answer or delegate:** a table with both an entry and its own impl fails with `E0119`, so a table cannot
   override what it inherits, unlike a JavaScript own property.
@@ -189,7 +184,7 @@ CGP's wiring is these pieces under other names:
 
 - **`HasEntry<Key>`** is [`DelegateComponent<Key>`](../reference/traits/delegate_component.md), with
   the context as the table, written by [`delegate_components!`](../reference/macros/delegate_components.md).
-- **The `Describe` blanket impl** is the provider blanket impl that
+- **The fixed-key blanket impl** of *Prototype chains* is the provider blanket impl that
   [`#[cgp_component]`](../reference/macros/cgp_component.md) generates, with the component's marker as
   the fixed key: it reads the context's entry for the component and asks the provider found there; see
   [consumer and provider traits](consumer-and-provider-traits.md). An

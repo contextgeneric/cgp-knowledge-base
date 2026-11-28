@@ -64,8 +64,8 @@ The pages carry qualifications that a shortening revision is likely to drop:
   literal, since `type_name` returns a full path, and each has a value-level `HashMap` counterpart,
   a global `static`, compiled beside it. The cross-crate `E0210` is stated in prose, from a two-crate probe,
   because `example-code` is one crate; the `E0275` cycle is shown and has a compile-fail fixture. The keyed
-  trait is `HasStaticStringFor<Key>`, and *Prototype chains* uses the keyless `Describe` with the fixed key
-  `KeyForDescribe`, with compile-fail fixtures for a generic key and for an own impl beside an entry. Each
+  trait is `HasStaticStringFor<Key>`, and *Prototype chains* implements it over every table for the fixed key
+  `FooKey`, with compile-fail fixtures for a generic key and for an own impl beside an entry. Each
   section closes by naming the CGP construct built on its operation (`DelegateComponent`, its common
   mistakes, `UseDelegate` after *A lookup as a type* and *Nested tables*, the provider blanket impl and
   aggregate providers after *Prototype chains*, `RedirectLookup`, and the namespace entry) and linking its
