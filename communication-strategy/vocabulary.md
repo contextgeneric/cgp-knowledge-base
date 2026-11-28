@@ -186,7 +186,7 @@ Retain “capability” when accurately describing another system's construct. T
 limits.
 
 Keep assistant support separate from AI authorship. “CGP ships an agent skill” describes help for
-people using CGP. “An AI agent wrote this page from the knowledge base” describes provenance. Use
+people using CGP. “This page was written by an AI agent from the knowledge base” describes provenance. Use
 [ai-disclosure.md](ai-disclosure.md) for the latter; “AI-assisted” alone may leave the role unclear.
 Neither claim promises that generated code can bypass review.
 

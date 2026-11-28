@@ -10,8 +10,9 @@ closes with the author's sponsorship section and the project's acknowledgement.
 ## How the page was made
 
 An agent rewrote the page to [the orientation guide](../writing-guides/orientation.md#the-contribute-page),
-which the author allowed in full, and its foot carries the provenance line for documentation pages:
-level one of the four in [ai-disclosure.md](../../communication-strategy/ai-disclosure.md).
+which the author allowed in full: level one of the four in
+[ai-disclosure.md](../../communication-strategy/ai-disclosure.md). Its foot carries no provenance
+line, by the author's decision.
 The sponsorship section and the acknowledgement are the author's text. They differ from it only in
 the acknowledgement's heading level and in links the author removed: the acknowledgement's Hermes
 SDK link, and the sponsorship section's Patreon and Ko-Fi links, which leaves GitHub Sponsors as the

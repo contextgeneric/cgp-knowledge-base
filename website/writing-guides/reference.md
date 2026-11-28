@@ -228,12 +228,14 @@ account is on the Concepts page, reached through the sidebar. This is the conven
 dropped. `Product!`, `Sum!`, `Struct!`, `Enum!`, `Path!`, and `#[async_trait]` are exempt, because they
 never use the word above the advanced line; `Symbol!` is not.
 
-**Provenance note:** every reference page, a written index included, closes with "An AI agent wrote
-this page using the CGP knowledge base. Its content was verified against the library's source. See
-How AI is used in this project.", the last phrase linking the disclosure's documentation section,
-per [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page).
-Other footers follow its sentence structure: "revised" for a revision alone, "wrote and revised" for
-both; tooling pages keep their claims about verification against the tool; a footer never attributes
+**Provenance note:** every reference page, a written index included, closes with "This page was
+written by an AI agent from the CGP knowledge base. Its content was verified against the library's
+source. See How AI is used in this project.", the last phrase linking the disclosure's documentation
+section, per [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page).
+Other footers follow its sentence structure, with the page as the subject: "revised" for a revision
+alone, "written and revised" for both; tooling pages keep their claims about verification against
+the tool, each in a sentence of its own, and a check the agent made says "The agent also checked";
+a footer never attributes
 verification to a person or agent the record does not name. Pages without a note and the skill
 snapshot are outside this convention.
 
