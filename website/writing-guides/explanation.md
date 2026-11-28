@@ -103,11 +103,12 @@ same edit as the opening.
 
 **Develop the idea in as many sections as it takes**, under the argument's own headings.
 
-**Close with two fixed sections, in this order.** *What it costs* names what the idea costs or where it
-stops applying, and is required. *Where to go next* routes to the neighbouring concept, the tutorial
-that puts the idea to work, and the reference pages for its constructs; where a [Projects](project.md)
-example page shows the idea in a running program, the list ends with it, labelled *In practice:*, as a
-comparison is labelled *Comparison:*, once that page is published.
+**Close with two fixed sections, in this order.** *What it costs* names what the idea costs or where
+it stops applying, and is required. *Where to go next* routes to the neighbouring concept, the
+tutorial that puts the idea to work, and the reference pages for its constructs; where a
+[Projects](project.md) example page shows the idea in a running program, the list ends with it,
+labelled *In practice:*, as a comparison is labelled *Comparison:*, once that page is published. A
+blog post that develops the page's argument is labelled *Blog post:*.
 
 The written [Consumer and provider traits](https://contextgeneric.dev/docs/concepts/consumer-and-provider-traits)
 page is the model.
