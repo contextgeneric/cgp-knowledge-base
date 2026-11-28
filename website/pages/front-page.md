@@ -11,7 +11,7 @@ ends on routes into the rest of the site.
 - **How it was made:** written by an agent from this base, level one of the four in
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), and revised with the author over
   several reviews, including one pass of the copy by another assistant that the agent reviewed. It
-  carries no provenance line by the author's decision, the one exception the disclosure page names.
+  carries no provenance line by the author's decision.
   The author's read before publication is outstanding.
 
 ## What it covers

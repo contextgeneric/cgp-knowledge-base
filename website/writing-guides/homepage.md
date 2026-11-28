@@ -308,10 +308,9 @@ hero's alt text names the project.
 made from the hero illustration with the name, the tag line, and the site address; its generator is in
 the website's `scripts/`, and the card changes whenever the tag line does.
 
-**The page carries no provenance line**, the one exception to the
+**The page carries no provenance line**, an exception to the
 [provenance rule](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page), because it
-presents the project; the disclosure page names the exception, and the page's record states how it was
-made.
+presents the project; the page's record states how it was made.
 
 ## What must not be on the homepage
 

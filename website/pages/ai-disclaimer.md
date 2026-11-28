@@ -40,7 +40,6 @@ The sections then run from most AI to least:
   reporting problems in the base, and a link to the [contributing page](knowledge-base.md).
 - **Responsibility:** the page's one sentence in the author's own voice, and where to report an error
   (the issue tracker for the base, Discussions or the repository otherwise).
-- **How pages are marked:** the provenance notes, and why older pages lack them.
 
 ## How it relates to the knowledge base
 
