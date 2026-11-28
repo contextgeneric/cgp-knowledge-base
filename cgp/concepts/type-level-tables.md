@@ -111,6 +111,40 @@ With an `OuterTable` whose entry for `InnerKey` is `Lookup<MyTable>`, `Forward<O
 answers `FooKey` with `type_name::<Bar>()`. The value-level counterpart is a global map whose values
 are references to other global maps, read as `outer[key_b][key_a]`.
 
+## Prototype chains
+
+A table can answer a question itself by asking the value of one of its own entries, as a prototype-based
+object asks its prototype:
+
+```rust
+pub struct KeyForDescribe;
+
+pub trait Describe {
+    fn describe() -> &'static str;
+}
+
+impl<Table> Describe for Table
+where
+    Table: HasEntry<KeyForDescribe>,
+    Table::Value: Describe,
+{
+    fn describe() -> &'static str {
+        Table::Value::describe()
+    }
+}
+```
+
+With `Bar` implementing `Describe` itself, `Parent`'s entry `Bar`, and `Child`'s entry `Parent`,
+`Child::describe()` returns `"Bar"`. The pattern's rules:
+
+- **One key per trait:** the key is a fixed type the trait's crate owns, so the blanket impl coexists with
+  leaves; with a key parameter it overlaps `Lookup` with `E0119`, "downstream crates may implement trait
+  `HasEntry<_>` for type `Lookup<_>`", which is why the readers are types rather than tables.
+- **Answer or delegate:** a table with both an entry and its own impl fails with `E0119`, so a table cannot
+  override what it inherits, unlike a JavaScript own property.
+- **Value-level twin:** global `Object`s with an own `HashMap` and a `proto: Option<&'static Object>`, read by
+  a recursive `get` that checks own entries first.
+
 ## Composite keys
 
 A tuple of keys is one key, so a table can answer a pair, and a type can fix one half of it:
@@ -155,14 +189,15 @@ CGP's wiring is these pieces under other names:
 
 - **`HasEntry<Key>`** is [`DelegateComponent<Key>`](../reference/traits/delegate_component.md), with
   the context as the table, written by [`delegate_components!`](../reference/macros/delegate_components.md).
-- **`Forward<Table, Key>`** is the provider blanket impl that
-  [`#[cgp_component]`](../reference/macros/cgp_component.md) generates, which reads the context's
-  entry for the component and asks the provider found there; see
-  [consumer and provider traits](consumer-and-provider-traits.md).
-- **`Lookup<Table>`** is the legacy [`UseDelegate`](../reference/providers/use_delegate.md), so an
-  outer entry whose value is a `Lookup` is a per-type dispatch table; an
-  [aggregate provider](aggregate-providers.md) is the case where the value is another table asked
-  for the same key.
+- **The `Describe` blanket impl** is the provider blanket impl that
+  [`#[cgp_component]`](../reference/macros/cgp_component.md) generates, with the component's marker as
+  the fixed key: it reads the context's entry for the component and asks the provider found there; see
+  [consumer and provider traits](consumer-and-provider-traits.md). An
+  [aggregate provider](aggregate-providers.md) is a table in the middle of such a chain, asked about the
+  same key.
+- **`Lookup<Table>`** is the legacy [`UseDelegate`](../reference/providers/use_delegate.md), and an outer
+  entry whose value is a `Lookup`, read as `Forward` reads `OuterTable`, is a per-type dispatch table
+  asked about the component's type parameter.
 - **`Redirect<Table, Prefix>`** is [`RedirectLookup`](../reference/providers/redirect_lookup.md),
   behind `open` and [namespaces](namespaces.md); its table's entries are keyed by
   [`PathCons`](../reference/types/path_cons.md) paths that end in a generic tail, so a shorter path
@@ -175,7 +210,7 @@ CGP's wiring is these pieces under other names:
 The lookup's limits follow from its being trait resolution:
 
 - **No preference:** every overlap is an error, so a table cannot hold a default beside the cases that
-  override it.
+  override it, and a table in a prototype chain cannot override what it inherits.
 - **Cycles:** a lookup that needs its own answer overflows the solver; a table whose entry is a
   `Forward` back to the same table and key fails with ``E0275: overflow evaluating the requirement
   `Forward<Loop, FooKey>: HasStaticStringFor<FooKey>` ``. CGP meets the same limit with recursive types,
