@@ -163,12 +163,12 @@ inline only, because `example-code` builds against the current `cgp`.
   removal from a compiler error has been let down at the highest cost in trust.
 - **A provenance line**, per
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page), in
-  italics after a `---` rule, as the other docs pages set it. It reads "This page was written by an AI
-  agent from the release's source changes and the CGP knowledge base. Its content was verified
-  against the library's source at the release's tag. See How AI is used in this project.", with the last phrase
-  linking the disclosure page's documentation section; a `cargo-cgp` page says "the tool's source",
-  and a Hypershell page "the project's source".
-  The category's record holds the level.
+  italics after a `---` rule, as the other docs pages set it. It reads "This page was written by an
+  AI agent from the release's source changes and the CGP knowledge base. Its content was verified
+  against the library's source at the release's tag. See How AI is used in this project.", with the
+  last phrase linking the disclosure page's documentation section; a `cargo-cgp` page says "the
+  tool's source", and a Hypershell page "the project's source". The category's record holds the
+  level.
 
 ## What must not be on one
 

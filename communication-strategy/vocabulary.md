@@ -186,9 +186,9 @@ Retain “capability” when accurately describing another system's construct. T
 limits.
 
 Keep assistant support separate from AI authorship. “CGP ships an agent skill” describes help for
-people using CGP. “This page was written by an AI agent from the knowledge base” describes provenance. Use
-[ai-disclosure.md](ai-disclosure.md) for the latter; “AI-assisted” alone may leave the role unclear.
-Neither claim promises that generated code can bypass review.
+people using CGP. “This page was written by an AI agent from the knowledge base” describes
+provenance. Use [ai-disclosure.md](ai-disclosure.md) for the latter; “AI-assisted” alone may leave
+the role unclear. Neither claim promises that generated code can bypass review.
 
 Avoid inventing terms for distinctions ordinary wording already expresses. Phrases such as “a type
 that stands for one set of choices” and “which variations need separate types” can explain a design

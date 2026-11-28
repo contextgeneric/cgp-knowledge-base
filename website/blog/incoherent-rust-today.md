@@ -8,15 +8,15 @@ with explicit trait proofs would implement them directly.
 - **URL**: none; the post is not published
 - **Source**: `blog/2026-11-29-incoherent-rust-today.md` on the `incoherent-rust` branch of the
   [website repository](https://github.com/contextgeneric/contextgeneric.dev), not on `main`
-- **Date in filename**: 2026-11-29, the day the author published it; the draft's file was dated
-  2026-03-30, and the revisions carried 2026-11-25
+- **Date in filename**: 2026-11-29, the publication date the author set; the draft's file was
+  dated 2026-03-30, and the revisions carried 2026-11-25
 - **Author's note**: after the excerpt, a note says the author drafted the post in April after Boxy's and
   Nadrieril's March posts, held it for time and for the v0.8.0 work, and revised it before publication to
   follow the discussion since. The first draft was committed at the end of March; the author keeps
   "April" as a rough timeline.
-- **Status**: Draft
-- **How it was made**: revision of a human-written draft by an agent; the footnote says the author drafted
-  the post and an agent revised it and checked its code and claims, and links the disclosure's blog-post section
+- **Status**: Draft - **How it was made**: revision of a human-written draft by an agent; the
+  footnote says the author drafted the post and an agent revised it and checked its code and claims,
+  and links the disclosure's blog-post section
 - **Publication**: after the documents it links, *Rust's own proposals* revised and a new *Traits
   without coherence* comparison, are published
 
