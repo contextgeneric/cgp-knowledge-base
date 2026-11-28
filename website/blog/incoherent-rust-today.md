@@ -1,6 +1,6 @@
 # Trying Incoherent Rust today with Context-Generic Programming
 
-An unpublished post of about 8,600 words reading CGP against the Rust language-design discussion of
+An unpublished post reading CGP against the Rust language-design discussion of
 dictionary-passing style, incoherent traits, and contexts and capabilities, and arguing that CGP lets a
 substantial fragment of those designs be tried on stable Rust today, at a stated cost, while a compiler
 with explicit trait proofs would implement them directly.
@@ -12,7 +12,8 @@ with explicit trait proofs would implement them directly.
   was dated 2026-03-30
 - **Author's note**: after the excerpt, a note says the author drafted the post in April after Boxy's and
   Nadrieril's March posts, held it for time and for the v0.8.0 work, and revised it before publication to
-  follow the discussion since
+  follow the discussion since. The first draft was committed at the end of March; the author keeps
+  "April" as a rough timeline.
 - **Status**: Draft
 - **Publication**: after the documents it links, *Rust's own proposals* revised and a new *Traits
   without coherence* comparison, are published
@@ -47,14 +48,14 @@ Five movements, long because each is taken at the precision its audience expects
   parameter-targeted `Serialize<T>`, and concedes that an existing trait cannot adopt the pattern
   without a breaking change.
 - **Incoherent Rust desugared into CGP**, feature by feature: incoherent traits, named impls,
-  incoherent trait bounds, and binding an implementation to a struct by its context or by its
-  provider. Its sharpest idea is that **the context type is the dictionary**, one top-level
-  dictionary carrying the others. CGP code could therefore be desugared naturally into
+  incoherent trait bounds, binding an implementation to a struct by its context or by its provider,
+  and contexts and capabilities, worked as an arena-allocating deserializer. The section that follows
+  holds the post's sharpest idea: **the context type is the dictionary**, one top-level dictionary
+  carrying the others. CGP code could therefore be desugared naturally into
   dictionary-passing style, such as Nadrieril's PolyMiniRust, where the dictionaries would need no
-  instantiation order. Cycles are the exception: CGP's wiring rejects one with `E0275`, which the
-  post presents as a use case for the cyclic-impl work, linking *Rust's own proposals* for the limit
-  and its workaround. Context and capabilities is a special case, worked as an arena-allocating
-  deserializer.
+  instantiation order. Cycles, in a subsection of their own, are the exception: CGP's wiring rejects
+  one with `E0275`, which the post presents as a use case for the cyclic-impl work, linking *Rust's own
+  proposals* for the limit and its workaround.
 - **Limitations, which make the post credible:** a `&self` context cannot supply mutable or owned
   values without interior mutability, and all bindings are declared in one place, so the nested
   dynamically scoped bindings *scoped impls* envision have no CGP equivalent short of something like
@@ -62,8 +63,8 @@ Five movements, long because each is taken at the precision its audience expects
   a restriction.
 - **What CGP adds and the ideas it suggests:** named impls as first-class types and explicit context
   types, set against the author's own labelled sketches of how the proposals might extend, then
-  incoherent functions and abstract types as ideas for Incoherent Rust; incoherent selfless traits,
-  written with Nadrieril's `#[selfless]` attribute, follow the capabilities section;
+  incoherent functions, incoherent selfless traits written with Nadrieril's `#[selfless]` attribute,
+  and abstract types built on them, as ideas for Incoherent Rust;
   a related-work paragraph that links the *Traits without coherence* comparison, with lessons drawn
   from Haskell, Cairo, Scala, modular implicits, and Boxy's sketch; and a conclusion split into what CGP
   solves, partially solves, and does not solve.
@@ -115,8 +116,9 @@ context environmental, saying so where it happens; the `Name`, `Clone`, arena, a
   the post.
 - **The concessions survive.** The limitations and what-CGP-does-not-solve sections are the most
   valuable content for this audience, which is mapping the boundary.
-- **Publication mechanics.** The front matter has only `authors: [soares]`: it needs an explicit `slug`,
-  a `tags` entry, `deepdive`, and a written `description`. The `<!--truncate-->` marker is in place. The conventions are in [README.md](README.md#publication-conventions).
+- **Publication mechanics, in place.** The front matter carries the slug `incoherent-rust-today`, the
+  `deepdive` tag, and a written `description`, and the `<!--truncate-->` marker is in place, per the
+  [conventions](README.md#publication-conventions).
 - **The nightly crate merges with it.** `example-code-nightly` and its CI job in `test-deploy.yaml` exist only
   on the post's branch, so the merge into `main` carries them, and
   [site.md](../site.md#the-example-code-crate) then describes the crate beside `example-code`.
