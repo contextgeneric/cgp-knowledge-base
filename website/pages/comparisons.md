@@ -47,9 +47,10 @@ Every page explains its analogy point first, with explicit limits:
 - **Dependency injection:** provider selection against object construction and lifecycle management.
 - **Dynamic dispatch:** dynamic typing against runtime polymorphism; coexistence with trait objects.
   It is organized by the families of dispatch (a tag, function-pointer tables, dictionary chains, passed
-  dictionaries, multiple dispatch), with one running example, `describe` answered by `Bar` through
-  `Child` and `Parent`, carried from *Type-level tables*; CGP's wiring is a prototype chain walked by the
-  compiler that keeps the original context and chooses types; it supports the front page's zero-cost
+  dictionaries, multiple dispatch), with one running example, the keyed lookup of *Type-level tables*
+  (`MyTable` answering `FooKey` with `"Bar"`), and the prototype chain shown only in JavaScript; CGP's
+  wiring is a table on the context, then a chain walked by the compiler that keeps the original context and
+  chooses types; it supports the front page's zero-cost
   feature, which links it, and stays within the longest comparison's prose length.
 - **Implicit parameters:** Scala's scoped givens, Haskell's named implicit parameters, and global
   type-class instances kept apart; CGP keeps Rust's coherence checks.
