@@ -70,9 +70,11 @@ Five movements, long because each is taken at the precision its audience expects
 
 **The conclusion's close:** CGP is a testing ground for Incoherent Rust, not the compiler's mechanism; if
 these features land, parts of the CGP library become unnecessary while its patterns stay valuable. The
-author would like to work with the Rust project so Incoherent Rust supports CGP's features, would
-experiment with desugaring CGP into explicit trait proofs if nightly exposes them, and ends by thanking
-the authors whose posts the discussion rests on.
+author would be interested in working with the Rust compiler team, if there is an opportunity, so that
+Incoherent Rust supports CGP's features; otherwise CGP risks keeping its library encoding. If explicit
+trait proofs reach nightly, the author would like to try an experimental fork of Rust that implements
+CGP's features in the compiler and desugars them into the dictionary-passing intermediate
+representation, so the experiment need not wait for Incoherent Rust's design. The post ends by thanking the authors whose posts the discussion rests on.
 
 ## How it relates to the knowledge base
 
