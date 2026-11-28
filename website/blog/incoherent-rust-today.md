@@ -41,10 +41,11 @@ Five movements, long because each is taken at the precision its audience expects
   the features explicit proofs would enable, with the work on cyclic trait impls. The post coins
   **Incoherent Rust** for the envisioned language.
 - **A CGP primer for compiler-team readers:** no analogies or progressive disclosure, straight to
-  provider traits with an explicit context parameter. It states the overlap level briefly, linking
-  the coherence and type-level-tables pages, works the orphan level through a parameter-targeted
-  `Serialize<T>`, and concedes that an existing trait cannot adopt the pattern without a breaking
-  change.
+  provider traits with an explicit context parameter. It works the overlap level through serde's
+  `Serialize`, redefined as a self-targeted component that `Person` wires, and links the coherence
+  and type-level-tables pages for the detail. It then works the orphan level through a
+  parameter-targeted `Serialize<T>`, and concedes that an existing trait cannot adopt the pattern
+  without a breaking change.
 - **Incoherent Rust desugared into CGP**, feature by feature: incoherent traits, named impls,
   incoherent trait bounds, and binding an implementation to a struct by its context or by its
   provider. Its sharpest idea is that **the context type is the dictionary**, one top-level
@@ -98,8 +99,9 @@ the authors whose posts the discussion rests on.
   its authors would recognize it; the conversation is recorded in
   [evidence.md](../../communication-strategy/evidence.md#the-conversations-that-draw-attention).
 
-**Context shapes.** The primer's fully incoherent `Serialize<T>` moves the value into a parameter
-and makes the context environmental, saying so where it happens; the `Name`, `Clone`, arena, and
+**Context shapes.** The primer's first `Serialize` keeps the value as `Self`, so `Person` is a value
+context; its fully incoherent `Serialize<T>` then moves the value into a parameter and makes the
+context environmental, saying so where it happens; the `Name`, `Clone`, arena, and
 `Greet` examples use environmental contexts, and `App` is an application context, per
 [vocabulary.md](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target).
 
