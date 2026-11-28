@@ -156,7 +156,7 @@ Tooling holds `cargo-cgp` (1) under `docs/tooling/cargo-cgp/`, at the URLs that 
 manifest and READMEs, `cgp`'s README, and the agent skill link them there.
 
 **The announcement bar is hardcoded in `docusaurus.config.ts`,** so it is updated by hand with every
-release announcement. It promotes the v0.8.0 post.
+release announcement. It promotes the [incoherent-Rust post](blog/incoherent-rust-today.md).
 Its one-line pitch is governed by [identity.md](../communication-strategy/identity.md).
 
 **The configured tagline is the current line from
