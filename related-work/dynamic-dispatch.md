@@ -3,8 +3,8 @@
 Dynamic dispatch answers one question at runtime: which code does this call run? Languages answer it in several
 ways: a tag matched against a closed set, a table of function pointers chosen by the receiver's type, a name looked
 up along a chain of dictionaries, a dictionary passed as an argument, and a choice made on several arguments. CGP
-answers the same question at compile time. A context's wiring is a lookup keyed by the context and walked by the
-compiler, shaped like a prototype chain, and it chooses associated types as well as methods. It serves choices known
+answers the same question at compile time. A context's wiring is a table keyed by the component, which the compiler
+reads for each context, and it chooses associated types as well as methods. It serves choices known
 when the program is built, beside runtime dispatch rather than in place of it.
 
 ## Purpose
@@ -32,8 +32,8 @@ is checked statically, while Python checks and dispatches at runtime
 calls the implementation directly. CGP's contribution is therefore not static dispatch itself but a choice recorded
 per context in a table.
 
-The examples share one running case: `describe` answered by `Bar`, reached from `Child` through `Parent`, the chain
-that [type-level tables](../cgp/concepts/type-level-tables.md#prototype-chains) builds in plain Rust. Each snippet
+The examples share one running case, the keyed lookup of [type-level tables](../cgp/concepts/type-level-tables.md):
+`MyTable` answers `FooKey` with `"Bar"` and `BarKey` with `"Baz"`, and `OtherTable` answers `FooKey` with `"Qux"`. Each snippet
 is a cut of a probe that ran against the toolchain named in [Sources](#sources).
 
 ### A tag matched against a closed set
@@ -42,17 +42,23 @@ is a cut of a probe that ran against the toolchain named in [Sources](#sources).
 place:**
 
 ```rust
-pub enum Object {
-    Bar,
-    Baz,
+pub enum Table {
+    MyTable,
+    OtherTable,
 }
 
-impl Object {
-    pub fn describe(&self) -> &'static str {
+impl Table {
+    pub fn foo_value(&self) -> &'static str {
         match self {
-            Object::Bar => "Bar",
-            Object::Baz => "Baz",
+            Table::MyTable => "Bar",
+            Table::OtherTable => "Qux",
         }
+    }
+}
+
+fn main() {
+    for table in [Table::MyTable, Table::OtherTable] {
+        println!("{}", table.foo_value()); // Bar, then Qux
     }
 }
 ```
@@ -83,83 +89,90 @@ is the same idea written by hand:
 - **Go:** an interface value pairs a pointer to the data with an itab of method pointers for that pair of interface
   and concrete type ([Russ Cox, *Go Data Structures: Interfaces*](https://research.swtch.com/interfaces)).
 
-The running example in C++, where `Child` inherits `Bar`'s slot through `Parent` and `Shadow` overrides it:
+The running example in C++ gives each key its own interface, so `MyTable` implements one per key it answers:
 
 ```cpp
 #include <cstdio>
 
-struct Bar {
-    virtual ~Bar() = default;
-    virtual const char* describe() const { return "Bar"; }
+struct FooKey {};
+struct BarKey {};
+
+template <class Key>
+struct HasStaticStringFor {
+    virtual ~HasStaticStringFor() = default;
+    virtual const char* static_string(Key) const = 0;
 };
-struct Parent : Bar {};
-struct Child : Parent {};
-struct Shadow : Parent {
-    const char* describe() const override { return "Own"; }
+
+struct MyTable : HasStaticStringFor<FooKey>, HasStaticStringFor<BarKey> {
+    const char* static_string(FooKey) const override { return "Bar"; }
+    const char* static_string(BarKey) const override { return "Baz"; }
+};
+struct OtherTable : HasStaticStringFor<FooKey> {
+    const char* static_string(FooKey) const override { return "Qux"; }
 };
 
 int main() {
-    Child child;
-    Shadow shadow;
-    const Bar* objects[] = {&child, &shadow};
-    for (const Bar* object : objects) std::puts(object->describe());  // Bar, then Own
+    MyTable my_table;
+    OtherTable other_table;
+    const HasStaticStringFor<FooKey>* tables[] = {&my_table, &other_table};
+    for (auto table : tables) std::puts(table->static_string(FooKey{}));  // Bar, then Qux
 }
 ```
 
-Rust lacks implementation inheritance, so a trait object's implementations forward by hand:
+In Rust, the keyed trait is a trait object once its method takes `&self`, and each table's implementation for the key
+has its own vtable:
 
 ```rust
-pub trait Describe {
-    fn describe(&self) -> &'static str;
+pub trait HasStaticStringFor<Key> {
+    fn static_string(&self) -> &'static str;
 }
 
-pub struct Bar;
-pub struct Parent {
-    pub proto: Bar,
+pub struct FooKey;
+pub struct MyTable;
+pub struct OtherTable;
+
+impl HasStaticStringFor<FooKey> for MyTable {
+    fn static_string(&self) -> &'static str { "Bar" }
 }
 
-impl Describe for Bar {
-    fn describe(&self) -> &'static str { "Bar" }
-}
-
-impl Describe for Parent {
-    fn describe(&self) -> &'static str { self.proto.describe() } // forwarded by hand
+impl HasStaticStringFor<FooKey> for OtherTable {
+    fn static_string(&self) -> &'static str { "Qux" }
 }
 
 fn main() {
-    let objects: Vec<Box<dyn Describe>> = vec![Box::new(Bar), Box::new(Parent { proto: Bar })];
-    for object in &objects {
-        println!("{}", object.describe()); // Bar, then Bar
+    let tables: Vec<Box<dyn HasStaticStringFor<FooKey>>> = vec![Box::new(MyTable), Box::new(OtherTable)];
+    for table in &tables {
+        println!("{}", table.static_string()); // Bar, then Qux
     }
 }
 ```
 
-Go promotes methods through embedding instead, and a method on the outer type wins
-([Go specification](https://go.dev/ref/spec), *Struct types* and *Method sets*):
+Go has one interface per question, and each interface value carries the itab for its concrete type:
 
 ```go
 package main
 
 import "fmt"
 
-type Describer interface{ Describe() string }
+type HasFooValue interface{ FooValue() string } // one interface for the FooKey question
 
-type Bar struct{}
+type MyTable struct{}
+type OtherTable struct{}
 
-func (Bar) Describe() string { return "Bar" }
-
-type Parent struct{ Bar }   // embedding promotes Bar's Describe
-type Child struct{ Parent } // and Parent promotes it again
+func (MyTable) FooValue() string    { return "Bar" }
+func (OtherTable) FooValue() string { return "Qux" }
 
 func main() {
-	var d Describer = Child{} // an interface value: data and an itab
-	fmt.Println(d.Describe()) // Bar
+	tables := []HasFooValue{MyTable{}, OtherTable{}} // each value carries an itab
+	for _, table := range tables {
+		fmt.Println(table.FooValue()) // Bar, then Qux
+	}
 }
 ```
 
-**A slot table flattens the chain when the program is compiled.** `Child`'s vtable holds `Bar::describe` itself, and
-Go's promotion resolves the same way, so the call reads one slot. This flattened table is the nearest runtime
-picture of what CGP's compiled code does.
+**A slot table fills its slots when the program is compiled.** In C++ and Java an inherited method's slot holds the
+inherited function itself, and Go's promoted methods resolve the same way, so the call reads one slot. This filled
+table is the nearest runtime picture of what CGP's compiled code does.
 
 **A slot table chooses functions, not the types they mention.** A statically typed trait object fixes its associated
 types in its own type, as `E0191` shows, so two implementations behind one `dyn HasError<Error = String>` share their
@@ -191,50 +204,41 @@ runs.** The chain is data, so the program can change it:
   JavaScript's lookup rule also follows. Neither source traces JavaScript's design to Self, so state the resemblance,
   not a lineage.
 
-The running example in JavaScript:
+The running example in JavaScript, the one prototype chain on this page: `otherTable`'s prototype is `myTable`, whose
+prototype holds the shared method:
 
 ```js
-const bar = { describe() { return "Bar"; } };
-const parent = Object.create(bar);   // parent's prototype is bar
-const child = Object.create(parent); // child's prototype is parent
+const tables = { staticString(key) { return this[key]; } };                  // shared behavior
+const myTable = Object.assign(Object.create(tables), { FooKey: "Bar", BarKey: "Baz" });
+const otherTable = Object.assign(Object.create(myTable), { FooKey: "Qux" });  // its prototype is myTable
 
-console.log(child.describe());       // Bar, found on bar through parent
-child.describe = () => "Own";        // an own property shadows the inherited one
-console.log(child.describe());       // Own
-child.missing();                     // TypeError, raised only when this line runs
+console.log(myTable.staticString("FooKey"));    // Bar
+console.log(otherTable.staticString("FooKey")); // Qux: its own entry shadows myTable's
+console.log(otherTable.staticString("BarKey")); // Baz: found on myTable through the chain
+console.log(myTable.staticString("OtherKey"));  // undefined: a missing key shows up at runtime
+const detached = otherTable.staticString;
+detached("FooKey");                             // TypeError: a detached method loses `this`
 ```
 
-The type-level tables' lookups, in JavaScript, are objects read by key at runtime:
-
-```js
-const myTable = { FooKey: "Bar", BarKey: "Baz" };
-const outerTable = { InnerKey: myTable };
-
-console.log(myTable.FooKey);             // Bar
-console.log(outerTable.InnerKey.FooKey); // Bar, a lookup in two steps
-console.log(myTable.OtherKey);           // undefined: the missing key shows up at runtime
-```
-
-And in Python, where a class is a value, so the same lookup can choose a type:
+In Python, a class's attributes are looked up by name, and a class is itself a value, so the same lookup can
+choose a type:
 
 ```python
-class Bar:
-    def describe(self):
-        return "Bar"
+class MyTable:
+    FooKey = "Bar"
+    BarKey = "Baz"
+    Error = ValueError  # a class is a value, so the same lookup can choose a type
 
-class Parent(Bar): pass
-class Child(Parent): pass
+class OtherTable:
+    FooKey = "Qux"
 
-print(Child().describe())                   # Bar
-print([k.__name__ for k in Child.__mro__])  # the search order
+def static_string_for(table, key):
+    return getattr(table, key)  # looked up by name when the call runs
 
-class App:
-    Error = ValueError          # a class is a value, so lookup can choose one
-
-class TestApp(App):
-    Error = KeyError
-
-print(TestApp.Error.__name__)               # KeyError
+print(static_string_for(MyTable, "FooKey"))     # Bar
+print(static_string_for(OtherTable, "FooKey"))  # Qux
+print(static_string_for(MyTable, "Error").__name__)  # ValueError
+static_string_for(OtherTable, "BarKey")         # AttributeError, raised only when this line runs
 ```
 
 **Caching makes dictionary lookup fast without removing it.** Inline caches record the receiver's shape at a call
@@ -250,26 +254,31 @@ These reduce the cost; they do not rank whole programs.
 (POPL 1989) defines type classes by this translation:
 
 ```haskell
-class Describe a where
-  describe :: a -> String
+{-# LANGUAGE MultiParamTypeClasses #-}
 
-data Bar = Bar
-instance Describe Bar where describe _ = "Bar"
+data FooKey = FooKey
+data MyTable = MyTable
 
--- The constraint `Describe a` is passed to `twice` as a dictionary argument ...
-twice :: Describe a => a -> String
-twice x = describe x ++ describe x
+class HasStaticStringFor key table where
+  staticString :: key -> table -> String
+
+instance HasStaticStringFor FooKey MyTable where
+  staticString _ _ = "Bar"
+
+-- The constraint is passed to `twice` as a dictionary argument ...
+twice :: HasStaticStringFor FooKey t => t -> String
+twice t = staticString FooKey t ++ staticString FooKey t
 
 -- ... which this version writes out by hand.
-newtype DescribeDict a = DescribeDict { describeD :: a -> String }
+newtype Dict t = Dict { staticStringD :: t -> String }
 
-twiceD :: DescribeDict a -> a -> String
-twiceD d x = describeD d x ++ describeD d x
+twiceD :: Dict t -> t -> String
+twiceD d t = staticStringD d t ++ staticStringD d t
 
 main :: IO ()
 main = do
-  putStrLn (twice Bar)                                -- BarBar
-  putStrLn (twiceD (DescribeDict (const "Bar")) Bar)  -- BarBar
+  putStrLn (twice MyTable)                       -- BarBar
+  putStrLn (twiceD (Dict (const "Bar")) MyTable)  -- BarBar
 ```
 
 An existential wrapper stores the dictionary with each value for a runtime choice, which the probe checks.
@@ -278,21 +287,22 @@ An existential wrapper stores the dictionary with each value for a runtime choic
 ### Choosing on several arguments
 
 **Multiple dispatch chooses a method from the runtime types of every argument**, as in CLOS and Julia
-([Julia manual, *Methods*](https://docs.julialang.org/en/v1/manual/methods/)):
+([Julia manual, *Methods*](https://docs.julialang.org/en/v1/manual/methods/)), so the keyed lookup is one generic
+function dispatched on the table and the key:
 
 ```julia
-abstract type Shape end
-struct Rect <: Shape end
-struct Circle <: Shape end
+struct MyTable end
+struct OtherTable end
+struct FooKey end
+struct BarKey end
 
-collide(::Shape, ::Shape) = "generic"
-collide(::Rect, ::Circle) = "rect-circle"
-collide(::Circle, ::Rect) = "circle-rect"
+static_string(::MyTable, ::FooKey) = "Bar"
+static_string(::MyTable, ::BarKey) = "Baz"
+static_string(::OtherTable, ::FooKey) = "Qux"
 
-shapes = Shape[Rect(), Circle()]
-println(collide(shapes[1], shapes[2]))  # rect-circle, chosen by both runtime types
-println(collide(shapes[2], shapes[1]))  # circle-rect
-println(collide(shapes[1], shapes[1]))  # generic
+for (table, key) in [(MyTable(), FooKey()), (MyTable(), BarKey()), (OtherTable(), FooKey())]
+    println(static_string(table, key))  # Bar, Baz, Qux: chosen by both runtime types
+end
 ```
 
 ### What every family shares
@@ -311,8 +321,25 @@ attributes:
 
 ## How CGP expresses it
 
-**CGP's wiring is a prototype chain walked by the compiler.** A component's provider trait carries a blanket impl
-that reads a type's entry for the component's key and asks the value found there, which may be another table:
+**CGP's wiring is a table on the context, keyed by the component and read by the compiler.** Each entry of
+`delegate_components!` is one impl of the table trait, the keyed lookup of
+[type-level tables](../cgp/concepts/type-level-tables.md) under CGP's names:
+
+```rust
+delegate_components! {
+    Rectangle {
+        AreaCalculatorComponent: RectangleArea,
+    }
+}
+
+// expands to the table entry:
+// impl DelegateComponent<AreaCalculatorComponent> for Rectangle {
+//     type Delegate = RectangleArea;
+// }
+```
+
+`Rectangle` here is a **value context**, the shape whose area is computed. A component's provider trait carries a
+blanket impl that reads a type's entry for the component's key and asks the value found there, which may be another table, so a chain of tables answers as a JavaScript prototype chain does:
 
 ```rust
 impl<__Provider__, __Context__> Greeter<__Context__> for __Provider__
@@ -506,8 +533,9 @@ providers justify the tables.
 - **Types:** CGP chooses types through the same lookup; concede that dynamic languages choose classes as values, and
   draw the contrast as compile-time checking.
 - **The receiver:** say that the chain keeps the original context, not that no call can detach it.
-- **The running example:** `describe` through `Child`, `Parent`, and `Bar` replaces the canonical examples here,
-  because it carries over from *Type-level tables* and runs in every language compared.
+- **The running example:** the keyed lookup of *Type-level tables*, `MyTable` answering `FooKey` with `"Bar"`,
+  replaces the canonical examples here, because it carries over from that page and runs in every language compared;
+  prototypes appear only in the JavaScript example.
 - **Avoid:** performance rankings without measurements, and a lineage claim from Self to JavaScript.
 
 ## Sources
