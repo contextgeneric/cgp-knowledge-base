@@ -1,4 +1,4 @@
-# Dynamic dispatch, dynamic typing, and prototypal inheritance
+# Dynamic dispatch
 
 Dynamic dispatch answers one question at runtime: which code does this call run? Languages answer it in several ways:
 a name looked up in the receiver and along a chain of dictionaries, a table of function pointers chosen by the
