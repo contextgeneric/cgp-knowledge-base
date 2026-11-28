@@ -462,8 +462,8 @@ Users of dynamic dispatch value the openness it gives, in their own documentatio
 
 The costs are stated in the same sources:
 
-- **Runtime failures:** a missing method or field fails only when the call runs, as `TypeError`, `undefined`, or
-  `AttributeError`.
+- **Runtime failures:** a missing method fails only when the call runs, as `TypeError` or `AttributeError`, and a
+  missing JavaScript field reads as `undefined` without an error.
 - **`this` binding:** a detached JavaScript method loses its receiver, because `this` depends on how the function is
   called (MDN).
 - **Lookup cost:** dictionary lookup needs caches and hidden classes to run fast (V8), and indirect calls can limit
