@@ -255,8 +255,8 @@ func main() {
 object exposes methods but no fields, so a method reads only the fields its own type declares. Sharing a method
 between types with different fields, when it is chosen at runtime, takes another language feature: a shared base type
 that holds the fields, a dynamic cast to an interface the object did not declare, or [reflection](reflection.md),
-which reads a field by its name. The probes behind this claim fail at runtime on the wrong type: a Java cast with
-`ClassCastException`, a Java reflective read with `NoSuchMethodException`, and a Rust `Any` downcast with `None`; a
+which reads a field by its name. The probes behind this claim fail at runtime on the wrong type: a Java cast throws
+`ClassCastException`, a Java reflective read throws `NoSuchMethodException`, and a Rust `Any` downcast returns `None`; a
 field read through `&dyn CanGreet` fails to compile with `E0609`. Languages with structural record types or rows,
 such as TypeScript and PureScript, check a function's field requirements without those declarations, which
 [row polymorphism](row-polymorphism.md) covers.
@@ -489,9 +489,9 @@ generics, and trait objects.
 **Runtime dispatch fits implementations chosen while the program runs:** heterogeneous collections, runtime-selected
 services, plugins, and live rebinding. An enum fits a small closed set. Plugin loading also needs a loading and
 interface mechanism; a vtable alone does not provide it. Runtime field access also reaches types the program does not
-own: CGP reads a field only where the context derives `HasField`, and the orphan rule rejects that impl for a type
-from another crate (`E0117`), so such a type needs a local wrapper that holds its fields, while Java's reflection and
-dynamic languages read fields of objects whose classes the program does not own. CGP wiring fits choices known at
+own. CGP reads a field only where the context derives `HasField`, and the orphan rule rejects that impl for a type
+from another crate (`E0117`), so such a type needs a local wrapper that holds its fields. Java's reflection and
+dynamic languages read the fields of objects whose classes the program does not own. CGP wiring fits choices known at
 build time, where reusable providers justify the tables.
 
 ## Presenting CGP
