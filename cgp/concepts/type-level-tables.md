@@ -129,7 +129,8 @@ where
 ```
 
 With `Bar` implementing `HasStaticStringFor<FooKey>` itself, `Parent`'s entry `Bar`, and `Child`'s entry `Parent`,
-`<Child as HasStaticStringFor<FooKey>>::static_string()` returns `"Bar"`, and so does `MyTable`, whose entry is `Bar`.
+`<Child as HasStaticStringFor<FooKey>>::static_string()` returns `type_name::<Bar>()`, and so does `MyTable`, whose
+entry is `Bar`.
 The pattern's rules:
 
 - **A fixed key:** the impl covers one key the tables' crate owns, so it coexists with leaves and with

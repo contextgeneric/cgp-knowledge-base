@@ -28,7 +28,7 @@ is checked statically, while Python checks and dispatches at runtime
 ([*Dynamic dispatch*, Wikipedia](https://en.wikipedia.org/wiki/Dynamic_dispatch);
 [*Duck typing*, Python glossary](https://docs.python.org/3/glossary.html#term-duck-typing)).
 
-**Ordinary Rust generics dispatch statically.** A call through `T: Describe` is compiled once per concrete type and
+**Ordinary Rust generics dispatch statically.** A call through `T: HasStaticStringFor<FooKey>` is compiled once per concrete type and
 calls the implementation directly. CGP's contribution is therefore not static dispatch itself but a choice recorded
 per context in a table.
 
@@ -354,7 +354,7 @@ where
 }
 ```
 
-This is the expansion of `#[cgp_component(Greeter)]`, and the `Describe` blanket impl in
+This is the expansion of `#[cgp_component(Greeter)]`, and the fixed-key blanket impl of `HasStaticStringFor<FooKey>` in
 [type-level tables](../cgp/concepts/type-level-tables.md#prototype-chains) is the same impl in plain Rust. The
 component marker is the fixed key, which lets the blanket impl coexist with every provider; the consumer blanket
 impl, `impl<__Context__> CanGreet for __Context__ where __Context__: Greeter<__Context__>`, makes the context the first
