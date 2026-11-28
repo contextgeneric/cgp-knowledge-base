@@ -70,13 +70,13 @@ A type can answer a question by reading a table it is given:
 ```rust
 use core::marker::PhantomData;
 
-pub trait HasStaticString<Key> {
+pub trait HasStaticStringFor<Key> {
     fn static_string() -> &'static str;
 }
 
 pub struct Lookup<Table>(pub PhantomData<Table>);
 
-impl<Table, Key> HasStaticString<Key> for Lookup<Table>
+impl<Table, Key> HasStaticStringFor<Key> for Lookup<Table>
 where
     Table: HasEntry<Key>,
 {
@@ -96,13 +96,13 @@ An entry's value can answer the next question, which gives a two-step lookup:
 ```rust
 pub struct Forward<Table, KeyB>(pub PhantomData<(Table, KeyB)>);
 
-impl<Table, KeyA, KeyB> HasStaticString<KeyA> for Forward<Table, KeyB>
+impl<Table, KeyA, KeyB> HasStaticStringFor<KeyA> for Forward<Table, KeyB>
 where
     Table: HasEntry<KeyB>,
-    Table::Value: HasStaticString<KeyA>,
+    Table::Value: HasStaticStringFor<KeyA>,
 {
     fn static_string() -> &'static str {
-        <Table::Value as HasStaticString<KeyA>>::static_string()
+        <Table::Value as HasStaticStringFor<KeyA>>::static_string()
     }
 }
 ```
@@ -122,7 +122,7 @@ impl HasEntry<(FooKey, BarKey)> for MyTable {
 
 pub struct Redirect<Table, Prefix>(pub PhantomData<(Table, Prefix)>);
 
-impl<Table, Prefix, Key> HasStaticString<Key> for Redirect<Table, Prefix>
+impl<Table, Prefix, Key> HasStaticStringFor<Key> for Redirect<Table, Prefix>
 where
     Table: HasEntry<(Prefix, Key)>,
 {
@@ -178,7 +178,7 @@ The lookup's limits follow from its being trait resolution:
   override it.
 - **Cycles:** a lookup that needs its own answer overflows the solver; a table whose entry is a
   `Forward` back to the same table and key fails with ``E0275: overflow evaluating the requirement
-  `Forward<Loop, FooKey>: HasStaticString<FooKey>` ``. CGP meets the same limit with recursive types,
+  `Forward<Loop, FooKey>: HasStaticStringFor<FooKey>` ``. CGP meets the same limit with recursive types,
   as [rust-language-proposals.md](../../related-work/rust-language-proposals.md) works out.
 - **Fixed at compile time:** a table cannot be listed, iterated, or changed at runtime, and each lookup
   adds compile-time work.
