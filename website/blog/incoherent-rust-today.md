@@ -15,6 +15,8 @@ with explicit trait proofs would implement them directly.
   follow the discussion since. The first draft was committed at the end of March; the author keeps
   "April" as a rough timeline.
 - **Status**: Draft
+- **How it was made**: revision of a human-written draft by an agent; the footnote says the author drafted
+  the post and an agent revised it and checked its code and claims, and links the disclosure's blog-post section
 - **Publication**: after the documents it links, *Rust's own proposals* revised and a new *Traits
   without coherence* comparison, are published
 
