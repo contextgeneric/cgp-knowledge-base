@@ -62,8 +62,8 @@ Five movements, long because each is taken at the precision its audience expects
   a restriction.
 - **What CGP adds and the ideas it suggests:** named impls as first-class types and explicit context
   types, set against the author's own labelled sketches of how the proposals might extend, then
-  incoherent functions and abstract types as ideas for Incoherent Rust; zero-arity traits, written with
-  Nadrieril's `#[selfless]` attribute, follow the capabilities section;
+  incoherent functions and abstract types as ideas for Incoherent Rust; incoherent selfless traits,
+  written with Nadrieril's `#[selfless]` attribute, follow the capabilities section;
   a related-work paragraph that links the *Traits without coherence* comparison, with lessons drawn
   from Haskell, Cairo, Scala, modular implicits, and Boxy's sketch; and a conclusion split into what CGP
   solves, partially solves, and does not solve.
