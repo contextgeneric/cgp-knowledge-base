@@ -17,7 +17,7 @@ glossary answers *environmental context*. It exists because the vocabulary is us
 is defined: *environmental context* appears on some twenty-six pages and *blanket implementation* on
 some fifty-three, so each gets one definition those pages link to.
 
-The page has 71 terms in three alphabetical sections, CGP terms, Rust terms, and related concepts,
+The page has 72 terms in three alphabetical sections, CGP terms, Rust terms, and related concepts,
 each term an `###` with `toc_max_heading_level: 2`. The terms are linked from the pages that use them,
 first use per page in the body: some 440 links across 176 pages. *Extensible variant* and *impl-side
 dependency* have few glossary links because their uses already link their Concepts pages.

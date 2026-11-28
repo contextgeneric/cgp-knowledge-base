@@ -65,7 +65,8 @@ bounds the table on it, and `delegate_components!` writes an `IsProviderFor` imp
 author writes; it is generated for them.
 
 [Type-level tables](type-level-tables.md) explains, in plain Rust, how a trait with an associated type
-works as the table the provider blanket impl reads.
+works as the table the provider blanket impl reads, and its
+[prototype chains](type-level-tables.md#prototype-chains) section gives the blanket impl's own shape.
 
 ## In practice
 

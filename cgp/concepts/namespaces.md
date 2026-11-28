@@ -20,7 +20,9 @@ terminating is left for a context to supply.** Joining a namespace generates a f
 covering every key the namespace answers, so a direct entry for one of those keys overlaps it and is
 rejected with `E0119`, the
 [namespace override conflict](../errors/wiring/namespace-override-conflict.md) class, which catches
-the same mistake in a child namespace redefining an inherited key. So a namespace is designed around
+the same mistake in a child namespace redefining an inherited key. The same rule holds for one table, where
+a type cannot both answer a component and delegate it, as
+[type-level tables](type-level-tables.md#prototype-chains) shows. So a namespace is designed around
 what varies: it binds what every context agrees on, leaves the rest of the paths open, and each
 context, or each inheriting namespace, one per configuration, supplies those. Most of the wiring
 then comes for free and a context states only what makes it different.
