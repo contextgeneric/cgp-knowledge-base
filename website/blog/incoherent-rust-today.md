@@ -146,6 +146,10 @@ The collaboration paragraph drops CGP's risk of keeping its library encoding and
 library is a good outcome. The fork lasts only as long as the experiment. The closing thanks also name Nadrieril's
 and Boxy's review of the April draft and Nadrieril's clarification of his plans for explicit trait proofs.
 
+On the same day, at the author's request, *Grouping named impls* regained its closing example: the
+`delegate_components!` block that declares the `MyAppSerde` aggregate provider, which a revision before publication
+had cut to one entry quoted in prose. Its compiled counterpart returned to `example-code` with it.
+
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
 post about a live discussion dates fast; record the drift here instead. Record here too if the upstream
