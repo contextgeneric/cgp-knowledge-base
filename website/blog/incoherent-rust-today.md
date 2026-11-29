@@ -156,6 +156,12 @@ had replaced with prose, and their compiled counterparts returned to `example-co
 The sentences around each example now lead into it rather than repeat its comments, and the grouping example closes on
 the one wiring entry a context needs.
 
+The *Higher-order providers* sketch also writes its inner bound as `impl ItemSerializer: Serialize for T::Item`,
+following Boxy's syntax for naming the impl that satisfies a bound. A new sentence after it says that making
+`ItemSerializer` a parameter of `SerializeIterator` treats a named impl as a type, which the current designs do not
+describe. The CGP paragraph now opens by saying that CGP needs no such extension, because its providers are already
+types.
+
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
 post about a live discussion dates fast; record the drift here instead. Record here too if the upstream
