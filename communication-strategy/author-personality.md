@@ -47,7 +47,7 @@ what a long piece covers, and allow the subject the depth it needs.
 
 He establishes the problem before introducing a construct. The RustLab talk explains global trait
 lookup and why coherence is necessary before presenting CGP's approach. The
-[v0.8.0 draft](../website/blog/v0-8-0-release.md) shows a growing wiring table before introducing
+[v0.8.0 post](../website/blog/v0-8-0-release.md) shows a growing wiring table before introducing
 namespaces, and the [area tutorial](../website/tutorials/area-calculation.md) introduces constructs
 as answers to problems readers have just encountered. Explain existing tools fairly before showing
 where CGP helps.

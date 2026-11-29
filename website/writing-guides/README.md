@@ -15,8 +15,8 @@ wrong:
 - **Voice:** pages under `docs/` and the front page speak in the plain project voice, addressed to
   the reader, without first-person narration or an opinion attributed to a person; blog posts, the
   [release announcement](release-announcement.md) included, are first-person and candid in the
-  author's voice. The Contribute page's sponsorship section is the one docs exception and stays in
-  the author's voice. See [voice-and-register.md](../../communication-strategy/voice-and-register.md).
+  author's voice. The Contribute page's sponsorship section and the AI disclosure page's
+  responsibility sentence are the two docs exceptions and stay in the author's voice. See [voice-and-register.md](../../communication-strategy/voice-and-register.md).
 - **Frame:** CGP enhances Rust's trait system rather than replacing it, so "a superset of ordinary
   traits", "a library on stable Rust", and a sympathetic account of the trait system are essential
   on every page. See [identity.md](../../communication-strategy/identity.md).

@@ -6,8 +6,8 @@ review covers.
 ## Why disclosure needs a policy
 
 CGP must disclose its substantial use of AI. Agent-written documentation, the
-[public knowledge base](https://github.com/contextgeneric/cgp-knowledge-base), and `Co-Authored-By`
-commit trailers make that use visible. A disclosure should give readers an accurate account without
+[public knowledge base](https://github.com/contextgeneric/cgp-knowledge-base), and the model marker
+that opens each agent-written commit message make that use visible. A disclosure should give readers an accurate account without
 making them reconstruct it from repository history. The
 [honesty rule](../AGENTS.md#a-public-repository) applies to process as well as technical claims.
 
@@ -53,8 +53,9 @@ include matching documentation changes, under the
 [synchronization rule](../AGENTS.md#the-synchronization-rule).
 
 The public repository exposes the process for inspection. Readers can consult the authoring rules,
-document catalog, and commit history, including trailers that identify AI co-authorship. This record
-helps explain how a page was produced; it does not prove every statement is correct.
+document catalog, and commit history, including the model markers that identify agent-written
+commits. This record helps explain how a page was produced; it does not prove every statement is
+correct.
 
 The author directs the work and remains accountable for publication. He sets the rules, chooses what
 gets written, and reads the pages that carry the argument. He does not read every line of every
@@ -95,10 +96,11 @@ AI assists with correctness checks, quality review, and proc-macro implementatio
 the design and directs and reviews the implementation work. Say both: he decides what CGP's
 constructs mean, and agents sometimes help implement them.
 
-Avoid the unqualified claim that the library is entirely hand-written. The `cgp` history includes AI
-co-authorship trailers on proc-macro work. Those records are useful disclosure, but a trailer alone
-does not distinguish design from implementation or establish how much review occurred. Describe
-those responsibilities directly.
+Avoid the unqualified claim that the library is entirely hand-written. The `cgp` history records AI
+co-authorship on proc-macro work, in `Co-Authored-By` trailers on older commits and a model marker on
+newer ones. Those records are useful disclosure, but a trailer or marker
+alone does not distinguish design from implementation or establish how much review occurred.
+Describe those responsibilities directly.
 
 ## The knowledge base behind the first level
 

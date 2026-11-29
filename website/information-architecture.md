@@ -238,7 +238,7 @@ Three questions, asked in order, settle where a page goes:
    changed is the exception: it is dated but a docs page, under Release notes, because an upgrader
    looks it up rather than reads it as a story.
 3. **Whose voice?** The author's first person means the blog, with Contribute's sponsorship section
-   as the one standing exception.
+   and the disclosure page's responsibility sentence as the two standing exceptions.
 
 The obligations that come with a new page, its record, a guide for a new kind, and its provenance
 note, are in [the rules for records](README.md#rules-for-records) and the website's
