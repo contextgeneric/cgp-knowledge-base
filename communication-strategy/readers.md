@@ -182,8 +182,9 @@ a language-design claim. Avoid positioning CGP as a competitor to language impro
 
 ## What nearly every reader shares
 
-Help readers judge whether the abstraction solves a problem they have. Show the implementation
-choice, where the compiler checks it, and what extra code or knowledge it requires.
+Help readers see whether the abstraction solves a problem they have. Show the implementation choice
+and where the compiler checks it; the extra code and knowledge it requires belong on the evaluation
+pages that [messaging.md](messaging.md#tone-and-costs-by-surface) names.
 
 Explain recurring sources of confusion when the passage raises them: provider selection is static,
 CGP builds on ordinary Rust traits, and using a construct does not require learning every generated

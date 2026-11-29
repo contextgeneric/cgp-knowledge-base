@@ -141,7 +141,9 @@ private type usable in a public method signature.
 
 The recorded reception of CGP is small and mixed-to-skeptical. The observations below summarize
 recurring reactions without identifying readers. They guide revisions but do not quantify the
-opinions of the wider Rust community.
+opinions of the wider Rust community. They inform the answers in
+[claims.md](claims.md#the-objections-readers-bring), not the tone of a piece, which
+[messaging.md](messaging.md#tone-and-costs-by-surface) sets.
 
 Lobsters and the Rust subreddit have provided more substantive discussion than Hacker News in the
 project's observed reception. Low engagement on Hacker News alone says little about the idea:
@@ -243,6 +245,11 @@ Track these signals where they are available:
   [above](#search-demand) and analyzed in the website section's
   [SEO strategy](../website/seo.md). Nothing equivalent exists for Bing, Kagi, or Brave, so claims
   about those engines still rest on hand checks. Keep raw exports outside this repository.
+
+Check the tone that [messaging.md](messaging.md#tone-and-costs-by-surface) sets with the awareness
+signal: compare the first replies to posts written under it, how-questions against dismissals, and
+record the pattern here without linking threads or quoting readers. One post is too small a sample to
+change the rule; a pattern across several posts is the signal to revise it.
 
 Establish a baseline before attributing a change to a piece. Collect a signal only when it can
 inform a decision. Update the standing guidance when findings change it; repeated confirmation

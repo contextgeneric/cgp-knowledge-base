@@ -138,7 +138,7 @@ the naming rule exempts them.
   [orientation.md](orientation.md#the-overview) for the Overview.
 - **Style:** natural style for both, as for every page.
 - **Strategy:** [claims.md](../../communication-strategy/claims.md)'s
-  [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain),
+  [openings](../../communication-strategy/claims.md#openings),
   [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes),
   [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
   [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
@@ -153,7 +153,7 @@ the naming rule exempts them.
 
 - **Guide:** [explanation.md](explanation.md), in natural style.
 - **Strategy:**
-  [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain),
+  [openings](../../communication-strategy/claims.md#openings),
   [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes), and
   [the objections](../../communication-strategy/claims.md#the-objections-readers-bring);
   [readers by Rust experience](../../communication-strategy/readers.md#readers-by-rust-experience) and
@@ -174,7 +174,7 @@ the naming rule exempts them.
   and [the teaching discipline](../../communication-strategy/readers.md#the-teaching-discipline);
   [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and
   [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer);
-  [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain);
+  [openings](../../communication-strategy/claims.md#openings);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder);
   [what we watch](../../communication-strategy/evidence.md#what-we-watch),
   for the activation measure; and

@@ -9,7 +9,7 @@ Keep a problem, its strength, its objection, and its boundary consistent: a chan
 change to the others. [readers.md](readers.md) identifies who brings each problem, and
 [vocabulary.md](vocabulary.md) governs the terms.
 
-## Leading with the pain
+## Openings
 
 Open first-contact content on the payoff, with the problem compressed into one clause, and open a body section on
 the problem before the construct. The front page models the opening: its two code windows say "Rust rejects the

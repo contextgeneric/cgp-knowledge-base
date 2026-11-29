@@ -15,7 +15,7 @@ Settle these choices before drafting:
   tone and what it says about costs.
 - **Reader:** the profile in [readers.md](readers.md) whose problem the piece answers.
 - **Opening:** the payoff or a concrete result for a first-contact piece, as
-  [claims.md](claims.md#leading-with-the-pain) describes, and a problem the reader recognizes for a body section.
+  [claims.md](claims.md#openings) describes, and a problem the reader recognizes for a body section.
 - **Depth:** the format's and the reader's needs; a long piece states its scope first.
 - **Next step:** one action the reader is ready to take, from [the conversion ladder](#the-conversion-ladder); a
   README may serve both a reader trying the code and an evaluator.
@@ -43,13 +43,13 @@ explanation rather than repetition.
 
 ## The README and project front matter
 
-Treat a README as the front page's row: an enthusiastic opening, a confident body, and one short, objective section
-for the costs and the maturity. Use the project voice, in natural style, and make the first screen say what the
+Write a README under its row of [the tone-and-costs table](messaging.md#tone-and-costs-by-surface): an
+enthusiastic opening, a confident body, and one short, objective section for the costs and the maturity. Use the project voice, in natural style, and make the first screen say what the
 project does: the settled descriptor beneath the name, a short reassurance line, installation, and code early.
 Keep any feature summary compact, so readers reach the example before a full panel.
 
-State that the library uses stable Rust, link readers trying it to the Quickstart and evaluators to the cost section,
-and use the [headline features](messaging.md#the-headline-feature-set) for a fuller panel.
+State that the library uses stable Rust, link readers trying it to the Quickstart and evaluators to the README's cost
+section and the front page's, and use the [headline features](messaging.md#the-headline-feature-set) for a fuller panel.
 
 Check every README surface a release exposes. The repository's root README and the file a crate's `Cargo.toml`
 `readme` field selects may differ, so inspect the manifest; check the package page and the Rustdoc entry
