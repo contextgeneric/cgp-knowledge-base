@@ -14,7 +14,7 @@ change to the others. [readers.md](readers.md) identifies who brings each proble
 Open first-contact content on the payoff, with the problem compressed into one clause, and open a body section on
 the problem before the construct. The front page models the opening: its two code windows say "Rust rejects the
 overlapping implementations" and "With CGP, both encoders compile". A problem holds a reader's attention when it reaches
-the payoff within a sentence; an opening that stays on it reads as a complaint about Rust.
+the payoff within a sentence. An opening that stays on it reads as a complaint about Rust.
 
 In the body, show a recognizable workaround, then a small, fair before-and-after, so a feature arrives as the
 answer to a problem the reader has just seen. Use the modern idioms the `/cgp` skill and
@@ -92,7 +92,7 @@ implementation program-wide.
 
 A CGP provider implements a provider trait on its own marker type, with the foreign target supplied as a
 parameter, so a local context can select behavior for a foreign type without wrapping it. CGP does not make an
-arbitrary `impl ForeignTrait for ForeignType` legal; it offers a different arrangement of provider traits and local
+arbitrary `impl ForeignTrait for ForeignType` legal. It offers a different arrangement of provider traits and local
 choices. Use this opening for library authors and experienced Rust developers, supported by
 [coherence](../cgp/concepts/coherence.md) and the hand-written patterns in [evidence.md](evidence.md).
 
@@ -103,7 +103,7 @@ consumer method while wiring selects the implementation. The
 [object-storage example](voice.md#canonical-examples-diagrams-and-diffs) carries it: `FetchS3Object` reads the
 application's S3 client and bucket, `FetchLocalObject` reads files from a folder the test context names, and the
 provider marker types hold none of that state. Introduce `App` and `TestApp` as environmental contexts that hold
-each application's choices and data; `CanFetchStorageObject` is self-targeted, because fetching a stored object is an
+each application's choices and data. `CanFetchStorageObject` is self-targeted, because fetching a stored object is an
 operation on the application. The [profile-picture example](../examples/profile-picture.md) holds verified code.
 
 ### Feature flags and existing variation
@@ -135,7 +135,7 @@ split worthwhile.
 ### Structural programming
 
 CGP derives encode a type's fields or variants as type-level data, so builders, serializers, and visitors can be
-reusable and statically checked; see [extensible records](../cgp/concepts/extensible-records.md) and
+reusable and statically checked. See [extensible records](../cgp/concepts/extensible-records.md) and
 [extensible variants](../cgp/concepts/extensible-variants.md). State the opt-in requirement beside the benefit: this
 is compile-time structural reflection encoded in types, not runtime introspection, and the operation still does its
 own work, such as reading fields or serializing values.
@@ -207,7 +207,7 @@ claim.
 
 ## The strengths worth advertising
 
-Advertise a strength with its mechanism and the scope that keeps it true; the general costs stay on the evaluation
+Advertise a strength with its mechanism and the scope that keeps it true. The general costs stay on the evaluation
 pages. The [confident claims](messaging.md#the-confident-claims) are the short forms a writer states anywhere.
 
 - **Static provider selection:** wiring resolves at compile time and uses statically dispatched calls, without a
@@ -219,7 +219,7 @@ pages. The [confident claims](messaging.md#the-confident-claims) are the short f
 - **Inspectable choices:** "the application names its provider in a wiring table". Defaults, namespaces, and
   forwarding can add steps to the lookup, so explain them when present.
 - **Checked dependencies:** a provider declares its requirements through bounds and attributes, and a component use
-  or a `check_components!` assertion forces them to be checked; the delegation entry alone does not.
+  or a `check_components!` assertion forces them to be checked. The delegation entry alone does not.
   Checks are code the writer supplies, and their raw diagnostics can be verbose.
 - **Limited access through the context:** a generic provider uses the operations its bounds name rather than every
   field of a concrete application, which helps even in one application. It is not a sandbox: ordinary functions can
@@ -231,8 +231,8 @@ pages. The [confident claims](messaging.md#the-confident-claims) are the short f
 - **Abstract types:** generic code names an associated error, scalar, or runtime type and lets the context supply
   it, which simplifies intermediate signatures without removing every generic, bound, or visibility requirement.
   Say "the context determines the type".
-- **Type-level shapes:** an opted-in type exposes field or variant information to statically checked generic code;
-  state the derive requirement, and do not suggest that compile-time metadata makes the operation free.
+- **Type-level shapes:** an opted-in type exposes field or variant information to statically checked generic code.
+  State the derive requirement, and do not suggest that compile-time metadata makes the operation free.
 - **Stable Rust:** CGP is a library, not a compiler fork or a language proposal. The optional `cargo-cgp` tool sets
   up its own pinned nightly, and stable compilation does not establish production maturity.
 
@@ -240,11 +240,11 @@ Blanket extension traits introduce the foundation for readers who know them: the
 `StreamExt` shows how a generic impl adds methods to existing types, and CGP adds separate providers and
 context-specific selection. Higher-order providers suit readers composing constrained functions: a type alias can
 name `ScaledAreaCalculator<RectangleAreaCalculator>` without repeating its bounds, which must still hold when the
-provider is checked or used; see [higher-order providers](../cgp/concepts/higher-order-providers.md).
+provider is checked or used. See [higher-order providers](../cgp/concepts/higher-order-providers.md).
 
 ## The objections readers bring
 
-Answer an objection the reader raised, granting its valid part, then showing the mechanism; volunteer none the
+Answer an objection the reader raised, granting its valid part, then showing the mechanism. Volunteer none the
 reader did not raise. Distinguish a mistaken comparison from a real cost, and use
 [evidence.md](evidence.md#cgps-reception) for observed reception rather than assuming every reader raises every
 objection.
@@ -280,13 +280,13 @@ general openings, because a landing page that leads on AI reads to a general Rus
 Keep agent support separate from AI authorship: help using CGP belongs here, and claims about how CGP is built follow
 [ai-disclosure.md](ai-disclosure.md). The website's "AI" navigation entry labels the section that holds the skill,
 the knowledge-base pages, and the disclosure page, under
-[information-architecture.md](../website/information-architecture.md#the-target-page-inventory); the label permits
+[information-architecture.md](../website/information-architecture.md#the-target-page-inventory). The label permits
 navigation, not an AI-led pitch.
 
 ## When not to reach for CGP
 
 Recommend the simplest abstraction that solves the actual problem. This section is the full decision guide for the
-evaluation pages; other surfaces link it rather than restate it. Provider wiring is most useful when
+evaluation pages. Other surfaces link it rather than restate it. Provider wiring is most useful when
 interchangeable or reusable implementations justify explicit selection, and other constructs, such as `#[cgp_fn]`,
 help without a wiring table.
 

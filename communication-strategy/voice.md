@@ -4,7 +4,7 @@ Write CGP's documentation in the project's voice and its blog posts in the autho
 enthusiasm about results the piece shows, and limits where the surface asks for them.
 
 The author's stated preferences govern the whole section: when another rule conflicts with one, correct that rule.
-[messaging.md](messaging.md) sets the tone and costs for each surface; this document says how the voice carries
+[messaging.md](messaging.md) sets the tone and costs for each surface. This document says how the voice carries
 them.
 
 ## Who the author is
@@ -16,7 +16,7 @@ inference infrastructure at [Tensordyne](https://www.tensordyne.ai/).
 
 CGP grew from his work on the [Hermes IBC relayer](https://github.com/informalsystems/hermes) at
 [Informal Systems](https://informal.systems/), beginning around July 2022. A large `ChainHandle` trait led him to use
-blanket implementations for dependency injection; that work developed into the
+blanket implementations for dependency injection. That work developed into the
 [Hermes SDK](https://github.com/informalsystems/hermes-sdk/). His earlier projects included a JavaScript component
 system and a Haskell algebraic-effects library using implicit parameters. The
 [launch post](../website/blog/early-preview-announcement.md) records this background.
@@ -28,7 +28,7 @@ readers to help direct his effort without promising coverage he cannot provide.
 ## How he writes
 
 Stated preferences take priority over observed habits. The [blog corpus](../website/blog/README.md), the RustLab
-transcript, and the [site pages](../website/pages/README.md) show habits; the preferences in the next section are
+transcript, and the [site pages](../website/pages/README.md) show habits. The preferences in the next section are
 decisions he gave directly. An observed habit describes the corpus and allows departures where a new piece needs
 them.
 
@@ -37,11 +37,11 @@ His published work shows these habits:
 - **Detailed explanations with a clear entry.** The [Hypershell announcement](../website/blog/hypershell-release.md)
   runs long and opens with a reading-time estimate and a section preview, so a long piece states its scope first.
 - **The problem before the construct.** The RustLab talk explains global trait lookup and why coherence is necessary
-  before presenting CGP's approach; the [v0.8.0 post](../website/blog/v0-8-0-release.md) shows a growing wiring
-  table before introducing namespaces; the [area tutorial](../website/tutorials/area-calculation.md) introduces
+  before presenting CGP's approach. The [v0.8.0 post](../website/blog/v0-8-0-release.md) shows a growing wiring
+  table before introducing namespaces. The [area tutorial](../website/tutorials/area-calculation.md) introduces
   constructs as answers to problems the reader has just met.
 - **Limits as part of the explanation.** The Hypershell post covers learning, diagnostics, dynamic loading, and
-  compile times, and separates rough experiments from firm findings; the
+  compile times, and separates rough experiments from firm findings. The
   [new-website post](../website/blog/new-website.md) describes the limits of LLM-produced design. Keep a feature's
   known limits where the feature is explained, and the general costs on the surfaces
   [messaging.md](messaging.md#tone-and-costs-by-surface) gives them.
@@ -65,22 +65,22 @@ The author's stated preferences govern recurring choices in public writing:
   reader plainly without first-person narration. Blog posts use his personal voice. Preserve the personal
   sponsorship section on the [Contribute page](https://contextgeneric.dev/docs/contribute).
 - **Be enthusiastic at first contact and objective in the technical material.** Social posts, post openings, and
-  the front page's hero lead with what works; individual posts and social posts do not repeat CGP's general
+  the front page's hero lead with what works. Individual posts and social posts do not repeat CGP's general
   downsides, which stay on the evaluation pages that [messaging.md](messaging.md#tone-and-costs-by-surface) names.
   (Author, 2026-11-29.)
 - **Keep the settled tag line and framing.** [messaging.md](messaging.md#the-tag-line) owns the wording, including
   ordinary direct implementations and gradual adoption.
 - **Name the project on every page, and echo the line rather than repeat it,** under
-  [the naming rule](messaging.md#the-naming-rule); the skill pages and published posts are exempt.
+  [the naming rule](messaging.md#the-naming-rule). The skill pages and published posts are exempt.
 - **Give the homepage a clear purpose.** Help readers understand CGP and its benefits, then direct them to teaching
   material, following the [homepage guide](../website/writing-guides/homepage.md).
 - **Preserve the background when revising a draft.** Retain his account of earlier challenges, attempted solutions,
-  and personal time constraints where they explain why a change matters; a reorganized release post keeps that
+  and personal time constraints where they explain why a change matters. A reorganized release post keeps that
   account rather than becoming a list of new features.
 - **Move extended explanations to dedicated pages.** A homepage section that needs essay-length treatment links an
   explanation page, which the writing guides identify.
 - **Use frameworks selectively.** Apply useful ideas from Diátaxis and other methods without treating every rule as
-  binding; CGP tutorials may explain internals when readers need that to trust the macros.
+  binding. CGP tutorials may explain internals when readers need that to trust the macros.
 - **Support both tutorial approaches.** First-principles tutorials use simple examples, such as
   [area calculation](../website/tutorials/area-calculation.md), and applied tutorials build something practical
   without explaining every mechanism, following the [tutorial guide](../website/writing-guides/tutorial.md).
@@ -106,7 +106,7 @@ history and first-person narration out, except for the exceptions below. A tutor
 reader working through an example together.
 
 **Author voice** is personal and first-person. Blog posts may explain how an idea arose, express excitement or
-uncertainty, thank readers, or ask for direction. Preserve those choices when revising a human draft; consistency
+uncertainty, thank readers, or ask for direction. Preserve those choices when revising a human draft. Consistency
 across the site does not require making a personal account sound institutional.
 
 Two docs passages use the author's voice on purpose: the Contribute page's sponsorship section, with its personal
@@ -141,11 +141,11 @@ Explain CGP as a knowledgeable colleague would: carefully, with familiar words a
 claim, in both voices.
 
 Name the construct, operation, or limitation behind an abstract claim. Show the wiring entry behind "explicit", the
-generated call behind "static dispatch", or a verified diagnostic behind "difficult errors"; the evidence makes the
+generated call behind "static dispatch", or a verified diagnostic behind "difficult errors". The evidence makes the
 claim assessable. Remove an adjective or adverb that adds neither meaning nor a needed qualification.
 
 Give an explanation the length its subject needs, and state a long piece's scope near the start. Simplify the entry
-without removing advanced material that belongs on the page; the
+without removing advanced material that belongs on the page. The
 [website rules](../website/writing-guides/README.md#layering-the-depth) set that obligation by page type.
 
 Use literal, accessible English in agent-drafted pages: technical knowledge does not imply familiarity with English
@@ -157,11 +157,11 @@ natural style for public pages.
 ## Explaining CGP
 
 Introduce a construct as an answer to a problem the reader recognizes. Explain the ordinary Rust approach fairly,
-show where it becomes insufficient for the example, then show what CGP changes; the area tutorial and the RustLab
+show where it becomes insufficient for the example, then show what CGP changes. The area tutorial and the RustLab
 account model that progression.
 
 Show expansions where they explain or justify the abstraction. A first-principles explanation can start with an
-explicit impl and then replace it with a macro; an applied introduction can start with the recommended syntax and
+explicit impl and then replace it with a macro. An applied introduction can start with the recommended syntax and
 explain the generated code once the reader has a working model. Neither requires opening every introduction with
 raw provider traits.
 
@@ -202,7 +202,7 @@ runtime claim arrives without a basis. The revision starts with the choice the r
 > selection requires no runtime lookup.
 
 It connects known roles before the macro name, says when selection happens, and limits the runtime claim to that
-selection; the generated traits can follow once the reader understands what they implement, per
+selection. The generated traits can follow once the reader understands what they implement, per
 [the wiring-table guidance](readers.md#the-wiring-table-and-its-machinery).
 
 ## Canonical examples, diagrams, and diffs
@@ -214,7 +214,7 @@ introducing another domain:
   wiring. The basic example uses a value context and a self-targeted component. If the value moves into a
   parameter, explain that change beside the code.
 - **Greeter:** a method reads an implicit `name` from `Person`, then works on another matching context. Hello World
-  uses `#[cgp_fn]`; component examples introduce `CanGreet` and a provider.
+  uses `#[cgp_fn]`. Component examples introduce `CanGreet` and a provider.
 - **Area calculation:** `Rectangle`, `Circle`, area providers, and a scaling wrapper introduce provider reuse and
   higher-order composition.
 - **Object storage:** the example for test and production implementations. `App` fetches stored files from Amazon
@@ -271,8 +271,8 @@ carries it, but a local revision is not permission to rewrite the site.
 
 Docs pages describe current behavior and are corrected in place, apart from the release notes, which describe one
 release each. Published blog posts are dated records under the restrictions in
-[the website's AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts);
-record their drift in their internal documents rather than updating historical code or claims.
+[the website's AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts),
+so record their drift in their internal documents rather than updating historical code or claims.
 
 Preserve passages that deliberately carry the author's personal voice, such as the sponsorship section and personal
 statements about capacity. Follow the page's provenance record and the [AI disclosure policy](ai-disclosure.md)

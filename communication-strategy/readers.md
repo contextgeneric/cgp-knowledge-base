@@ -138,8 +138,8 @@ takes work. Use [claims.md](claims.md) and [evidence](evidence.md) rather than p
 effortless migration or production readiness.
 
 **Enthusiasts and curious readers** want to see what CGP makes possible. Give them a striking
-result, the idea behind it, and a route into the Concepts pages, the comparisons, and contribution;
-they read for the idea rather than for an adoption decision.
+result, the idea behind it, and a route into the Concepts pages, the comparisons, and contribution.
+They read for the idea rather than for an adoption decision.
 
 ### The reader who doubts agent-written documentation
 

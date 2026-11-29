@@ -65,7 +65,7 @@ Use the settled descriptor at first contact:
 
 > A language extension for Rust, with pluggable trait implementations at compile-time.
 
-Put it beneath the project name on the homepage and README, and use or echo it in talks and posts; other pages use
+Put it beneath the project name on the homepage and README, and use or echo it in talks and posts. Other pages use
 the short forms in [the naming rule](#the-naming-rule). Keep the wording consistent. If readers repeatedly
 misinterpret it, reassess the shared guidance from that reception rather than inventing a new descriptor for each
 piece.
@@ -73,7 +73,7 @@ piece.
 Each phrase answers a first-contact question:
 
 - **"A language extension for Rust"** names the category. CGP provides macros and library constructs that expand
-  to ordinary Rust; it requires neither a compiler fork nor a new grammar. "A language" or "a superset of Rust"
+  to ordinary Rust. It requires neither a compiler fork nor a new grammar. "A language" or "a superset of Rust"
   overstates what a macro library provides.
 - **"Pluggable"** names interchangeable implementations selected per context. "Reusable" alone misses that
   distinction, because ordinary traits already support reuse. Keep "pluggable" in the tag line even where
@@ -105,7 +105,7 @@ Explain these facts early.
 
 CGP also composes with familiar ways of representing variation. A context may contain generics, enums, or trait
 objects while selecting its providers statically, and developers choose which variations deserve separate context
-types; [claims.md](claims.md#the-objections-readers-bring) answers the configuration objection.
+types. [claims.md](claims.md#the-objections-readers-bring) answers the configuration objection.
 
 Explain Rust's existing mechanisms fairly and sympathetically before showing what CGP adds. "A library on stable
 Rust" and "adopt it one component at a time" support both accuracy and gradual adoption.
@@ -113,7 +113,7 @@ Rust" and "adopt it one component at a time" support both accuracy and gradual a
 ## The pitch
 
 Follow the tag line with reassurance, a concrete example, and enough breadth for the format. The homepage and
-README use a short identity block; a problem-led article can establish its problem first.
+README use a short identity block. A problem-led article can establish its problem first.
 
 The reassurance line says how CGP fits a Rust project:
 
@@ -135,7 +135,7 @@ explain the rest of the breadth claim.
 ### The pitch at three lengths
 
 First-contact writing needs the pitch at three lengths, whatever the channel. These forms use only the confident
-claims; adapt them rather than paste them:
+claims. Adapt them rather than paste them:
 
 - **One line:** "With CGP, two trait implementations that Rust rejects as overlapping both compile, and each type
   picks the one it uses, at compile time, on stable Rust."
@@ -172,12 +172,12 @@ the line's idea to what the page explains, in a short form that keeps its words:
 Write the short form into the page's own explanation rather than pasting one sentence onto every page, and leave it
 out where the page's subject has nothing to do with choosing an implementation. Where "pluggable" could suggest
 runtime plugins, say nearby that the choice is made at compile time. One mention of the name and one of the line's
-idea are enough; neither is a keyword to repeat.
+idea are enough. Neither is a keyword to repeat.
 
 ## The headline feature set
 
 Use these features in this order on a full feature panel, each with a title and one or two sentences. The front
-page shows the first four, because its reassurance line already states *Still Ordinary Rust*; a panel without that
+page shows the first four, because its reassurance line already states *Still Ordinary Rust*. A panel without that
 line, such as the Overview's, shows all five.
 
 | Feature | Public wording |
@@ -194,7 +194,7 @@ Keep each feature's scope beside it:
   so name its actual role when introducing code, following
   [vocabulary.md](vocabulary.md#qualifying-a-context-and-a-target).
 - **Type-Safe Wiring** pairs with `check_components!` or a use of the component, because a delegation entry alone
-  does not check its provider's dependencies; see [check traits](../cgp/concepts/check-traits.md).
+  does not check its provider's dependencies. See [check traits](../cgp/concepts/check-traits.md).
 - **Portability** belongs in *Abstract Over Every Dependency*, for the systems programmer choosing a runtime, and
   signature simplification in the breadth line, for the maintainer whose layers repeat type parameters.
 - **Feature titles** name the concrete strength. Avoid leading with "modular", "macros", or "magic", and use

@@ -16,8 +16,8 @@ Settle these choices before drafting:
 - **Reader:** the profile in [readers.md](readers.md) whose problem the piece answers.
 - **Opening:** the payoff or a concrete result for a first-contact piece, as
   [claims.md](claims.md#openings) describes, and a problem the reader recognizes for a body section.
-- **Depth:** the format's and the reader's needs; a long piece states its scope first.
-- **Next step:** one action the reader is ready to take, from [the conversion ladder](#the-conversion-ladder); a
+- **Depth:** the format's and the reader's needs. A long piece states its scope first.
+- **Next step:** one action the reader is ready to take, from [the conversion ladder](#the-conversion-ladder). A
   README may serve both a reader trying the code and an evaluator.
 
 ## The link-aggregator launch post
@@ -37,8 +37,8 @@ scope up front and preview the sections.
 
 Develop one running example from a concrete problem. Begin with familiar Rust where possible, introduce each CGP
 construct when it solves a problem the reader has seen, and show relevant generated code before expecting readers to
-debug it. State the limits specific to the argument, such as missing behavior and open questions, where they matter;
-the [Hypershell post](../website/blog/hypershell-release.md) is a long-form example whose length carries
+debug it. State the limits specific to the argument, such as missing behavior and open questions, where they matter.
+The [Hypershell post](../website/blog/hypershell-release.md) is a long-form example whose length carries
 explanation rather than repetition.
 
 ## The README and project front matter
@@ -52,7 +52,7 @@ State that the library uses stable Rust, link readers trying it to the Quickstar
 section and the front page's, and use the [headline features](messaging.md#the-headline-feature-set) for a fuller panel.
 
 Check every README surface a release exposes. The repository's root README and the file a crate's `Cargo.toml`
-`readme` field selects may differ, so inspect the manifest; check the package page and the Rustdoc entry
+`readme` field selects may differ, so inspect the manifest. Check the package page and the Rustdoc entry
 separately, since crate-level Rustdoc may come from source attributes.
 
 Give each entry page enough substance to justify its links: a tag line, useful code, and a clear documentation link
@@ -78,10 +78,10 @@ lengths](messaging.md#the-pitch-at-three-lengths), and end on a confident call t
 
 Describe each alternative as its users would recognize it, including where it is the better choice. Use
 [related-work](../related-work/README.md) for the comparison and [claims.md](claims.md#when-not-to-reach-for-cgp)
-for CGP's boundary; this format belongs to the objective row of the tone table.
+for CGP's boundary. This format belongs to the objective row of the tone table.
 
-Compare the same attributes across tools. A table works when its rows explain actual differences and trade-offs;
-avoid criteria chosen to make CGP win, and end with guidance for the reader's case rather than a universal verdict.
+Compare the same attributes across tools. A table works when its rows explain actual differences and trade-offs.
+Avoid criteria chosen to make CGP win, and end with guidance for the reader's case rather than a universal verdict.
 Explain both the useful analogy and where it stops, especially for type classes, ML modules, and effects.
 
 The website's comparison pages are the standing form of this piece, and the

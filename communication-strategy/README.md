@@ -3,7 +3,7 @@
 This section guides public writing about CGP: what to lead with, how enthusiastic or objective to be on each
 surface, how to explain unfamiliar ideas, and how to keep the author's voice.
 
-Use it for landing pages, tutorials, READMEs, blog posts, talks, and social posts; every public-facing document
+Use it for landing pages, tutorials, READMEs, blog posts, talks, and social posts. Every public-facing document
 follows it. The technical sections explain how CGP works, and this section helps writers present it to a particular
 reader. Read [writing-guide.md](writing-guide.md) for the authoring rules.
 
@@ -59,7 +59,7 @@ others that the piece needs. Each subject has one owning document:
   barriers, and ways to test the model.
 - [Formats](formats.md): guidance for launch posts, deep dives, READMEs, talks, social posts, and comparisons,
   with titles, calls to action, the conversion ladder, and model drafts.
-- [Vocabulary](vocabulary.md): CGP terms, the context and target qualifiers, and the words to avoid; it resolves
+- [Vocabulary](vocabulary.md): CGP terms, the context and target qualifiers, and the words to avoid. It resolves
   wording disagreements and feeds the public glossary.
 - [Evidence](evidence.md): survey findings, relevant discussions, summarized CGP reception, search demand, what the
   project watches, and dated sources.
@@ -69,7 +69,7 @@ others that the piece needs. Each subject has one owning document:
 ## Applying the guidance
 
 The [website section](../website/README.md) turns this strategy into page-specific guidance and records of published
-work. Start with its [writing guides](../website/writing-guides/README.md) when drafting for the site; the
+work. Start with its [writing guides](../website/writing-guides/README.md) when drafting for the site. The
 [homepage](../website/writing-guides/homepage.md), [tutorial](../website/writing-guides/tutorial.md), and
 [comparison page](../website/writing-guides/related-work.md) guides own those formats' detailed requirements.
 
@@ -82,5 +82,5 @@ and reception, keeping publication distinct from evidence of success.
 ## Relationship to related work
 
 Read [related-work](../related-work/README.md) alongside this section when preparing a comparison. Those documents
-explain an external idea faithfully, record what its users value or dislike, and compare it with CGP; this section
+explain an external idea faithfully, record what its users value or dislike, and compare it with CGP. This section
 turns those findings into guidance for an audience.

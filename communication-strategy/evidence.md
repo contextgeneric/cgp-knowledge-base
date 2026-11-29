@@ -249,7 +249,7 @@ Track these signals where they are available:
 Check the tone that [messaging.md](messaging.md#tone-and-costs-by-surface) sets with the awareness
 signal: compare the first replies to posts written under it, how-questions against dismissals, and
 record the pattern here without linking threads or quoting readers. One post is too small a sample to
-change the rule; a pattern across several posts is the signal to revise it.
+change the rule, but a pattern across several posts is the signal to revise it.
 
 Establish a baseline before attributing a change to a piece. Collect a signal only when it can
 inform a decision. Update the standing guidance when findings change it; repeated confirmation
