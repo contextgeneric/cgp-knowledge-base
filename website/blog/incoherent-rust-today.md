@@ -71,13 +71,15 @@ Five movements, long because each is taken at the precision its audience expects
   from Haskell, Cairo, Scala, modular implicits, and Boxy's sketch; and a conclusion split into what CGP
   solves, partially solves, and does not solve.
 
-**The conclusion's close:** CGP is a testing ground for Incoherent Rust, not the compiler's mechanism; if
-these features land, parts of the CGP library become unnecessary while its patterns stay valuable. The
-author would be interested in working with the Rust compiler team, if there is an opportunity, so that
-Incoherent Rust supports CGP's features; otherwise CGP risks keeping its library encoding. If explicit
-trait proofs reach nightly, the author would like to try an experimental fork of Rust that implements
-CGP's features in the compiler and desugars them into the dictionary-passing intermediate
-representation, so the experiment need not wait for Incoherent Rust's design. The post ends by thanking the authors whose posts the discussion rests on.
+**The conclusion's close:** CGP is a testing ground for Incoherent Rust, not the compiler's mechanism; if these
+features land, parts of the CGP library become unnecessary while its patterns stay valuable. The author would be
+glad to work with the Rust compiler team on CGP's features, if the team is open to it, as a chance to bring CGP
+and Incoherent Rust closer together. The post calls that collaboration an opportunity rather than a request, and
+says that CGP remaining a language extension built as a library on top of Rust is a good outcome too. If explicit
+trait proofs reach nightly, the author would like to try a temporary fork of Rust that implements CGP's features
+in the compiler and desugars them into the dictionary-passing intermediate representation. The fork lasts only as
+long as the experiment, which need not wait for Incoherent Rust's design. The post ends by thanking the authors
+whose posts the discussion rests on.
 
 ## How it relates to the knowledge base
 
@@ -136,6 +138,11 @@ they compile in
 with the rejected struct-binding snippet as a compile-fail fixture there.
 
 ## Maintaining it
+
+On 2026-11-29, after publication, the author revised three passages of the conclusion in place, as an
+exception to the rule below. The sentence on CGP's goal now says its patterns "could", rather than "should",
+become idiomatic Rust. The collaboration paragraph drops CGP's risk of keeping its library encoding and says
+instead that remaining a library is a good outcome. The fork lasts only as long as the experiment.
 
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
