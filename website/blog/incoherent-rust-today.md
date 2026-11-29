@@ -79,7 +79,8 @@ says that CGP remaining a language extension built as a library on top of Rust i
 trait proofs reach nightly, the author would like to try a temporary fork of Rust that implements CGP's features
 in the compiler and desugars them into the dictionary-passing intermediate representation. The fork lasts only as
 long as the experiment, which need not wait for Incoherent Rust's design. The post ends by thanking the authors
-whose posts the discussion rests on.
+whose posts the discussion rests on. It also thanks Nadrieril and Boxy for reviewing its April draft, and
+Nadrieril for clarifying his plans for formalizing and supporting explicit trait proofs in Rust.
 
 ## How it relates to the knowledge base
 
@@ -139,10 +140,11 @@ with the rejected struct-binding snippet as a compile-fail fixture there.
 
 ## Maintaining it
 
-On 2026-11-29, after publication, the author revised three passages of the conclusion in place, as an
-exception to the rule below. The sentence on CGP's goal now says its patterns "could", rather than "should",
-become idiomatic Rust. The collaboration paragraph drops CGP's risk of keeping its library encoding and says
-instead that remaining a library is a good outcome. The fork lasts only as long as the experiment.
+On 2026-11-29, after publication, the author revised passages of the conclusion in place, as an exception to the
+rule below. The sentence on CGP's goal now says its patterns "could", rather than "should", become idiomatic Rust.
+The collaboration paragraph drops CGP's risk of keeping its library encoding and says instead that remaining a
+library is a good outcome. The fork lasts only as long as the experiment. The closing thanks also name Nadrieril's
+and Boxy's review of the April draft and Nadrieril's clarification of his plans for explicit trait proofs.
 
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
