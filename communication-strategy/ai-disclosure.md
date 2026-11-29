@@ -199,7 +199,7 @@ Use a short factual description of the actual process. Apply these rules:
   the tools used in that episode.
 - **Keep provenance out of the feature pitch.** AI authorship describes how the project is made.
   [Agent support](claims.md#the-agent-skill) describes help with using
-  CGP and belongs beside adoption costs. Keep those claims separate.
+  CGP and goes where claims.md places it. Keep those claims separate.
 
 ## Authorship and review claims
 

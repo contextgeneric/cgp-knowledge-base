@@ -37,7 +37,9 @@ handlers, namespaces, and higher-order providers, one or two sentences each with
 and no code, so a first-time reader meets only the constructs the five features need. A table maps
 each problem in [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) to the
 Concepts page that answers it, and the page ends with when a plain trait is enough and where to go
-next.
+next. The [Overview guide](../writing-guides/orientation.md#the-overview) now replaces that closing
+cost section with one sentence linking the front page's cost section, which the page owes at its
+next revision.
 
 ## How it relates to the knowledge base
 

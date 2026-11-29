@@ -33,7 +33,7 @@ keep each claim's scope.
 "blazingly fast", "a delegation entry alone does not check dependencies", and "CGP does not capture
 continuations" keep a positive claim true, and removing them would overclaim.
 
-**General concessions stay on the evaluation pages.** "A plain trait is enough for one implementation", "the
+**General concessions stay on the evaluation pages and in a README's one cost section.** "A plain trait is enough for one implementation", "the
 ecosystem is young", "CGP adds compile-time work and concepts to learn", and "raw errors are verbose" describe CGP
 as a whole rather than the sentence they follow. Repeated on every page, they read as reasons not to use CGP.
 

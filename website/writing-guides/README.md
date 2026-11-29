@@ -113,8 +113,8 @@ owns the claim in full.
 
 Every row starts from the same reading:
 
-- **The strategy in brief:** [messaging.md](../../communication-strategy/messaging.md),
-  whole.
+- **The message:** [messaging.md](../../communication-strategy/messaging.md), whole, which sets the
+  page's tone and costs by its surface and holds the tag line, the naming rule, and the features.
 - **The reader:** [naming the reader](../../communication-strategy/readers.md#naming-the-reader),
   the first decision for any page.
 - **The words:**
@@ -122,11 +122,8 @@ Every row starts from the same reading:
   including the canonical `cargo-cgp` qualification and the names of the knowledge base and the agent
   skill, and [the words to avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
 - **The voice:** [voice.md](../../communication-strategy/voice.md), whole.
-- **The name and the tag line:**
-  [the naming rule](../../communication-strategy/messaging.md#the-naming-rule),
-  with [Own the name](../seo.md#owning-the-name) and
-  [The tag line orients the reader](../seo.md#the-tag-line-and-the-features)
-  for what it means for search.
+- **The name and the tag line in search:** [Own the name](../seo.md#owning-the-name) and
+  [The tag line orients the reader](../seo.md#the-tag-line-and-the-features).
 - **The front matter:**
   [the title and description levers](../seo.md#titles-and-descriptions)
   and [the titles and openings rules](../../communication-strategy/formats.md#titles-first-lines-and-search).
@@ -140,8 +137,7 @@ the naming rule exempts them.
 - **Guide:** [homepage.md](homepage.md) for the front page, and
   [orientation.md](orientation.md#the-overview) for the Overview.
 - **Style:** natural style for both, as for every page.
-- **Strategy:** [messaging.md](../../communication-strategy/messaging.md), whole;
-  [claims.md](../../communication-strategy/claims.md)'s
+- **Strategy:** [claims.md](../../communication-strategy/claims.md)'s
   [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain),
   [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes),
   [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
@@ -157,7 +153,6 @@ the naming rule exempts them.
 
 - **Guide:** [explanation.md](explanation.md), in natural style.
 - **Strategy:**
-  [the frame](../../communication-strategy/messaging.md#the-frame);
   [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain),
   [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes), and
   [the objections](../../communication-strategy/claims.md#the-objections-readers-bring);
@@ -235,9 +230,7 @@ the naming rule exempts them.
 ### Orientation pages
 
 - **Guide:** [orientation.md](orientation.md), which the AI section's overview also follows.
-- **Strategy:** [the tag line](../../communication-strategy/messaging.md#the-tag-line) and
-  [the pitch](../../communication-strategy/messaging.md#the-pitch);
-  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring) and
+- **Strategy:** [the objections](../../communication-strategy/claims.md#the-objections-readers-bring) and
   [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
   [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
@@ -271,10 +264,7 @@ the naming rule exempts them.
 ### The release post
 
 - **Guide:** [release-announcement.md](release-announcement.md), in the author's voice.
-- **Strategy:** [the tag line](../../communication-strategy/messaging.md#the-tag-line),
-  [the pitch](../../communication-strategy/messaging.md#the-pitch), and
-  [the headline features](../../communication-strategy/messaging.md#the-headline-feature-set);
-  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
+- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
   [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
   [the agent skill's placement](../../communication-strategy/claims.md#the-agent-skill);
   [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive) and

@@ -9,7 +9,8 @@ never fabricating evidence.
 An honest claim is framed better rather than inflated:
 
 - Improve the framing of an honest claim that seems weak rather than exaggerating.
-- Say where another tool is the better choice.
+- Say where another tool is the better choice, on the evaluation pages that
+  [messaging.md](messaging.md#tone-and-costs-by-surface) names.
 
 ## The author's voice and the role
 
