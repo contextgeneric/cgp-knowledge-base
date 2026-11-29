@@ -263,9 +263,9 @@ requirements:
   the website's page records are maintained.
 - **Leave the front page without a note.** The front page presents the project, and the author
   exempted it. Its record states how the page was made.
-- **Limit this work to the website.** Disclosure for other repositories, including `cargo-cgp`, is
-  separate work after the website redesign is published. Do not add notes to their READMEs or
-  documentation in the meantime.
+- **Limit provenance notes to the website.** The other repositories' READMEs and documentation,
+  including `cargo-cgp`'s, carry no provenance notes; the website's disclosure page and the AI
+  co-authorship records in their commit history describe AI's role there (author, 2026-11-29).
 
 The [new-website post](../website/blog/new-website.md) supplies only partial disclosure for older
 pages. It describes LLM refinement of text that existed when it was published. It does not establish
