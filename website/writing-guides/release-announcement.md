@@ -15,15 +15,16 @@ project's, which changes more about how it is written than the subject does.
 
 ## The two readers
 
-**A release post serves two readers with opposite needs.** The **existing user** scans for a construct
+**A release post serves two readers with opposite needs**, in the author's warm, excited voice, under
+the release post's row of [the tone-and-costs table](../../communication-strategy/messaging.md#tone-and-costs-by-surface). The **existing user** scans for a construct
 name and a migration path: what changed, what broke, and what to do about it. The **first-contact
 reader** arrives from a link aggregator, where the release post is the submission, and has never heard
 of CGP; every substantial CGP post has been submitted to the Rust subreddit, Lobsters, and Hacker News
 ([evidence.md](../../communication-strategy/evidence.md)).
 
-**The resolution is structural, not an average of the two.** The post opens on the *problem* the
-release addresses, which gives the newcomer a concrete Rust pain and tells the existing user at once
-what the release is about. Orientation for the newcomer is **one paragraph and a link**: it names
+**The resolution is structural, not an average of the two.** The title and the excerpt lead with
+what the release delivers, and the body opens on the *problem* the release addresses, which gives the
+newcomer a concrete Rust pain and tells the existing user what the release is about. Orientation for the newcomer is **one paragraph and a link**: it names
 **Context-Generic Programming** in full beside a plain description, links the Introduction, and uses or
 echoes the tag line, as
 [the naming rule](../../communication-strategy/messaging.md#the-naming-rule)
@@ -56,8 +57,8 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
   `tags: [release]`, and a written `description` saying what the release is for, since a derived one
   is cut from the first source line. A post that is also a deep dive carries `deepdive` too. The tag
   set and other conventions are in [blog/README.md](../blog/README.md).
-- **The opening and the truncate marker**: two or three sentences saying what shipped and what it is
-  for, then `<!--truncate-->`. The excerpt shows on the blog index and in previews, so it stands
+- **The opening and the truncate marker**: two or three sentences saying what shipped and what the
+  reader gains, leading with the payoff, then `<!--truncate-->`. The excerpt shows on the blog index and in previews, so it stands
   alone; Docusaurus warns on a post without the marker.
 - **Discussion links**: a short section linking the Reddit, Lobsters, Hacker News, and GitHub
   Discussion threads, added after submission, so a later reader finds the conversation and the
@@ -75,8 +76,9 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
   its replacement, from the release's entry in [releases/](../../releases/README.md), whose **removal
   ledger** is the source of truth. State breakage plainly; a reader who learns of a removal from a
   compiler error has been let down at the highest cost in trust.
-- **What's next, and what is unfinished**: what the release does not yet do, what is coming, and what
-  the author would like input on, which invites the reader into the project.
+- **What's next**: what is coming and what the author would like input on, written as an invitation
+  into the project, with what the release does not yet do stated as the next step rather than as a
+  list of defects.
 
 ## The voice
 
@@ -85,14 +87,15 @@ four of its habits matter most here:
 
 - **First person, and personal where it is true**: "I want to be transparent about", "here is a little
   backstory". The Hypershell post's aside about the project's name is the register.
-- **Concede at length, not tactically.** Name what the release does not fix and where the author is
-  uncertain, as the Hypershell post's Disadvantages section does down to "rough experiments" for
-  compile times; that is what makes the rest believable.
+- **State the release's own limits plainly.** Name what a feature does not cover and where the author
+  is uncertain about it, as the Hypershell post separates "rough experiments" for compile times from
+  firm findings, and leave CGP's general costs and maturity to the front page's cost section.
 - **Declare the length**: a long post opens with an estimated reading time and a section-by-section
   preview.
-- **Enthusiasm attaches to sharing, not to the feature.** "I am thrilled to introduce" is fine;
-  "blazingly fast" and "incredibly powerful" are not, per the
-  [avoid list](../../communication-strategy/vocabulary.md).
+- **Enthusiasm attaches to sharing and to the results the post shows.** "I am thrilled to introduce"
+  and "namespaces make the wiring table short again", beside the before and after, are fine;
+  "blazingly fast" and "incredibly powerful" are not, per
+  [enthusiasm and its limits](../../communication-strategy/voice.md#enthusiasm-and-its-limits).
 
 ## What must not be in a release announcement
 
@@ -149,8 +152,7 @@ may be **superseded** by a later one with a pointer added. Neither licenses a re
 - **Find the breaking-changes section** and check it against the removal ledger in
   [releases/](../../releases/README.md); a missing removal is the most damaging omission here.
 - **Check that a newcomer is oriented in one paragraph**, not zero and not five.
-- **Check the voice is the author's**, and that the closing says something honest about what is
-  unfinished.
+- **Check the voice is the author's**, and that the closing invites the reader to what comes next.
 - **Verify every snippet** against the source and the `/cgp` skill, in the modern idioms, since many
   older posts teach a provider form the project no longer recommends, per the
   [blog catalog](../blog/README.md).

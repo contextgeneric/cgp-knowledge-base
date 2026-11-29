@@ -51,8 +51,8 @@ not the example's domain. Preserve technical conditions, exceptions, and uncerta
   covers and how far it goes.
 - **Show code as illustration, not as steps.** Snippets make an argument concrete and are read rather
   than typed; they may elide bodies with `/* ... */` and are never numbered as instructions.
-- **State the cost**: what the subject costs or where it stops applying, since skeptics and
-  evaluators read these pages to the end.
+- **State the idea's own limits**: what the idea costs or where it stops applying, where it has a
+  specific cost or limit, leaving CGP's general costs to the evaluation pages.
 - **End by routing, not by concluding.**
 
 ## Where CGP departs from Diátaxis
@@ -103,8 +103,9 @@ same edit as the opening.
 
 **Develop the idea in as many sections as it takes**, under the argument's own headings.
 
-**Close with two fixed sections, in this order.** *What it costs* names what the idea costs or where
-it stops applying, and is required. *Where to go next* routes to the neighbouring concept, the
+**Close with *What it costs*, where the idea has a specific cost or limit, then *Where to go next*.**
+*What it costs* names that cost or where the idea stops applying, without restating CGP's general
+costs, and a page whose idea has none leaves the section out. *Where to go next* routes to the neighbouring concept, the
 tutorial that puts the idea to work, and the reference pages for its constructs; where a
 [Projects](project.md) example page shows the idea in a running program, the list ends with it,
 labelled *In practice:*, as a comparison is labelled *Comparison:*, once that page is published. A
@@ -223,7 +224,7 @@ sidebar orders the pages as a reader meets the ideas rather than as the catalog 
 - **No unmotivated mechanism**: each piece of machinery answers a question the page has already made
   the reader ask, so `DelegateComponent` is earned in the trace on *Consumer and provider traits*,
   `IsProviderFor` on *Checking your wiring*, and neither on *Why CGP exists*.
-- **No claim without its cost.**
+- **No claim beyond its scope**: each claim keeps the conditions that make it true.
 
 ## Checking a draft
 
@@ -233,7 +234,8 @@ sidebar orders the pages as a reader meets the ideas rather than as the catalog 
   improving on it, the most common way a CGP explanation goes wrong.
 - **Read it through in natural style**: each sentence builds on the last, and the opening establishes
   the concept and its purpose, with examples supporting it.
-- **Find the cost**, and check the voice: no first person, judgements grounded.
+- **Check each claim's scope** and the idea's own limits, and check the voice: no first person,
+  judgements grounded.
 - **Check what leaked in**: install steps, syntax tables, or unearned machinery.
 - **Verify every snippet** against the source and the `/cgp` skill, preferring code verified in
   [examples/](../../examples/README.md).

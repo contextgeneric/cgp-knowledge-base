@@ -102,9 +102,8 @@ The page has these parts, in this order:
   words, to the Concepts page that answers it; the framework author's path in
   [information-architecture.md](../information-architecture.md#how-each-reader-moves-through-the-site)
   starts here.
-- **When a plain trait is enough:** the costs in two short paragraphs, pointing to Type-Safe Wiring
-  for the raw errors rather than repeating the `cargo-cgp` qualification, the agent skill beside the
-  learning time, a link to the front page's cost section for the maturity, and *Modularity Hierarchy*.
+- **Costs:** one sentence linking the front page's cost section and *Modularity Hierarchy*, which
+  state the costs and the maturity in full.
 - **Where to go next:** the Quickstart and Hello World, the Concepts pages, the comparisons, and the
   reference.
 

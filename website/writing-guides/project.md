@@ -160,8 +160,8 @@ headings in order outline how the program works. In each part:
 ### The pattern
 
 **A *The pattern* section names the CGP design pattern the program shows, when to use it, and what it
-costs**, in a paragraph or two, linking the Concepts page that explains it and stating the cost beside
-the benefit, per [claims.md](../../communication-strategy/claims.md). Where the program uses a
+costs**, in a paragraph or two, linking the Concepts page that explains it and stating the pattern's own
+cost beside the benefit, per [claims.md](../../communication-strategy/claims.md). Where the program uses a
 pattern past what a smaller program would need, say so.
 
 ### Trying a change
@@ -387,7 +387,8 @@ records which.
 judgement rather than attributing it, keeping its uncertainty; personal history, such as how a
 project got its name, stays on the blog and is linked.
 
-**Every project index states the costs a reader would look for**: the toolchain, the compile time
+**Every project index states the costs a reader would look for in one short, objective section**, as a
+README does under [the tone-and-costs table](../../communication-strategy/messaging.md#tone-and-costs-by-surface): the toolchain, the compile time
 where it is known, what the diagnostics look like when the wiring is wrong, and that the project is a
 proof of concept where it is one. Never state a benchmark, compile time, or adoption claim the
 project has not measured.
