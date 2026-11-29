@@ -162,6 +162,12 @@ following Boxy's syntax for naming the impl that satisfies a bound. A new senten
 describe. The CGP paragraph now opens by saying that CGP needs no such extension, because its providers are already
 types.
 
+*Incoherent functions* also regained, at the author's request, its hand-written expansion of `do_stuff` and
+`do_more_stuff`: the `DoStuff<T>` and `DoMoreStuff<T>` traits and their blanket implementations. The lead-in links
+the `#[cgp_fn]` reference's *Under the hood* section. A sentence after the code says that `do_more_stuff` never
+restates the `Name<T>` bound that `do_stuff` needs. The compiled counterpart returned to `example-code-nightly`,
+beside the section's other code.
+
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
 post about a live discussion dates fast; record the drift here instead. Record here too if the upstream
