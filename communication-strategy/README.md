@@ -17,7 +17,7 @@ The guidance prevents three failures:
 
 - **An unsupported claim,** which damages trust.
 - **Fluent prose full of vague praise,** which loses the author's voice.
-- **A piece that gives the reader no reason to care,** which readers see and pass over. The website's
+- **A piece that fails to give the reader a reason to care,** which readers see and pass over. The website's
   [search data](../website/seo.md) shows this one: the site is shown in results more than it is chosen.
 
 The author's stated preferences in [voice.md](voice.md#stated-preferences) govern the rest of the section.

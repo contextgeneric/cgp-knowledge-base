@@ -117,8 +117,8 @@ separately for that reason. The section is small, with one owner for each decisi
 [messaging.md](communication-strategy/messaging.md), which sets the tone and costs for each surface
 and the settled wording, and [voice.md](communication-strategy/voice.md), which records the author's
 voice and preferences, before the parts of the rest it needs. The failures it exists to prevent are a
-false claim, voiceless copy that no reader trusts, and a piece that gives the reader no reason to
-care.
+false claim, voiceless copy that readers do not trust, and a piece that fails to give the reader a
+reason to care.
 
 ### `website/`: the public website, page by page
 

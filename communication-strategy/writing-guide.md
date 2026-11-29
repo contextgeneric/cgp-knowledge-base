@@ -33,8 +33,8 @@ Every document gives concrete instructions that withstand expert scrutiny:
 - Use the idioms the guides teach.
 - Keep each claim's scope, and state CGP's general costs only where
   [messaging.md](messaging.md#tone-and-costs-by-surface) puts them.
-- Guard against three failures: an unsupported claim, vague praise, and a piece that gives the reader
-  no reason to care.
+- Guard against three failures: an unsupported claim, vague praise, and a piece that fails to give the
+  reader a reason to care.
 - Teach the communication craft: assume the reader knows CGP but is new to marketing, explain an
   unfamiliar concept on first use with a systems-programming analogy where useful, and link recurring
   terms.

@@ -13,8 +13,8 @@ change to the others. [readers.md](readers.md) identifies who brings each proble
 
 Open first-contact content on the payoff, with the problem compressed into one clause, and open a body section on
 the problem before the construct. The front page models the opening: its two code windows say "Rust rejects the
-overlapping implementations" and "With CGP, both encoders compile". A problem hooks a reader when it reaches the
-payoff within a sentence; an opening that stays on it reads as a complaint about Rust.
+overlapping implementations" and "With CGP, both encoders compile". A problem holds a reader's attention when it reaches
+the payoff within a sentence; an opening that stays on it reads as a complaint about Rust.
 
 In the body, show a recognizable workaround, then a small, fair before-and-after, so a feature arrives as the
 answer to a problem the reader has just seen. Use the modern idioms the `/cgp` skill and
@@ -266,7 +266,7 @@ objection.
 | What happens to compile times? | Macros, type checking, and monomorphization add compile-time work; give a magnitude only with measurements, never claim that each compile-time cost replaces a runtime cost, and separate observations from rough experiments, as the [Hypershell account](../website/blog/hypershell-release.md) does. |
 | The errors are a wall of generated types | Concede the raw cost, and show checks and the tool on the actual failure, with the canonical qualification. |
 | Why not traits, generics, or an enum? | Compare them fairly and recommend the lowest useful level, using the [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md). |
-| Is it mature enough for my codebase? | Point to the front page's cost section, which states the maturity, as the [homepage guide](../website/writing-guides/homepage.md#below-the-fold) specifies; incremental adoption permits a small evaluation, though removing an abstraction still takes work, and no framework runtime is needed, which does not prove production readiness. |
+| Is it mature enough for my codebase? | Point to the front page's cost section, which states the maturity, as the [homepage guide](../website/writing-guides/homepage.md#below-the-fold) specifies; incremental adoption permits a small evaluation, though removing an abstraction still takes work, and CGP does not need a framework runtime, which does not by itself prove production readiness. |
 | There is a learning curve | Agree, and make the first task small: a function-style operation introduces context-generic code before components and wiring, and the later machinery comes when the reader needs it. |
 
 ## The agent skill

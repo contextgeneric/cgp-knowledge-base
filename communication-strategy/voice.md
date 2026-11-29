@@ -89,8 +89,8 @@ The author's stated preferences govern recurring choices in public writing:
 - **Disclose the production process plainly.** State what AI did, the limits of review, and the author's
   responsibility, following [ai-disclosure.md](ai-disclosure.md), without boast, apology, or a debate about
   legitimacy.
-- **Keep channel choices private.** The knowledge base gives no guidance for particular channels; the author picks
-  them. (Author, 2026-11-29.)
+- **Keep channel choices private.** The author picks the channels for each piece, so the knowledge base leaves out
+  guidance for particular channels. (Author, 2026-11-29.)
 
 Update this section when the author gives a new preference, and correct the guidance as well as the draft when he
 rejects a draft produced from it.
@@ -123,7 +123,7 @@ Enthusiasm belongs to results the piece shows, and inflation belongs nowhere:
 
 - **Enthusiasm** is a confident statement of a result the reader can see, in direct verbs and the present tense:
   "Rust rejects these two impls. With CGP, both compile, and each type picks the one it uses." The code beside it
-  proves the claim, so it needs no hedge. Enthusiasm may attach to a feature whenever the piece shows that feature's
+  proves the claim, so it does not need a hedge. Enthusiasm may attach to a feature whenever the piece shows that feature's
   result, as well as to the author's pleasure in sharing the work.
 - **Inflation** is praise the evidence does not support: "blazingly fast", "incredibly powerful", "seamless",
   "developers love it".
@@ -266,8 +266,8 @@ Remove language that adds promotion without information:
 
 ## Improving published copy
 
-Improve unclear or inflated prose within the requested scope. Existing wording is no reason to keep an unsupported
-claim, but a local revision is not permission to rewrite the site.
+Improve unclear or inflated prose within the requested scope. An unsupported claim goes even when existing wording
+carries it, but a local revision is not permission to rewrite the site.
 
 Docs pages describe current behavior and are corrected in place, apart from the release notes, which describe one
 release each. Published blog posts are dated records under the restrictions in

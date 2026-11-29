@@ -33,9 +33,10 @@ keep each claim's scope.
 "blazingly fast", "a delegation entry alone does not check dependencies", and "CGP does not capture
 continuations" keep a positive claim true, and removing them would overclaim.
 
-**General concessions stay on the evaluation pages and in a README's one cost section.** "A plain trait is enough for one implementation", "the
-ecosystem is young", "CGP adds compile-time work and concepts to learn", and "raw errors are verbose" describe CGP
-as a whole rather than the sentence they follow. Repeated on every page, they read as reasons not to use CGP.
+**General concessions stay on the evaluation pages and in a README's one cost section.** "A plain trait is
+enough for one implementation", "the ecosystem is young", "CGP adds compile-time work and concepts to learn", and
+"raw errors are verbose" describe CGP as a whole rather than the sentence they follow. Repeated on every page, they
+read as reasons not to use CGP.
 
 ## The confident claims
 
@@ -49,7 +50,8 @@ Each carries the limit that keeps it true, for the writer rather than for the co
 - **"CGP is a library on stable Rust, and you can start with one trait in an existing project."** Limit:
   `cargo-cgp` provisions its own pinned nightly, so the claim names the library.
 - **"Hypershell and cgp-serde are real programs built with CGP."** Limit: the claim names only these two and leaves
-  out the Hermes SDK, a [legacy resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
+  out the Hermes SDK, a
+  [legacy resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
 - **"`cargo cgp check` points you at the root cause of the wiring errors it recognizes."** Limit: "it recognizes"
   stays, and site pages still copy the canonical qualification.
 - **"Each application can choose its own implementation of the same trait."** Limit: it needs an application
@@ -144,7 +146,7 @@ claims; adapt them rather than paste them:
   trait, so a test build and a production build wire different providers behind one interface. Hypershell and
   cgp-serde are real programs built this way."
 
-Where a post allows an image, use the front page's two code windows, which state the hook visually.
+Where a post allows an image, use the front page's two code windows, which show the payoff visually.
 
 ## The naming rule
 
