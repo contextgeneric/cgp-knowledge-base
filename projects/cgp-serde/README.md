@@ -230,4 +230,4 @@ deserializer as a library-level form of the context-and-capabilities proposal.
 
 For the communication strategy this is the ecosystem's strongest argument, because Serde is
 universally known and the orphan-rule pain around it is widely felt; the framing belongs in
-[message.md](../../communication-strategy/message.md#the-problems-cgp-removes).
+[claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes).

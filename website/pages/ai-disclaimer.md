@@ -49,7 +49,7 @@ from the
 [authorship rule](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims)
 rather than paraphrased, because a wrong version is a false public claim about the project. The
 disposition behind it is in
-[author-personality.md](../../communication-strategy/author-personality.md), and the linking
+[voice.md](../../communication-strategy/voice.md#stated-preferences), and the linking
 mechanics in
 [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page).
 

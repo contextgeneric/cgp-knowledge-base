@@ -63,7 +63,7 @@ Five parts, estimated by the post at one to two hours of reading:
   caveat the post states, that the lookup is compile-time and zero-cost, which
   [vocabulary.md](../../communication-strategy/vocabulary.md) requires beside any runtime-flavored
   analogy. The disadvantages section models the concede-the-costs discipline of
-  [message.md](../../communication-strategy/message.md#the-objections-readers-bring), and its
+  [claims.md](../../communication-strategy/claims.md#the-objections-readers-bring), and its
   compile-time observations are among the project's few concrete statements on that topic.
 
 ## Where it diverges from CGP v0.8.0

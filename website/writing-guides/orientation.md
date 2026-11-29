@@ -10,7 +10,7 @@ proof.
   [pages/](../pages/README.md); the AI section's overview, `docs/ai/index.md`, follows the same
   rules, as [its record](../pages/ai-overview.md) states
 - **Voice**: project voice, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md), except the
+  [voice.md](../../communication-strategy/voice.md), except the
   Contribute page's sponsorship section, which is the author's
 - **Governed by**: [information-architecture.md](../information-architecture.md) for what each
   surface is for and where a reader goes next;
@@ -44,7 +44,7 @@ neighbouring type owns what this one refuses:
   project and state the tag line whole; the Quickstart and Resources relate a short form to what they
   do, as in "CGP enables pluggable trait implementations in Rust, and this page gets one running", or
   leave it out, per the
-  [naming rule](../../communication-strategy/identity.md#the-naming-rule).
+  [naming rule](../../communication-strategy/messaging.md#the-naming-rule).
 - **End every path somewhere**, naming routes by the question each answers (*how its ideas work*)
   rather than by the section's title (*Concepts*).
 - **Carry a written `description`**, one sentence saying what the page is for, because these are
@@ -74,7 +74,7 @@ names as a record of releases and talks whose older posts describe the library a
 page that explains it.** It is the front page's
 [offload destination](homepage.md#the-offload-rule) for essay sections 2
 and 3, and it settles the site's feature lists: the front page carries the five from
-[identity.md](../../communication-strategy/identity.md#the-headline-feature-set), four as cards and the
+[messaging.md](../../communication-strategy/messaging.md#the-headline-feature-set), four as cards and the
 fifth in its reassurance line, and the Overview expands each with an example. Each section leads from
 a problem the reader may have to its example and limit, so a reader who followed a front-page card
 reads one connected explanation.
@@ -84,7 +84,7 @@ The page has these parts, in this order:
 - **Opening:** the problem the tour answers, the name and the tag line, what the tour covers, that the
   examples are fragments of compiled programs, a pointer for a newcomer to *Still Ordinary Rust*, and
   a link to the Quickstart for a reader who wants to run one.
-- **Key features:** the five headline features under identity.md's titles, word for word and in its
+- **Key features:** the five headline features under messaging.md's titles, word for word and in its
   order, each opening with the problem, stated fairly (where plain Rust already handles a case, say so
   first), then one compiled example of about fifteen lines, the limit the strategy pairs with the
   strength, and a link to the page
@@ -98,7 +98,7 @@ The page has these parts, in this order:
   explain. The abstract-types item carries the payoff: the error type stops being a parameter every
   layer carries.
 - **The problems it solves:** a two-column table from each problem in
-  [message.md](../../communication-strategy/message.md#the-problems-cgp-removes), in the reader's
+  [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes), in the reader's
   words, to the Concepts page that answers it; the framework author's path in
   [information-architecture.md](../information-architecture.md#how-each-reader-moves-through-the-site)
   starts here.
@@ -110,7 +110,7 @@ The page has these parts, in this order:
 
 **The headline features run one scenario**, the profile-picture scenario under the names the `cgp`
 README uses, among the
-[canonical examples](../../communication-strategy/voice-and-register.md#canonical-examples-diagrams-and-diffs),
+[canonical examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs),
 compiled in the website's `example-code` crate at `tests/overview.rs`. Off the page: a construct
 reference, a second explanation of what a Concepts page explains, and the project's maturity.
 
@@ -200,7 +200,7 @@ first that fits. The routes may be grouped or renamed, and one with nowhere to l
 - **Publishing reusable components:** the aim of an ecosystem of published components and providers,
   so most users write only the wiring that selects them; state it as an aim, never as an ecosystem
   that exists, and without "modular" as the lead, per
-  [identity.md](../../communication-strategy/identity.md#using-modular-as-a-supporting-word).
+  [messaging.md](../../communication-strategy/messaging.md#using-modular-as-a-supporting-word).
 - **Changing CGP itself:** one paragraph routing to *Contributing to CGP with an Agent*, which
   publishes the contribution policy. Do not restate or extend the policy, and keep the agent framing
   to one line beside the task, per [knowledge-base.md](knowledge-base.md#what-must-not-be-on-one).
@@ -208,7 +208,7 @@ first that fits. The routes may be grouped or renamed, and one with nowhere to l
 
 **The sponsorship section and the acknowledgement belong to the author.** The sponsorship section is
 his first-person account, per
-[author-personality.md](../../communication-strategy/author-personality.md#stated-preferences),
+[voice.md](../../communication-strategy/voice.md#stated-preferences),
 under its own heading, with nothing before it speaking as "I"; a revision fixes a broken link and
 changes anything else only at his request. The acknowledgement records where CGP came from, which
 [the website repository's rules](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources)
@@ -218,7 +218,7 @@ mention of the Hermes SDK without a link, as the author chose for that
 
 **Elsewhere the page is in project voice**: the reader is "you" and the project is "CGP", never "we"
 or "our" for a project with one author, per
-[voice-and-register.md](../../communication-strategy/voice-and-register.md#the-layered-voice), and
+[voice.md](../../communication-strategy/voice.md#the-layered-voice), and
 never "passionate", "invaluable", or a claim about the community's size. It keeps its
 `sidebar_position`.
 
@@ -244,8 +244,8 @@ never "passionate", "invaluable", or a claim about the community's size. It keep
 - **For the Quickstart, run it on a clean machine and time it**: paste the program as given, run the
   command given, and compare the output; over ten minutes, a step comes out.
 - **For the Overview**, read it through with natural-writing's checks, then check each feature title
-  against identity.md, each feature section for its problem, example, limit, and link, the breadth list
-  for code, the table against every problem in message.md, every snippet against `tests/overview.rs`,
+  against messaging.md, each feature section for its problem, example, limit, and link, the breadth list
+  for code, the table against every problem in claims.md, every snippet against `tests/overview.rs`,
   and the naming check; view it at phone width in both themes, where long signatures scroll inside
   their block.
 - **For the Contribute page, compare the sponsorship section and the acknowledgement with the author's

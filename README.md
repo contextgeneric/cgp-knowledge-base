@@ -113,13 +113,12 @@ already believes, which hooks earn attention, which misunderstandings CGP reliab
 what vocabulary keeps everything written about CGP reading as one voice. It also carries the
 project's [disclosure policy](communication-strategy/ai-disclosure.md) for how AI is used in
 building CGP, which is a claim about provenance rather than about the technology and is governed
-separately for that reason. The section is deliberately small and dense: a one-page brief and eleven
-documents rather than twice as many thinner ones, because its subjects overlap and splitting them
-guaranteed drift. Two of them govern the rest:
-[author-personality.md](communication-strategy/author-personality.md), which records who CGP's
-author is as a writer, and [voice-and-register.md](communication-strategy/voice-and-register.md),
-which turns that into rules, because the failure this section exists to prevent is not a false claim
-but voiceless copy that no human wrote and no reader trusts.
+separately for that reason. The section is small, with one owner for each decision, so a page reads
+[messaging.md](communication-strategy/messaging.md), which sets the tone and costs for each surface
+and the settled wording, and [voice.md](communication-strategy/voice.md), which records the author's
+voice and preferences, before the parts of the rest it needs. The failures it exists to prevent are a
+false claim, voiceless copy that no reader trusts, and a piece that gives the reader no reason to
+care.
 
 ### `website/`: the public website, page by page
 

@@ -102,7 +102,7 @@ overlapping a longer one with `E0119`.
   code and a decision-guide tail that leads with a rule of thumb and uses tables, each alternatives
   row conceding a case where the other tool wins. Every tier obeys coherence, one context can still
   justify providers, and generic context instantiations stay distinct types. It is the site's only
-  public home for [message.md](../../communication-strategy/message.md#when-not-to-reach-for-cgp)'s
+  public home for [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp)'s
   boundary material, which the reference's *When to use it* sections point at.
 - **Monadic handlers:** the direct-composition mismatch limited to `Computer`; the outer error
   propagation fallible handlers already supply; the continuation cases for a nested result
@@ -167,7 +167,7 @@ Each page records which of CGP's three context shapes its code is in, since no s
 
 - **Consumer and provider traits:** **environmental, self-targeted** throughout, the `App`/`TestApp`
   object-storage swap from
-  [message.md](../../communication-strategy/message.md#the-problems-cgp-removes) (`FetchS3Object`
+  [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) (`FetchS3Object`
   against `FetchLocalObject`, with a synchronous method), one of the first places a reader meets a
   type that stands for an application, described without the qualifiers. It draws on
   [consumer and provider traits](../../cgp/concepts/consumer-and-provider-traits.md),
@@ -179,7 +179,7 @@ Each page records which of CGP's three context shapes its code is in, since no s
   Hierarchy*, per the [*Why CGP exists* spec](../writing-guides/explanation.md#why-cgp-exists).
 - **Modularity Hierarchy:** all three shapes across tiers 3 and 4, from the
   [modularity hierarchy](../../cgp/concepts/modularity-hierarchy.md) concept, with the boundary from
-  [message.md](../../communication-strategy/message.md#when-not-to-reach-for-cgp).
+  [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp).
 
 ## Maintaining it
 

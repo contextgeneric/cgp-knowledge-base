@@ -147,7 +147,7 @@ of openings.
   [`#[derive_delegate]`](../../cgp/reference/attributes/derive_delegate.md); and the release's
   [prelude and feature changes](../../releases/v0-8-0.md#what-it-changes-or-removes).
 - **Framing:** the [release-announcement guide](../writing-guides/release-announcement.md),
-  [author voice](../../communication-strategy/voice-and-register.md), and the
+  [author voice](../../communication-strategy/voice.md), and the
   [AI disclosure policy](../../communication-strategy/ai-disclosure.md).
 
 ## Verification and deliberate simplifications

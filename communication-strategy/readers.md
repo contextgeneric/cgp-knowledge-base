@@ -6,8 +6,8 @@ before relying on them.
 This document supplies audience profiles and teaching guidance. Most profiles are working
 hypotheses, not measured descriptions of CGP's audience. [Evidence.md](evidence.md) records the
 observations behind the model; [keeping the model observed](#keeping-the-model-observed) explains
-how to test it. Use [reader-simulation.md](reader-simulation.md) to apply a chosen profile to a
-draft.
+how to test it. Use [the reader simulation](voice.md#simulating-the-reader) to apply a chosen profile
+to a draft.
 
 ## Naming the reader
 
@@ -53,10 +53,11 @@ Use the working developer as the default reader for general CGP writing. Assume 
 traits and generics, but explain CGP-specific roles. Lead with a concrete problem such as reusable
 alternative implementations, foreign target types, or test and production dependencies.
 
-Show enough ordinary Rust and CGP code to assess the tradeoff. Address compile-time work,
-diagnostics, teammate learning, and the cost of adoption. Explain when plain traits or direct impls
-remain sufficient. [Message.md](message.md#the-objections-readers-bring) owns the detailed
-responses, including the case of a single application context.
+Show enough ordinary Rust and CGP code to see what CGP adds. A working developer evaluating
+adoption reads the costs on the evaluation pages that
+[messaging.md](messaging.md#tone-and-costs-by-surface) names, and
+[claims.md](claims.md#the-objections-readers-bring) owns the answers to their objections, including
+the case of a single application context.
 
 Introduce higher-order providers after the reader understands a provider and its wiring. Composition
 adds another relationship to follow, so establish a reason for a wrapper before showing its type
@@ -130,11 +131,15 @@ benefit, a small example, and a clear next step. Address the most likely misunde
 that example, such as runtime provider lookup, without making the opening a list of rebuttals. Do
 not assume a short visit means hostility or predict how the reader will react publicly.
 
-**Evaluators and decision-makers** need evidence about fit and cost. Explain incremental adoption,
-learning requirements, debugging, project maturity, and where simpler tools suffice. A component can
-be adopted independently, but removing an abstraction still takes work. Use the
-[message guidance](message.md) and [evidence](evidence.md) rather than promises about effortless
-migration or production readiness.
+**Evaluators and decision-makers** need evidence about fit and cost, which the evaluation pages
+give in full: incremental adoption, learning requirements, debugging, project maturity, and where
+simpler tools suffice. A component can be adopted independently, but removing an abstraction still
+takes work. Use [claims.md](claims.md) and [evidence](evidence.md) rather than promises about
+effortless migration or production readiness.
+
+**Enthusiasts and curious readers** want to see what CGP makes possible. Give them a striking
+result, the idea behind it, and a route into the Concepts pages, the comparisons, and contribution;
+they read for the idea rather than for an adoption decision.
 
 ### The reader who doubts agent-written documentation
 
@@ -187,6 +192,42 @@ impl first. These are explanatory needs, not a reason to label readers as dismis
 For a mixed audience, default to a working Rust developer evaluating a concrete use case. Keep the
 opening understandable to a skimmer and provide links or later sections for deeper inspection. This
 is an editorial default, not a claim about the audience's demographics.
+
+## Pains by reader
+
+Choose the opening problem by the reader. [claims.md](claims.md#the-problems-cgp-removes) gives each
+problem's example and scope:
+
+| Reader | Opening problem |
+| --- | --- |
+| Broad audience or type-system reader | Overlapping impls rejected by Rust |
+| Trait-heavy developer or library author | Behavior for a foreign target without a newtype |
+| Working developer evaluating testability | Test and production implementations |
+| Reader unsure why contexts differ | Existing build-time variation or a test harness |
+| Systems or ML-module reader | A configurable error or runtime type |
+| Deep call-graph maintainer | Repeated dependency parameters |
+| Evaluator or framework author | A trait whose implementation responsibilities have grown |
+| Structural-framework author | Generic operations over opted-in fields and variants |
+| Reader concerned about diagnostics | A real wiring failure explained by the toolchain |
+
+For a broad introduction, prefer the overlap or foreign-target example: it shows a specific
+restriction and a concrete alternative before asking the reader to learn CGP's terms.
+
+### Audience-tuned one-liners
+
+Use an analogy only for a reader who knows its source, and give its limit nearby. The
+[related-work](../related-work/README.md) documents develop these comparisons:
+
+| Reader | Useful phrasing and qualification |
+| --- | --- |
+| Scala or implicits | "Keep dependencies out of intermediate calls, with provider choices recorded in wiring." Explain that this is not Scala's implicit search; associated types also carry context-selected type dependencies. |
+| Haskell or type classes | "Separate providers let overlapping implementations coexist, with a choice per context." Rust's coherence rules still apply to the generated traits and impls. |
+| Spring, Guice, or Dagger | "Select dependencies through Rust traits and check the selected providers at compile time." Compare lifecycle and configuration needs fairly; Dagger also performs compile-time checking. |
+| Dynamic languages | "Reuse implementations across types satisfying their bounds, with provider selection resolved statically." This does not supply runtime duck typing or runtime-open plugins. |
+| OCaml or ML modules | "Choose implementations in a declarative wiring table." Explain the differences from functor application and representation sealing. |
+| Algebraic effects | "An analogy to the exactly-once, resume-in-place fragment, selected through types." CGP does not provide continuation capture or dynamic handler scope. |
+| Reflection or framework authors | "Compile-time structural reflection encoded in types." State that types opt in and that runtime work still depends on the operation. |
+| PureScript or row types | "Extensible data patterns in nominal Rust, with opt-in shape information." Avoid claiming a built-in row-polymorphic type system. |
 
 ## The comprehension barriers
 
@@ -310,7 +351,7 @@ inspect the reported cause and use the [error catalog](../cgp/errors/README.md) 
 than promising a particular rewrite.
 
 Mention the agent skill beside these costs when relevant, within the placement and limits
-[message.md](message.md#the-agent-skill) sets.
+[claims.md](claims.md#the-agent-skill) sets.
 
 ### Where to start
 
@@ -332,7 +373,8 @@ Check instructional writing for these requirements:
 - **Motivate the construct:** Show the problem and the change the construct makes.
 - **Explain grouping:** Demonstrate multi-item support and the reuse consequences of component size.
 - **Expose the mechanism when needed:** Use expansions to answer questions about behavior or trust.
-- **Show costs and checks:** Include relevant limitations and a way to inspect failures.
+- **Show checks and the step's limits:** Include a way to inspect failures and the limits specific
+  to the step, leaving CGP's general costs to the evaluation pages.
 
 Progressive explanation controls order, not completeness. A first-principles tutorial may show
 explicit Rust before macro syntax; an applied tutorial may defer that explanation. Follow the

@@ -103,7 +103,7 @@ synchronization should not "fix" it:
   implicit-parameters, and Rust-proposals documents show `UseSerde` and `SerializeBytes` on
   `cgp-serde`'s `ValueSerializer`, the pages show `EncodeWithDisplay`, `EncodeBytes`, and
   `EncodeAsHex` on the `CanEncode<Value>` component from
-  [message.md](../../communication-strategy/message.md#the-problems-cgp-removes), which compiles
+  [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes), which compiles
   without `serde`.
 - **The reflection page's example is a local field writer,** `WriteFields` over a `FieldsWriter`
   recursion producing a JSON-like string, modeled on `cgp-serde`'s `SerializeRecordFields` and

@@ -66,7 +66,7 @@ getter trait, reads a context's own field.
 
 Its reader is the first-contact skimmer in [readers.md](../../communication-strategy/readers.md), and
 its "no hidden logic, no unsafe, no runtime cost" claims are the zero-cost strength in
-[message.md](../../communication-strategy/message.md#the-strengths-worth-advertising). The nearest
+[claims.md](../../communication-strategy/claims.md#the-strengths-worth-advertising). The nearest
 verified code is the opening of the [area calculation example](../../examples/area-calculation.md).
 
 ## Where it diverges from CGP v0.8.0

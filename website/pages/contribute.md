@@ -54,7 +54,7 @@ The page is the top rung of the conversion ladder in
 enthusiast profile in [readers.md](../../communication-strategy/readers.md). Its components section
 restates the aim the [hypershell post](../blog/hypershell-release.md) argues at length, that
 developers who write reusable components serve those who only wire them, and
-[message.md](../../communication-strategy/message.md#when-not-to-reach-for-cgp) could draw on it
+[claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) could draw on it
 more. The reporting route follows
 [contributions from outside the project](../../communication-strategy/ai-disclosure.md#contributions-from-outside-the-project).
 

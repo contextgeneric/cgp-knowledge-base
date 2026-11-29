@@ -1,0 +1,242 @@
+# Messaging: the settled message
+
+Present CGP with one tag line, one pitch, and one feature set, and set the tone and the cost statements by the
+surface a piece appears on.
+
+Every piece of public writing reads this document and [voice.md](voice.md) before drafting. The other documents
+own the reasoning behind a decision: [claims.md](claims.md) the problems, strengths, objections, and boundary,
+[readers.md](readers.md) the audiences, [formats.md](formats.md) each format's shape, and
+[vocabulary.md](vocabulary.md) the terms.
+
+## Tone and costs by surface
+
+Tone runs from enthusiastic at first contact to measured and objective in the technical material, and the cost
+statements follow the same scale. Choose the row for the surface before drafting:
+
+| Surface | Tone | What it says about costs |
+| --- | --- | --- |
+| Social posts, post titles and excerpts, the announcement bar, the front page's hero | Enthusiastic, payoff-first, one striking result | Only what the scope of its claims needs. |
+| Blog posts and release posts | The author's warm, excited voice, with the depth the subject needs | Limits specific to the feature or argument, without general concessions or a maturity statement; "what's next" as an invitation. A post that invites evaluation may link the front page's cost section once. |
+| Front page below the fold | Confident explanation | Its cost section: the complete, objective account, and the only statement of maturity on the site. |
+| Repository and crate READMEs, and other public documents that present a project | As the front page: an enthusiastic opening, a confident body | One short, objective section for the costs and the maturity. |
+| Overview, Introduction, tutorials | Encouraging and clear | One sentence linking the cost section, or limits specific to the step, such as the need for `check_components!`. |
+| Concepts pages | Explanatory and fair | A limit only where the idea has a specific one. |
+| Reference pages | Precise | Only the construct's own conditions and limits. |
+| `cargo-cgp` pages | Precise | The [canonical qualification](vocabulary.md#terms-to-use), since it states what the tool does. |
+| *Modularity Hierarchy*, comparisons, Projects limitations pages, language-design posts | Measured and objective | The full decision guide, both sides' costs, and where another tool wins, from [claims.md](claims.md#when-not-to-reach-for-cgp). |
+| Discussion replies | Friendly and direct | The answer to the objection the reader raised, from [claims.md](claims.md#the-objections-readers-bring), without volunteering others. |
+
+The honesty rules hold on every surface: never overclaim, never invent evidence, never disparage another tool, and
+keep each claim's scope.
+
+**Qualifications stay wherever a claim needs them.** "Provider selection adds no runtime lookup" rather than
+"blazingly fast", "a delegation entry alone does not check dependencies", and "CGP does not capture
+continuations" keep a positive claim true, and removing them would overclaim.
+
+**General concessions stay on the evaluation pages.** "A plain trait is enough for one implementation", "the
+ecosystem is young", "CGP adds compile-time work and concepts to learn", and "raw errors are verbose" describe CGP
+as a whole rather than the sentence they follow. Repeated on every page, they read as reasons not to use CGP.
+
+## The confident claims
+
+These claims hold without qualification, so a writer states them plainly on any surface, social posts included.
+Each carries the limit that keeps it true, for the writer rather than for the copy:
+
+- **"Two implementations Rust would reject as overlapping can both exist, and each type picks the one it uses."**
+  Limit: Rust's coherence still applies to the generated impls, so never write "CGP disables coherence".
+- **"The choice is made at compile time, with no runtime lookup: the call is a direct call."** Limit: the claim
+  covers provider selection, so never write "CGP code is faster".
+- **"CGP is a library on stable Rust, and you can start with one trait in an existing project."** Limit:
+  `cargo-cgp` provisions its own pinned nightly, so the claim names the library.
+- **"Hypershell and cgp-serde are real programs built with CGP."** Limit: the claim names only these two and leaves
+  out the Hermes SDK, a [legacy resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
+- **"`cargo cgp check` points you at the root cause of the wiring errors it recognizes."** Limit: "it recognizes"
+  stays, and site pages still copy the canonical qualification.
+- **"Each application can choose its own implementation of the same trait."** Limit: it needs an application
+  context, so it suits a post body better than a one-line hook.
+
+Other claims follow [claims.md](claims.md#the-strengths-worth-advertising), with the scope each strength states.
+
+## The tag line
+
+Use the settled descriptor at first contact:
+
+> A language extension for Rust, with pluggable trait implementations at compile-time.
+
+Put it beneath the project name on the homepage and README, and use or echo it in talks and posts; other pages use
+the short forms in [the naming rule](#the-naming-rule). Keep the wording consistent. If readers repeatedly
+misinterpret it, reassess the shared guidance from that reception rather than inventing a new descriptor for each
+piece.
+
+Each phrase answers a first-contact question:
+
+- **"A language extension for Rust"** names the category. CGP provides macros and library constructs that expand
+  to ordinary Rust; it requires neither a compiler fork nor a new grammar. "A language" or "a superset of Rust"
+  overstates what a macro library provides.
+- **"Pluggable"** names interchangeable implementations selected per context. "Reusable" alone misses that
+  distinction, because ordinary traits already support reuse. Keep "pluggable" in the tag line even where
+  "swappable" helps in an explanation.
+- **"Trait implementations"** connects the idea to a Rust abstraction the reader knows.
+- **"At compile-time"** says when selection happens, so "pluggable" does not suggest a runtime container, a
+  dynamically loaded plugin, or a vtable lookup.
+
+The positioning behind the line follows April Dunford's order, as
+[evidence.md](evidence.md#sources-for-the-craft-this-section-borrows) records: the alternatives (plain traits and
+generics, enums, `dyn Trait`, newtypes, hand-written provider patterns, dependency-injection libraries, or a future
+language feature), the difference (separate provider types that contexts select, impl-side dependencies, and
+context-chosen associated types, all on ordinary traits on stable Rust), the benefits (per-application selection,
+behavior for foreign targets through providers, and implementation dependencies kept out of intermediate
+signatures), the audience ([readers.md](readers.md)), and the category above. A comparison with an alternative
+explains the relevant difference without implying that the alternative lacks every feature in this list.
+
+### Using "modular" as a supporting word
+
+Keep "modular" out of the lead description. It names a broad design quality without the problem CGP solves, and
+some readers associate it with runtime dependency-injection frameworks. When it helps later in a piece, qualify it:
+explicit wiring resolved at compile time, without runtime dispatch overhead.
+
+## The frame
+
+CGP enhances Rust's trait system rather than replacing it. A consumer trait remains an ordinary trait, can be
+implemented directly, and coexists with code that does not use CGP, so adoption can begin with one component.
+Explain these facts early.
+
+CGP also composes with familiar ways of representing variation. A context may contain generics, enums, or trait
+objects while selecting its providers statically, and developers choose which variations deserve separate context
+types; [claims.md](claims.md#the-objections-readers-bring) answers the configuration objection.
+
+Explain Rust's existing mechanisms fairly and sympathetically before showing what CGP adds. "A library on stable
+Rust" and "adopt it one component at a time" support both accuracy and gradual adoption.
+
+## The pitch
+
+Follow the tag line with reassurance, a concrete example, and enough breadth for the format. The homepage and
+README use a short identity block; a problem-led article can establish its problem first.
+
+The reassurance line says how CGP fits a Rust project:
+
+> Still ordinary Rust: a library on the stable toolchain, with provider selection resolved at compile time, adopted
+> one trait at a time.
+
+The breadth line says what else the approach supports:
+
+> Beyond interchangeable implementations, CGP adds abstract types chosen by each context, so error and runtime
+> types need not be separate parameters through every layer. It also supports extensible records and variants,
+> and composable handlers.
+
+Keep the payoff beside the mechanism: an associated type is determined by its context, so callers need not pass it
+as a separate type parameter, though generics and bounds remain. The reasoning is in
+[impl-side dependencies](../cgp/concepts/impl-side-dependencies.md#type-dependencies), and the
+[extensible-data](../cgp/concepts/extensible-records.md) and [handler](../cgp/concepts/handlers.md) documents
+explain the rest of the breadth claim.
+
+### The pitch at three lengths
+
+First-contact writing needs the pitch at three lengths, whatever the channel. These forms use only the confident
+claims; adapt them rather than paste them:
+
+- **One line:** "With CGP, two trait implementations that Rust rejects as overlapping both compile, and each type
+  picks the one it uses, at compile time, on stable Rust."
+- **Short post:** "Rust won't accept two blanket impls of one trait when a type like `String` matches both. With
+  CGP, both implementations compile, and each type picks the one it uses, with no runtime lookup. It's a library on
+  stable Rust, so you can start with one trait." Then the Quickstart link.
+- **Paragraph:** the short post, followed by "Each application can choose its own implementation of the same
+  trait, so a test build and a production build wire different providers behind one interface. Hypershell and
+  cgp-serde are real programs built this way."
+
+Where a post allows an image, use the front page's two code windows, which state the hook visually.
+
+## The naming rule
+
+Name the project in full, as **Context-Generic Programming**, once in the prose of every web page, in its opening
+paragraph, where it orients a reader who arrives from a search result, and link that mention to the site's
+Introduction where the page does not already. Use "CGP" after that. The skill pages, which the site publishes from
+the agent skill, and the published blog posts, which are dated records, are exempt, while a post not yet published
+carries the name. A generated category page carries it in its `_category_.json` description.
+
+Introduce the name beside a plain description, never alone: the name does not tell an unfamiliar reader what the
+tool does, as [evidence.md](evidence.md#cgps-reception) records, so the same sentence or the one before gives it a
+concrete meaning.
+
+State the tag line whole only where a page presents the project, as the homepage and README do. Elsewhere, relate
+the line's idea to what the page explains, in a short form that keeps its words:
+
+- "CGP enables pluggable trait implementations in Rust", followed by what this page's construct does with that
+  choice.
+- "CGP extends Rust with pluggable trait implementations", or with the feature the page covers, as in
+  "Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and namespaces keep the
+  table that selects them short."
+
+Write the short form into the page's own explanation rather than pasting one sentence onto every page, and leave it
+out where the page's subject has nothing to do with choosing an implementation. Where "pluggable" could suggest
+runtime plugins, say nearby that the choice is made at compile time. One mention of the name and one of the line's
+idea are enough; neither is a keyword to repeat.
+
+## The headline feature set
+
+Use these features in this order on a full feature panel, each with a title and one or two sentences. The front
+page shows the first four, because its reassurance line already states *Still Ordinary Rust*; a panel without that
+line, such as the Overview's, shows all five.
+
+| Feature | Public wording |
+| --- | --- |
+| One Interface, Many Implementations | Write interchangeable implementations of one interface and choose between them per application. Separate provider types let implementations coexist while each application makes its choice explicit. |
+| Zero-Cost Abstraction | CGP resolves provider selection at compile time and uses direct calls, without a runtime container or vtable lookup. Unused providers do not require runtime instances. |
+| Type-Safe Wiring | Check wiring at compile time so missing dependencies fail the build. CGP connects providers through ordinary Rust traits, without requiring runtime reflection or dynamic dispatch. |
+| Abstract Over Every Dependency | Write core logic against abstract error, runtime, and I/O dependencies, then let each context supply them. This supports a `no_std`-friendly core when the chosen implementations support it. |
+| Still Ordinary Rust | Adopt CGP one component at a time. Providers use familiar impl syntax, implicit arguments resemble parameters, and consumer traits can still be implemented directly. |
+
+Keep each feature's scope beside it:
+
+- **"Per application"** makes a first-contact example concrete. A context need not represent a whole application,
+  so name its actual role when introducing code, following
+  [vocabulary.md](vocabulary.md#qualifying-a-context-and-a-target).
+- **Type-Safe Wiring** pairs with `check_components!` or a use of the component, because a delegation entry alone
+  does not check its provider's dependencies; see [check traits](../cgp/concepts/check-traits.md).
+- **Portability** belongs in *Abstract Over Every Dependency*, for the systems programmer choosing a runtime, and
+  signature simplification in the breadth line, for the maintainer whose layers repeat type parameters.
+- **Feature titles** name the concrete strength. Avoid leading with "modular", "macros", or "magic", and use
+  "zero-cost", "type-safe", and `no_std` only where the sentence explains the scope.
+- **Dependency Injection** stays out of the general panel. Explain its benefits through checked wiring and
+  abstract dependencies, and use the DI comparison where the reader's background makes it helpful.
+
+Domain-specific benefits, such as error handling, runtime choice, trait decomposition, and alternatives to dynamic
+dispatch, belong in the material the panel links. The [homepage guide](../website/writing-guides/homepage.md)
+places the panel on the page.
+
+## Rules for every piece
+
+These rules hold in every format:
+
+- **Match voice to the page.** Project voice on documentation and the author's voice on the blog, as
+  [voice.md](voice.md#the-layered-voice) sets out.
+- **Keep claims accurate.** Verify code, keep each claim's scope, and represent alternatives fairly.
+- **Protect readers' identities.** Summarize reactions to CGP without linking threads or quoting identifiable
+  commenters, under the [public-repository rule](../AGENTS.md#a-public-repository).
+- **Explain example shapes.** Identify the context and target, especially when they change, with
+  [the qualifiers](vocabulary.md#qualifying-a-context-and-a-target).
+- **Reuse established examples.** Prefer the [canonical examples](voice.md#canonical-examples-diagrams-and-diffs)
+  before introducing another domain.
+- **Use the words the vocabulary sets.** [vocabulary.md](vocabulary.md#words-and-framings-to-avoid) lists what to
+  avoid and what to write instead.
+
+## Checking a draft
+
+Read the draft in this order:
+
+1. **Reason to continue:** does the opening give the intended reader a reason to keep reading, with a concrete
+   result rather than a list of rebuttals?
+2. **Specificity:** does it sound like the author or the project, with concrete claims instead of generic praise?
+3. **Costs for the surface:** does it state the costs its row of [the table](#tone-and-costs-by-surface) asks for,
+   and only those?
+4. **Restraint:** can an intensifier go without losing meaning, evidence, or uncertainty?
+5. **Voice:** does the voice match the page, including its documented exceptions?
+
+Then run the writing skill's checks, point-first-writing's natural style for public pages.
+
+## Keeping it in sync
+
+This document owns the settled wording. Change it here and in the pages and guides that quote it in the same edit:
+the [homepage guide](../website/writing-guides/homepage.md), the
+[SEO strategy](../website/seo.md#the-tag-line-and-the-features), and the [site records](../website/pages/README.md).
+Check technical claims against the source under the [synchronization rule](../AGENTS.md#the-synchronization-rule).

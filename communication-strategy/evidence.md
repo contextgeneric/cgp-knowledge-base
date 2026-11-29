@@ -28,17 +28,18 @@ reports performance as employers' second most common reason for investing in Rus
 correct software. This supports discussing runtime cost, without establishing how any particular CGP
 message will perform.
 
-State compilation and diagnostic costs beside the benefits of abstraction, and pair the diagnostic
+State compilation and diagnostic costs on the evaluation pages that
+[messaging.md](messaging.md#tone-and-costs-by-surface) names, and pair the diagnostic
 concession with [`cargo-cgp`](../cgp/reference/cargo-cgp.md) and its
 [canonical qualification](vocabulary.md#terms-to-use).
 
 Show why the added abstraction is useful before introducing it. The concern about complexity
-supports the [enhances-not-replaces framing](identity.md): explain CGP through ordinary Rust,
+supports the [enhances-not-replaces framing](messaging.md#the-frame): explain CGP through ordinary Rust,
 gradual adoption, and a concrete problem. This is a strategic inference from the survey, not a
 measured preference for that wording.
 
 Keep the runtime claim to dispatch overhead, as
-[the strengths](message.md#the-strengths-worth-advertising) word it, rather than implying that every
+[the strengths](claims.md#the-strengths-worth-advertising) word it, rather than implying that every
 program using CGP is faster.
 
 ## The conversations that draw attention
@@ -81,11 +82,10 @@ measurements:
   efforts seek nor migrates the existing trait ecosystem. The comparison itself, including
   specialization and Cairo, is worked out in
   [related-work/rust-language-proposals.md](../related-work/rust-language-proposals.md).
-- **AI-assisted development:** Discuss CGP's published
-  [agent skill](https://github.com/contextgeneric/cgp-skills) beside the costs of wiring,
-  vocabulary, and diagnostics, as
-  [message.md](message.md#the-agent-skill) prescribes. Its existence
-  does not prove that it removes those costs.
+- **AI-assisted development:** Present CGP's published
+  [agent skill](https://github.com/contextgeneric/cgp-skills) to developers who use coding
+  assistants, as [claims.md](claims.md#the-agent-skill) prescribes. Its existence does not prove
+  that it removes the costs of wiring, vocabulary, and diagnostics.
 
 The 2025 survey suggests that some learning questions may be moving to LLM tools. Its authors infer
 this from open answers and shifts in community participation. Treat that as context for agent
@@ -105,7 +105,7 @@ entry point readers actually search for**, which supports leading with that idea
 audience and is independent evidence for the hand-rolled-workaround finding below. And **the
 project's own name has almost no search demand**: *context generic programming* and *cgp rust*
 together drew 112 impressions in a year, at average positions of 1.1 and 1.3. That is measured
-support for [identity.md](identity.md#the-naming-rule)'s rule that the
+support for [messaging.md](messaging.md#the-naming-rule)'s rule that the
 name always travels with a plain description. The bare acronym drew 736 impressions and no clicks
 at all.
 
@@ -204,7 +204,7 @@ Hacker News as an uncertain opportunity rather than the basis of a plan. Address
 problem and make implementation selection visible before readers dismiss the code as verbosity.
 
 Specialist readers need comparisons suited to their existing knowledge. Functional-programming and
-type-system audiences can use the relevant one-liners in [message.md](message.md). Evaluators need
+type-system audiences can use the relevant one-liners in [readers.md](readers.md#audience-tuned-one-liners). Evaluators need
 detailed explanations and comparisons that state maturity, costs, and practical use.
 
 Language-design readers need a precise contribution to a design question. A general announcement
@@ -301,11 +301,40 @@ verification against the full original work.
 
 | Source | Used for | Last checked |
 |---|---|---|
-| April Dunford, *Obviously Awesome*, summarized in [Lenny's Newsletter](https://www.lennysnewsletter.com/p/summary-april-dunford-on-product) | the five-step order of positioning in [identity.md](identity.md#the-positioning) | 2026-09-19, summary read |
+| April Dunford, *Obviously Awesome*, summarized in [Lenny's Newsletter](https://www.lennysnewsletter.com/p/summary-april-dunford-on-product) | the five-step order of positioning in [messaging.md](messaging.md#the-tag-line) | 2026-09-19, summary read |
 | Phil Leggetter, [the AAARRRP framework](https://www.leggetter.co.uk/aaarrrp/) | the funnel stages behind [What we watch](#what-we-watch) | 2026-09-19, summary read |
 | [Time to hello world](https://instruqt.com/glossary/time-to-hello-world) | the activation measure | 2026-09-19, summary read |
 | Nielsen Norman Group, [How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/) and [Scrolling and Attention](https://www.nngroup.com/articles/scrolling-and-attention/) | the scanning and above-the-fold figures in the homepage guide | 2026-09-19, summary read |
 | Mark Baker, [Every Page is Page One](https://everypageispageone.com/the-book/) | the titles-and-search rules in [formats.md](formats.md#titles-first-lines-and-search) | 2026-09-19, summary read |
-| Richard Mayer's multimedia principles, summarized by [Devlin Peck](https://www.devlinpeck.com/content/mayers-principles-of-multimedia-learning) | the diagram rules in [voice-and-register.md](voice-and-register.md#canonical-examples-diagrams-and-diffs) | 2026-09-19, summary read |
-| Google, [code samples](https://developers.google.com/style/code-samples) and the [samples style guide](https://googlecloudplatform.github.io/samples-style-guide/) | the code-sample rules in voice-and-register.md | 2026-09-19, summary read |
+| Richard Mayer's multimedia principles, summarized by [Devlin Peck](https://www.devlinpeck.com/content/mayers-principles-of-multimedia-learning) | the diagram rules in [voice.md](voice.md#canonical-examples-diagrams-and-diffs) | 2026-09-19, summary read |
+| Google, [code samples](https://developers.google.com/style/code-samples) and the [samples style guide](https://googlecloudplatform.github.io/samples-style-guide/) | the code-sample rules in voice.md | 2026-09-19, summary read |
 | *Docs for Developers* (Bhatti and others, 2021), described by the [publisher](https://www.ebooks.com/en-us/book/210383942/docs-for-developers/jared-bhatti/) | the friction-log practice in [readers.md](readers.md#keeping-the-model-observed) | 2026-09-19, summary read |
+
+### Sources for the reader simulation
+
+These references inform [the reader simulation](voice.md#simulating-the-reader); they do not validate it as a
+predictive model of CGP's readers, and reader feedback judges the resulting prose:
+
+- **The reader-expectation approach**, which supplies the placement rules: George D. Gopen and Judith A. Swan, The
+  Science of Scientific Writing, *American Scientist* (1990)
+  ([PDF](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf)), and George
+  D. Gopen, [reader-expectation research](https://georgegopen.com/reader-expectation-research/).
+- **The given-new contract**, which supplies old-before-new: Herbert H. Clark and Susan E. Haviland,
+  [Comprehension and the Given-New Contract](http://www.web.stanford.edu/~clark/1970s/Clark,%20H.H.%20_%20Haviland,%20S.E.%20_Comprehension%20and%20the%20given-new%20contract_%201977.pdf)
+  (1977).
+- **Audience design and common ground**: Herbert H. Clark and colleagues, summarized at
+  [Audience design](https://en.wikipedia.org/wiki/Audience_design).
+- **Cognitive load theory**, behind the working-memory check: John Sweller and colleagues, overview at
+  [Cognitive load](https://en.wikipedia.org/wiki/Cognitive_load).
+- **The construction-integration model and the situation model**: Walter Kintsch, summarized in
+  [Kintsch and Rawson, Comprehension](https://sites.pitt.edu/~perfetti/PDF/Kintsch%20&%20Rawson.pdf).
+- **Surprisal and expectation-based comprehension**: Roger Levy,
+  [Expectation-based syntactic comprehension](https://www.mit.edu/~rplevy/papers/levy-2008-cognition.pdf) (2008),
+  building on John Hale (2001).
+- **The reverse cohesion effect**, on how prior knowledge changes how much cohesion a text should carry: Danielle S.
+  McNamara and colleagues
+  ([overview](https://www.researchgate.net/publication/233347242_Reversing_the_Reverse_Cohesion_Effect_Good_Texts_Can_Be_Better_for_Strategic_High-Knowledge_Readers)).
+- **The concreteness effect and dual coding**: Allan Paivio's dual-coding work onward
+  ([overview](https://en.wikipedia.org/wiki/Dual-coding_theory)).
+- **The curse of knowledge**: Steven Pinker, *The Sense of Style* (2014), and
+  [The Curse of Knowledge](https://www.psychologicalscience.org/observer/the-curse-of-knowledge-pinker-describes-a-key-cause-of-bad-writing).

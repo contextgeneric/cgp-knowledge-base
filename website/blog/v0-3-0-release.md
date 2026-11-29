@@ -26,7 +26,7 @@ field accessors. The second introduces five library features:
 
 The post records that the launch audience read CGP as "primarily a dependency injection framework in
 Rust", with abstract types as the answer; it matches the DI-framework objection in
-[message.md](../../communication-strategy/message.md#the-objections-readers-bring).
+[claims.md](../../communication-strategy/claims.md#the-objections-readers-bring).
 
 ## How it relates to the knowledge base
 

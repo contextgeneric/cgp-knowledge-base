@@ -19,14 +19,14 @@ The page follows
 opens with the problem it answers, the name and the tag line whole, a pointer for newcomers, and the
 note that the examples are fragments of compiled programs.
 
-*Key features* walks the five features under identity.md's titles through the profile-picture
+*Key features* walks the five features under messaging.md's titles through the profile-picture
 scenario: `App`, `GCloudApp`, and `TestApp` wiring `FetchS3Object`, `FetchGCloudObject`, and
 `FetchLocalObject` for one storage component; the forwarding implementation that `App`'s wiring
 amounts to; `App` without `bucket_id` rejected by `check_components!`, with the `cargo cgp check`
 output quoted; the error type made abstract with `#[use_type]` and a provider's `#[uses]`
 dependency; and `get_user` as a `#[cgp_fn]` with an implicit `database`. Every method is
 synchronous, as the
-[canonical example](../../communication-strategy/voice-and-register.md#canonical-examples-diagrams-and-diffs)
+[canonical example](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs)
 sets out, and the opening says once that a real storage client would be async, linking the storage
 tutorial. Each section keeps its condition: wiring checks nothing until a component is used or
 checked, portability depends on the selected providers, and the raw errors stay long without
@@ -35,14 +35,14 @@ checked, portability depends on the selected providers, and the raw errors stay 
 *Beyond choosing implementations* lists abstract types, extensible records and variants, composable
 handlers, namespaces, and higher-order providers, one or two sentences each with its Concepts page
 and no code, so a first-time reader meets only the constructs the five features need. A table maps
-each problem in [message.md](../../communication-strategy/message.md#the-problems-cgp-removes) to the
+each problem in [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) to the
 Concepts page that answers it, and the page ends with when a plain trait is enough and where to go
 next.
 
 ## How it relates to the knowledge base
 
-[Identity](../../communication-strategy/identity.md#the-headline-feature-set) fixes the features and
-their titles, [the message](../../communication-strategy/message.md) the problems and their limits,
+[Messaging](../../communication-strategy/messaging.md#the-headline-feature-set) fixes the features and
+their titles, [the claims](../../communication-strategy/claims.md) the problems and their limits,
 and [seo.md](../seo.md#the-tag-line-and-the-features) the
 page each feature links. The scenario comes from the
 [profile-picture example](../../examples/profile-picture.md), under the names the `cgp` README uses.

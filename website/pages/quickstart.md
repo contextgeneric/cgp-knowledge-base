@@ -37,7 +37,7 @@ so a reader arriving at the tutorial sees at once what is new.
 ten-minute activation target that [evidence.md](../../communication-strategy/evidence.md) records as
 the site's activation signal. The construct choices come from
 [readers.md](../../communication-strategy/readers.md#the-comprehension-barriers), the opening
-descriptor from [identity.md](../../communication-strategy/identity.md#the-tag-line), and the program's
+descriptor from [messaging.md](../../communication-strategy/messaging.md#the-tag-line), and the program's
 shape from the [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md) and
 [`#[implicit]`](../../cgp/reference/attributes/implicit.md) references.
 

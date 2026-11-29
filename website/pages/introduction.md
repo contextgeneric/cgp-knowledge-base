@@ -32,8 +32,8 @@ the CGP Patterns book, a
 
 ## How it relates to the knowledge base
 
-[Identity](../../communication-strategy/identity.md) governs the opening and
-[the message](../../communication-strategy/message.md) the adoption boundaries. The terms come from
+[Messaging](../../communication-strategy/messaging.md) governs the opening and
+[the claims](../../communication-strategy/claims.md) the adoption boundaries. The terms come from
 [vocabulary](../../communication-strategy/vocabulary.md) and
 [consumer and provider traits](../../cgp/concepts/consumer-and-provider-traits.md). The learning paths
 lead to the [Hello World](../tutorials/hello-world.md),

@@ -1,113 +1,86 @@
 # CGP Communication Strategy
 
-This section guides public writing about CGP: what to lead with, how to explain unfamiliar ideas,
-and how to preserve the author's voice.
+This section guides public writing about CGP: what to lead with, how enthusiastic or objective to be on each
+surface, how to explain unfamiliar ideas, and how to keep the author's voice.
 
-Use it for landing pages, tutorials, READMEs, blog posts, talks, and threads. The technical sections
-explain how CGP works; this section helps writers present it to a particular reader. Read
-[writing-guide.md](writing-guide.md) for the authoring rules.
+Use it for landing pages, tutorials, READMEs, blog posts, talks, and social posts; every public-facing document
+follows it. The technical sections explain how CGP works, and this section helps writers present it to a particular
+reader. Read [writing-guide.md](writing-guide.md) for the authoring rules.
 
-## The reader and the failure mode
+## The reader and the failure modes
 
-These documents serve agents and human CGP advocates who know the technology but are new to
-marketing, public communication, and developer relations. They explain that craft in plain language,
-using a systems programmer's intuition where it helps, because technical expertise alone does not
-tell a writer what an unfamiliar reader needs to hear.
+These documents serve agents and human CGP advocates who know the technology but are new to marketing, public
+communication, and developer relations. They explain that craft in plain language, because technical expertise
+alone does not tell a writer what an unfamiliar reader needs to hear.
 
-The guidance prevents two failures: a claim CGP cannot support, which damages trust, and fluent
-prose full of vague praise, which loses the author's voice. The author's stated preferences in
-[author-personality.md](author-personality.md) govern the rest of the section.
+The guidance prevents three failures:
+
+- **An unsupported claim,** which damages trust.
+- **Fluent prose full of vague praise,** which loses the author's voice.
+- **A piece that gives the reader no reason to care,** which readers see and pass over. The website's
+  [search data](../website/seo.md) shows this one: the site is shown in results more than it is chosen.
+
+The author's stated preferences in [voice.md](voice.md#stated-preferences) govern the rest of the section.
 
 ## What this section is not
 
-Publication planning and campaign records belong outside this repository. This section records
-standing guidance about attention and framing, not schedules, channel assignments, or campaign
-results.
+Publication planning, channel choices, and campaign records belong outside this repository. This section records
+standing guidance about attention and framing, not schedules, channel assignments, or campaign results.
 
 Specific reactions to CGP are summarized without identifying the people who made them.
-[evidence.md](evidence.md) records recurring objections and unsuccessful framings, without linking
-threads or quoting identifiable readers. This follows the rule for a
-[public repository](../AGENTS.md#a-public-repository). Published work that is not itself a
-reaction to CGP remains citable.
+[evidence.md](evidence.md) records recurring objections and unsuccessful framings without linking threads or
+quoting identifiable readers, under the rule for a [public repository](../AGENTS.md#a-public-repository). Published
+work that is not itself a reaction to CGP remains citable.
 
-## Voice and frame
+## Principles from the craft
 
-CGP speaks in a project voice on the website and in the author's personal voice on the blog.
-[voice-and-register.md](voice-and-register.md) owns that distinction and its exceptions.
+Write from the reader's current knowledge. The **curse of knowledge**, the difficulty experts have seeing what an
+unfamiliar reader still needs, leads them to introduce an elegant mechanism before the problem it solves.
+**Positioning**, placing a tool among concepts the reader already knows, such as dependency injection or macros,
+lets an opening state the benefit and the relevant difference.
 
-CGP enhances Rust's trait system rather than replacing it: it builds on ordinary Rust, supports
-gradual adoption, and respects the reasons for Rust's existing rules. That frame also answers the
-concern about complexity recorded in [evidence.md](evidence.md), and [identity.md](identity.md) owns
-its settled wording.
-
-## Principles from the non-technical craft
-
-Write from the reader's current knowledge. The **curse of knowledge** leads experts to introduce an
-elegant mechanism before the problem it solves, so begin with a problem the reader recognizes.
-**Positioning** places CGP among concepts the reader already knows, such as dependency injection or
-macros, so the opening states the benefit and the relevant difference from the alternatives. The
-[craft vocabulary](vocabulary.md#the-vocabulary-of-the-craft) defines these terms.
-
-A clear opening gives one intended reader a reason to continue: a concrete idea, shown through a
-real example or a before-and-after. Consistent words across pieces let readers connect what they
-learn, and a long piece tells them what it will cover before giving the subject its depth.
-
-Trust comes from accurate claims and useful help. Show what CGP does, state its costs, represent
-alternatives fairly, and say when a simpler tool fits better. Use real examples from other
-developers when they exist, and ask for a next step suited to the reader's stage, as
-[the conversion ladder](formats.md#the-conversion-ladder) lists.
+A first-contact opening gives one intended reader a reason to continue: the payoff, shown through a real example or
+a before-and-after. Consistent words across pieces let readers connect what they learn, and a long piece says what
+it covers before giving the subject its depth. Trust comes from accurate claims and useful help: show what CGP does,
+keep each claim's scope, represent alternatives fairly, and state the full costs on the evaluation pages.
 
 ## The catalog
 
-Read the [messaging brief](messaging-brief.md) before drafting a piece, then consult the fuller
-documents for the decisions it needs. For a first reading of the section, follow the order below,
-which starts with the preferences that govern conflicts; read AI disclosure when writing about
-provenance. Each subject has one owning document, so a writer finds its reasoning in one place.
+Read [messaging.md](messaging.md) and [voice.md](voice.md) before drafting any piece, then the sections of the
+others that the piece needs. Each subject has one owning document:
 
-- [The author's personality and preferences](author-personality.md): His observed writing habits and
-  stated preferences. They govern when another document conflicts with them.
-- [The messaging brief](messaging-brief.md): The settled message, features, audience-specific pains,
-  objections, costs, next steps, vocabulary, and publishing checks in one page.
-- [Voice and register](voice-and-register.md): Project and author voices, paragraph structure,
-  canonical examples, diagrams, code samples, and habits to avoid.
-- [Writing styles](writing-styles.md): Direct sentences, clear subjects, alternatives to habitual em
-  dashes, and plain English for agent-drafted pages, with before-and-after examples.
-- [Identity](identity.md): Positioning, the settled tag line, the naming rule for every web page,
-  the pitch that follows the line, and the homepage feature set.
-- [Readers](readers.md): Audience profiles, comprehension barriers, teaching responses, and ways to
-  test assumptions through friction logs and reader conversations.
-- [The message](message.md): The pains CGP addresses, its strengths, reader objections, and the
-  limits beyond which a simpler tool fits better.
-- [Vocabulary](vocabulary.md): Preferred, deferred, and avoided terms, plus definitions of the
-  communication craft. It resolves wording disagreements.
-- [Reader simulation](reader-simulation.md): A method for predicting what readers know, expect, and
-  understand as a piece develops, then revising where those predictions fail.
-- [Formats](formats.md): Guidance for posts, READMEs, talks, threads, and comparisons, including
-  titles, search, discussion replies, next steps, and model drafts.
-- [Evidence](evidence.md): Survey findings, relevant discussions, summarized CGP reception, the
-  measured search demand from Search Console, evaluation signals, and dated sources for audience
-  claims and communication methods.
-- [AI disclosure](ai-disclosure.md): How to describe AI's role in documentation, revisions, tooling,
-  tests, and the core library; review limits; and website provenance notes.
+- [Messaging](messaging.md): the tone and costs for each surface, the confident claims, the tag line and frame, the
+  pitch at three lengths, the naming rule, the headline features, and the checks before publishing.
+- [Voice](voice.md): the author's habits and stated preferences, the project and author voices, enthusiasm and its
+  limits, the register, the reader simulation, and the canonical examples.
+- [Claims](claims.md): the problems CGP removes, the strengths with their scope, one answer per objection, the agent
+  skill, and the full decision guide for when not to use CGP.
+- [Readers](readers.md): audience profiles, the pains each brings, analogies for each prior model, comprehension
+  barriers, and ways to test the model.
+- [Formats](formats.md): guidance for launch posts, deep dives, READMEs, talks, social posts, and comparisons,
+  with titles, calls to action, the conversion ladder, and model drafts.
+- [Vocabulary](vocabulary.md): CGP terms, the context and target qualifiers, and the words to avoid; it resolves
+  wording disagreements and feeds the public glossary.
+- [Evidence](evidence.md): survey findings, relevant discussions, summarized CGP reception, search demand, what the
+  project watches, and dated sources.
+- [AI disclosure](ai-disclosure.md): how to describe AI's role in documentation, revisions, tooling, tests, and the
+  core library, the review limits, and the website's provenance notes.
 
 ## Applying the guidance
 
-The [website section](../website/README.md) turns this strategy into page-specific guidance and
-records of published work. Start with its [writing guides](../website/writing-guides/README.md) when
-drafting for the site. The [homepage](../website/writing-guides/homepage.md),
-[tutorial](../website/writing-guides/tutorial.md), and
-[comparison page](../website/writing-guides/related-work.md) guides own those formats' detailed
-requirements.
+The [website section](../website/README.md) turns this strategy into page-specific guidance and records of published
+work. Start with its [writing guides](../website/writing-guides/README.md) when drafting for the site; the
+[homepage](../website/writing-guides/homepage.md), [tutorial](../website/writing-guides/tutorial.md), and
+[comparison page](../website/writing-guides/related-work.md) guides own those formats' detailed requirements.
 
-Published pages also help test whether the guidance fits the author's work. The
-[RustLab transcript](../website/blog/rustlab-2025-coherence.md) provides a delivered talk to learn
-from, the [tutorial records](../website/tutorials/README.md) document teaching approaches, and the
-[blog catalog](../website/blog/README.md) records the published corpus. Ground claims about what
-works in examples and reception, keeping publication itself distinct from evidence of success.
+Published pages also test whether the guidance fits the author's work. The
+[RustLab transcript](../website/blog/rustlab-2025-coherence.md) is a delivered talk to learn from, the
+[tutorial records](../website/tutorials/README.md) document teaching approaches, and the
+[blog catalog](../website/blog/README.md) records the published corpus. Ground claims about what works in examples
+and reception, keeping publication distinct from evidence of success.
 
 ## Relationship to related work
 
-Read [related-work](../related-work/README.md) alongside this section when preparing a comparison.
-Those documents explain an external idea faithfully, record what its users value or dislike, and
-compare it with CGP. This section turns those findings into guidance for an audience. Use the
-related-work document for the comparison's technical detail and this section for how to present it.
+Read [related-work](../related-work/README.md) alongside this section when preparing a comparison. Those documents
+explain an external idea faithfully, record what its users value or dislike, and compare it with CGP; this section
+turns those findings into guidance for an audience.

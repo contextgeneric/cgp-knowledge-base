@@ -58,9 +58,9 @@ application types by dispatching on a `Code` parameter.
   [dispatch combinators](../../cgp/reference/providers/dispatch_combinators.md).
 - **Strategy assets:** the opening grows an ordinary constructor until the reader feels the pain
   before naming a construct, the before/after narrative
-  [message.md](../../communication-strategy/message.md#the-problems-cgp-removes) prescribes; the
+  [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) prescribes; the
   "swap SQLite for Postgres, ChatGPT for Claude, or run both" progression answers the feature-flag
-  alternative [message.md](../../communication-strategy/message.md#when-not-to-reach-for-cgp) weighs.
+  alternative [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) weighs.
 
 ## Where it diverges from CGP v0.8.0
 

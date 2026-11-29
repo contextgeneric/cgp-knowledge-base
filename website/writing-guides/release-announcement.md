@@ -7,7 +7,7 @@ project's, which changes more about how it is written than the subject does.
 - **Where it lives**: `blog/<date>-v<version>-release.md`, or a directory with an `index.md` when the
   post carries images
 - **Voice**: the author's, first-person, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Status once published**: a dated historical record; see
   [Publishing](#publishing)
 - **Reading**: the shared set and [the release post's row](README.md#the-release-post) of the
@@ -26,7 +26,7 @@ release addresses, which gives the newcomer a concrete Rust pain and tells the e
 what the release is about. Orientation for the newcomer is **one paragraph and a link**: it names
 **Context-Generic Programming** in full beside a plain description, links the Introduction, and uses or
 echoes the tag line, as
-[the naming rule](../../communication-strategy/identity.md#the-naming-rule)
+[the naming rule](../../communication-strategy/messaging.md#the-naming-rule)
 asks of a post before it publishes. Migration detail is a clearly marked section the existing user can
 jump to.
 
@@ -80,7 +80,7 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
 
 ## The voice
 
-**Read [author-personality.md](../../communication-strategy/author-personality.md) before drafting**;
+**Read [voice.md](../../communication-strategy/voice.md) before drafting**;
 four of its habits matter most here:
 
 - **First person, and personal where it is true**: "I want to be transparent about", "here is a little

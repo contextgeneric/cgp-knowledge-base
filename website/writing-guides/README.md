@@ -16,15 +16,15 @@ wrong:
   the reader, without first-person narration or an opinion attributed to a person; blog posts, the
   [release announcement](release-announcement.md) included, are first-person and candid in the
   author's voice. The Contribute page's sponsorship section and the AI disclosure page's
-  responsibility sentence are the two docs exceptions and stay in the author's voice. See [voice-and-register.md](../../communication-strategy/voice-and-register.md).
+  responsibility sentence are the two docs exceptions and stay in the author's voice. See [voice.md](../../communication-strategy/voice.md).
 - **Frame:** CGP enhances Rust's trait system rather than replacing it, so "a superset of ordinary
   traits", "a library on stable Rust", and a sympathetic account of the trait system are essential
-  on every page. See [identity.md](../../communication-strategy/identity.md).
+  on every page. See [messaging.md](../../communication-strategy/messaging.md).
 - **Name:** every page names Context-Generic Programming in full once, in its opening paragraph, and
   relates a short form of the tag line to its content or leaves the line out; only a page that
   presents the project states the line whole, and a generated category index carries the name in its
   `_category_.json` description. The skill pages and the published blog posts are exempt.
-  [identity.md](../../communication-strategy/identity.md#the-naming-rule)
+  [messaging.md](../../communication-strategy/messaging.md#the-naming-rule)
   owns the rule and its short forms; each guide says where its kind carries them.
 - **Style:** every public page is written in natural-writing's natural style, unless its guide names
   another, which only [release-notes.md](release-notes.md) does, for pages a reader scans; the guides
@@ -113,7 +113,7 @@ owns the claim in full.
 
 Every row starts from the same reading:
 
-- **The strategy in brief:** [messaging-brief.md](../../communication-strategy/messaging-brief.md),
+- **The strategy in brief:** [messaging.md](../../communication-strategy/messaging.md),
   whole.
 - **The reader:** [naming the reader](../../communication-strategy/readers.md#naming-the-reader),
   the first decision for any page.
@@ -121,11 +121,9 @@ Every row starts from the same reading:
   [the terms](../../communication-strategy/vocabulary.md#terms-to-use),
   including the canonical `cargo-cgp` qualification and the names of the knowledge base and the agent
   skill, and [the words to avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
-- **The voice:** [author-personality.md](../../communication-strategy/author-personality.md),
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md), and
-  [writing-styles.md](../../communication-strategy/writing-styles.md), whole.
+- **The voice:** [voice.md](../../communication-strategy/voice.md), whole.
 - **The name and the tag line:**
-  [the naming rule](../../communication-strategy/identity.md#the-naming-rule),
+  [the naming rule](../../communication-strategy/messaging.md#the-naming-rule),
   with [Own the name](../seo.md#owning-the-name) and
   [The tag line orients the reader](../seo.md#the-tag-line-and-the-features)
   for what it means for search.
@@ -142,13 +140,13 @@ the naming rule exempts them.
 - **Guide:** [homepage.md](homepage.md) for the front page, and
   [orientation.md](orientation.md#the-overview) for the Overview.
 - **Style:** natural style for both, as for every page.
-- **Strategy:** [identity.md](../../communication-strategy/identity.md), whole;
-  [message.md](../../communication-strategy/message.md)'s
-  [lead with the pain](../../communication-strategy/message.md#leading-with-the-pain),
-  [the problems](../../communication-strategy/message.md#the-problems-cgp-removes),
-  [the strengths](../../communication-strategy/message.md#the-strengths-worth-advertising),
-  [the objections](../../communication-strategy/message.md#the-objections-readers-bring), and
-  [when not to reach for CGP](../../communication-strategy/message.md#when-not-to-reach-for-cgp);
+- **Strategy:** [messaging.md](../../communication-strategy/messaging.md), whole;
+  [claims.md](../../communication-strategy/claims.md)'s
+  [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain),
+  [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes),
+  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
+  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
+  [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
   [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
   [CGP's reception](../../communication-strategy/evidence.md#cgps-reception).
@@ -159,15 +157,15 @@ the naming rule exempts them.
 
 - **Guide:** [explanation.md](explanation.md), in natural style.
 - **Strategy:**
-  [the frame](../../communication-strategy/identity.md#the-frame);
-  [lead with the pain](../../communication-strategy/message.md#leading-with-the-pain),
-  [the problems](../../communication-strategy/message.md#the-problems-cgp-removes), and
-  [the objections](../../communication-strategy/message.md#the-objections-readers-bring);
+  [the frame](../../communication-strategy/messaging.md#the-frame);
+  [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain),
+  [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes), and
+  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring);
   [readers by Rust experience](../../communication-strategy/readers.md#readers-by-rust-experience) and
   [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers);
   [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and
   [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer);
-  and [reader-simulation.md](../../communication-strategy/reader-simulation.md), whole.
+  and [voice.md](../../communication-strategy/voice.md#simulating-the-reader), whole.
 - **SEO:** [adding a page](../seo.md#adding-a-page),
   for the coherence page's title, and
   [the internal linking](../seo.md#internal-linking).
@@ -181,11 +179,11 @@ the naming rule exempts them.
   and [the teaching discipline](../../communication-strategy/readers.md#the-teaching-discipline);
   [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and
   [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer);
-  [lead with the pain](../../communication-strategy/message.md#leading-with-the-pain);
+  [lead with the pain](../../communication-strategy/claims.md#leading-with-the-pain);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder);
   [what we watch](../../communication-strategy/evidence.md#what-we-watch),
   for the activation measure; and
-  [reader-simulation.md](../../communication-strategy/reader-simulation.md), whole.
+  [voice.md](../../communication-strategy/voice.md#simulating-the-reader), whole.
 - **SEO:** the shared set.
 
 ### Reference pages, the glossary, and the error catalog
@@ -195,7 +193,7 @@ the naming rule exempts them.
   [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer),
   and, for the glossary, [the public page it feeds](../../communication-strategy/vocabulary.md#the-public-glossary);
   [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers);
-  and [when not to reach for CGP](../../communication-strategy/message.md#when-not-to-reach-for-cgp).
+  and [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp).
 - **SEO:** [adding a page](../seo.md#adding-a-page),
   for one page per question, and
   [the internal linking](../seo.md#internal-linking).
@@ -204,9 +202,9 @@ the naming rule exempts them.
 
 - **Guide:** [tooling.md](tooling.md), in natural style.
 - **Strategy:** [reading the error messages](../../communication-strategy/readers.md#reading-the-error-messages);
-  [the compile-error problem](../../communication-strategy/message.md#long-compiler-errors),
-  [the objections](../../communication-strategy/message.md#the-objections-readers-bring), and
-  [the agent skill's placement](../../communication-strategy/message.md#the-agent-skill).
+  [the compile-error problem](../../communication-strategy/claims.md#long-compiler-errors),
+  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
+  [the agent skill's placement](../../communication-strategy/claims.md#the-agent-skill).
 - **SEO:** [coding agents](../seo.md#coding-agents).
 
 ### Comparison pages
@@ -214,9 +212,9 @@ the naming rule exempts them.
 - **Guide:** [related-work.md](related-work.md).
 - **Strategy:**
   [the comparison piece](../../communication-strategy/formats.md#the-comparison-or-positioning-piece);
-  [audience-tuned one-liners](../../communication-strategy/message.md#audience-tuned-one-liners),
-  [the objections](../../communication-strategy/message.md#the-objections-readers-bring), and
-  [when not to reach for CGP](../../communication-strategy/message.md#when-not-to-reach-for-cgp);
+  [audience-tuned one-liners](../../communication-strategy/readers.md#audience-tuned-one-liners),
+  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
+  [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
   [readers by prior mental model](../../communication-strategy/readers.md#readers-by-prior-mental-model);
   [the bridge terms](../../communication-strategy/vocabulary.md#the-name-and-the-bridge-terms);
   and [CGP's reception](../../communication-strategy/evidence.md#cgps-reception).
@@ -225,11 +223,11 @@ the naming rule exempts them.
 ### Projects pages
 
 - **Guide:** [project.md](project.md).
-- **Strategy:** [the strengths](../../communication-strategy/message.md#the-strengths-worth-advertising)
-  and [when not to reach for CGP](../../communication-strategy/message.md#when-not-to-reach-for-cgp);
+- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising)
+  and [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
   [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact), for
   the evaluator; [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target);
-  and [the canonical examples](../../communication-strategy/voice-and-register.md#canonical-examples-diagrams-and-diffs),
+  and [the canonical examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs),
   for the exception Projects pages hold.
 - **SEO:** [adding a page](../seo.md#adding-a-page),
   for the Hypershell section's measured demand.
@@ -237,10 +235,10 @@ the naming rule exempts them.
 ### Orientation pages
 
 - **Guide:** [orientation.md](orientation.md), which the AI section's overview also follows.
-- **Strategy:** [the tag line](../../communication-strategy/identity.md#the-tag-line) and
-  [the pitch](../../communication-strategy/identity.md#the-pitch);
-  [the objections](../../communication-strategy/message.md#the-objections-readers-bring) and
-  [when not to reach for CGP](../../communication-strategy/message.md#when-not-to-reach-for-cgp);
+- **Strategy:** [the tag line](../../communication-strategy/messaging.md#the-tag-line) and
+  [the pitch](../../communication-strategy/messaging.md#the-pitch);
+  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring) and
+  [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
   [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
   [what we watch](../../communication-strategy/evidence.md#what-we-watch),
@@ -257,7 +255,7 @@ the naming rule exempts them.
   [contributions from outside the project](../../communication-strategy/ai-disclosure.md#contributions-from-outside-the-project)
   and [the contributor directing an agent](../../communication-strategy/readers.md#the-contributor-directing-an-agent);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder), for the
-  enthusiast; and [the stated preferences](../../communication-strategy/author-personality.md#stated-preferences),
+  enthusiast; and [the stated preferences](../../communication-strategy/voice.md#stated-preferences),
   for the sponsorship section.
 - **SEO:** [the derived descriptions](../seo.md#derived-descriptions).
 
@@ -273,12 +271,12 @@ the naming rule exempts them.
 ### The release post
 
 - **Guide:** [release-announcement.md](release-announcement.md), in the author's voice.
-- **Strategy:** [the tag line](../../communication-strategy/identity.md#the-tag-line),
-  [the pitch](../../communication-strategy/identity.md#the-pitch), and
-  [the headline features](../../communication-strategy/identity.md#the-headline-feature-set);
-  [the strengths](../../communication-strategy/message.md#the-strengths-worth-advertising),
-  [the objections](../../communication-strategy/message.md#the-objections-readers-bring), and
-  [the agent skill's placement](../../communication-strategy/message.md#the-agent-skill);
+- **Strategy:** [the tag line](../../communication-strategy/messaging.md#the-tag-line),
+  [the pitch](../../communication-strategy/messaging.md#the-pitch), and
+  [the headline features](../../communication-strategy/messaging.md#the-headline-feature-set);
+  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
+  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
+  [the agent skill's placement](../../communication-strategy/claims.md#the-agent-skill);
   [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive) and
   [the launch post](../../communication-strategy/formats.md#the-link-aggregator-launch-post);
   [CGP's reception](../../communication-strategy/evidence.md#cgps-reception)
@@ -293,8 +291,8 @@ the naming rule exempts them.
 - **Strategy:** [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive) and
   [the comparison piece](../../communication-strategy/formats.md#the-comparison-or-positioning-piece),
   for representing other designs;
-  [the strengths](../../communication-strategy/message.md#the-strengths-worth-advertising) and
-  [the objections](../../communication-strategy/message.md#the-objections-readers-bring);
+  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising) and
+  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring);
   the reader profile the post addresses, such as
   [the language-design reader](../../communication-strategy/readers.md#the-language-design-and-compiler-team-reader);
   [CGP's reception](../../communication-strategy/evidence.md#cgps-reception); and

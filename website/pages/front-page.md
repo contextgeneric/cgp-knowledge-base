@@ -20,7 +20,7 @@ The page is the site's only substantial React, written as its own markup on the 
 inside the Docusaurus layout. Its first screen holds the hero and the code band:
 
 - **The hero:** the name, Context-Generic Programming, then the tag line and the reassurance line
-  verbatim from [identity.md](../../communication-strategy/identity.md); an install line whose button
+  verbatim from [messaging.md](../../communication-strategy/messaging.md); an install line whose button
   copies `cargo add cgp`; the links Quickstart and "Costs and maturity", which jumps to the cost
   section; the GitHub star widget; and the hero illustration, `static/img/cgp-hero.webp`, which the
   dark theme sets on a circle of its own background colour.
@@ -67,9 +67,9 @@ append. It uses `@docusaurus/Head` in `src/pages/index.tsx` and sets `og:title` 
 
 [writing-guides/homepage.md](../writing-guides/homepage.md) specifies the page: the two tiers, the
 settled example and its copy, the essay, the layout, the offload rule, and the draft checks. The
-communication strategy governs the copy: [identity.md](../../communication-strategy/identity.md) for
+communication strategy governs the copy: [messaging.md](../../communication-strategy/messaging.md) for
 the name, tag line, reassurance line, and curated features;
-[message.md](../../communication-strategy/message.md) for the strengths and costs; and
+[claims.md](../../communication-strategy/claims.md) for the strengths and costs; and
 [vocabulary.md](../../communication-strategy/vocabulary.md) for where "context" first appears.
 [visual-design.md](../visual-design.md) records the tokens the page uses, including the code windows'
 diff tints and verdict marks, and [seo.md](../seo.md#off-site-metadata) the title.

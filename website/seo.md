@@ -13,9 +13,9 @@ reader goes next; this document decides how a reader who is not on the site arri
 ## Scope
 
 **Search visibility is a question of placement, not of wording.** The communication strategy settles
-every public claim: [identity.md](../communication-strategy/identity.md) owns the tag line, the frame,
+every public claim: [messaging.md](../communication-strategy/messaging.md) owns the tag line, the frame,
 the headline features, and
-[the naming rule](../communication-strategy/identity.md#the-naming-rule);
+[the naming rule](../communication-strategy/messaging.md#the-naming-rule);
 [vocabulary.md](../communication-strategy/vocabulary.md) owns the terms; and
 [formats.md](../communication-strategy/formats.md#titles-first-lines-and-search) owns the rules for a
 page's title and opening. This document decides where that wording is placed: which page owns which
@@ -166,7 +166,7 @@ the release announces each describe themselves with the full name, Context-Gener
 
 - **The `cgp` repository's description is the settled tag line**, after the name. Neither the
   description nor the topics use "modular", which
-  [identity.md](../communication-strategy/identity.md#using-modular-as-a-supporting-word) keeps out
+  [messaging.md](../communication-strategy/messaging.md#using-modular-as-a-supporting-word) keeps out
   of the lead description.
 - **Every member carries the topics `rust`, `cgp`, and `context-generic-programming`**, beside a few
   of its own, such as `cargo-subcommand` on `cargo-cgp` and `serde` on `cgp-serde`. `cgp-skills`
@@ -257,7 +257,7 @@ older site, appears for the full term; what happens to it is
 
 ### Owning the name
 
-**The [naming rule](../communication-strategy/identity.md#the-naming-rule)
+**The [naming rule](../communication-strategy/messaging.md#the-naming-rule)
 places the name for the reader, not for search.** Each page other than the skill pages and the
 published posts names Context-Generic Programming once in its opening paragraph, linked to the
 Introduction, so a reader from a search result knows what the page belongs to. The name already ranks
@@ -273,7 +273,7 @@ implementations in Rust", tells the reader what CGP adds and carries no query.
 
 **The five headline features are where searchable language legitimately lives**, because each names a
 problem someone types. This mapping is the strategy's core: the features are
-[identity.md](../communication-strategy/identity.md#the-headline-feature-set)'s set in its order, the
+[messaging.md](../communication-strategy/messaging.md#the-headline-feature-set)'s set in its order, the
 middle column the query family each can honestly answer, and the right the page that owns it.
 
 | Headline feature | The query family it answers | Measured volume | The page that owns it |
@@ -417,10 +417,10 @@ Five techniques are excluded, each by a rule the project already holds:
 
 - **No keyword stuffing, and no page written to catch a query.** Repeating the name, the tag line, or
   its short form for density is stuffing too; the
-  [naming rule](../communication-strategy/identity.md#the-naming-rule) asks
+  [naming rule](../communication-strategy/messaging.md#the-naming-rule) asks
   for one mention of each.
 - **No rewriting the tag line, the feature titles, or a construct's name for search.**
-  [identity.md](../communication-strategy/identity.md) owns that wording.
+  [messaging.md](../communication-strategy/messaging.md) owns that wording.
 - **No claim about search performance beyond what the export shows.** It covers Google only, its query
   table is capped, and a rise after a change does not prove the change caused it.
 - **No bulk-generated pages.** The site discloses its AI assistance; generating pages to occupy

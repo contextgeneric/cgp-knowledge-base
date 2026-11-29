@@ -10,7 +10,7 @@ changes in the port.
 - **Where they live**: `docs/comparisons/`, a top-level category labelled **Comparisons**, after
   Tooling in the sidebar
 - **Voice**: project voice, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Derived from**: [related-work/](../../related-work/README.md), one internal document per page,
   which stays the source of truth
 - **Records**: one record, [pages/comparisons.md](../pages/comparisons.md), for the whole section, per
@@ -85,7 +85,7 @@ describes.
 - **Orientation**, two or three sentences: CGP in one sentence, naming Context-Generic Programming in
   full beside a short form of the tag line and linking the Introduction, related to the compared idea
   where it meets it, per the
-  [naming rule](../../communication-strategy/identity.md#the-naming-rule); who
+  [naming rule](../../communication-strategy/messaging.md#the-naming-rule); who
   the page is for, what it covers, and how far it goes, because the pages are long.
 - **In your terms**, a short table mapping the reader's interface, implementation, resolution step,
   constraint, and environment onto component, provider, wiring, impl-side dependency, and context.
@@ -156,7 +156,7 @@ honest:
 injection without a container" can read on the site as CGP replacing the reader's tool or Rust's
 traits, so every page's orientation states that CGP is a library on stable Rust, that a consumer trait
 is an ordinary trait, and that the comparison is about where the ideas meet, per
-[identity.md](../../communication-strategy/identity.md).
+[messaging.md](../../communication-strategy/messaging.md).
 
 **Qualify bridge terms** in the sentence that uses them, per
 [vocabulary.md](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid): compile-time
@@ -229,7 +229,7 @@ and the [disclosure page](../pages/ai-disclaimer.md) says so.
   carries the argument.
 - **No mention of agent support.** The cost section names the diagnostics and the wiring and links
   *Modularity Hierarchy*, one of the three places
-  [message.md](../../communication-strategy/message.md#the-agent-skill)
+  [claims.md](../../communication-strategy/claims.md#the-agent-skill)
   states the agent skill beside the costs; a dozen pages each mentioning AI would read together as the
   AI-led pitch the strategy rules out.
 - **No first-person narration.** Ground a judgement that rests on the author's choice, and link the

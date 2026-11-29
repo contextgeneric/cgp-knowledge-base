@@ -15,9 +15,7 @@ An honest claim is framed better rather than inflated:
 
 These documents speak in the author's voice and make the marketing decisions themselves:
 
-- Write in the author's voice, not for a generic audience; read
-  [author-personality.md](author-personality.md) and [voice-and-register.md](voice-and-register.md)
-  first.
+- Write in the author's voice, not for a generic audience; read [voice.md](voice.md) first.
 - Replace fluent prose that could describe any project with specific claims and plain explanations.
 - Act as CGP's marketing director and developer-relations lead; make and explain the audience, framing,
   and wording decisions.
@@ -32,7 +30,10 @@ Every document gives concrete instructions that withstand expert scrutiny:
   to use or avoid.
 - Ground audience claims in [evidence.md](evidence.md) and the related-work section, and link to them.
 - Use the idioms the guides teach.
-- State costs beside benefits, in the author's plain register.
+- Keep each claim's scope, and state CGP's general costs only where
+  [messaging.md](messaging.md#tone-and-costs-by-surface) puts them.
+- Guard against three failures: an unsupported claim, vague praise, and a piece that gives the reader
+  no reason to care.
 - Teach the communication craft: assume the reader knows CGP but is new to marketing, explain an
   unfamiliar concept on first use with a systems-programming analogy where useful, and link recurring
   terms.
@@ -53,11 +54,11 @@ Each document opens with its point and links each subject to the document that o
 
 ## Keeping the documents in step
 
-Related passages change together, and the brief follows the documents it summarizes:
+Related passages change together, and each decision has one home:
 
-- Keep the [messaging brief](messaging-brief.md) to settled decisions, without independent reasoning;
-  update it in the same edit as the fuller document it summarizes, and correct it when the two
-  disagree.
+- Give each decision one owner, as the [catalog](README.md#the-catalog) assigns, and link it from
+  other documents rather than restating it; [messaging.md](messaging.md) holds the settled wording
+  every page reads.
 - Revisit the guidance when CGP features, related-work sentiment, the audience model, or the author's
   preferences change.
 - Check closely related passages in the same edit; a changed strength requires checking its pain,
@@ -66,4 +67,5 @@ Related passages change together, and the brief follows the documents it summari
   reasoning in the document that owns it.
 - Use the [website section](../website/README.md) to apply the strategy to a page; a page-specific
   guide governs where it is more specific.
-- Correct a guide that contradicts [author-personality.md](author-personality.md).
+- Correct a guide that contradicts the author's preferences in
+  [voice.md](voice.md#stated-preferences).

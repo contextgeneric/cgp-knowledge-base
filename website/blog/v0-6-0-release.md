@@ -48,8 +48,8 @@ new to CGP.
 - **The `Hash` example:** the live site's [Introduction](../pages/introduction.md) opens with it, and
   the `v0.8.0` branch's Introduction has no code example. Adding CGP to an existing trait without
   breaking an impl answers the incremental-adoption question, per
-  [message.md](../../communication-strategy/message.md#the-strengths-worth-advertising) and
-  [message.md](../../communication-strategy/message.md#when-not-to-reach-for-cgp).
+  [claims.md](../../communication-strategy/claims.md#the-strengths-worth-advertising) and
+  [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp).
 
 ## Where it diverges from CGP v0.8.0
 

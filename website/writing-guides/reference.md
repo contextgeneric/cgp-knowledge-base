@@ -6,7 +6,7 @@ the thing they need.
 
 - **Where they live**: `docs/reference/`, grouped into subdirectories by kind
 - **Voice**: project voice, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Derived from**: the internal reference at `cgp/reference/`, which stays the source of truth
 - **Scale**: about 200 pages, ported rather than written from scratch
 - **Record**: [pages/reference.md](../pages/reference.md), with
@@ -130,7 +130,7 @@ an advanced reader continues into the machinery.
   component, a provider, a wiring macro), relate a short form of the tag line to its job, as in "CGP
   enables pluggable trait implementations in Rust, and `delegate_components!` is where a context picks
   them"; a type-level building block leaves it out, per the
-  [naming rule](../../communication-strategy/identity.md#the-naming-rule). This
+  [naming rule](../../communication-strategy/messaging.md#the-naming-rule). This
   is the internal Purpose section rewritten for a reader without the skill, and the section most often
   ported badly.
 - **Usage:** every accepted form, each argument and option, and the defaults, from the internal Syntax

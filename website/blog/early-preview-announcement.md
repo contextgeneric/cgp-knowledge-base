@@ -33,7 +33,7 @@ It closes with links to its launch discussions on Reddit, Lobsters, and Hacker N
 ## How it relates to the knowledge base
 
 - **The origin story:** the monolithic-trait pain in
-  [message.md](../../communication-strategy/message.md#the-problems-cgp-removes) is the concrete
+  [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) is the concrete
   problem CGP was built for, and Hermes SDK is the adopter
   [evidence.md](../../communication-strategy/evidence.md) calls the strongest social proof. The
   dependency injection through blanket impls is [impl-side

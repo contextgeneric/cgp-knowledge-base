@@ -11,10 +11,10 @@ keeping it from becoming any of those.
 - **Record**: [pages/front-page.md](../pages/front-page.md), for what the built page holds and how
   its code is tested
 - **Voice**: project voice throughout, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md), in natural style, so
+  [voice.md](../../communication-strategy/voice.md), in natural style, so
   the essay reads as one argument
-- **Governed by**: [identity.md](../../communication-strategy/identity.md) for the line, the frame, and
-  the features; [message.md](../../communication-strategy/message.md) for the pains and strengths;
+- **Governed by**: [messaging.md](../../communication-strategy/messaging.md) for the line, the frame, and
+  the features; [claims.md](../../communication-strategy/claims.md) for the pains and strengths;
   [readers.md](../../communication-strategy/readers.md) for who is reading
 - **Reading**: the shared set and [the front page's row](README.md#the-front-page-and-the-overview)
   of the reading map
@@ -53,13 +53,13 @@ the code element.
 
 - **The name, then the tag line, verbatim.** The hero names **Context-Generic Programming** in text,
   so readers and search engines can read it, and states the tag line whole beneath it, per the
-  [naming rule](../../communication-strategy/identity.md#the-naming-rule):
+  [naming rule](../../communication-strategy/messaging.md#the-naming-rule):
   *"A language extension for Rust, with pluggable trait implementations at compile-time."* Never
   paraphrase it or replace it with a headline; one that leads with "modular" uses the word
-  identity.md retires.
+  messaging.md retires.
 - **The reassurance line, with the install line.** *"Still ordinary Rust: a library on the stable
   toolchain, with provider selection resolved at compile time, adopted one trait at a time."*,
-  verbatim from [identity.md](../../communication-strategy/identity.md#the-pitch),
+  verbatim from [messaging.md](../../communication-strategy/messaging.md#the-pitch),
   which heads off reading "language extension" as a new language and "pluggable" as a runtime
   framework. `cargo add cgp` sits beside it, because the evaluator scans for the toolchain gamble.
 - **The before/after code block**, the hook: the implementations Rust rejects, then the same
@@ -225,14 +225,14 @@ test wiring different providers, because a second example would add a domain to 
 fit the space.
 
 **2. What that buys you.** The first four headline features from
-[identity.md](../../communication-strategy/identity.md#the-headline-feature-set), in its order and with
+[messaging.md](../../communication-strategy/messaging.md#the-headline-feature-set), in its order and with
 its titles verbatim, as one illustrated card each: one or two sentences anchored to what the reader
 has seen, the illustration beside the text, and the whole card linking the page that
 [seo.md](../seo.md#the-tag-line-and-the-features) maps the
 feature to. A line under the cards links the Overview. The fifth feature, *Still Ordinary Rust*, gets
 no card, because the reassurance line states it. Say "per application" rather than "per context",
 except on a card pointing back at the hero, which says "each type". Draw the wording from
-[message.md](../../communication-strategy/message.md#the-strengths-worth-advertising) and keep its
+[claims.md](../../communication-strategy/claims.md#the-strengths-worth-advertising) and keep its
 rules: Type-Safe Wiring names `check_components!` or a use of the component, because a wiring entry
 alone checks nothing, and Abstract Over Every Dependency carries portability, leaving the signature
 payoff to section 3.
@@ -240,7 +240,7 @@ payoff to section 3.
 **3. It goes further than trait implementations.** One sentence each for abstract types a context
 chooses, extensible records and variants, and the composable handler family, repaying the tag line's
 "trait implementations" undersell; no elaboration. The abstract-types sentence carries the **payoff**,
-matching the [breadth line](../../communication-strategy/identity.md#the-pitch):
+matching the [breadth line](../../communication-strategy/messaging.md#the-pitch):
 an error type or a runtime stops being a parameter every layer carries.
 
 **4. What it costs.** Not optional and not softened, written as part of describing the thing
@@ -261,7 +261,7 @@ site that states the project's maturity**.
 - **Agent support:** mentioned here and nowhere else on the page, in one clause, as a smaller cost
   rather than a solved one, linking the skill. Never in the hero, the reassurance line, a card, or a
   feature title: a landing page that leads on AI is read as chasing attention by this audience. The
-  rule is [message.md](../../communication-strategy/message.md#the-agent-skill)'s,
+  rule is [claims.md](../../communication-strategy/claims.md#the-agent-skill)'s,
   with the wording to avoid in
   [vocabulary.md](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
 
@@ -323,7 +323,7 @@ the project. The page's record states how it was made.
 - **No coherence theory above the fold.** Section 1 explains coherence once the reader has seen an
   `E0119`; opening on it loses the pragmatist.
 - **No feature the strategy retires**, such as "Modular Component System" or "Highly Expressive
-  Macros", and no "modular" as a lead word, per [identity.md](../../communication-strategy/identity.md).
+  Macros", and no "modular" as a lead word, per [messaging.md](../../communication-strategy/messaging.md).
 
 ## Checking a draft
 
@@ -337,8 +337,8 @@ Run these checks in order:
 4. **Count the sections and the links**: five sections below the fold and two links above it. A sixth
    section needs offloading; a third hero link is one too many.
 5. **Read the copy aloud** and run natural-writing's checks, the
-   [voice document's four checks](../../communication-strategy/voice-and-register.md#checking-a-draft),
-   and the [messaging brief's words to avoid](../../communication-strategy/messaging-brief.md#words).
+   [messaging checks](../../communication-strategy/messaging.md#checking-a-draft),
+   and the [words to avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
 6. **Look at the rendered page** at 1920×1080, 1440×900, and 390×844 in both themes, and at 1280 and
    1024 in Firefox, which shows the scrollbars Chrome's headless captures hide. The first screen meets
    the layout's targets, no code window scrolls sideways, every image reads in both themes, the images

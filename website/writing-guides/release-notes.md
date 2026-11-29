@@ -8,7 +8,7 @@ with it, and not edited afterwards into agreement with later releases.
   sub-category per artifact, `cgp/`, `cargo-cgp/`, `cgp-serde/`, and `hypershell/`, and one page
   per release in each, recorded in [pages/release-notes.md](../pages/release-notes.md)
 - **Voice**: project voice, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Style**: point-first, the one page kind that names it, because a reader scans the page for the
   items that affect them
 - **Derived from**: the release's source diff and its document in
@@ -153,7 +153,7 @@ inline only, because `example-code` builds against the current `cgp`.
 ## What every page owes its reader
 
 - **The naming rule**: Context-Generic Programming once, in the opening, per
-  [identity.md](../../communication-strategy/identity.md#the-naming-rule).
+  [messaging.md](../../communication-strategy/messaging.md#the-naming-rule).
 - **The title and description levers**, per
   [seo.md](../seo.md#titles-and-descriptions):
   the artifact and version first, under about 60 characters, and a description written for this

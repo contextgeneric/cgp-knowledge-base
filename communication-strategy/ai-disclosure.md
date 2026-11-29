@@ -198,7 +198,7 @@ Use a short factual description of the actual process. Apply these rules:
   names. A dated account, such as the [new-website post](../website/blog/new-website.md), may name
   the tools used in that episode.
 - **Keep provenance out of the feature pitch.** AI authorship describes how the project is made.
-  [Agent support](message.md#the-agent-skill) describes help with using
+  [Agent support](claims.md#the-agent-skill) describes help with using
   CGP and belongs beside adoption costs. Keep those claims separate.
 
 ## Authorship and review claims

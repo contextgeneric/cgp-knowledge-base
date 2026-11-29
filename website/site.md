@@ -157,8 +157,8 @@ manifest and READMEs, `cgp`'s README, and the agent skill link them there.
 
 **The announcement bar is hardcoded in `docusaurus.config.ts`,** so it is updated by hand with every
 release announcement. It promotes the [incoherent-Rust post](blog/incoherent-rust-today.md).
-Its one-line pitch is governed by [identity.md](../communication-strategy/identity.md).
+Its one-line pitch is governed by [messaging.md](../communication-strategy/messaging.md).
 
 **The configured tagline is the current line from
-[identity.md](../communication-strategy/identity.md)**, *"a language extension for Rust, with
+[messaging.md](../communication-strategy/messaging.md)**, *"a language extension for Rust, with
 pluggable trait implementations at compile-time."*

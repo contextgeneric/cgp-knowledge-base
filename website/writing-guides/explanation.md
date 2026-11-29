@@ -12,7 +12,7 @@ specified [below](#the-three-pages-the-homepage-offloads-to).
 
 - **Where they live**: `docs/concepts/`, recorded in [pages/concepts.md](../pages/concepts.md)
 - **Voice**: project voice, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Raw material**: [cgp/concepts/](../../cgp/concepts/README.md), rewritten rather than copied
 - **Reading**: the shared set and [the concept pages' row](README.md#concept-pages) of the reading
   map
@@ -42,7 +42,7 @@ not the example's domain. Preserve technical conditions, exceptions, and uncerta
   when it is answered. If the next sentence would be "now add this to your `Cargo.toml`", the material
   belongs in a tutorial.
 - **Explain the existing thing properly before improving on it.** CGP
-  [enhances Rust's trait system rather than replacing it](../../communication-strategy/identity.md),
+  [enhances Rust's trait system rather than replacing it](../../communication-strategy/messaging.md),
   so a page that opens on coherence as a limitation has the argument backwards. The
   [RustLab transcript](../blog/rustlab-2025-coherence.md) is the model: it establishes that the trait
   system's global lookup gives Rust transitive dependency injection, so coherence is *correct*, before
@@ -96,7 +96,7 @@ the Introduction. Where the concept concerns choosing an implementation, as cohe
 consumer/provider split, and wiring do, it relates a short form of the tag line, as in "CGP extends
 Rust with pluggable trait implementations, and Rust's coherence rules are why that needs more than an
 ordinary impl"; otherwise, as with the `Send`-bound workaround, it leaves the line out, per the
-[naming rule](../../communication-strategy/identity.md#the-naming-rule). Every
+[naming rule](../../communication-strategy/messaging.md#the-naming-rule). Every
 page carries a written `description` and a problem-oriented `title` in the reader's words, per
 [formats.md](../../communication-strategy/formats.md#titles-first-lines-and-search), written in the
 same edit as the opening.
@@ -156,7 +156,7 @@ prescribe; this page hands off in a sentence.
 
 **The page for a reader who believes the pitch and wants to see through the macros**, organized
 around *what is actually generated, and what does it cost?*, and the site's answer to
-["macros are magic"](../../communication-strategy/message.md#the-objections-readers-bring). It covers,
+["macros are magic"](../../communication-strategy/claims.md#the-objections-readers-bring). It covers,
 in order:
 
 - the **two traits** one definition produces, and why the split makes the overlap legal;
@@ -189,7 +189,7 @@ concept, which stays their source of truth, then a decision-guide tail that is s
 and uses tables. It is where the homepage's cost section hands a skeptic, and the only public page
 that draws CGP's boundary.
 
-- **The tail** renders [message.md](../../communication-strategy/message.md#when-not-to-reach-for-cgp)
+- **The tail** renders [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp)
   for a public reader: the rule of thumb, the alternative-by-alternative guide with each alternative's
   home ground conceded first, and the cases where CGP is the wrong tool. Never disparage an
   alternative, and if a table is used, every row concedes a case where the other tool wins.

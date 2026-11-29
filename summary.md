@@ -626,38 +626,29 @@ it stale.
 ## `communication-strategy/`
 
 - [README.md](communication-strategy/README.md) — the catalog and reading order, the marketing-naive
-  expert this section writes for, the voicelessness failure mode it exists to prevent, the two things
-  the section deliberately does not cover, and the principles of marketing, public communication, and
-  developer relations it rests on.
+  expert this section writes for, the three failures it prevents, what it deliberately leaves out,
+  and the principles of the craft it rests on.
 - [writing-guide.md](communication-strategy/writing-guide.md) — the rules for the strategy documents:
   honest framing, the author's voice and the marketing role, what every document does, structure and
-  links, and keeping the brief and related passages in step.
-- [messaging-brief.md](communication-strategy/messaging-brief.md) — the strategy on one page: the tag
-  line and the two lines after it, the five features, the pain to lead with per reader, the objections
-  with one-line answers, the boundary and the costs to concede, the ask per stage, the words to avoid,
-  and the four checks before publishing; a summary of the other documents, never their source.
-- [author-personality.md](communication-strategy/author-personality.md) — who CGP's author is as a
-  writer, the habits his published work evidences, and the preferences he has stated; the document every
-  other one here is downstream of.
-- [voice-and-register.md](communication-strategy/voice-and-register.md) — project and author voices, specific claims and tradeoffs, teaching order, canonical examples, diagrams, code verification, and revision boundaries.
-- [writing-styles.md](communication-strategy/writing-styles.md) — direct subjects and verbs, meaning-preserving sentence edits, clear punctuation, and plain English for agent-drafted content.
-- [identity.md](communication-strategy/identity.md) — the positioning decided in five steps from
-  alternatives to category, the settled tag line analyzed word by word, the enhances-not-replaces frame,
-  the rule naming Context-Generic Programming and echoing the tag line on every web page, the
-  layered pitch that follows the line, and the curated headline feature set for a front page.
-- [readers.md](communication-strategy/readers.md) — audience hypotheses by Rust experience, prior model, and task, including the reader who doubts agent-written documentation and the contributor directing an agent; comprehension barriers, teaching responses, and methods for testing the model against reader feedback.
-- [message.md](communication-strategy/message.md) — everything a piece says about CGP: the pains it
-  removes, the strengths worth advertising, the objections readers bring, and the boundary where a
-  plainer tool wins: four views of one reader.
-- [vocabulary.md](communication-strategy/vocabulary.md) — CGP definitions, context and target qualifiers, term introduction (including the knowledge base as distinct from the documentation and the skill), wording to avoid, canonical cargo-cgp qualification, and communication terminology.
-- [reader-simulation.md](communication-strategy/reader-simulation.md) — the theory-of-mind method for
-  writing CGP prose: the split-knowledge model reader, the predict-compare-repair loop, the six
-  mental-state variables (common ground, working memory, model under construction, expectation, stance,
-  energy), the placement and word-choice levers, the curse-of-knowledge de-biasing pass, and the reading
-  science that grounds it.
-- [formats.md](communication-strategy/formats.md) — per-artifact playbooks for the launch post,
-  deep-dive, README, talk, thread, and comparison, the titles-and-search rules for every page, the ready
-  thread answers, the conversion ladder, and annotated model drafts.
+  links, and one owner per decision.
+- [messaging.md](communication-strategy/messaging.md) — the settled message every page reads: tone and
+  costs by surface, the confident claims, the tag line and its positioning, the frame, the pitch at
+  three lengths, the naming rule, the headline features, the rules for every piece, and the checks
+  before publishing.
+- [voice.md](communication-strategy/voice.md) — who CGP's author is, his habits and stated
+  preferences, the project and author voices, enthusiasm and its limits, the register, the reader
+  simulation, the canonical examples, and the boundaries for revising published copy.
+- [claims.md](communication-strategy/claims.md) — the problems CGP removes with their openings and
+  scope, the strengths with their mechanisms, one answer per objection, the agent skill's placement,
+  and the full decision guide for when not to reach for CGP.
+- [readers.md](communication-strategy/readers.md) — audience hypotheses by Rust experience, prior model,
+  and task, the pains and analogies for each reader, the comprehension barriers, and how to keep the
+  model observed.
+- [vocabulary.md](communication-strategy/vocabulary.md) — CGP definitions, context and target
+  qualifiers, terms to defer, words and framings to avoid, and the source of the public glossary.
+- [formats.md](communication-strategy/formats.md) — per-format guidance for launch posts, deep dives,
+  READMEs, talks, social posts, and comparisons, with titles, calls to action, the conversion ladder,
+  and payoff-first model drafts.
 - [evidence.md](communication-strategy/evidence.md) — the citable facts: what the Rust community
   worries about and rewards, which conversations draw attention, and the distilled patterns in how CGP's
   own posts and talk were received, and the measured search demand from Search Console and the signal watched at each funnel stage; the section's single

@@ -74,7 +74,7 @@ Very little: the talk's few snippets are mostly *vanilla* Rust illustrating the 
   [`cargo-cgp`](../../cargo-cgp/README.md) had not been released; it is now the first thing to reach
   for, and a restaging should say so.
 - **CGP is described as "a modular programming paradigm."** That framing is retired;
-  [identity.md](../../communication-strategy/identity.md) fixes the line as "a language extension for
+  [messaging.md](../../communication-strategy/messaging.md) fixes the line as "a language extension for
   Rust, with pluggable trait implementations at compile-time."
 
 ## Maintaining it

@@ -8,7 +8,7 @@ to route a newcomer.
 - **URL**: <https://contextgeneric.dev/docs/tutorials/>
 - **Source**: [docs/tutorials/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/tutorials)
 - **Voice**: project voice, with the teaching "we" ("we start by defining the component"), per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Governed by**: [readers.md](../../communication-strategy/readers.md) for the reader and the
   comprehension barriers; [vocabulary.md](../../communication-strategy/vocabulary.md) for which words may
   appear when
@@ -29,7 +29,7 @@ a reference index.
 **Its opening paragraph names Context-Generic Programming** once, beside a plain description and linked
 to the Introduction, and where the outcome is a choice of implementation, relates a short form of the
 tag line to it, per the
-[naming rule](../../communication-strategy/identity.md#the-naming-rule). Its
+[naming rule](../../communication-strategy/messaging.md#the-naming-rule). Its
 front matter carries a written `description`, and `docs/tutorials/_category_.json`'s `description`
 carries the name for the generated index.
 

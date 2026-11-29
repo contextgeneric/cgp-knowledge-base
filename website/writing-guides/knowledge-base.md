@@ -9,7 +9,7 @@ first how-to guides.
 - **Where they live**: `docs/ai/knowledge-base/`, a subsection of the AI section between the agent
   skill and the disclaimer, recorded in one entry, [pages/knowledge-base.md](../pages/knowledge-base.md)
 - **Voice**: project voice, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md), with no first-person
+  [voice.md](../../communication-strategy/voice.md), with no first-person
   passage
 - **Derived from**: [the base's README](../../README.md) and [AGENTS.md](../../AGENTS.md) for what
   the base is;
@@ -37,7 +37,7 @@ the process or a disclosure dressed as a feature.
 Four pages, ordered by what the reader is doing: orienting, deciding whether to trust the process,
 then acting on it. Every page opens by naming Context-Generic Programming beside a plain description
 and linking the Introduction, per the
-[naming rule](../../communication-strategy/identity.md#the-naming-rule), and
+[naming rule](../../communication-strategy/messaging.md#the-naming-rule), and
 leaves out the tag line, since the pages are about how CGP is documented rather than about choosing an
 implementation.
 
@@ -115,7 +115,7 @@ needs the steps:
   attestations, or review steps; the policy is light and says a fuller one will follow.
 - **Keep AI-led framing off the pages that link here.** Contribute and the skill index link in one
   line beside the reader's task, per
-  [message.md](../../communication-strategy/message.md#the-agent-skill).
+  [claims.md](../../communication-strategy/claims.md#the-agent-skill).
 
 ## Checking a draft
 

@@ -9,7 +9,7 @@ short tutorials.
 - **Where they live** — `docs/projects/<project>/`, under a `Projects` category with a hand-written
   index
 - **Voice** — project voice, with the teaching "we" allowed on example pages, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Derived from** — the project's section under [projects/](../../projects/README.md), which stays
   the source of truth
 - **Plans and records** — [../projects/README.md](../projects/README.md) for the section, and one
@@ -102,7 +102,7 @@ so the first screen does three things before any code:
 - **Place it**: one sentence on what the project is, linking the project index, and one clause naming
   Context-Generic Programming in full and linking the Introduction; where the program's point is a
   choice of implementation, relate a short form of the tag line to it, per the
-  [naming rule](../../communication-strategy/identity.md#the-naming-rule).
+  [naming rule](../../communication-strategy/messaging.md#the-naming-rule).
 - **Offer the prerequisites** in a `:::tip` admonition titled `### New to CGP?`, per the
   [admonition convention](reference.md#conventions-the-port-must-follow): the two or three pages to
   know first, usually Hello World and the Concepts page for the pattern, and that the page can be read
@@ -123,7 +123,7 @@ of machinery. In a few short paragraphs it answers:
 **The section is fair to the alternative.** Where plain Rust, a shell script, or Serde's derive is
 the right choice for the task as stated, it says so, then names the requirement that tips the balance;
 *The pattern* states what the CGP version costs. It never disparages another tool, per
-[message.md](../../communication-strategy/message.md). A deliberately trivial program says the task is
+[claims.md](../../communication-strategy/claims.md). A deliberately trivial program says the task is
 trivial and the problem is the program's shape.
 
 ### Running the program
@@ -161,7 +161,7 @@ headings in order outline how the program works. In each part:
 
 **A *The pattern* section names the CGP design pattern the program shows, when to use it, and what it
 costs**, in a paragraph or two, linking the Concepts page that explains it and stating the cost beside
-the benefit, per [message.md](../../communication-strategy/message.md). Where the program uses a
+the benefit, per [claims.md](../../communication-strategy/claims.md). Where the program uses a
 pattern past what a smaller program would need, say so.
 
 ### Trying a change
@@ -415,7 +415,7 @@ Concepts page.
 - **No dated framing**: no "this release", "recently", or version number attached to a behavior.
 - **No speculation**; future work is left out.
 - **No invented numbers**, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md).
+  [voice.md](../../communication-strategy/voice.md).
 
 ## Checking a draft
 

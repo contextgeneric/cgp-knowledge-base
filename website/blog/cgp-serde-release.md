@@ -57,11 +57,11 @@ Demonstration first, mechanism second:
   [`Life`](../../cgp/reference/types/life.md).
 - **Strategy assets:** the project's best answer to "what problem does this solve" for a reader
   indifferent to paradigms, because Serde and its orphan-rule pain are universally known, as
-  [message.md](../../communication-strategy/message.md#the-problems-cgp-removes) asks of a lead. The
+  [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) asks of a lead. The
   "no `#[derive(Serialize)]` needed" result is a
-  [selling point](../../communication-strategy/message.md#the-strengths-worth-advertising) no
+  [selling point](../../communication-strategy/claims.md#the-strengths-worth-advertising) no
   competing Rust approach matches, and the future-work section is the honesty
-  [message.md](../../communication-strategy/message.md#the-objections-readers-bring) pairs with it.
+  [claims.md](../../communication-strategy/claims.md#the-objections-readers-bring) pairs with it.
 
 ## Where it diverges from CGP v0.8.0
 

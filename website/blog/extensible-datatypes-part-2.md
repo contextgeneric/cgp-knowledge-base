@@ -53,9 +53,9 @@ The rest, in order:
   traits](../../cgp/concepts/check-traits.md).
 - **Strategy assets:** the `serde::Visitor` analysis is the project's most concrete "a real library
   hits this wall" argument, for
-  [message.md](../../communication-strategy/message.md#the-problems-cgp-removes); the closing point,
+  [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes); the closing point,
   that minimal traits and lazy wiring defer an implementation without `unimplemented!()` stubs, is a
-  [strength](../../communication-strategy/message.md#the-strengths-worth-advertising) against
+  [strength](../../communication-strategy/claims.md#the-strengths-worth-advertising) against
   heavyweight-trait designs. The `serde::Visitor` motivation needs no CGP syntax and is reusable
   verbatim.
 

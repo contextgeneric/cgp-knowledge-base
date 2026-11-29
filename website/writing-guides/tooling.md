@@ -8,7 +8,7 @@ this guide describes.
   per tool, such as `docs/tooling/cargo-cgp/`, recorded in [pages/tooling.md](../pages/tooling.md)
   and [pages/cargo-cgp.md](../pages/cargo-cgp.md)
 - **Voice**: project voice, per
-  [voice-and-register.md](../../communication-strategy/voice-and-register.md)
+  [voice.md](../../communication-strategy/voice.md)
 - **Derived from**: [cargo-cgp/reference/](../../cargo-cgp/reference/README.md) and
   [cargo-cgp/error-code.md](../../cargo-cgp/error-code.md), which stay the source of truth
 - **Reading**: the shared set and [the `cargo-cgp` pages' row](README.md#cargo-cgp-pages) of the
@@ -22,7 +22,7 @@ command or understand an error, so the opening names that task and why it matter
 Context-Generic Programming once beside a plain description of what the tool checks, and links the
 Introduction. The overview may relate a short form of the tag line, since the tool checks wiring that
 selects implementations; a lookup page leaves it out, per the
-[naming rule](../../communication-strategy/identity.md#the-naming-rule).
+[naming rule](../../communication-strategy/messaging.md#the-naming-rule).
 
 **The form still follows the content.** The symptom index, the decision table, the command tables, and
 each code's entry stay tables or short structured entries for lookup, and commands and quoted output
