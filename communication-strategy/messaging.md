@@ -232,7 +232,7 @@ Read the draft in this order:
 4. **Restraint:** can an intensifier go without losing meaning, evidence, or uncertainty?
 5. **Voice:** does the voice match the page, including its documented exceptions?
 
-Then run the writing skill's checks, point-first-writing's natural style for public pages.
+Then run the checks of point-first-writing's natural style, which every public page uses.
 
 ## Keeping it in sync
 
