@@ -146,9 +146,15 @@ The collaboration paragraph drops CGP's risk of keeping its library encoding and
 library is a good outcome. The fork lasts only as long as the experiment. The closing thanks also name Nadrieril's
 and Boxy's review of the April draft and Nadrieril's clarification of his plans for explicit trait proofs.
 
-On the same day, at the author's request, *Grouping named impls* regained its closing example: the
-`delegate_components!` block that declares the `MyAppSerde` aggregate provider, which a revision before publication
-had cut to one entry quoted in prose. Its compiled counterpart returned to `example-code` with it.
+On the same day, at the author's request, three sections regained CGP examples that a revision before publication
+had replaced with prose, and their compiled counterparts returned to `example-code`:
+
+- *Grouping named impls*: the `delegate_components!` block that declares the `MyAppSerde` aggregate provider.
+- *Higher-order providers*: the `SerializeIterator` provider, with its `#[use_provider]` bound.
+- *Type-level DSLs*: the Hypershell `Program` type for `echo hello world!`.
+
+The sentences around each example now lead into it rather than repeat its comments, and the grouping example closes on
+the one wiring entry a context needs.
 
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
