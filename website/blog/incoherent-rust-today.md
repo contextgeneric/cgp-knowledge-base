@@ -172,11 +172,11 @@ Context-Generic Programming* to *Try incoherent traits on stable Rust today with
 rule below. The old title could suggest that trying the design needs something exotic, such as nightly or a
 compiler plugin, so the new one names stable Rust and CGP. It uses Boxy's term, incoherent traits, rather than
 "incoherent trait impls", which would suggest that rustc accepts impls that break coherence. The slug is unchanged,
-and the site's links to the post use the new title.
+the announcement bar carries the new title, and the docs pages that link the post use it without "with CGP".
 
-At the same request, the opening's first paragraph names the term the new title uses: Boxy's post asks what Rust
-would look like if traits could opt out of coherence, "which it calls *incoherent traits*". Before, the term first
-appeared in the Background section, below the excerpt.
+Later that day, at the author's request, the opening's first paragraph names the term the new title uses: Boxy's
+post asks what Rust would look like if traits could opt out of coherence, "which it calls *incoherent traits*".
+Before, the term first appeared in the Background section, below the excerpt.
 
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
