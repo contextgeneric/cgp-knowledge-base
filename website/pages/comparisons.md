@@ -84,16 +84,15 @@ Each page derives from the internal document of the same name under
 feeds under its Sources heading. The port applied the guide's four transformations: the internal
 *Presenting CGP* sections became the *In your terms* tables and the *What to expect that differs*
 sections; the refreshers were compressed; every internal link was repointed to a Concepts,
-reference, tutorial, or blog page; and Sources were kept. The two documents that drew on the
-[incoherent-Rust post](../blog/incoherent-rust-today.md), while it was a draft, state those points
-as the project's analysis or attribute them to the [RustLab
-transcript](../blog/rustlab-2025-coherence.md), never citing the draft, and *Traits without
-coherence* states the draft's reading of Cairo as the project's analysis too: the Rust proposals
-page states the context-as-dictionary framing, and the single-context limits as the project's
-analysis, and attributes to the transcript what the transcript makes; the algebraic-effects page
-states the coeffect reading as the project's analysis. *Rust's own proposals* and *Traits without
-coherence* cite the post's sections and list it under *Where to go next*, and these citations
-reached `main` with the post.
+reference, tutorial, or blog page; and Sources were kept. Three documents took points from the
+[incoherent-Rust post](../blog/incoherent-rust-today.md) while it was a draft, and none of them
+names the draft as the source of those points. *Rust's own proposals* states the
+context-as-dictionary framing and the single-context limits as the project's analysis, and
+attributes to the [RustLab transcript](../blog/rustlab-2025-coherence.md) what the transcript
+argues. *Traits without coherence* states the draft's reading of Cairo as the project's analysis,
+and the algebraic-effects page states its coeffect reading the same way. *Rust's own proposals* and
+*Traits without coherence* also cite the post's sections and list it under *Where to go next*, in
+citations that reached `main` with the post.
 
 **The pages' CGP code differs from the internal documents' in two places,** so a later
 synchronization should not "fix" it:

@@ -117,7 +117,7 @@ context environmental, saying so where it happens; the `Name`, `Clone`, arena, a
 ## What it needed before publication
 
 - **The documents it links.** The related-work paragraph links the *Traits without coherence*
-  comparison, which merged with the post through PR #5, with the revised *Rust's own proposals*.
+  comparison, which merged through PR #5 together with the post and the revised *Rust's own proposals*.
 - **The concessions survive.** The limitations and what-CGP-does-not-solve sections are the most
   valuable content for this audience, which is mapping the boundary.
 - **Publication mechanics, in place.** The front matter carries the slug `incoherent-rust-today`, the
@@ -168,15 +168,15 @@ restates the `Name<T>` bound that `do_stuff` needs. The compiled counterpart ret
 beside the section's other code.
 
 On 2026-11-30, at the author's request, the post's title changed from *Trying Incoherent Rust today with
-Context-Generic Programming* to *Try incoherent traits on stable Rust today with CGP*, another exception to the
+Context-Generic Programming* to *Try incoherent traits on stable Rust today with CGP*, as another exception to the
 rule below. The old title could suggest that trying the design needs something exotic, such as nightly or a
-compiler plugin, so the new one names stable Rust and CGP. It uses Boxy's term, incoherent traits, rather than
-"incoherent trait impls", which would suggest that rustc accepts impls that break coherence. The slug is unchanged,
-the announcement bar carries the new title, and the docs pages that link the post use it without "with CGP".
+compiler plugin, so the new title names stable Rust and CGP. It uses Boxy's term, incoherent traits, because
+"incoherent trait impls" would suggest that rustc accepts impls that break coherence. The slug is unchanged. The
+announcement bar carries the full title, and the docs pages that link the post drop its "with CGP".
 
-Later that day, at the author's request, the opening's first paragraph names the term the new title uses: Boxy's
-post asks what Rust would look like if traits could opt out of coherence, "which it calls *incoherent traits*".
-Before, the term first appeared in the Background section, below the excerpt.
+Later that day, at the author's request, the opening's first paragraph gained the term the new title uses: Boxy's
+post now asks what Rust would look like with *incoherent traits*, which can opt out of coherence. Before, the term
+first appeared in the Background section, below the excerpt.
 
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a

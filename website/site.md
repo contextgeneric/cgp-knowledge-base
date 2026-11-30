@@ -71,10 +71,9 @@ accompanies.** Such a branch merges only once every release it describes is publ
 page on it treats those releases as out. The redesign that accompanied `cgp` v0.8.0 and `cargo-cgp`
 v0.1.0 is on `main`, and its `v0.8.0` branch holds nothing `main` lacks.
 
-The `incoherent-rust` branch merged into `main` through PR #5 with the
-[incoherent-Rust post](blog/incoherent-rust-today.md), and its tree matches that merge. One other
-branch holds content that is not on `main`: `rustlab-presentation`, with the slide assets for the
-RustLab talk transcript.
+The `incoherent-rust` branch, which carried the [incoherent-Rust post](blog/incoherent-rust-today.md),
+merged into `main` through PR #5 and holds nothing that merge lacks. Only `rustlab-presentation` holds
+content that is not on `main`: the slide assets for the RustLab talk transcript.
 
 The `notes/` tree on `main` is working notes on applying Diátaxis to the site and on
 implicit parameters. Nothing under it is routed or built; its conclusions belong in the
@@ -138,8 +137,8 @@ Other Projects examples are checked in their project checkouts.
 its `rust-toolchain.toml` pins, and runs in a CI job of its own in `test-deploy.yaml`. It takes the
 same `cgp` release as `example-code` and follows every convention of that crate, as its
 [README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-nightly/README.md)
-says. Its one page so far is the incoherent-Rust post, whose `Name` examples need
-`const_type_name`, with the rejected struct-binding snippet as a compile-fail fixture.
+says. So far it holds only the incoherent-Rust post's snippets: the `Name` examples, which need
+`const_type_name`, and the rejected struct-binding snippet as a compile-fail fixture.
 
 ## Navigation, sidebar order, and the announcement bar
 

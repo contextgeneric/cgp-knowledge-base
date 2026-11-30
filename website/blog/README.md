@@ -84,7 +84,7 @@ status is one of the section's [status words](../README.md#status-words).
 named**, so the catalog inventories all of CGP's writing; a draft on a feature branch is invisible to
 anyone reading `main`.
 
-No draft lives on a branch at present.
+None of the website's branches holds a draft at present.
 
 The `rustlab-presentation` branch carries the RustLab transcript's slide assets rather than a post;
 [site.md](../site.md#branches) records it.
