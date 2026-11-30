@@ -208,8 +208,8 @@ where each should end up. A page that fits no path probably should not exist.
   traits* → the comparison for the paradigm they know → the Hypershell section, the deep-dive posts,
   and the [RustLab transcript](blog/rustlab-2025-coherence.md), the best thing on the site for them.
 - **Language-design reader:** the *Rust's own proposals* comparison → *Traits without coherence* →
-  the RustLab transcript → the incoherent-Rust post once it publishes. The two comparisons are this
-  reader's only orientation surfaces.
+  the RustLab transcript → the [incoherent-Rust post](blog/incoherent-rust-today.md). The two
+  comparisons are this reader's only orientation surfaces.
 - **Dependency-injection, dynamic-language, or C++ reader:** the matching comparison first, instead of
   *Bypassing coherence*, then the working developer's path from *Hello World*.
 - **Framework and library author:** the Overview's problems → the applied tutorial → the *Extensible
