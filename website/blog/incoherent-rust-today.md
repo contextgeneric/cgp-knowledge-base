@@ -1,24 +1,24 @@
 # Try incoherent traits on stable Rust today with CGP
 
-An unpublished post reading CGP against the Rust language-design discussion of
+A post reading CGP against the Rust language-design discussion of
 dictionary-passing style, incoherent traits, and contexts and capabilities, and arguing that CGP lets a
 substantial fragment of those designs be tried on stable Rust today, at a stated cost, while a compiler
 with explicit trait proofs would implement them directly.
 
-- **URL**: none; the post is not published
-- **Source**: `blog/2026-11-29-incoherent-rust-today.md` on the `incoherent-rust` branch of the
-  [website repository](https://github.com/contextgeneric/contextgeneric.dev), not on `main`
+- **URL**: https://contextgeneric.dev/blog/incoherent-rust-today/
+- **Source**: `blog/2026-11-29-incoherent-rust-today.md` on `main` in the
+  [website repository](https://github.com/contextgeneric/contextgeneric.dev), merged through PR #5
 - **Date in filename**: 2026-11-29, the publication date the author set. The draft's file was dated
   2026-03-30, and the revisions carried 2026-11-25.
 - **Author's note**: after the excerpt, a note says the author drafted the post in April after Boxy's and
   Nadrieril's March posts, held it for time and for the v0.8.0 work, and revised it before publication to
   follow the discussion since. The first draft was committed at the end of March; the author keeps
   "April" as a rough timeline.
-- **Status**: Draft
+- **Status**: Current
 - **How it was made**: an agent's revision of the author's draft. The footnote says so, adds that
   the agent checked the code and claims, and links the disclosure's blog-post section.
-- **Publication**: after the documents it links, *Rust's own proposals* revised and a new *Traits
-  without coherence* comparison, are published
+- **Publication**: 2026-11-29, in the same merge as the documents it links: the revised *Rust's own
+  proposals* and the new *Traits without coherence* comparison
 
 ## Why this post is different
 
@@ -114,19 +114,18 @@ context environmental, saying so where it happens; the `Name`, `Clone`, arena, a
 `Greet` examples use environmental contexts, and `App` is an application context, per
 [vocabulary.md](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target).
 
-## What it needs before publication
+## What it needed before publication
 
 - **The documents it links.** The related-work paragraph links the *Traits without coherence*
-  comparison, which sits on `incoherent-rust` with the revised *Rust's own proposals* and merges with
-  the post.
+  comparison, which merged with the post through PR #5, with the revised *Rust's own proposals*.
 - **The concessions survive.** The limitations and what-CGP-does-not-solve sections are the most
   valuable content for this audience, which is mapping the boundary.
 - **Publication mechanics, in place.** The front matter carries the slug `incoherent-rust-today`, the
   `deepdive` tag, and a written `description`, and the `<!--truncate-->` marker is in place, per the
   [conventions](README.md#publication-conventions).
-- **The nightly crate merges with it.** `example-code-nightly` and its CI job in `test-deploy.yaml` exist only
-  on the post's branch, so the merge into `main` carries them, and
-  [site.md](../site.md#the-example-code-crate) then describes the crate beside `example-code`.
+- **The nightly crate merged with it.** `example-code-nightly` and its CI job in `test-deploy.yaml` reached
+  `main` in the same merge. [site.md](../site.md#branches) still lists the crate under the `incoherent-rust`
+  branch rather than beside `example-code`.
 - **A last currency check** of the discussion before publication, since the project goal and the
   authors' blogs may move again.
 
@@ -174,6 +173,10 @@ rule below. The old title could suggest that trying the design needs something e
 compiler plugin, so the new one names stable Rust and CGP. It uses Boxy's term, incoherent traits, rather than
 "incoherent trait impls", which would suggest that rustc accepts impls that break coherence. The slug is unchanged,
 and the site's links to the post use the new title.
+
+At the same request, the opening's first paragraph names the term the new title uses: Boxy's post asks what Rust
+would look like if traits could opt out of coherence, "which it calls *incoherent traits*". Before, the term first
+appeared in the Background section, below the excerpt.
 
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a

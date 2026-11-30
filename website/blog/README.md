@@ -7,7 +7,7 @@ published one, are in [../AGENTS.md](https://github.com/contextgeneric/contextge
 
 ## How stale the posts are
 
-**The blog is the site's most-read writing and its least current.** Of the sixteen published posts,
+**The blog is the site's most-read writing and its least current.** Of the eighteen published posts,
 eight write every provider inside-out with `#[cgp_provider]`/`#[cgp_new_provider]`, seven show
 `#[cgp_context]` on a context definition, and four use the removed `Async` trait or one of its aliases.
 The site's [Introduction](https://contextgeneric.dev/docs/) warns that older posts describe the
@@ -72,6 +72,11 @@ status is one of the section's [status words](../README.md#status-words).
   The social-media wiring progression, fixed defaults and their limits, verified cargo-cgp
   diagnostics, expanded documentation and optional agent support, other improvements, migration, and
   a practical closing.
+- [Try incoherent traits on stable Rust today with CGP](incoherent-rust-today.md): 2026-11-29,
+  *current*. A reading of CGP against the dictionary-passing, incoherent-traits, and
+  context-and-capabilities discussion, arguing that CGP lets a fragment of it be tried on stable Rust
+  today. The only post aimed at the language-design reader, and the only one whose value decays with
+  time.
 
 ## Drafts that live on branches
 
@@ -79,11 +84,7 @@ status is one of the section's [status words](../README.md#status-words).
 named**, so the catalog inventories all of CGP's writing; a draft on a feature branch is invisible to
 anyone reading `main`.
 
-- [Try incoherent traits on stable Rust today with CGP](incoherent-rust-today.md): on the
-  `incoherent-rust` branch, dated 2026-11-29, *draft*. A reading of CGP against the
-  dictionary-passing, incoherent-traits, and context-and-capabilities discussion, and arguing that CGP
-  lets a fragment of it be tried on stable Rust today. The only post aimed at the language-design
-  reader, and the only one whose value decays with time.
+No draft lives on a branch at present.
 
 The `rustlab-presentation` branch carries the RustLab transcript's slide assets rather than a post;
 [site.md](../site.md#branches) records it.

@@ -944,9 +944,9 @@ it stale.
 - [v0-8-0-release.md](website/blog/v0-8-0-release.md) — the release-branch draft: namespace wiring,
   defaults, verified cargo-cgp diagnostics, documentation and optional agent support, migration,
   code-verification coverage, and the remaining publication steps.
-- [incoherent-rust-today.md](website/blog/incoherent-rust-today.md) — an unpublished draft on the
-  `incoherent-rust` branch reading CGP against the dictionary-passing and incoherent-traits discussion as
-  a place to try those designs today, and what it needs before it can be published.
+- [incoherent-rust-today.md](website/blog/incoherent-rust-today.md) — the published post reading CGP
+  against the dictionary-passing and incoherent-traits discussion as a place to try those designs today,
+  and what it needed before publication.
 
 ### `website/projects/`
 
