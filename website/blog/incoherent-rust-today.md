@@ -1,4 +1,4 @@
-# Trying Incoherent Rust today with Context-Generic Programming
+# Try incoherent traits on stable Rust today with CGP
 
 An unpublished post reading CGP against the Rust language-design discussion of
 dictionary-passing style, incoherent traits, and contexts and capabilities, and arguing that CGP lets a
@@ -167,6 +167,13 @@ types.
 the `#[cgp_fn]` reference's *Under the hood* section. A sentence after the code says that `do_more_stuff` never
 restates the `Name<T>` bound that `do_stuff` needs. The compiled counterpart returned to `example-code-nightly`,
 beside the section's other code.
+
+On 2026-11-30, at the author's request, the post's title changed from *Trying Incoherent Rust today with
+Context-Generic Programming* to *Try incoherent traits on stable Rust today with CGP*, another exception to the
+rule below. The old title could suggest that trying the design needs something exotic, such as nightly or a
+compiler plugin, so the new one names stable Rust and CGP. It uses Boxy's term, incoherent traits, rather than
+"incoherent trait impls", which would suggest that rustc accepts impls that break coherence. The slug is unchanged,
+and the site's links to the post use the new title.
 
 Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
 the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a

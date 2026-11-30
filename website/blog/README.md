@@ -79,7 +79,7 @@ status is one of the section's [status words](../README.md#status-words).
 named**, so the catalog inventories all of CGP's writing; a draft on a feature branch is invisible to
 anyone reading `main`.
 
-- [Trying Incoherent Rust today with Context-Generic Programming](incoherent-rust-today.md): on the
+- [Try incoherent traits on stable Rust today with CGP](incoherent-rust-today.md): on the
   `incoherent-rust` branch, dated 2026-11-29, *draft*. A reading of CGP against the
   dictionary-passing, incoherent-traits, and context-and-capabilities discussion, and arguing that CGP
   lets a fragment of it be tried on stable Rust today. The only post aimed at the language-design
