@@ -124,8 +124,8 @@ context environmental, saying so where it happens; the `Name`, `Clone`, arena, a
   `deepdive` tag, and a written `description`, and the `<!--truncate-->` marker is in place, per the
   [conventions](README.md#publication-conventions).
 - **The nightly crate merged with it.** `example-code-nightly` and its CI job in `test-deploy.yaml` reached
-  `main` in the same merge. [site.md](../site.md#branches) still lists the crate under the `incoherent-rust`
-  branch rather than beside `example-code`.
+  `main` in the same merge, and [site.md](../site.md#the-example-code-crate) describes the crate beside
+  `example-code`.
 - **A last currency check** of the discussion before publication, since the project goal and the
   authors' blogs may move again.
 

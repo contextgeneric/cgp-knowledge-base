@@ -552,6 +552,6 @@ greeting instead of printing it.
 - [RustLab 2025: *How to stop fighting with coherence*](https://contextgeneric.dev/blog/rustlab-2025-coherence)
   (record in [website/blog/rustlab-2025-coherence.md](../website/blog/rustlab-2025-coherence.md))
   and the
-  [record of the unpublished incoherent-Rust draft](../website/blog/incoherent-rust-today.md): CGP's
+  [record of the incoherent-Rust post](../website/blog/incoherent-rust-today.md): CGP's
   author's own argument for why specialization does not solve overlap, the context-as-dictionary
   framing, and the limitations of the single-context approach.

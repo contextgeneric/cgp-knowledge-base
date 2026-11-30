@@ -71,15 +71,10 @@ accompanies.** Such a branch merges only once every release it describes is publ
 page on it treats those releases as out. The redesign that accompanied `cgp` v0.8.0 and `cargo-cgp`
 v0.1.0 is on `main`, and its `v0.8.0` branch holds nothing `main` lacks.
 
-Two other branches hold content that is not on `main`:
-
-- **`incoherent-rust`:** an unpublished blog post, recorded in
-  [blog/incoherent-rust-today.md](blog/incoherent-rust-today.md), with what reaches `main` beside it:
-  - `example-code-nightly`, a sibling of `example-code` on a pinned nightly that checks the post's
-    snippets needing an unstable feature, with a CI job of its own;
-  - the *Traits without coherence* comparison and the revised *Rust's own proposals*, which the post
-    links, and the rewritten *Dynamic dispatch* comparison.
-- **`rustlab-presentation`:** the slide assets for the RustLab talk transcript.
+The `incoherent-rust` branch merged into `main` through PR #5 with the
+[incoherent-Rust post](blog/incoherent-rust-today.md), and its tree matches that merge. One other
+branch holds content that is not on `main`: `rustlab-presentation`, with the slide assets for the
+RustLab talk transcript.
 
 The `notes/` tree on `main` is working notes on applying Diátaxis to the site and on
 implicit parameters. Nothing under it is routed or built; its conclusions belong in the
@@ -117,7 +112,7 @@ has been through the page, per
 targets are `tests/concepts/` (every concept page with code), `tests/comparisons/` (every comparison
 page), `tests/tutorials/` (the ported tutorial parts), the standalone binaries
 `tests/quickstart.rs`, `tests/overview.rs`, and `tests/front_page.rs`, `tests/cargo_cgp/`,
-`tests/blog/` (the v0.8.0 post's examples), and `tests/reference/`, which mirrors `errors.rs`,
+`tests/blog/` (the v0.8.0 and incoherent-Rust posts' examples), and `tests/reference/`, which mirrors `errors.rs`,
 `macros/`, `attributes/`, `derives/`, `traits/`, `providers/` (every page with code), `components/`
 with `handler/`, and `types/`. The `traits/` and `types/` mirrors stay flat, because a Rust module
 name cannot hold a hyphen; every basename is unique, so the mirror still resolves.
@@ -138,6 +133,13 @@ capture harness with cargo-cgp's pinned nightly:
   entries and both secondary labels.
 
 Other Projects examples are checked in their project checkouts.
+
+**`example-code-nightly/` compiles the snippets that need an unstable Rust feature,** on the nightly
+its `rust-toolchain.toml` pins, and runs in a CI job of its own in `test-deploy.yaml`. It takes the
+same `cgp` release as `example-code` and follows every convention of that crate, as its
+[README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-nightly/README.md)
+says. Its one page so far is the incoherent-Rust post, whose `Name` examples need
+`const_type_name`, with the rejected struct-binding snippet as a compile-fail fixture.
 
 ## Navigation, sidebar order, and the announcement bar
 

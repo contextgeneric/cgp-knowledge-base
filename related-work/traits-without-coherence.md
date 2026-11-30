@@ -26,7 +26,7 @@ from its section: [type classes](type-classes.md) for Haskell,
 implicits, while [Rust's own proposals](rust-language-proposals.md) covers the designs Rust itself has
 considered. Only Cairo has no comparison of its
 own, so its section here is the longest. The analysis of Cairo's resolution is the project's own; it
-first appeared in the author's unpublished draft that the
+first appeared in the author's draft of the incoherent-Rust post that the
 [website record](../website/blog/incoherent-rust-today.md) describes.
 
 ## The concept in depth
@@ -391,6 +391,6 @@ CGP snippets were compiled and run against `cgp`
 - [White, Bour & Yallop, *Modular implicits*](https://arxiv.org/abs/1512.01895) and the
   [experimental fork](https://github.com/ocamllabs/ocaml-modular-implicits): implicit module
   parameters, implicit functors, and the rejection of ambiguous choices.
-- The [record of the unpublished incoherent-Rust draft](../website/blog/incoherent-rust-today.md):
+- The [record of the incoherent-Rust post](../website/blog/incoherent-rust-today.md):
   the analysis of Cairo's resolution and the direct and idiomatic CGP translations, here stated as
   the project's own.

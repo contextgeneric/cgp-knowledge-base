@@ -7,9 +7,7 @@ related-work document, plus an index that routes by background.
 - **Source:** [docs/comparisons/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/comparisons)
 - **Status:** Current: the index and all twelve pages are written, each with its `example-code`
   mirror, and revised against the naming rule and the
-  [comparison guide](../writing-guides/related-work.md); *Traits without coherence*, its index row,
-  the revised *Rust's own proposals*, the rewritten *Dynamic dispatch* with its index row, and the
-  sidebar order below are on the website's `incoherent-rust` branch and reach `main` with the post
+  [comparison guide](../writing-guides/related-work.md)
 - **How it was made:** ported by an agent from [related-work/](../../related-work/README.md); level
   one of the four in [ai-disclosure.md](../../communication-strategy/ai-disclosure.md). The author's
   read of each page's two judging sections, per the
@@ -87,14 +85,15 @@ feeds under its Sources heading. The port applied the guide's four transformatio
 *Presenting CGP* sections became the *In your terms* tables and the *What to expect that differs*
 sections; the refreshers were compressed; every internal link was repointed to a Concepts,
 reference, tutorial, or blog page; and Sources were kept. The two documents that drew on the
-[unpublished incoherent-Rust draft](../blog/incoherent-rust-today.md) state those points as the
-project's analysis or attribute them to the [RustLab transcript](../blog/rustlab-2025-coherence.md),
-never citing the draft, and *Traits without coherence* states the draft's reading of Cairo as the
-project's analysis too: the Rust proposals page states the context-as-dictionary framing, and the
-single-context limits as the project's analysis, and attributes to the transcript what the
-transcript makes; the algebraic-effects page states the coeffect reading as the project's analysis.
-*Rust's own proposals* and *Traits without coherence* cite the post's sections and list it under
-*Where to go next*, and these citations reach `main` with the post.
+[incoherent-Rust post](../blog/incoherent-rust-today.md), while it was a draft, state those points
+as the project's analysis or attribute them to the [RustLab
+transcript](../blog/rustlab-2025-coherence.md), never citing the draft, and *Traits without
+coherence* states the draft's reading of Cairo as the project's analysis too: the Rust proposals
+page states the context-as-dictionary framing, and the single-context limits as the project's
+analysis, and attributes to the transcript what the transcript makes; the algebraic-effects page
+states the coeffect reading as the project's analysis. *Rust's own proposals* and *Traits without
+coherence* cite the post's sections and list it under *Where to go next*, and these citations
+reached `main` with the post.
 
 **The pages' CGP code differs from the internal documents' in two places,** so a later
 synchronization should not "fix" it:
