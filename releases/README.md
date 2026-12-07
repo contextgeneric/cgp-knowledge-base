@@ -124,8 +124,8 @@ and that post's [internal document](../website/blog/README.md), and closes with 
   `#[uses]`, `#[extend]`, `#[use_provider]`, `#[use_type]`, and the removal of `#[cgp_context]`.
 - [v0.8.0](v0-8-0.md): 18 November 2026. Namespaces and paths, the `open` statement, the removal of
   presets, and the adoption of `cargo-cgp`.
-- [v0.9.0](v0-9-0.md): Easier error handling, through formatted messages that carry the context
-  that raised them.
+- [v0.9.0](v0-9-0.md): Easier error handling, through formatted messages that can carry the
+  context that raised them.
 
 There is **no v0.7.1**. It was planned as a minor namespace release, grew past that, and was
 renumbered to v0.8.0; the announcement drafted under the old number is documented at
