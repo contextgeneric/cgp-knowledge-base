@@ -7,12 +7,13 @@ can serve both kinds of type through impls keyed on the marker.
 ## Purpose
 
 The kind traits let one provider serve types that implement a foreign trait and types that do not.
-An error backend such as `cgp-error-anyhow` converts any `core::error::Error` into its error type
-with one impl of `ErrorRaiser`. A second impl for a type that does not implement `Error`, such as
+An error backend such as `cgp-error-anyhow` converts every `core::error::Error` that is
+`Send + Sync + 'static` into its error type with one impl of `ErrorRaiser`. A second impl for a type
+that does not implement `Error`, such as
 [`ArgumentsWithContext`](../types/arguments_with_context.md), conflicts with the first:
 
 ```rust
-impl<Context, E: Error> ErrorRaiser<Context, E> for RaiseAnyhowError { … }
+impl<Context, E: Error + Send + Sync + 'static> ErrorRaiser<Context, E> for RaiseAnyhowError { … }
 impl<Context, C> ErrorRaiser<Context, ArgumentsWithContext<'_, C>> for RaiseAnyhowError { … }
 ```
 
@@ -156,8 +157,8 @@ as `"rejected with 404"`, all through the one wiring entry.
   types both kind traits classify as `IsUnimplemented`.
 - [`CanRaiseError` / `CanWrapError`](../components/can_raise_error.md): the components whose
   providers dispatch on the kinds.
-- [`MapType`](map_type.md): another family of marker types that select an impl, there for a field's
-  presence.
+- [`MapType`](map_type.md): another set of zero-sized markers that express a state as a type, there a
+  field's presence in a builder or extractor.
 
 ## Source
 

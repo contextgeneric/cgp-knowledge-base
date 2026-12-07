@@ -61,9 +61,9 @@ than an omission: `cgp-base-types` declares both types `IsUnimplemented` for `Er
 `DisplayImplKind`, and an impl of `Display` or `Error` on either would overlap the kind traits'
 blanket impls and fail the crate's own build with `E0119`.
 
-A message must be built where it is used. `format_args!` borrows the values it formats, including
-temporaries the call creates, and those temporaries end with the statement, so a message stored in a
-`let` and used later fails to compile:
+A message that formats a value must be built where it is used. `format_args!` borrows the values it
+formats, including temporaries the call creates, and those temporaries end with the statement, so
+such a message stored in a `let` and used later fails to compile:
 
 ```rust
 let file = "config.toml";

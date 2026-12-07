@@ -208,6 +208,8 @@ it stale.
 - [option_as_ref.md](cgp/reference/traits/option_as_ref.md) — borrows the value inside an `Option` as a `&T`, the bound an `Option<&str>` implicit argument generates.
 - [has_fields.md](cgp/reference/traits/has_fields.md) — the whole-shape field representation and its
   conversions.
+- [impl_kind.md](cgp/reference/traits/impl_kind.md) — the kind traits `ErrorImplKind` and
+  `DisplayImplKind` and their `IsImplemented`/`IsUnimplemented` markers.
 - [is_provider_for.md](cgp/reference/traits/is_provider_for.md) — the marker supertrait that surfaces
   a provider's missing dependency by name.
 - [map_type.md](cgp/reference/traits/map_type.md) — the present/absent/void type-mapping markers and
@@ -217,8 +219,6 @@ it stale.
   optional and defaulted fields.
 - [product_ops.md](cgp/reference/traits/product_ops.md) — the type-level product operations
   `AppendProduct`, `ConcatProduct`, and `MapFields`.
-- [impl_kind.md](cgp/reference/traits/impl_kind.md) — the kind traits `ErrorImplKind` and
-  `DisplayImplKind` and their `IsImplemented`/`IsUnimplemented` markers.
 - [static_format.md](cgp/reference/traits/static_format.md) — recovering type-level strings at run time, and joining type-level paths
   back into runtime data.
 

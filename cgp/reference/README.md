@@ -246,10 +246,11 @@ directory documents the zero-sized provider structs that appear in wiring (`UseF
 `UseDelegate`, `UseContext`, and the rest), the values a context delegates a component to. The
 [traits/](traits/) directory documents the runtime traits that are *not* themselves components: the
 wiring traits (`DelegateComponent`, `IsProviderFor`, `CanUseComponent`), the field and type access
-traits (`HasField`, `HasFields`), the extensible-data builder and extractor families, and the
-type-level operations. The [types/](types/) directory documents the type-level building-block types
+traits (`HasField`, `HasFields`), the extensible-data builder and extractor families, the
+type-level operations, and the kind traits (`ErrorImplKind`, `DisplayImplKind`). The [types/](types/) directory documents the type-level building-block types
 the rest of CGP is constructed from (`Field`, `Index`, the `Cons`/`Nil` product list, the
-`Either`/`Void` sum list, and the `Chars`/`PathCons` lists).
+`Either`/`Void` sum list, and the `Chars`/`PathCons` lists), with the formatted error messages
+(`ArgumentsWithContext`, `FormattedArguments`).
 
 The distinction between [components/](components/) and [traits/](traits/) is whether the trait is a
 CGP component: a document belongs in `components/` when its trait is defined with
