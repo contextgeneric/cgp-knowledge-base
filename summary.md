@@ -217,11 +217,15 @@ it stale.
   optional and defaulted fields.
 - [product_ops.md](cgp/reference/traits/product_ops.md) — the type-level product operations
   `AppendProduct`, `ConcatProduct`, and `MapFields`.
+- [impl_kind.md](cgp/reference/traits/impl_kind.md) — the kind traits `ErrorImplKind` and
+  `DisplayImplKind` and their `IsImplemented`/`IsUnimplemented` markers.
 - [static_format.md](cgp/reference/traits/static_format.md) — recovering type-level strings at run time, and joining type-level paths
   back into runtime data.
 
 #### `cgp/reference/types/`
 
+- [arguments_with_context.md](cgp/reference/types/arguments_with_context.md) — the formatted error
+  messages `ArgumentsWithContext` and `FormattedArguments`.
 - [chars.md](cgp/reference/types/chars.md) — the type-level character list behind `Symbol`.
 - [cons.md](cgp/reference/types/cons.md) — the `Cons`/`Nil` product (record) list.
 - [either.md](cgp/reference/types/either.md) — the `Either`/`Void` sum (variant) list.
@@ -1013,6 +1017,8 @@ it stale.
 - [v0-8-0.md](releases/v0-8-0.md) — released 18 November 2026: namespaces and
   paths, the `open` statement, the removal of presets, the `no_std` build and its `alloc` feature,
   the syntax and behavior changes since v0.7.0, and why it is not v0.7.1.
+- [v0-9-0.md](releases/v0-9-0.md) — the release after v0.8.0: the formatted error messages and the
+  kind traits.
 
 ## `projects/`
 

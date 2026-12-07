@@ -125,7 +125,10 @@ over the context's error type, while the concrete backends (`cgp-error-anyhow`, 
 `cgp-error-std`) are opt-in and named in their own crates, documented as the
 [error backends](../../projects/error/README.md) project. The wiring keys and the error providers
 are not in the prelude: the keys come from `cgp::core::error` and the providers from
-`cgp::extra::error`.
+`cgp::extra::error`. A formatted message raised through these components is an
+[`ArgumentsWithContext` or `FormattedArguments`](types/arguments_with_context.md), and the
+[kind traits `ErrorImplKind` and `DisplayImplKind`](traits/impl_kind.md) let one provider serve
+those messages beside every standard error.
 
 ### Checks and debugging
 
@@ -445,6 +448,9 @@ but must understand to read generated code.
   `CanDowncast`, `CanBuildFrom`).
 - [`DefaultNamespace`](traits/default_namespace.md): the namespace/preset default-resolution traits.
 - [`StaticFormat`](traits/static_format.md): runtime formatting of type-level strings, and type-level path concatenation.
+- [`ErrorImplKind`](traits/impl_kind.md): the kind traits `ErrorImplKind` and `DisplayImplKind`,
+  with the markers `IsImplemented` and `IsUnimplemented`, that record whether a type implements
+  `Error` or `Display`.
 - [Monad traits](traits/monad.md): `MonadicTrans`, `MonadicBind`, `LiftValue`, and `ContainsValue`,
   the trait layer behind monadic handler composition.
 - [Optional fields](traits/optional_fields.md): the cgp-field-extra builder traits for optional and
@@ -462,3 +468,5 @@ These are the type-level building-block types the macros and traits operate on.
 - [`PathCons`](types/path_cons.md): the type-level path list behind `Path!`.
 - [`Life`](types/life.md): a lifetime lifted into a type.
 - [`MRef`](types/mref.md): an owned-or-borrowed value.
+- [`ArgumentsWithContext` / `FormattedArguments`](types/arguments_with_context.md): the formatted error
+  messages a context raises, with and without the context.
