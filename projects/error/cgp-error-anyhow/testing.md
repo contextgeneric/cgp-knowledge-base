@@ -7,7 +7,7 @@ errors print and whether the source survives.
 
 ## What the tests pin
 
-Six files cover this crate:
+These files cover this crate:
 
 - [`anyhow_raise_and_wrap.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/anyhow_raise_and_wrap.rs):
   `RaiseAnyhowError` as raiser and wrapper: an `io::Error` survives `downcast_ref` before and after
@@ -17,6 +17,14 @@ Six files cover this crate:
   `DebugAnyhowError` and `DisplayAnyhowError` dispatched per source and detail type with `open`: a
   `Debug`-only struct, a `String`, and a `&'static str` raise, the string's `Debug` form keeps its
   quotes, a formatted error has a one-link chain, and both wrappers stack.
+- [`display_details.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_details.rs):
+  the standard-error provider of each backend, `RaiseAnyhowError` here, wraps a `u32` and a type of
+  the test's own that implements only `Display`, each printed as the outermost message above the
+  raised `io::Error`.
+- [`display_error_forwarding.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_error_forwarding.rs):
+  `cgp-error-extra`'s `DisplayError` beside this crate's providers: a `ParseIntError` raises as its
+  `Display` text through the `String` raiser, without the source behind it, and a `u32` detail wraps
+  as its text through the `String` wrapper.
 - [`namespace_wiring.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/namespace_wiring.rs):
   the same providers wired by `@cgp.core.error.*` paths on a context that joins `DefaultNamespace`.
 - [`generic_equivalents.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/generic_equivalents.rs):

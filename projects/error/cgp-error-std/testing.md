@@ -5,12 +5,13 @@ crate, which runs with the rest of the `cgp` workspace suite.
 
 ## What the tests pin
 
-Five files cover this crate:
+These files cover this crate:
 
 - [`std_raise_and_wrap.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/std_raise_and_wrap.rs):
   `RaiseBoxedStdError` as raiser and wrapper, including the wrapper impl: an `io::Error` survives
-  `downcast_ref`, a `&'static str`, a `String`, and a `u32` detail all wrap, `{}`, `{:#}`, and
-  `{:?}` print the detail and the chain, and the result downcasts to `WrapError`.
+  `downcast_ref`, a `&'static str` and a `String` detail wrap, `check_components!` covers a `u32`
+  detail, `{}`, `{:#}`, and `{:?}` print the detail and the chain, and the result downcasts to
+  `WrapError`.
 - [`std_formatting.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/std_formatting.rs):
   `DebugBoxedStdError` and `DisplayBoxedStdError` dispatched per type with `open`: a `Debug`-only
   struct raises a `StringError` with the formatted message, and both wrappers stack.
@@ -18,6 +19,10 @@ Five files cover this crate:
   `WrapError` and `StringError` on their own: walking `source()` down a three-level chain yields
   each message exactly once, `{:#}` and `{:?}` print the joined chain, and `StringError` prints
   unquoted.
+- [`display_details.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_details.rs):
+  the standard-error provider of each backend, `RaiseBoxedStdError` here, wraps a `u32` and a type
+  of the test's own that implements only `Display`, each printed as the outermost message above the
+  raised `io::Error`.
 - [`swapping_backends.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/swapping_backends.rs):
   the same generic provider on a std context as on the anyhow and eyre ones.
 - [`readme_std.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/readme_std.rs):

@@ -8,7 +8,7 @@ panic.
 
 ## What the tests pin
 
-Five files cover this crate:
+These files cover this crate:
 
 - [`eyre_raise_and_wrap.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/eyre_raise_and_wrap.rs):
   `RaiseEyreError` as raiser and wrapper: an `io::Error` survives `downcast_ref` before and after
@@ -24,6 +24,10 @@ Five files cover this crate:
 - [`eyre_formatting.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/eyre_formatting.rs):
   `DebugEyreError` and `DisplayEyreError` dispatched per type with `open`: a `Debug`-only struct and
   a `String` raise, a formatted report has a one-link chain, and both wrappers stack.
+- [`display_details.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_details.rs):
+  the standard-error provider of each backend, `RaiseEyreError` here, wraps a `u32` and a type of
+  the test's own that implements only `Display`, each printed as the outermost message above the
+  raised `io::Error`.
 - [`swapping_backends.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/swapping_backends.rs):
   the same generic provider on an eyre context as on the anyhow and std ones.
 - [`readme_eyre.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/readme_eyre.rs):
