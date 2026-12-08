@@ -116,8 +116,9 @@ receiver, where `CTX` is `Borrow::<Self>::borrow(&self)`, and for
 | `expr.wrap_error("fmt", …)` | the same `match`, with `Err(<Self as CanWrapError<_>>::wrap_error(e, MSG))` | `for<'__message> CanWrapError<ArgumentsWithContext<'__message, Self>>`, or `FormattedArguments<'__message>` |
 | `expr.raise_and_wrap_error::<E>("fmt", …)` | the `wrap_error` `match`, with `<Self as CanRaiseError<E>>::raise_error(e)` in place of `e` | `CanRaiseError<E>`, then the wrap bound |
 
-`CTX` borrows the context from any receiver: `&self`, `&mut self`, `self`, `mut self`,
-`self: &Self`, and `self: Box<Self>` all give a `&Self`. Given this function:
+`CTX` borrows the context through `Borrow<Self>`, which `&self`, `&'a self`, `&mut self`, `self`,
+`mut self`, `self: &Self`, and `self: Box<Self>` all implement; Known issues records the receivers
+that cannot lend it. Given this function:
 
 ```rust
 #[cgp_fn]
@@ -291,6 +292,12 @@ through `Borrow<Self>`, which `Pin<&mut Self>` does not implement, so a message 
 `self: Pin<&mut Self>` receiver fails with
 ``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on the magic
 method's `.` or `!`. A magic method without a message, such as `.raise_error()`, is unaffected.
+
+**A message cannot borrow a context the receiver expression consumed.** In a function that takes
+`self` by value, a message's `Borrow::<Self>::borrow(&self)` runs after the receiver expression, so a
+receiver that moves `self`, as `self.into_code().raise_and_wrap_error::<String>("…")` does, fails
+with ``E0382 borrow of moved value: `self` `` on the magic method's `.`. Use a magic method without a
+message there, such as `.raise_error::<String>()`, or take the receiver by reference.
 
 **A user's `macro_rules! raise_error` is not called in a `#[handle_error]` function.** The rewrite
 treats every bare `raise_error!` in the body as the magic method, whatever macro is in scope. A

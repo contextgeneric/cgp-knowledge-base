@@ -42,10 +42,10 @@ visitor, `ErrorHandlingVisitor`, makes these choices:
 
 Each magic method's expansion is built with `parse_internal!`, every CGP item through an `exports`
 marker, and the `match` arms bind `__value__` and `__error__`. The message bounds use the binder
-`for<'__message>`, whose double-underscore name cannot shadow a lifetime the function declares, as
-`'a` on a `&'a self` receiver would. The `match` is built with a placeholder scrutinee that the
-receiver replaces on the parsed `ExprMatch`, so printing it adds the parentheses a struct-literal
-receiver needs.
+`for<'__message>`, whose double-underscore name keeps clear of the lifetimes a function declares,
+where `'a` would shadow the one a `&'a self` receiver puts on the impl. The `match` is built with a placeholder scrutinee that the
+receiver replaces on the parsed `ExprMatch`, so printing it parenthesizes a struct literal in the
+receiver, as `match (Outcome { code: 1 }).into_result() { … }`.
 
 ## Spans
 
@@ -90,7 +90,8 @@ written from the expansion table as token text:
   and a call nested in another's message.
 - [error_handling_desugar/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/scope.rs)
   checks that a nested item and path calls stay as written, that a macro body is rewritten only when
-  it holds a magic method, and that a closure is rewritten.
+  it holds a magic method, that a closure is rewritten, and that a struct literal in the receiver is
+  parenthesized.
 - [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   pins each rejection with its message: a message on `.raise_error()`, an empty, doubled, lifetime,
   or `_` turbofish, a turbofish on `.wrap_error()`, a missing or non-literal message, a magic method
@@ -101,7 +102,8 @@ The integration tests run `#[handle_error]` functions on contexts with test-loca
 
 - [error_handling/magic_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/magic_methods.rs)
   runs each magic method end to end, with a receiver, where the message carries the context, and
-  without one, where it does not.
+  without one, where it does not, then a message under each other receiver form, `&'a self` included,
+  and in a function generic over a type.
 - [error_handling/locations.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/locations.rs)
   checks that every raise and wrap records the line of its magic method, for both halves of
   `.raise_and_wrap_error`.
@@ -109,7 +111,7 @@ The integration tests run `#[handle_error]` functions on contexts with test-loca
   checks that a message's arguments run only on the error path, with an `.await` among them in an
   `async fn` whose future is `Send`, and that a `?` among them returns from the function.
 - [error_handling/hygiene.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/hygiene.rs)
-  compiles a function without a receiver in a module that does not import the prelude.
+  compiles a function with a receiver and one without in a module that does not import the prelude.
 - [error_handling/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/scope.rs)
   runs a magic method inside `vec![…]`, a nested item's own `raise_error!`, and a path call to a
   method named `wrap_error`.
