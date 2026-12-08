@@ -1406,8 +1406,8 @@ it stale.
   backend, when none is needed, routing each source and detail type including formatted messages and
   the context's own error, the wiring forms, and testing a downstream project through
   `[patch.crates-io]`.
-- [projects/error/guides/debugging.md](projects/error/guides/debugging.md) — a message routed to the
-  raise provider, a raiser without its error type, two backends on one context, a `String` routed back
+- [projects/error/guides/debugging.md](projects/error/guides/debugging.md) — a plain message routed to
+  the raise provider, a raiser without its error type, two backends on one context, a `String` routed back
   to itself (`E0275`), a borrowed detail (`E0477`), and an eyre handler installed too late, each with
   its `cargo cgp check` output.
 - [projects/error/cgp-error-anyhow/README.md](projects/error/cgp-error-anyhow/README.md) —

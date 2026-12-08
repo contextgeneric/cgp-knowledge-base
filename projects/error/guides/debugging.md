@@ -9,7 +9,7 @@ root cause, and the fix. The outputs were produced by the local cargo-cgp build 
 source these documents describe; the anyhow crate stands in for all three, since the providers share
 their bounds.
 
-## A message routed to the raise provider
+## A plain message routed to the raise provider
 
 The raise provider accepts standard errors and the formatted messages of `#[handle_error]`, so a
 `String` or another plain message cannot go through it. This context sends every source type to

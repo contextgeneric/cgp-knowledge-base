@@ -86,7 +86,7 @@ provider does not read the context an `ArgumentsWithContext` carries.
 
 The raiser rejects any other source that is not a standard error, `String` included, and the
 wrapper rejects a borrowed detail; see
-[debugging](../guides/debugging.md#a-message-routed-to-the-raise-provider) and
+[debugging](../guides/debugging.md#a-plain-message-routed-to-the-raise-provider) and
 [a borrowed detail](../guides/debugging.md#a-borrowed-detail).
 
 ### Context dependencies

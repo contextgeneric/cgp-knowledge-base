@@ -101,7 +101,7 @@ as [the features section](#features-no_std-and-dependencies) describes.
 The dispatch adds one lookup when reading a raise provider: from the source type to its `Kind`, then
 to the per-kind impl, which sits beside the provider in the same file. A source that is neither a
 standard error nor a message has no kind, so `cargo cgp check` names `ErrorImplKind` as the unmet
-bound, as [the debugging guide](guides/debugging.md#a-message-routed-to-the-raise-provider) shows.
+bound, as [the debugging guide](guides/debugging.md#a-plain-message-routed-to-the-raise-provider) shows.
 The per-kind traits are public, because the providers' public impls name them in their bounds, and a
 crate registers a type of its own with a backend by declaring the type's kind `IsUnimplemented` and
 implementing the backend's per-kind trait for it.
