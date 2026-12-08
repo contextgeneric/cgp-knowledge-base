@@ -13,7 +13,7 @@ expansion, and known issues, read the reference document
 
 The attribute parses into `HandleErrorAttribute`, which holds the comma-separated list of source
 error types written in its argument, empty for a bare `#[handle_error]`. A host that takes the
-attribute lowers it through three shared functions:
+attribute lowers it through these shared functions:
 
 - **`HandleErrorAttribute::parse_into`:** parses the attribute into the collector's `Option`, and
   rejects a second `#[handle_error]` on the same item with
@@ -21,6 +21,10 @@ attribute lowers it through three shared functions:
 - **`HandleErrorAttribute::desugar_body`:** desugars one body through `desugar_error_handlers` and
   returns its bounds: a `CanRaiseError<Type>` bound for each listed type, through
   `to_source_error_bounds`, then the body's bounds not already among them.
+- **`HandleErrorAttribute::desugar_impl_items`:** desugars each method of a `#[cgp_impl]` block
+  through `desugar_body`, under its own receiver, and returns the bounds of every method, in the
+  methods' order, each once; it combines the rejections of every method rather than stopping at the
+  first.
 - **`add_error_import`:** adds the `#[use_type(HasErrorType.Error)]` import that
   `use_error_type_attribute` builds, unless a spec already imports `Error` from a trait named
   `HasErrorType` for `Self`, under any alias, or another spec takes the alias `Error`. A spec with
@@ -96,7 +100,7 @@ bindings are prepended to the body:
 
 - **The import:** `add_error_import` adds the error import, which the `#[use_type]` transform then
   applies to every method.
-- **The bodies:** `desugar_body` desugars each method with its own receiver, under the
+- **The bodies:** `desugar_impl_items` desugars each method with its own receiver, under the
   `QualifiedSelf` that `ItemCgpImpl::qualified_self` reads from the header:
   `QualifiedSelf::Type` with the type after `for` or `__Context__`, or `QualifiedSelf::SelfType`
   for `#[cgp_impl(Self)]`.
@@ -122,7 +126,9 @@ compare their output with expressions written from the expansion table as token 
   and a call nested in another's message.
 - [error_handling_desugar/desugar_body.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/desugar_body.rs)
   checks that `desugar_body` puts the listed source errors' bounds first, in the attribute's order,
-  and joins the body's bounds once each, a listed type named again in a turbofish included.
+  and joins the body's bounds once each, a listed type named again in a turbofish included, and that
+  `desugar_impl_items` joins the bounds of a block's methods in order, once each, under each
+  method's receiver.
 - [error_handling_desugar/qualified_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/qualified_self.rs)
   checks the context type `ItemCgpImpl::qualified_self` reads from each `#[cgp_impl]` header form,
   which no integration test can tell apart, since the provider rewrite turns an emitted `Self` into
@@ -139,7 +145,7 @@ compare their output with expressions written from the expansion table as token 
   or `_` turbofish, a turbofish on `.wrap_error()`, a missing or non-literal message, a magic method
   in a macro body that does not parse, a `raise_error!` body that does not parse, a second
   `#[handle_error]` on a function or a provider, and the attribute on each trait macro, and checks
-  that every rejection in a body is reported.
+  that every rejection in a body, and in every method of a provider, is reported.
 
 The integration tests run `#[handle_error]` functions on contexts with test-local error providers,
 and one with an error backend:

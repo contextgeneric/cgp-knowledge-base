@@ -94,7 +94,7 @@ inside a macro call whose body parses as comma-separated expressions, such as `v
   `raise_error!` named by a path, such as `crate::raise_error!`, are not magic methods.
 
 The macro rejects a magic method it cannot rewrite, with a message on the offending token, and
-reports every such call in the function at once:
+reports every such call in the function, or in every method of a `#[cgp_impl]` block, at once:
 
 - a message passed to `.raise_error()`;
 - a turbofish that is empty, holds more than one argument, holds a lifetime, or holds `_`, which
