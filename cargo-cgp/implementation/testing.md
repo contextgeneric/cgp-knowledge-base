@@ -148,9 +148,13 @@ These constraints shape the harness and are easy to break:
   `cgp` once per worker. The default count is the machine's parallelism, capped at 8 and the fixture
   count, because many parallel `cgp` builds cost more than they save. Two harness runs at once share
   these crates and corrupt each other's results.
-- **Two target directories per worker:** `RUSTC_WORKSPACE_WRAPPER` is part of cargo's fingerprint,
-  so the rust-stderr pass builds in `target-rust/`. A shared directory would rebuild `cgp` on every
-  alternation.
+- **Two target directories per worker:** the harness sets `CARGO_TARGET_DIR` for every pass: the
+  worker's `target/` for the tool's passes, where the tool builds in `target/cgp`, and `target-rust/`
+  for the rust-stderr pass. The two differ because `RUSTC_WORKSPACE_WRAPPER` is part of cargo's
+  fingerprint, so a shared directory would rebuild `cgp` on every alternation. Setting the variable
+  keeps a `build.target-dir` in the user's cargo configuration, or an inherited `CARGO_TARGET_DIR`,
+  from giving all workers one build directory, under which full runs reported success on fixtures
+  that fail.
 - **Auxiliary crates:** a cross-crate scenario such as the orphan rule declares
   `//@aux-build: <crate>`. The harness copies the crate from
   [`auxiliary/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/auxiliary)
