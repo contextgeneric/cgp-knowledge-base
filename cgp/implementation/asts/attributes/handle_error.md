@@ -175,8 +175,7 @@ and one with an error backend:
 Two build checks cover the expansion outside the integration targets:
 
 - [cgp-no-std-tests/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-no-std-tests/src/lib.rs)
-  builds a `#[handle_error]` function for `x86_64-unknown-none`, with and without `alloc`, and its
-  test raises through a raiser that formats nothing.
+  builds a `#[handle_error]` function for `x86_64-unknown-none`, with and without `alloc`.
 - [cgp-tests/src/generated_docs.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/src/generated_docs.rs)
   denies `missing_docs` over a `#[handle_error]` function and provider.
 
