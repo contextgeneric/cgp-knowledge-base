@@ -28,7 +28,7 @@ These files cover this crate:
   `raise_eyre_error.rs`.
 - [`formatted_messages.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/formatted_messages.rs):
   the standard-error provider of each backend, `RaiseEyreError` here, under the one-line wiring:
-  both message types raise as their text, and both wrap an `io::Error` as the outermost messages
+  both message types raise as their text with a one-link chain, and both wrap an `io::Error` as the outermost messages
   above it in `{:#}`.
 - [`eyre_formatting.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/eyre_formatting.rs):
   `DebugEyreError` and `DisplayEyreError` dispatched per type with `open`: a `Debug`-only struct and

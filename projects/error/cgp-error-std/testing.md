@@ -21,7 +21,7 @@ These files cover this crate:
   unquoted.
 - [`formatted_messages.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/formatted_messages.rs):
   the standard-error provider of each backend, `RaiseBoxedStdError` here, under the one-line wiring:
-  both message types raise as their text, and both wrap an `io::Error` as the outermost messages
+  both message types raise as a `StringError` holding their text, and both wrap an `io::Error` as the outermost messages
   above it in `{:#}`.
 - [`display_details.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_details.rs):
   the standard-error provider of each backend, `RaiseBoxedStdError` here, wraps a `u32` and a type

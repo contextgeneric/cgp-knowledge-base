@@ -24,8 +24,12 @@ These files cover this crate:
   raised `io::Error`.
 - [`formatted_messages.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/formatted_messages.rs):
   the standard-error provider of each backend, `RaiseAnyhowError` here, under the one-line wiring:
-  both message types raise as their text, and both wrap an `io::Error` as the outermost messages
-  above it in `{:#}`.
+  both message types raise as their text with a one-link chain, and both wrap an `io::Error` as the
+  outermost messages above it in `{:#}`.
+- [`registered_kinds.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/registered_kinds.rs):
+  a type of the test crate's own, declared `IsUnimplemented` for both kind traits and given
+  `IntoAnyhowError` and `IntoAnyhowContext` impls, raises and wraps through `RaiseAnyhowError` under
+  the one-line wiring, beside an `io::Error` that still downcasts.
 - [`display_error_messages.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_error_messages.rs):
   `cgp-error-extra`'s `DisplayError` on both message types: a context whose error is a `String`
   raises each as its text, and an anyhow context wraps with each through `RaiseAnyhowError` as its
