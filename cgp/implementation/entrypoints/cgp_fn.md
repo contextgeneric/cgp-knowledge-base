@@ -38,7 +38,7 @@ The macro moves through two stages, each a method on the AST type the previous o
   blanket impl over `__Context__` carrying the body. With
   [`#[handle_error]`](../asts/attributes/handle_error.md), both items apply the error import that
   preprocess added, and the impl joins the bounds of the rewritten magic methods into one `Self:`
-  predicate.
+  predicate when there are any.
 
 ## Generated items
 

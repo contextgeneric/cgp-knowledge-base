@@ -295,7 +295,7 @@ The behavioral tests confirm the lowered wiring works:
   with their own generics or a `HasName` dependency.
 - [error_handling/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/cgp_impl.rs)
   runs `#[handle_error]` providers with the bare header, with `for Context` and a pinned error
-  import, and in the `#[cgp_impl(Self)]` form, with receivers of each kind;
+  import, and in the `#[cgp_impl(Self)]` form, with a `&self`, a `&mut self`, and no receiver;
   [error_handling/locations.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/locations.rs)
   checks that a provider's raises and wraps record the lines of their magic methods.
 

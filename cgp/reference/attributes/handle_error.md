@@ -76,7 +76,7 @@ captures such as `{path}` included. The message's arguments run only when the re
 inside the function's own body, so an `.await` or a `?` among them behaves as it does anywhere else
 in the function. `#[handle_error]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and may appear
 once. On a `#[cgp_impl]` block it applies to every method of the block, with or without a receiver,
-and the block's bounds join those of all its methods, each once. The trait macros,
+and the block's bounds are those of all its methods, each listed once. The trait macros,
 `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with a
 message on the attribute, since a trait definition has no body to rewrite.
 
@@ -201,7 +201,7 @@ method rather than at `#[cgp_fn]`:
 **In a `#[cgp_impl]` provider**, the expansion names the provider's context type where the
 `#[cgp_fn]` expansion names `Self`: the type after `for`, or the `__Context__` the macro inserts when
 the header omits `for`. The provider rewrite then turns the receiver into the context argument,
-and the bounds land on the provider impl and its `IsProviderFor` impl alike. For this provider:
+and the bounds appear on the provider impl and its `IsProviderFor` impl alike. For this provider:
 
 ```rust
 #[cgp_impl(new LoadLevel)]

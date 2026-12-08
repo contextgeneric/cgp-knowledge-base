@@ -101,13 +101,12 @@ bindings are prepended to the body:
   `QualifiedSelf::Type` with the type after `for` or `__Context__`, or `QualifiedSelf::SelfType`
   for `#[cgp_impl(Self)]`.
 - **The impl:** the bounds of all methods, each once, form one `Self:` predicate, when there are
-  any, which
-  `ReplaceSelfTypeVisitor` rewrites to the context with the rest of the `where` clause and
-  `#[cgp_provider]` copies to the `IsProviderFor` impl.
+  any, which `ReplaceSelfTypeVisitor` rewrites to the context with the rest of the `where` clause
+  and `#[cgp_provider]` copies to the `IsProviderFor` impl.
 
-The emitted context type keeps the magic method's name span on the call, where an emitted `Self`
-would take the context type's own span when `ReplaceSelfTypeVisitor` replaced it; the expansion's
-text is the same either way.
+The expansion names the context type rather than `Self` for the spans alone: the emitted type keeps
+the span of the magic method's name, while a `Self` that `ReplaceSelfTypeVisitor` replaced would
+take the context type's own span. The expansion's text is the same either way.
 
 ## Tests
 
