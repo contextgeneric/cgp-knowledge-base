@@ -68,7 +68,7 @@ The `#[use_type]` pin becomes the impl-side dependency `Self: HasErrorType<Error
 which is why a context must set its error type to the crate's own. The bounds on `E` and `Detail`
 stay in ordinary `where` clauses, since they constrain the source or detail type rather than the
 context; a raise provider's bounds name a per-kind trait, which [kind
-dispatch](#kind-dispatch-in-the-raise-role) explains. The type providers need no pin and write
+dispatch](#kind-dispatch-in-the-raise-role) explains. The type providers do not need a pin and write
 `type Error = anyhow::Error;` directly. The attribute forms are documented in
 [`#[cgp_impl]`](../../cgp/reference/macros/cgp_impl.md) and
 [`#[use_type]`](../../cgp/reference/attributes/use_type.md).
@@ -102,7 +102,7 @@ error records a location, and eyre's `wrap_err` takes none.
 
 The dispatch adds one lookup when reading a raise provider: from the source type to its `Kind`, then
 to the per-kind impl, which sits beside the provider in the same file. A source that is neither a
-standard error nor a message has no kind, so `cargo cgp check` names `ErrorImplKind` as the unmet
+standard error nor a message lacks a kind, so `cargo cgp check` names `ErrorImplKind` as the unmet
 bound, as [the debugging guide](guides/debugging.md#a-plain-message-routed-to-the-raise-provider) shows.
 
 The per-kind traits are public, because the providers' public impls name them in their bounds, and a

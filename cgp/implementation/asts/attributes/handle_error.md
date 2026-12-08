@@ -131,8 +131,8 @@ compare their output with expressions written from the expansion table as token 
   method's receiver.
 - [error_handling_desugar/qualified_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/qualified_self.rs)
   checks the context type `ItemCgpImpl::qualified_self` reads from each `#[cgp_impl]` header form,
-  which no integration test can tell apart, since the provider rewrite turns an emitted `Self` into
-  the same text.
+  which the integration tests cannot tell apart, since the provider rewrite turns an emitted `Self`
+  into the same text.
 - [error_handling_desugar/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/error_import.rs)
   checks that `add_error_import` adds the import exactly when no spec imports the error type for
   `Self` or takes the alias `Error`, an import with `in Context` included.
@@ -162,7 +162,7 @@ and one with an error backend:
   `async fn` whose future is `Send`, and that a `?` among them returns from the function.
 - [error_handling/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/cgp_impl.rs)
   runs providers with the bare header, with `for Context` and a pinned import, and in the
-  `#[cgp_impl(Self)]` form, with a `&self`, a `&mut self`, and no receiver.
+  `#[cgp_impl(Self)]` form, with a `&self`, a `&mut self`, and without a receiver.
 - [error_handling/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/error_import.rs)
   runs functions that import the error type themselves, plainly, pinned, and under an alias.
 - [error_handling/hygiene.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/hygiene.rs)

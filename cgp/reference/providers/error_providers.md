@@ -211,8 +211,8 @@ where
 ```
 
 The wrapper does the same through `CanWrapError<String>`, so a context whose error is a `String`
-raises and wraps formatted messages through `DisplayError`. `DebugError` needs no dispatch, since
-both message types implement `Debug`, which prints the message's text.
+raises and wraps formatted messages through `DisplayError`. `DebugError` does not need the dispatch,
+since both message types implement `Debug`, which prints the message's text.
 
 Both require the context to already raise and wrap `String`, which is the indirection that lets
 them reduce any `Debug` or `Display` error to the string case the context knows how to handle. A

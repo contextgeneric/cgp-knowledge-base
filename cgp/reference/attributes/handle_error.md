@@ -60,9 +60,9 @@ The attribute has these effects:
 
 - **The error type:** it imports the context's abstract error as the bare `Error`, as
   `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`. A
-  function that imports the error type itself keeps its own import and gets no second one: a plain
-  `#[use_type(HasErrorType.Error)]`, a pinned `#[use_type(HasErrorType.{Error = AppError})]`, an
-  aliased `#[use_type(HasErrorType.Error as AppError)]`, or another import already named `Error`.
+  function that imports the error type itself keeps its own import and does not get a second one: a
+  plain `#[use_type(HasErrorType.Error)]`, a pinned `#[use_type(HasErrorType.{Error = AppError})]`,
+  an aliased `#[use_type(HasErrorType.Error as AppError)]`, or another import already named `Error`.
   An import of another context's error, written with `in Context`, is not the function's own, so the
   attribute still adds its import beside it.
 - **The listed types:** each type in its list adds a `CanRaiseError<Type>` bound, which is how an
@@ -82,7 +82,7 @@ in the function. `#[handle_error]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`,
 once. On a `#[cgp_impl]` block it applies to every method of the block, with or without a receiver,
 and the block's bounds are those of all its methods, each listed once. The trait macros,
 `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with a
-message on the attribute, since a trait definition has no body to rewrite.
+message on the attribute, since a trait definition lacks a body to rewrite.
 
 The rewrite changes every magic method in the function's body, including those inside closures and
 inside a macro call whose body parses as comma-separated expressions, such as `vec![…]` or
@@ -304,11 +304,10 @@ These constructs are the ones `#[handle_error]` works with:
 
 ## Known issues
 
-**A turbofish type declared inside the body cannot be named.** The bound a turbofish adds lands on
-the impl, outside the function's body, where a type the body declares or imports is out of scope, so
-`.raise_error::<LocalError>()` with a body-local `LocalError` fails with
-``E0425 cannot find type `LocalError` in this scope`` on the user's type. Declare or import the type
-at the module's level.
+**A turbofish type declared inside the body cannot be named.** The bound a turbofish adds is placed
+on the impl, outside the function's body, where a type the body declares or imports is out of scope,
+so `.raise_error::<LocalError>()` with a body-local `LocalError` fails with ``E0425 cannot find type
+`LocalError` in this scope`` on the user's type. Declare or import the type at the module's level.
 
 **Every method call with a magic method's name is rewritten.** The rewrite recognizes a magic method
 by its name alone, so a type's own method named `wrap_error`, called with method syntax, becomes the

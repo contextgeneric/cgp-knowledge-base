@@ -25,11 +25,11 @@ standard-error providers and the in-tree `DisplayError` serve the message types 
 backends' [architecture](../../../projects/error/architecture.md#kind-dispatch-in-the-raise-role)
 lists their helper traits.
 
-The pattern is general. A kind trait answers "does this type implement trait T?" with a type, and
-only the crate that owns a type can answer "no" for it, because only that crate could implement T
-for the type. `cgp-base-types` defines the two kind traits CGP's error handling needs, keyed on
-`Error` for raising and on `Display` for wrapping, and the two markers are shared, so another kind
-trait can reuse them.
+A kind trait can ask about any foreign trait: it answers "does this type implement trait T?" with a
+type, and only the crate that owns a type can answer "no" for it, because only that crate could
+implement T for the type. `cgp-base-types` defines the two kind traits CGP's error handling needs,
+keyed on `Error` for raising and on `Display` for wrapping, and shares the two markers, so another
+kind trait can reuse them.
 
 ## Definition
 
@@ -83,12 +83,12 @@ for type `NotError` ``. The same check holds the other way: once a crate declare
 `IsUnimplemented`, adding an `Error` impl for it later fails that crate's build, so the promise
 cannot silently break.
 
-A type that implements neither the foreign trait nor the kind trait has no kind, and a provider
+A type that implements neither the foreign trait nor the kind trait lacks a kind, and a provider
 bounded on the kind trait rejects it. A type that implements `Display` always has the kind
 `IsImplemented` for `DisplayImplKind`, so its crate cannot route it to the `IsUnimplemented` side.
 
-A provider keyed on a kind trait adds one lookup to every call: from the source type to its `Kind`,
-then to the helper impl for that kind.
+A provider keyed on a kind trait adds one lookup for a reader who traces a call through it: from the
+source type to its `Kind`, then to the helper impl for that kind.
 
 ## Examples
 
