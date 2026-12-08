@@ -136,7 +136,7 @@ from `cgp` would make every `cgp` user link `alloc`, and the only alternative wa
 
 ## A turbofish type declared in a `#[handle_error]` body
 
-The fourth shape places a name the user wrote inside a function's body in a bound outside it.
+In the fourth shape, the macro copies a name from a function's body into a bound outside it.
 [`#[handle_error]`](../../reference/attributes/handle_error.md) turns the turbofish of
 `.raise_error::<E>()` into the bound `Self: CanRaiseError<E>` on the generated impl, where a type the
 body declares or imports is out of scope:
@@ -157,8 +157,9 @@ The compiler reports [`E0425`](../error_codes/e0425.md) ``cannot find type `Code
 scope``, labelled `not found in this scope`, with the caret on the turbofish's type. The message
 contradicts what the reader sees, since the type is declared a few lines above the caret, and nothing
 in it says the name was copied into a bound. `cargo-cgp` passes it through unchanged. Declare or import
-the type at the module's level. The attribute's reference records this as a
-[known issue](../../reference/attributes/handle_error.md#known-issues) of the macro.
+the type at the module's level. Unlike the other shapes, this one is a defect of the macro rather than
+an acceptable failure, so the explanation and the fix it would need stay with the attribute's
+[known issues](../../reference/attributes/handle_error.md#known-issues).
 
 ## Backing fixtures
 
@@ -178,7 +179,8 @@ the type at the module's level. The attribute's reference records this as a
 - [`lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs):
   the [turbofish sibling](#a-turbofish-type-declared-in-a-handle_error-body): a
   `.raise_error::<CodeError>()` naming a type the body declares, its snapshots pinning the `E0425` on
-  the turbofish's type in every pass (`hidden`, since nothing names the bound).
+  the turbofish's type in every pass (`usability`, since the caret on a turbofish in a
+  `#[handle_error]` body is enough to find the cause).
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs):
   the adjacent `E0425` shape: a `#[cgp_impl]` header names the consumer trait
   `CanCalculateArea<Rectangle>` where the provider trait `AreaCalculator` belongs, so the derived

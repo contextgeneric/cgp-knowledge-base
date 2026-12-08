@@ -182,6 +182,17 @@ reading of the compiler's state the tool does not have:
   ([`cross_context_cycle_reuse`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse.rs)),
   and on its own the overflow keeps rustc's wording
   ([`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)).
+- **An untyped raise in a `#[handle_error]` body:** an untyped `.raise_error()` whose source type
+  nothing declares keeps rustc's `E0277` on `__Context__: CanRaiseError<_>`, with the source type as
+  `_`, where an explicit `Self::raise_error(…)` gets `[CGP-E030]` and a `#[uses(CanRaiseError<…>)]`
+  help; nothing names the attribute's list or the type the `Result` holds
+  ([`untyped_raise_without_source`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_without_source.rs)).
+- **A turbofish type declared in a `#[handle_error]` body:** the `E0425` "cannot find type" lands on
+  a type the body declares, because the macro copies the turbofish into a bound outside the body, and
+  nothing in the output says so
+  ([`turbofish_type_declared_in_body`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs)).
+  The attribute's [known issues](../../cgp/reference/attributes/handle_error.md#known-issues) record
+  the defect.
 
 ## What good presentation looks like
 

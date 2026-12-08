@@ -356,9 +356,10 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/errors/raiser_without_error_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/raiser_without_error_type.rs):
   an error raiser wired on a context with no error type, checked for `io::Error`.
 - [`checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs):
-  a `String` routed to `cgp-error-std`'s raise provider and checked, whose `[CGP-E001]` names the provider's
-  unmet `String: ErrorImplKind` bound, a [kind trait](../../reference/traits/impl_kind.md) the user never
-  wrote; the [backend debugging guide](../../../projects/error/guides/debugging.md#a-plain-message-routed-to-the-raise-provider)
+  a `String` routed to `cgp-error-std`'s raise provider and checked, whose `[CGP-E001]` names the
+  provider's unmet `String: ErrorImplKind` bound, a
+  [kind trait](../../reference/traits/impl_kind.md) the user never wrote; the
+  [backend debugging guide](../../../projects/error/guides/debugging.md#a-plain-message-routed-to-the-raise-provider)
   gives the fix.
 - [`checks/check-trait-failure/errors/stripped_error_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs):
   an error raiser that pins the abstract error to a concrete type named `Error` from another module.

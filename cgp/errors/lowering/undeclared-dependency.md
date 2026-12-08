@@ -47,10 +47,11 @@ associated function called on `Self` (`Self::raise_error(…)` needs `CanRaiseEr
 generic trait, whose declaration must also give the arguments the call uses
 (`#[uses(CanFormatPair<(u32, u64)>)]`).
 
-A [`#[handle_error]`](../../reference/attributes/handle_error.md) body declares `CanRaiseError` in the
-attribute instead. An untyped `.raise_error()` uses `CanRaiseError` for the source type the compiler
-infers from the `Result`, and only the attribute's list, as in `#[handle_error(ParseIntError)]`, or a
-turbofish, as in `.raise_error::<ParseIntError>()`, declares it.
+In a [`#[handle_error]`](../../reference/attributes/handle_error.md) body, an untyped `.raise_error()`
+uses `CanRaiseError` for the source type the compiler infers from the `Result`, and adds no bound of
+its own, so the source type must be listed in the attribute, as in `#[handle_error(ParseIntError)]`,
+named in a turbofish, as in `.raise_error::<ParseIntError>()`, or declared through
+`#[uses(CanRaiseError<ParseIntError>)]`.
 
 ### An inner provider without `#[use_provider]`
 
