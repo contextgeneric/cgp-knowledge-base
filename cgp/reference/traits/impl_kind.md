@@ -21,7 +21,7 @@ The compiler reports `E0119`, because coherence assumes the crate that owns `Arg
 could implement `Error` for it in a later version. A kind trait removes the overlap: the provider
 keeps one impl, bounded on the type's kind, and a helper trait gives one impl per kind. The two
 helper impls are keyed on different markers, so they never overlap. The three error backends'
-standard-error providers and the in-tree `DisplayError` serve the message types this way; the
+standard-error providers and the in-tree `DisplayError` serve the message types this way, and the
 backends' [architecture](../../../projects/error/architecture.md#kind-dispatch-in-the-raise-role)
 lists their helper traits.
 

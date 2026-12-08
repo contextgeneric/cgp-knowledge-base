@@ -131,9 +131,9 @@ impl IntoEyreReport<IsUnimplemented> for FormattedArguments<'_> { ... }
 
 The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impls build a report
 from the message's text with `eyre::Report::msg`, which records the caller's location as
-`Into::into` does. The trait is public because `RaiseEyreError`'s impl names it in its bounds; a crate registers
-a type of its own by declaring the type's `ErrorImplKind` as `IsUnimplemented` and implementing
-`IntoEyreReport<IsUnimplemented>` for it.
+`Into::into` does. The trait is public because `RaiseEyreError`'s impl names it in its bounds. A
+crate registers a type of its own by declaring the type's `ErrorImplKind` as `IsUnimplemented` and
+implementing `IntoEyreReport<IsUnimplemented>` for it.
 
 ### Context dependencies
 

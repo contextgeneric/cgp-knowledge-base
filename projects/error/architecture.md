@@ -91,8 +91,8 @@ the wrapper bounds the detail on `DisplayImplKind` the same way.
 
 Each trait has one impl for `IsImplemented` and one for each message type under `IsUnimplemented`.
 The `IsImplemented` impl converts a standard error with the library's own conversion and adds a
-displayable detail with the library's own call, under the bounds that [The `Send + Sync + 'static`
-bounds](#the-send--sync--static-bounds) sets out; the `IsUnimplemented` impls format the message's
+displayable detail with the library's own call, under the [`Send + Sync + 'static`
+bounds](#the-send--sync--static-bounds). The `IsUnimplemented` impls format the message's
 `arguments` into its text. Raising keys on `Error` because the `IsImplemented` raise impls require
 it, and wrapping keys on `Display` because the wrap impls accept any displayable detail. Each
 conversion method is `#[track_caller]`, so the caller's location passes through it to the library,
@@ -102,6 +102,7 @@ The dispatch adds one lookup when reading a raise provider: from the source type
 to the per-kind impl, which sits beside the provider in the same file. A source that is neither a
 standard error nor a message has no kind, so `cargo cgp check` names `ErrorImplKind` as the unmet
 bound, as [the debugging guide](guides/debugging.md#a-plain-message-routed-to-the-raise-provider) shows.
+
 The per-kind traits are public, because the providers' public impls name them in their bounds, and a
 crate registers a type of its own with a backend by declaring the type's kind `IsUnimplemented` and
 implementing the backend's per-kind trait for it.
@@ -180,11 +181,10 @@ line because every function between the caller and eyre is `#[track_caller]`. `r
 including the forwarding impls CGP generates; see
 [`CanRaiseError`](../../cgp/reference/components/can_raise_error.md#behavior). Inside the providers,
 the calls that build a report are `#[track_caller]` too: `RaiseEyreError`'s per-kind conversion
-`IntoEyreReport::into_eyre_report`, the `Into::into` and `eyre::Report::msg` it calls for a standard
-error and a message, and the `eyre!` macro in the formatting providers, so the location passes
-through them to eyre. The
-generic `RaiseFrom` converts with `Into::into` as well, so it records the caller's line for an eyre
-context in the same way.
+`IntoEyreReport::into_eyre_report`, which calls `Into::into` for a standard error and
+`eyre::Report::msg` for a message, and the `eyre!` macro in the formatting providers, so the
+location passes through them to eyre. The generic `RaiseFrom` converts with `Into::into` as well, so
+it records the caller's line for an eyre context in the same way.
 
 Each crate depends on `cgp-core` under the name `cgp` rather than on the `cgp` facade, which keeps
 `cgp-extra` out of its build. The name matters because CGP's macros emit paths through `::cgp`.

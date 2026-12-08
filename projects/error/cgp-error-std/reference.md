@@ -112,7 +112,7 @@ impl IntoBoxedError<IsUnimplemented> for FormattedArguments<'_> { ... }
 
 The `IsImplemented` impl boxes the error, and the `IsUnimplemented` impls box a `StringError`
 holding the message's text. The trait is public because `RaiseBoxedStdError`'s impl names it in its
-bounds; a crate registers a type of its own by declaring the type's `ErrorImplKind` as
+bounds. A crate registers a type of its own by declaring the type's `ErrorImplKind` as
 `IsUnimplemented` and implementing `IntoBoxedError<IsUnimplemented>` for it.
 
 ### Context dependencies

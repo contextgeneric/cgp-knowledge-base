@@ -36,7 +36,7 @@ not satisfied", on the check entry, with the root cause `[CGP-E117]` and the cha
 cause is the provider's `E: ErrorImplKind` bound: `String` has no kind, since the [kind
 trait](../../../cgp/reference/traits/impl_kind.md)'s blanket impl covers only standard errors and
 nothing declares `String` `IsUnimplemented`. Plain `cargo check` names that blanket impl's unmet
-bound instead, "the trait bound `String: std::error::Error` is not satisfied". Route `String` to the
+bound, "the trait bound `String: std::error::Error` is not satisfied". Route `String` to the
 formatting provider instead, with `open ErrorRaiserComponent;` and
 `@ErrorRaiserComponent.String: DisplayAnyhowError`.
 

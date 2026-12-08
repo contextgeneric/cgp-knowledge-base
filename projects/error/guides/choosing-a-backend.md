@@ -2,10 +2,9 @@
 
 Pick the backend whose error type the application already uses, and route each source type to the
 raise provider when it is a standard error or a formatted message of `#[handle_error]`, and to a
-formatting provider otherwise. This guide
-covers that choice, the per-type routing, the wiring forms, and how to check a downstream project
-against a local change to the crates. The design behind it is in
-[../architecture.md](../architecture.md).
+formatting provider otherwise. This guide covers that choice, the per-type routing, the wiring
+forms, and how to check a downstream project against a local change to the crates. The design behind
+it is in [../architecture.md](../architecture.md).
 
 ## Which backend
 
@@ -78,7 +77,7 @@ delegate_components! {
 ```
 
 An opened raiser looks up every source type in the table, so a context whose code uses
-`#[handle_error]` gives the two message types entries of their own; without them, a call of a
+`#[handle_error]` gives the two message types entries of their own. Without them, a call of a
 function that raises a message fails with `E0599`, naming the bounds its context does not satisfy:
 
 ```rust

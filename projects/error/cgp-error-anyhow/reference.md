@@ -120,7 +120,7 @@ impl IntoAnyhowError<IsUnimplemented> for FormattedArguments<'_> { ... }
 
 The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impls build
 `anyhow!("{}", self.arguments)`. The trait is public because `RaiseAnyhowError`'s impl names it in
-its bounds; a crate registers a type of its own by declaring the type's `ErrorImplKind` as
+its bounds. A crate registers a type of its own by declaring the type's `ErrorImplKind` as
 `IsUnimplemented` and implementing `IntoAnyhowError<IsUnimplemented>` for it.
 
 ### Context dependencies
