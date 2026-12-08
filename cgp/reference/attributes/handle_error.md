@@ -298,7 +298,7 @@ These constructs are the ones `#[handle_error]` works with:
   `Error`.
 - [`#[use_type]`](use_type.md): the import mechanism behind the bare `Error`.
 - [`#[uses]`](uses.md): the general form of the bounds the attribute adds.
-- [`#[cgp_fn]`](../macros/cgp_fn.md): the host.
+- [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_impl]`](../macros/cgp_impl.md): the hosts.
 - [Modular error handling](../../concepts/modular-error-handling.md): how the error components combine
   into CGP's error strategy.
 
@@ -341,8 +341,19 @@ nested item still calls the user's macro, since the rewrite skips nested items.
   [crates/macros/cgp-macro-core/src/types/attributes/handle_error/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/handle_error/).
 - Collecting it on `#[cgp_fn]`:
   [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- Injecting the bounds and the error import:
-  [crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs).
+- Collecting it on `#[cgp_impl]`:
+  [crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs).
+- Rejecting it on the trait macros:
+  [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
+- Adding the error import and rewriting the body on `#[cgp_fn]`:
+  [crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs)
+  (`ItemCgpFn::preprocess`).
+- Injecting the bounds on `#[cgp_fn]`:
+  [crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs)
+  (`PreprocessedItemCgpFn::to_item_impl`).
+- Adding the error import, rewriting the bodies, and injecting the bounds on `#[cgp_impl]`:
+  [crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs)
+  (`ItemCgpImpl::lower`).
 - Implementation document (the visitor, the bound order, the spans, and the index of tests and
   snapshots):
   [implementation/asts/attributes/handle_error.md](../../implementation/asts/attributes/handle_error.md).

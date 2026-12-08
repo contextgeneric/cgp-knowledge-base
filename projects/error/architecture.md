@@ -95,8 +95,10 @@ displayable detail with the library's own call, under the [`Send + Sync + 'stati
 bounds](#the-send--sync--static-bounds). The `IsUnimplemented` impls format the message's
 `arguments` into its text. Raising keys on `Error` because the `IsImplemented` raise impls require
 it, and wrapping keys on `Display` because the wrap impls accept any displayable detail. Each
-conversion method is `#[track_caller]`, so the caller's location passes through it to the library,
-as [the features section](#features-no_std-and-dependencies) describes.
+conversion method is `#[track_caller]`, so `IntoEyreReport` passes the caller's location to eyre,
+which records it when it builds a report, as
+[the features section](#features-no_std-and-dependencies) describes. Neither anyhow nor the boxed
+error records a location, and eyre's `wrap_err` takes none.
 
 The dispatch adds one lookup when reading a raise provider: from the source type to its `Kind`, then
 to the per-kind impl, which sits beside the provider in the same file. A source that is neither a
