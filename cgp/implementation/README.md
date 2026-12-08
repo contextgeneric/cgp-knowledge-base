@@ -279,9 +279,10 @@ keyword and its trailing `{ … }` body, onto the entry the user wrote; joining 
 collapses the caret onto the entry. It moves a boundary token only when that token is itself
 synthesized, telling a synthesized token from a user one by source text: a `call_site` token's
 source text is the whole invocation, which no narrower user token can equal. rust-analyzer's
-proc-macro server gives no span a source text, so there no token counts as synthesized, and every
-token keeps its own span; the re-spanning serves the compiler alone, and the user's tokens stay
-navigable in the editor.
+proc-macro server gives no span a source text, so there no token counts as synthesized: the helpers
+that test the source text move no token, and the user's tokens stay navigable in the editor, such as
+the table after a `->` entry's arrow. A span that a macro sets directly, such as a derived name's,
+applies in both tools.
 
 rust-analyzer maps a source token to its expanded counterpart purely by source range, ignoring
 hygiene, so a token re-spanned onto a user token's range becomes, as far as the editor is concerned,

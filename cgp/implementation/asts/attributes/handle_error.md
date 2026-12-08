@@ -70,14 +70,17 @@ The expansion's spans keep locations and carets on the magic method rather than 
 - **The name:** the generated call's method name, and its self type through
   `QualifiedSelf::respanned`, take the span of the magic method's name, or of `raise_error!`'s name,
   so a missing bound inside the body is reported there. The name therefore stands for both items
-  in rust-analyzer: go-to-definition offers the error trait's method and, for the self type, the
-  host macro and its attribute, and hover shows the method, except on `.raise_and_wrap_error` in
-  `#[cgp_impl]`, where it shows the context type parameter.
+  in rust-analyzer. Go-to-definition offers the error trait's method and the self type's
+  definition: the host macro and its attribute for `Self` and for the context a bare `impl Trait`
+  header inserts, or the header's own `Context` in `impl<Context> Trait for Context`. Hover shows
+  the method, except on `.raise_and_wrap_error` under a bare `impl Trait` header, where it shows
+  the inserted context type parameter.
 - **The rest:** `override_synthesized_span_deep` moves every other synthesized token, at every depth,
   onto the call's `.` or `raise_error!`'s `!`, so the `#[track_caller]` location of the call nested
   in a `match` arm is the user's line. The user's own tokens, such as the receiver and the message,
-  keep their spans. In rust-analyzer, which gives no span a source text, no token moves, so hover
-  and go-to-definition work on the receiver and the turbofish type.
+  keep their spans. In rust-analyzer, which gives no span a source text,
+  `override_synthesized_span_deep` moves no token, so hover and go-to-definition work on the
+  receiver and the turbofish type.
 - **`.raise_and_wrap_error`:** the outer `wrap_error` call takes the name's spans, and the inner
   `raise_error` call stays synthesized and moves onto the `.`.
 - **The bounds:** each bound's synthesized tokens move onto the `.` or `!` of the first call that
