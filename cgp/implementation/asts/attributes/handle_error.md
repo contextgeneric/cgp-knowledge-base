@@ -90,20 +90,20 @@ written from the expansion table as token text:
   and a call nested in another's message.
 - [error_handling_desugar/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/scope.rs)
   checks that a nested item and path calls stay as written, that a macro body is rewritten only when
-  it holds a magic method, that a closure is rewritten, and that a struct literal in the receiver is
+  it holds a magic method, which a plain `wrap_error` name or a path-qualified `raise_error!` is not, that a closure is rewritten, and that a struct literal in the receiver is
   parenthesized.
 - [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   pins each rejection with its message: a message on `.raise_error()`, an empty, doubled, lifetime,
   or `_` turbofish, a turbofish on `.wrap_error()`, a missing or non-literal message, a magic method
-  in a macro body that does not parse, and a second `#[handle_error]`, and checks that every
-  rejection in a body is reported.
+  in a macro body that does not parse, a `raise_error!` body that does not parse, and a second
+  `#[handle_error]`, and checks that every rejection in a body is reported.
 
 The integration tests run `#[handle_error]` functions on contexts with test-local error providers:
 
 - [error_handling/magic_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/magic_methods.rs)
   runs each magic method end to end, with a receiver, where the message carries the context, and
   without one, where it does not, then a message under each other receiver form, `&'a self` included,
-  and in a function generic over a type.
+  in a function generic over a type, and with a named format argument.
 - [error_handling/locations.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/locations.rs)
   checks that every raise and wrap records the line of its magic method, for both halves of
   `.raise_and_wrap_error`.
@@ -115,8 +115,6 @@ The integration tests run `#[handle_error]` functions on contexts with test-loca
 - [error_handling/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/scope.rs)
   runs a magic method inside `vec![…]`, a nested item's own `raise_error!`, and a path call to a
   method named `wrap_error`.
-- [error_handling/basic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/basic.rs)
-  defines three functions that use the magic methods, without calling them.
 
 The `#[cgp_fn]` snapshot that uses every magic method is indexed in
 [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots).
