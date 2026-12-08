@@ -153,8 +153,8 @@ These constraints shape the harness and are easy to break:
   for the rust-stderr pass. The two differ because `RUSTC_WORKSPACE_WRAPPER` is part of cargo's
   fingerprint, so a shared directory would rebuild `cgp` on every alternation. Setting the variable
   keeps a `build.target-dir` in the user's cargo configuration, or an inherited `CARGO_TARGET_DIR`,
-  from giving all workers one build directory, under which full runs reported success on fixtures
-  that fail.
+  from giving all workers one build directory. With one shared directory, full runs reported
+  success on fixtures that fail.
 - **Auxiliary crates:** a cross-crate scenario such as the orphan rule declares
   `//@aux-build: <crate>`. The harness copies the crate from
   [`auxiliary/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/auxiliary)
