@@ -132,8 +132,8 @@ written from the expansion table as token text:
   pins each rejection with its message: a message on `.raise_error()`, an empty, doubled, lifetime,
   or `_` turbofish, a turbofish on `.wrap_error()`, a missing or non-literal message, a magic method
   in a macro body that does not parse, a `raise_error!` body that does not parse, a second
-  `#[handle_error]`, and the attribute on each trait macro, and checks that every rejection in a body
-  is reported.
+  `#[handle_error]` on a function or a provider, and the attribute on each trait macro, and checks
+  that every rejection in a body is reported.
 
 The integration tests run `#[handle_error]` functions on contexts with test-local error providers:
 
