@@ -2,8 +2,8 @@
 
 `#[handle_error]` imports a `#[cgp_fn]` function's abstract error as `Error` and rewrites the
 function's magic methods into calls of `CanRaiseError` and `CanWrapError`, adding the bounds they
-need. It is a modifier attribute that `#[cgp_fn]`'s collector gathers, and the shared collection
-mechanism lives in the [attribute-modifier overview](README.md). This page covers the attribute's
+need. It is a modifier attribute that `#[cgp_fn]`'s collector gathers, and the
+[attribute-modifier overview](README.md) describes the shared collection mechanism. This page covers the attribute's
 AST type, the visitor that rewrites the body, and what the host injects. For the user-facing syntax,
 expansion, and known issues, read the reference document
 [reference/attributes/handle_error.md](../../../reference/attributes/handle_error.md).
@@ -42,8 +42,8 @@ visitor, `ErrorHandlingVisitor`, makes these choices:
 
 Each magic method's expansion is built with `parse_internal!`, every CGP item through an `exports`
 marker, and the `match` arms bind `__value__` and `__error__`. The message bounds use the binder
-`for<'__message>`, whose double-underscore name keeps clear of the lifetimes a function declares,
-where `'a` would shadow the one a `&'a self` receiver puts on the impl. The `match` is built with a placeholder scrutinee that the
+`for<'__message>`, whose double-underscore name follows the convention for generated names, where
+`'a` would shadow the lifetime a `&'a self` receiver puts on the impl. The `match` is built with a placeholder scrutinee that the
 receiver replaces on the parsed `ExprMatch`, so printing it parenthesizes a struct literal in the
 receiver, as `match (Outcome { code: 1 }).into_result() { … }`.
 

@@ -7,7 +7,7 @@ calls need.
 
 ## Purpose
 
-`#[handle_error]` removes the error-handling ceremony from a fallible function. Without it, a
+`#[handle_error]` removes the repeated error-handling code from a fallible function. Without it, a
 function that fails imports the abstract error with
 [`#[use_type(HasErrorType.Error)]`](use_type.md), lists every raised source type in
 [`#[uses(...)]`](uses.md), and writes `.map_err(Self::raise_error)` at every fallible call. With it,
@@ -15,8 +15,8 @@ the function writes `Error` in its signature and one short call per failure, and
 the import and the bounds.
 
 A *magic method* is an expression that only looks like a method or macro call: the enclosing macro
-rewrites it before the compiler sees it, as it does an [`#[implicit]`](implicit.md) argument. There
-are four:
+rewrites it before the compiler sees it, as it does an [`#[implicit]`](implicit.md) argument. The
+magic methods take these forms:
 
 - **`raise_error!("fmt", args…)`** raises a formatted message as the function's error.
 - **`expr.raise_error()`** and **`expr.raise_error::<E>()`** raise the error of a `Result` as the
@@ -29,9 +29,9 @@ are four:
 A formatted message carries the context when the function has a receiver, as an
 [`ArgumentsWithContext`](../types/arguments_with_context.md), so a raiser can add details the
 context holds, such as a session ID. Without a receiver it is a
-[`FormattedArguments`](../types/arguments_with_context.md), which carries none. Both travel through
-`CanRaiseError` and `CanWrapError` like any other source error, so the context's wiring decides how
-a message becomes its error.
+[`FormattedArguments`](../types/arguments_with_context.md), which carries none. Both are raised and
+wrapped through `CanRaiseError` and `CanWrapError` like any other source error, so the context's
+wiring decides how a message becomes its error.
 
 ## Syntax
 
@@ -50,7 +50,7 @@ pub fn load_level(&self, path: &str) -> Result<u32, Error> {
 }
 ```
 
-The attribute does three things:
+The attribute has these effects:
 
 - **The error type:** it imports the context's abstract error as the bare `Error`, as
   `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`.
@@ -69,9 +69,9 @@ captures such as `{path}` included. The message's arguments run only when the re
 inside the function's own body, so an `.await` or a `?` among them behaves as it does anywhere else
 in the function. `#[handle_error]` is accepted on `#[cgp_fn]`, and may appear once.
 
-The rewrite reaches every magic method in the function's body, including inside closures and inside
-a macro call whose body parses as comma-separated expressions, such as `vec![…]` or `println!(…)`.
-It leaves these alone:
+The rewrite changes every magic method in the function's body, including those inside closures and
+inside a macro call whose body parses as comma-separated expressions, such as `vec![…]` or
+`println!(…)`. It does not change these:
 
 - **Nested items:** a nested `fn`, `impl`, or other item has its own `Self` and `self`, so its magic
   methods stay as written.
@@ -118,7 +118,7 @@ receiver, where `CTX` is `Borrow::<Self>::borrow(&self)`, and for
 
 `CTX` borrows the context through `Borrow<Self>`, which `&self`, `&'a self`, `&mut self`, `self`,
 `mut self`, `self: &Self`, and `self: Box<Self>` all implement; Known issues records the receivers
-that cannot lend it. Given this function:
+that do not. Given this function:
 
 ```rust
 #[cgp_fn]
