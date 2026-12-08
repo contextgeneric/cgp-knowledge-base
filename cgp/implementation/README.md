@@ -278,11 +278,12 @@ helper corrects this by re-spanning only the item's two *boundary* tokens, its l
 keyword and its trailing `{ … }` body, onto the entry the user wrote; joining just those two
 collapses the caret onto the entry. It moves a boundary token only when that token is itself
 synthesized, telling a synthesized token from a user one by source text: a `call_site` token's
-source text is the whole invocation, which no narrower user token can equal. rust-analyzer's
-proc-macro server gives no span a source text, so there no token counts as synthesized: the helpers
-that test the source text move no token, and the user's tokens stay navigable in the editor, such as
-the table after a `->` entry's arrow. A span that a macro sets directly, such as a derived name's,
-applies in both tools.
+source text is the whole invocation, which no narrower user token can equal.
+
+In rust-analyzer, the helpers that test the source text move no token. Its proc-macro server gives
+no span a source text, so no token counts as synthesized, and the user's tokens stay navigable in
+the editor, such as the table after a `->` entry's arrow. A span that a macro sets directly, such as
+a derived name's, applies in both tools.
 
 rust-analyzer maps a source token to its expanded counterpart purely by source range, ignoring
 hygiene, so a token re-spanned onto a user token's range becomes, as far as the editor is concerned,

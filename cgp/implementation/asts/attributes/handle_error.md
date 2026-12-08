@@ -69,12 +69,12 @@ The expansion's spans keep locations and carets on the magic method rather than 
 
 - **The name:** the generated call's method name, and its self type through
   `QualifiedSelf::respanned`, take the span of the magic method's name, or of `raise_error!`'s name,
-  so a missing bound inside the body is reported there. The name therefore stands for both items
-  in rust-analyzer. Go-to-definition offers the error trait's method and the self type's
-  definition: the host macro and its attribute for `Self` and for the context a bare `impl Trait`
-  header inserts, or the header's own `Context` in `impl<Context> Trait for Context`. Hover shows
-  the method, except on `.raise_and_wrap_error` under a bare `impl Trait` header, where it shows
-  the inserted context type parameter.
+  so a missing bound inside the body is reported there. In rust-analyzer, the name therefore stands
+  for both the method and the self type. Go-to-definition offers the error trait's method and the
+  self type's definition: the host macro and its attribute for `Self` and for the context a bare
+  `impl Trait` header inserts, or the header's own `Context` in `impl<Context> Trait for Context`.
+  Hover shows the method, except on `.raise_and_wrap_error` under a bare `impl Trait` header, where
+  it shows the inserted context type parameter.
 - **The rest:** `override_synthesized_span_deep` moves every other synthesized token, at every depth,
   onto the call's `.` or `raise_error!`'s `!`, so the `#[track_caller]` location of the call nested
   in a `match` arm is the user's line. The user's own tokens, such as the receiver and the message,
