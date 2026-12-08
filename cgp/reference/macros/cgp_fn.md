@@ -231,7 +231,7 @@ accepted there alongside a bounded type parameter.
 2. a single `Self: …` predicate joining every `#[extend]` bound followed by every `#[uses]` bound;
 3. the `#[extend_where]` predicates;
 4. a single `Self: …` predicate joining the `CanRaiseError` bounds of `#[handle_error]`'s list
-   followed by the bounds its magic methods need, in the order of the calls;
+   followed by the bounds its magic methods need, in the order of the calls, when there are any;
 5. the implicit-argument `HasField` bounds;
 6. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order, with
    `#[handle_error]`'s `HasErrorType` import, when it adds one, among the `#[use_type]` ones.

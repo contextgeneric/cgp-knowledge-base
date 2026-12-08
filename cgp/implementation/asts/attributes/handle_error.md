@@ -23,7 +23,8 @@ attribute lowers it through three shared functions:
   `to_source_error_bounds`, then the body's bounds not already among them.
 - **`add_error_import`:** adds the `#[use_type(HasErrorType.Error)]` import that
   `use_error_type_attribute` builds, unless a spec already imports `Error` from a trait named
-  `HasErrorType`, under any alias, or another spec takes the alias `Error`.
+  `HasErrorType` for `Self`, under any alias, or another spec takes the alias `Error`. A spec with
+  `in Context` imports another context's error, so it does not count as the item's own.
 
 `CgpComponentAttributes`, the collector of the trait macros, rejects the attribute with a message
 naming the hosts that take it.
@@ -86,8 +87,9 @@ bindings are prepended to the body:
   bare `Error` is rewritten in the signature and the body.
 - **The body:** `desugar_body` desugars the function's body with `QualifiedSelf::SelfType` and its
   receiver, and `PreprocessedItemCgpFn` keeps the bounds in `error_bounds`.
-- **The impl:** `to_item_impl` joins those bounds into one `Self:` predicate, placed after the
-  `#[extend]`, `#[uses]`, and `#[extend_where]` predicates and before the implicit-argument bounds.
+- **The impl:** `to_item_impl` joins those bounds into one `Self:` predicate, when there are any,
+  placed after the `#[extend]`, `#[uses]`, and `#[extend_where]` predicates and before the
+  implicit-argument bounds.
 
 `#[cgp_impl]` lowers the attribute in `ItemCgpImpl::lower`, after the implicit-argument and
 `#[uses]` bounds and before the `#[use_type]` transform and the provider rewrite:
@@ -98,7 +100,8 @@ bindings are prepended to the body:
   `QualifiedSelf` that `ItemCgpImpl::qualified_self` reads from the header:
   `QualifiedSelf::Type` with the type after `for` or `__Context__`, or `QualifiedSelf::SelfType`
   for `#[cgp_impl(Self)]`.
-- **The impl:** the bounds of all methods, each once, form one `Self:` predicate, which
+- **The impl:** the bounds of all methods, each once, form one `Self:` predicate, when there are
+  any, which
   `ReplaceSelfTypeVisitor` rewrites to the context with the rest of the `where` clause and
   `#[cgp_provider]` copies to the `IsProviderFor` impl.
 
@@ -119,8 +122,8 @@ written from the expansion table as token text:
   checks that the bounds follow the order of the calls that need them, each once, through repeats
   and a call nested in another's message.
 - [error_handling_desugar/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/error_import.rs)
-  checks that `add_error_import` adds the import exactly when no spec imports the error type or takes
-  the alias `Error`.
+  checks that `add_error_import` adds the import exactly when no spec imports the error type for
+  `Self` or takes the alias `Error`, an import with `in Context` included.
 - [error_handling_desugar/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/scope.rs)
   checks that a nested item and path calls stay as written, that a macro body is rewritten only when
   it holds a magic method, which a plain `wrap_error` name or a path-qualified `raise_error!` is not, that a closure is rewritten, and that a struct literal in the receiver is

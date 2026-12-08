@@ -59,6 +59,8 @@ The attribute has these effects:
   function that imports the error type itself keeps its own import and gets no second one: a plain
   `#[use_type(HasErrorType.Error)]`, a pinned `#[use_type(HasErrorType.{Error = AppError})]`, an
   aliased `#[use_type(HasErrorType.Error as AppError)]`, or another import already named `Error`.
+  An import of another context's error, written with `in Context`, is not the function's own, so the
+  attribute still adds its import beside it.
 - **The listed types:** each type in its list adds a `CanRaiseError<Type>` bound, which is how an
   untyped `.raise_error()` gets the bound for its source type.
 - **The magic methods:** each magic method in the body is rewritten, and adds its own bound.
@@ -74,9 +76,9 @@ captures such as `{path}` included. The message's arguments run only when the re
 inside the function's own body, so an `.await` or a `?` among them behaves as it does anywhere else
 in the function. `#[handle_error]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and may appear
 once. On a `#[cgp_impl]` block it applies to every method of the block, with or without a receiver,
-and the block's bounds join those of all its methods, each once. The trait
-macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with
-a message on the attribute, since a trait definition has no body to rewrite.
+and the block's bounds join those of all its methods, each once. The trait macros,
+`#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with a
+message on the attribute, since a trait definition has no body to rewrite.
 
 The rewrite changes every magic method in the function's body, including those inside closures and
 inside a macro call whose body parses as comma-separated expressions, such as `vec![…]` or
@@ -97,7 +99,7 @@ reports every such call in the function at once:
 - a missing message, or one that does not start with a string literal;
 - a magic method inside a macro call whose body does not parse as expressions, such as
   `vec![x.raise_error()?; 2]`;
-- a second `#[handle_error]` on the function.
+- a second `#[handle_error]` on the function or the `#[cgp_impl]` block.
 
 ## Syntax Grammar
 

@@ -39,7 +39,8 @@ sets the saved visibility. `to_item_impl` builds the blanket impl: it emits
 the leading generic parameter, appends any `#[impl_generics(...)]` parameters, then layers the
 `where` clause after the function's own: one `Self: …` predicate carrying the `#[extend]` bounds
 followed by the `#[uses]` bounds, then the `#[extend_where]` predicates, then one `Self: …`
-predicate carrying `error_bounds`, then the implicit `HasField` bounds, and last the predicates the `#[use_type]` and `#[use_provider]` transforms add.
+predicate carrying `error_bounds` when it is not empty, then the implicit `HasField` bounds, and
+last the predicates the `#[use_type]` and `#[use_provider]` transforms add.
 
 The ordering is what the snapshots pin: user-declared dependencies come before field requirements,
 and the imported abstract types and higher-order providers come after both.
