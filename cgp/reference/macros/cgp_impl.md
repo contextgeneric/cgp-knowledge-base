@@ -169,9 +169,13 @@ provider-trait rewrite:
 - [`#[default_impl(...)]`](../attributes/default_impl.md) registers the provider as a namespace's
   per-type default, emitting an extra delegation impl alongside the provider without changing the
   provider impl itself.
+- [`#[handle_error]`](../attributes/handle_error.md) imports the abstract error as `Error` and
+  rewrites the magic methods of every method into calls of the error components, adding their
+  bounds on `Self`.
 
-The last four may each be repeated. `#[uses]` and `#[use_type]` also accept a comma-separated list
-in one attribute, while `#[use_provider]` and `#[default_impl]` take one entry per attribute: a
+`#[uses]`, `#[use_type]`, `#[use_provider]`, and `#[default_impl]` may each be repeated, and
+`#[handle_error]` may appear once. `#[uses]` and `#[use_type]` also accept a comma-separated list in
+one attribute, while `#[use_provider]` and `#[default_impl]` take one entry per attribute: a
 `#[use_provider]` binding's bound list runs to the end of the attribute, so a second binding needs a
 second attribute, and `#[default_impl]` parses a single `Key in Namespace` spec.
 
@@ -404,8 +408,9 @@ whose area is computed.
   needed and no wiring is desired.
 - The companion attributes [`#[implicit]`](../attributes/implicit.md),
   [`#[uses]`](../attributes/uses.md), [`#[use_type]`](../attributes/use_type.md),
-  [`#[use_provider]`](../attributes/use_provider.md), and
-  [`#[default_impl]`](../attributes/default_impl.md) all apply inside a `#[cgp_impl]` block.
+  [`#[use_provider]`](../attributes/use_provider.md),
+  [`#[default_impl]`](../attributes/default_impl.md), and
+  [`#[handle_error]`](../attributes/handle_error.md) all apply inside a `#[cgp_impl]` block.
 - [`delegate_components!`](delegate_components.md) wires a finished provider onto a context, and
   [`check_components!`](check_components.md) verifies the wiring.
 

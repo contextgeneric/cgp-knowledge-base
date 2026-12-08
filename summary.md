@@ -107,9 +107,9 @@ it stale.
   preferred way to import a supertrait that contributes methods.
 - [extend_where.md](cgp/reference/attributes/extend_where.md) — add `where` predicates to a
   `#[cgp_fn]` trait's own definition rather than only its impl.
-- [handle_error.md](cgp/reference/attributes/handle_error.md) — raise and wrap a `#[cgp_fn]`
-  function's abstract error through the magic methods `raise_error!`, `.raise_error()`,
-  `.wrap_error()`, and `.raise_and_wrap_error()`, defining *magic method*.
+- [handle_error.md](cgp/reference/attributes/handle_error.md) — raise and wrap the abstract error
+  of a `#[cgp_fn]` function or a `#[cgp_impl]` provider through the magic methods `raise_error!`,
+  `.raise_error()`, `.wrap_error()`, and `.raise_and_wrap_error()`, defining *magic method*.
 - [impl_generics.md](cgp/reference/attributes/impl_generics.md) — declare a generic parameter on a
   `#[cgp_fn]` impl alone, inferred from the field an implicit argument reads.
 - [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a same-named

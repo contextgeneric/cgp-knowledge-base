@@ -1,7 +1,8 @@
 # `#[handle_error]`
 
-`#[handle_error]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function raise and wrap its context's
-abstract error through *magic methods*, which the macro rewrites into calls of
+`#[handle_error]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function or a
+[`#[cgp_impl]`](../macros/cgp_impl.md) provider raise and wrap its context's abstract error through
+*magic methods*, which the macro rewrites into calls of
 [`CanRaiseError` and `CanWrapError`](../components/can_raise_error.md), adding the bounds those
 calls need.
 
@@ -35,7 +36,8 @@ wiring decides how a message becomes its error.
 
 ## Syntax
 
-`#[handle_error]` is written beneath `#[cgp_fn]`, bare or with a list of source error types:
+`#[handle_error]` is written beneath `#[cgp_fn]` or `#[cgp_impl]`, bare or with a list of source
+error types:
 
 ```rust
 #[cgp_fn]
@@ -70,7 +72,9 @@ name.
 A message is written as `format!` takes it: a string literal, then its arguments, with inline
 captures such as `{path}` included. The message's arguments run only when the result is an error,
 inside the function's own body, so an `.await` or a `?` among them behaves as it does anywhere else
-in the function. `#[handle_error]` is accepted on `#[cgp_fn]`, and may appear once. The trait
+in the function. `#[handle_error]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and may appear
+once. On a `#[cgp_impl]` block it applies to every method of the block, with or without a receiver,
+and the block's bounds join those of all its methods, each once. The trait
 macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with
 a message on the attribute, since a trait definition has no body to rewrite.
 
@@ -191,6 +195,26 @@ method rather than at `#[cgp_fn]`:
 - **Missing bounds at a call site:** each bound carries the span of the `.` or `!` of the first
   call that needs it, so the compiler's note "unsatisfied trait bound introduced here" points at
   that call when a context lacks a raiser.
+
+**In a `#[cgp_impl]` provider**, the expansion names the provider's context type where the
+`#[cgp_fn]` expansion names `Self`: the type after `for`, or the `__Context__` the macro inserts when
+the header omits `for`. The provider rewrite then turns the receiver into the context argument,
+and the bounds land on the provider impl and its `IsProviderFor` impl alike. For this provider:
+
+```rust
+#[cgp_impl(new LoadLevel)]
+#[handle_error]
+impl LevelLoader {
+    fn load_level(&self, path: &str) -> Result<u32, Error> {
+        let text = read(path).raise_error::<io::Error>()?;
+        Ok(text.len() as u32)
+    }
+}
+```
+
+the raise becomes `<__Context__ as CanRaiseError<io::Error>>::raise_error(__error__)`, under the
+bound `__Context__: CanRaiseError<io::Error>`. The [`#[cgp_impl(Self)]`](../macros/cgp_impl.md)
+form keeps `Self` as written, since its block is a consumer impl on the context itself.
 
 ## Examples
 

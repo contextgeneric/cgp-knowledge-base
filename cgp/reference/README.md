@@ -346,8 +346,9 @@ These attributes refine what the definition macros generate and are used inside 
   definition.
 - [`#[impl_generics]`](attributes/impl_generics.md): declare a generic parameter on a `#[cgp_fn]`
   impl alone, inferred from an implicit argument's field.
-- [`#[handle_error]`](attributes/handle_error.md): raise and wrap a `#[cgp_fn]` function's abstract
-  error through magic methods, which the macro rewrites into calls of the error components.
+- [`#[handle_error]`](attributes/handle_error.md): raise and wrap the abstract error of a
+  `#[cgp_fn]` function or a `#[cgp_impl]` provider through magic methods, which the macro rewrites
+  into calls of the error components.
 - [`#[prefix]`](attributes/prefix.md): register a component into a namespace under a type-level path
   prefix.
 - [`#[default_impl]`](attributes/default_impl.md): register a `#[cgp_impl]` provider as a

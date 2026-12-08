@@ -1,10 +1,11 @@
 # `#[handle_error]`: the AST stack
 
-`#[handle_error]` imports a `#[cgp_fn]` function's abstract error as `Error` and rewrites the
-function's magic methods into calls of `CanRaiseError` and `CanWrapError`, adding the bounds they
-need. It is a modifier attribute that `#[cgp_fn]`'s collector gathers and the component collector
-rejects, and the [attribute-modifier overview](README.md) describes the shared collection mechanism. This page covers the attribute's
-AST type, the visitor that rewrites the body, and what the host injects. For the user-facing syntax,
+`#[handle_error]` imports the abstract error of a `#[cgp_fn]` function or a `#[cgp_impl]` provider
+as `Error` and rewrites their magic methods into calls of `CanRaiseError` and `CanWrapError`, adding
+the bounds they need. It is a modifier attribute that the `#[cgp_fn]` and `#[cgp_impl]` collectors
+gather and the component collector rejects, and the [attribute-modifier overview](README.md)
+describes the shared collection mechanism. This page covers the attribute's AST type, the visitor
+that rewrites the body, and what each host injects. For the user-facing syntax,
 expansion, and known issues, read the reference document
 [reference/attributes/handle_error.md](../../../reference/attributes/handle_error.md).
 
@@ -88,6 +89,23 @@ bindings are prepended to the body:
 - **The impl:** `to_item_impl` joins those bounds into one `Self:` predicate, placed after the
   `#[extend]`, `#[uses]`, and `#[extend_where]` predicates and before the implicit-argument bounds.
 
+`#[cgp_impl]` lowers the attribute in `ItemCgpImpl::lower`, after the implicit-argument and
+`#[uses]` bounds and before the `#[use_type]` transform and the provider rewrite:
+
+- **The import:** `add_error_import` adds the error import, which the `#[use_type]` transform then
+  applies to every method.
+- **The bodies:** `desugar_body` desugars each method with its own receiver, under the
+  `QualifiedSelf` that `ItemCgpImpl::qualified_self` reads from the header:
+  `QualifiedSelf::Type` with the type after `for` or `__Context__`, or `QualifiedSelf::SelfType`
+  for `#[cgp_impl(Self)]`.
+- **The impl:** the bounds of all methods, each once, form one `Self:` predicate, which
+  `ReplaceSelfTypeVisitor` rewrites to the context with the rest of the `where` clause and
+  `#[cgp_provider]` copies to the `IsProviderFor` impl.
+
+The emitted context type keeps the magic method's name span on the call, where an emitted `Self`
+would take the context type's own span when `ReplaceSelfTypeVisitor` replaced it; the expansion's
+text is the same either way.
+
 ## Tests
 
 The unit tests drive `desugar_error_handlers` directly, and compare its output with expressions
@@ -122,10 +140,13 @@ The integration tests run `#[handle_error]` functions on contexts with test-loca
   in a function generic over a type, and with a named format argument.
 - [error_handling/locations.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/locations.rs)
   checks that every raise and wrap records the line of its magic method, for both halves of
-  `.raise_and_wrap_error`.
+  `.raise_and_wrap_error`, in a function and in a provider.
 - [error_handling/evaluation.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/evaluation.rs)
   checks that a message's arguments run only on the error path, with an `.await` among them in an
   `async fn` whose future is `Send`, and that a `?` among them returns from the function.
+- [error_handling/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/cgp_impl.rs)
+  runs providers with the bare header, with `for Context` and a pinned import, and in the
+  `#[cgp_impl(Self)]` form, with a `&self`, a `&mut self`, and no receiver.
 - [error_handling/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/error_import.rs)
   runs functions that import the error type themselves, plainly, pinned, and under an alias.
 - [error_handling/hygiene.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/hygiene.rs)
@@ -134,8 +155,9 @@ The integration tests run `#[handle_error]` functions on contexts with test-loca
   runs a magic method inside `vec![…]`, a nested item's own `raise_error!`, and a path call to a
   method named `wrap_error`.
 
-The `#[cgp_fn]` snapshot that uses every magic method is indexed in
-[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots).
+The snapshots that use every magic method are indexed in
+[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots) for `#[cgp_fn]` and
+[entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md#snapshots) for `#[cgp_impl]`.
 
 ## Source
 
@@ -148,6 +170,9 @@ The `#[cgp_fn]` snapshot that uses every magic method is indexed in
   [cgp-macro-core/src/functions/override_span.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/override_span.rs).
 - The collector is `FunctionAttributes` in
   [function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs),
-  and the host that drives it is [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md); the
+  and the host that drives it is [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md);
+  `CgpImplAttributes` and `ItemCgpImpl::lower` are in
+  [cgp_impl_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs)
+  and [cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs); the
   rejection is in `CgpComponentAttributes`, in
   [cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).

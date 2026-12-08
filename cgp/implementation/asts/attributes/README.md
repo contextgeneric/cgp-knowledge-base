@@ -83,7 +83,7 @@ that consume it:
 | `#[default_impl]` | | ✓ | |
 | `#[prefix]` | ✓ | | |
 | `#[impl_generics]` | | | ✓ |
-| `#[handle_error]` | | | ✓ |
+| `#[handle_error]` | | ✓ | ✓ |
 
 Two of the modifiers in the table above are lowered by their hosts rather than by the pipeline of a
 construct of their own. `CgpComponentAttributes` collects [`#[prefix(...)]`](prefix.md) into

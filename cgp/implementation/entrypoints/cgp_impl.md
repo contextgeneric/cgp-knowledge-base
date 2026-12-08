@@ -34,10 +34,10 @@ produced; the [`cgp_impl` AST stack](../asts/cgp_impl.md) documents those types 
 
 - **`ItemCgpImpl::lower`** processes the companion attributes and normalizes the impl header. It
   strips the CGP modifier attributes (`#[implicit]` arguments, `#[uses]`, `#[use_type]`,
-  `#[use_provider]`, `#[default_impl]`) off the block, folds each into the impl generics or method
-  bodies, and, when the `for Context` clause is omitted, inserts the reserved `__Context__`
-  parameter so later stages always see an explicit context. It records the provider trait path and
-  the context type on the resulting `LoweredCgpImpl`.
+  `#[use_provider]`, `#[default_impl]`, `#[handle_error]`) off the block, folds each into the impl
+  generics or method bodies, and, when the `for Context` clause is omitted, inserts the reserved
+  `__Context__` parameter so later stages always see an explicit context. It records the provider
+  trait path and the context type on the resulting `LoweredCgpImpl`.
 - **`LoweredCgpImpl::lower`** performs the consumer-to-provider rewrite: it swaps the provider type
   into the `Self` position, moves the context to the leading argument of the provider trait,
   rewrites `self`/`Self` with the
@@ -236,6 +236,10 @@ belong to this entrypoint:
   `cgp::extra::handler::Computer<Code, u64>`, whose `IsProviderFor` impls name the key by the same
   path without its generic arguments, and a higher-order provider over `super::components::Greeter`,
   whose inner provider's `IsProviderFor` counterpart names the key by that path too.
+- [error_handling/expand_cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/expand_cgp_impl.rs):
+  a `#[handle_error]` provider with the bare header that uses each magic method once, showing
+  `__Context__` in place of `Self` in each call and the bounds in order of first use on the provider
+  impl and its `IsProviderFor` impl.
 
 The `#[cgp_impl(Self)]` bare-impl passthrough has no snapshot yet.
 
@@ -289,6 +293,11 @@ The behavioral tests confirm the lowered wiring works:
 - [implicit_arguments/implicit_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/implicit_context.rs)
   writes providers with no named context (`impl FooProvider { … }`), from a context-free one to ones
   with their own generics or a `HasName` dependency.
+- [error_handling/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/cgp_impl.rs)
+  runs `#[handle_error]` providers with the bare header, with `for Context` and a pinned error
+  import, and in the `#[cgp_impl(Self)]` form, with receivers of each kind;
+  [error_handling/locations.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/locations.rs)
+  checks that a provider's raises and wraps record the lines of their magic methods.
 
 The rejection cases confirm the macro refuses malformed input:
 
