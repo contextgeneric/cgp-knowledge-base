@@ -1024,7 +1024,7 @@ it stale.
   paths, the `open` statement, the removal of presets, the `no_std` build and its `alloc` feature,
   the syntax and behavior changes since v0.7.0, and why it is not v0.7.1.
 - [v0-9-0.md](releases/v0-9-0.md) — the release after v0.8.0: the `#[handle_error]` attribute, the
-  formatted error messages, the kind traits, and rust-analyzer's navigation through re-spanned tokens.
+  formatted error messages, the kind traits, and editor navigation through the span helpers.
 
 ## `projects/`
 
