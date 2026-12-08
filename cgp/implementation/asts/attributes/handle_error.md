@@ -141,7 +141,8 @@ compare their output with expressions written from the expansion table as token 
   `#[handle_error]` on a function or a provider, and the attribute on each trait macro, and checks
   that every rejection in a body is reported.
 
-The integration tests run `#[handle_error]` functions on contexts with test-local error providers:
+The integration tests run `#[handle_error]` functions on contexts with test-local error providers,
+and one with an error backend:
 
 - [error_handling/magic_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/magic_methods.rs)
   runs each magic method end to end, with a receiver, where the message carries the context, and
@@ -163,6 +164,9 @@ The integration tests run `#[handle_error]` functions on contexts with test-loca
 - [error_handling/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/scope.rs)
   runs a magic method inside `vec![…]`, a nested item's own `raise_error!`, and a path call to a
   method named `wrap_error`.
+- [error_handling/context_details.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/context_details.rs)
+  raises a message from a context that borrows, through a higher-order raiser that adds the context's
+  session before `RaiseAnyhowError` raises it.
 
 The snapshots that use every magic method are indexed in
 [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots) for `#[cgp_fn]` and
