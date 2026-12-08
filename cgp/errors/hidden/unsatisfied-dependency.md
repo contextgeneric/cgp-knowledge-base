@@ -211,6 +211,10 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_fn]` trait called at a **use site**, on a context that cannot satisfy it.
 - [`hidden/unsatisfied-dependency/cgp_fn_where_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_where_bound.rs):
   a `#[cgp_fn]` trait required through a `where` **bound**, not called as a method.
+- [`hidden/unsatisfied-dependency/message_without_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/message_without_raiser.rs):
+  a [`#[handle_error]`](../../reference/attributes/handle_error.md) function whose `raise_error!` message the
+  context's opened raiser has no entry for, called directly; the call-site anchor walks the redirect to
+  ``[CGP-E003] missing wiring for `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App` ``.
 - [`hidden/unsatisfied-dependency/consumer_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs):
   a consumer trait required by a struct's bound, built with a context whose wiring misses the field the provider reads.
 - [`hidden/unsatisfied-dependency/empty_dispatch_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs):

@@ -38,7 +38,9 @@ trait](../../../cgp/reference/traits/impl_kind.md)'s blanket impl covers only st
 nothing declares `String` `IsUnimplemented`. Plain `cargo check` names that blanket impl's unmet
 bound, "the trait bound `String: std::error::Error` is not satisfied". Route `String` to the
 formatting provider instead, with `open ErrorRaiserComponent;` and
-`@ErrorRaiserComponent.String: DisplayAnyhowError`.
+`@ErrorRaiserComponent.String: DisplayAnyhowError`. The `cargo-cgp` fixture
+[`string_routed_to_raise_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs)
+pins the same output for the std backend's `RaiseBoxedStdError`.
 
 ## A raiser without its error type
 

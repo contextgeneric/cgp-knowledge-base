@@ -307,7 +307,9 @@ These constructs are the ones `#[handle_error]` works with:
 **A turbofish type declared inside the body cannot be named.** The bound a turbofish adds is placed
 on the impl, outside the function's body, where a type the body declares or imports is out of scope,
 so `.raise_error::<LocalError>()` with a body-local `LocalError` fails with ``E0425 cannot find type
-`LocalError` in this scope`` on the user's type. Declare or import the type at the module's level.
+`LocalError` in this scope`` on the user's type. Declare or import the type at the module's level. The
+error catalog describes the diagnostic as an
+[out-of-scope generated name](../../errors/lowering/out-of-scope-generated-name.md#a-turbofish-type-declared-in-a-handle_error-body).
 
 **Every method call with a magic method's name is rewritten.** The rewrite recognizes a magic method
 by its name alone, so a type's own method named `wrap_error`, called with method syntax, becomes the

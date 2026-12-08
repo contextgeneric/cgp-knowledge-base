@@ -237,13 +237,15 @@ Lowering errors, in [lowering/](lowering/):
   parameter named in the trait's own signature, where only the generated impl declares it, so the
   generated trait names a type it cannot see (`E0433`). It has two siblings: the abstract type whose
   name shadows the trait bounding it (`E0404`), a name collision between a generated path and a user
-  identifier, and the `Box` that the variant derives' mutable extractor names for a variant with no
-  fields, missing in a `no_std` crate that has not imported it (`E0433`).
+  identifier, the `Box` that the variant derives' mutable extractor names for a variant with no
+  fields, missing in a `no_std` crate that has not imported it (`E0433`), and a `#[handle_error]`
+  turbofish type that the function's body declares, copied into a bound outside it (`E0425`).
 - [Provider impl without the macro](lowering/provider-impl-without-macro.md): a provider trait
   implemented for a provider struct by a plain `impl`, so the provider has no `IsProviderFor` impl
   and the compiler rejects the impl on the provider trait's supertrait (`E0277`).
 - [Undeclared dependency](lowering/undeclared-dependency.md): a `#[cgp_fn]`, `#[cgp_impl]`, or
-  `#[cgp_component]` definition that uses a trait without `#[uses]`, an inner provider without
+  `#[cgp_component]` definition that uses a trait without `#[uses]` (or, for an untyped
+  `.raise_error()`, without its source type in `#[handle_error]`), an inner provider without
   `#[use_provider]`, or an abstract type without `#[use_type]`, or a provider that omits a
   requirement its component places on every context, so the compiler reports an error on the
   generated `__Context__` or the inner provider (`E0599`, `E0220`, `E0425`, or `E0277`) that names

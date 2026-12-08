@@ -134,6 +134,32 @@ the suggestion is the fix. This is an acceptable failure rather than a defect, s
 from `cgp` would make every `cgp` user link `alloc`, and the only alternative way to make a
 `&'a mut Nil` is `unsafe` code.
 
+## A turbofish type declared in a `#[handle_error]` body
+
+The fourth shape places a name the user wrote inside a function's body in a bound outside it.
+[`#[handle_error]`](../../reference/attributes/handle_error.md) turns the turbofish of
+`.raise_error::<E>()` into the bound `Self: CanRaiseError<E>` on the generated impl, where a type the
+body declares or imports is out of scope:
+
+```rust
+#[cgp_fn]
+#[handle_error]
+pub fn check_code(&self, code: u32) -> Result<u32, Error> {
+    #[derive(Debug)]
+    struct CodeError(u32);
+
+    let result: Result<u32, CodeError> = Err(CodeError(code));
+    result.raise_error::<CodeError>() // the bound names `CodeError` outside the body
+}
+```
+
+The compiler reports [`E0425`](../error_codes/e0425.md) ``cannot find type `CodeError` in this
+scope``, labelled `not found in this scope`, with the caret on the turbofish's type. The message
+contradicts what the reader sees, since the type is declared a few lines above the caret, and nothing
+in it says the name was copied into a bound. `cargo-cgp` passes it through unchanged. Declare or import
+the type at the module's level. The attribute's reference records this as a
+[known issue](../../reference/attributes/handle_error.md#known-issues) of the macro.
+
 ## Backing fixtures
 
 - [`lowering/out-of-scope-generated-name/impl_generics_in_signature.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/impl_generics_in_signature.rs):
@@ -149,6 +175,10 @@ from `cgp` would make every `cgp` user link `alloc`, and the only alternative wa
 - [`lowering/out-of-scope-generated-name/cgp_type_name_shadows_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/cgp_type_name_shadows_bound.rs):
   the [shadowed abstract type](#the-shadowed-abstract-type), pinning the `E0404` and both
   of its landmark notes.
+- [`lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs):
+  the [turbofish sibling](#a-turbofish-type-declared-in-a-handle_error-body): a
+  `.raise_error::<CodeError>()` naming a type the body declares, its snapshots pinning the `E0425` on
+  the turbofish's type in every pass (`hidden`, since nothing names the bound).
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs):
   the adjacent `E0425` shape: a `#[cgp_impl]` header names the consumer trait
   `CanCalculateArea<Rectangle>` where the provider trait `AreaCalculator` belongs, so the derived
@@ -167,6 +197,8 @@ from `cgp` would make every `cgp` user link `alloc`, and the only alternative wa
 ## Related
 
 - [`#[cgp_fn]`](../../reference/macros/cgp_fn.md): the host of `#[impl_generics]`.
+- [`#[handle_error]`](../../reference/attributes/handle_error.md): the attribute whose turbofish
+  bound names a body's type outside the body.
 - [Naming a type dependency](../../guides/naming-a-type-dependency.md): the prescriptive guide this
   class is the failure mode of: which of the two homes a type dependency belongs in, and the
   conditions that force the climb.

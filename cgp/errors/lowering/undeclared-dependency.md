@@ -47,6 +47,11 @@ associated function called on `Self` (`Self::raise_error(…)` needs `CanRaiseEr
 generic trait, whose declaration must also give the arguments the call uses
 (`#[uses(CanFormatPair<(u32, u64)>)]`).
 
+A [`#[handle_error]`](../../reference/attributes/handle_error.md) body declares `CanRaiseError` in the
+attribute instead. An untyped `.raise_error()` uses `CanRaiseError` for the source type the compiler
+infers from the `Result`, and only the attribute's list, as in `#[handle_error(ParseIntError)]`, or a
+turbofish, as in `.raise_error::<ParseIntError>()`, declares it.
+
 ### An inner provider without `#[use_provider]`
 
 A [higher-order provider](../../concepts/higher-order-providers.md) calls its inner provider through
@@ -145,6 +150,12 @@ Each shape has its own diagnostic:
   trait, which suggests a missing field, or `DelegateComponent<NameGetterComponent>` for a
   `#[cgp_getter]` component. The error can repeat, once for each place the compiler checks the
   bound.
+- **An untyped raise in a `#[handle_error]` body:** two `E0277` blocks for each magic method, both
+  "the trait bound `__Context__: CanRaiseError<_>` is not satisfied" with the caret on the magic
+  method's name and the source type left as `_`. One labels the unmet
+  `DelegateComponent<ErrorRaiserComponent>` and offers to restrict `__Context__` by it, spliced after
+  the `#[cgp_fn]` or `#[cgp_impl]` attribute; the other lists the types that implement
+  `IsProviderFor`.
 
 ## Where the root cause is
 
@@ -205,7 +216,9 @@ does not fully reshape are gaps, listed under [Notes for tooling](#notes-for-too
 Declare the dependency on the definition that uses it, with the attribute for its kind:
 
 - **A trait:** add it to `#[uses(…)]`, with the arguments the call uses for a generic trait, as in
-  `#[uses(GetName, GetCount)]` or `#[uses(CanRaiseError<String>)]`.
+  `#[uses(GetName, GetCount)]` or `#[uses(CanRaiseError<String>)]`. For an untyped `.raise_error()`
+  in a `#[handle_error]` body, list the source type in the attribute, as in
+  `#[handle_error(ParseIntError)]`, or name it in a turbofish.
 - **An inner provider:** import it with `#[use_provider(InnerCalculator: AreaCalculator)]`, which
   supplies the context argument the provider trait takes first.
 - **An abstract type:** import it with `#[use_type(HasErrorType.Error)]`, then write it bare
@@ -228,6 +241,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   does not guess. A rewording could list the candidate imports instead.
 - **A trait with a lifetime or const parameter:** the `[CGP-E030]` and `[CGP-E031]` helps write only
   type arguments, so the header stands without one.
+- **An untyped raise in a `#[handle_error]` body:** the tool leaves the `E0277` on
+  `__Context__: CanRaiseError<_>` as `rustc` wrote it, so nothing names the source type or the
+  attribute's list.
 - **A provider called by its own path:** a provider body calling another provider directly,
   `WidthArea::area(self)`, without declaring what that provider requires of the context, keeps
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so
@@ -281,6 +297,10 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/raise_generic_missing_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/raise_generic_missing_bound.rs):
   `Self::raise_error("failed".to_owned())` in a provider, an argument whose type the tool does not
   read, so the help names `SourceError` to replace.
+- [`lowering/undeclared-dependency/untyped_raise_without_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_without_source.rs):
+  an untyped `.raise_error()` whose source type no `#[handle_error]` list names, in a `#[cgp_fn]`
+  function and in a `#[cgp_impl]` provider; the `E0277` stays as `rustc` wrote it, with its caret on
+  the magic method's name in each host (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs):
   a call on a `value: &Value` parameter, left as `rustc` wrote it because `#[uses]` cannot bound
   `Value`.
@@ -358,6 +378,8 @@ These fixtures pin the class, one group per shape:
 - [`#[cgp_fn]`](../../reference/macros/cgp_fn.md) and
   [`#[cgp_impl]`](../../reference/macros/cgp_impl.md): the macros whose generated context the
   errors name.
+- [`#[handle_error]`](../../reference/attributes/handle_error.md): the attribute whose list declares
+  the source type of an untyped `.raise_error()`.
 - [Impl-side dependencies](../../concepts/impl-side-dependencies.md): why a dependency is a bound on
   the generated impl rather than on the trait.
 - [Wrong component half](wrong-component-half.md): the sibling class, where a dependency is declared

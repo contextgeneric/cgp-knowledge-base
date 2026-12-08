@@ -364,14 +364,16 @@ it stale.
   `#[use_type]` import naming an associated type its trait does not declare (`E0576`).
 - [lowering/out-of-scope-generated-name.md](cgp/errors/lowering/out-of-scope-generated-name.md) — an
   `#[impl_generics]` parameter named in the trait's own signature, where only the generated impl
-  declares it (`E0433`), plus the abstract type shadowing its own bound (`E0404`) and the `Box` a
-  `no_std` crate lacks for a variant with no fields (`E0433`).
+  declares it (`E0433`), plus the abstract type shadowing its own bound (`E0404`), the `Box` a
+  `no_std` crate lacks for a variant with no fields (`E0433`), and a `#[handle_error]` turbofish type
+  declared in the function's body (`E0425`).
 - [lowering/provider-impl-without-macro.md](cgp/errors/lowering/provider-impl-without-macro.md) — a
   provider trait implemented by a plain `impl`, so the provider has no `IsProviderFor` impl
   (`E0277`).
 - [lowering/undeclared-dependency.md](cgp/errors/lowering/undeclared-dependency.md) — a trait, an
-  inner provider, or an abstract type a definition uses without `#[uses]`, `#[use_provider]`, or
-  `#[use_type]`, or a component requirement a provider omits (`E0599`, `E0220`, `E0425`, `E0277`).
+  inner provider, or an abstract type a definition uses without `#[uses]`, `#[use_provider]`,
+  `#[use_type]`, or a `#[handle_error]` list, or a component requirement a provider omits (`E0599`,
+  `E0220`, `E0425`, `E0277`).
 - [lowering/wrong-component-half.md](cgp/errors/lowering/wrong-component-half.md) — a consumer trait
   named where a provider trait belongs or the reverse, or `#[cgp_impl]` on a non-component (`E0107`).
 - [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, or cast
