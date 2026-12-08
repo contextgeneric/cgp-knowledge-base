@@ -153,12 +153,14 @@ pub fn check_code(&self, code: u32) -> Result<u32, Error> {
 }
 ```
 
-The compiler reports [`E0425`](../error_codes/e0425.md) ``cannot find type `CodeError` in this
-scope``, labelled `not found in this scope`, with the caret on the turbofish's type. The message
-contradicts what the reader sees, since the type is declared a few lines above the caret, and nothing
-in it says the name was copied into a bound. `cargo-cgp` passes it through unchanged. Declare or import
-the type at the module's level. Unlike the other shapes, this one is a defect of the macro rather than
-an acceptable failure, so the explanation and the fix it would need stay with the attribute's
+The compiler reports a type it cannot find, though the type is declared a few lines above the
+caret: [`E0425`](../error_codes/e0425.md) ``cannot find type `CodeError` in this scope``, labeled
+`not found in this scope`, on the turbofish's type. The message does not say that the name was
+copied into a bound, and `cargo-cgp` passes it through unchanged. Declare or import the type at the
+module's level.
+
+This shape is a defect of the macro, unlike the other shapes, which are acceptable failures. The
+explanation of the defect and the fix it would need stay with the attribute's
 [known issues](../../reference/attributes/handle_error.md#known-issues).
 
 ## Backing fixtures
