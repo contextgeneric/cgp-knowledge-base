@@ -160,13 +160,25 @@ and one with an error backend:
 - [error_handling/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/error_import.rs)
   runs functions that import the error type themselves, plainly, pinned, and under an alias.
 - [error_handling/hygiene.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/hygiene.rs)
-  compiles a function with a receiver and one without in a module that does not import the prelude.
+  compiles a function with a receiver, one without, and a provider in a module that does not import
+  the prelude.
+- [error_handling/impl_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/impl_generics.rs)
+  runs a function beside `#[impl_generics]`, whose message formats an implicit argument of the
+  impl-only type.
 - [error_handling/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/scope.rs)
   runs a magic method inside `vec![…]`, a nested item's own `raise_error!`, and a path call to a
   method named `wrap_error`.
 - [error_handling/context_details.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/context_details.rs)
   raises a message from a context that borrows, through a higher-order raiser that adds the context's
   session before `RaiseAnyhowError` raises it.
+
+Two build checks cover the expansion outside the integration targets:
+
+- [cgp-no-std-tests/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-no-std-tests/src/lib.rs)
+  builds a `#[handle_error]` function for `x86_64-unknown-none`, with and without `alloc`, and its
+  test raises through a raiser that formats nothing.
+- [cgp-tests/src/generated_docs.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/src/generated_docs.rs)
+  denies `missing_docs` over a `#[handle_error]` function and provider.
 
 The snapshots that use every magic method are indexed in
 [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots) for `#[cgp_fn]` and
