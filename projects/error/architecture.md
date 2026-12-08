@@ -34,6 +34,14 @@ how they accept values that are not standard errors at all, such as `String` or 
 `#[derive(Debug)]` struct. A context therefore routes each source type by what that type is, and
 [choosing-a-backend.md](guides/choosing-a-backend.md#routing-each-source-type) gives the table.
 
+The raise role also serves the formatted messages of
+[`#[handle_error]`](../../cgp/reference/attributes/handle_error.md), [`ArgumentsWithContext` and
+`FormattedArguments`](../../cgp/reference/types/arguments_with_context.md), which are not standard
+errors: each raise provider raises a message as an error holding its text, and wraps with its text.
+So the one-line wiring `[ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError` serves a
+context whose sources are standard errors and messages, and [kind
+dispatch](#kind-dispatch-in-the-raise-role) explains how one provider serves both.
+
 ## How the providers are written
 
 Every provider is a unit struct declared on its own with a `///` comment, followed by one
@@ -48,10 +56,10 @@ pub struct RaiseAnyhowError;
 #[use_type(HasErrorType.{Error = anyhow::Error})]
 impl<E> ErrorRaiser<E>
 where
-    E: StdError + Send + Sync + 'static,
+    E: ErrorImplKind + IntoAnyhowError<E::Kind>,
 {
     fn raise_error(e: E) -> Error {
-        e.into()
+        e.into_anyhow_error()
     }
 }
 ```
@@ -59,9 +67,44 @@ where
 The `#[use_type]` pin becomes the impl-side dependency `Self: HasErrorType<Error = anyhow::Error>`,
 which is why a context must set its error type to the crate's own. The bounds on `E` and `Detail`
 stay in ordinary `where` clauses, since they constrain the source or detail type rather than the
-context. The type providers need no pin and write `type Error = anyhow::Error;` directly. The
-attribute forms are documented in [`#[cgp_impl]`](../../cgp/reference/macros/cgp_impl.md) and
+context; a raise provider's bounds name a per-kind trait, which [kind
+dispatch](#kind-dispatch-in-the-raise-role) explains. The type providers need no pin and write
+`type Error = anyhow::Error;` directly. The attribute forms are documented in
+[`#[cgp_impl]`](../../cgp/reference/macros/cgp_impl.md) and
 [`#[use_type]`](../../cgp/reference/attributes/use_type.md).
+
+## Kind dispatch in the raise role
+
+Each raise provider keeps one `ErrorRaiser` impl and one `ErrorWrapper` impl, and serves standard
+errors and formatted messages through a per-kind trait keyed on the source's kind. Two direct impls,
+one for `E: StdError + Send + Sync + 'static` and one for `ArgumentsWithContext`, overlap under
+coherence and fail with `E0119`, because coherence assumes `cgp-base-types` could implement `Error`
+for the message type later. The [kind traits](../../cgp/reference/traits/impl_kind.md) remove the
+overlap: the raiser bounds the source on `ErrorImplKind` and on the per-kind trait for its kind, and
+the wrapper bounds the detail on `DisplayImplKind` the same way.
+
+| Crate | Raiser's per-kind trait | Wrapper's per-kind trait |
+|---|---|---|
+| `cgp-error-anyhow` | `IntoAnyhowError<Kind>` | `IntoAnyhowContext<Kind>` |
+| `cgp-error-eyre` | `IntoEyreReport<Kind>` | `IntoEyreContext<Kind>` |
+| `cgp-error-std` | `IntoBoxedError<Kind>` | `IntoBoxedContext<Kind>` |
+
+Each trait has one impl for `IsImplemented` and one for each message type under `IsUnimplemented`.
+The `IsImplemented` impl converts a standard error with the library's own conversion and adds a
+displayable detail with the library's own call, under the bounds that [The `Send + Sync + 'static`
+bounds](#the-send--sync--static-bounds) sets out; the `IsUnimplemented` impls format the message's
+`arguments` into its text. Raising keys on `Error` because the `IsImplemented` raise impls require
+it, and wrapping keys on `Display` because the wrap impls accept any displayable detail. Each
+conversion method is `#[track_caller]`, so the caller's location passes through it to the library,
+as [the features section](#features-no_std-and-dependencies) describes.
+
+The dispatch adds one lookup when reading a raise provider: from the source type to its `Kind`, then
+to the per-kind impl, which sits beside the provider in the same file. A source that is neither a
+standard error nor a message has no kind, so `cargo cgp check` names `ErrorImplKind` as the unmet
+bound, as [the debugging guide](guides/debugging.md#a-message-routed-to-the-raise-provider) shows.
+The per-kind traits are public, because the providers' public impls name them in their bounds, and a
+crate registers a type of its own with a backend by declaring the type's kind `IsUnimplemented` and
+implementing the backend's per-kind trait for it.
 
 ## What a backend adds over the generic providers
 
@@ -91,13 +134,14 @@ neither `anyhow::Error`, `eyre::Report`, nor a boxed `dyn Error` is itself a sta
 
 ## The `Send + Sync + 'static` bounds
 
-The raise role requires `E: StdError + Send + Sync + 'static`, and the anyhow and eyre wrappers
-require `Detail: Display + Send + Sync + 'static`. The bounds come from the libraries, not from CGP:
-`anyhow::Error` and `eyre::Report` are thread-safe, type-erased boxes that can be downcast, so
-anything stored inside them must be sendable, shareable, and free of borrows.
-`Box<dyn Error + Send + Sync>` imposes the same on what `RaiseBoxedStdError` boxes. The std wrapper
-is the exception, since it converts the detail to a `String` before storing it and therefore needs
-only `Detail: Display`.
+The raise role's `IsImplemented` conversions require `E: StdError + Send + Sync + 'static`, and the
+anyhow and eyre wrappers' require `Detail: Display + Send + Sync + 'static`. The bounds come from
+the libraries, not from CGP: `anyhow::Error` and `eyre::Report` are thread-safe, type-erased boxes
+that can be downcast, so anything stored inside them must be sendable, shareable, and free of
+borrows. `Box<dyn Error + Send + Sync>` imposes the same on what `RaiseBoxedStdError` boxes. The std
+wrapper is the exception, since it converts the detail to a `String` before storing it and therefore
+needs only `Detail: Display`. The message types carry none of these bounds: their conversions format
+the message into a `String` first, so a message may borrow its context and its arguments.
 
 The practical consequence is that a borrowed detail such as a `&'a str` taken from a function
 argument cannot go through `RaiseAnyhowError` or `RaiseEyreError` as a wrapper, while a
@@ -135,8 +179,10 @@ line because every function between the caller and eyre is `#[track_caller]`. `r
 `wrap_error` are declared `#[track_caller]` in `cgp-error`, which Rust applies to every impl,
 including the forwarding impls CGP generates; see
 [`CanRaiseError`](../../cgp/reference/components/can_raise_error.md#behavior). Inside the providers,
-the calls that build a report, `Into::into` in `RaiseEyreError` and the `eyre!` macro in the
-formatting providers, are `#[track_caller]` too, so the location passes through them to eyre. The
+the calls that build a report are `#[track_caller]` too: `RaiseEyreError`'s per-kind conversion
+`IntoEyreReport::into_eyre_report`, the `Into::into` and `eyre::Report::msg` it calls for a standard
+error and a message, and the `eyre!` macro in the formatting providers, so the location passes
+through them to eyre. The
 generic `RaiseFrom` converts with `Into::into` as well, so it records the caller's line for an eyre
 context in the same way.
 

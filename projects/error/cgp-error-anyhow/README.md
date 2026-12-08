@@ -11,8 +11,8 @@ projects wire, and the one to reach for first.
 - **Crate**: `cgp-error-anyhow` 0.8.0, depending on `cgp-core` and `anyhow` 1.0.104 without
   default features
 - **`no_std`**: yes, using anyhow's `no_std` mode
-- **Tests**: the `anyhow_*` files, `readme_anyhow.rs`, and three shared files of the
-  `error_backends` target; see [testing.md](testing.md)
+- **Tests**: the `anyhow_*` files, `readme_anyhow.rs`, and the shared files of the
+  `error_backends` target that [testing.md](testing.md) lists
 
 ## What it provides
 
@@ -22,38 +22,48 @@ and re-exports `anyhow::Error` as `cgp_error_anyhow::Error`:
 | Provider | Implements | Accepts | Produces |
 |---|---|---|---|
 | `UseAnyhowError` | `ErrorTypeProvider` | — | `Error = anyhow::Error` |
-| `RaiseAnyhowError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static`; `Detail: Display + Send + Sync + 'static` | the source converted with `From`; the detail added with `context` |
+| `RaiseAnyhowError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static` or a formatted message; `Detail: Display + Send + Sync + 'static` or a formatted message | the source converted with `From`, or a message holding the message's text; the detail, or the message's text, added with `context` |
 | `DebugAnyhowError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Debug`; `Detail: Debug` | a new message formatted with `{:?}`; the formatted detail added with `context` |
 | `DisplayAnyhowError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Display`; `Detail: Display` | a new message formatted with `{}`; the formatted detail added with `context` |
 
-Each entry is documented in [reference.md](reference.md). A context wires `UseAnyhowError` and then
-routes each source type to one of the others, per
+Each entry is documented in [reference.md](reference.md), with the per-kind traits
+`IntoAnyhowError` and `IntoAnyhowContext` that `RaiseAnyhowError` dispatches through. A context
+whose sources are standard errors and the formatted messages of `#[handle_error]` wires
+`UseAnyhowError` and `RaiseAnyhowError` in two lines, and routes other source types per
 [choosing-a-backend.md](../guides/choosing-a-backend.md#routing-each-source-type):
 
 ```rust
+use core::num::ParseIntError;
+
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_anyhow::{DisplayAnyhowError, RaiseAnyhowError, UseAnyhowError};
+use cgp_error_anyhow::{RaiseAnyhowError, UseAnyhowError};
+
+#[cgp_fn]
+#[handle_error]
+fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+    if raw.is_empty() {
+        return Err(raise_error!("no port given"));
+    }
+    raw.parse::<u16>()
+        .raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")
+}
 
 pub struct App;
 
 delegate_components! {
     App {
-        open ErrorRaiserComponent;
-
         ErrorTypeProviderComponent: UseAnyhowError,
-        @ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
-        @ErrorRaiserComponent.String: DisplayAnyhowError,
-        ErrorWrapperComponent: RaiseAnyhowError,
+        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
     }
 }
 ```
 
-With that wiring, raising `std::io::Error::other("disk full")` and wrapping it with `"while saving"`
-gives an error whose `{}` is `while saving` and whose `{:#}` is `while saving: disk full`, and
-`downcast_ref::<std::io::Error>()` still finds the original. This is the example in the crate's own
-README, which asserts the `{:#}` form and which `readme_anyhow.rs` compiles and runs;
-`anyhow_raise_and_wrap.rs` pins the other two facts.
+With that wiring, `App.parse_port("")` fails with an error whose `{}` is `no port given`, and
+`App.parse_port("80a")` with one whose `{:#}` is
+`invalid port "80a": invalid digit found in string`. This is the example in the crate's own README,
+which asserts both forms and which `readme_anyhow.rs` compiles and runs. `anyhow_raise_and_wrap.rs`
+pins that a raised `std::io::Error` still downcasts after wrapping.
 
 ## Who uses it
 
@@ -74,7 +84,7 @@ The worked examples [modular serialization](../../../examples/modular-serializat
 
 ## The catalog
 
-- [reference.md](reference.md): the four providers and the `Error` re-export.
+- [reference.md](reference.md): the four providers, the per-kind traits, and the `Error` re-export.
 - [testing.md](testing.md): what the tests pin and what nothing tests.
 - [issues.md](issues.md): open items.
 

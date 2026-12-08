@@ -144,6 +144,86 @@ does not cover. The backends are documented as a project of their own under
 [projects/error/](../../projects/error/README.md), which records each provider's bounds and output,
 how to route each source type, and the wiring mistakes they invite.
 
+## Formatted messages
+
+A context also raises plain formatted messages, the stringly errors that `anyhow` users write with
+`anyhow!("…")`, without an error type per failure.
+[`#[handle_error]`](../reference/attributes/handle_error.md) gives a `#[cgp_fn]` function or a
+`#[cgp_impl]` provider the magic methods that build one: `raise_error!("no port given")` raises a
+message, and `.raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")` raises a `Result`'s
+error and wraps it with one. A message is an
+[`ArgumentsWithContext`](../reference/types/arguments_with_context.md), which carries the context
+that raised it, or a `FormattedArguments` in a function without a receiver, and it travels through
+`CanRaiseError` and `CanWrapError` like any other source error rather than through a component of
+its own:
+
+```rust
+#[cgp_fn]
+#[handle_error]
+fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+    if raw.is_empty() {
+        return Err(raise_error!("no port given"));
+    }
+    raw.parse::<u16>()
+        .raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")
+}
+```
+
+The error backends serve both message types under the one-line wiring above: each standard-error
+provider raises a message as an error holding its text and wraps with its text, dispatching on the
+source's [kind](../reference/traits/impl_kind.md), as the backends'
+[architecture](../../projects/error/architecture.md#kind-dispatch-in-the-raise-role) explains. On a
+context wired with `UseAnyhowError` and `RaiseAnyhowError`, `parse_port("80a")` fails with
+`invalid port "80a": invalid digit found in string` under `{:#}`. A context whose error is a
+`String` serves the messages through `DisplayError`. A context that opens its raiser component gives
+the message types entries of their own, since an opened raiser looks up every source type in its
+table.
+
+## Details from the context
+
+A raiser keyed on `ArgumentsWithContext` reads the context that raised a message, which is how an
+application adds a session ID or the current action to every message. `raise_error` takes no
+`self`, so that it works in functions without a receiver, and the message is the only way a raiser
+sees the context. The pattern is a higher-order provider that builds a new message from the context
+and defers to the backend's raiser:
+
+```rust
+#[cgp_impl(new WithSession<Inner>)]
+#[uses(HasSession)]
+#[use_type(HasErrorType.Error)]
+impl<'a, Inner> ErrorRaiser<ArgumentsWithContext<'a, Self>>
+where
+    Inner: for<'b> ErrorRaiser<Self, ArgumentsWithContext<'b, Self>>,
+{
+    fn raise_error(message: ArgumentsWithContext<'a, Self>) -> Error {
+        let context = message.context;
+        Inner::raise_error(ArgumentsWithContext::new(
+            context,
+            format_args!("[session {}] {}", context.session(), message.arguments),
+        ))
+    }
+}
+
+delegate_components! {
+    <'a> App<'a> {
+        open ErrorRaiserComponent;
+
+        ErrorTypeProviderComponent: UseAnyhowError,
+        ErrorWrapperComponent: RaiseAnyhowError,
+        @ErrorRaiserComponent.<'m> ArgumentsWithContext<'m, App<'a>>: WithSession<RaiseAnyhowError>,
+        @ErrorRaiserComponent.<'m> FormattedArguments<'m>: RaiseAnyhowError,
+    }
+}
+```
+
+The context opts in by opening its raiser component and routing `ArgumentsWithContext` to the
+wrapper, so every other source type it raises needs an entry of its own, `FormattedArguments`
+included. The inner bound is higher-ranked because the new message borrows a `format_args!` that
+lives only for the call, shorter than the impl's `'a`. The context may itself borrow, here a
+configuration, since the bound a magic method adds quantifies over the message's lifetime alone. A
+function on this `App` that raises `raise_error!("no entry {key:?}")` for the key `host`, on a
+context whose session is `s-42`, fails with `[session s-42] no entry "host"`.
+
 ## Dispatching per source error type
 
 The reason `CanRaiseError` and `CanWrapError` are parameterized rather than monomorphic is that a
@@ -205,18 +285,20 @@ Modular error handling is built entirely from ordinary CGP constructs. The abstr
 [`HasErrorType`](../reference/components/has_error_type.md), an [abstract-type](abstract-types.md)
 component defined with [`#[cgp_type]`](../reference/macros/cgp_type.md); the raising and wrapping
 components are [`CanRaiseError` / `CanWrapError`](../reference/components/can_raise_error.md), and
-the strategies that satisfy them are the
-[error providers](../reference/providers/error_providers.md) plus the standalone
-[backends](../../projects/error/README.md). A provider declares which errors it raises through
-[impl-side dependencies](impl-side-dependencies.md) in its `where` clause, and a context selects a
-strategy per source error type through the [dispatching](dispatching.md) machinery and the
-[`open` statement](../reference/macros/delegate_components.md) over [namespaces](namespaces.md). The
-whole approach is the [coherence](coherence.md)-bypassing strategy specialized to errors: keep the
-raising implementations overlapping and open, and let each context restore a single coherent error
-type by wiring. The [modular serialization](../../examples/modular-serialization.md) example wires
-an `anyhow` backend to make its context-supplied deserializer fallible, and the
-[money-transfer API](../../examples/money-transfer-api.md) example raises status-coded HTTP errors
-through an application-specific error component of exactly this shape.
+the strategies that satisfy them are the [error
+providers](../reference/providers/error_providers.md) plus the standalone
+[backends](../../projects/error/README.md), and
+[`#[handle_error]`](../reference/attributes/handle_error.md)'s magic methods raise and wrap
+formatted messages through them. A provider declares which errors it raises through [impl-side
+dependencies](impl-side-dependencies.md) in its `where` clause, and a context selects a strategy per
+source error type through the [dispatching](dispatching.md) machinery and the [`open`
+statement](../reference/macros/delegate_components.md) over [namespaces](namespaces.md). The whole
+approach is the [coherence](coherence.md)-bypassing strategy specialized to errors: keep the raising
+implementations overlapping and open, and let each context restore a single coherent error type by
+wiring. The [modular serialization](../../examples/modular-serialization.md) example wires an
+`anyhow` backend to make its context-supplied deserializer fallible, and the [money-transfer
+API](../../examples/money-transfer-api.md) example raises status-coded HTTP errors through an
+application-specific error component of exactly this shape.
 
 ## Source
 

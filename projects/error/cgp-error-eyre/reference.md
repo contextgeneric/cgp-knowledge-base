@@ -2,7 +2,9 @@
 
 The crate's four providers each implement one role of the
 [shared design](../architecture.md#the-four-roles) for `eyre::Report`, and every one but the type
-provider pins the context's error to `eyre::Report` through `#[use_type]`. The crate also re-exports
+provider pins the context's error to `eyre::Report` through `#[use_type]`. `RaiseEyreError`
+dispatches through two per-kind traits, `IntoEyreReport` and `IntoEyreContext`, documented after the
+providers. The crate also re-exports
 `eyre::Error`, eyre's alias for `Report`, as `cgp_error_eyre::Error`. Every report is built by
 eyre's installed handler, which the crate's `auto-install` feature supplies; see
 [the report handler](README.md#the-report-handler).
@@ -35,7 +37,8 @@ None.
 ## `RaiseEyreError`
 
 `RaiseEyreError` raises a standard error into `eyre::Report` without formatting it, and wraps a
-`'static` detail with `wrap_err`.
+`'static` detail with `wrap_err`. It raises and wraps a formatted message of `#[handle_error]` as
+its text.
 
 ### Definition
 
@@ -46,7 +49,7 @@ pub struct RaiseEyreError;
 #[use_type(HasErrorType.{Error = eyre::Report})]
 impl<E> ErrorRaiser<E>
 where
-    E: StdError + Send + Sync + 'static,
+    E: ErrorImplKind + IntoEyreReport<E::Kind>,
 {
     fn raise_error(e: E) -> Error { ... }
 }
@@ -55,13 +58,19 @@ where
 #[use_type(HasErrorType.{Error = eyre::Report})]
 impl<Detail> ErrorWrapper<Detail>
 where
-    Detail: Display + Send + Sync + 'static,
+    Detail: DisplayImplKind + IntoEyreContext<Detail::Kind>,
 {
     fn wrap_error(error: Error, detail: Detail) -> Error { ... }
 }
 ```
 
 ### Behavior
+
+Each impl dispatches on the source's or the detail's kind, as the backends'
+[architecture](../architecture.md#kind-dispatch-in-the-raise-role) explains: a standard error or a
+`Display + Send + Sync + 'static` detail takes the `IsImplemented` impl of
+[`IntoEyreReport`](#intoeyrereport) or [`IntoEyreContext`](#intoeyrecontext), and a formatted
+message the `IsUnimplemented` one.
 
 Raising converts the source with `From`, so the report keeps the source value: `downcast_ref::<E>()`
 finds it, before and after wrapping, and it is the first link of `chain()`.
@@ -84,12 +93,83 @@ After the chain the handler prints a `Location:` section with the file, line, an
 `#[track_caller]` through every impl; wrapping keeps that location. When `RUST_BACKTRACE` or
 `RUST_LIB_BACKTRACE` is set, the handler also captures a backtrace and appends it at the end.
 
-The raiser rejects any source that is not a standard error, and the wrapper rejects a borrowed
+A formatted message, `ArgumentsWithContext` or `FormattedArguments`, raises as a new report holding
+its text, with the same `Location:` as a standard error, and wraps the report with its text. The
+provider does not read the context an `ArgumentsWithContext` carries.
+
+The raiser rejects any other source that is not a standard error, and the wrapper rejects a borrowed
 detail, exactly as anyhow's do; see [debugging](../guides/debugging.md).
 
 ### Context dependencies
 
 `HasErrorType<Error = eyre::Report>`, which `UseEyreError` supplies.
+
+## `IntoEyreReport`
+
+`IntoEyreReport<Kind>` converts a source error of the kind `Kind` into an `eyre::Report`, for
+`RaiseEyreError`'s raiser.
+
+### Definition
+
+```rust
+pub trait IntoEyreReport<Kind> {
+    #[track_caller]
+    fn into_eyre_report(self) -> eyre::Report;
+}
+
+impl<E> IntoEyreReport<IsImplemented> for E
+where
+    E: StdError + Send + Sync + 'static,
+{ ... }
+
+impl<Context: ?Sized> IntoEyreReport<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
+
+impl IntoEyreReport<IsUnimplemented> for FormattedArguments<'_> { ... }
+```
+
+### Behavior
+
+The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impls build a report
+from the message's text with `eyre::Report::msg`, which records the caller's location as
+`Into::into` does. The trait is public because `RaiseEyreError`'s impl names it in its bounds; a crate registers
+a type of its own by declaring the type's `ErrorImplKind` as `IsUnimplemented` and implementing
+`IntoEyreReport<IsUnimplemented>` for it.
+
+### Context dependencies
+
+None.
+
+## `IntoEyreContext`
+
+`IntoEyreContext<Kind>` adds a detail of the kind `Kind` to an `eyre::Report` with `wrap_err`, for
+`RaiseEyreError`'s wrapper.
+
+### Definition
+
+```rust
+pub trait IntoEyreContext<Kind> {
+    #[track_caller]
+    fn into_eyre_context(self, report: eyre::Report) -> eyre::Report;
+}
+
+impl<Detail> IntoEyreContext<IsImplemented> for Detail
+where
+    Detail: Display + Send + Sync + 'static,
+{ ... }
+
+impl<Context: ?Sized> IntoEyreContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
+
+impl IntoEyreContext<IsUnimplemented> for FormattedArguments<'_> { ... }
+```
+
+### Behavior
+
+The `IsImplemented` impl adds the detail with `report.wrap_err(self)`, and the `IsUnimplemented`
+impls wrap the report with the message's text.
+
+### Context dependencies
+
+None.
 
 ## `DebugEyreError`
 

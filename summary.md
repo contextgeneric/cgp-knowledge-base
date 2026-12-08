@@ -271,7 +271,8 @@ it stale.
 - [implicit-arguments.md](cgp/concepts/implicit-arguments.md) — writing providers as ordinary
   functions whose arguments come from context fields.
 - [modular-error-handling.md](cgp/concepts/modular-error-handling.md) — the error type, its
-  construction, and its detail as three independent wiring decisions.
+  construction, and its detail as three independent wiring decisions, formatted messages, and
+  details from the context.
 - [modularity-hierarchy.md](cgp/concepts/modularity-hierarchy.md) — the hierarchy from one blanket impl
   to per-type-per-provider wiring, the value-versus-environmental context and self-versus-parameter
   target axes that decide a tier, why vanilla Rust idiomatically supports only one of the three shapes,
@@ -1397,12 +1398,14 @@ it stale.
   of their providers, the revision documented, building and testing, the confirmed gaps, and the
   catalog.
 - [projects/error/architecture.md](projects/error/architecture.md) — the four roles every backend
-  fills, how the providers are written, what a backend adds over the generic providers, the
+  fills, how the providers are written, the raise role's kind dispatch, what a backend adds over the
+  generic providers, the
   `Send + Sync + 'static` bounds, the `@cgp.core.error` paths, and the feature and `no_std` facts.
 - [projects/error/guides/README.md](projects/error/guides/README.md) — the guide catalog.
 - [projects/error/guides/choosing-a-backend.md](projects/error/guides/choosing-a-backend.md) — which
-  backend, when none is needed, routing each source and detail type including the context's own
-  error, the wiring forms, and testing a downstream project through `[patch.crates-io]`.
+  backend, when none is needed, routing each source and detail type including formatted messages and
+  the context's own error, the wiring forms, and testing a downstream project through
+  `[patch.crates-io]`.
 - [projects/error/guides/debugging.md](projects/error/guides/debugging.md) — a message routed to the
   raise provider, a raiser without its error type, two backends on one context, a `String` routed back
   to itself (`E0275`), a borrowed detail (`E0477`), and an eyre handler installed too late, each with
@@ -1412,8 +1415,9 @@ it stale.
   it.
 - [projects/error/cgp-error-anyhow/reference.md](projects/error/cgp-error-anyhow/reference.md) —
   `UseAnyhowError`, `RaiseAnyhowError`, `DebugAnyhowError`, and `DisplayAnyhowError`, with what each
-  prints and whether the source survives.
-- [projects/error/cgp-error-anyhow/testing.md](projects/error/cgp-error-anyhow/testing.md) — the six
+  prints and whether the source survives, and the per-kind traits `IntoAnyhowError` and
+  `IntoAnyhowContext`.
+- [projects/error/cgp-error-anyhow/testing.md](projects/error/cgp-error-anyhow/testing.md) — the
   test files that cover it, the downstream builds, and what nothing tests.
 - [projects/error/cgp-error-anyhow/issues.md](projects/error/cgp-error-anyhow/issues.md) — no open
   items of its own.
@@ -1422,17 +1426,18 @@ it stale.
   of users.
 - [projects/error/cgp-error-eyre/reference.md](projects/error/cgp-error-eyre/reference.md) —
   `UseEyreError`, `RaiseEyreError`, `DebugEyreError`, and `DisplayEyreError`, with the default
-  handler's output.
-- [projects/error/cgp-error-eyre/testing.md](projects/error/cgp-error-eyre/testing.md) — the five
-  test files, the handler and caller-location checks they perform, and what nothing tests.
+  handler's output, and the per-kind traits `IntoEyreReport` and `IntoEyreContext`.
+- [projects/error/cgp-error-eyre/testing.md](projects/error/cgp-error-eyre/testing.md) — the test
+  files, the handler and caller-location checks they perform, and what nothing tests.
 - [projects/error/cgp-error-eyre/issues.md](projects/error/cgp-error-eyre/issues.md) — no open
   items of its own.
 - [projects/error/cgp-error-std/README.md](projects/error/cgp-error-std/README.md) — a boxed standard
   error as the context's error: the providers and types, and how its errors print a chain.
 - [projects/error/cgp-error-std/reference.md](projects/error/cgp-error-std/reference.md) —
-  `UseBoxedStdError`, `RaiseBoxedStdError`, `DebugBoxedStdError`, `DisplayBoxedStdError`, and the
-  `Error`, `StringError`, and `WrapError` types.
-- [projects/error/cgp-error-std/testing.md](projects/error/cgp-error-std/testing.md) — the five test
+  `UseBoxedStdError`, `RaiseBoxedStdError`, `DebugBoxedStdError`, `DisplayBoxedStdError`, the
+  per-kind traits `IntoBoxedError` and `IntoBoxedContext`, and the `Error`, `StringError`, and
+  `WrapError` types.
+- [projects/error/cgp-error-std/testing.md](projects/error/cgp-error-std/testing.md) — the test
   files, including the chain walk, and what nothing tests.
 - [projects/error/cgp-error-std/issues.md](projects/error/cgp-error-std/issues.md) — no open items of
   its own.

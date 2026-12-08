@@ -11,8 +11,8 @@ it suits a library or a `no_std` context that wants an open-ended error type.
   [which revision](../README.md#which-revision-these-documents-describe)
 - **Crate**: `cgp-error-std` 0.8.0, depending only on `cgp-core`
 - **`no_std`**: yes, with `alloc`
-- **Tests**: the `std_*` files, `readme_std.rs`, and the shared `swapping_backends.rs` of the
-  `error_backends` target; see [testing.md](testing.md)
+- **Tests**: the `std_*` files, `readme_std.rs`, and the shared files of the `error_backends`
+  target that [testing.md](testing.md) lists
 
 ## What it provides
 
@@ -22,14 +22,15 @@ plus three types:
 | Item | Implements | Accepts | Produces |
 |---|---|---|---|
 | `UseBoxedStdError` | `ErrorTypeProvider` | — | `Error = cgp_error_std::Error` |
-| `RaiseBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static`; `Detail: Display` | the source boxed; a `WrapError` around the error |
+| `RaiseBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static` or a formatted message; `Detail: Display` or a formatted message | the source boxed, or a boxed `StringError` holding the message's text; a `WrapError` around the error |
 | `DebugBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Debug`; `Detail: Debug` | a boxed `StringError` formatted with `{:?}`; a `WrapError` with the detail formatted the same way |
 | `DisplayBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Display`; `Detail: Display` | a boxed `StringError` formatted with `{}`; a `WrapError` with the detail formatted the same way |
 | `Error` | — | — | the alias `Box<dyn StdError + Send + Sync + 'static>` |
 | `StringError` | `core::error::Error` | — | an error holding only a message |
 | `WrapError` | `core::error::Error` | — | an error holding a detail and the error it wraps, returned as its `source` |
 
-Each entry is documented in [reference.md](reference.md). The wiring is the same as for
+Each entry is documented in [reference.md](reference.md), with the per-kind traits `IntoBoxedError`
+and `IntoBoxedContext` that `RaiseBoxedStdError` dispatches through. The wiring is the same as for
 [cgp-error-anyhow](../cgp-error-anyhow/README.md#what-it-provides) with these names, and the routing
 rules are in [choosing-a-backend.md](../guides/choosing-a-backend.md#routing-each-source-type).
 
@@ -57,7 +58,7 @@ are the tests.
 
 ## The catalog
 
-- [reference.md](reference.md): the four providers and the three types.
+- [reference.md](reference.md): the four providers, the per-kind traits, and the three types.
 - [testing.md](testing.md): what the tests pin and what nothing tests.
 - [issues.md](issues.md): open items.
 

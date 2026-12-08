@@ -46,7 +46,8 @@ the constructs, each linking down to the per-construct references for the detail
 - [Check traits](check-traits.md): why wiring is lazy and how to verify it at compile time.
 - [Abstract types](abstract-types.md): abstract associated types shared and swapped across contexts.
 - [Modular error handling](modular-error-handling.md): an abstract error type plus raising and
-  wrapping components, with the error type and construction strategy chosen by wiring.
+  wrapping components, with the error type and construction strategy chosen by wiring, formatted
+  messages, and details from the context.
 - [Aggregate providers](aggregate-providers.md): bundling a group of component wirings into a
   reusable provider that contexts delegate to as a unit, why such a bundle is a provider rather than
   a context, and how a context forwards a namespace path to one.

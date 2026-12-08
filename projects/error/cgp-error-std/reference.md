@@ -1,10 +1,12 @@
 # cgp-error-std reference
 
-The crate's four providers each implement one role of the
-[shared design](../architecture.md#the-four-roles) for a boxed standard error, and every one but the
-type provider pins the context's error to `cgp_error_std::Error` through `#[use_type]`. The
-providers build two error types of the crate's own, `StringError` for a formatted message and
-`WrapError` for a detail around another error, which are documented after the providers.
+The crate's four providers each implement one role of the [shared
+design](../architecture.md#the-four-roles) for a boxed standard error, and every one but the type
+provider pins the context's error to `cgp_error_std::Error` through `#[use_type]`. The providers
+build two error types of the crate's own, `StringError` for a formatted message and `WrapError` for
+a detail around another error, and `RaiseBoxedStdError` dispatches through two per-kind traits,
+`IntoBoxedError` and `IntoBoxedContext`; the traits and the types are documented after the
+providers.
 
 ## `UseBoxedStdError`
 
@@ -34,7 +36,8 @@ None.
 ## `RaiseBoxedStdError`
 
 `RaiseBoxedStdError` boxes a standard error without formatting it, and wraps a `Display` detail in a
-`WrapError`.
+`WrapError`. It raises a formatted message of `#[handle_error]` as a `StringError` holding its text,
+and wraps with its text.
 
 ### Definition
 
@@ -45,7 +48,7 @@ pub struct RaiseBoxedStdError;
 #[use_type(HasErrorType.{Error = crate::Error})]
 impl<E> ErrorRaiser<E>
 where
-    E: StdError + Send + Sync + 'static,
+    E: ErrorImplKind + IntoBoxedError<E::Kind>,
 {
     fn raise_error(e: E) -> Error { ... }
 }
@@ -54,7 +57,7 @@ where
 #[use_type(HasErrorType.{Error = crate::Error})]
 impl<Detail> ErrorWrapper<Detail>
 where
-    Detail: Display,
+    Detail: DisplayImplKind + IntoBoxedContext<Detail::Kind>,
 {
     fn wrap_error(error: Error, detail: Detail) -> Error { ... }
 }
@@ -62,18 +65,91 @@ where
 
 ### Behavior
 
-Raising boxes the source, so `downcast_ref::<E>()` on the boxed error finds it and the error prints
-as the source prints.
+Each impl dispatches on the source's or the detail's kind, as the backends'
+[architecture](../architecture.md#kind-dispatch-in-the-raise-role) explains: a standard error or a
+`Display` detail takes the `IsImplemented` impl of [`IntoBoxedError`](#intoboxederror) or
+[`IntoBoxedContext`](#intoboxedcontext), and a formatted message the `IsUnimplemented` one.
 
-Wrapping converts the detail with `to_string` and boxes a `WrapError` holding it and the wrapped
-error. The result downcasts to `WrapError`, prints the detail with `{}`, and prints the chain with
-`{:#}` or `{:?}`: wrapping `"while loading"` and then `String::from("while starting")` around an
-`io::Error` reading `no file` prints `while starting` and `while starting: while loading: no file`.
-Because the detail is formatted into a `String`, any `Display` detail works, borrowed or not.
+Raising boxes the source, so `downcast_ref::<E>()` on the boxed error finds it and the error prints
+as the source prints. A formatted message, `ArgumentsWithContext` or `FormattedArguments`, raises as
+a boxed `StringError` holding its text.
+
+Wrapping converts the detail with `to_string`, or takes a message's text, and boxes a `WrapError`
+holding it and the wrapped error. The result downcasts to `WrapError`, prints the detail with `{}`,
+and prints the chain with `{:#}` or `{:?}`: wrapping `"while loading"` and then
+`String::from("while starting")` around an `io::Error` reading `no file` prints `while starting` and
+`while starting: while loading: no file`. Because the detail is formatted into a `String`, any
+`Display` detail works, borrowed or not.
 
 ### Context dependencies
 
 `HasErrorType<Error = cgp_error_std::Error>`, which `UseBoxedStdError` supplies.
+
+## `IntoBoxedError`
+
+`IntoBoxedError<Kind>` converts a source error of the kind `Kind` into the boxed `Error`, for
+`RaiseBoxedStdError`'s raiser.
+
+### Definition
+
+```rust
+pub trait IntoBoxedError<Kind> {
+    #[track_caller]
+    fn into_boxed_error(self) -> Error;
+}
+
+impl<E> IntoBoxedError<IsImplemented> for E
+where
+    E: StdError + Send + Sync + 'static,
+{ ... }
+
+impl<Context: ?Sized> IntoBoxedError<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
+
+impl IntoBoxedError<IsUnimplemented> for FormattedArguments<'_> { ... }
+```
+
+### Behavior
+
+The `IsImplemented` impl boxes the error, and the `IsUnimplemented` impls box a `StringError`
+holding the message's text. The trait is public because `RaiseBoxedStdError`'s impl names it in its
+bounds; a crate registers a type of its own by declaring the type's `ErrorImplKind` as
+`IsUnimplemented` and implementing `IntoBoxedError<IsUnimplemented>` for it.
+
+### Context dependencies
+
+None.
+
+## `IntoBoxedContext`
+
+`IntoBoxedContext<Kind>` formats a detail of the kind `Kind` as the message of a `WrapError`, for
+`RaiseBoxedStdError`'s wrapper.
+
+### Definition
+
+```rust
+pub trait IntoBoxedContext<Kind> {
+    #[track_caller]
+    fn into_boxed_context(self) -> String;
+}
+
+impl<Detail> IntoBoxedContext<IsImplemented> for Detail
+where
+    Detail: Display,
+{ ... }
+
+impl<Context: ?Sized> IntoBoxedContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
+
+impl IntoBoxedContext<IsUnimplemented> for FormattedArguments<'_> { ... }
+```
+
+### Behavior
+
+The `IsImplemented` impl converts the detail with `to_string`, and the `IsUnimplemented` impls give
+the message's text.
+
+### Context dependencies
+
+None.
 
 ## `DebugBoxedStdError`
 
@@ -173,7 +249,8 @@ satisfies `HasErrorType`'s `Debug` bound through the boxed error's own `Debug`.
 ## `StringError`
 
 `StringError` is a standard error that holds only a message, which the formatting providers build
-from a value that is not itself a standard error.
+from a value that is not itself a standard error, and `RaiseBoxedStdError` from a formatted
+message.
 
 ### Definition
 

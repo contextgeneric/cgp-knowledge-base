@@ -70,7 +70,8 @@ providers. Most contexts wire ready-made ones rather than writing their own:
 
 - **The [error backends](../../../projects/error/README.md)** `cgp-error-anyhow`, `cgp-error-eyre`,
   and `cgp-error-std` provide raisers and wrappers for their concrete error types, such as
-  `RaiseAnyhowError`.
+  `RaiseAnyhowError`, whose standard-error providers also raise and wrap the formatted messages of
+  [`#[handle_error]`](../attributes/handle_error.md).
 - **The [in-tree error providers](../providers/error_providers.md)** in `cgp-error-extra` capture
   strategies independent of the error type, such as `RaiseFrom`, which converts with `Into`.
   `DebugError` and `DisplayError` format the source or detail into a `String` and forward it to the

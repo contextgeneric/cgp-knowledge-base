@@ -2,9 +2,10 @@
 
 The crate's four providers each implement one role of the
 [shared design](../architecture.md#the-four-roles) for `anyhow::Error`, and every one but the type
-provider pins the context's error to `anyhow::Error` through `#[use_type]`. The crate also
-re-exports `anyhow::Error` as `cgp_error_anyhow::Error`, so a project can name its error type
-without depending on anyhow directly.
+provider pins the context's error to `anyhow::Error` through `#[use_type]`. `RaiseAnyhowError`
+dispatches through two per-kind traits, `IntoAnyhowError` and `IntoAnyhowContext`, documented after
+the providers. The crate also re-exports `anyhow::Error` as `cgp_error_anyhow::Error`, so a project
+can name its error type without depending on anyhow directly.
 
 ## `UseAnyhowError`
 
@@ -34,7 +35,8 @@ None.
 ## `RaiseAnyhowError`
 
 `RaiseAnyhowError` raises a standard error into `anyhow::Error` without formatting it, and wraps a
-`'static` detail as anyhow context.
+`'static` detail as anyhow context. It raises and wraps a formatted message of `#[handle_error]` as
+its text.
 
 ### Definition
 
@@ -45,7 +47,7 @@ pub struct RaiseAnyhowError;
 #[use_type(HasErrorType.{Error = anyhow::Error})]
 impl<E> ErrorRaiser<E>
 where
-    E: StdError + Send + Sync + 'static,
+    E: ErrorImplKind + IntoAnyhowError<E::Kind>,
 {
     fn raise_error(e: E) -> Error { ... }
 }
@@ -54,13 +56,19 @@ where
 #[use_type(HasErrorType.{Error = anyhow::Error})]
 impl<Detail> ErrorWrapper<Detail>
 where
-    Detail: Display + Send + Sync + 'static,
+    Detail: DisplayImplKind + IntoAnyhowContext<Detail::Kind>,
 {
     fn wrap_error(error: Error, detail: Detail) -> Error { ... }
 }
 ```
 
 ### Behavior
+
+Each impl dispatches on the source's or the detail's kind, as the backends'
+[architecture](../architecture.md#kind-dispatch-in-the-raise-role) explains: a standard error or a
+`Display + Send + Sync + 'static` detail takes the `IsImplemented` impl of
+[`IntoAnyhowError`](#intoanyhowerror) or [`IntoAnyhowContext`](#intoanyhowcontext), and a formatted
+message the `IsUnimplemented` one.
 
 Raising converts the source with `From`, so the error keeps the source value: `downcast_ref::<E>()`
 finds it, and it is the first link of `chain()`. The error's `{}` is the source's own message.
@@ -71,14 +79,85 @@ Wrapping calls `anyhow::Error::context` with the detail. The result prints the o
 `"while loading"` and then `String::from("while starting")` around an `io::Error` reading `no file`
 gives `while starting: while loading: no file` under `{:#}`.
 
-The raiser rejects any source that is not a standard error, `String` included, and the wrapper
-rejects a borrowed detail; see
+A formatted message, `ArgumentsWithContext` or `FormattedArguments`, raises as a new anyhow message
+holding its text, and wraps as context holding its text: raising `FormattedArguments` of
+`format_args!("port {port} is taken")` with `port` set to 8080 prints `port 8080 is taken`. The
+provider does not read the context an `ArgumentsWithContext` carries.
+
+The raiser rejects any other source that is not a standard error, `String` included, and the
+wrapper rejects a borrowed detail; see
 [debugging](../guides/debugging.md#a-message-routed-to-the-raise-provider) and
 [a borrowed detail](../guides/debugging.md#a-borrowed-detail).
 
 ### Context dependencies
 
 `HasErrorType<Error = anyhow::Error>`, which `UseAnyhowError` supplies.
+
+## `IntoAnyhowError`
+
+`IntoAnyhowError<Kind>` converts a source error of the kind `Kind` into an `anyhow::Error`, for
+`RaiseAnyhowError`'s raiser.
+
+### Definition
+
+```rust
+pub trait IntoAnyhowError<Kind> {
+    #[track_caller]
+    fn into_anyhow_error(self) -> anyhow::Error;
+}
+
+impl<E> IntoAnyhowError<IsImplemented> for E
+where
+    E: StdError + Send + Sync + 'static,
+{ ... }
+
+impl<Context: ?Sized> IntoAnyhowError<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
+
+impl IntoAnyhowError<IsUnimplemented> for FormattedArguments<'_> { ... }
+```
+
+### Behavior
+
+The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impls build
+`anyhow!("{}", self.arguments)`. The trait is public because `RaiseAnyhowError`'s impl names it in
+its bounds; a crate registers a type of its own by declaring the type's `ErrorImplKind` as
+`IsUnimplemented` and implementing `IntoAnyhowError<IsUnimplemented>` for it.
+
+### Context dependencies
+
+None.
+
+## `IntoAnyhowContext`
+
+`IntoAnyhowContext<Kind>` adds a detail of the kind `Kind` to an `anyhow::Error` as context, for
+`RaiseAnyhowError`'s wrapper.
+
+### Definition
+
+```rust
+pub trait IntoAnyhowContext<Kind> {
+    #[track_caller]
+    fn into_anyhow_context(self, error: anyhow::Error) -> anyhow::Error;
+}
+
+impl<Detail> IntoAnyhowContext<IsImplemented> for Detail
+where
+    Detail: Display + Send + Sync + 'static,
+{ ... }
+
+impl<Context: ?Sized> IntoAnyhowContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
+
+impl IntoAnyhowContext<IsUnimplemented> for FormattedArguments<'_> { ... }
+```
+
+### Behavior
+
+The `IsImplemented` impl adds the detail with `error.context(self)`, and the `IsUnimplemented` impls
+add the message's text as context.
+
+### Context dependencies
+
+None.
 
 ## `DebugAnyhowError`
 

@@ -20,7 +20,8 @@ strategies that cut across types. What a backend adds over these providers, and 
 cannot be the provider for `String` itself, is set out in the backends'
 [architecture](../../../projects/error/architecture.md#what-a-backend-adds-over-the-generic-providers).
 
-All seven are reached through `cgp::extra::error`, and none is in the prelude. Their provider traits
+All seven are reached through `cgp::extra::error`, with `DisplayError`'s per-kind trait
+`IntoDisplayString`, and none is in the prelude. Their provider traits
 `ErrorRaiser` and `ErrorWrapper`, and the keys `ErrorRaiserComponent` and `ErrorWrapperComponent`,
 are imported from `cgp::core::error`.
 
@@ -36,7 +37,7 @@ The seven providers fall into three groups:
 | `PanicOnError` | `ErrorRaiser` | any `E: Debug` | panics with the error |
 | `DiscardDetail` | `ErrorWrapper` | any detail | drops the detail |
 | `DebugError` | both | any `Debug` value | formats with `{:?}` and forwards as a `String` |
-| `DisplayError` | both | any `Display` value | formats with `to_string()` and forwards as a `String` |
+| `DisplayError` | both | any `Display` value or formatted message | formats with `to_string()`, or takes the message's text, and forwards as a `String` |
 
 ### `RaiseFrom`
 
@@ -189,9 +190,31 @@ where
 }
 ```
 
-`DisplayError` is identical in shape but formats with the `Display` trait and `to_string()` instead,
-raising `Context::raise_error(e.to_string())` and wrapping
-`Context::wrap_error(error, detail.to_string())`. Both require the context to already raise and wrap `String`, which is the indirection that lets
+`DisplayError` has the same shape but formats with `Display`, and it also serves the formatted
+messages of [`#[handle_error]`](../attributes/handle_error.md), [`ArgumentsWithContext` and
+`FormattedArguments`](../types/arguments_with_context.md), which do not implement `Display`. It
+dispatches on the source's or the detail's [`DisplayImplKind`](../traits/impl_kind.md) through the
+per-kind trait `IntoDisplayString`, whose impl for a displayable value calls `to_string()` and whose
+impls for the two message types format the message's arguments:
+
+```rust
+#[cgp_provider]
+impl<Context, E> ErrorRaiser<Context, E> for DisplayError
+where
+    Context: CanRaiseError<String>,
+    E: DisplayImplKind + IntoDisplayString<E::Kind>,
+{
+    fn raise_error(e: E) -> Context::Error {
+        Context::raise_error(e.into_display_string())
+    }
+}
+```
+
+The wrapper does the same through `CanWrapError<String>`, so a context whose error is a `String`
+raises and wraps formatted messages through `DisplayError`. `DebugError` needs no dispatch, since
+both message types implement `Debug`, which prints the message's text.
+
+Both require the context to already raise and wrap `String`, which is the indirection that lets
 them reduce any `Debug` or `Display` error to the string case the context knows how to handle. A
 `ParseIntError` becomes `"ParseIntError { kind: InvalidDigit }"` through `DebugError` and
 `"invalid digit found in string"` through `DisplayError`.

@@ -11,8 +11,8 @@ customizable reports; no project in the ecosystem wires it yet.
 - **Crate**: `cgp-error-eyre` 0.8.0, depending on `cgp-core` and `eyre` 0.6.14 with the
   `auto-install` and `track-caller` features
 - **`no_std`**: no, because eyre requires `std`
-- **Tests**: the `eyre_*` files, `readme_eyre.rs`, and the shared `swapping_backends.rs` of the
-  `error_backends` target; see [testing.md](testing.md)
+- **Tests**: the `eyre_*` files, `readme_eyre.rs`, and the shared files of the `error_backends`
+  target that [testing.md](testing.md) lists
 
 ## What it provides
 
@@ -22,11 +22,12 @@ and re-exports `eyre::Error`, eyre's own alias for `Report`, as `cgp_error_eyre:
 | Provider | Implements | Accepts | Produces |
 |---|---|---|---|
 | `UseEyreError` | `ErrorTypeProvider` | — | `Error = eyre::Report` |
-| `RaiseEyreError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static`; `Detail: Display + Send + Sync + 'static` | the source converted with `From`; the detail added with `wrap_err` |
+| `RaiseEyreError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static` or a formatted message; `Detail: Display + Send + Sync + 'static` or a formatted message | the source converted with `From`, or a report holding the message's text; the detail, or the message's text, added with `wrap_err` |
 | `DebugEyreError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Debug`; `Detail: Debug` | a new report formatted with `{:?}`; the formatted detail added with `wrap_err` |
 | `DisplayEyreError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Display`; `Detail: Display` | a new report formatted with `{}`; the formatted detail added with `wrap_err` |
 
-Each entry is documented in [reference.md](reference.md). The wiring is the same as for
+Each entry is documented in [reference.md](reference.md), with the per-kind traits `IntoEyreReport`
+and `IntoEyreContext` that `RaiseEyreError` dispatches through. The wiring is the same as for
 [cgp-error-anyhow](../cgp-error-anyhow/README.md#what-it-provides) with the eyre names, and the
 routing rules are in
 [choosing-a-backend.md](../guides/choosing-a-backend.md#routing-each-source-type).
@@ -41,8 +42,9 @@ default handler stays. Without `auto-install`, building a report with no hook in
 "a handler must always be installed if the `auto-install` feature is disabled".
 
 The crate also enables eyre's `track-caller` feature, so the default handler prints a `Location:`
-section naming where the report was built. That is the line that called `raise_error`, because
-`raise_error` is `#[track_caller]` through every impl CGP generates; see
+section naming where the report was built. That is the line that called `raise_error`, for a
+standard error and a formatted message alike, because `raise_error` is `#[track_caller]` through
+every impl CGP generates and through the per-kind conversion; see
 [architecture](../architecture.md#features-no_std-and-dependencies).
 
 ## Who uses it
@@ -52,7 +54,7 @@ are the tests.
 
 ## The catalog
 
-- [reference.md](reference.md): the four providers and the `Error` re-export.
+- [reference.md](reference.md): the four providers, the per-kind traits, and the `Error` re-export.
 - [testing.md](testing.md): what the tests pin, including the handler, and what nothing tests.
 - [issues.md](issues.md): open items.
 

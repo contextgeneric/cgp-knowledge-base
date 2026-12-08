@@ -1,7 +1,8 @@
 # Choosing a backend and routing errors
 
 Pick the backend whose error type the application already uses, and route each source type to the
-raise provider when it is a standard error and to a formatting provider when it is not. This guide
+raise provider when it is a standard error or a formatted message of `#[handle_error]`, and to a
+formatting provider otherwise. This guide
 covers that choice, the per-type routing, the wiring forms, and how to check a downstream project
 against a local change to the crates. The design behind it is in
 [../architecture.md](../architecture.md).
@@ -36,6 +37,7 @@ provider names:
 | Source or detail | Raise with | Wrap with | Why |
 |---|---|---|---|
 | A standard error: `std::io::Error`, `ParseIntError`, `serde_json::Error` | `Raise…` | — | kept intact, so `downcast_ref` and the chain still reach it |
+| A formatted message of `#[handle_error]`: `ArgumentsWithContext`, `FormattedArguments` | `Raise…` | `Raise…` | raised and wrapped as its text; `Display…` rejects it, since it does not implement `Display` |
 | `String`, `&'static str`, or another message | `Display…` | `Display…` or `Raise…` | not a standard error; `{}` prints it without quotes |
 | A type with only `Debug`, such as a `#[derive(Debug)]` struct | `Debug…` | `Debug…` | the only trait it has |
 | A borrowed detail such as a `&'a str` | — | `Display…` or `Debug…` | the `Raise…` wrapper needs `'static` in anyhow and eyre |
@@ -48,7 +50,7 @@ quotation marks included. Prefer `Display…` for anything that is already a mes
 
 A context can wire a backend in any of the forms `delegate_components!` accepts, and the providers
 are the same structs in each. The simplest form wires one provider for every source type, which
-works when every source is a standard error:
+works when every source is a standard error or a formatted message:
 
 ```rust
 delegate_components! {
@@ -73,6 +75,15 @@ delegate_components! {
         ErrorWrapperComponent: RaiseAnyhowError,
     }
 }
+```
+
+An opened raiser looks up every source type in the table, so a context whose code uses
+`#[handle_error]` gives the two message types entries of their own; without them, a call of a
+function that raises a message fails with `E0599`, naming the bounds its context does not satisfy:
+
+```rust
+@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
+@ErrorRaiserComponent.<'a> ArgumentsWithContext<'a, App>: RaiseAnyhowError,
 ```
 
 A context that joins `DefaultNamespace` wires the same entries by the path the error components

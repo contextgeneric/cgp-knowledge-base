@@ -21,6 +21,15 @@ These files cover this crate:
   namespace-path wiring, for each of the three raisers and for the generic `RaiseFrom` over
   `UseType<eyre::Report>`, and wrapping keeps it. With the `#[track_caller]` removed from
   `raise_error`, the test fails with a location inside `raise_eyre_error.rs`.
+- [`eyre_message_location.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/eyre_message_location.rs):
+  a formatted message of either type raised through `RaiseEyreError` records the line that called
+  `raise_error`, and wrapping with a message keeps it. With the `#[track_caller]` removed from
+  `IntoEyreReport::into_eyre_report`, this test and `eyre_location.rs` fail with a location inside
+  `raise_eyre_error.rs`.
+- [`formatted_messages.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/formatted_messages.rs):
+  the standard-error provider of each backend, `RaiseEyreError` here, under the one-line wiring:
+  both message types raise as their text, and both wrap an `io::Error` as the outermost messages
+  above it in `{:#}`.
 - [`eyre_formatting.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/eyre_formatting.rs):
   `DebugEyreError` and `DisplayEyreError` dispatched per type with `open`: a `Debug`-only struct and
   a `String` raise, a formatted report has a one-link chain, and both wrappers stack.

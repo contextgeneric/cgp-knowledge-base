@@ -6,12 +6,14 @@ into a compile error at the wiring site. Check the context first, then read the 
 [`cargo cgp check`](../../../cgp/reference/cargo-cgp.md), which leads with the unmet bound. Each
 section below shows a small program that triggers one mistake, what `cargo cgp check` reports, the
 root cause, and the fix. The outputs were produced by the local cargo-cgp build against the `cgp`
-source on `main`; the anyhow crate stands in for all three, since the providers share their bounds.
+source these documents describe; the anyhow crate stands in for all three, since the providers share
+their bounds.
 
 ## A message routed to the raise provider
 
-The raise provider accepts only standard errors, so a `String` or any other plain message cannot go
-through it. This context sends every source type to `RaiseAnyhowError` and then checks `String`:
+The raise provider accepts standard errors and the formatted messages of `#[handle_error]`, so a
+`String` or another plain message cannot go through it. This context sends every source type to
+`RaiseAnyhowError` and then checks `String`:
 
 ```rust
 delegate_components! {
@@ -28,11 +30,15 @@ check_components! {
 }
 ```
 
-`cargo cgp check` reports `E0277`, "the trait bound `String: Error` is not satisfied", on the check
-entry, with the chain running from `CanRaiseError<String>` for `App` through `ErrorRaiser<String>`
-for `RaiseAnyhowError`. The root cause is the provider's `E: StdError + Send + Sync + 'static`
-bound, which `String` does not meet. Route `String` to the formatting provider instead, with
-`open ErrorRaiserComponent;` and `@ErrorRaiserComponent.String: DisplayAnyhowError`.
+`cargo cgp check` reports `E0277` tagged `[CGP-E001]`, "the trait bound `String: ErrorImplKind` is
+not satisfied", on the check entry, with the root cause `[CGP-E117]` and the chain running from
+`CanRaiseError<String>` for `App` through `ErrorRaiser<String>` for `RaiseAnyhowError`. The root
+cause is the provider's `E: ErrorImplKind` bound: `String` has no kind, since the [kind
+trait](../../../cgp/reference/traits/impl_kind.md)'s blanket impl covers only standard errors and
+nothing declares `String` `IsUnimplemented`. Plain `cargo check` names that blanket impl's unmet
+bound instead, "the trait bound `String: std::error::Error` is not satisfied". Route `String` to the
+formatting provider instead, with `open ErrorRaiserComponent;` and
+`@ErrorRaiserComponent.String: DisplayAnyhowError`.
 
 ## A raiser without its error type
 
@@ -153,7 +159,9 @@ check_components! {
 `cargo cgp check` passes this through as a plain `E0477`, "the type `&'a str` does not fulfill the
 required lifetime", noting that the type must satisfy the static lifetime, on the `LoaderComponent`
 check entry. It carries no dependency chain, so the link to the wrapper has to be inferred: the only
-`'static` bound in reach is `RaiseAnyhowError`'s `Detail: Display + Send + Sync + 'static`. Wire the
+`'static` bound in reach is the `Detail: Display + Send + Sync + 'static` of `IntoAnyhowContext`'s
+impl for displayable details, which `RaiseAnyhowError`'s wrapper requires through
+`DisplayImplKind`. Wire the
 wrapper to `DisplayAnyhowError` or `DebugAnyhowError`, which copy the detail into a string and
 accept a borrow; with `ErrorWrapperComponent: DisplayAnyhowError` the program compiles. The std
 backend has no such bound, since `RaiseBoxedStdError` converts the detail to a string too.

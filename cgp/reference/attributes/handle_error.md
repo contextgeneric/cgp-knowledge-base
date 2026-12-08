@@ -32,7 +32,11 @@ A formatted message carries the context when the function has a receiver, as an
 context holds, such as a session ID. Without a receiver it is a
 [`FormattedArguments`](../types/arguments_with_context.md), which carries none. Both are raised and
 wrapped through `CanRaiseError` and `CanWrapError` like any other source error, so the context's
-wiring decides how a message becomes its error.
+wiring decides how a message becomes its error. Each
+[error backend](../../../projects/error/README.md)'s standard-error provider, such as
+`RaiseAnyhowError`, raises and wraps both types as their text under its one-line wiring, and the
+in-tree [`DisplayError`](../providers/error_providers.md) formats them for a context whose error is
+a `String`.
 
 ## Syntax
 

@@ -28,9 +28,9 @@ traits they implement. The traits, the in-tree generic providers such as `RaiseF
 only what the three crates add.
 
 The three crates share one design, set out in [architecture.md](architecture.md). Each exports a
-provider that sets the error type, a provider that raises a standard error without formatting it,
-and two providers that format any `Debug` or `Display` value into a message, where the last three
-also wrap a detail onto an existing error:
+provider that sets the error type, a provider that raises a standard error without formatting it
+and a formatted message of `#[handle_error]` as its text, and two providers that format any `Debug`
+or `Display` value into a message, where the last three also wrap a detail onto an existing error:
 
 | Crate | Error type | Type provider | Raise | Format with `{:?}` | Format with `{}` | `no_std` |
 |---|---|---|---|---|---|---|
@@ -89,8 +89,9 @@ guides are shared at the project level rather than repeated in each crate, and e
 single `reference.md` in place of a `reference/` directory.
 
 - [architecture.md](architecture.md): the shared design: the four roles, how each maps onto the
-  error components, what a backend adds over the generic providers, the `Send + Sync + 'static`
-  bounds, the namespace paths the components register under, and the feature and `no_std` facts.
+  error components, the raise role's kind dispatch, what a backend adds over the generic providers,
+  the `Send + Sync + 'static` bounds, the namespace paths the components register under, and the
+  feature and `no_std` facts.
 - [guides/](guides/README.md): choosing a backend and routing each source type, and debugging the
   wiring mistakes a backend invites.
 - [cgp-error-anyhow/](cgp-error-anyhow/README.md): `anyhow::Error` as the context's error.

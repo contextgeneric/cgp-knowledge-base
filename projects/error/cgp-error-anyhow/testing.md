@@ -1,7 +1,8 @@
 # Testing cgp-error-anyhow
 
 The crate has no tests of its own; it is tested by the `error_backends` target of the `cgp-tests`
-crate, which runs with the rest of the `cgp` workspace suite. Each file that wires a context also
+crate, and by one file of its `error_handling` target, which run with the rest of the `cgp`
+workspace suite. Each file that wires a context also
 asserts the wiring with `check_components!`, and checks at runtime what the raised and wrapped
 errors print and whether the source survives.
 
@@ -21,6 +22,17 @@ These files cover this crate:
   the standard-error provider of each backend, `RaiseAnyhowError` here, wraps a `u32` and a type of
   the test's own that implements only `Display`, each printed as the outermost message above the
   raised `io::Error`.
+- [`formatted_messages.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/formatted_messages.rs):
+  the standard-error provider of each backend, `RaiseAnyhowError` here, under the one-line wiring:
+  both message types raise as their text, and both wrap an `io::Error` as the outermost messages
+  above it in `{:#}`.
+- [`display_error_messages.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_error_messages.rs):
+  `cgp-error-extra`'s `DisplayError` on both message types: a context whose error is a `String`
+  raises each as its text, and an anyhow context wraps with each through `RaiseAnyhowError` as its
+  `String` wrapper.
+- [`context_details.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/context_details.rs),
+  in the `error_handling` target: a higher-order raiser adds the raising context's session to each
+  `ArgumentsWithContext` before `RaiseAnyhowError` raises it, from a context that borrows.
 - [`display_error_forwarding.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/display_error_forwarding.rs):
   `cgp-error-extra`'s `DisplayError` beside this crate's providers: a `ParseIntError` raises as its
   `Display` text through the `String` raiser, without the source behind it, and a `u32` detail wraps
