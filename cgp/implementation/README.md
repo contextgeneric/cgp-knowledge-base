@@ -317,8 +317,9 @@ synthesized calls inside groups, such as an inline `match`. It rebuilds the stre
 `respan_token_trees`, which gives each token tree the span a closure chooses and keeps a group
 untouched when nothing in it moves; the `span_helpers` target of `cgp-macro-tests` checks that the
 token text survives and that every tree is visited in source order, while the spans themselves can
-be checked only end to end, by the location tests of a macro that uses the helper, since
-`proc-macro2` outside a macro gives every token the same span. Where the originating token is itself
+be checked only end to end, since `proc-macro2` outside a macro gives every token the same span:
+[`#[handle_error]`](asts/attributes/handle_error.md#spans)'s location tests check that each raise and
+wrap records the line of its magic method. Where the originating token is itself
 synthesized and has lost its span (an `@`-path's `PathCons<..>` nest), the evaluated form carries an
 explicit span field forward, as `EvaluatedCheckEntry.span` and `EvaluatedDelegateEntry.span` do; and
 the provider macros reuse the user's own `for` token so the middle of a generated impl header never

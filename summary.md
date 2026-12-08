@@ -107,6 +107,9 @@ it stale.
   preferred way to import a supertrait that contributes methods.
 - [extend_where.md](cgp/reference/attributes/extend_where.md) — add `where` predicates to a
   `#[cgp_fn]` trait's own definition rather than only its impl.
+- [handle_error.md](cgp/reference/attributes/handle_error.md) — raise and wrap a `#[cgp_fn]`
+  function's abstract error through the magic methods `raise_error!`, `.raise_error()`,
+  `.wrap_error()`, and `.raise_and_wrap_error()`, defining *magic method*.
 - [impl_generics.md](cgp/reference/attributes/impl_generics.md) — declare a generic parameter on a
   `#[cgp_fn]` impl alone, inferred from the field an implicit argument reads.
 - [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a same-named
@@ -496,6 +499,8 @@ it stale.
   generated trait.
 - [attributes/extend_where.md](cgp/implementation/asts/attributes/extend_where.md) — adding `where`
   predicates to a generated trait definition.
+- [attributes/handle_error.md](cgp/implementation/asts/attributes/handle_error.md) — rewriting a
+  function's magic methods into error-component calls, with their bound order and spans.
 - [attributes/impl_generics.md](cgp/implementation/asts/attributes/impl_generics.md) — adding generic
   parameters to a `#[cgp_fn]` impl alone, and the failures the compiler catches for it.
 - [attributes/prefix.md](cgp/implementation/asts/attributes/prefix.md) — registering a component into
@@ -1017,8 +1022,8 @@ it stale.
 - [v0-8-0.md](releases/v0-8-0.md) — released 18 November 2026: namespaces and
   paths, the `open` statement, the removal of presets, the `no_std` build and its `alloc` feature,
   the syntax and behavior changes since v0.7.0, and why it is not v0.7.1.
-- [v0-9-0.md](releases/v0-9-0.md) — the release after v0.8.0: the formatted error messages and the
-  kind traits.
+- [v0-9-0.md](releases/v0-9-0.md) — the release after v0.8.0: the `#[handle_error]` attribute, the
+  formatted error messages, and the kind traits.
 
 ## `projects/`
 

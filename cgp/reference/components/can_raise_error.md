@@ -86,6 +86,15 @@ per source type, such as `@ErrorRaiserComponent.String: DisplayEyreError`. The l
 `UseDelegate` table keyed by source type. A context that joins `DefaultNamespace` writes the same
 entries under the prefix, as `@cgp.core.error.ErrorRaiserComponent.io::Error: RaiseEyreError`.
 
+A [`#[cgp_fn]`](../macros/cgp_fn.md) function can call both traits through
+[`#[handle_error]`](../attributes/handle_error.md)'s magic methods instead of naming them: the
+attribute rewrites `raise_error!("fmt", …)`, `.raise_error()`, `.wrap_error("fmt", …)`, and
+`.raise_and_wrap_error::<E>("fmt", …)` into calls of `CanRaiseError` and `CanWrapError` and adds
+their bounds. A formatted message reaches the providers as an
+[`ArgumentsWithContext`](../types/arguments_with_context.md), or a `FormattedArguments` in a function
+without a receiver, so a context wires a raiser and a wrapper for those types as for any source
+error.
+
 Both methods are `#[track_caller]`, and the attribute survives every layer of CGP forwarding. Rust
 applies `#[track_caller]` on a trait method declaration to every impl of that method, and
 `#[cgp_component]` keeps it on the provider trait's declaration. It therefore covers the consumer
@@ -139,6 +148,8 @@ These constructs are the ones `CanRaiseError` and `CanWrapError` work with:
   per-type dispatch.
 - [In-tree error providers](../providers/error_providers.md) and the
   [error backends](../../../projects/error/README.md): ready-made providers.
+- [`#[handle_error]`](../attributes/handle_error.md): the magic methods that call both traits from a
+  `#[cgp_fn]` function.
 - [Modular error handling](../../concepts/modular-error-handling.md): how these components combine
   into CGP's error strategy.
 

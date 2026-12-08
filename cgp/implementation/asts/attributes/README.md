@@ -1,7 +1,8 @@
 # The attribute-modifier AST stacks
 
 The attribute modifiers (`#[uses]`, `#[use_type]`, `#[use_provider]`, `#[extend]`,
-`#[extend_where]`, `#[impl_generics]`, `#[derive_delegate]`, `#[prefix]`, and `#[default_impl]`) are
+`#[extend_where]`, `#[impl_generics]`, `#[handle_error]`, `#[derive_delegate]`, `#[prefix]`, and
+`#[default_impl]`) are
 not standalone macros; each is an `#[…]` attribute that a host macro strips off its input, parses
 into an AST type, and folds into the code it generates. This directory documents one modifier per
 page: each page covers that modifier's AST types, what it parses from, and what it injects into its
@@ -26,6 +27,8 @@ Each modifier has its own page in this directory:
 - [`#[extend]`](extend.md): add *supertrait* bounds to a generated trait.
 - [`#[extend_where]`](extend_where.md): add `where` predicates to a generated trait definition.
 - [`#[impl_generics]`](impl_generics.md): add generic parameters to a `#[cgp_fn]`'s impl alone.
+- [`#[handle_error]`](handle_error.md): import the abstract error and rewrite a function's magic
+  methods into calls of the error components.
 - [`#[derive_delegate]`](derive_delegate.md): generate a `UseDelegate` dispatcher provider impl for
   a component.
 - [`#[prefix]`](prefix.md): register a component into a namespace under a path prefix.
@@ -79,6 +82,7 @@ that consume it:
 | `#[default_impl]` | | ✓ | |
 | `#[prefix]` | ✓ | | |
 | `#[impl_generics]` | | | ✓ |
+| `#[handle_error]` | | | ✓ |
 
 Two of the modifiers in the table above are lowered by their hosts rather than by the pipeline of a
 construct of their own. `CgpComponentAttributes` collects [`#[prefix(...)]`](prefix.md) into

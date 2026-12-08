@@ -123,10 +123,13 @@ Several companion attributes refine the generated code, and each is documented s
   trait definition.
 - [`#[impl_generics(...)]`](../attributes/impl_generics.md) declares generic parameters on the
   generated impl alone.
+- [`#[handle_error]`](../attributes/handle_error.md) imports the abstract error as `Error` and
+  rewrites the body's magic methods, such as `raise_error!`, into calls of the error components.
 
-Each may be repeated, and each parses a comma-separated list inside one attribute. `#[use_provider]`
-is the exception: its argument ends in a `+`-joined bound list, so a comma after it fails with
-``expected `+` `` and a second binding needs a second attribute. `#[uses]` takes ordinary Rust
+Each may be repeated, except `#[handle_error]`, which may appear once. Each parses a
+comma-separated list inside one attribute, except `#[use_provider]`: its argument ends in a
+`+`-joined bound list, so a comma after it fails with ``expected `+` `` and a second binding needs a
+second attribute. `#[uses]` takes ordinary Rust
 traits as readily as CGP ones. An [`#[async_trait]`](async_trait.md) written beneath `#[cgp_fn]` on
 an `async fn` is not a companion attribute but is copied onto both generated items like any
 unrecognized attribute, so the trait declares `-> impl Future` and the impl keeps its `async fn`.
@@ -227,8 +230,11 @@ accepted there alongside a bounded type parameter.
 1. the function's own `where` clause;
 2. a single `Self: …` predicate joining every `#[extend]` bound followed by every `#[uses]` bound;
 3. the `#[extend_where]` predicates;
-4. the implicit-argument `HasField` bounds;
-5. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order.
+4. a single `Self: …` predicate joining the `CanRaiseError` bounds of `#[handle_error]`'s list
+   followed by the bounds its magic methods need, in the order of the calls;
+5. the implicit-argument `HasField` bounds;
+6. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order, with
+   `#[handle_error]`'s `HasErrorType` import among the `#[use_type]` ones.
 
 Two further placements are decided by the macro rather than written by the author:
 
@@ -297,8 +303,9 @@ to these constructs:
   trait share its field-access semantics.
 - The companion attributes [`#[uses]`](../attributes/uses.md), [`#[use_type]`](../attributes/use_type.md),
   [`#[use_provider]`](../attributes/use_provider.md), [`#[extend]`](../attributes/extend.md),
-  [`#[extend_where]`](../attributes/extend_where.md), and
-  [`#[impl_generics]`](../attributes/impl_generics.md) shape what the macro generates.
+  [`#[extend_where]`](../attributes/extend_where.md),
+  [`#[impl_generics]`](../attributes/impl_generics.md), and
+  [`#[handle_error]`](../attributes/handle_error.md) shape what the macro generates.
 - [`#[blanket_trait]`](blanket_trait.md) emits the same style of blanket impl; the difference is that
   `#[cgp_fn]` derives the trait and its body from a function rather than from a trait with default
   methods.

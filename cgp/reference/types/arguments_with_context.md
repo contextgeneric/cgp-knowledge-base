@@ -17,7 +17,9 @@ The two types differ only in whether a context is present, which the type states
 method with a receiver can raise an `ArgumentsWithContext<'_, Self>`, and code without one, such as
 an associated function, a `FormattedArguments`. A provider for messages that need the context then
 implements its raiser only for `ArgumentsWithContext`, and the compiler rejects a wiring that would
-route a context-free message to it.
+route a context-free message to it. [`#[handle_error]`](../attributes/handle_error.md)'s magic methods
+build these messages: an `ArgumentsWithContext` in a function with a receiver, and a
+`FormattedArguments` in one without.
 
 Neither type implements `Display` or `core::error::Error`, and both say so through the
 [kind traits](../traits/impl_kind.md), so one provider can serve them beside every standard error.
@@ -127,6 +129,8 @@ then raises `App::raise_error(ArgumentsWithContext::new(&app, format_args!("disk
 
 - [`CanRaiseError` / `CanWrapError`](../components/can_raise_error.md): the components through
   which a context raises these messages and attaches them as detail.
+- [`#[handle_error]`](../attributes/handle_error.md): the magic methods that raise and wrap with
+  these messages.
 - [`ErrorImplKind` / `DisplayImplKind`](../traits/impl_kind.md): the kind traits that record that
   neither type implements `Error` or `Display`.
 - [Error providers](../providers/error_providers.md): `DebugError` formats either type as its

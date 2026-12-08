@@ -1,0 +1,312 @@
+# `#[handle_error]`
+
+`#[handle_error]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function raise and wrap its context's
+abstract error through *magic methods*, which the macro rewrites into calls of
+[`CanRaiseError` and `CanWrapError`](../components/can_raise_error.md), adding the bounds those
+calls need.
+
+## Purpose
+
+`#[handle_error]` removes the error-handling ceremony from a fallible function. Without it, a
+function that fails imports the abstract error with
+[`#[use_type(HasErrorType.Error)]`](use_type.md), lists every raised source type in
+[`#[uses(...)]`](uses.md), and writes `.map_err(Self::raise_error)` at every fallible call. With it,
+the function writes `Error` in its signature and one short call per failure, and the macro supplies
+the import and the bounds.
+
+A *magic method* is an expression that only looks like a method or macro call: the enclosing macro
+rewrites it before the compiler sees it, as it does an [`#[implicit]`](implicit.md) argument. There
+are four:
+
+- **`raise_error!("fmt", args…)`** raises a formatted message as the function's error.
+- **`expr.raise_error()`** and **`expr.raise_error::<E>()`** raise the error of a `Result` as the
+  function's error, the second naming its source type `E`.
+- **`expr.wrap_error("fmt", args…)`** adds a formatted message to a `Result` whose error is already
+  the function's abstract error, such as the result of another CGP method.
+- **`expr.raise_and_wrap_error::<E>("fmt", args…)`** raises a `Result`'s error as `E`, then wraps
+  it with the message.
+
+A formatted message carries the context when the function has a receiver, as an
+[`ArgumentsWithContext`](../types/arguments_with_context.md), so a raiser can add details the
+context holds, such as a session ID. Without a receiver it is a
+[`FormattedArguments`](../types/arguments_with_context.md), which carries none. Both travel through
+`CanRaiseError` and `CanWrapError` like any other source error, so the context's wiring decides how
+a message becomes its error.
+
+## Syntax
+
+`#[handle_error]` is written beneath `#[cgp_fn]`, bare or with a list of source error types:
+
+```rust
+#[cgp_fn]
+#[handle_error(io::Error, ParseIntError)]
+pub fn load_level(&self, path: &str) -> Result<u32, Error> {
+    let text = std::fs::read_to_string(path).raise_error()?;
+    let level = text.trim().parse::<u32>().raise_error()?;
+    if level > 3 {
+        return Err(raise_error!("{path} sets level {level}"));
+    }
+    Ok(level)
+}
+```
+
+The attribute does three things:
+
+- **The error type:** it imports the context's abstract error as the bare `Error`, as
+  `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`.
+- **The listed types:** each type in its list adds a `CanRaiseError<Type>` bound, which is how an
+  untyped `.raise_error()` gets the bound for its source type.
+- **The magic methods:** each magic method in the body is rewritten, and adds its own bound.
+
+`.raise_error::<E>()` and `.raise_and_wrap_error::<E>(…)` name their source type in a turbofish,
+which adds the `CanRaiseError<E>` bound without listing `E` in the attribute. Without the turbofish,
+the source type is inferred from the `Result`, and its bound must come from the attribute's list or
+another dependency; otherwise the compiler reports the missing `CanRaiseError` on the magic method's
+name.
+
+A message is written as `format!` takes it: a string literal, then its arguments, with inline
+captures such as `{path}` included. The message's arguments run only when the result is an error,
+inside the function's own body, so an `.await` or a `?` among them behaves as it does anywhere else
+in the function. `#[handle_error]` is accepted on `#[cgp_fn]`, and may appear once.
+
+The rewrite reaches every magic method in the function's body, including inside closures and inside
+a macro call whose body parses as comma-separated expressions, such as `vec![…]` or `println!(…)`.
+It leaves these alone:
+
+- **Nested items:** a nested `fn`, `impl`, or other item has its own `Self` and `self`, so its magic
+  methods stay as written.
+- **Path calls:** a call through a path, such as `Wrapper::wrap_error(&w, "detail")`, and a
+  `raise_error!` named by a path, such as `crate::raise_error!`, are not magic methods.
+
+The macro rejects a magic method it cannot rewrite, with a message on the offending token, and
+reports every such call in the function at once:
+
+- a message passed to `.raise_error()`;
+- a turbofish that is empty, holds more than one argument, holds a lifetime, or holds `_`, which
+  cannot appear in a `where` bound;
+- a turbofish on `.wrap_error()`;
+- a missing message, or one that does not start with a string literal;
+- a magic method inside a macro call whose body does not parse as expressions, such as
+  `vec![x.raise_error()?; 2]`;
+- a second `#[handle_error]` on the function.
+
+## Syntax Grammar
+
+The attribute's argument is an optional list of source error types:
+
+```ebnf
+HandleErrorArgs -> ( Type ( `,` Type )* `,`? )?
+```
+
+The magic methods are not part of the attribute's grammar: they are expressions in the function's
+body, whose forms [Purpose](#purpose) lists.
+
+## Expansion
+
+Each magic method expands to an inline `match`, or for `raise_error!` to a direct call, on the error
+traits. `MSG` stands for `ArgumentsWithContext::new(CTX, format_args!(…))` in a function with a
+receiver, where `CTX` is `Borrow::<Self>::borrow(&self)`, and for
+`FormattedArguments::new(format_args!(…))` in one without:
+
+| Written | Expands to | Bound on `Self` |
+| --- | --- | --- |
+| `raise_error!("fmt", …)` | `<Self as CanRaiseError<_>>::raise_error(MSG)` | `for<'__message> CanRaiseError<ArgumentsWithContext<'__message, Self>>`, or `FormattedArguments<'__message>` |
+| `expr.raise_error()` | `match expr { Ok(v) => Ok(v), Err(e) => Err(<Self as CanRaiseError<_>>::raise_error(e)) }` | none |
+| `expr.raise_error::<E>()` | the same, with `CanRaiseError<E>` | `CanRaiseError<E>` |
+| `expr.wrap_error("fmt", …)` | the same `match`, with `Err(<Self as CanWrapError<_>>::wrap_error(e, MSG))` | `for<'__message> CanWrapError<ArgumentsWithContext<'__message, Self>>`, or `FormattedArguments<'__message>` |
+| `expr.raise_and_wrap_error::<E>("fmt", …)` | the `wrap_error` `match`, with `<Self as CanRaiseError<E>>::raise_error(e)` in place of `e` | `CanRaiseError<E>`, then the wrap bound |
+
+`CTX` borrows the context from any receiver: `&self`, `&mut self`, `self`, `mut self`,
+`self: &Self`, and `self: Box<Self>` all give a `&Self`. Given this function:
+
+```rust
+#[cgp_fn]
+#[handle_error]
+pub fn parse_level(&self, text: &str) -> Result<u32, Error> {
+    let level = text.parse::<u32>().raise_and_wrap_error::<ParseIntError>("parsing {text}")?;
+    if level > 3 {
+        return Err(raise_error!("level {level} is above 3"));
+    }
+    Ok(level)
+}
+```
+
+the macro generates the trait with `HasErrorType` as a supertrait, and an impl whose `where` clause
+holds the bounds in the order of the calls that need them, each once:
+
+```rust
+pub trait ParseLevel: HasErrorType {
+    fn parse_level(&self, text: &str) -> Result<u32, <Self as HasErrorType>::Error>;
+}
+
+impl<__Context__> ParseLevel for __Context__
+where
+    Self: CanRaiseError<ParseIntError>
+        + for<'__message> CanWrapError<ArgumentsWithContext<'__message, Self>>
+        + for<'__message> CanRaiseError<ArgumentsWithContext<'__message, Self>>,
+    Self: HasErrorType,
+{
+    fn parse_level(&self, text: &str) -> Result<u32, <Self as HasErrorType>::Error> {
+        let level = match text.parse::<u32>() {
+            Ok(__value__) => Ok(__value__),
+            Err(__error__) => Err(<Self as CanWrapError<_>>::wrap_error(
+                <Self as CanRaiseError<ParseIntError>>::raise_error(__error__),
+                ArgumentsWithContext::new(
+                    Borrow::<Self>::borrow(&self),
+                    format_args!("parsing {text}"),
+                ),
+            )),
+        }?;
+        if level > 3 {
+            return Err(<Self as CanRaiseError<_>>::raise_error(ArgumentsWithContext::new(
+                Borrow::<Self>::borrow(&self),
+                format_args!("level {level} is above 3"),
+            )));
+        }
+        Ok(level)
+    }
+}
+```
+
+The real expansion names every CGP item through `::cgp::macro_prelude` and every standard one
+through `::core`, so it compiles without the prelude in scope. The bounds of the attribute's list
+come first, then those of the body. The `where` clause places them after the `#[uses]` and
+`#[extend_where]` predicates, as [`#[cgp_fn]`](../macros/cgp_fn.md#expansion) records.
+
+The expansion keeps the user's line in its spans, so locations and errors point at the magic
+method rather than at `#[cgp_fn]`:
+
+- **Locations:** `raise_error` and `wrap_error` are `#[track_caller]`, and every raise and wrap a
+  magic method makes records the line of the magic method's call as its location, for both halves
+  of `.raise_and_wrap_error`.
+- **Missing bounds inside the body:** the generated call's method name and its `Self` carry the
+  span of the magic method's name, so a bound the function lacks, such as an untyped `.raise_error()`
+  whose source type nothing lists, is reported on that name.
+- **Missing bounds at a call site:** each bound carries the span of the `.` or `!` of the first
+  call that needs it, so the compiler's note "unsatisfied trait bound introduced here" points at
+  that call when a context lacks a raiser.
+
+## Examples
+
+A context wires a provider for each message type and source error, and the magic methods raise
+through them. This context's error is a `String`, and its providers format each source:
+
+```rust
+use cgp::core::error::{
+    ErrorRaiser, ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapper,
+    ErrorWrapperComponent,
+};
+use cgp::prelude::*;
+
+#[derive(HasField)]
+pub struct App {
+    pub name: String,
+}
+
+#[cgp_impl(new FormatMessage)]
+impl<'a> ErrorRaiser<ArgumentsWithContext<'a, App>> for App {
+    fn raise_error(message: ArgumentsWithContext<'a, App>) -> String {
+        format!("[{}] {}", message.context.name, message.arguments)
+    }
+}
+
+#[cgp_impl(new WrapMessage)]
+impl<'a> ErrorWrapper<ArgumentsWithContext<'a, App>> for App {
+    fn wrap_error(error: String, detail: ArgumentsWithContext<'a, App>) -> String {
+        format!("[{}] {}: {error}", detail.context.name, detail.arguments)
+    }
+}
+
+delegate_components! {
+    App {
+        open ErrorRaiserComponent;
+
+        ErrorTypeProviderComponent: UseType<String>,
+        ErrorWrapperComponent: WrapMessage,
+        @ErrorRaiserComponent.<'a> ArgumentsWithContext<'a, App>: FormatMessage,
+    }
+}
+
+#[cgp_fn]
+#[handle_error]
+pub fn check_code(&self, code: u32) -> Result<u32, Error> {
+    if code == 0 {
+        Ok(code)
+    } else {
+        Err(raise_error!("code {code}"))
+    }
+}
+
+#[cgp_fn]
+#[uses(CheckCode)]
+#[handle_error]
+pub fn check_twice(&self, code: u32) -> Result<u32, Error> {
+    self.check_code(code).wrap_error("checking {code} twice")
+}
+```
+
+`App { name: "app".to_owned() }.check_twice(7)` returns
+`Err("[app] checking 7 twice: [app] code 7")`: `raise_error!` raises the message with the context
+through `FormatMessage`, and `.wrap_error` wraps the abstract error that `check_code` returned,
+rather than raising it again.
+
+## Related constructs
+
+These constructs are the ones `#[handle_error]` works with:
+
+- [`CanRaiseError` and `CanWrapError`](../components/can_raise_error.md): the components every magic
+  method calls.
+- [`ArgumentsWithContext` and `FormattedArguments`](../types/arguments_with_context.md): the
+  formatted messages a magic method raises or wraps with.
+- [`HasErrorType`](../components/has_error_type.md): the abstract error the attribute imports as
+  `Error`.
+- [`#[use_type]`](use_type.md): the import mechanism behind the bare `Error`.
+- [`#[uses]`](uses.md): the general form of the bounds the attribute adds.
+- [`#[cgp_fn]`](../macros/cgp_fn.md): the host.
+- [Modular error handling](../../concepts/modular-error-handling.md): how the error components combine
+  into CGP's error strategy.
+
+## Known issues
+
+**An explicit `#[use_type(HasErrorType.Error)]` beside `#[handle_error]` is rejected.** The attribute
+adds its own import of `HasErrorType.Error`, so a second import of the same alias fails with
+`Multiple abstract types cannot share the same identifier or alias` on the `#[cgp_fn]` line. The
+pinned form `#[use_type(HasErrorType.{Error = AppError})]` clashes the same way. The correct
+behavior is to add the import only when the function lacks one.
+
+**A turbofish type declared inside the body cannot be named.** The bound a turbofish adds lands on
+the impl, outside the function's body, where a type the body declares or imports is out of scope, so
+`.raise_error::<LocalError>()` with a body-local `LocalError` fails with
+``E0425 cannot find type `LocalError` in this scope`` on the user's type. Declare or import the type
+at the module's level.
+
+**Every method call with a magic method's name is rewritten.** The rewrite recognizes a magic method
+by its name alone, so a type's own method named `wrap_error`, called with method syntax, becomes the
+error-handling `match`, and fails to type-check, as `Wrapper.wrap_error("detail")` does with
+``E0308 mismatched types``. Call such a method through its path, as
+`Wrapper::wrap_error(&Wrapper, "detail")`, which the rewrite leaves alone.
+
+**A message cannot borrow the context from a pinned receiver.** The context expression borrows
+through `Borrow<Self>`, which `Pin<&mut Self>` does not implement, so a message in a function with a
+`self: Pin<&mut Self>` receiver fails with
+``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on the magic
+method's `.` or `!`. A magic method without a message, such as `.raise_error()`, is unaffected.
+
+**A user's `macro_rules! raise_error` is not called in a `#[handle_error]` function.** The rewrite
+treats every bare `raise_error!` in the body as the magic method, whatever macro is in scope. A
+nested item still calls the user's macro, since the rewrite skips nested items.
+
+## Source
+
+- The visitor that rewrites the magic methods:
+  [crates/macros/cgp-macro-core/src/visitors/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/handle_error.rs)
+  (`desugar_error_handlers`).
+- Parsing the attribute and its source-type bounds:
+  [crates/macros/cgp-macro-core/src/types/attributes/handle_error/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/handle_error/).
+- Collecting it on `#[cgp_fn]`:
+  [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
+- Injecting the bounds and the error import:
+  [crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs).
+- Implementation document (the visitor, the bound order, the spans, and the index of tests and
+  snapshots):
+  [implementation/asts/attributes/handle_error.md](../../implementation/asts/attributes/handle_error.md).

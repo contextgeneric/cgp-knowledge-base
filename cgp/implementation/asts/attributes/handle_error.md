@@ -1,0 +1,132 @@
+# `#[handle_error]`: the AST stack
+
+`#[handle_error]` imports a `#[cgp_fn]` function's abstract error as `Error` and rewrites the
+function's magic methods into calls of `CanRaiseError` and `CanWrapError`, adding the bounds they
+need. It is a modifier attribute that `#[cgp_fn]`'s collector gathers, and the shared collection
+mechanism lives in the [attribute-modifier overview](README.md). This page covers the attribute's
+AST type, the visitor that rewrites the body, and what the host injects. For the user-facing syntax,
+expansion, and known issues, read the reference document
+[reference/attributes/handle_error.md](../../../reference/attributes/handle_error.md).
+
+## `HandleErrorAttribute`
+
+The attribute parses into `HandleErrorAttribute`, which holds the comma-separated list of source
+error types written in its argument, empty for a bare `#[handle_error]`. Its `to_bounds` turns each
+type into a `CanRaiseError<Type>` bound through `to_source_error_bounds`.
+`FunctionAttributes::parse` stores it in an `Option`, and rejects a second `#[handle_error]` on the
+same function with `handle_error attribute can only be defined once`. `use_error_type_attribute`
+builds the `#[use_type(HasErrorType.Error)]` import the host adds for it.
+
+## The visitor
+
+`desugar_error_handlers` rewrites the magic methods of one function body and returns the bounds they
+need. It takes the body, the function's receiver, whose presence alone decides the message type, and
+a `QualifiedSelf`, the type the expansion names as the context: `QualifiedSelf::SelfType` emits
+`Self`, as `#[cgp_fn]` passes, and `QualifiedSelf::Type` emits a given context type in its place. The
+visitor, `ErrorHandlingVisitor`, makes these choices:
+
+- **Order:** it rewrites an expression's receiver and arguments before the expression, so a chained
+  call such as `x.raise_error::<A>().wrap_error("…")` rewrites the inner call first.
+- **Bounds:** it collects them in a `Vec` without duplicates, in the order of the calls that need
+  them, so the `where` clause is the same on every run.
+- **Nested items:** its `visit_item_mut` does nothing, so a nested item, which has its own `Self`,
+  keeps its magic methods, as the `replace_self` visitors skip nested items too.
+- **Statement macros:** a `raise_error!` in statement position, such as a body's tail, parses as a
+  statement macro, and `visit_stmt_mut` turns it into an expression first.
+- **Macro bodies:** `visit_macro_mut` looks for a magic name at any depth of a macro's tokens: a
+  magic method's name after a `.`, or a bare `raise_error` before a `!`. A body without one stays
+  as written. A body with one is parsed as comma-separated expressions, rewritten, and re-emitted,
+  and a body that does not parse is rejected on the magic name.
+- **Errors:** it combines every rejection with `syn::Error::combine` and keeps walking, so the
+  compiler reports each malformed call at once.
+
+Each magic method's expansion is built with `parse_internal!`, every CGP item through an `exports`
+marker, and the `match` arms bind `__value__` and `__error__`. The message bounds use the binder
+`for<'__message>`, whose double-underscore name cannot shadow a lifetime the function declares, as
+`'a` on a `&'a self` receiver would. The `match` is built with a placeholder scrutinee that the
+receiver replaces on the parsed `ExprMatch`, so printing it adds the parentheses a struct-literal
+receiver needs.
+
+## Spans
+
+The expansion's spans keep locations and carets on the magic method rather than on `#[cgp_fn]`:
+
+- **The name:** the generated call's method name, and its self type through
+  `QualifiedSelf::respanned`, take the span of the magic method's name, or of `raise_error!`'s name,
+  so a missing bound inside the body is reported there.
+- **The rest:** `override_synthesized_span_deep` moves every other synthesized token, at every depth,
+  onto the call's `.` or `raise_error!`'s `!`, so the `#[track_caller]` location of the call nested
+  in a `match` arm is the user's line. The user's own tokens, such as the receiver and the message,
+  keep their spans.
+- **`.raise_and_wrap_error`:** the outer `wrap_error` call takes the name's spans, and the inner
+  `raise_error` call stays synthesized and moves onto the `.`.
+- **The bounds:** each bound's synthesized tokens move onto the `.` or `!` of the first call that
+  needs it, so the compiler's note "unsatisfied trait bound introduced here" points at that call.
+  The `.` and `!` are tokens no name resolves to, as `override_synthesized_span_deep`'s precondition
+  requires.
+
+## What the host injects
+
+`#[cgp_fn]` lowers the attribute in `PreprocessedItemCgpFn`:
+
+- **The trait:** `to_item_trait` adds the `HasErrorType.Error` import to the `#[use_type]` list,
+  which makes `HasErrorType` the trait's supertrait and rewrites the bare `Error` in the signature.
+- **The impl:** `to_item_impl` adds the same import, then calls `desugar_error_handlers` with
+  `QualifiedSelf::SelfType` and the function's receiver. It joins the attribute's bounds, then the
+  body's bounds not already among them, into one `Self:` predicate, placed after the `#[extend]`,
+  `#[uses]`, and `#[extend_where]` predicates and before the implicit-argument bounds.
+
+## Tests
+
+The unit tests drive `desugar_error_handlers` directly, and compare its output with expressions
+written from the expansion table as token text:
+
+- [error_handling_desugar/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/expansion.rs)
+  checks every magic-method form, `raise_error!` at a body's tail and inside an expression included,
+  against every receiver form and none, under `QualifiedSelf::SelfType` and two
+  `QualifiedSelf::Type` contexts.
+- [error_handling_desugar/bound_order.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/bound_order.rs)
+  checks that the bounds follow the order of the calls that need them, each once, through repeats
+  and a call nested in another's message.
+- [error_handling_desugar/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/scope.rs)
+  checks that a nested item and path calls stay as written, that a macro body is rewritten only when
+  it holds a magic method, and that a closure is rewritten.
+- [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
+  pins each rejection with its message: a message on `.raise_error()`, an empty, doubled, lifetime,
+  or `_` turbofish, a turbofish on `.wrap_error()`, a missing or non-literal message, a magic method
+  in a macro body that does not parse, and a second `#[handle_error]`, and checks that every
+  rejection in a body is reported.
+
+The integration tests run `#[handle_error]` functions on contexts with test-local error providers:
+
+- [error_handling/magic_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/magic_methods.rs)
+  runs each magic method end to end, with a receiver, where the message carries the context, and
+  without one, where it does not.
+- [error_handling/locations.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/locations.rs)
+  checks that every raise and wrap records the line of its magic method, for both halves of
+  `.raise_and_wrap_error`.
+- [error_handling/evaluation.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/evaluation.rs)
+  checks that a message's arguments run only on the error path, with an `.await` among them in an
+  `async fn` whose future is `Send`, and that a `?` among them returns from the function.
+- [error_handling/hygiene.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/hygiene.rs)
+  compiles a function without a receiver in a module that does not import the prelude.
+- [error_handling/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/scope.rs)
+  runs a magic method inside `vec![…]`, a nested item's own `raise_error!`, and a path call to a
+  method named `wrap_error`.
+- [error_handling/basic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/basic.rs)
+  defines three functions that use the magic methods, without calling them.
+
+The `#[cgp_fn]` snapshot that uses every magic method is indexed in
+[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots).
+
+## Source
+
+- `HandleErrorAttribute`, `to_source_error_bounds`, and `use_error_type_attribute` are in
+  [cgp-macro-core/src/types/attributes/handle_error/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/handle_error/).
+- `desugar_error_handlers`, `ErrorHandlingVisitor`, and `QualifiedSelf` are in
+  [cgp-macro-core/src/visitors/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/handle_error.rs).
+- `override_synthesized_span_deep` is in
+  [cgp-macro-core/src/functions/override_span.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/override_span.rs).
+- The collector is `FunctionAttributes` in
+  [function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs),
+  and the host that drives it is [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).

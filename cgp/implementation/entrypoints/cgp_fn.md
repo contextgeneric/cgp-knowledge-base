@@ -34,7 +34,9 @@ The macro moves through two stages, each a method on the AST type the previous o
   body, splits the companion attributes (`#[uses]`, `#[extend]`, `#[use_type]`, and the rest) out of
   the raw attribute list, and moves the function's generics aside.
 - **to_items** renders the two output items: the trait carrying the method signature, then the
-  blanket impl over `__Context__` carrying the body.
+  blanket impl over `__Context__` carrying the body. With
+  [`#[handle_error]`](../asts/attributes/handle_error.md), both items gain the error import, and the
+  impl's body has its magic methods rewritten, with their bounds joined into one `Self:` predicate.
 
 ## Generated items
 
@@ -269,6 +271,10 @@ belong to this entrypoint:
   [use_type_fn_nested_foreign.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_fn_nested_foreign.rs),
   where it adds a `Scalar: Copy` bound (rewritten to the two-hop path) alongside the `#[use_type]`
   imports.
+- [error_handling/expand_cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/expand_cgp_fn.rs):
+  `#[handle_error]` with a listed source type and every magic method once: each becomes its inline
+  `match` or direct call, the `where` clause lists the attribute's bound and then the body's in the
+  order of first use, once each, and the trait gains `HasErrorType`.
 
 ## Tests
 
@@ -295,6 +301,9 @@ compile of the file is itself the wiring check. The runtime assertions worth cal
   checks an `MRef<'_, T>` implicit, the one reference-shaped mode with no mutable mirror: it reads a
   plain `T` field, wraps the borrow as `MRef::Ref(..)`, and stays a shared `HasField` read even
   under a `&mut self` receiver, which the second function in the file pins.
+- The `error_handling` target runs `#[handle_error]` functions end to end, including where their
+  errors record their location and when a message's arguments run;
+  [asts/attributes/handle_error.md](../asts/attributes/handle_error.md#tests) indexes its files.
 
 The failure cases pin the inputs `#[cgp_fn]` refuses during expansion, each asserting the entrypoint
 returns `Err`:
@@ -308,6 +317,9 @@ returns `Err`:
   and so requires `&mut self`, and an `Option<&[u8]>` argument, rejected with its message because it
   would read an unsized `Option<[u8]>` field. It also pins the raw-function-name panic from Known
   issues, as a `#[should_panic]` test rather than a rejection.
+- [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
+  covers the magic-method calls `#[handle_error]` rejects and a second `#[handle_error]`, each with
+  its message.
 
 ## Source
 
