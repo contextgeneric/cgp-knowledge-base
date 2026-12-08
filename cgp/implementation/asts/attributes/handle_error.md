@@ -163,8 +163,8 @@ and one with an error backend:
   compiles a function with a receiver, one without, and a provider in a module that does not import
   the prelude.
 - [error_handling/impl_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/impl_generics.rs)
-  runs a function beside `#[impl_generics]`, whose message formats an implicit argument of the
-  impl-only type.
+  runs a function that also carries `#[impl_generics]`, and whose message formats an implicit
+  argument of the impl-only type.
 - [error_handling/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/scope.rs)
   runs a magic method inside `vec![…]`, a nested item's own `raise_error!`, and a path call to a
   method named `wrap_error`.
@@ -172,7 +172,7 @@ and one with an error backend:
   raises a message from a context that borrows, through a higher-order raiser that adds the context's
   session before `RaiseAnyhowError` raises it.
 
-Two build checks cover the expansion outside the integration targets:
+Build checks outside the integration targets cover the expansion:
 
 - [cgp-no-std-tests/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-no-std-tests/src/lib.rs)
   builds a `#[handle_error]` function for `x86_64-unknown-none`, with and without `alloc`.
