@@ -237,9 +237,9 @@ belong to this entrypoint:
   path without its generic arguments, and a higher-order provider over `super::components::Greeter`,
   whose inner provider's `IsProviderFor` counterpart names the key by that path too.
 - [error_handling/expand_cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/expand_cgp_impl.rs):
-  a `#[handle_error]` provider with the bare header that uses each magic method once, showing
-  `__Context__` in place of `Self` in each call and the bounds in order of first use on the provider
-  impl and its `IsProviderFor` impl.
+  a `#[handle_error]` provider with the bare header and two methods that use every magic method,
+  showing `__Context__` in place of `Self` in each call, and the bounds in order of first use across
+  the methods, once each, on the provider impl and its `IsProviderFor` impl.
 
 The `#[cgp_impl(Self)]` bare-impl passthrough has no snapshot yet.
 

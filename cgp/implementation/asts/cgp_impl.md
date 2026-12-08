@@ -140,6 +140,8 @@ parameter into the registration impl, where nothing constrains it, so the expans
 
 - The stage transforms are exercised end to end by the `snapshot_cgp_impl!` expansion snapshots and
   the behavioral tests indexed in the [entrypoint document](../entrypoints/cgp_impl.md).
+- [error_handling_desugar/qualified_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/qualified_self.rs)
+  checks `ItemCgpImpl::qualified_self` for each header form.
 
 ## Source
 

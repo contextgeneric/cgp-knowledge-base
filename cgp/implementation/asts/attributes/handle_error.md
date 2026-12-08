@@ -111,8 +111,8 @@ text is the same either way.
 
 ## Tests
 
-The unit tests drive `desugar_error_handlers` directly, and compare its output with expressions
-written from the expansion table as token text:
+The unit tests drive `desugar_error_handlers` and the lowering's shared functions directly, and
+compare their output with expressions written from the expansion table as token text:
 
 - [error_handling_desugar/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/expansion.rs)
   checks every magic-method form, `raise_error!` at a body's tail and inside an expression included,
@@ -121,6 +121,13 @@ written from the expansion table as token text:
 - [error_handling_desugar/bound_order.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/bound_order.rs)
   checks that the bounds follow the order of the calls that need them, each once, through repeats
   and a call nested in another's message.
+- [error_handling_desugar/desugar_body.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/desugar_body.rs)
+  checks that `desugar_body` puts the listed source errors' bounds first, in the attribute's order,
+  and joins the body's bounds once each, a listed type named again in a turbofish included.
+- [error_handling_desugar/qualified_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/qualified_self.rs)
+  checks the context type `ItemCgpImpl::qualified_self` reads from each `#[cgp_impl]` header form,
+  which no integration test can tell apart, since the provider rewrite turns an emitted `Self` into
+  the same text.
 - [error_handling_desugar/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/error_import.rs)
   checks that `add_error_import` adds the import exactly when no spec imports the error type for
   `Self` or takes the alias `Error`, an import with `in Context` included.
