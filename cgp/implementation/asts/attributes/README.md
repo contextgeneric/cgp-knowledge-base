@@ -59,9 +59,10 @@ An unrecognized attribute is never an error: a collector that does not match an 
 identifier pushes it back onto a `raw_attributes` list (or straight back onto the item, for the
 component collector), which the host re-attaches to the generated code. This is what lets
 `#[async_trait]`, `#[allow(...)]`, and any other foreign attribute ride through a host macro
-untouched. The one exception is `#[uses(...)]` on a trait definition: the component collector
-recognizes it to reject it, with a message naming `#[extend(...)]`, since a provider's dependency
-attribute there is a mistake rather than a foreign attribute.
+untouched. The exceptions are `#[uses(...)]` and `#[handle_error]` on a trait definition: the
+component collector recognizes each to reject it, `#[uses(...)]` with a message naming
+`#[extend(...)]` and `#[handle_error]` with one naming the hosts that take it, since a provider's
+dependency attribute or a body rewrite there is a mistake rather than a foreign attribute.
 
 ## Which host accepts which modifier
 

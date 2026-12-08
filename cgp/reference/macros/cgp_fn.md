@@ -234,7 +234,7 @@ accepted there alongside a bounded type parameter.
    followed by the bounds its magic methods need, in the order of the calls;
 5. the implicit-argument `HasField` bounds;
 6. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order, with
-   `#[handle_error]`'s `HasErrorType` import among the `#[use_type]` ones.
+   `#[handle_error]`'s `HasErrorType` import, when it adds one, among the `#[use_type]` ones.
 
 Two further placements are decided by the macro rather than written by the author:
 

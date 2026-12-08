@@ -2,8 +2,8 @@
 
 `#[handle_error]` imports a `#[cgp_fn]` function's abstract error as `Error` and rewrites the
 function's magic methods into calls of `CanRaiseError` and `CanWrapError`, adding the bounds they
-need. It is a modifier attribute that `#[cgp_fn]`'s collector gathers, and the
-[attribute-modifier overview](README.md) describes the shared collection mechanism. This page covers the attribute's
+need. It is a modifier attribute that `#[cgp_fn]`'s collector gathers and the component collector
+rejects, and the [attribute-modifier overview](README.md) describes the shared collection mechanism. This page covers the attribute's
 AST type, the visitor that rewrites the body, and what the host injects. For the user-facing syntax,
 expansion, and known issues, read the reference document
 [reference/attributes/handle_error.md](../../../reference/attributes/handle_error.md).
@@ -11,11 +11,21 @@ expansion, and known issues, read the reference document
 ## `HandleErrorAttribute`
 
 The attribute parses into `HandleErrorAttribute`, which holds the comma-separated list of source
-error types written in its argument, empty for a bare `#[handle_error]`. Its `to_bounds` turns each
-type into a `CanRaiseError<Type>` bound through `to_source_error_bounds`.
-`FunctionAttributes::parse` stores it in an `Option`, and rejects a second `#[handle_error]` on the
-same function with `handle_error attribute can only be defined once`. `use_error_type_attribute`
-builds the `#[use_type(HasErrorType.Error)]` import the host adds for it.
+error types written in its argument, empty for a bare `#[handle_error]`. A host that takes the
+attribute lowers it through three shared functions:
+
+- **`HandleErrorAttribute::parse_into`:** parses the attribute into the collector's `Option`, and
+  rejects a second `#[handle_error]` on the same item with
+  `handle_error attribute can only be defined once`.
+- **`HandleErrorAttribute::desugar_body`:** desugars one body through `desugar_error_handlers` and
+  returns its bounds: a `CanRaiseError<Type>` bound for each listed type, through
+  `to_source_error_bounds`, then the body's bounds not already among them.
+- **`add_error_import`:** adds the `#[use_type(HasErrorType.Error)]` import that
+  `use_error_type_attribute` builds, unless a spec already imports `Error` from a trait named
+  `HasErrorType`, under any alias, or another spec takes the alias `Error`.
+
+`CgpComponentAttributes`, the collector of the trait macros, rejects the attribute with a message
+naming the hosts that take it.
 
 ## The visitor
 
@@ -67,14 +77,16 @@ The expansion's spans keep locations and carets on the magic method rather than 
 
 ## What the host injects
 
-`#[cgp_fn]` lowers the attribute in `PreprocessedItemCgpFn`:
+`#[cgp_fn]` lowers the attribute once, in `ItemCgpFn::preprocess`, after the implicit arguments'
+bindings are prepended to the body:
 
-- **The trait:** `to_item_trait` adds the `HasErrorType.Error` import to the `#[use_type]` list,
-  which makes `HasErrorType` the trait's supertrait and rewrites the bare `Error` in the signature.
-- **The impl:** `to_item_impl` adds the same import, then calls `desugar_error_handlers` with
-  `QualifiedSelf::SelfType` and the function's receiver. It joins the attribute's bounds, then the
-  body's bounds not already among them, into one `Self:` predicate, placed after the `#[extend]`,
-  `#[uses]`, and `#[extend_where]` predicates and before the implicit-argument bounds.
+- **The import:** `add_error_import` adds the error import to the `#[use_type]` list, which both
+  `to_item_trait` and `to_item_impl` apply, so `HasErrorType` becomes the trait's supertrait and the
+  bare `Error` is rewritten in the signature and the body.
+- **The body:** `desugar_body` desugars the function's body with `QualifiedSelf::SelfType` and its
+  receiver, and `PreprocessedItemCgpFn` keeps the bounds in `error_bounds`.
+- **The impl:** `to_item_impl` joins those bounds into one `Self:` predicate, placed after the
+  `#[extend]`, `#[uses]`, and `#[extend_where]` predicates and before the implicit-argument bounds.
 
 ## Tests
 
@@ -88,6 +100,9 @@ written from the expansion table as token text:
 - [error_handling_desugar/bound_order.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/bound_order.rs)
   checks that the bounds follow the order of the calls that need them, each once, through repeats
   and a call nested in another's message.
+- [error_handling_desugar/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/error_import.rs)
+  checks that `add_error_import` adds the import exactly when no spec imports the error type or takes
+  the alias `Error`.
 - [error_handling_desugar/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/scope.rs)
   checks that a nested item and path calls stay as written, that a macro body is rewritten only when
   it holds a magic method, which a plain `wrap_error` name or a path-qualified `raise_error!` is not, that a closure is rewritten, and that a struct literal in the receiver is
@@ -95,8 +110,9 @@ written from the expansion table as token text:
 - [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   pins each rejection with its message: a message on `.raise_error()`, an empty, doubled, lifetime,
   or `_` turbofish, a turbofish on `.wrap_error()`, a missing or non-literal message, a magic method
-  in a macro body that does not parse, a `raise_error!` body that does not parse, and a second
-  `#[handle_error]`, and checks that every rejection in a body is reported.
+  in a macro body that does not parse, a `raise_error!` body that does not parse, a second
+  `#[handle_error]`, and the attribute on each trait macro, and checks that every rejection in a body
+  is reported.
 
 The integration tests run `#[handle_error]` functions on contexts with test-local error providers:
 
@@ -110,6 +126,8 @@ The integration tests run `#[handle_error]` functions on contexts with test-loca
 - [error_handling/evaluation.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/evaluation.rs)
   checks that a message's arguments run only on the error path, with an `.await` among them in an
   `async fn` whose future is `Send`, and that a `?` among them returns from the function.
+- [error_handling/error_import.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/error_import.rs)
+  runs functions that import the error type themselves, plainly, pinned, and under an alias.
 - [error_handling/hygiene.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/hygiene.rs)
   compiles a function with a receiver and one without in a module that does not import the prelude.
 - [error_handling/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/scope.rs)
@@ -121,7 +139,8 @@ The `#[cgp_fn]` snapshot that uses every magic method is indexed in
 
 ## Source
 
-- `HandleErrorAttribute`, `to_source_error_bounds`, and `use_error_type_attribute` are in
+- `HandleErrorAttribute`, `add_error_import`, `to_source_error_bounds`, and
+  `use_error_type_attribute` are in
   [cgp-macro-core/src/types/attributes/handle_error/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/handle_error/).
 - `desugar_error_handlers`, `ErrorHandlingVisitor`, and `QualifiedSelf` are in
   [cgp-macro-core/src/visitors/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/handle_error.rs).
@@ -129,4 +148,6 @@ The `#[cgp_fn]` snapshot that uses every magic method is indexed in
   [cgp-macro-core/src/functions/override_span.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/override_span.rs).
 - The collector is `FunctionAttributes` in
   [function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs),
-  and the host that drives it is [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).
+  and the host that drives it is [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md); the
+  rejection is in `CgpComponentAttributes`, in
+  [cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).

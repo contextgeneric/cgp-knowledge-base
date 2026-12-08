@@ -32,11 +32,13 @@ The macro moves through two stages, each a method on the AST type the previous o
   name (the attribute identifier, or the function name converted to PascalCase), extracts the
   `#[implicit]` arguments out of the signature and prepends their field-reading bindings to the
   body, splits the companion attributes (`#[uses]`, `#[extend]`, `#[use_type]`, and the rest) out of
-  the raw attribute list, and moves the function's generics aside.
+  the raw attribute list, lowers [`#[handle_error]`](../asts/attributes/handle_error.md#what-the-host-injects)
+  when present, and moves the function's generics aside.
 - **to_items** renders the two output items: the trait carrying the method signature, then the
   blanket impl over `__Context__` carrying the body. With
-  [`#[handle_error]`](../asts/attributes/handle_error.md), both items gain the error import, and the
-  impl's body has its magic methods rewritten, with their bounds joined into one `Self:` predicate.
+  [`#[handle_error]`](../asts/attributes/handle_error.md), both items apply the error import that
+  preprocess added, and the impl joins the bounds of the rewritten magic methods into one `Self:`
+  predicate.
 
 ## Generated items
 

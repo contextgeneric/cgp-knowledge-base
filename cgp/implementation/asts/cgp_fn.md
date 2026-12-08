@@ -17,14 +17,17 @@ Its `preprocess` step does all the up-front work that the emit stage assumes is 
 resolves the trait name (the attribute identifier, or the function name run through
 `to_camel_case_str` to PascalCase), moves the function's visibility aside so the trait can carry it,
 extracts the `#[implicit]` arguments and prepends their field-reading `let` bindings to the body,
-parses the companion attributes into a `FunctionAttributes` record, and takes the function's
-generics out into a separate field. Everything it produces is packaged into `PreprocessedItemCgpFn`.
+parses the companion attributes into a `FunctionAttributes` record, lowers
+[`#[handle_error]`](attributes/handle_error.md#what-the-host-injects) when present, which adds its
+error import to the record and rewrites the body's magic methods, and takes the function's generics
+out into a separate field. Everything it produces is packaged into `PreprocessedItemCgpFn`.
 
 ## `PreprocessedItemCgpFn`
 
 `PreprocessedItemCgpFn` owns the emit stage. It holds the resolved trait name, the normalized
 `ItemFn` (implicit arguments already removed, body bindings already prepended), the parsed
-`ImplicitArgFields`, the `FunctionAttributes`, the saved visibility, and the saved generics. Its
+`ImplicitArgFields`, the `FunctionAttributes`, the bounds `#[handle_error]` needs in `error_bounds`,
+the saved visibility, and the saved generics. Its
 `to_items` produces the two output items by calling `to_item_trait` and `to_item_impl`.
 
 `to_item_trait` builds the trait: it wraps the function's signature as a `TraitItemFn` with no body,
@@ -35,8 +38,8 @@ sets the saved visibility. `to_item_impl` builds the blanket impl: it emits
 `impl #ident #type_generics for __Context__` with the full function body, inserts `__Context__` as
 the leading generic parameter, appends any `#[impl_generics(...)]` parameters, then layers the
 `where` clause after the function's own: one `Self: …` predicate carrying the `#[extend]` bounds
-followed by the `#[uses]` bounds, then the `#[extend_where]` predicates, then the implicit
-`HasField` bounds, and last the predicates the `#[use_type]` and `#[use_provider]` transforms add.
+followed by the `#[uses]` bounds, then the `#[extend_where]` predicates, then one `Self: …`
+predicate carrying `error_bounds`, then the implicit `HasField` bounds, and last the predicates the `#[use_type]` and `#[use_provider]` transforms add.
 
 The ordering is what the snapshots pin: user-declared dependencies come before field requirements,
 and the imported abstract types and higher-order providers come after both.

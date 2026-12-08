@@ -53,7 +53,10 @@ pub fn load_level(&self, path: &str) -> Result<u32, Error> {
 The attribute has these effects:
 
 - **The error type:** it imports the context's abstract error as the bare `Error`, as
-  `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`.
+  `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`. A
+  function that imports the error type itself keeps its own import and gets no second one: a plain
+  `#[use_type(HasErrorType.Error)]`, a pinned `#[use_type(HasErrorType.{Error = AppError})]`, an
+  aliased `#[use_type(HasErrorType.Error as AppError)]`, or another import already named `Error`.
 - **The listed types:** each type in its list adds a `CanRaiseError<Type>` bound, which is how an
   untyped `.raise_error()` gets the bound for its source type.
 - **The magic methods:** each magic method in the body is rewritten, and adds its own bound.
@@ -67,7 +70,9 @@ name.
 A message is written as `format!` takes it: a string literal, then its arguments, with inline
 captures such as `{path}` included. The message's arguments run only when the result is an error,
 inside the function's own body, so an `.await` or a `?` among them behaves as it does anywhere else
-in the function. `#[handle_error]` is accepted on `#[cgp_fn]`, and may appear once.
+in the function. `#[handle_error]` is accepted on `#[cgp_fn]`, and may appear once. The trait
+macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with
+a message on the attribute, since a trait definition has no body to rewrite.
 
 The rewrite changes every magic method in the function's body, including those inside closures and
 inside a macro call whose body parses as comma-separated expressions, such as `vec![…]` or
@@ -268,12 +273,6 @@ These constructs are the ones `#[handle_error]` works with:
   into CGP's error strategy.
 
 ## Known issues
-
-**An explicit `#[use_type(HasErrorType.Error)]` beside `#[handle_error]` is rejected.** The attribute
-adds its own import of `HasErrorType.Error`, so a second import of the same alias fails with
-`Multiple abstract types cannot share the same identifier or alias` on the `#[cgp_fn]` line. The
-pinned form `#[use_type(HasErrorType.{Error = AppError})]` clashes the same way. The correct
-behavior is to add the import only when the function lacks one.
 
 **A turbofish type declared inside the body cannot be named.** The bound a turbofish adds lands on
 the impl, outside the function's body, where a type the body declares or imports is out of scope, so
