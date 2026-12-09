@@ -20,7 +20,7 @@ call at runtime, so wiring cannot remove such calls per level.
 The level types and `AnyLogLevel` are plain types without a trait over them:
 
 ```rust
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LevelTrace;
 // LevelDebug, LevelInfo, LevelWarn, and LevelError alike
 

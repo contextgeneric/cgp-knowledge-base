@@ -50,8 +50,11 @@ pub enum LogPrimitive<'a> {
     Absent,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LogDisplay<T>(pub T);
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LogDebug<T>(pub T);
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LogOption<T>(pub Option<T>);
 ```
 
@@ -59,7 +62,8 @@ The trait, the enum, and the wrappers are imported from `cgp::core::log`; none i
 
 ## Behavior
 
-`cgp-log` implements `LogValue` for the types `tracing` records, each giving its own variant:
+`cgp-log` implements `LogValue` for the types `tracing` records other than `[u8]`, each giving its
+own variant:
 
 | Type | Variant |
 | --- | --- |
@@ -92,8 +96,8 @@ The variants divide the values by who knows their type:
   nothing for a `None`. `Option` itself cannot implement `LogValue`, which requires `Display`, so an
   optional value goes through `LogOption`, whose `Display` writes nothing for `None`.
 
-`LogPrimitive` is `#[non_exhaustive]`, so a `match` on it in another crate needs a `_` arm, which
-fails with `E0004` without one. A later version of `cgp-log` may then add a variant without breaking
+`LogPrimitive` is `#[non_exhaustive]`, so a `match` on it in another crate needs a `_` arm, and one
+without fails with `E0004`. A later version of `cgp-log` may then add a variant without breaking
 a backend, whose fallback arm records the value through `LogValue`'s `Display` supertrait.
 `LogDebug`'s `Display` writes the value's `Debug` output, so it meets the supertrait too.
 

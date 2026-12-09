@@ -64,6 +64,7 @@ filters admit. A call therefore checks the filter, then builds the detail and ca
 
 ```rust
 if Context::log_enabled(&LevelInfo, &SITE, &KEYS) {
+    let fields = LogFields::new(&KEYS, &[&port]);
     Context::log(LevelInfo, LogEvent { site: &SITE, message: format_args!("listening"), fields });
 }
 ```

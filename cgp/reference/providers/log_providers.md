@@ -9,17 +9,18 @@ common fields. The backends that record through a logging library are separate c
 
 These providers cover the wiring that needs no logging library. `IgnoreLog` lets a context remove a
 level at compile time: wiring a level's [`LogFilter`](../components/can_log.md) to it makes every
-call at that level skip its body, field expressions included, without relying on the optimizer, as
-the `max_level_*` Cargo features of `log` and `tracing` do for a whole build. `EnableLog` serves a
-context whose logger decides for itself, such as a user's own backend or a library backend that
-repeats its library's checks. `NoCommonLogFields` satisfies
+call at that level skip its body, field expressions included, without relying on the optimizer, as a
+per-context counterpart of the `max_level_*` Cargo features of `log` and `tracing`, which act on a
+whole build. `EnableLog` serves a context whose logger decides for itself, such as a user's own
+backend or a library backend that repeats its library's checks. `NoCommonLogFields` satisfies
 [`HasCommonLogFields`](../components/has_common_log_fields.md) for a context that a backend requires
 to wire it but that adds no fields.
 
 ## Definition
 
 All three are written with `#[cgp_new_provider]`, and `IgnoreLog`'s second impl with
-`#[cgp_provider]`, over every context, level, and detail:
+`#[cgp_provider]`, generic over every context and, for the logging providers, every level and
+detail:
 
 ```rust
 #[cgp_new_provider]

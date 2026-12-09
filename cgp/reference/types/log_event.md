@@ -75,7 +75,7 @@ pub struct LogEventWithContext<'a, Context: ?Sized> {
 
 ## Behavior
 
-Each type keeps one guarantee:
+The types keep these guarantees:
 
 - **`LogSite` is a static with an address of its own.** A call declares its site as a `static`
   inside the function that logs, which Rust allows in a generic function because the site's type and
