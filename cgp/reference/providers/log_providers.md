@@ -1,20 +1,20 @@
 # Log providers
 
 `cgp-log` ships three providers for the logging components: `IgnoreLog` drops log calls, `EnableLog`
-admits every call to a logger that filters for itself, and `NoCommonLogFields` gives a context no
-common fields. The backends that record through a logging library are separate crates in the
-[`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository.
+admits every call to a logger that filters for itself, and `NoCommonLogFields` gives a context an
+empty set of common fields. The backends that record through a logging library are separate crates
+in the [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository.
 
 ## Purpose
 
-These providers cover the wiring that needs no logging library. `IgnoreLog` lets a context remove a
-level at compile time: wiring a level's [`LogFilter`](../components/can_log.md) to it makes every
-call at that level skip its body, field expressions included, without relying on the optimizer, as a
-per-context counterpart of the `max_level_*` Cargo features of `log` and `tracing`, which act on a
-whole build. `EnableLog` serves a context whose logger decides for itself, such as a user's own
-backend or a library backend that repeats its library's checks. `NoCommonLogFields` satisfies
-[`HasCommonLogFields`](../components/has_common_log_fields.md) for a context that a backend requires
-to wire it but that adds no fields.
+These providers cover the wiring that does not need a logging library. `IgnoreLog` lets a context
+remove a level at compile time: wiring a level's [`LogFilter`](../components/can_log.md) to it makes
+every call at that level skip its body, field expressions included, without relying on the
+optimizer, as a per-context counterpart of the `max_level_*` Cargo features of `log` and `tracing`,
+which act on a whole build. `EnableLog` serves a context whose logger decides for itself, such as a
+user's own backend or a library backend that repeats its library's checks. `NoCommonLogFields`
+satisfies [`HasCommonLogFields`](../components/has_common_log_fields.md) for a context that a
+backend requires to wire it but that does not add fields.
 
 ## Definition
 
@@ -56,7 +56,7 @@ The providers are imported from `cgp::core::log`; none is in the prelude.
 
 ## Behavior
 
-Each provider has no dependencies, so it serves any context, level, and detail:
+Each provider lacks dependencies, so it serves any context, level, and detail:
 
 - **`IgnoreLog`** implements both `LogFilter` and `Logger`. A level whose filter is wired to it
   never reaches `log`; a level whose logger alone is wired to it runs the filter and the field
@@ -69,8 +69,8 @@ Each provider has no dependencies, so it serves any context, level, and detail:
 
 ## Examples
 
-`QuietApp` drops every log call through one array-key entry and wires no common fields, while
-`LoudApp` admits every call:
+`QuietApp` drops every log call through one array-key entry and wires an empty set of common fields,
+while `LoudApp` admits every call:
 
 ```rust
 use cgp::core::log::{

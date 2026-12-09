@@ -79,14 +79,14 @@ The types keep these guarantees:
 
 - **`LogSite` is a static with an address of its own.** A call declares its site as a `static`
   inside the function that logs, which Rust allows in a generic function because the site's type and
-  initializer use none of the function's generic parameters. The site holds no mutable state, and a
+  initializer use none of the function's generic parameters. The site holds only constants, and a
   static inside a generic function is one item for every instantiation, so the address identifies
   the call, and a backend that keeps state per call site keys it by that address in a map of its
   own.
 - **`LogFields` pairs every key with a value.** Its doc comment states the invariant
   `self.keys.len() == self.values.len()`: its fields are private, and its one constructor takes two
-  arrays of one length `LEN`, so a mismatch fails to compile. `LogFields` has no upper bound on the
-  field count.
+  arrays of one length `LEN`, so a mismatch fails to compile. `LogFields` does not bound the field
+  count.
 - **`LogEventWithContext` nests a whole `LogEvent`**, so a backend serves both details through one
   function that takes the inner event, and adds what it reads from the context.
 

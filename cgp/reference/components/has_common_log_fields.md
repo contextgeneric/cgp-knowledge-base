@@ -27,20 +27,21 @@ pub trait HasCommonLogFields {
 
 The trait splits the keys from the values:
 
-- **The keys are a constant.** A backend's filter has no context value, since
-  [`CanFilterLog::log_enabled`](can_log.md) takes none, so it reads `Context::COMMON_LOG_KEYS` from
-  the type and can name the common fields in a call site's metadata before any event.
+- **The keys are a constant.** A backend's filter lacks a context value, since
+  [`CanFilterLog::log_enabled`](can_log.md) does not take one, so it reads
+  `Context::COMMON_LOG_KEYS` from the type and can name the common fields in a call site's metadata
+  before any event.
 - **The values come through a continuation.** A slice of references cannot outlive values that a
-  provider builds inside the method, such as a formatted ID, so the method lends them to `f` for the
-  call and returns `f`'s result.
+  provider builds inside the method, such as a formatted ID, so the method passes them to `f` by
+  reference for the call and returns `f`'s result.
 - **The provider trait is `CommonLogFieldsGetter`**, wired with the key
   `CommonLogFieldsGetterComponent`.
 
 The method's doc comment states the postcondition every implementation keeps:
 `with_common_log_values` returns what `f` returns, having called it with one value per key in
 `COMMON_LOG_KEYS`, in that order. `f` is an `impl FnOnce`, so a provider can call it at most once,
-and a provider that returns must call it, since it has no other value of type `R` to return; it can
-still panic or loop instead.
+and a provider that returns must call it, since it lacks any other value of type `R` to return; it
+can still panic or loop instead.
 
 `HasCommonLogFields` is in the prelude. `CommonLogFieldsGetter` and its key are not, and are
 imported from `cgp::core::log`.
@@ -48,12 +49,12 @@ imported from `cgp::core::log`.
 ## Behavior
 
 A backend adds the common fields only to a call made with a receiver, whose detail is a
-[`LogEventWithContext`](../types/log_event.md) that lends it the context. A call without a receiver
-passes a `LogEvent`, which has no context to ask, so the backend records it without the values.
+[`LogEventWithContext`](../types/log_event.md) that holds a reference to the context. A call without
+a receiver passes a `LogEvent`, which lacks a context to ask, so the backend records it without the
+values.
 
-The keys of two contexts may differ, and both contexts may call the same generic function and so the
-same call site. A backend that keeps state per call site therefore needs to keep it per site and per
-set of common keys.
+A backend that keeps state per call site needs to keep it per site and per set of common keys,
+because two contexts whose keys differ may call the same generic function and so the same call site.
 
 ## Examples
 
@@ -105,7 +106,8 @@ keys with the values in the way a backend does.
 ## Related constructs
 
 - [`CanLog` / `CanFilterLog`](can_log.md): the components whose backends add the common fields.
-- [`LogEventWithContext`](../types/log_event.md): the detail that lends a backend the context.
+- [`LogEventWithContext`](../types/log_event.md): the detail that gives a backend a reference to the
+  context.
 - [`LogValue`](../traits/log_value.md): the trait each common value implements.
 - [Log providers](../providers/log_providers.md): `NoCommonLogFields`, for a context without common
   fields.

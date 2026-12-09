@@ -8,7 +8,7 @@ does not know. `LogDisplay`, `LogDebug`, and `LogOption` wrap a value to record 
 ## Purpose
 
 `LogValue` lets a log call carry fields of any type while keeping the common kinds typed. A field's
-value travels as `&dyn LogValue` in [`LogFields`](../types/log_event.md), because the bound a log
+value is passed as `&dyn LogValue` in [`LogFields`](../types/log_event.md), because the bound a log
 call writes cannot name the type of an arbitrary field expression. The backend then asks the value
 for its `LogPrimitive` and passes numbers, booleans, strings, and errors to its library typed, as
 `tracing`'s `record_u64` or `log`'s `kv::Value` take them, rather than as text.
@@ -92,17 +92,18 @@ The variants divide the values by who knows their type:
   backend that knows the type may downcast it through `as_any`, and records it through `Display`
   otherwise. `Any` needs a `'static` type, so a value that borrows goes through `LogDisplay` or
   `LogDebug` instead.
-- **No value:** `Absent` tells the backend to record nothing for the field, as `tracing` records
-  nothing for a `None`. `Option` itself cannot implement `LogValue`, which requires `Display`, so an
-  optional value goes through `LogOption`, whose `Display` writes nothing for `None`.
+- **Absent values:** `Absent` tells the backend to record nothing for the field, as `tracing`
+  records nothing for a `None`. `Option` itself cannot implement `LogValue`, which requires
+  `Display`, so an optional value goes through `LogOption`, whose `Display` writes nothing for
+  `None`.
 
 `LogPrimitive` is `#[non_exhaustive]`, so a `match` on it in another crate needs a `_` arm, and one
 without fails with `E0004`. A later version of `cgp-log` may then add a variant without breaking
 a backend, whose fallback arm records the value through `LogValue`'s `Display` supertrait.
 `LogDebug`'s `Display` writes the value's `Debug` output, so it meets the supertrait too.
 
-`cgp-log` gives `[u8]` no `LogValue` impl, though `tracing` records it, because `[u8]` has no
-`Display`; a byte slice goes through `LogDebug`.
+`cgp-log` does not implement `LogValue` for `[u8]`, though `tracing` records it, because `[u8]`
+lacks `Display`; a byte slice goes through `LogDebug`.
 
 ## Examples
 

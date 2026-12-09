@@ -17,11 +17,13 @@ context can send each level to a different provider.
 `CanFilterLog` keeps a rejected call cheap. A call asks `log_enabled` first and builds its fields
 and message only when the answer is `true`, so a field expression with a cost or a side effect runs
 only for a wanted event, as in the `log` and `tracing` macros. The filter is a component of its own,
-so it needs no detail type, and a function bounds one filter per level whatever detail it passes.
+so it does not take a detail type, and a function bounds one filter per level whatever detail it
+passes.
 
 ## Definition
 
-Both traits are `#[cgp_component]`s without a receiver, so a function without `self` logs too:
+Both traits are `#[cgp_component]`s whose methods lack a receiver, so a function without `self` logs
+too:
 
 ```rust
 #[cgp_component(Logger)]
@@ -72,8 +74,10 @@ if Context::log_enabled(&LevelInfo, &SITE, &KEYS) {
 A backend may trust that check in its `log` and skip its library's own checks, so a filter wired to
 another provider, or a direct call of `log` without the check, can record what the library would
 reject. A backend that offers a rechecking form, such as a `RECHECK` const parameter, keeps such a
-context correct. `IgnoreLog` and `EnableLog` follow the law trivially: `IgnoreLog` answers `false`
-and records nothing, and `EnableLog` answers `true` for a logger that filters for itself.
+context correct.
+
+`IgnoreLog` and `EnableLog` follow the law trivially: `IgnoreLog` answers `false` and records
+nothing, and `EnableLog` answers `true` for a logger that filters for itself.
 
 A context wires the two components per level with `open`, or both at once with an array key when one
 provider serves every level, as `[LoggerComponent, LogFilterComponent]: SomeBackend`. A level the

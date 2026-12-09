@@ -174,7 +174,7 @@ it stale.
   `PipeHandlers`, `ReturnInput`, the `Promote*` lifts, and dispatching on the input with `open`,
   with `UseInputDelegate` as the legacy form.
 - [log_providers.md](cgp/reference/providers/log_providers.md) — `IgnoreLog`, `EnableLog`, and
-  `NoCommonLogFields`, the providers of the logging components that need no logging library.
+  `NoCommonLogFields`, the providers of the logging components that do not need a logging library.
 - [monad_providers.md](cgp/reference/providers/monad_providers.md) — `PipeMonadic`, `BindOk`,
   `BindErr`, and the identity/ok/err monad markers.
 - [redirect_lookup.md](cgp/reference/providers/redirect_lookup.md) — re-route a component lookup along

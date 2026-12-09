@@ -45,12 +45,12 @@ types are imported from `cgp::core::log`.
 The variants of `AnyLogLevel` are declared from the least to the most severe, so the derived `Ord`
 orders them by severity, with `AnyLogLevel::Trace` the smallest.
 
-The level types share no trait, so a backend maps the five level types and `AnyLogLevel` to its
-library's level through a trait of its own, implemented for those six types. A trait in `cgp-log`
-over the levels would not serve for this: a backend's blanket impl over such a trait and its impl
-for `AnyLogLevel` would overlap under coherence, because `cgp-log` could later implement the trait
-for `AnyLogLevel`. A level type outside the five reaches only the backends that map it, such as a
-user's own backend.
+The level types do not share a trait, so a backend maps the five level types and `AnyLogLevel` to
+its library's level through a trait of its own, implemented for those six types. A trait in
+`cgp-log` over the levels would not serve for this: a backend's blanket impl over such a trait and
+its impl for `AnyLogLevel` would overlap under coherence, because `cgp-log` could later implement
+the trait for `AnyLogLevel`. A level type outside the five reaches only the backends that map it,
+such as a user's own backend.
 
 ## Examples
 
