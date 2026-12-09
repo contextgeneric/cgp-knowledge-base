@@ -34,10 +34,10 @@ produced; the [`cgp_impl` AST stack](../asts/cgp_impl.md) documents those types 
 
 - **`ItemCgpImpl::lower`** processes the companion attributes and normalizes the impl header. It
   strips the CGP modifier attributes (`#[implicit]` arguments, `#[uses]`, `#[use_type]`,
-  `#[use_provider]`, `#[default_impl]`, `#[handle_error]`, `#[handle_log]`) off the block, folds each into the impl
-  generics or method bodies, and, when the `for Context` clause is omitted, inserts the reserved
-  `__Context__` parameter so later stages always see an explicit context. It records the provider
-  trait path and the context type on the resulting `LoweredCgpImpl`.
+  `#[use_provider]`, `#[default_impl]`, `#[handle_error]`, `#[handle_log]`) off the block, folds
+  each into the impl generics or method bodies, and, when the `for Context` clause is omitted,
+  inserts the reserved `__Context__` parameter so later stages always see an explicit context. It
+  records the provider trait path and the context type on the resulting `LoweredCgpImpl`.
 - **`LoweredCgpImpl::lower`** performs the consumer-to-provider rewrite: it swaps the provider type
   into the `Self` position, moves the context to the leading argument of the provider trait,
   rewrites `self`/`Self` with the

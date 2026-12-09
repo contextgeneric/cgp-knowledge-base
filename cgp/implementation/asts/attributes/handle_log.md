@@ -89,10 +89,11 @@ expansion names as the context. A magic macro becomes a block:
 
 The expansion follows these rules:
 
-- **The site:** the `static LogSite` holds the target, which defaults to the module path, the module
-  path, the file, and the line. It uses none of the function's generic parameters, so Rust accepts it
-  inside a generic function, and every context that calls the function shares it.
-- **The filter first:** the field values, the format arguments, and the `log` call sit inside the
+- **The site:** the `static LogSite` holds the call's target, its module path, its file, and its
+  line, and the target defaults to the module path. The site uses none of the function's generic
+  parameters, so Rust accepts it inside a generic function, and every context that calls the function
+  shares it.
+- **The filter first:** the field values, the format arguments, and the `log` call are inside the
   `if`, so a call whose filter returns `false` evaluates none of them.
 - **The fields:** each value is bound as `&(expr)`, so a field such as `name = self.name` borrows
   rather than moves, and a `%` or `?` field is recorded as `&LogDisplay(value)` or `&LogDebug(value)`.
@@ -137,7 +138,7 @@ name resolves to, as the helper's precondition requires.
 ## What the host injects
 
 Each host runs the `#[handle_log]` pass before the `#[handle_error]` pass, whichever order the
-attributes are written in. A magic method inside a log call's field or message then sits in an
+attributes are written in. A magic method inside a log call's field or message is then part of an
 ordinary expression of the rewritten block, where `#[handle_error]` rewrites it; the other order
 would leave it in the unparsed body of a magic macro, which `#[handle_error]` rejects.
 

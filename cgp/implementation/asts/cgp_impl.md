@@ -36,13 +36,13 @@ attributes off the block into a `CgpImplAttributes`, extracts `#[implicit]` para
 `HasField` bounds on `Self`, folds `#[uses]`/`#[use_type]`/`#[use_provider]` into the impl generics
 and bodies, lowers [`#[handle_log]`](attributes/handle_log.md#what-the-host-injects) and then
 [`#[handle_error]`](attributes/handle_error.md#what-the-host-injects) before the `#[use_type]`
-transform, builds a namespace-registration impl for each `#[default_impl]`, and
-resolves the provider trait path and context type. `ItemCgpImpl::qualified_self` reads from the
-header alone the context type the expansions of `#[handle_error]` and `#[handle_log]` name, since
-the lowering resolves the context only after the attributes' rewrites: `Self` for `#[cgp_impl(Self)]`, the type after `for`,
-or the `__Context__` that `lower` inserts. The registrations are built from the impl's generics as
-written, before `__Context__` is inserted, which is the source of the explicit-form defect under
-Known issues.
+transform, builds a namespace-registration impl for each `#[default_impl]`, and resolves the
+provider trait path and context type. `ItemCgpImpl::qualified_self` reads from the header alone the
+context type the expansions of `#[handle_error]` and `#[handle_log]` name, since the lowering
+resolves the context only after the attributes' rewrites: `Self` for `#[cgp_impl(Self)]`, the type
+after `for`, or the `__Context__` that `lower` inserts. The registrations are built from the impl's
+generics as written, before `__Context__` is inserted, which is the source of the explicit-form
+defect under Known issues.
 
 The header handling is the one structural point worth knowing. When the block has a `for` clause,
 the trait path is the provider trait and the block's `Self` type is the context. When the `for`

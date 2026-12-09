@@ -91,7 +91,7 @@ The expansion's spans keep locations and carets on the magic method rather than 
 ## What the host injects
 
 Each host runs the [`#[handle_log]`](handle_log.md#what-the-host-injects) pass first when the item
-carries both attributes, so the magic methods inside a log call's fields and message sit in ordinary
+carries both attributes, so the magic methods inside a log call's fields and message are ordinary
 expressions when this pass reaches them.
 
 `#[cgp_fn]` lowers the attribute once, in `ItemCgpFn::preprocess`, after the implicit arguments'

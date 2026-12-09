@@ -176,10 +176,11 @@ provider-trait rewrite:
   `log_info!`, into a log filter check and a log call, adding their bounds on `Self`.
 
 `#[uses]`, `#[use_type]`, `#[use_provider]`, and `#[default_impl]` may each be repeated, and
-`#[handle_error]` and `#[handle_log]` may each appear once. `#[uses]` and `#[use_type]` also accept a comma-separated list in
-one attribute, while `#[use_provider]` and `#[default_impl]` take one entry per attribute: a
-`#[use_provider]` binding's bound list runs to the end of the attribute, so a second binding needs a
-second attribute, and `#[default_impl]` parses a single `Key in Namespace` spec.
+`#[handle_error]` and `#[handle_log]` may each appear once. `#[uses]` and `#[use_type]` also accept
+a comma-separated list in one attribute, while `#[use_provider]` and `#[default_impl]` take one
+entry per attribute: a `#[use_provider]` binding's bound list runs to the end of the attribute, so a
+second binding needs a second attribute, and `#[default_impl]` parses a single `Key in Namespace`
+spec.
 
 **Three modifiers are not collected here, because they act on a generated trait definition.**
 [`#[extend]`](../attributes/extend.md), [`#[extend_where]`](../attributes/extend_where.md), and

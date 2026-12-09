@@ -24,8 +24,8 @@ level, so a call never names a level type:
 
 A call's fields and message run only when the context's filter for the level answers `true`, so a
 level whose filter is wired to [`IgnoreLog`](../providers/log_providers.md) skips the call's field
-expressions and format arguments entirely. A call in a function with a receiver passes a
-`LogEventWithContext`, which lends the logger the context and its
+expressions and format arguments. A call in a function with a receiver passes a
+`LogEventWithContext`, which gives the logger a reference to the context and so to its
 [common fields](../components/has_common_log_fields.md), and a call without one passes a `LogEvent`.
 
 ## Syntax
@@ -52,6 +52,8 @@ Each part of a call has these rules:
   through its own [`LogValue`](../traits/log_value.md) impl, through `Display`, or through `Debug`,
   or `%key` and `?key`, which record the variable named `key`. A `;` ends the fields, and a call
   without fields omits it. A key may be a raw identifier, as `r#type`, which is recorded as `type`.
+  Each value is recorded by reference, so a field such as `name = self.name` borrows the context's
+  field rather than moving it.
 - **Message:** a format string and its arguments, as `format!` takes them, inline captures such as
   `{name}` included.
 
@@ -61,15 +63,16 @@ fails returns from the function before the call is logged.
 
 The fields come first and end with a `;`, as in `log`'s macros, and the `%` and `?` shorthands are
 `tracing`'s. A bare `key` without `=` is rejected, rather than read as `key = key` as `tracing` reads
-it. A value is recorded by reference, so a field such as `name = self.name` borrows the context's
-field rather than moving it.
+it.
 
 `#[handle_log]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, takes no arguments, and may appear
 once. On a `#[cgp_impl]` block it applies to every method, with or without a receiver. The trait
 macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it
-with a message on the attribute, since a trait definition lacks a body to rewrite. A function may
-carry `#[handle_error]` as well, in either order: the log calls are rewritten first, so a magic
-method inside a field or the message, such as `parsed = input.wrap_error("…")?`, is rewritten too.
+with a message on the attribute, since a trait definition lacks a body to rewrite.
+
+A function may carry `#[handle_error]` as well, in either order. The log calls are rewritten first,
+so a magic method inside a field or the message, such as `parsed = input.wrap_error("…")?`, is
+rewritten too.
 
 The rewrite changes every magic macro in the function's body, including those inside closures,
 `async` blocks, another magic macro's fields or message, and a macro call whose body parses as
@@ -122,9 +125,9 @@ names, `AnyLogLevel` for `log_any_level!`:
 | the same, without a receiver | the level type's unit value | `LogEvent` | `CanFilterLog<L> + for<'__log> CanLog<L, LogEvent<'__log>>` |
 | `log_any_level!(level, …)` | `level`, bound once as an `AnyLogLevel` | by the receiver, as above | the same, with `L` = `AnyLogLevel` |
 
-Given the `serve` function above, the macro generates a trait and an impl whose `where` clause holds
-one filter and one logger bound per level, in the order of the calls, before the implicit argument's
-`HasField` bound:
+Given the `serve` function above, the macro generates the trait `Serve` and this impl, whose `where`
+clause holds one filter and one logger bound per level, in the order of the calls, before the
+implicit argument's `HasField` bound:
 
 ```rust
 impl<__Context__> Serve for __Context__
@@ -295,8 +298,8 @@ detail's `Borrow::<Self>::borrow(&self)` runs after the fields, so a field that 
 `code = Into::<Code>::into(self).0` does, fails with ``E0382 borrow of moved value: `self` `` on the
 magic macro's `!`. Compute the value from a reference, or take the receiver by reference.
 
-**A pinned receiver cannot lend the context.** `Pin<&mut Self>` does not implement `Borrow<Self>`, so
-a magic macro in a function with a `self: Pin<&mut Self>` receiver fails with
+**A pinned receiver cannot be borrowed as the context.** `Pin<&mut Self>` does not implement
+`Borrow<Self>`, so a magic macro in a function with a `self: Pin<&mut Self>` receiver fails with
 ``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on its `!`.
 
 **A user's `macro_rules! log_info` is not called in a `#[handle_log]` function.** The rewrite treats

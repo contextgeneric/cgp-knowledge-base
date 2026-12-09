@@ -128,13 +128,13 @@ Several companion attributes refine the generated code, and each is documented s
 - [`#[handle_log]`](../attributes/handle_log.md) rewrites the body's magic macros, such as
   `log_info!`, into a log filter check and a log call.
 
-Each may be repeated, except `#[handle_error]` and `#[handle_log]`, which may each appear once. Each parses a
-comma-separated list inside one attribute, except `#[use_provider]`: its argument ends in a
+Each may be repeated, except `#[handle_error]` and `#[handle_log]`, which may each appear once. Each
+parses a comma-separated list inside one attribute, except `#[use_provider]`: its argument ends in a
 `+`-joined bound list, so a comma after it fails with ``expected `+` `` and a second binding needs a
-second attribute. `#[uses]` takes ordinary Rust
-traits as readily as CGP ones. An [`#[async_trait]`](async_trait.md) written beneath `#[cgp_fn]` on
-an `async fn` is not a companion attribute but is copied onto both generated items like any
-unrecognized attribute, so the trait declares `-> impl Future` and the impl keeps its `async fn`.
+second attribute. `#[uses]` takes ordinary Rust traits as readily as CGP ones. An
+[`#[async_trait]`](async_trait.md) written beneath `#[cgp_fn]` on an `async fn` is not a companion
+attribute but is copied onto both generated items like any unrecognized attribute, so the trait
+declares `-> impl Future` and the impl keeps its `async fn`.
 
 ## Syntax Grammar
 

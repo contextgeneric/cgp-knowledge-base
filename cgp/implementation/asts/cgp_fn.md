@@ -21,7 +21,8 @@ parses the companion attributes into a `FunctionAttributes` record, lowers
 [`#[handle_log]`](attributes/handle_log.md#what-the-host-injects) when present, which rewrites the
 body's magic macros, then [`#[handle_error]`](attributes/handle_error.md#what-the-host-injects) when
 present, which adds its error import to the record and rewrites the body's magic methods, and takes
-the function's generics out into a separate field. Everything it produces is packaged into `PreprocessedItemCgpFn`.
+the function's generics out into a separate field. Everything it produces is packaged into
+`PreprocessedItemCgpFn`.
 
 ## `PreprocessedItemCgpFn`
 
