@@ -55,6 +55,10 @@ Each part of a call has these rules:
 - **Message:** a format string and its arguments, as `format!` takes them, inline captures such as
   `{name}` included.
 
+The fields and the message run inside the function's own body, so an `.await` or a `?` among them
+behaves as it does anywhere else in the function: an `async fn` may await in a field, and a `?` that
+fails returns from the function before the call is logged.
+
 The fields come first and end with a `;`, as in `log`'s macros, and the `%` and `?` shorthands are
 `tracing`'s. A bare `key` without `=` is rejected, rather than read as `key = key` as `tracing` reads
 it. A value is recorded by reference, so a field such as `name = self.name` borrows the context's

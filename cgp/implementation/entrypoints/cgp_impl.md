@@ -240,6 +240,11 @@ belong to this entrypoint:
   a `#[handle_error]` provider with the bare header and two methods that use every magic method,
   showing `__Context__` in place of `Self` in each call, and the bounds in order of first use across
   the methods, once each, on the provider impl and its `IsProviderFor` impl.
+- [logging/expand_handle_log_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/expand_handle_log_impl.rs):
+  a `#[handle_log]` provider with a method that has a receiver and one that has none, showing
+  `__Context__` as each call's `Self` and as the context of its `LogEventWithContext`, a `LogEvent`
+  without the receiver, and the filter and logger bounds, once each, on the provider impl and its
+  `IsProviderFor` impl.
 
 The `#[cgp_impl(Self)]` bare-impl passthrough has no snapshot yet.
 
