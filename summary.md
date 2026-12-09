@@ -110,6 +110,9 @@ it stale.
 - [handle_error.md](cgp/reference/attributes/handle_error.md) — raise and wrap the abstract error
   of a `#[cgp_fn]` function or a `#[cgp_impl]` provider through the magic methods `raise_error!`,
   `.raise_error()`, `.wrap_error()`, and `.raise_and_wrap_error()`, defining *magic method*.
+- [handle_log.md](cgp/reference/attributes/handle_log.md) — log from a `#[cgp_fn]` function or a
+  `#[cgp_impl]` provider through the magic macros `log_trace!` to `log_error!` and `log_any_level!`,
+  each a `CanFilterLog` check and a `CanLog` call.
 - [impl_generics.md](cgp/reference/attributes/impl_generics.md) — declare a generic parameter on a
   `#[cgp_fn]` impl alone, inferred from the field an implicit argument reads.
 - [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a same-named

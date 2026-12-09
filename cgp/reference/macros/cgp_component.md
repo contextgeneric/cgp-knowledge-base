@@ -141,8 +141,9 @@ impl or a generated trait definition to attach them to. The macro rejects `#[use
 with a message naming `#[extend(...)]`, the supertrait form that is its equivalent on a component.
 The other two it passes straight through onto the items it emits, where the compiler rejects them as
 `cannot find attribute … in this scope`, since neither is a standalone proc macro. The macro also
-rejects [`#[handle_error]`](../attributes/handle_error.md), which rewrites a body that a trait
-definition lacks, with a message naming `#[cgp_fn]` and `#[cgp_impl]`, the hosts that take it.
+rejects [`#[handle_error]`](../attributes/handle_error.md) and
+[`#[handle_log]`](../attributes/handle_log.md), which rewrite a body that a trait definition lacks,
+with a message naming `#[cgp_fn]` and `#[cgp_impl]`, the hosts that take them.
 
 The related macros [`#[cgp_type]`](cgp_type.md) and [`#[cgp_getter]`](cgp_getter.md) build on
 `#[cgp_component]` to derive additional constructs for abstract-type and getter components
@@ -528,7 +529,7 @@ or a doc comment apply where it should. A misspelled attribute name surfaces as 
 `#[cgp_component]`; every copy carries the attribute's own span, so rustc deduplicates them into one
 error on the attribute's line. A `#[uses(...)]`, which declares a provider's dependencies, is
 rejected by the macro instead, with a message naming the `#[extend(...)]` form a component uses, and
-so is a `#[handle_error]`, with a message naming the hosts that take it.
+so are a `#[handle_error]` and a `#[handle_log]`, with a message naming the hosts that take them.
 
 **Attributes on a trait *method* follow a different path.** Each is kept on the consumer trait's
 method and copied onto the matching method declaration of the provider trait, while the generated

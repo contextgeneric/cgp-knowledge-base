@@ -6,8 +6,8 @@ adding the bounds they need. It is a modifier attribute that the `#[cgp_fn]` and
 collectors gather and the component collector rejects, and the [attribute-modifier
 overview](README.md) describes the shared collection mechanism. This page covers the attribute's AST
 type, the parser of the magic macros' arguments, the visitor that rewrites the body, and what each
-host injects. The components and types the expansion names are in the [`cgp-log`
-reference](../../../reference/components/can_log.md).
+host injects. For the user-facing syntax, expansion, and known issues, read the reference document
+[reference/attributes/handle_log.md](../../../reference/attributes/handle_log.md).
 
 ## `HandleLogAttribute`
 
@@ -183,6 +183,24 @@ compare their output with values written from the grammar and the expansion tabl
   pins the rejections through the hosts: a malformed call, a magic macro in a macro body that does
   not parse, every rejection of a body and of a provider's methods, a second `#[handle_log]` and one
   with arguments, and the attribute on each trait macro.
+
+The integration tests run `#[handle_log]` functions and a provider through a recording logger in the
+`logging` target of `cgp-tests`:
+
+- [logging/magic_macros.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/magic_macros.rs)
+  checks that a recorded call carries its site, line, message, and typed fields after the context's
+  common fields, that a call whose filter is wired to `IgnoreLog` evaluates neither its field nor its
+  format argument, that `log_any_level!` evaluates its level once and passes it on, that a target
+  names the site, and that a function without a receiver logs a `LogEvent`.
+- [logging/provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/provider.rs)
+  runs a `#[cgp_impl]` provider whose methods log with and without a receiver.
+- [logging/recording.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/recording.rs)
+  holds the recording logger, which records each field's `LogPrimitive` variant.
+
+Build checks outside the integration targets cover the expansion:
+[cgp-no-std-tests/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-no-std-tests/src/lib.rs)
+builds a `#[handle_log]` function for `x86_64-unknown-none`, with and without `alloc`. The snapshot
+is indexed in [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots).
 
 ## Source
 

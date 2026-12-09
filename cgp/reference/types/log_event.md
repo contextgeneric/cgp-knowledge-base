@@ -143,6 +143,8 @@ records this event.
   context of a `LogEventWithContext`.
 - [`ArgumentsWithContext` / `FormattedArguments`](arguments_with_context.md): the error messages
   that split on the context in the same way.
+- [`#[handle_log]`](../attributes/handle_log.md): the attribute whose magic macros build these
+  details, picking one by whether the function has a receiver.
 
 ## Source
 

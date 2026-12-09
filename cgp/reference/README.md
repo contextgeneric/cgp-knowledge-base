@@ -366,6 +366,9 @@ These attributes refine what the definition macros generate and are used inside 
 - [`#[handle_error]`](attributes/handle_error.md): raise and wrap the abstract error of a
   `#[cgp_fn]` function or a `#[cgp_impl]` provider through magic methods, which the macro rewrites
   into calls of the error components.
+- [`#[handle_log]`](attributes/handle_log.md): log from a `#[cgp_fn]` function or a `#[cgp_impl]`
+  provider through magic macros such as `log_info!`, which the macro rewrites into a log filter
+  check and a log call.
 - [`#[prefix]`](attributes/prefix.md): register a component into a namespace under a type-level path
   prefix.
 - [`#[default_impl]`](attributes/default_impl.md): register a `#[cgp_impl]` provider as a

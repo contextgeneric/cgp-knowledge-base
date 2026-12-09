@@ -279,6 +279,10 @@ belong to this entrypoint:
   `#[handle_error]` with a listed source type and every magic method once: each becomes its inline
   `match` or direct call, the `where` clause lists the attribute's bound and then the body's in the
   order of first use, once each, and the trait gains `HasErrorType`.
+- [logging/expand_handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/expand_handle_log.rs):
+  `#[handle_log]` with a static-level call that has a field of each kind and a `log_any_level!` call
+  with a target: each becomes a block that declares its site and keys and filters before it binds
+  the fields and calls `log`, and the `where` clause holds one filter and one logger bound per level.
 
 ## Tests
 

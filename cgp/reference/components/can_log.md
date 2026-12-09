@@ -90,7 +90,7 @@ calls per level.
 
 `App`, an environmental context, records INFO calls through `RecordLog`, a provider it defines for
 `LogEvent`, and drops DEBUG calls through `IgnoreLog`. `log_listening` and `log_detail` are written
-by hand in the shape a log call takes:
+by hand in the shape that [`#[handle_log]`](../attributes/handle_log.md)'s magic macros generate:
 
 ```rust
 use core::cell::RefCell;
@@ -188,6 +188,8 @@ These constructs are the ones `CanLog` and `CanFilterLog` work with:
 - [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`.
 - [`delegate_components!`](../macros/delegate_components.md): the `open` statement and the array key
   that wire both components.
+- [`#[handle_log]`](../attributes/handle_log.md): the attribute whose magic macros, such as
+  `log_info!`, write a log call through both components.
 
 ## Source
 

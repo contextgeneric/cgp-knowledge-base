@@ -125,8 +125,10 @@ Several companion attributes refine the generated code, and each is documented s
   generated impl alone.
 - [`#[handle_error]`](../attributes/handle_error.md) imports the abstract error as `Error` and
   rewrites the body's magic methods, such as `raise_error!`, into calls of the error components.
+- [`#[handle_log]`](../attributes/handle_log.md) rewrites the body's magic macros, such as
+  `log_info!`, into a log filter check and a log call.
 
-Each may be repeated, except `#[handle_error]`, which may appear once. Each parses a
+Each may be repeated, except `#[handle_error]` and `#[handle_log]`, which may each appear once. Each parses a
 comma-separated list inside one attribute, except `#[use_provider]`: its argument ends in a
 `+`-joined bound list, so a comma after it fails with ``expected `+` `` and a second binding needs a
 second attribute. `#[uses]` takes ordinary Rust
@@ -232,8 +234,10 @@ accepted there alongside a bounded type parameter.
 3. the `#[extend_where]` predicates;
 4. a single `Self: …` predicate joining the `CanRaiseError` bounds of `#[handle_error]`'s list
    followed by the bounds its magic methods need, in the order of the calls, when there are any;
-5. the implicit-argument `HasField` bounds;
-6. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order, with
+5. a single `Self: …` predicate joining the filter and logger bounds of `#[handle_log]`'s magic
+   macros, in the order of the calls, when there are any;
+6. the implicit-argument `HasField` bounds;
+7. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order, with
    `#[handle_error]`'s `HasErrorType` import, when it adds one, among the `#[use_type]` ones.
 
 Two further placements are decided by the macro rather than written by the author:
@@ -304,8 +308,9 @@ to these constructs:
 - The companion attributes [`#[uses]`](../attributes/uses.md), [`#[use_type]`](../attributes/use_type.md),
   [`#[use_provider]`](../attributes/use_provider.md), [`#[extend]`](../attributes/extend.md),
   [`#[extend_where]`](../attributes/extend_where.md),
-  [`#[impl_generics]`](../attributes/impl_generics.md), and
-  [`#[handle_error]`](../attributes/handle_error.md) shape what the macro generates.
+  [`#[impl_generics]`](../attributes/impl_generics.md),
+  [`#[handle_error]`](../attributes/handle_error.md), and
+  [`#[handle_log]`](../attributes/handle_log.md) shape what the macro generates.
 - [`#[blanket_trait]`](blanket_trait.md) emits the same style of blanket impl; the difference is that
   `#[cgp_fn]` derives the trait and its body from a function rather than from a trait with default
   methods.

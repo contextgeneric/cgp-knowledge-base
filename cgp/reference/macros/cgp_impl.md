@@ -172,9 +172,11 @@ provider-trait rewrite:
 - [`#[handle_error]`](../attributes/handle_error.md) imports the abstract error as `Error` and
   rewrites the magic methods of every method into calls of the error components, adding their
   bounds on `Self`.
+- [`#[handle_log]`](../attributes/handle_log.md) rewrites the magic macros of every method, such as
+  `log_info!`, into a log filter check and a log call, adding their bounds on `Self`.
 
 `#[uses]`, `#[use_type]`, `#[use_provider]`, and `#[default_impl]` may each be repeated, and
-`#[handle_error]` may appear once. `#[uses]` and `#[use_type]` also accept a comma-separated list in
+`#[handle_error]` and `#[handle_log]` may each appear once. `#[uses]` and `#[use_type]` also accept a comma-separated list in
 one attribute, while `#[use_provider]` and `#[default_impl]` take one entry per attribute: a
 `#[use_provider]` binding's bound list runs to the end of the attribute, so a second binding needs a
 second attribute, and `#[default_impl]` parses a single `Key in Namespace` spec.
@@ -409,8 +411,9 @@ whose area is computed.
 - The companion attributes [`#[implicit]`](../attributes/implicit.md),
   [`#[uses]`](../attributes/uses.md), [`#[use_type]`](../attributes/use_type.md),
   [`#[use_provider]`](../attributes/use_provider.md),
-  [`#[default_impl]`](../attributes/default_impl.md), and
-  [`#[handle_error]`](../attributes/handle_error.md) all apply inside a `#[cgp_impl]` block.
+  [`#[default_impl]`](../attributes/default_impl.md),
+  [`#[handle_error]`](../attributes/handle_error.md), and
+  [`#[handle_log]`](../attributes/handle_log.md) all apply inside a `#[cgp_impl]` block.
 - [`delegate_components!`](delegate_components.md) wires a finished provider onto a context, and
   [`check_components!`](check_components.md) verifies the wiring.
 
