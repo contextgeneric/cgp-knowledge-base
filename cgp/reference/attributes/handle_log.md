@@ -212,7 +212,8 @@ The `#[cgp_fn]` impl's `where` clause places them after `#[handle_error]`'s pred
 ## Examples
 
 `App`, an environmental context, records INFO calls through `RecordLog`, a provider it defines for
-`LogEventWithContext`, and drops DEBUG calls through `IgnoreLog`:
+`LogEventWithContext`, and drops DEBUG calls through `IgnoreLog`. `RecordLog` writes each line into
+the calling context's `log_lines` field, which it reads through the `HasLogLines` getter:
 
 ```rust
 use core::cell::RefCell;
@@ -223,11 +224,13 @@ use cgp::core::log::{
 };
 use cgp::prelude::*;
 
-std::thread_local! {
-    static RECORDED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+#[cgp_auto_getter]
+pub trait HasLogLines {
+    fn log_lines(&self) -> &RefCell<Vec<String>>;
 }
 
 #[cgp_impl(new RecordLog)]
+#[uses(HasLogLines)]
 impl<'a, Level: Debug> Logger<Level, LogEventWithContext<'a, Self>> {
     fn log(level: Level, detail: LogEventWithContext<'a, Self>) {
         let event = detail.event;
@@ -235,13 +238,14 @@ impl<'a, Level: Debug> Logger<Level, LogEventWithContext<'a, Self>> {
         for (key, value) in event.fields.keys().iter().zip(event.fields.values()) {
             line.push_str(&format!(" {key}={value}"));
         }
-        RECORDED.with(|recorded| recorded.borrow_mut().push(line));
+        detail.context.log_lines().borrow_mut().push(line);
     }
 }
 
 #[derive(HasField)]
 pub struct App {
     pub name: String,
+    pub log_lines: RefCell<Vec<String>>,
 }
 
 delegate_components! {
@@ -268,9 +272,9 @@ pub fn serve(&self, #[implicit] name: &str, port: u16) {
 }
 ```
 
-`App { name: "api".to_owned() }.serve(8080)` records `LevelInfo app::server: listening on 8080
-port=8080 name=api` and never prints `summarizing`, because the DEBUG filter answers `false` before
-the call evaluates its field.
+`serve(8080)` on an `App` named `"api"` adds `LevelInfo app::server: listening on 8080 port=8080
+name=api` to its `log_lines` and never prints `summarizing`, because the DEBUG filter answers
+`false` before the call evaluates its field.
 
 ## Related constructs
 
