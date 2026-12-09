@@ -34,11 +34,12 @@ When the macro lowers to the provider stage, these fields are copied straight in
 `lower` step does the attribute processing and header normalization: it parses the CGP modifier
 attributes off the block into a `CgpImplAttributes`, extracts `#[implicit]` parameters into
 `HasField` bounds on `Self`, folds `#[uses]`/`#[use_type]`/`#[use_provider]` into the impl generics
-and bodies, lowers [`#[handle_error]`](attributes/handle_error.md#what-the-host-injects) before the
-`#[use_type]` transform, builds a namespace-registration impl for each `#[default_impl]`, and
+and bodies, lowers [`#[handle_log]`](attributes/handle_log.md#what-the-host-injects) and then
+[`#[handle_error]`](attributes/handle_error.md#what-the-host-injects) before the `#[use_type]`
+transform, builds a namespace-registration impl for each `#[default_impl]`, and
 resolves the provider trait path and context type. `ItemCgpImpl::qualified_self` reads from the
-header alone the context type `#[handle_error]`'s expansion names, since the lowering resolves the
-context only after the attribute's rewrite: `Self` for `#[cgp_impl(Self)]`, the type after `for`,
+header alone the context type the expansions of `#[handle_error]` and `#[handle_log]` name, since
+the lowering resolves the context only after the attributes' rewrites: `Self` for `#[cgp_impl(Self)]`, the type after `for`,
 or the `__Context__` that `lower` inserts. The registrations are built from the impl's generics as
 written, before `__Context__` is inserted, which is the source of the explicit-form defect under
 Known issues.

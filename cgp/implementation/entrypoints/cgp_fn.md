@@ -32,13 +32,15 @@ The macro moves through two stages, each a method on the AST type the previous o
   name (the attribute identifier, or the function name converted to PascalCase), extracts the
   `#[implicit]` arguments out of the signature and prepends their field-reading bindings to the
   body, splits the companion attributes (`#[uses]`, `#[extend]`, `#[use_type]`, and the rest) out of
-  the raw attribute list, lowers [`#[handle_error]`](../asts/attributes/handle_error.md#what-the-host-injects)
-  when present, and moves the function's generics aside.
+  the raw attribute list, lowers [`#[handle_log]`](../asts/attributes/handle_log.md#what-the-host-injects)
+  and then [`#[handle_error]`](../asts/attributes/handle_error.md#what-the-host-injects) when
+  present, and moves the function's generics aside.
 - **to_items** renders the two output items: the trait carrying the method signature, then the
   blanket impl over `__Context__` carrying the body. With
   [`#[handle_error]`](../asts/attributes/handle_error.md), both items apply the error import that
   preprocess added, and the impl joins the bounds of the rewritten magic methods into one `Self:`
-  predicate when there are any.
+  predicate when there are any; with [`#[handle_log]`](../asts/attributes/handle_log.md), the impl
+  joins the bounds of the rewritten magic macros into one `Self:` predicate after it.
 
 ## Generated items
 
@@ -322,6 +324,9 @@ returns `Err`:
 - [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   covers the magic-method calls `#[handle_error]` rejects and a second `#[handle_error]`, each with
   its message.
+- [parser_rejections/handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_log.rs)
+  covers a malformed magic macro call, one in a macro body that does not parse, a second
+  `#[handle_log]`, and one with arguments, each with its message.
 
 ## Source
 

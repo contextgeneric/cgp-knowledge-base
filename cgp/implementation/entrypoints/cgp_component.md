@@ -262,7 +262,9 @@ The behavioral tests confirm the generated wiring works:
   trait declares the parameter.
 - [cgp-macro-tests/tests/parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   asserts that `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]` reject
-  `#[handle_error]`, each with the message `CgpComponentAttributes` gives.
+  `#[handle_error]`, each with the message `CgpComponentAttributes` gives, and
+  [parser_rejections/handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_log.rs)
+  asserts the same of `#[handle_log]`.
 - The `cargo-cgp` UI fixture
   [`wiring/conflicting-wiring/duplicate_component_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_component_name.rs)
   pins that the derived marker's `E0428` "previous definition" note falls on the provider name

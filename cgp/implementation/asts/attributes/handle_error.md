@@ -90,6 +90,10 @@ The expansion's spans keep locations and carets on the magic method rather than 
 
 ## What the host injects
 
+Each host runs the [`#[handle_log]`](handle_log.md#what-the-host-injects) pass first when the item
+carries both attributes, so the magic methods inside a log call's fields and message sit in ordinary
+expressions when this pass reaches them.
+
 `#[cgp_fn]` lowers the attribute once, in `ItemCgpFn::preprocess`, after the implicit arguments'
 bindings are prepended to the body:
 
@@ -100,7 +104,7 @@ bindings are prepended to the body:
   receiver, and `PreprocessedItemCgpFn` keeps the bounds in `error_bounds`.
 - **The impl:** `to_item_impl` joins those bounds into one `Self:` predicate, when there are any,
   placed after the `#[extend]`, `#[uses]`, and `#[extend_where]` predicates and before the
-  implicit-argument bounds.
+  `#[handle_log]` predicate and the implicit-argument bounds.
 
 `#[cgp_impl]` lowers the attribute in `ItemCgpImpl::lower`, after the implicit-argument and
 `#[uses]` bounds and before the `#[use_type]` transform and the provider rewrite:

@@ -34,7 +34,7 @@ produced; the [`cgp_impl` AST stack](../asts/cgp_impl.md) documents those types 
 
 - **`ItemCgpImpl::lower`** processes the companion attributes and normalizes the impl header. It
   strips the CGP modifier attributes (`#[implicit]` arguments, `#[uses]`, `#[use_type]`,
-  `#[use_provider]`, `#[default_impl]`, `#[handle_error]`) off the block, folds each into the impl
+  `#[use_provider]`, `#[default_impl]`, `#[handle_error]`, `#[handle_log]`) off the block, folds each into the impl
   generics or method bodies, and, when the `for Context` clause is omitted, inserts the reserved
   `__Context__` parameter so later stages always see an explicit context. It records the provider
   trait path and the context type on the resulting `LoweredCgpImpl`.
@@ -305,6 +305,9 @@ The rejection cases confirm the macro refuses malformed input:
 - [parser_rejections/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_impl.rs)
   checks that an empty attribute (no provider name), a `#[cgp_impl(Self)]` block missing its `for`
   clause, and application to a non-`impl` item are each rejected.
+- [parser_rejections/handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_log.rs)
+  checks that a provider reports the rejected magic macro calls of every method, and rejects a second
+  `#[handle_log]`.
 
 ## Source
 

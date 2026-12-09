@@ -516,6 +516,8 @@ it stale.
   predicates to a generated trait definition.
 - [attributes/handle_error.md](cgp/implementation/asts/attributes/handle_error.md) — rewriting a
   function's magic methods into error-component calls, with their bound order and spans.
+- [attributes/handle_log.md](cgp/implementation/asts/attributes/handle_log.md) — parsing a
+  function's magic log macros and rewriting each into a log filter check and a log call.
 - [attributes/impl_generics.md](cgp/implementation/asts/attributes/impl_generics.md) — adding generic
   parameters to a `#[cgp_fn]` impl alone, and the failures the compiler catches for it.
 - [attributes/prefix.md](cgp/implementation/asts/attributes/prefix.md) — registering a component into
