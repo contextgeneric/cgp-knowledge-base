@@ -199,9 +199,9 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
 - [logging/provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/provider.rs)
   runs a `#[cgp_impl]` provider whose methods log with and without a receiver.
 - [logging/recording.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/recording.rs)
-  holds the recording logger, which records each field's `LogPrimitive` variant into the calling
-  context's `recorded_calls` field, read through a `#[cgp_auto_getter]` trait, or, for a call without
-  a receiver, into a thread-local.
+  holds the recording logger, which records each call, with each field's `LogPrimitive` variant,
+  into the calling context's `recorded_calls` field through a `#[cgp_auto_getter]` trait, or into a
+  thread-local for a call without a receiver.
 
 Build checks outside the integration targets cover the expansion:
 [cgp-no-std-tests/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-no-std-tests/src/lib.rs)
