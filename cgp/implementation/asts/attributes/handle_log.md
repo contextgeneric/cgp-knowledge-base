@@ -53,8 +53,9 @@ log_warn!("no fields: {}", name)
 
 The parser rejects each malformed call with a message on the offending token, or on the macro's
 delimiters or the `;` when it has none: a field without `=`, including a bare `key`, an empty field
-list before a `;`, including one after a target or a level, a missing message, one that does not start with a string literal, a target that is
-not a string literal, and a call of `log_any_level!` without a level or without a message after it.
+list before a `;`, including one after a target or a level, a missing message, one that does not
+start with a string literal, a target that is not a string literal, and a call of `log_any_level!`
+without a level or without a message after it.
 
 ## The visitor
 
@@ -175,7 +176,8 @@ compare their output with values written from the grammar and the expansion tabl
   field is rewritten with its bounds first.
 - [log_handling_desugar/scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/log_handling_desugar/scope.rs)
   checks that a nested item and path macros stay as written, that closures and `async` blocks are
-  rewritten, and that a macro body is rewritten only when it holds a magic macro.
+  rewritten, and that a macro body is rewritten only when it holds a bare magic macro, which neither a
+  name without `!` nor a path-qualified macro is.
 - [log_handling_desugar/two_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/log_handling_desugar/two_attributes.rs)
   checks that `#[cgp_fn]` and `#[cgp_impl]` give the same expansion for both orders of
   `#[handle_log]` and `#[handle_error]`, with a magic method in a log field rewritten.
@@ -190,9 +192,9 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
 - [logging/magic_macros.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/magic_macros.rs)
   checks that a recorded call carries its site, line, message, and typed fields after the context's
   common fields, that a call whose filter is wired to `IgnoreLog` evaluates neither its field nor its
-  format argument, that `log_any_level!` evaluates its level once and passes it on, that a target
-  names the site, that a function without a receiver logs a `LogEvent`, and that an `async fn` awaits
-  in its fields and message with a `Send` future.
+  format argument, that a `log_any_level!` call reaches the logger wired for `AnyLogLevel` with its
+  level evaluated once, that a function without a receiver logs a `LogEvent`, and that an `async fn`
+  awaits in its fields and message with a `Send` future.
 - [logging/provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/provider.rs)
   runs a `#[cgp_impl]` provider whose methods log with and without a receiver.
 - [logging/recording.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/recording.rs)
