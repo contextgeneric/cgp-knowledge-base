@@ -130,6 +130,22 @@ are not in the prelude: the keys come from `cgp::core::error` and the providers 
 [kind traits `ErrorImplKind` and `DisplayImplKind`](traits/impl_kind.md) let one provider serve
 those messages beside every standard error.
 
+### Logging
+
+CGP lets generic code log without naming a logging library, and each context chooses per level where
+its calls go. [`CanLog` / `CanFilterLog`](components/can_log.md) record a log call at a level and
+answer first whether the call is wanted, so a rejected call builds neither its fields nor its
+message. Both dispatch on the [log level types](types/log_levels.md) `LevelTrace` to `LevelError`,
+with `AnyLogLevel` for a level chosen at runtime, and take the details
+[`LogEvent` / `LogEventWithContext`](types/log_event.md), which carry the call's static `LogSite`,
+its message, and its `LogFields` of [`LogValue`](traits/log_value.md)s.
+[`HasCommonLogFields`](components/has_common_log_fields.md) adds a context's own fields, such as a
+request ID, to every call made with a receiver. The [log providers](providers/log_providers.md)
+`IgnoreLog`, `EnableLog`, and `NoCommonLogFields` need no logging library: wiring a level's filter
+to `IgnoreLog` removes that level at compile time. The backends for `tracing`, `log`, and `slog` are
+separate crates in the `cgp-crates` repository. The consumer traits, `AnyLogLevel`, and the details
+are in the prelude; the keys, the level types, and the providers come from `cgp::core::log`.
+
 ### Checks and debugging
 
 CGP wiring is lazy, so a context can compile while wired wrong; these constructs force that failure
@@ -247,10 +263,10 @@ directory documents the zero-sized provider structs that appear in wiring (`UseF
 [traits/](traits/) directory documents the runtime traits that are *not* themselves components: the
 wiring traits (`DelegateComponent`, `IsProviderFor`, `CanUseComponent`), the field and type access
 traits (`HasField`, `HasFields`), the extensible-data builder and extractor families, the
-type-level operations, and the kind traits (`ErrorImplKind`, `DisplayImplKind`). The [types/](types/) directory documents the type-level building-block types
+type-level operations, the kind traits (`ErrorImplKind`, `DisplayImplKind`), and `LogValue`. The [types/](types/) directory documents the type-level building-block types
 the rest of CGP is constructed from (`Field`, `Index`, the `Cons`/`Nil` product list, the
 `Either`/`Void` sum list, and the `Chars`/`PathCons` lists), with the formatted error messages
-(`ArgumentsWithContext`, `FormattedArguments`).
+(`ArgumentsWithContext`, `FormattedArguments`) and the logging details and levels.
 
 The distinction between [components/](components/) and [traits/](traits/) is whether the trait is a
 CGP component: a document belongs in `components/` when its trait is defined with
@@ -389,6 +405,10 @@ it defines itself.
 - [`CanRun` / `CanSendRun`](components/runner.md): the task-running components.
 - [`HasRuntime` / `HasRuntimeType`](components/has_runtime.md): the abstract runtime type and
   accessor components.
+- [`CanLog` / `CanFilterLog`](components/can_log.md): recording a log call per level, and answering
+  first whether it is wanted.
+- [`HasCommonLogFields`](components/has_common_log_fields.md): the fields a context adds to every
+  log call made with a receiver.
 
 ## Providers: [providers/](providers/)
 
@@ -422,6 +442,7 @@ value and exist only at the type level.
   identity/ok/err monad markers.
 - [Error providers](providers/error_providers.md): `RaiseFrom`, `ReturnError`, `DebugError`,
   `DisplayError`, and the other generic providers of the error components.
+- [Log providers](providers/log_providers.md): `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`.
 
 ## Runtime traits: [traits/](traits/)
 
@@ -455,6 +476,8 @@ but must understand to read generated code.
 - [`ErrorImplKind`](traits/impl_kind.md): the kind traits `ErrorImplKind` and `DisplayImplKind`,
   with the markers `IsImplemented` and `IsUnimplemented`, that record whether a type implements
   `Error` or `Display`.
+- [`LogValue`](traits/log_value.md): the trait of every log field value, with `LogPrimitive`,
+  `LogAny`, and the `LogDisplay`, `LogDebug`, and `LogOption` wrappers.
 - [Monad traits](traits/monad.md): `MonadicTrans`, `MonadicBind`, `LiftValue`, and `ContainsValue`,
   the trait layer behind monadic handler composition.
 - [Optional fields](traits/optional_fields.md): the cgp-field-extra builder traits for optional and
@@ -474,3 +497,7 @@ These are the type-level building-block types the macros and traits operate on.
 - [`MRef`](types/mref.md): an owned-or-borrowed value.
 - [`ArgumentsWithContext` / `FormattedArguments`](types/arguments_with_context.md): the formatted error
   messages a context raises, with and without the context.
+- [`LogEvent` / `LogEventWithContext`](types/log_event.md): the details a log call passes, with its
+  `LogSite` and `LogFields`.
+- [Log levels](types/log_levels.md): the level types `LevelTrace` to `LevelError`, and
+  `AnyLogLevel`.

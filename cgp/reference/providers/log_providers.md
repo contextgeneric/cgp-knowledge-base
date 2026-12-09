@@ -1,0 +1,118 @@
+# Log providers
+
+`cgp-log` ships three providers for the logging components: `IgnoreLog` drops log calls, `EnableLog`
+admits every call to a logger that filters for itself, and `NoCommonLogFields` gives a context no
+common fields. The backends that record through a logging library are separate crates in the
+[`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository.
+
+## Purpose
+
+These providers cover the wiring that needs no logging library. `IgnoreLog` lets a context remove a
+level at compile time: wiring a level's [`LogFilter`](../components/can_log.md) to it makes every
+call at that level skip its body, field expressions included, without relying on the optimizer, as
+the `max_level_*` Cargo features of `log` and `tracing` do for a whole build. `EnableLog` serves a
+context whose logger decides for itself, such as a user's own backend or a library backend that
+repeats its library's checks. `NoCommonLogFields` satisfies
+[`HasCommonLogFields`](../components/has_common_log_fields.md) for a context that a backend requires
+to wire it but that adds no fields.
+
+## Definition
+
+All three are written with `#[cgp_new_provider]`, and `IgnoreLog`'s second impl with
+`#[cgp_provider]`, over every context, level, and detail:
+
+```rust
+#[cgp_new_provider]
+impl<Context> CommonLogFieldsGetter<Context> for NoCommonLogFields {
+    const COMMON_LOG_KEYS: &'static [&'static str] = &[];
+
+    fn with_common_log_values<R>(_context: &Context, f: impl FnOnce(&[&dyn LogValue]) -> R) -> R {
+        f(&[])
+    }
+}
+
+#[cgp_new_provider]
+impl<Context, Level, Detail> Logger<Context, Level, Detail> for IgnoreLog {
+    fn log(_level: Level, _detail: Detail) {}
+}
+
+#[cgp_provider]
+impl<Context, Level> LogFilter<Context, Level> for IgnoreLog {
+    fn log_enabled(_level: &Level, _site: &'static LogSite, _keys: &[&'static str]) -> bool {
+        false
+    }
+}
+
+#[cgp_new_provider]
+impl<Context, Level> LogFilter<Context, Level> for EnableLog {
+    fn log_enabled(_level: &Level, _site: &'static LogSite, _keys: &[&'static str]) -> bool {
+        true
+    }
+}
+```
+
+The providers are imported from `cgp::core::log`; none is in the prelude.
+
+## Behavior
+
+Each provider has no dependencies, so it serves any context, level, and detail:
+
+- **`IgnoreLog`** implements both `LogFilter` and `Logger`. A level whose filter is wired to it
+  never reaches `log`; a level whose logger alone is wired to it runs the filter and the field
+  expressions, then discards the detail.
+- **`EnableLog`** implements `LogFilter` alone. Wired beside a backend's logger that trusts its
+  filter, it lets through calls that the library would reject, so it belongs beside a logger that
+  checks for itself.
+- **`NoCommonLogFields`** gives `COMMON_LOG_KEYS` as an empty slice and calls `f` with an empty
+  slice of values.
+
+## Examples
+
+`QuietApp` drops every log call through one array-key entry and wires no common fields, while
+`LoudApp` admits every call:
+
+```rust
+use cgp::core::log::{
+    CommonLogFieldsGetterComponent, EnableLog, IgnoreLog, LogFilterComponent, LogSite,
+    LoggerComponent, NoCommonLogFields,
+};
+use cgp::prelude::*;
+
+pub struct QuietApp;
+
+delegate_components! {
+    QuietApp {
+        [LoggerComponent, LogFilterComponent]: IgnoreLog,
+        CommonLogFieldsGetterComponent: NoCommonLogFields,
+    }
+}
+
+pub struct LoudApp;
+
+delegate_components! {
+    LoudApp {
+        LogFilterComponent: EnableLog,
+    }
+}
+
+static SITE: LogSite = LogSite::new("app", "app", "app.rs", 1);
+
+assert!(!<QuietApp as CanFilterLog<AnyLogLevel>>::log_enabled(&AnyLogLevel::Error, &SITE, &[]));
+assert!(<LoudApp as CanFilterLog<AnyLogLevel>>::log_enabled(&AnyLogLevel::Trace, &SITE, &[]));
+assert_eq!(QuietApp.with_common_log_values(|values| values.len()), 0);
+```
+
+The [`CanLog` document](../components/can_log.md#examples) shows `IgnoreLog` and `EnableLog` wired
+per level beside a provider that records.
+
+## Related constructs
+
+- [`CanLog` / `CanFilterLog`](../components/can_log.md): the components `IgnoreLog` and `EnableLog`
+  serve.
+- [`HasCommonLogFields`](../components/has_common_log_fields.md): the component `NoCommonLogFields`
+  serves.
+
+## Source
+
+- The three providers are defined in
+  [crates/core/cgp-log/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/providers.rs).

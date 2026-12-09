@@ -143,6 +143,8 @@ it stale.
 
 #### `cgp/reference/components/`
 
+- [can_log.md](cgp/reference/components/can_log.md) — `CanLog` and `CanFilterLog`, which record a
+  log call per level and answer first whether it is wanted.
 - [can_raise_error.md](cgp/reference/components/can_raise_error.md) — raising and wrapping a source
   error into the context's abstract error type.
 - [computer.md](cgp/reference/components/computer.md) — the synchronous, infallible transform and its
@@ -151,6 +153,8 @@ it stale.
   computation component.
 - [has_error_type.md](cgp/reference/components/has_error_type.md) — the abstract error type every
   fallible CGP trait names.
+- [has_common_log_fields.md](cgp/reference/components/has_common_log_fields.md) — the fields a
+  context adds to every log call made with a receiver.
 - [has_runtime.md](cgp/reference/components/has_runtime.md) — the abstract runtime type and its
   accessor.
 - [has_type.md](cgp/reference/components/has_type.md) — CGP's built-in abstract-type component.
@@ -169,6 +173,8 @@ it stale.
 - [handler_combinators.md](cgp/reference/providers/handler_combinators.md) — `ComposeHandlers`,
   `PipeHandlers`, `ReturnInput`, the `Promote*` lifts, and dispatching on the input with `open`,
   with `UseInputDelegate` as the legacy form.
+- [log_providers.md](cgp/reference/providers/log_providers.md) — `IgnoreLog`, `EnableLog`, and
+  `NoCommonLogFields`, the providers of the logging components that need no logging library.
 - [monad_providers.md](cgp/reference/providers/monad_providers.md) — `PipeMonadic`, `BindOk`,
   `BindErr`, and the identity/ok/err monad markers.
 - [redirect_lookup.md](cgp/reference/providers/redirect_lookup.md) — re-route a component lookup along
@@ -215,6 +221,8 @@ it stale.
   `DisplayImplKind` and their `IsImplemented`/`IsUnimplemented` markers.
 - [is_provider_for.md](cgp/reference/traits/is_provider_for.md) — the marker supertrait that surfaces
   a provider's missing dependency by name.
+- [log_value.md](cgp/reference/traits/log_value.md) — `LogValue`, the trait of every log field
+  value, with `LogPrimitive`, `LogAny`, and the `LogDisplay`, `LogDebug`, and `LogOption` wrappers.
 - [map_type.md](cgp/reference/traits/map_type.md) — the present/absent/void type-mapping markers and
   transforms.
 - [monad.md](cgp/reference/traits/monad.md) — the trait layer behind monadic handler composition.
@@ -235,6 +243,10 @@ it stale.
 - [field.md](cgp/reference/types/field.md) — a value paired with its type-level name tag.
 - [index.md](cgp/reference/types/index.md) — a type-level natural number, tagging tuple-struct fields.
 - [life.md](cgp/reference/types/life.md) — a lifetime lifted into a type.
+- [log_event.md](cgp/reference/types/log_event.md) — `LogEvent` and `LogEventWithContext`, the
+  details a log call passes, with its static `LogSite` and its `LogFields`.
+- [log_levels.md](cgp/reference/types/log_levels.md) — the log level types `LevelTrace` to
+  `LevelError`, and `AnyLogLevel` for a level chosen at runtime.
 - [mref.md](cgp/reference/types/mref.md) — an owned-or-borrowed getter value.
 - [path_cons.md](cgp/reference/types/path_cons.md) — the type-level path list behind `Path!`.
 
