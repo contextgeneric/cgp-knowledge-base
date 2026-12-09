@@ -59,22 +59,22 @@ because two contexts whose keys differ may call the same generic function and so
 ## Examples
 
 `RequestApp`, an environmental context with a `request_id` field, adds that field to every call
-through `RequestIdFields`, a provider that reads it with `get_field`:
+through `RequestIdFields`, a provider that reads it as an implicit argument:
 
 ```rust
-use cgp::core::field::traits::HasField;
 use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
 use cgp::prelude::*;
 
-#[cgp_new_provider]
-impl<Context> CommonLogFieldsGetter<Context> for RequestIdFields
-where
-    Context: HasField<Symbol!("request_id"), Value = u64>,
-{
+#[cgp_impl(new RequestIdFields)]
+impl CommonLogFieldsGetter {
     const COMMON_LOG_KEYS: &'static [&'static str] = &["request_id"];
 
-    fn with_common_log_values<R>(context: &Context, f: impl FnOnce(&[&dyn LogValue]) -> R) -> R {
-        f(&[context.get_field(PhantomData::<Symbol!("request_id")>)])
+    fn with_common_log_values<R>(
+        &self,
+        #[implicit] request_id: &u64,
+        f: impl FnOnce(&[&dyn LogValue]) -> R,
+    ) -> R {
+        f(&[request_id])
     }
 }
 

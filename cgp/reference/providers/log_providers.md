@@ -18,34 +18,39 @@ backend requires to wire it but that does not add fields.
 
 ## Definition
 
-All three are written with `#[cgp_new_provider]`, and `IgnoreLog`'s second impl with
-`#[cgp_provider]`, generic over every context and, for the logging providers, every level and
-detail:
+Each is a unit struct with a `#[cgp_impl]` block per component, generic over every context and, for
+the logging providers, every level and detail:
 
 ```rust
-#[cgp_new_provider]
-impl<Context> CommonLogFieldsGetter<Context> for NoCommonLogFields {
+pub struct NoCommonLogFields;
+
+#[cgp_impl(NoCommonLogFields)]
+impl CommonLogFieldsGetter {
     const COMMON_LOG_KEYS: &'static [&'static str] = &[];
 
-    fn with_common_log_values<R>(_context: &Context, f: impl FnOnce(&[&dyn LogValue]) -> R) -> R {
+    fn with_common_log_values<R>(&self, f: impl FnOnce(&[&dyn LogValue]) -> R) -> R {
         f(&[])
     }
 }
 
-#[cgp_new_provider]
-impl<Context, Level, Detail> Logger<Context, Level, Detail> for IgnoreLog {
+pub struct IgnoreLog;
+
+#[cgp_impl(IgnoreLog)]
+impl<Level, Detail> Logger<Level, Detail> {
     fn log(_level: Level, _detail: Detail) {}
 }
 
-#[cgp_provider]
-impl<Context, Level> LogFilter<Context, Level> for IgnoreLog {
+#[cgp_impl(IgnoreLog)]
+impl<Level> LogFilter<Level> {
     fn log_enabled(_level: &Level, _site: &'static LogSite, _keys: &[&'static str]) -> bool {
         false
     }
 }
 
-#[cgp_new_provider]
-impl<Context, Level> LogFilter<Context, Level> for EnableLog {
+pub struct EnableLog;
+
+#[cgp_impl(EnableLog)]
+impl<Level> LogFilter<Level> {
     fn log_enabled(_level: &Level, _site: &'static LogSite, _keys: &[&'static str]) -> bool {
         true
     }

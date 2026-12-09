@@ -106,8 +106,8 @@ std::thread_local! {
     static RECORDED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
-#[cgp_new_provider]
-impl<'a, Context, Level: Debug> Logger<Context, Level, LogEvent<'a>> for RecordLog {
+#[cgp_impl(new RecordLog)]
+impl<'a, Level: Debug> Logger<Level, LogEvent<'a>> {
     fn log(level: Level, event: LogEvent<'a>) {
         let mut line = format!("{level:?} {}: {}", event.site.target, event.message);
         for (key, value) in event.fields.keys().iter().zip(event.fields.values()) {
