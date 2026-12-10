@@ -83,9 +83,9 @@ component keys are not, and are imported from `cgp::core::log`, as are the level
 
 The filter and the loggers state one law between them in their doc comments, assumed from how the
 logging libraries' own entry points behave: if `log_enabled` returns `false` for a level and site,
-`log` or `log_with_context` at that level and site records nothing, and after a `true`, `log`
+`log` or `log_with_context` at that level and site records nothing, and after a `true`, the logger
 records only what the backend's own filters admit. A call therefore checks the filter, then builds
-the detail and calls `log` inside the `if`:
+the detail and calls the logger inside the `if`, here `log` for a call without a receiver:
 
 ```rust
 if Context::log_enabled(&LevelInfo, &SITE, &KEYS) {
@@ -94,10 +94,10 @@ if Context::log_enabled(&LevelInfo, &SITE, &KEYS) {
 }
 ```
 
-A backend may trust that check in its `log` and skip its library's own checks, so a filter wired to
-another provider, or a direct call of `log` without the check, can record what the library would
-reject. A backend that offers a rechecking form, such as a `RECHECK` const parameter, keeps such a
-context correct.
+A backend may trust that check in its loggers and skip its library's own checks, so a filter wired
+to another provider, or a direct call of a logger without the check, can record what the library
+would reject. A backend that offers a rechecking form, such as a `RECHECK` const parameter, keeps
+such a context correct.
 
 `IgnoreLog` and `EnableLog` follow the law trivially: `IgnoreLog` answers `false` and records
 nothing through either logger, and `EnableLog` answers `true` for a logger that filters for itself.
@@ -141,9 +141,9 @@ wirings fail with ``error[E0119]: conflicting implementations of trait `Delegate
   `DefaultNamespace`, which conflicts with the route the namespace gives the key.
 
 Forwarding `@cgp.core.log` straight to a backend fails too, because the path also holds the common
-fields, which a backend does not provide: the compiler reports ``error[E0277]`` that the backend does
-not implement `DelegateComponent<CommonLogFieldsGetterComponent>`. An aggregate provider wires the
-backend and the fields together.
+fields, which a backend does not provide: the compiler reports ``error[E0277]`` that the backend
+does not implement `DelegateComponent<CommonLogFieldsGetterComponent>`. An aggregate provider wires
+the backend and the fields together.
 
 ## Examples
 
@@ -236,9 +236,9 @@ body runs.
 
 These constructs are the ones `CanLog`, `CanLogWithContext`, and `CanFilterLog` work with:
 
-- [`LogEvent` / `LogSite` / `LogFields`](../types/log_event.md): the event a log call passes, and the
-  site and fields it carries.
-- [The log levels](../types/log_levels.md): the level types both components dispatch on, and
+- [`LogEvent` / `LogSite` / `LogFields`](../types/log_event.md): the event a log call passes, and
+  the site and fields it carries.
+- [The log levels](../types/log_levels.md): the level types the components dispatch on, and
   `AnyLogLevel`.
 - [`LogValue`](../traits/log_value.md): the trait every field value implements.
 - [`HasCommonLogFields`](has_common_log_fields.md): the fields a context adds to every call made
@@ -247,7 +247,7 @@ These constructs are the ones `CanLog`, `CanLogWithContext`, and `CanFilterLog` 
 - [`delegate_components!`](../macros/delegate_components.md): the `open` statement, the array key,
   and the `@`-paths that wire the components.
 - [`#[handle_log]`](../attributes/handle_log.md): the attribute whose magic macros, such as
-  `log_info!`, write a log call through both components.
+  `log_info!`, write a log call through the filter and a logger.
 
 ## Source
 
