@@ -13,11 +13,10 @@ every call, a function's bound names one detail type per level, and each backend
 message stays the `fmt::Arguments` that `format_args!` builds, so a backend formats it only if it
 records the event.
 
-A call with a receiver and one without pass the same `LogEvent`, and the logger component carries
-the difference: `CanLogWithContext::log_with_context` receives the context as `&self`, while
-`CanLog::log` lacks one. A provider that reads from the context, such as a backend that adds the
-context's [common fields](../components/has_common_log_fields.md), serves `CanLogWithContext`
-alone.
+A call with a receiver and one without pass the same `LogEvent` and differ in the logger they call:
+`CanLogWithContext::log_with_context` receives the context as `&self`, while `CanLog::log` lacks
+one. A provider that reads from the context, such as a backend that adds the context's
+[common fields](../components/has_common_log_fields.md), serves `CanLogWithContext` alone.
 
 ## Definition
 

@@ -15,8 +15,8 @@ its context wires, such as a backend for `tracing`, `log`, or `slog`, a capturin
 test, or `IgnoreLog`. All three traits dispatch on the [level type](../types/log_levels.md), so one
 context can send each level to a different provider.
 
-`CanLogWithContext` serves the same purpose for a call made in a function with a receiver. Its
-method takes `&self`, so the provider reads the calling context directly, such as for the context's
+`CanLogWithContext` records a call made in a function with a receiver and gives the provider the
+calling context as `&self`, from which it reads such values as the context's
 [common fields](has_common_log_fields.md). A provider that needs the context implements only
 `CanLogWithContext`'s provider trait, so the compiler rejects a wiring that would route a call
 without a receiver to it.
@@ -71,7 +71,7 @@ The traits share these conventions:
   the first check. The method's doc comment states the precondition that every call at one site
   passes the same keys.
 - **The level moves into `log`**, so `log_enabled` borrows it.
-- **The details are open.** `Detail` is any type; the detail a magic macro passes is
+- **The details are open.** `Detail` is any type. A magic macro passes a
   [`LogEvent`](../types/log_event.md), to `CanLogWithContext` from a function with a receiver and to
   `CanLog` from one without.
 
@@ -140,10 +140,11 @@ wirings fail with ``error[E0119]: conflicting implementations of trait `Delegate
 - **A bare key inside the namespace:** `LoggerComponent: X` in a context that joins
   `DefaultNamespace`, which conflicts with the route the namespace gives the key.
 
-Forwarding `@cgp.core.log` straight to a backend fails too, because the path also holds the common
-fields, which a backend does not provide: the compiler reports ``error[E0277]`` that the backend
-does not implement `DelegateComponent<CommonLogFieldsGetterComponent>`. An aggregate provider wires
-the backend and the fields together.
+Forwarding `@cgp.core.log` straight to a backend fails as well, because the path also holds the
+common fields, which a backend does not provide. The compiler then reports, for a backend
+`SomeBackend`,
+``error[E0277]: the trait bound `SomeBackend: DelegateComponent<CommonLogFieldsGetterComponent>` is not satisfied``.
+An aggregate provider wires the backend and the fields together.
 
 ## Examples
 
