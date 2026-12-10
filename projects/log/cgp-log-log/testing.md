@@ -1,6 +1,7 @@
 # Testing cgp-log-log
 
-The crate's tests sit in its `tests/` directory, in three test crates. `log::set_logger` may be
+The crate's tests sit in its `tests/` directory, in three test crates, and its end-to-end tests in
+the unpublished `cgp-log-log-tests` crate under `crates/tests/`. `log::set_logger` may be
 called once in a process, so the tests in one binary share one capturing logger, and each test reads
 only the records of its own targets; `log`'s maximum level is global too, so the checks that set it
 to INFO run in a binary of their own.
@@ -19,14 +20,17 @@ to INFO run in a binary of their own.
   under `log`'s maximum level of INFO: a DEBUG call that the filter's level check stops before its
   fields are evaluated, and `LogToLog<true>` dropping a direct DEBUG call that the default
   `LogToLog` passes to the logger.
+- [`cgp-log-log-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-log-tests),
+  one test binary per check under `env_logger`: its `warn,e2e::admitted=debug` directive prints a
+  DEBUG call at the admitted target and drops one at another target before its field is evaluated,
+  and it prints a call as it prints `log::info!` with the same target, message, and key-value.
 
 Mutations of the filter's logger check, its maximum-level check, the recheck, and the order of the
-common and own fields each fail the test that claims that path.
+common and own fields each fail the test that claims that path; the logger-check mutation also fails
+the `env_logger` directive test.
 
 ## What nothing tests
 
-- **A real logger.** The tests use a capturing `Log`, which shows what reaches `log`, not how a real
-  logger such as `env_logger` filters or prints the records.
 - **`log`'s `max_level_*` features.** The filter checks `STATIC_MAX_LEVEL`, which the features set,
   but a test would need a build with a feature on.
 

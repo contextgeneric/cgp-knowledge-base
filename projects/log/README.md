@@ -14,7 +14,8 @@ context wires to make those calls reach a library.
 - **Crates**: `cgp-log-tracing`, `cgp-log-log`, and `cgp-log-slog`, all at 0.1.0
 - **Tracks**: `cgp` 0.9.0
 - **Status**: Complete for what the design covers; each crate has unit and integration tests, and
-  `cgp-log-tracing` also has end-to-end tests under `tracing-subscriber`
+  end-to-end tests under its library's real implementations: `tracing-subscriber`, `env_logger`, and
+  `slog-term`
 
 ## What they are
 
@@ -63,10 +64,8 @@ dev-dependency. Each crate's `testing.md` says what its tests pin.
 
 ## Confirmed gaps
 
-The crates have no open defects. Two repository-wide items remain:
+The crates have no open defects. One repository-wide item remains:
 
-- **End-to-end tests for `log` and `slog`.** Only `cgp-log-tracing` runs under its library's real
-  implementations; the `log` and `slog` backends' tests use a capturing logger and capturing drains.
 - **Undocumented library interfaces.** `cgp-log-tracing` builds its events through `tracing-core`'s
   hidden `FieldSet::value_set_all`, and `cgp-log-slog` builds `RecordStatic` and `RecordLocation`
   through their hidden public fields and reads `slog`'s hidden `__slog_static_max_level`, so a minor

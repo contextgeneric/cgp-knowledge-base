@@ -1484,14 +1484,14 @@ it stale.
   with records whose key-values carry the fields: what the crate provides and its wiring.
 - [projects/log/cgp-log-log/reference.md](projects/log/cgp-log-log/reference.md) — `LogToLog`,
   `AsLogLevel`, `enabled`, and `record`.
-- [projects/log/cgp-log-log/testing.md](projects/log/cgp-log-log/testing.md) — the capturing-logger
-  and maximum-level tests, and what nothing tests.
+- [projects/log/cgp-log-log/testing.md](projects/log/cgp-log-log/testing.md) — the capturing-logger,
+  maximum-level, and `env_logger` tests, and what nothing tests.
 - [projects/log/cgp-log-log/issues.md](projects/log/cgp-log-log/issues.md) — no open items of its own.
 - [projects/log/cgp-log-slog/README.md](projects/log/cgp-log-slog/README.md) — a `slog::Logger` the
   context holds: what the crate provides, the compile-time filter, and its wiring.
 - [projects/log/cgp-log-slog/reference.md](projects/log/cgp-log-slog/reference.md) — `LogToSlog`,
   `AsSlogLevel`, `HasSlogLogger`, `HasGlobalSlogLogger`, `enabled`, and `record`.
 - [projects/log/cgp-log-slog/testing.md](projects/log/cgp-log-slog/testing.md) — the capturing-drain
-  tests in a debug and a release build, and what nothing tests.
+  tests in a debug and a release build, the `slog-term` tests, and what nothing tests.
 - [projects/log/cgp-log-slog/issues.md](projects/log/cgp-log-slog/issues.md) — fields that run for a
   call a drain drops.

@@ -8,7 +8,8 @@ records whose key-values carry the call's fields.
   in the `cgp-crates` repository, on `main`; see
   [which revision](../README.md#which-revision-these-documents-describe)
 - **Crate**: `cgp-log-slog` 0.1.0, depending on `cgp` and `slog` 2.8.2 with its default features
-- **Tests**: the crate's unit and integration test crates, which [testing.md](testing.md) lists
+- **Tests**: the crate's unit and integration test crates, and the end-to-end crate
+  `cgp-log-slog-tests`, which [testing.md](testing.md) lists
 
 ## What it provides
 

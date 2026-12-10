@@ -8,8 +8,8 @@ key-values carry the call's fields.
   in the `cgp-crates` repository, on `main`; see
   [which revision](../README.md#which-revision-these-documents-describe)
 - **Crate**: `cgp-log-log` 0.1.0, depending on `cgp` and `log` 0.4.35 with its `kv_std` feature
-- **Tests**: the crate's unit, integration, and maximum-level test crates, which
-  [testing.md](testing.md) lists
+- **Tests**: the crate's unit, integration, and maximum-level test crates, and the end-to-end crate
+  `cgp-log-log-tests`, which [testing.md](testing.md) lists
 
 ## What it provides
 

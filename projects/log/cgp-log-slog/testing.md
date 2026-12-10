@@ -1,6 +1,7 @@
 # Testing cgp-log-slog
 
-The crate's tests sit in its `tests/` directory, in two test crates. Each test context holds its own
+The crate's tests sit in its `tests/` directory, in two test crates, and its end-to-end tests in the
+unpublished `cgp-log-slog-tests` crate under `crates/tests/`. Each test context holds its own
 logger over its own capturing drain, so the tests share no state except the global logger that a
 function without a receiver logs to.
 
@@ -16,6 +17,10 @@ function without a receiver logs to.
   the compile-time maximum dropped; an INFO call that a WARNING drain drops after its field and
   argument ran; and `LogToSlog<true>` keeping a direct DEBUG call from a drain whose `is_enabled`
   rejects DEBUG, which the default `LogToSlog` passes on.
+- [`cgp-log-slog-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-slog-tests),
+  under `slog-term`'s full format behind a `slog::LevelFilter`: it prints a call as it prints
+  `slog::info!` with the same message and key-value, and the filter drops an INFO call and prints a
+  WARN one under a WARNING level.
 
 The tests pass in a debug and a release build: the runtime-level test takes its expected levels from
 `slog`'s default maximum for the build, DEBUG or INFO. Mutations of the recheck's `is_enabled`, the
@@ -24,8 +29,6 @@ fail the test that claims that path.
 
 ## What nothing tests
 
-- **A real drain.** The tests use capturing drains, which show what reaches `slog`, not how a drain
-  such as `slog-term` formats the records.
 - **`slog`'s level features.** The filter follows the compile-time maximum they set, but a test would
   need a build with a feature on.
 
