@@ -18,8 +18,8 @@ function without a receiver logs to.
   the compile-time maximum dropped; an INFO call that a WARNING drain drops after its field and
   argument ran; `LogToSlog<true>` keeping a direct DEBUG call from a drain whose `is_enabled`
   rejects DEBUG, which the default `LogToSlog` passes on; and contexts wired to
-  `LogToSlogComponents` with `HasSlogLogger` beside it, whose default fields add none to a call with
-  a receiver and whose `Fields` parameter adds the context's own.
+  `LogToSlogComponents` with both getters beside it, whose default fields add none to calls with or
+  without a receiver and whose `Fields` parameter adds the context's own.
 - [`cgp-log-slog-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-slog-tests),
   under `slog-term`'s full format, with a context that joins `DefaultNamespace` and wires the backend
   and `HasSlogLogger` by path: it prints a call as it prints `slog::info!` with the same message and
