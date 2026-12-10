@@ -74,10 +74,10 @@ delegate_components! {
 }
 ```
 
-A TRACE call in that context skips its body, field expressions included, while the other levels,
-and a level chosen at runtime, reach `tracing`. A context whose functions log at `AnyLogLevel`
-wires it like any level type. A call at `AnyLogLevel`
-cannot be removed per level this way, since its level is a value; the backend filters it at runtime.
+A TRACE call in that context skips its body, field expressions included, while the other levels
+reach `tracing`. A context whose functions log at `AnyLogLevel` wires it like any level type, as the
+bracket group does. Wiring cannot remove a call at `AnyLogLevel` per level, since its level is a
+value, so the backend filters it at runtime.
 
 ## When a context needs `RECHECK`
 

@@ -1,6 +1,6 @@
 # cgp-log-tracing issues
 
-The crate has no open defects. These items are known limitations of its design:
+The crate lacks open defects. These items are known limitations of its design:
 
 - **A field named `message`.** The backend names an event's message field `message`, so a call with
   a field of that name gives its callsite two fields named `message`, as `tracing`'s own macros do

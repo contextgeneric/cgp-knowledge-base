@@ -21,12 +21,13 @@ context wires to make those calls reach a library.
 
 The crates live in the `cgp-crates` repository, which holds CGP's standalone crates in one Cargo
 workspace with a directory per family. An application adds the backend for the library it uses as a
-separate dependency, and the `cgp` crate depends on none of them or their libraries. The components
-they implement, the level types, the log call's detail types, and the providers that need no
-library, `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`, belong to `cgp-log` and are documented
-under [cgp/](../../cgp/README.md), from the [`CanLog`](../../cgp/reference/components/can_log.md)
-reference to the [log providers](../../cgp/reference/providers/log_providers.md); these documents
-cover only what the three crates add.
+separate dependency, and the `cgp` crate depends on none of them or their libraries.
+
+These documents cover only what the three crates add. `cgp-log` holds what the crates implement and
+build on: the components, the level types, the log call's detail types, and the three providers that
+work without a library, `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`. [cgp/](../../cgp/README.md)
+documents them, from the [`CanLog`](../../cgp/reference/components/can_log.md) reference to the
+[log providers](../../cgp/reference/providers/log_providers.md).
 
 The three crates share one design, set out in [architecture.md](architecture.md). Each exports one
 provider that a context wires for both logging components, and a public trait that maps the level
@@ -38,7 +39,7 @@ types to its library's level:
 | [`cgp-log-log`](cgp-log-log/README.md) | `log` | `LogToLog` | `AsLogLevel` | the maximum levels, then the logger's `enabled` | the global logger |
 | [`cgp-log-slog`](cgp-log-slog/README.md) | `slog` | `LogToSlog` | `AsSlogLevel` | the compile-time maximum level | the context's `HasSlogLogger`, or `HasGlobalSlogLogger` without a receiver |
 
-No project in the ecosystem wires a logging backend yet, so their only users are their tests.
+The ecosystem's projects do not wire a logging backend yet, so the crates' tests are their only users.
 
 ## Which revision these documents describe
 
@@ -64,7 +65,7 @@ dev-dependency. Each crate's `testing.md` says what its tests pin.
 
 ## Confirmed gaps
 
-The crates have no open defects. One repository-wide item remains:
+The crates lack open defects. One repository-wide item remains:
 
 - **Undocumented library interfaces.** `cgp-log-tracing` builds its events through `tracing-core`'s
   hidden `FieldSet::value_set_all`, and `cgp-log-slog` builds `RecordStatic` and `RecordLocation`

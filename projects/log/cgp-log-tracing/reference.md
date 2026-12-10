@@ -43,8 +43,8 @@ where
 The filter computes the context's [`CommonKeys`](#commonkeys) in an inline `const` block and answers
 whether [`enabled_metadata`](#enabled_metadata-and-record) gives metadata. The logger calls
 [`record`](#enabled_metadata-and-record); for `LogEventWithContext` it records inside the context's
-`with_common_log_values`, so the common values come first, and for `LogEvent` it passes no common
-values, so the event names the common fields and leaves them empty.
+`with_common_log_values`, so the common values come first, and for `LogEvent` it passes an empty
+slice of values, so the event names the common fields and leaves them empty.
 
 An event's level, target, file, line, and module path are the site's, its message is the call's
 `format_args!`, and its fields follow the [value table](../architecture.md#recording-each-value-kind).
@@ -111,10 +111,10 @@ subscriber's `enabled` only when the cached interest cannot decide.
 
 `record` looks the site's callsite up, through `enabled_metadata` as `RECHECK`, and dispatches the
 event. Its precondition, without `RECHECK`, is that the caller got `Some` from `enabled_metadata` for
-the same level and site; `common` holds no values or one per common key, which a debug build checks.
-The values sit in a stack buffer of 4, 8, or 16 slots after the message, picked by the field count,
-and in two `Vec`s beyond 16 fields. A `Fields` value, public with public fields, holds the common and
-own values the buffers are filled from.
+the same level and site; `common` is empty or holds one value per common key, which a debug build
+checks. The values sit in a stack buffer of 4, 8, or 16 slots after the message, picked by the field
+count, and in two `Vec`s beyond 16 fields. A `Fields` value, public with public fields, holds the
+common and own values the buffers are filled from.
 
 ### Context dependencies
 
@@ -271,7 +271,7 @@ pub fn wants_call(interest: CachedInterest, enabled: impl FnOnce() -> bool) -> b
 
 `wants_call` returns `false` for `Never` and `true` for `Always` without calling `enabled`, and
 `enabled()` for `Sometimes` and `Unset`, the state of a callsite not yet registered. `from_code`
-inverts `code`, and reads a code that no interest stores as `Unset`.
+inverts `code`, and reads as `Unset` a code that does not belong to an interest.
 
 ### Context dependencies
 

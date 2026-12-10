@@ -24,9 +24,9 @@ The magic macros ask the filter before they evaluate a call's fields and message
 filter rejects evaluates neither. What a filter can check depends on where the library keeps its
 filter state. `tracing` and `log` keep it in global state, so their filters answer fully: a
 callsite's cached interest and the subscriber for `tracing`, the maximum levels and the logger's
-`enabled` for `log`. `slog` keeps its filter in a logger that the context holds, and the filter has
-no context value, so `LogToSlog`'s filter checks only `slog`'s compile-time maximum level, and a call
-that a drain drops has already evaluated its fields.
+`enabled` for `log`. `slog` keeps its filter in a logger that the context holds, while the filter
+lacks a context value, so `LogToSlog`'s filter checks only `slog`'s compile-time maximum level, and a
+call that a drain drops has already evaluated its fields.
 
 ## The trusted logger and `RECHECK`
 
@@ -51,21 +51,21 @@ Each crate maps `cgp-log`'s five level types and `AnyLogLevel` to its library's 
 public trait of its own, `AsTracingLevel`, `AsLogLevel`, or `AsSlogLevel`, implemented for those six
 types alone. Each trait states one law: for every level type `L`, `L` and `AnyLogLevel::from(L)` map
 to the same library level, so a level chosen at runtime logs where a static call would. `cgp-log`
-defines no trait over its levels, because a backend impl over such a trait would overlap the
-backend's impl for `AnyLogLevel` under coherence. A user maps a level type of their own to one
-backend by implementing that backend's trait. `slog` names WARN `Warning`, which `AsSlogLevel` maps
-`LevelWarn` to.
+lacks a trait over its levels, because a backend impl over such a trait would overlap the backend's
+impl for `AnyLogLevel` under coherence. A user maps a level type of their own to one backend by
+implementing that backend's trait. `AsSlogLevel` maps `LevelWarn` to `Warning`, `slog`'s name for
+WARN.
 
 ## Common fields
 
 A context's [common fields](../../cgp/reference/components/has_common_log_fields.md) come first in
 every record logged with a receiver, then the call's own fields. Each `Logger` impl for
 `LogEventWithContext` asks the context's `with_common_log_values` for the values and records inside
-its continuation. A call without a receiver has no context value: `LogToLog` and `LogToSlog` leave
+its continuation. A call without a receiver lacks a context value: `LogToLog` and `LogToSlog` leave
 the common fields out, and `LogToTracing` names them in the callsite and leaves them without values,
-because its callsite's field names come from the context's `COMMON_LOG_KEYS` whatever the call.
+because its callsite's field names come from the context's `COMMON_LOG_KEYS` for every call.
 
-So a context wires `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it adds none,
+A context therefore wires `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it adds none,
 whenever it logs through `LogToTracing`, whose filter needs the keys, or logs with a receiver through
 `LogToLog` or `LogToSlog`.
 
@@ -97,7 +97,7 @@ records the same text, and so their tests reach it.
 | `Error` | `&dyn Error`, which `record_error` receives | `kv::Value::from_dyn_error` | `emit_error` |
 | `Debug` | `field::debug` | `kv::Value::from_dyn_debug` | `emit_arguments` of `{:?}` |
 | `Display`, `Any`, and any later kind | `field::display` of the value | `kv::Value::from_dyn_display` of the value | `emit_arguments` of `{}` |
-| `Absent`, from `LogOption(None)` | an empty slot: the callsite names the field, and no value is recorded | the key left out | the key left out |
+| `Absent`, from `LogOption(None)` | an empty slot: the callsite names the field, which stays without a value | the key left out | the key left out |
 
 None of the backends recognises a type behind `Any`, so such a value is recorded through its
 `Display`. `slog` takes only `&'static str` keys without its `dynamic-keys` feature, which

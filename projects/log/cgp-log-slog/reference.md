@@ -43,10 +43,9 @@ the keys. The logger calls [`record`](#enabled-and-record): for `LogEventWithCon
 context's `slog_logger()` and inside its `with_common_log_values`, so the common fields come first,
 and for `LogEvent` with `global_slog_logger()` and the call's own fields alone.
 
-A record's level is the call's, its tag is the site's target, its module, file, and line are the
-site's, its column is 0, since a `LogSite` records no column, and its function is empty, as `slog`'s
-own macros leave it, its message is the
-call's `format_args!`, and its key-values follow the
+A record carries the call's level and message, the site's target as its tag, and the site's module,
+file, and line. Its column is 0, since a `LogSite` lacks a column, and its function is empty, as
+`slog`'s own macros leave it. Its key-values follow the
 [value table](../architecture.md#recording-each-value-kind): an integer, float, boolean, or string
 reaches its typed `Serializer` method, `I128` and `U128` through `emit_i128` and `emit_u128`, an error
 reaches `emit_error`, and every other value reaches `emit_arguments` as its text.
@@ -70,7 +69,7 @@ pub trait AsSlogLevel {
 
 It is implemented for `LevelTrace`, `LevelDebug`, `LevelInfo`, `LevelWarn`, and `LevelError`, mapped
 to `Level::Trace`, `Level::Debug`, `Level::Info`, `Level::Warning`, and `Level::Error`, and for
-`AnyLogLevel`, by its variant. No level type maps to `slog`'s `Critical`.
+`AnyLogLevel`, by its variant. `slog`'s `Critical` lacks a level type that maps to it.
 
 ### Behavior
 
@@ -120,9 +119,9 @@ pub trait HasGlobalSlogLogger {
 
 ### Behavior
 
-The method has no receiver, so its provider returns a logger the program keeps for its whole run,
-such as one in a `OnceLock`. The crate ships no provider for it. Only the `LogEvent` impl of
-`LogToSlog` requires it, so a context whose functions without a receiver do not log through
+The method lacks a receiver, so its provider returns a logger the program keeps for its whole run,
+such as one in a `OnceLock`. The crate leaves that provider to the application. Only the `LogEvent`
+impl of `LogToSlog` requires it, so a context whose functions without a receiver do not log through
 `LogToSlog` leaves it unwired.
 
 ### Context dependencies

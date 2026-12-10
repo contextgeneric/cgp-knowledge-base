@@ -42,7 +42,7 @@ The crate's README runs this wiring as a doctest, with a logger over `slog::Disc
 
 ## Who uses it
 
-No project in the ecosystem wires it yet.
+The ecosystem's projects do not wire it yet.
 
 ## The catalog
 

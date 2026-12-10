@@ -2,7 +2,7 @@
 
 The crate's tests sit in its `tests/` directory, in two test crates, and its end-to-end tests in the
 unpublished `cgp-log-slog-tests` crate under `crates/tests/`. Each test context holds its own
-logger over its own capturing drain, so the tests share no state except the global logger that a
+logger over its own capturing drain, so the tests share only the global logger that a
 function without a receiver logs to.
 
 ## What the tests pin
