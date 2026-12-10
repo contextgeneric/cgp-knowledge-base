@@ -40,9 +40,10 @@ pub trait CanFilterLog<Level> {
 The two traits share these conventions:
 
 - **The provider traits are `Logger` and `LogFilter`**, wired with the keys `LoggerComponent` and
-  `LogFilterComponent`. `LogFilter` has one parameter after the context and `Logger` two, so a
-  per-level entry for `Logger` names the detail too, as
-  `@LoggerComponent.<Detail> LevelInfo.Detail`.
+  `LogFilterComponent`. `LogFilter` takes the level after the context, and `Logger` the level and
+  then the detail, so a per-level key that names only the level, as `@LoggerComponent.LevelInfo`,
+  covers every detail type, and `@[LogFilterComponent, LoggerComponent].LevelInfo` wires both
+  components at one level.
 - **The filter takes the call's static site and its field keys.** A backend that keeps state per
   call site keys it by the [`LogSite`](../types/log_event.md)'s address, and a backend whose library
   names a call's fields in static metadata, as `tracing` does, builds that metadata from the keys at
@@ -123,10 +124,9 @@ delegate_components! {
     App {
         open { LoggerComponent, LogFilterComponent };
 
-        @LogFilterComponent.LevelDebug: IgnoreLog,
-        @LoggerComponent.<Detail> LevelDebug.Detail: IgnoreLog,
+        @[LogFilterComponent, LoggerComponent].LevelDebug: IgnoreLog,
         @LogFilterComponent.LevelInfo: EnableLog,
-        @LoggerComponent.<Detail> LevelInfo.Detail: RecordLog,
+        @LoggerComponent.LevelInfo: RecordLog,
     }
 }
 

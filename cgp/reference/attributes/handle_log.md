@@ -252,10 +252,9 @@ delegate_components! {
     App {
         open { LoggerComponent, LogFilterComponent };
 
-        @LogFilterComponent.LevelDebug: IgnoreLog,
-        @LoggerComponent.<Detail> LevelDebug.Detail: IgnoreLog,
+        @[LogFilterComponent, LoggerComponent].LevelDebug: IgnoreLog,
         @LogFilterComponent.LevelInfo: EnableLog,
-        @LoggerComponent.<Detail> LevelInfo.Detail: RecordLog,
+        @LoggerComponent.LevelInfo: RecordLog,
     }
 }
 

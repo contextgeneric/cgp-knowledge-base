@@ -43,7 +43,8 @@ types are imported from `cgp::core::log`.
 ## Behavior
 
 The variants of `AnyLogLevel` are declared from the least to the most severe, so the derived `Ord`
-orders them by severity, with `AnyLogLevel::Trace` the smallest.
+orders them by severity, with `AnyLogLevel::Trace` the smallest. `log::Level` and `tracing::Level`
+order their levels the other way, with the more verbose level greater.
 
 The level types do not share a trait, so a backend maps the five level types and `AnyLogLevel` to
 its library's level through a trait of its own, implemented for those six types. A trait in
