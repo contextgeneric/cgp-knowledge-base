@@ -53,15 +53,15 @@ delegate_components! {
 choices:
 
 - **It joins the namespace itself.** The context's lookup reaches the aggregate provider keyed by
-  the component's own path, so the aggregate provider's `namespace` line routes it to the path
-  entries; without that line, a context wired to it lacks every logging trait.
-- **The fields are a parameter.** A whole-path forward straight to a backend would route
-  `@cgp.core.log.fields` to the backend too, which does not implement it, so the aggregate provider
-  names the fields' provider apart, as in `LogToLogComponents<RequestIdFields>`.
+  the component's own path, and the aggregate provider's `namespace` line routes that key to the
+  path entries. Without that line, a context wired to it lacks every logging trait.
+- **The fields are a parameter.** The aggregate provider takes the fields' provider as its
+  parameter, as in `LogToLogComponents<RequestIdFields>`, because a whole-path forward straight to a
+  backend would route `@cgp.core.log.fields` to the backend too, which does not implement it.
 - **`RECHECK` stays at its default.** A context that needs the recheck wires the backend by its
   paths instead.
 - **It covers the whole path.** An entry under `@cgp.core.log` beside it conflicts with it
-  (`E0119`), so a context that wires a level's filter apart wires the backend by its paths.
+  (`E0119`), so a context that wires a level's filter separately wires the backend by its paths.
 - **`slog`'s getters stay outside it.** They sit at `@cgp.log.slog` and read the context's own
   loggers, so a context wires them beside `LogToSlogComponents`.
 

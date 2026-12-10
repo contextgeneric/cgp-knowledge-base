@@ -26,8 +26,8 @@ binary of its own.
   `LogToTracing<true>` dropping a direct call that the subscriber rejects; and contexts wired to
   `LogToTracingComponents`, whose default fields add none to calls with or without a receiver and
   whose `Fields` parameter adds the context's own. Routing the aggregate provider's fields to
-  `NoCommonLogFields` fails the second of these, and dropping its `namespace` line leaves both
-  contexts without their logging functions.
+  `NoCommonLogFields` fails the test of the `Fields` parameter, and dropping its `namespace` line
+  leaves both contexts without their logging functions.
 - [`tests/interest-cache-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-tracing/tests/interest-cache-tests.rs),
   alone in its process under `tracing`'s real registry: each callsite registers once, and a cached
   `always` or `never` decides every call without the subscriber's `enabled`.

@@ -80,7 +80,7 @@ The aggregate provider joins `DefaultNamespace` itself and routes the filter and
 `LogToTracing` with its default `RECHECK`, and the common fields to `Fields`, `NoCommonLogFields`
 unless the context names its own. The [architecture](../architecture.md#the-aggregate-providers)
 gives the reasons. An entry under `@cgp.core.log` beside it fails with `E0119`, so a context that
-needs `LogToTracing<true>` or wires a level's filter apart wires `LogToTracing` by its paths.
+needs `LogToTracing<true>` or wires a level's filter separately wires `LogToTracing` by its paths.
 
 ### Context dependencies
 

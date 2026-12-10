@@ -81,8 +81,9 @@ The aggregate provider joins `DefaultNamespace` itself and routes the filter and
 `LogToSlog` with its default `RECHECK`, and the common fields to `Fields`, `NoCommonLogFields`
 unless the context names its own. The [architecture](../architecture.md#the-aggregate-providers)
 gives the reasons. An entry under `@cgp.core.log` beside it fails with `E0119`, so a context that
-needs `LogToSlog<true>` or wires a level's filter apart wires `LogToSlog` by its paths. It leaves
-out `HasSlogLogger` and `HasGlobalSlogLogger`, which a context wires beside it at `@cgp.log.slog`.
+needs `LogToSlog<true>` or wires a level's filter separately wires `LogToSlog` by its paths. It
+leaves out `HasSlogLogger` and `HasGlobalSlogLogger`, which a context wires beside it at
+`@cgp.log.slog`.
 
 ### Context dependencies
 
