@@ -39,7 +39,7 @@ delegate_components! {
 ```
 
 `@cgp.core.log: LogToLogComponents<RequestIdFields>` wires the context's own common fields, where
-`RequestIdFields` stands for the application's provider of `HasCommonLogFields`.
+`RequestIdFields` stands for the application's `CommonLogFieldsGetter` provider.
 
 A context that wires the backend as `<true>`, or that wires a level's filter apart, names the
 logging components by their paths instead, `@cgp.core.log.logger` for both loggers, `.filter`, and

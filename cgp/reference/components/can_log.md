@@ -144,7 +144,9 @@ Forwarding `@cgp.core.log` straight to a backend fails as well, because the path
 common fields, which a backend does not provide. The compiler then reports, for a backend
 `SomeBackend`,
 ``error[E0277]: the trait bound `SomeBackend: DelegateComponent<CommonLogFieldsGetterComponent>` is not satisfied``.
-An aggregate provider wires the backend and the fields together.
+An aggregate provider wires the backend and the fields together. Each backend crate exports one,
+such as `cgp-log-tracing`'s `LogToTracingComponents`, which the logging backends'
+[architecture](../../../projects/log/architecture.md#the-aggregate-providers) describes.
 
 ## Examples
 
