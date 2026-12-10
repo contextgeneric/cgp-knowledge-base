@@ -1,10 +1,10 @@
 # cgp-log-tracing reference
 
-The crate's provider `LogToTracing` serves the log filter and both loggers through `tracing`'s runtime
-interface, without its macros. The provider's work is split into public functions that take their
-state as parameters, so tests reach each part without `tracing`'s global registry: the filter's
-decision in `enabled_metadata`, the recording in `record`, the callsites in `callsite_in` and its
-global form `callsite_for`, and the interest decision in `wants_call`.
+The crate's provider `LogToTracing` serves the log filter and both loggers through `tracing`'s
+runtime interface, without its macros. The provider's work is split into public functions that take
+their state as parameters, so tests reach each part without `tracing`'s global registry: the
+filter's decision in `enabled_metadata`, the recording in `record`, the callsites in `callsite_in`
+and its global form `callsite_for`, and the interest decision in `wants_call`.
 
 ## `LogToTracing`
 

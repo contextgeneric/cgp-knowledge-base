@@ -70,7 +70,7 @@ The traits share these conventions:
   names a call's fields in static metadata, as `tracing` does, builds that metadata from the keys at
   the first check. The method's doc comment states the precondition that every call at one site
   passes the same keys.
-- **The level moves into `log`**, so `log_enabled` borrows it.
+- **The level moves into the logger**, so `log_enabled` borrows it.
 - **The details are open.** `Detail` is any type. A magic macro passes a
   [`LogEvent`](../types/log_event.md), to `CanLogWithContext` from a function with a receiver and to
   `CanLog` from one without.

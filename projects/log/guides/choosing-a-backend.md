@@ -1,9 +1,9 @@
 # Choosing a backend and wiring it
 
 Pick the backend for the logging library the application already uses, and wire its provider as the
-context's log filter and both of its loggers. This guide covers that choice, the wiring forms, removing a level at
-compile time, when a context needs `RECHECK`, and building against a local change. The design behind
-it is in [../architecture.md](../architecture.md).
+context's log filter and both of its loggers. This guide covers that choice, the wiring forms,
+removing a level at compile time, when a context needs `RECHECK`, and building against a local
+change. The design behind it is in [../architecture.md](../architecture.md).
 
 ## Which backend
 

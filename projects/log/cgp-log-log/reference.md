@@ -1,7 +1,8 @@
 # cgp-log-log reference
 
-The crate's provider `LogToLog` serves the log filter and both loggers through `log`'s global logger, and
-its work is in two public functions, `enabled` for the filter and `record` for the logger.
+The crate's provider `LogToLog` serves the log filter and both loggers through `log`'s global
+logger, and its work is in two public functions, `enabled` for the filter and `record` for the
+logger.
 
 ## `LogToLog`
 

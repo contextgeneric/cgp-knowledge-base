@@ -107,8 +107,10 @@ keys with the values in the way a backend does.
 
 ## Related constructs
 
-- [`CanLog` / `CanFilterLog`](can_log.md): the components whose backends add the common fields.
-- [`CanLogWithContext`](can_log.md): the logger that gives a backend the calling context.
+- [`CanLogWithContext`](can_log.md): the logger that gives a backend the calling context, whose
+  common fields it adds.
+- [`CanLog` / `CanFilterLog`](can_log.md): the logger of a call without a receiver, which adds no
+  common values, and the filter.
 - [`LogValue`](../traits/log_value.md): the trait each common value implements.
 - [Log providers](../providers/log_providers.md): `NoCommonLogFields`, for a context without common
   fields.

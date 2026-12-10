@@ -1,9 +1,9 @@
 # cgp-log-slog reference
 
-The crate's provider `LogToSlog` serves the log filter and both loggers through a `slog::Logger` that the
-context gives it, through `HasSlogLogger` from a function with a receiver and `HasGlobalSlogLogger`
-from one without. Its work is in two public functions, `enabled` for the filter and `record` for the
-logger.
+The crate's provider `LogToSlog` serves the log filter and both loggers through a `slog::Logger`
+that the context gives it, through `HasSlogLogger` from a function with a receiver and
+`HasGlobalSlogLogger` from one without. Its work is in two public functions, `enabled` for the
+filter and `record` for the logger.
 
 ## `LogToSlog`
 
@@ -132,9 +132,9 @@ pub trait HasSlogLogger {
 
 As a `#[cgp_getter]` component, with provider trait `SlogLoggerGetter` and key
 `SlogLoggerGetterComponent`, it is wired to `UseField<Symbol!("slog_logger")>` or another field, or
-implemented by hand. Its path in `DefaultNamespace` is `@cgp.log.slog`, so a context there wires it as
-`@cgp.log.slog.SlogLoggerGetterComponent`. A child logger built with `slog`'s `new` carries its own key-values, which the
-logger passes to its drain beside every record.
+implemented by hand. Its path in `DefaultNamespace` is `@cgp.log.slog`, so a context there wires it
+as `@cgp.log.slog.SlogLoggerGetterComponent`. A child logger built with `slog`'s `new` carries its
+own key-values, which the logger passes to its drain beside every record.
 
 ### Context dependencies
 
