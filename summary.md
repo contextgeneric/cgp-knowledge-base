@@ -146,8 +146,9 @@ it stale.
 
 #### `cgp/reference/components/`
 
-- [can_log.md](cgp/reference/components/can_log.md) — `CanLog` and `CanFilterLog`, which record a
-  log call per level and answer first whether it is wanted.
+- [can_log.md](cgp/reference/components/can_log.md) — `CanLog`, `CanLogWithContext`, and
+  `CanFilterLog`, which record a log call per level, without and with a receiver, and answer first
+  whether it is wanted.
 - [can_raise_error.md](cgp/reference/components/can_raise_error.md) — raising and wrapping a source
   error into the context's abstract error type.
 - [computer.md](cgp/reference/components/computer.md) — the synchronous, infallible transform and its

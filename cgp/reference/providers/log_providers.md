@@ -42,6 +42,11 @@ impl<Level, Detail> Logger<Level, Detail> {
 }
 
 #[cgp_impl(IgnoreLog)]
+impl<Level, Detail> LoggerWithContext<Level, Detail> {
+    fn log_with_context(&self, _level: Level, _detail: Detail) {}
+}
+
+#[cgp_impl(IgnoreLog)]
 impl<Level> LogFilter<Level> {
     fn log_enabled(_level: &Level, _site: &'static LogSite, _keys: &[&'static str]) -> bool {
         false
@@ -64,9 +69,9 @@ The providers are imported from `cgp::core::log`; none is in the prelude.
 
 Each provider lacks dependencies, so it serves any context, level, and detail:
 
-- **`IgnoreLog`** implements both `LogFilter` and `Logger`. A level whose filter is wired to it
-  never reaches `log`; a level whose logger alone is wired to it runs the filter and the field
-  expressions, then discards the detail.
+- **`IgnoreLog`** implements `LogFilter`, `Logger`, and `LoggerWithContext`. A level whose filter
+  is wired to it never reaches a logger; a level whose logger alone is wired to it runs the filter and
+  the field expressions, then discards the detail.
 - **`EnableLog`** implements `LogFilter` alone. Wired beside a backend's logger that trusts its
   filter, it lets through calls that the library would reject, so it belongs beside a logger that
   checks for itself.
@@ -81,7 +86,7 @@ while `LoudApp` admits every call:
 ```rust
 use cgp::core::log::{
     CommonLogFieldsGetterComponent, EnableLog, IgnoreLog, LogFilterComponent, LogSite,
-    LoggerComponent, NoCommonLogFields,
+    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 
@@ -89,7 +94,7 @@ pub struct QuietApp;
 
 delegate_components! {
     QuietApp {
-        [LoggerComponent, LogFilterComponent]: IgnoreLog,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: IgnoreLog,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
@@ -114,8 +119,8 @@ per level beside a provider that records.
 
 ## Related constructs
 
-- [`CanLog` / `CanFilterLog`](../components/can_log.md): the components `IgnoreLog` and `EnableLog`
-  serve.
+- [`CanLog` / `CanLogWithContext` / `CanFilterLog`](../components/can_log.md): the components
+  `IgnoreLog` and `EnableLog` serve.
 - [`HasCommonLogFields`](../components/has_common_log_fields.md): the component `NoCommonLogFields`
   serves.
 

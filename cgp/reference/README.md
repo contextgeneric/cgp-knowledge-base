@@ -133,10 +133,12 @@ those messages beside every standard error.
 ### Logging
 
 CGP lets generic code log without naming a logging library, and each context chooses per level where
-its calls go. [`CanLog` / `CanFilterLog`](components/can_log.md) record a log call at a level and
-answer first whether the call is wanted, so a rejected call builds neither its fields nor its
-message. Both dispatch on the [log level types](types/log_levels.md) `LevelTrace` to `LevelError`,
-with `AnyLogLevel` for a level chosen at runtime, and take the details
+its calls go. [`CanLog` / `CanLogWithContext` / `CanFilterLog`](components/can_log.md) record a log
+call at a level, without and with a receiver, and answer first whether the call is wanted, so a
+rejected call builds neither its fields nor its message. Each registers a path under `@cgp.core.log`
+in `DefaultNamespace`, so a context that joins the namespace wires the loggers, the filter, and its
+common fields by role. All three dispatch on the [log level types](types/log_levels.md) `LevelTrace`
+to `LevelError`, with `AnyLogLevel` for a level chosen at runtime, and take the details
 [`LogEvent` / `LogEventWithContext`](types/log_event.md), which carry the call's static `LogSite`,
 its message, and its `LogFields` of [`LogValue`](traits/log_value.md)s.
 [`HasCommonLogFields`](components/has_common_log_fields.md) adds a context's own fields, such as a
@@ -410,8 +412,8 @@ it defines itself.
 - [`CanRun` / `CanSendRun`](components/runner.md): the task-running components.
 - [`HasRuntime` / `HasRuntimeType`](components/has_runtime.md): the abstract runtime type and
   accessor components.
-- [`CanLog` / `CanFilterLog`](components/can_log.md): recording a log call per level, and answering
-  first whether it is wanted.
+- [`CanLog` / `CanLogWithContext` / `CanFilterLog`](components/can_log.md): recording a log call per
+  level, without and with a receiver, and answering first whether it is wanted.
 - [`HasCommonLogFields`](components/has_common_log_fields.md): the fields a context adds to every
   log call made with a receiver.
 

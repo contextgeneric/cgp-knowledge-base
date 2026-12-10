@@ -1,18 +1,25 @@
-# `CanLog`, `CanFilterLog`
+# `CanLog`, `CanLogWithContext`, `CanFilterLog`
 
-`CanLog<Level, Detail>` records a log call's detail at a level, and its companion
-`CanFilterLog<Level>` answers whether a call at that level is wanted before the call builds its
-detail. A context wires both per level, so generic code logs without naming a logging library, and
-wiring a level's filter to [`IgnoreLog`](../providers/log_providers.md) removes that level's calls
-at compile time.
+`CanLog<Level, Detail>` and `CanLogWithContext<Level, Detail>` record a log call's detail at a
+level, the first for a call without a receiver and the second for a call with one, and their
+companion `CanFilterLog<Level>` answers whether a call at that level is wanted before the call
+builds its detail. A context wires them per level, so generic code logs without naming a logging
+library, and wiring a level's filter to [`IgnoreLog`](../providers/log_providers.md) removes that
+level's calls at compile time.
 
 ## Purpose
 
 `CanLog` separates the code that logs from the library that records the log. A function bounded on
 `CanLog<LevelInfo, LogEvent<'a>>` passes its call's site, message, and fields to whatever provider
 its context wires, such as a backend for `tracing`, `log`, or `slog`, a capturing provider in a
-test, or `IgnoreLog`. Both traits dispatch on the [level type](../types/log_levels.md), so one
+test, or `IgnoreLog`. All three traits dispatch on the [level type](../types/log_levels.md), so one
 context can send each level to a different provider.
+
+`CanLogWithContext` serves the same purpose for a call made in a function with a receiver. Its
+method takes `&self`, so the provider reads the calling context directly, such as for the context's
+[common fields](has_common_log_fields.md). A provider that needs the context implements only
+`CanLogWithContext`'s provider trait, so the compiler rejects a wiring that would route a call
+without a receiver to it.
 
 `CanFilterLog` keeps a rejected call cheap. A call asks `log_enabled` first and builds its fields
 and message only when the answer is `true`, so a field expression with a cost or a side effect runs
@@ -22,28 +29,42 @@ passes.
 
 ## Definition
 
-Both traits are `#[cgp_component]`s whose methods lack a receiver, so a function without `self` logs
-too:
+The three traits are `#[cgp_component]`s, each registered at a path in `DefaultNamespace`.
+`CanLog` and `CanFilterLog` lack a receiver, so a function without `self` logs too, and
+`CanLogWithContext` takes `&self`:
 
 ```rust
 #[cgp_component(Logger)]
+#[prefix(@cgp.core.log.logger in DefaultNamespace)]
 pub trait CanLog<Level, Detail> {
     fn log(level: Level, detail: Detail);
 }
 
+#[cgp_component(LoggerWithContext)]
+#[prefix(@cgp.core.log.logger in DefaultNamespace)]
+pub trait CanLogWithContext<Level, Detail> {
+    fn log_with_context(&self, level: Level, detail: Detail);
+}
+
 #[cgp_component(LogFilter)]
+#[prefix(@cgp.core.log.filter in DefaultNamespace)]
 pub trait CanFilterLog<Level> {
     fn log_enabled(level: &Level, site: &'static LogSite, keys: &[&'static str]) -> bool;
 }
 ```
 
-The two traits share these conventions:
+The traits share these conventions:
 
-- **The provider traits are `Logger` and `LogFilter`**, wired with the keys `LoggerComponent` and
-  `LogFilterComponent`. `LogFilter` takes the level after the context, and `Logger` takes the level
-  and then the detail. A per-level key that names only the level, as `@LoggerComponent.LevelInfo`,
-  therefore covers every detail type, and `@[LogFilterComponent, LoggerComponent].LevelInfo` wires
-  both components at one level.
+- **The provider traits are `Logger`, `LoggerWithContext`, and `LogFilter`**, wired with the keys
+  `LoggerComponent`, `LoggerWithContextComponent`, and `LogFilterComponent`. `LogFilter` takes the
+  level after the context, and both loggers take the level and then the detail. A per-level key that
+  names only the level, as `@LoggerComponent.LevelInfo`, therefore covers every detail type, and
+  `@[LogFilterComponent, LoggerComponent, LoggerWithContextComponent].LevelInfo` wires all three
+  components at one level.
+- **Each has a path in `DefaultNamespace`.** Both loggers are under `@cgp.core.log.logger` and the
+  filter under `@cgp.core.log.filter`, beside [`HasCommonLogFields`](has_common_log_fields.md)
+  under `@cgp.core.log.fields`, so a context that joins the namespace wires each role by its
+  path.
 - **The filter takes the call's static site and its field keys.** A backend that keeps state per
   call site keys it by the [`LogSite`](../types/log_event.md)'s address, and a backend whose library
   names a call's fields in static metadata, as `tracing` does, builds that metadata from the keys at
@@ -54,16 +75,17 @@ The two traits share these conventions:
   [`LogEvent` and `LogEventWithContext`](../types/log_event.md), the second carrying the context of
   a call with a receiver.
 
-`CanLog` and `CanFilterLog` are in the prelude. The provider traits and component keys are not, and
-are imported from `cgp::core::log`, as are the level types other than `AnyLogLevel`.
+`CanLog`, `CanLogWithContext`, and `CanFilterLog` are in the prelude. The provider traits and
+component keys are not, and are imported from `cgp::core::log`, as are the level types other than
+`AnyLogLevel`.
 
 ## Behavior
 
-The two components state one law between them in their doc comments, assumed from how the logging
-libraries' own entry points behave: if `log_enabled` returns `false` for a level and site, `log` at
-that level and site records nothing, and after a `true`, `log` records only what the backend's own
-filters admit. A call therefore checks the filter, then builds the detail and calls `log` inside the
-`if`:
+The filter and the loggers state one law between them in their doc comments, assumed from how the
+logging libraries' own entry points behave: if `log_enabled` returns `false` for a level and site,
+`log` or `log_with_context` at that level and site records nothing, and after a `true`, `log`
+records only what the backend's own filters admit. A call therefore checks the filter, then builds
+the detail and calls `log` inside the `if`:
 
 ```rust
 if Context::log_enabled(&LevelInfo, &SITE, &KEYS) {
@@ -78,14 +100,17 @@ reject. A backend that offers a rechecking form, such as a `RECHECK` const param
 context correct.
 
 `IgnoreLog` and `EnableLog` follow the law trivially: `IgnoreLog` answers `false` and records
-nothing, and `EnableLog` answers `true` for a logger that filters for itself.
+nothing through either logger, and `EnableLog` answers `true` for a logger that filters for itself.
 
-A context wires the two components per level with `open`, or both at once with an array key when one
-provider serves every level, as `[LoggerComponent, LogFilterComponent]: SomeBackend`. A level the
-context does not wire leaves a function that logs at it without its trait for that context, as with
-any unwired component. [`AnyLogLevel`](../types/log_levels.md) is a level type like the others, so a
-context wires it to serve calls whose level is chosen at runtime, and wiring cannot remove such
-calls per level.
+A context outside the namespace wires the components by their keys, per level with `open`, or all at
+once with an array key when one provider serves every level, as
+`[LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: SomeBackend`. A context that
+joins `DefaultNamespace` wires them by their paths instead, as
+`@cgp.core.log.[logger, filter]: SomeBackend`, since a bare key there conflicts with the namespace's
+route. A level the context does not wire leaves a function that logs at it without its trait for
+that context, as with any unwired component. [`AnyLogLevel`](../types/log_levels.md) is a level type
+like the others, so a context wires it to serve calls whose level is chosen at runtime, and wiring
+cannot remove such calls per level.
 
 ## Examples
 
@@ -176,7 +201,7 @@ body runs.
 
 ## Related constructs
 
-These constructs are the ones `CanLog` and `CanFilterLog` work with:
+These constructs are the ones `CanLog`, `CanLogWithContext`, and `CanFilterLog` work with:
 
 - [`LogEvent` / `LogEventWithContext` / `LogSite` / `LogFields`](../types/log_event.md): the details
   a log call passes, and the site and fields they carry.
@@ -186,14 +211,14 @@ These constructs are the ones `CanLog` and `CanFilterLog` work with:
 - [`HasCommonLogFields`](has_common_log_fields.md): the fields a context adds to every call made
   with a receiver.
 - [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`.
-- [`delegate_components!`](../macros/delegate_components.md): the `open` statement and the array key
-  that wire both components.
+- [`delegate_components!`](../macros/delegate_components.md): the `open` statement, the array key,
+  and the `@`-paths that wire the components.
 - [`#[handle_log]`](../attributes/handle_log.md): the attribute whose magic macros, such as
   `log_info!`, write a log call through both components.
 
 ## Source
 
-- Both traits are defined in
+- The three traits are defined in
   [crates/core/cgp-log/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/components.rs).
-- Both enter the prelude in
+- They enter the prelude in
   [crates/main/cgp-core/src/prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp-core/src/prelude.rs).

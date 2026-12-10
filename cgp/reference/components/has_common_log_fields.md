@@ -35,7 +35,9 @@ The trait splits the keys from the values:
   provider builds inside the method, such as a formatted ID, so the method passes them to `f` by
   reference for the call and returns `f`'s result.
 - **The provider trait is `CommonLogFieldsGetter`**, wired with the key
-  `CommonLogFieldsGetterComponent`.
+  `CommonLogFieldsGetterComponent`. Its path in `DefaultNamespace` is `@cgp.core.log.fields`, beside
+  the loggers' `@cgp.core.log.logger` and the filter's `@cgp.core.log.filter`, so a context that
+  joins the namespace wires its own fields apart from the backend that records them.
 
 The method's doc comment states the postcondition every implementation keeps:
 `with_common_log_values` returns what `f` returns, having called it with one value per key in
