@@ -28,8 +28,9 @@ to INFO run in a binary of their own.
 
 Mutations of the filter's logger check, its maximum-level check, the recheck, and the order of the
 common and own fields each fail the test that claims that path; the logger-check mutation also fails
-the `env_logger` directive test. Without the `alloc` feature on `cgp`, the integration tests fail
-to compile on the owned `String`.
+the `env_logger` directive test. Without the `alloc` feature on `cgp`, a build of the crate alone, as
+CI makes, fails to compile the integration tests on the owned `String`; a workspace build takes the
+feature from the other backends and passes.
 
 ## What nothing tests
 

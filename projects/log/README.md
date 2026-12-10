@@ -53,8 +53,10 @@ project.
 The crates are members of the `cgp-crates` workspace: stable Rust 1.89 or later, the 2024 edition,
 and the nightly that the workspace's `rust-toolchain.toml` pins for rustfmt. Each depends on the
 `cgp` facade, since the magic macros and the components come through it. The workspace's CI runs
-rustfmt, Clippy with warnings denied, the tests, the docs with warnings denied, and a check on Rust
-1.89; the repository's README lists the commands. Each crate's README shows its wiring as a doctest,
+rustfmt, Clippy with warnings denied, the tests, a check of each backend in a build of its own, the
+docs with warnings denied, and a check on Rust 1.89; the repository's README lists the commands. The
+build of each backend alone catches a feature its own manifest lacks, such as `cgp`'s `alloc`, which
+a workspace build would take from another backend. Each crate's README shows its wiring as a doctest,
 which the test run compiles and runs.
 
 Each crate keeps its tests in its own `tests/` directory, grouped into a unit-test crate and an
