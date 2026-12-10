@@ -128,4 +128,5 @@ maximum that `LogToSlog` reads.
   the components and types the providers implement
 
 **Public material derived from this:** the crates' READMEs, and the `/cgp` skill's
-logging-backends reference.
+[logging backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/log-backends.md)
+reference.
