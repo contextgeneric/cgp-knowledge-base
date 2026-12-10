@@ -58,12 +58,16 @@ impl<'a> LogFields<'a> {
     pub fn values(&self) -> &'a [&'a dyn LogValue];
 }
 
+impl Debug for LogFields<'_> { /* a map from each key to its value's `LogPrimitive` */ }
+
+#[derive(Debug)]
 pub struct LogEvent<'a> {
     pub site: &'static LogSite,
     pub message: Arguments<'a>,
     pub fields: LogFields<'a>,
 }
 
+#[derive(Debug)]
 pub struct LogEventWithContext<'a, Context: ?Sized> {
     pub context: &'a Context,
     pub event: LogEvent<'a>,

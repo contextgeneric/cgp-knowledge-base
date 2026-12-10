@@ -50,6 +50,8 @@ pub enum LogPrimitive<'a> {
     Absent,
 }
 
+impl Debug for LogPrimitive<'_> { /* the variant and its value, through `Display` where the value lacks `Debug` */ }
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LogDisplay<T>(pub T);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
