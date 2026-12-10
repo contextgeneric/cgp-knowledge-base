@@ -61,10 +61,10 @@ The traits share these conventions:
   names only the level, as `@LoggerComponent.LevelInfo`, therefore covers every detail type, and
   `@[LogFilterComponent, LoggerComponent, LoggerWithContextComponent].LevelInfo` wires all three
   components at one level.
-- **Each has a path in `DefaultNamespace`.** Both loggers are under `@cgp.core.log.logger` and the
-  filter under `@cgp.core.log.filter`, beside [`HasCommonLogFields`](has_common_log_fields.md)
-  under `@cgp.core.log.fields`, so a context that joins the namespace wires each role by its
-  path.
+- **Each has a path in `DefaultNamespace`**, which [`#[prefix]`](../attributes/prefix.md) registers.
+  Both loggers are under `@cgp.core.log.logger` and the filter under `@cgp.core.log.filter`, beside
+  [`HasCommonLogFields`](has_common_log_fields.md) under `@cgp.core.log.fields`, so a context that
+  joins the namespace wires each role by its path.
 - **The filter takes the call's static site and its field keys.** A backend that keeps state per
   call site keys it by the [`LogSite`](../types/log_event.md)'s address, and a backend whose library
   names a call's fields in static metadata, as `tracing` does, builds that metadata from the keys at
@@ -140,8 +140,10 @@ wirings fail with ``error[E0119]: conflicting implementations of trait `Delegate
 - **A bare key inside the namespace:** `LoggerComponent: X` in a context that joins
   `DefaultNamespace`, which conflicts with the route the namespace gives the key.
 
-A backend is not forwarded `@cgp.core.log` directly, since the path also holds the common fields,
-which the backend does not provide; an aggregate provider wires both.
+Forwarding `@cgp.core.log` straight to a backend fails too, because the path also holds the common
+fields, which a backend does not provide: the compiler reports ``error[E0277]`` that the backend does
+not implement `DelegateComponent<CommonLogFieldsGetterComponent>`. An aggregate provider wires the
+backend and the fields together.
 
 ## Examples
 

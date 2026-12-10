@@ -25,9 +25,11 @@ Prefixes turn a flat wiring table into a tree. Components registered under `@app
 `@app.finance`, and `@app.error` sort together, a reader finds one layer's wiring without reading
 the others, and a library can register its components into a shared namespace for applications it
 will never see. CGP's own components do this: [`HasErrorType`](../components/has_error_type.md) and
-the error components carry `#[prefix(@cgp.core.error in DefaultNamespace)]`, and the
+the error components carry `#[prefix(@cgp.core.error in DefaultNamespace)]`, the
 [handler family](../components/handler.md) carries
-`#[prefix(@cgp.extra.handler in DefaultNamespace)]`. The prescriptive account, including how to
+`#[prefix(@cgp.extra.handler in DefaultNamespace)]`, and the
+[logging components](../components/can_log.md) carry a prefix per role under `@cgp.core.log`, as
+`#[prefix(@cgp.core.log.logger in DefaultNamespace)]`. The prescriptive account, including how to
 choose a prefix and which namespace to register it into, is
 [organizing wiring with namespaces and prefixes](../../guides/namespaces-and-prefixes.md).
 

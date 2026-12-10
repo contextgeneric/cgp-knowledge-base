@@ -18,6 +18,7 @@ adds them to each call made through a receiver. A context without common fields 
 
 ```rust
 #[cgp_component(CommonLogFieldsGetter)]
+#[prefix(@cgp.core.log.fields in DefaultNamespace)]
 pub trait HasCommonLogFields {
     const COMMON_LOG_KEYS: &'static [&'static str];
 

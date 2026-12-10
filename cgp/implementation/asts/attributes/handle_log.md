@@ -207,8 +207,9 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
 
 Build checks outside the integration targets cover the expansion:
 [cgp-no-std-tests/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-no-std-tests/src/lib.rs)
-builds a `#[handle_log]` function for `x86_64-unknown-none`, with and without `alloc`. The snapshots
-are indexed in [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots) for `#[cgp_fn]` and
+builds a `#[handle_log]` function with a receiver and one without for `x86_64-unknown-none`, with
+and without `alloc`. The snapshots are indexed in
+[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots) for `#[cgp_fn]` and
 [entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md#snapshots) for `#[cgp_impl]`.
 
 ## Source
