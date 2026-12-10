@@ -14,7 +14,8 @@ records whose key-values carry the call's fields.
 
 ## What it provides
 
-The crate exports `LogToSlog<const RECHECK: bool = false>`, the provider of both logging components;
+The crate exports `LogToSlog<const RECHECK: bool = false>`, the provider of the log filter and both
+loggers;
 `AsSlogLevel`, which maps the level types to `slog::Level`; the `HasSlogLogger` getter and the
 `HasGlobalSlogLogger` component, through which a context gives the backend its logger; and the
 filter's and the logger's functions, `enabled` and `record`. [reference.md](reference.md) documents
@@ -26,15 +27,18 @@ maximum is DEBUG in a debug build and INFO in a release build, as for `slog`'s o
 logger's drains filter each record afterwards, so a call that a drain drops has already evaluated its
 fields and arguments.
 
-A context wires the provider for both components, the field that holds its logger, and its common
-fields, and a context whose functions without a receiver log also wires `HasGlobalSlogLogger`:
+A context wires the provider for the filter and both loggers, the field that holds its logger, and
+its common fields, and a context whose functions without a receiver log also wires
+`HasGlobalSlogLogger`. In `DefaultNamespace` the getters sit at `@cgp.log.slog`:
 
 ```rust
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToSlog,
-        SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToSlog,
+        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.log.slog.SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
     }
 }
 ```

@@ -1,6 +1,6 @@
 # cgp-log-tracing reference
 
-The crate's provider `LogToTracing` serves both logging components through `tracing`'s runtime
+The crate's provider `LogToTracing` serves the log filter and both loggers through `tracing`'s runtime
 interface, without its macros. The provider's work is split into public functions that take their
 state as parameters, so tests reach each part without `tracing`'s global registry: the filter's
 decision in `enabled_metadata`, the recording in `record`, the callsites in `callsite_in` and its
@@ -32,7 +32,7 @@ where
 
 #[cgp_impl(LogToTracing<RECHECK>)]
 #[uses(HasCommonLogFields)]
-impl<'a, L, const RECHECK: bool> Logger<L, LogEventWithContext<'a, Self>>
+impl<'a, L, const RECHECK: bool> LoggerWithContext<L, LogEvent<'a>>
 where
     L: AsTracingLevel,
 { ... }
@@ -41,10 +41,10 @@ where
 ### Behavior
 
 The filter computes the context's [`CommonKeys`](#commonkeys) in an inline `const` block and answers
-whether [`enabled_metadata`](#enabled_metadata-and-record) gives metadata. The logger calls
-[`record`](#enabled_metadata-and-record); for `LogEventWithContext` it records inside the context's
-`with_common_log_values`, so the common values come first, and for `LogEvent` it passes an empty
-slice of values, so the event names the common fields and leaves them empty.
+whether [`enabled_metadata`](#enabled_metadata-and-record) gives metadata. Both loggers call
+[`record`](#enabled_metadata-and-record): `log_with_context` records inside `self`'s
+`with_common_log_values`, so the common values come first, and `log` passes an empty slice of
+values, so the event names the common fields and leaves them empty.
 
 An event's level, target, file, line, and module path are the site's, its message is the call's
 `format_args!`, and its fields follow the [value table](../architecture.md#recording-each-value-kind).

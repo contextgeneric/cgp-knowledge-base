@@ -14,7 +14,8 @@ key-values carry the call's fields.
 
 ## What it provides
 
-The crate exports `LogToLog<const RECHECK: bool = false>`, the provider of both logging components,
+The crate exports `LogToLog<const RECHECK: bool = false>`, the provider of the log filter and both
+loggers,
 `AsLogLevel`, which maps the level types to `log::Level`, and the filter's and the logger's functions,
 `enabled` and `record`. [reference.md](reference.md) documents each.
 
@@ -24,14 +25,16 @@ it before its fields are evaluated. The logger builds a `log::Record` with the s
 path, file, and line, the call's message as its arguments, and the fields as its key-values, the
 context's common fields first.
 
-A context wires the provider for both components, and its common fields when it logs with a
-receiver:
+A context wires the provider for the filter and both loggers, and its common fields when it logs with
+a receiver; in `DefaultNamespace`, by their paths:
 
 ```rust
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToLog,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToLog,
+        @cgp.core.log.fields: NoCommonLogFields,
     }
 }
 ```

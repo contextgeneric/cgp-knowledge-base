@@ -19,13 +19,15 @@ function without a receiver logs to.
   argument ran; and `LogToSlog<true>` keeping a direct DEBUG call from a drain whose `is_enabled`
   rejects DEBUG, which the default `LogToSlog` passes on.
 - [`cgp-log-slog-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-slog-tests),
-  under `slog-term`'s full format: it prints a call as it prints `slog::info!` with the same message
-  and key-value.
+  under `slog-term`'s full format, with a context that joins `DefaultNamespace` and wires the backend
+  and `HasSlogLogger` by path: it prints a call as it prints `slog::info!` with the same message and
+  key-value.
 
 The tests pass in a debug and a release build: the runtime-level test takes its expected levels from
 `slog`'s default maximum for the build, DEBUG or INFO. Mutations of the recheck's `is_enabled`, the
 filter's level check, the order of the common and own fields, and the absent value's handling each
-fail the test that claims that path.
+fail the test that claims that path. Without `HasSlogLogger`'s prefix, the end-to-end context, which
+wires the getter at `@cgp.log.slog`, lacks the trait its `greet` call needs and fails to compile.
 
 ## What nothing tests
 

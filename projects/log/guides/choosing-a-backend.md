@@ -1,7 +1,7 @@
 # Choosing a backend and wiring it
 
-Pick the backend for the logging library the application already uses, and wire its provider for
-both logging components. This guide covers that choice, the wiring forms, removing a level at
+Pick the backend for the logging library the application already uses, and wire its provider as the
+context's log filter and both of its loggers. This guide covers that choice, the wiring forms, removing a level at
 compile time, when a context needs `RECHECK`, and building against a local change. The design behind
 it is in [../architecture.md](../architecture.md).
 
@@ -19,32 +19,53 @@ The three crates serve the same calls and differ in the library they record to:
   logger, so the filter decides only from `slog`'s compile-time maximum level, and a call that the
   logger's drains drop has already evaluated its fields, as under `slog`'s own macros.
 
-A backend is not needed to drop logging: wiring `IgnoreLog` for both components removes every call,
-and the [log providers](../../../cgp/reference/providers/log_providers.md) describe it.
+A backend is not needed to drop logging: wiring `IgnoreLog` as the filter and the loggers removes
+every call, and the [log providers](../../../cgp/reference/providers/log_providers.md) describe it.
 
 ## The wiring forms
 
-The simplest form wires one backend for every level, with the context's common fields:
+The simplest form wires one backend for every level, with the context's common fields. A context that
+joins `DefaultNamespace` names the logging components by their paths, `@cgp.core.log.logger` for both
+loggers, `.filter`, and `.fields`, and wires the backend's two roles in one entry:
 
 ```rust
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToLog,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToLog,
+        @cgp.core.log.fields: NoCommonLogFields,
+    }
+}
+```
+
+A context outside the namespace wires the bare keys instead, with one array key for the filter and
+both loggers:
+
+```rust
+delegate_components! {
+    App {
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToLog,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
 ```
 
+A context that joins the namespace cannot use a bare key for a logging component: its entry conflicts
+with the namespace's route for that key, and the wiring fails with `E0119`.
+
 `cgp-log-slog` also needs the context's logger, and a context whose functions without a receiver log
-needs a global one:
+needs a global one. Both getters sit at `@cgp.log.slog`:
 
 ```rust
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToSlog,
-        SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
-        GlobalSlogLoggerGetterComponent: GlobalLogger,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToSlog,
+        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.log.slog.SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
+        @cgp.log.slog.GlobalSlogLoggerGetterComponent: GlobalLogger,
     }
 }
 ```
@@ -52,29 +73,51 @@ delegate_components! {
 `GlobalLogger` stands for a provider of the application's own that returns a
 `&'static slog::Logger`, such as one kept in a `OnceLock`. The wiring keys of the logging components
 and `NoCommonLogFields` come from `cgp::core::log`, `UseField` from `cgp::core::field::impls`, and the
-providers and the `slog` getter keys from the backend crate.
+providers and the `slog` getter keys from the backend crate. A path entry still names its component's
+key, so the context imports the key.
 
 ## Removing a level at compile time
 
-The `open` statement dispatches each component per level, so a context can wire one level to
-`IgnoreLog` and the rest to a backend. `LogFilter` takes the level as its one parameter and `Logger`
-the level and then the detail, so a key that names only the level covers every detail type of
-`Logger` at that level, and one entry serves both components:
+Only the filter decides whether a call reaches the logger, so a context removes a level by wiring that
+level's filter to `IgnoreLog` and keeps one logger entry for every level. In the namespace, the
+context forwards the logger's whole path and wires the filter per level under
+`@cgp.core.log.filter.LogFilterComponent`, whose last segment names the level:
 
 ```rust
 delegate_components! {
     App {
-        open { LoggerComponent, LogFilterComponent };
+        namespace DefaultNamespace;
 
-        @[LogFilterComponent, LoggerComponent].LevelTrace: IgnoreLog,
-        @[LogFilterComponent, LoggerComponent].[LevelDebug, LevelInfo, LevelWarn, LevelError, AnyLogLevel]:
+        @cgp.core.log.logger: LogToTracing,
+        @cgp.core.log.filter.LogFilterComponent.LevelTrace: IgnoreLog,
+        @cgp.core.log.filter.LogFilterComponent.[LevelDebug, LevelInfo, LevelWarn, LevelError, AnyLogLevel]:
             LogToTracing,
+        @cgp.core.log.fields: NoCommonLogFields,
+    }
+}
+```
+
+A context that wires the filter per level cannot also wire a path above those entries:
+`@cgp.core.log.filter` or `@cgp.core.log` beside an entry under it fails with `E0119`, so such a
+context does not wire `@cgp.core.log` to one provider.
+
+Outside the namespace, the `open` statement dispatches the filter per level the same way, beside an
+array key for both loggers:
+
+```rust
+delegate_components! {
+    App {
+        open LogFilterComponent;
+
+        [LoggerComponent, LoggerWithContextComponent]: LogToTracing,
+        @LogFilterComponent.LevelTrace: IgnoreLog,
+        @LogFilterComponent.[LevelDebug, LevelInfo, LevelWarn, LevelError, AnyLogLevel]: LogToTracing,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
 ```
 
-A TRACE call in that context skips its body, field expressions included, while the other levels
+A TRACE call in either context skips its body, field expressions included, while the other levels
 reach `tracing`. A context whose functions log at `AnyLogLevel` wires it like any level type, as the
 bracket group does. Wiring cannot remove a call at `AnyLogLevel` per level, since its level is a
 value, so the backend filters it at runtime.
@@ -83,7 +126,7 @@ value, so the backend filters it at runtime.
 
 Each backend's logger trusts the filter by default, so it needs the filter wired to the same backend.
 Wire the backend as `<true>` for the logger when the filter is wired to another provider, or when
-code calls `CanLog::log` directly:
+code calls `CanLog::log` or `CanLogWithContext::log_with_context` directly:
 
 | Filter | Logger | Result |
 |---|---|---|

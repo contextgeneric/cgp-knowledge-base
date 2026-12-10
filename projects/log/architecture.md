@@ -3,22 +3,24 @@
 Each backend serves a context's log calls through one provider that plays two roles, filtering a
 call and recording it, in the same way in every crate. This document states that shared design once,
 so the per-crate references only record what differs. The components themselves, `CanFilterLog`,
-`CanLog`, and `HasCommonLogFields`, and the detail types they take are documented in
-[cgp/](../../cgp/README.md): see [`CanLog` / `CanFilterLog`](../../cgp/reference/components/can_log.md),
+`CanLog`, `CanLogWithContext`, and `HasCommonLogFields`, and the event they take are documented in
+[cgp/](../../cgp/README.md): see [`CanLog` / `CanLogWithContext` /
+`CanFilterLog`](../../cgp/reference/components/can_log.md),
 [`HasCommonLogFields`](../../cgp/reference/components/has_common_log_fields.md),
-[`LogEvent` / `LogEventWithContext`](../../cgp/reference/types/log_event.md), and
+[`LogEvent`](../../cgp/reference/types/log_event.md), and
 [`LogValue`](../../cgp/reference/traits/log_value.md).
 
 ## The two roles
 
-Every crate's provider implements both provider traits, so a context wires both components to it,
-usually in one array-key entry:
+Every crate's provider implements the three provider traits, so a context wires the filter and both
+loggers to it in one entry: `@cgp.core.log.[logger, filter]` in a context that joins
+`DefaultNamespace`, or an array key over the three components outside it:
 
 | Role | Implements | tracing | log | slog |
 |---|---|---|---|---|
 | Answer whether a call is wanted | `LogFilter<L>` | `LogToTracing` | `LogToLog` | `LogToSlog` |
 | Record a call without a receiver | `Logger<L, LogEvent<'a>>` | `LogToTracing` | `LogToLog` | `LogToSlog` |
-| Record a call with a receiver | `Logger<L, LogEventWithContext<'a, Self>>` | `LogToTracing` | `LogToLog` | `LogToSlog` |
+| Record a call with a receiver | `LoggerWithContext<L, LogEvent<'a>>` | `LogToTracing` | `LogToLog` | `LogToSlog` |
 
 The magic macros ask the filter before they evaluate a call's fields and message, so a call the
 filter rejects evaluates neither. What a filter can check depends on where the library keeps its
@@ -42,7 +44,7 @@ library's own macros make before recording. Wired as `<true>`, the logger repeat
   the drains filter the record either way.
 
 A context needs `<true>` when its filter is wired to another provider, such as `EnableLog`, or when
-code calls `CanLog::log` directly. The choice sits in the wiring entry that picks the backend, so it
+code calls `CanLog::log` or `CanLogWithContext::log_with_context` directly. The choice sits in the wiring entry that picks the backend, so it
 needs neither another entry nor a bound on the context.
 
 ## Levels
@@ -59,27 +61,27 @@ WARN.
 ## Common fields
 
 A context's [common fields](../../cgp/reference/components/has_common_log_fields.md) come first in
-every record logged with a receiver, then the call's own fields. Each `Logger` impl for
-`LogEventWithContext` asks the context's `with_common_log_values` for the values and records inside
-its continuation. A call without a receiver lacks a context value: `LogToLog` and `LogToSlog` leave
+every record logged with a receiver, then the call's own fields. Each `LoggerWithContext` impl asks
+`self`'s `with_common_log_values` for the values and records inside its continuation. A call without a receiver lacks a context value: `LogToLog` and `LogToSlog` leave
 the common fields out, and `LogToTracing` names them in the callsite and leaves them without values,
 because its callsite's field names come from the context's `COMMON_LOG_KEYS` for every call.
 
-A context therefore wires `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it adds none,
-whenever it logs through `LogToTracing`, whose filter needs the keys, or logs with a receiver through
-`LogToLog` or `LogToSlog`.
+A context therefore wires its common fields whenever it logs through `LogToTracing`, whose filter
+needs the keys, or logs with a receiver through `LogToLog` or `LogToSlog`: at `@cgp.core.log.fields`
+in `DefaultNamespace`, or by `CommonLogFieldsGetterComponent` outside it, to `NoCommonLogFields` when
+it adds none.
 
 ## The library handles
 
 Each backend reaches its library where the library keeps its handle. `LogToTracing` dispatches to the
 current dispatcher and `LogToLog` to the global logger, so both serve functions without a receiver
 like any other. `slog` passes loggers as values, so `cgp-log-slog` adds two components that a context
-wires:
+wires, both registered at `@cgp.log.slog` in `DefaultNamespace`:
 
 - **`HasSlogLogger`**, a `#[cgp_getter]` trait with `slog_logger(&self) -> &slog::Logger`, required
-  by the `Logger` impl for `LogEventWithContext`.
+  by the `LoggerWithContext` impl.
 - **`HasGlobalSlogLogger`**, a `#[cgp_component]` trait with
-  `global_slog_logger() -> &'static slog::Logger`, required by the `Logger` impl for `LogEvent`.
+  `global_slog_logger() -> &'static slog::Logger`, required by the `Logger` impl.
 
 Each requirement sits on one impl, so a context wires `HasGlobalSlogLogger` only when its functions
 without a receiver log through `LogToSlog`.

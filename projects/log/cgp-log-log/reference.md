@@ -1,6 +1,6 @@
 # cgp-log-log reference
 
-The crate's provider `LogToLog` serves both logging components through `log`'s global logger, and
+The crate's provider `LogToLog` serves the log filter and both loggers through `log`'s global logger, and
 its work is in two public functions, `enabled` for the filter and `record` for the logger.
 
 ## `LogToLog`
@@ -27,7 +27,7 @@ where
 
 #[cgp_impl(LogToLog<RECHECK>)]
 #[uses(HasCommonLogFields)]
-impl<'a, L, const RECHECK: bool> Logger<L, LogEventWithContext<'a, Self>>
+impl<'a, L, const RECHECK: bool> LoggerWithContext<L, LogEvent<'a>>
 where
     L: AsLogLevel,
 { ... }
@@ -36,9 +36,9 @@ where
 ### Behavior
 
 The filter answers [`enabled`](#enabled-and-record) for the call's level and its site's target, and
-ignores the keys. The logger calls [`record`](#enabled-and-record); for `LogEventWithContext` it
-records inside the context's `with_common_log_values`, so the common fields come first, and for
-`LogEvent` it records the call's own fields alone.
+ignores the keys. Both loggers call [`record`](#enabled-and-record): `log_with_context` records
+inside `self`'s `with_common_log_values`, so the common fields come first, and `log` records the
+call's own fields alone.
 
 A record's level is the call's, its target, module path, file, and line are the site's, its
 arguments are the call's `format_args!`, and its key-values follow the
@@ -48,8 +48,8 @@ value reaches `visit_any` as its text.
 
 ### Context dependencies
 
-`HasCommonLogFields`, for the `LogEventWithContext` impl only; the filter and the `LogEvent` impl
-need nothing from the context.
+`HasCommonLogFields`, for the `LoggerWithContext` impl only; the filter and the `Logger` impl need
+nothing from the context.
 
 ## `AsLogLevel`
 

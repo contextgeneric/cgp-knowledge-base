@@ -24,14 +24,14 @@ workspace with a directory per family. An application adds the backend for the l
 separate dependency, and the `cgp` crate depends on none of them or their libraries.
 
 These documents cover only what the three crates add. `cgp-log` holds what the crates implement and
-build on: the components, the level types, the log call's detail types, and the three providers that
+build on: the components, the level types, the log event and its parts, and the three providers that
 work without a library, `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`. [cgp/](../../cgp/README.md)
 documents them, from the [`CanLog`](../../cgp/reference/components/can_log.md) reference to the
 [log providers](../../cgp/reference/providers/log_providers.md).
 
 The three crates share one design, set out in [architecture.md](architecture.md). Each exports one
-provider that a context wires for both logging components, and a public trait that maps the level
-types to its library's level:
+provider that a context wires as its log filter and both of its loggers, and a public trait that maps
+the level types to its library's level:
 
 | Crate | Library | Provider | Level trait | Filter checks | Logger handle |
 |---|---|---|---|---|---|

@@ -22,12 +22,14 @@ to INFO run in a binary of their own.
   fields are evaluated, and `LogToLog<true>` dropping a direct DEBUG call that the default
   `LogToLog` passes to the logger.
 - [`cgp-log-log-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-log-tests),
-  one test binary per check under `env_logger`: its `warn,e2e::admitted=debug` directive prints a
+  one test binary per check under `env_logger`, with a context that joins `DefaultNamespace` and
+  wires the backend by path: its `warn,e2e::admitted=debug` directive prints a
   DEBUG call at the admitted target and drops one at another target before its field is evaluated,
   and it prints a call as it prints `log::info!` with the same target, message, and key-value.
 
-Mutations of the filter's logger check, its maximum-level check, the recheck, and the order of the
-common and own fields each fail the test that claims that path; the logger-check mutation also fails
+Mutations of the filter's logger check, its maximum-level check, the recheck, the order of the
+common and own fields, and a `log_with_context` that drops the common fields each fail the test that
+claims that path; the logger-check mutation also fails
 the `env_logger` directive test. Without `cgp`'s `alloc` feature in the manifest, a build of the
 crate alone, as CI's per-crate job makes, fails to compile the integration tests on the owned
 `String`. A workspace build still passes, because it takes the feature from the other backends.

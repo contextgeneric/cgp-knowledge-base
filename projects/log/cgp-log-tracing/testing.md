@@ -28,7 +28,8 @@ binary of its own.
   alone in its process under `tracing`'s real registry: each callsite registers once, and a cached
   `always` or `never` decides every call without the subscriber's `enabled`.
 - [`cgp-log-tracing-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-tracing-tests),
-  one test binary per check under `tracing-subscriber`: `EnvFilter`'s `[{status}]=debug` directive
+  one test binary per check under `tracing-subscriber`, with a context that joins `DefaultNamespace`
+  and wires the backend by path: `EnvFilter`'s `[{status}]=debug` directive
   selects the calls whose callsite names `status`, a later subscriber rebuilds the interest of
   existing callsites, `EnvFilter` filters calls at runtime levels by their level, and `fmt` prints a
   call as it prints `tracing::info!`.

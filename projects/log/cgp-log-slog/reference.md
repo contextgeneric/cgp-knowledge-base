@@ -1,6 +1,6 @@
 # cgp-log-slog reference
 
-The crate's provider `LogToSlog` serves both logging components through a `slog::Logger` that the
+The crate's provider `LogToSlog` serves the log filter and both loggers through a `slog::Logger` that the
 context gives it, through `HasSlogLogger` from a function with a receiver and `HasGlobalSlogLogger`
 from one without. Its work is in two public functions, `enabled` for the filter and `record` for the
 logger.
@@ -30,7 +30,7 @@ where
 
 #[cgp_impl(LogToSlog<RECHECK>)]
 #[uses(HasSlogLogger, HasCommonLogFields)]
-impl<'a, L, const RECHECK: bool> Logger<L, LogEventWithContext<'a, Self>>
+impl<'a, L, const RECHECK: bool> LoggerWithContext<L, LogEvent<'a>>
 where
     L: AsSlogLevel,
 { ... }
@@ -39,9 +39,9 @@ where
 ### Behavior
 
 The filter answers [`enabled`](#enabled-and-record) for the call's level, and ignores the site and
-the keys. The logger calls [`record`](#enabled-and-record): for `LogEventWithContext` with the
-context's `slog_logger()` and inside its `with_common_log_values`, so the common fields come first,
-and for `LogEvent` with `global_slog_logger()` and the call's own fields alone.
+the keys. Both loggers call [`record`](#enabled-and-record): `log_with_context` with `self`'s
+`slog_logger()` and inside its `with_common_log_values`, so the common fields come first, and `log`
+with `global_slog_logger()` and the call's own fields alone.
 
 A record carries the call's level and message, the site's target as its tag, and the site's module,
 file, and line. Its column is 0, since a `LogSite` lacks a column, and its function is empty, as
@@ -52,8 +52,8 @@ reaches `emit_error`, and every other value reaches `emit_arguments` as its text
 
 ### Context dependencies
 
-`HasSlogLogger` and `HasCommonLogFields` for the `LogEventWithContext` impl, and
-`HasGlobalSlogLogger` for the `LogEvent` impl; the filter needs nothing from the context.
+`HasSlogLogger` and `HasCommonLogFields` for the `LoggerWithContext` impl, and
+`HasGlobalSlogLogger` for the `Logger` impl; the filter needs nothing from the context.
 
 ## `AsSlogLevel`
 
@@ -88,6 +88,7 @@ None.
 
 ```rust
 #[cgp_getter]
+#[prefix(@cgp.log.slog in DefaultNamespace)]
 pub trait HasSlogLogger {
     fn slog_logger(&self) -> &Logger;
 }
@@ -97,7 +98,8 @@ pub trait HasSlogLogger {
 
 As a `#[cgp_getter]` component, with provider trait `SlogLoggerGetter` and key
 `SlogLoggerGetterComponent`, it is wired to `UseField<Symbol!("slog_logger")>` or another field, or
-implemented by hand. A child logger built with `slog`'s `new` carries its own key-values, which the
+implemented by hand. Its path in `DefaultNamespace` is `@cgp.log.slog`, so a context there wires it as
+`@cgp.log.slog.SlogLoggerGetterComponent`. A child logger built with `slog`'s `new` carries its own key-values, which the
 logger passes to its drain beside every record.
 
 ### Context dependencies
@@ -112,6 +114,7 @@ None.
 
 ```rust
 #[cgp_component(GlobalSlogLoggerGetter)]
+#[prefix(@cgp.log.slog in DefaultNamespace)]
 pub trait HasGlobalSlogLogger {
     fn global_slog_logger() -> &'static Logger;
 }
@@ -120,8 +123,9 @@ pub trait HasGlobalSlogLogger {
 ### Behavior
 
 The method lacks a receiver, so its provider returns a logger the program keeps for its whole run,
-such as one in a `OnceLock`. The crate leaves that provider to the application. Only the `LogEvent`
-impl of `LogToSlog` requires it, so a context whose functions without a receiver do not log through
+such as one in a `OnceLock`. The crate leaves that provider to the application, which a context in
+`DefaultNamespace` wires as `@cgp.log.slog.GlobalSlogLoggerGetterComponent`. Only the `Logger` impl
+of `LogToSlog` requires it, so a context whose functions without a receiver do not log through
 `LogToSlog` leaves it unwired.
 
 ### Context dependencies

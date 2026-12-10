@@ -15,8 +15,8 @@ as they do for `tracing`'s own macros.
 
 ## What it provides
 
-The crate exports `LogToTracing<const RECHECK: bool = false>`, the provider of both logging
-components, and `AsTracingLevel`, which maps the level types to `tracing::Level`. Its helpers are
+The crate exports `LogToTracing<const RECHECK: bool = false>`, the provider of the log filter and both
+loggers, and `AsTracingLevel`, which maps the level types to `tracing::Level`. Its helpers are
 public items too, so its tests reach them: the callsite map and its functions, the cached interest
 and the decision it makes, and the filter's and the logger's functions. [reference.md](reference.md)
 documents each.
@@ -27,13 +27,16 @@ constants, so the backend keeps the callsites in a map of its own, keyed by the 
 identity of the context's common keys, and builds one callsite per level on the first call at that
 level. A call that every subscriber rejects then costs a map lookup and a read of the cached interest.
 
-A context wires the provider for both components and its common fields, which the callsites name:
+A context wires the provider for the filter and both loggers, and its common fields, which the
+callsites name; in `DefaultNamespace`, by their paths:
 
 ```rust
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToTracing,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToTracing,
+        @cgp.core.log.fields: NoCommonLogFields,
     }
 }
 ```
