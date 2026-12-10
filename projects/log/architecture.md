@@ -115,6 +115,9 @@ only. `cgp-log-log` enables `log`'s `kv_std` feature, which brings `log`'s key-v
 typed path for errors, and with it the `value-bag` crate. `cgp-log-slog` takes `slog` 2.8 with its
 default features. The crates allocate, so none is `no_std`; `cgp-log` itself stays `no_std`.
 
+Each crate turns on `cgp`'s `alloc` feature, which gives `String` and `Box` their `LogValue` impls,
+so a project that wires a backend logs owned strings without turning the feature on itself.
+
 The libraries' level features keep working: `tracing`'s and `log`'s `max_level_*` features change
 the static maximum levels that the backends' filters read, and `slog`'s change the compile-time
 maximum that `LogToSlog` reads.

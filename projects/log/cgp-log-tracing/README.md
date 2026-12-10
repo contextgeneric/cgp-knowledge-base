@@ -8,8 +8,8 @@ as they do for `tracing`'s own macros.
   [`crates/log/cgp-log-tracing/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-tracing)
   in the `cgp-crates` repository, on `main`; see
   [which revision](../README.md#which-revision-these-documents-describe)
-- **Crate**: `cgp-log-tracing` 0.1.0, depending on `cgp`, `tracing` 0.1.44, and `tracing-core`
-  0.1.36, both with `std` and without their other default features
+- **Crate**: `cgp-log-tracing` 0.1.0, depending on `cgp` with its `alloc` feature, and on `tracing`
+  0.1.44 and `tracing-core` 0.1.36, both with `std` and without their other default features
 - **Tests**: the crate's unit, integration, and interest-cache test crates, and the end-to-end
   crate `cgp-log-tracing-tests`, which [testing.md](testing.md) lists
 

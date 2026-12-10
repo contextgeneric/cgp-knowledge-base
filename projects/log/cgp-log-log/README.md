@@ -7,7 +7,8 @@ key-values carry the call's fields.
   [`crates/log/cgp-log-log/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-log)
   in the `cgp-crates` repository, on `main`; see
   [which revision](../README.md#which-revision-these-documents-describe)
-- **Crate**: `cgp-log-log` 0.1.0, depending on `cgp` and `log` 0.4.35 with its `kv_std` feature
+- **Crate**: `cgp-log-log` 0.1.0, depending on `cgp` with its `alloc` feature and on `log` 0.4.35
+  with its `kv_std` feature
 - **Tests**: the crate's unit, integration, and maximum-level test crates, and the end-to-end crate
   `cgp-log-log-tests`, which [testing.md](testing.md) lists
 
