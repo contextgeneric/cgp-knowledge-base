@@ -30,14 +30,15 @@ documents them, from the [`CanLog`](../../cgp/reference/components/can_log.md) r
 [log providers](../../cgp/reference/providers/log_providers.md).
 
 The three crates share one design, set out in [architecture.md](architecture.md). Each exports one
-provider that a context wires as its log filter and both of its loggers, and a public trait that maps
-the level types to its library's level:
+provider that a context wires as its log filter and both of its loggers, an aggregate provider that
+wires that provider and the common fields at `@cgp.core.log` in one entry, and a public trait that
+maps the level types to its library's level:
 
-| Crate | Library | Provider | Level trait | Filter checks | Logger handle |
-|---|---|---|---|---|---|
-| [`cgp-log-tracing`](cgp-log-tracing/README.md) | `tracing` | `LogToTracing` | `AsTracingLevel` | the level filters and the callsite's cached interest, then the subscriber | the current dispatcher |
-| [`cgp-log-log`](cgp-log-log/README.md) | `log` | `LogToLog` | `AsLogLevel` | the maximum levels, then the logger's `enabled` | the global logger |
-| [`cgp-log-slog`](cgp-log-slog/README.md) | `slog` | `LogToSlog` | `AsSlogLevel` | the compile-time maximum level | the context's `HasSlogLogger`, or `HasGlobalSlogLogger` without a receiver |
+| Crate | Library | Provider | Aggregate provider | Level trait | Filter checks | Logger handle |
+|---|---|---|---|---|---|---|
+| [`cgp-log-tracing`](cgp-log-tracing/README.md) | `tracing` | `LogToTracing` | `LogToTracingComponents` | `AsTracingLevel` | the level filters and the callsite's cached interest, then the subscriber | the current dispatcher |
+| [`cgp-log-log`](cgp-log-log/README.md) | `log` | `LogToLog` | `LogToLogComponents` | `AsLogLevel` | the maximum levels, then the logger's `enabled` | the global logger |
+| [`cgp-log-slog`](cgp-log-slog/README.md) | `slog` | `LogToSlog` | `LogToSlogComponents` | `AsSlogLevel` | the compile-time maximum level | the context's `HasSlogLogger`, or `HasGlobalSlogLogger` without a receiver |
 
 The ecosystem's projects do not wire a logging backend yet, so the crates' tests are their only users.
 
@@ -83,9 +84,9 @@ subdirectory per crate. The three crates share their roles, so the design and th
 the project level, and each crate carries a single `reference.md` in place of a `reference/`
 directory.
 
-- [architecture.md](architecture.md): the shared design: the two roles, the trusted logger and
-  `RECHECK`, the level traits, the common fields, how each library's handle is reached, and how each
-  value kind is recorded.
+- [architecture.md](architecture.md): the shared design: the two roles, the aggregate providers, the
+  trusted logger and `RECHECK`, the level traits, the common fields, how each library's handle is
+  reached, and how each value kind is recorded.
 - [guides/](guides/README.md): choosing a backend and the wiring forms.
 - [cgp-log-tracing/](cgp-log-tracing/README.md): `tracing`, with a callsite per log site.
 - [cgp-log-log/](cgp-log-log/README.md): the `log` crate's global logger.

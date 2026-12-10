@@ -55,6 +55,39 @@ reaches `emit_error`, and every other value reaches `emit_arguments` as its text
 `HasSlogLogger` and `HasCommonLogFields` for the `LoggerWithContext` impl, and
 `HasGlobalSlogLogger` for the `Logger` impl; the filter needs nothing from the context.
 
+## `LogToSlogComponents`
+
+`LogToSlogComponents` serves all of `@cgp.core.log` through `LogToSlog` and a provider of the common
+fields, for a context that joins `DefaultNamespace`.
+
+### Definition
+
+```rust
+pub struct LogToSlogComponents<Fields = NoCommonLogFields>(PhantomData<Fields>);
+
+delegate_components! {
+    <Fields> LogToSlogComponents<Fields> {
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToSlog,
+        @cgp.core.log.fields: Fields,
+    }
+}
+```
+
+### Behavior
+
+The aggregate provider joins `DefaultNamespace` itself and routes the filter and both loggers to
+`LogToSlog` with its default `RECHECK`, and the common fields to `Fields`, `NoCommonLogFields`
+unless the context names its own. The [architecture](../architecture.md#the-aggregate-providers)
+gives the reasons. An entry under `@cgp.core.log` beside it fails with `E0119`, so a context that
+needs `LogToSlog<true>` or wires a level's filter apart wires `LogToSlog` by its paths. It leaves
+out `HasSlogLogger` and `HasGlobalSlogLogger`, which a context wires beside it at `@cgp.log.slog`.
+
+### Context dependencies
+
+Those of `LogToSlog`, and those of `Fields`.
+
 ## `AsSlogLevel`
 
 `AsSlogLevel` gives the `slog::Level` of a level type.
@@ -170,6 +203,8 @@ None; the providers call them.
 
 - [`src/provider.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-slog/src/provider.rs):
   `LogToSlog`
+- [`src/components.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-slog/src/components.rs):
+  `LogToSlogComponents`
 - [`src/levels.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-slog/src/levels.rs):
   `AsSlogLevel`
 - [`src/loggers.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-slog/src/loggers.rs):

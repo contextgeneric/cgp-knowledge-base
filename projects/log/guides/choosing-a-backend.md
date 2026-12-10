@@ -24,9 +24,26 @@ every call, and the [log providers](../../../cgp/reference/providers/log_provide
 
 ## The wiring forms
 
-The simplest form wires one backend for every level, with the context's common fields. A context that
-joins `DefaultNamespace` names the logging components by their paths, `@cgp.core.log.logger` for both
-loggers, `.filter`, and `.fields`, and wires the backend's two roles in one entry:
+The simplest form wires a backend's aggregate provider at `@cgp.core.log`, in a context that joins
+`DefaultNamespace`. The aggregate provider serves every level, adds no common field by default, and
+takes the context's own provider of the common fields as its parameter:
+
+```rust
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.log: LogToLogComponents,
+    }
+}
+```
+
+`@cgp.core.log: LogToLogComponents<RequestIdFields>` wires the context's own common fields, where
+`RequestIdFields` stands for the application's provider of `HasCommonLogFields`.
+
+A context that wires the backend as `<true>`, or that wires a level's filter apart, names the
+logging components by their paths instead, `@cgp.core.log.logger` for both loggers, `.filter`, and
+`.fields`, and wires the backend's two roles in one entry:
 
 ```rust
 delegate_components! {
@@ -55,15 +72,15 @@ A context that joins the namespace cannot use a bare key for a logging component
 with the namespace's route for that key, and the wiring fails with `E0119`.
 
 `cgp-log-slog` also needs the context's logger, and a context whose functions without a receiver log
-needs a global one. Both getters sit at `@cgp.log.slog`:
+needs a global one. Both getters sit at `@cgp.log.slog`, outside the aggregate provider, so a
+context wires them beside it:
 
 ```rust
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.log.[logger, filter]: LogToSlog,
-        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.core.log: LogToSlogComponents,
         @cgp.log.slog.SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
         @cgp.log.slog.GlobalSlogLoggerGetterComponent: GlobalLogger,
     }
@@ -72,9 +89,9 @@ delegate_components! {
 
 `GlobalLogger` stands for a provider of the application's own that returns a
 `&'static slog::Logger`, such as one kept in a `OnceLock`. The wiring keys of the logging components
-and `NoCommonLogFields` come from `cgp::core::log`, `UseField` from `cgp::core::field::impls`, and the
-providers and the `slog` getter keys from the backend crate. A path entry still names its component's
-key, so the context imports the key.
+and `NoCommonLogFields` come from `cgp::core::log`, `UseField` from `cgp::core::field::impls`, and
+the providers, the aggregate providers, and the `slog` getter keys from the backend crate. A path
+entry still names its component's key, so the context imports the key.
 
 ## Removing a level at compile time
 
@@ -99,7 +116,7 @@ delegate_components! {
 
 A context that wires the filter per level cannot also wire a path above those entries:
 `@cgp.core.log.filter` or `@cgp.core.log` beside an entry under it fails with `E0119`, so such a
-context does not wire `@cgp.core.log` to one provider.
+context does not use the aggregate provider.
 
 Outside the namespace, the `open` statement dispatches the filter per level the same way, beside an
 array key for both loggers:

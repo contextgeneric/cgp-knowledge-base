@@ -16,8 +16,10 @@ function without a receiver logs to.
   context recording its common fields, ahead of the call's own, to its own logger;
   a function without a receiver logging to the global logger; runtime levels, with the levels above
   the compile-time maximum dropped; an INFO call that a WARNING drain drops after its field and
-  argument ran; and `LogToSlog<true>` keeping a direct DEBUG call from a drain whose `is_enabled`
-  rejects DEBUG, which the default `LogToSlog` passes on.
+  argument ran; `LogToSlog<true>` keeping a direct DEBUG call from a drain whose `is_enabled`
+  rejects DEBUG, which the default `LogToSlog` passes on; and contexts wired to
+  `LogToSlogComponents` with `HasSlogLogger` beside it, whose default fields add none to a call with
+  a receiver and whose `Fields` parameter adds the context's own.
 - [`cgp-log-slog-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-slog-tests),
   under `slog-term`'s full format, with a context that joins `DefaultNamespace` and wires the backend
   and `HasSlogLogger` by path: it prints a call as it prints `slog::info!` with the same message and

@@ -30,6 +30,41 @@ callsite's cached interest and the subscriber for `tracing`, the maximum levels 
 lacks a context value, so `LogToSlog`'s filter checks only `slog`'s compile-time maximum level, and a
 call that a drain drops has already evaluated its fields.
 
+## The aggregate providers
+
+Each crate also exports an aggregate provider that serves all of `@cgp.core.log`, so a context that
+joins `DefaultNamespace` wires a backend in one entry, as `@cgp.core.log: LogToTracingComponents`.
+Each is generic over the provider of the common fields, which defaults to `NoCommonLogFields`:
+
+```rust
+pub struct LogToTracingComponents<Fields = NoCommonLogFields>(PhantomData<Fields>);
+
+delegate_components! {
+    <Fields> LogToTracingComponents<Fields> {
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToTracing,
+        @cgp.core.log.fields: Fields,
+    }
+}
+```
+
+`LogToLogComponents` and `LogToSlogComponents` have the same shape. The design rests on these
+choices:
+
+- **It joins the namespace itself.** The context's lookup reaches the aggregate provider keyed by
+  the component's own path, so the aggregate provider's `namespace` line routes it to the path
+  entries; without that line, a context wired to it lacks every logging trait.
+- **The fields are a parameter.** A whole-path forward straight to a backend would route
+  `@cgp.core.log.fields` to the backend too, which does not implement it, so the aggregate provider
+  names the fields' provider apart, as in `LogToLogComponents<RequestIdFields>`.
+- **`RECHECK` stays at its default.** A context that needs the recheck wires the backend by its
+  paths instead.
+- **It covers the whole path.** An entry under `@cgp.core.log` beside it conflicts with it
+  (`E0119`), so a context that wires a level's filter apart wires the backend by its paths.
+- **`slog`'s getters stay outside it.** They sit at `@cgp.log.slog` and read the context's own
+  loggers, so a context wires them beside `LogToSlogComponents`.
+
 ## The trusted logger and `RECHECK`
 
 Each provider takes a const parameter, as in `LogToLog<const RECHECK: bool = false>`. By default the
@@ -44,8 +79,8 @@ library's own macros make before recording. Wired as `<true>`, the logger repeat
   the drains filter the record either way.
 
 A context needs `<true>` when its filter is wired to another provider, such as `EnableLog`, or when
-code calls `CanLog::log` or `CanLogWithContext::log_with_context` directly. The choice sits in the wiring entry that picks the backend, so it
-needs neither another entry nor a bound on the context.
+code calls `CanLog::log` or `CanLogWithContext::log_with_context` directly. The choice sits in the
+wiring entry that picks the backend, so it needs neither another entry nor a bound on the context.
 
 ## Levels
 
@@ -62,21 +97,22 @@ WARN.
 
 A context's [common fields](../../cgp/reference/components/has_common_log_fields.md) come first in
 every record logged with a receiver, then the call's own fields. Each `LoggerWithContext` impl asks
-`self`'s `with_common_log_values` for the values and records inside its continuation. A call without a receiver lacks a context value: `LogToLog` and `LogToSlog` leave
-the common fields out, and `LogToTracing` names them in the callsite and leaves them without values,
-because its callsite's field names come from the context's `COMMON_LOG_KEYS` for every call.
+`self`'s `with_common_log_values` for the values and records inside its continuation. A call without
+a receiver lacks a context value: `LogToLog` and `LogToSlog` leave the common fields out, and
+`LogToTracing` names them in the callsite and leaves them without values, because its callsite's
+field names come from the context's `COMMON_LOG_KEYS` for every call.
 
 A context therefore wires its common fields whenever it logs through `LogToTracing`, whose filter
 needs the keys, or logs with a receiver through `LogToLog` or `LogToSlog`: at `@cgp.core.log.fields`
-in `DefaultNamespace`, or by `CommonLogFieldsGetterComponent` outside it, to `NoCommonLogFields` when
-it adds none.
+in `DefaultNamespace`, or by `CommonLogFieldsGetterComponent` outside it, to `NoCommonLogFields`
+when it adds none.
 
 ## The library handles
 
-Each backend reaches its library where the library keeps its handle. `LogToTracing` dispatches to the
-current dispatcher and `LogToLog` to the global logger, so both serve functions without a receiver
-like any other. `slog` passes loggers as values, so `cgp-log-slog` adds two components that a context
-wires, both registered at `@cgp.log.slog` in `DefaultNamespace`:
+Each backend reaches its library where the library keeps its handle. `LogToTracing` dispatches to
+the current dispatcher and `LogToLog` to the global logger, so both serve functions without a
+receiver like any other. `slog` passes loggers as values, so `cgp-log-slog` adds two components that
+a context wires, both registered at `@cgp.log.slog` in `DefaultNamespace`:
 
 - **`HasSlogLogger`**, a `#[cgp_getter]` trait with `slog_logger(&self) -> &slog::Logger`, required
   by the `LoggerWithContext` impl.

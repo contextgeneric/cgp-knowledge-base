@@ -15,11 +15,11 @@ records whose key-values carry the call's fields.
 ## What it provides
 
 The crate exports `LogToSlog<const RECHECK: bool = false>`, the provider of the log filter and both
-loggers;
-`AsSlogLevel`, which maps the level types to `slog::Level`; the `HasSlogLogger` getter and the
-`HasGlobalSlogLogger` component, through which a context gives the backend its logger; and the
-filter's and the logger's functions, `enabled` and `record`. [reference.md](reference.md) documents
-each.
+loggers; `LogToSlogComponents`, the aggregate provider that wires it and the common fields at
+`@cgp.core.log`; `AsSlogLevel`, which maps the level types to `slog::Level`; the `HasSlogLogger`
+getter and the `HasGlobalSlogLogger` component, through which a context gives the backend its
+logger; and the filter's and the logger's functions, `enabled` and `record`.
+[reference.md](reference.md) documents each.
 
 `slog` passes loggers as values, so the context holds the logger, and the filter, which has no
 context value, checks only `slog`'s compile-time maximum level. Without `slog`'s level features that
@@ -29,15 +29,15 @@ fields and arguments.
 
 A context wires the provider for the filter and both loggers, the field that holds its logger, and
 its common fields, and a context whose functions without a receiver log also wires
-`HasGlobalSlogLogger`. In `DefaultNamespace` the getters sit at `@cgp.log.slog`:
+`HasGlobalSlogLogger`. In `DefaultNamespace` the aggregate provider wires the provider and the
+common fields, and the getters sit beside it at `@cgp.log.slog`:
 
 ```rust
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.log.[logger, filter]: LogToSlog,
-        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.core.log: LogToSlogComponents,
         @cgp.log.slog.SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
     }
 }
@@ -51,7 +51,7 @@ The ecosystem's projects do not wire it yet.
 
 ## The catalog
 
-- [reference.md](reference.md): `LogToSlog`, `AsSlogLevel`, `HasSlogLogger`,
+- [reference.md](reference.md): `LogToSlog`, `LogToSlogComponents`, `AsSlogLevel`, `HasSlogLogger`,
   `HasGlobalSlogLogger`, `enabled`, and `record`.
 - [testing.md](testing.md): what the tests pin and what nothing tests.
 - [issues.md](issues.md): open items.

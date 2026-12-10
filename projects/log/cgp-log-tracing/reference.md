@@ -54,6 +54,38 @@ An event's level, target, file, line, and module path are the site's, its messag
 
 `HasCommonLogFields`, for every impl, since every callsite names the context's common keys.
 
+## `LogToTracingComponents`
+
+`LogToTracingComponents` serves all of `@cgp.core.log` through `LogToTracing` and a provider of the
+common fields, for a context that joins `DefaultNamespace`.
+
+### Definition
+
+```rust
+pub struct LogToTracingComponents<Fields = NoCommonLogFields>(PhantomData<Fields>);
+
+delegate_components! {
+    <Fields> LogToTracingComponents<Fields> {
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToTracing,
+        @cgp.core.log.fields: Fields,
+    }
+}
+```
+
+### Behavior
+
+The aggregate provider joins `DefaultNamespace` itself and routes the filter and both loggers to
+`LogToTracing` with its default `RECHECK`, and the common fields to `Fields`, `NoCommonLogFields`
+unless the context names its own. The [architecture](../architecture.md#the-aggregate-providers)
+gives the reasons. An entry under `@cgp.core.log` beside it fails with `E0119`, so a context that
+needs `LogToTracing<true>` or wires a level's filter apart wires `LogToTracing` by its paths.
+
+### Context dependencies
+
+Those of `LogToTracing`, and those of `Fields`.
+
 ## `AsTracingLevel`
 
 `AsTracingLevel` gives the `tracing::Level` of a level type.
@@ -281,6 +313,8 @@ None.
 
 - [`src/provider.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-tracing/src/provider.rs):
   `LogToTracing`
+- [`src/components.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-tracing/src/components.rs):
+  `LogToTracingComponents`
 - [`src/levels.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-tracing/src/levels.rs):
   `AsTracingLevel`
 - [`src/record.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-tracing/src/record.rs):

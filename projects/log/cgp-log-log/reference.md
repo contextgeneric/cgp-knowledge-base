@@ -51,6 +51,38 @@ value reaches `visit_any` as its text.
 `HasCommonLogFields`, for the `LoggerWithContext` impl only; the filter and the `Logger` impl need
 nothing from the context.
 
+## `LogToLogComponents`
+
+`LogToLogComponents` serves all of `@cgp.core.log` through `LogToLog` and a provider of the common
+fields, for a context that joins `DefaultNamespace`.
+
+### Definition
+
+```rust
+pub struct LogToLogComponents<Fields = NoCommonLogFields>(PhantomData<Fields>);
+
+delegate_components! {
+    <Fields> LogToLogComponents<Fields> {
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToLog,
+        @cgp.core.log.fields: Fields,
+    }
+}
+```
+
+### Behavior
+
+The aggregate provider joins `DefaultNamespace` itself and routes the filter and both loggers to
+`LogToLog` with its default `RECHECK`, and the common fields to `Fields`, `NoCommonLogFields` unless
+the context names its own. The [architecture](../architecture.md#the-aggregate-providers) gives the
+reasons. An entry under `@cgp.core.log` beside it fails with `E0119`, so a context that needs
+`LogToLog<true>` or wires a level's filter apart wires `LogToLog` by its paths.
+
+### Context dependencies
+
+Those of `LogToLog`, and those of `Fields`.
+
 ## `AsLogLevel`
 
 `AsLogLevel` gives the `log::Level` of a level type.
@@ -113,6 +145,8 @@ None; the providers call them.
 
 - [`src/provider.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/src/provider.rs):
   `LogToLog`
+- [`src/components.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/src/components.rs):
+  `LogToLogComponents`
 - [`src/levels.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/src/levels.rs):
   `AsLogLevel`
 - [`src/record.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/src/record.rs):

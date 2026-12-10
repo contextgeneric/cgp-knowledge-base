@@ -15,11 +15,12 @@ as they do for `tracing`'s own macros.
 
 ## What it provides
 
-The crate exports `LogToTracing<const RECHECK: bool = false>`, the provider of the log filter and both
-loggers, and `AsTracingLevel`, which maps the level types to `tracing::Level`. Its helpers are
-public items too, so its tests reach them: the callsite map and its functions, the cached interest
-and the decision it makes, and the filter's and the logger's functions. [reference.md](reference.md)
-documents each.
+The crate exports `LogToTracing<const RECHECK: bool = false>`, the provider of the log filter and
+both loggers, `LogToTracingComponents`, the aggregate provider that wires it and the common fields
+at `@cgp.core.log`, and `AsTracingLevel`, which maps the level types to `tracing::Level`. Its
+helpers are public items too, so its tests reach them: the callsite map and its functions, the
+cached interest and the decision it makes, and the filter's and the logger's functions.
+[reference.md](reference.md) documents each.
 
 `tracing`'s macros declare a static callsite at each call, and a subscriber registers each callsite
 once and caches its interest there. The magic macros declare a `static LogSite` holding only
@@ -28,15 +29,14 @@ identity of the context's common keys, and builds one callsite per level on the 
 level. A call that every subscriber rejects then costs a map lookup and a read of the cached interest.
 
 A context wires the provider for the filter and both loggers, and its common fields, which the
-callsites name; in `DefaultNamespace`, by their paths:
+callsites name; in `DefaultNamespace`, through the aggregate provider:
 
 ```rust
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.log.[logger, filter]: LogToTracing,
-        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.core.log: LogToTracingComponents,
     }
 }
 ```
@@ -49,8 +49,8 @@ The ecosystem's projects do not wire it yet.
 
 ## The catalog
 
-- [reference.md](reference.md): `LogToTracing`, `AsTracingLevel`, the filter's and the logger's
-  functions, the callsite map, and the cached interest.
+- [reference.md](reference.md): `LogToTracing`, `LogToTracingComponents`, `AsTracingLevel`, the
+  filter's and the logger's functions, the callsite map, and the cached interest.
 - [testing.md](testing.md): what the tests pin and what nothing tests.
 - [issues.md](issues.md): open items.
 

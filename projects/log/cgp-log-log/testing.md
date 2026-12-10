@@ -15,8 +15,10 @@ to INFO run in a binary of their own.
   one target: a record's level, target, module path, file, line, message, and typed key-values, a
   value behind `Any`, an absent value, and an owned `String`, which compiles through the crate's
   `alloc` feature; the common fields ahead of the call's own, and none for a
-  context without them; a function without a receiver; runtime levels; and a call that the logger's
-  `enabled` rejects, which evaluates none of its fields or arguments.
+  context without them; a function without a receiver; runtime levels; a call that the logger's
+  `enabled` rejects, which evaluates none of its fields or arguments; and contexts wired to
+  `LogToLogComponents`, whose default fields add none to calls with or without a receiver and whose
+  `Fields` parameter adds the context's own.
 - [`tests/max-level-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/tests/max-level-tests.rs),
   under `log`'s maximum level of INFO: a DEBUG call that the filter's level check stops before its
   fields are evaluated, and `LogToLog<true>` dropping a direct DEBUG call that the default

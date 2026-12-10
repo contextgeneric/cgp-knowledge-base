@@ -15,9 +15,9 @@ key-values carry the call's fields.
 ## What it provides
 
 The crate exports `LogToLog<const RECHECK: bool = false>`, the provider of the log filter and both
-loggers,
-`AsLogLevel`, which maps the level types to `log::Level`, and the filter's and the logger's functions,
-`enabled` and `record`. [reference.md](reference.md) documents each.
+loggers, `LogToLogComponents`, the aggregate provider that wires it and the common fields at
+`@cgp.core.log`, `AsLogLevel`, which maps the level types to `log::Level`, and the filter's and the
+logger's functions, `enabled` and `record`. [reference.md](reference.md) documents each.
 
 The filter checks `log`'s static and global maximum levels and then asks the global logger's
 `enabled`, as `log`'s `log_enabled!` macro does, so a logger that drops a call by its target stops
@@ -26,15 +26,14 @@ path, file, and line, the call's message as its arguments, and the fields as its
 context's common fields first.
 
 A context wires the provider for the filter and both loggers, and its common fields when it logs with
-a receiver; in `DefaultNamespace`, by their paths:
+a receiver; in `DefaultNamespace`, through the aggregate provider:
 
 ```rust
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.log.[logger, filter]: LogToLog,
-        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.core.log: LogToLogComponents,
     }
 }
 ```
@@ -47,7 +46,8 @@ The ecosystem's projects do not wire it yet.
 
 ## The catalog
 
-- [reference.md](reference.md): `LogToLog`, `AsLogLevel`, `enabled`, and `record`.
+- [reference.md](reference.md): `LogToLog`, `LogToLogComponents`, `AsLogLevel`, `enabled`, and
+  `record`.
 - [testing.md](testing.md): what the tests pin and what nothing tests.
 - [issues.md](issues.md): open items.
 
