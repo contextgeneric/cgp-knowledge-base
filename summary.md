@@ -247,8 +247,8 @@ it stale.
 - [field.md](cgp/reference/types/field.md) — a value paired with its type-level name tag.
 - [index.md](cgp/reference/types/index.md) — a type-level natural number, tagging tuple-struct fields.
 - [life.md](cgp/reference/types/life.md) — a lifetime lifted into a type.
-- [log_event.md](cgp/reference/types/log_event.md) — `LogEvent` and `LogEventWithContext`, the
-  details a log call passes, with its static `LogSite` and its `LogFields`.
+- [log_event.md](cgp/reference/types/log_event.md) — `LogEvent`, the detail a log call passes, with
+  its static `LogSite` and its `LogFields`.
 - [log_levels.md](cgp/reference/types/log_levels.md) — the log level types `LevelTrace` to
   `LevelError`, and `AnyLogLevel` for a level chosen at runtime.
 - [mref.md](cgp/reference/types/mref.md) — an owned-or-borrowed getter value.

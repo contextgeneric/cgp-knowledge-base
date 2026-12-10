@@ -7,9 +7,10 @@ the same five for a level chosen at runtime.
 ## Purpose
 
 A level as a type lets wiring dispatch on it.
-[`CanLog<Level, Detail>` and `CanFilterLog<Level>`](../components/can_log.md) take the level as a
-type parameter, so a context wires each level to a provider of its own, and wiring a level's filter
-to [`IgnoreLog`](../providers/log_providers.md) removes that level's calls at compile time.
+[`CanLog<Level, Detail>`, `CanLogWithContext<Level, Detail>`, and `CanFilterLog<Level>`](../components/can_log.md)
+take the level as a type parameter, so a context wires each level to a provider of its own, and
+wiring a level's filter to [`IgnoreLog`](../providers/log_providers.md) removes that level's calls
+at compile time.
 
 `AnyLogLevel` serves a call whose level is a value, such as a level read from configuration or
 chosen by a response's status. A context wires one provider for it, and that provider filters the
@@ -70,7 +71,8 @@ assert!(configured >= AnyLogLevel::Info);
 
 ## Related constructs
 
-- [`CanLog` / `CanFilterLog`](../components/can_log.md): the components that dispatch on the levels.
+- [`CanLog` / `CanLogWithContext` / `CanFilterLog`](../components/can_log.md): the components that
+  dispatch on the levels.
 - [Log providers](../providers/log_providers.md): `IgnoreLog`, which removes a level by wiring.
 
 ## Source

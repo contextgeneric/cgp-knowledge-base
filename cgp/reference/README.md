@@ -138,17 +138,16 @@ call at a level, without and with a receiver, and answer first whether the call 
 rejected call builds neither its fields nor its message. Each registers a path under `@cgp.core.log`
 in `DefaultNamespace`, so a context that joins the namespace wires the loggers, the filter, and its
 common fields by role. All three dispatch on the [log level types](types/log_levels.md) `LevelTrace`
-to `LevelError`, with `AnyLogLevel` for a level chosen at runtime, and take the details
-[`LogEvent` / `LogEventWithContext`](types/log_event.md), which carry the call's static `LogSite`,
-its message, and its `LogFields` of [`LogValue`](traits/log_value.md)s.
+to `LevelError`, with `AnyLogLevel` for a level chosen at runtime, and the loggers take the detail
+[`LogEvent`](types/log_event.md), which carries the call's static `LogSite`, its message, and its
+`LogFields` of [`LogValue`](traits/log_value.md)s.
 [`HasCommonLogFields`](components/has_common_log_fields.md) adds a context's own fields, such as a
 request ID, to every call made with a receiver. The [log providers](providers/log_providers.md)
 `IgnoreLog`, `EnableLog`, and `NoCommonLogFields` do not need a logging library: wiring a level's
 filter to `IgnoreLog` removes that level at compile time. The backends for `tracing`, `log`, and
 `slog` are separate crates in the `cgp-crates` repository, documented in
-[projects/log/](../../projects/log/README.md). The consumer traits, `AnyLogLevel`, and
-the details are in the prelude; the keys, the level types, and the providers come from
-`cgp::core::log`.
+[projects/log/](../../projects/log/README.md). The consumer traits, `AnyLogLevel`, and `LogEvent`
+are in the prelude; the keys, the level types, and the providers come from `cgp::core::log`.
 
 ### Checks and debugging
 
@@ -504,7 +503,7 @@ These are the type-level building-block types the macros and traits operate on.
 - [`MRef`](types/mref.md): an owned-or-borrowed value.
 - [`ArgumentsWithContext` / `FormattedArguments`](types/arguments_with_context.md): the formatted error
   messages a context raises, with and without the context.
-- [`LogEvent` / `LogEventWithContext`](types/log_event.md): the details a log call passes, with its
-  `LogSite` and `LogFields`.
+- [`LogEvent`](types/log_event.md): the detail a log call passes, with its `LogSite` and
+  `LogFields`.
 - [Log levels](types/log_levels.md): the level types `LevelTrace` to `LevelError`, and
   `AnyLogLevel`.

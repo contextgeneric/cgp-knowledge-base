@@ -71,9 +71,9 @@ The traits share these conventions:
   the first check. The method's doc comment states the precondition that every call at one site
   passes the same keys.
 - **The level moves into `log`**, so `log_enabled` borrows it.
-- **The details are open.** `Detail` is any type; the details a log call passes are
-  [`LogEvent` and `LogEventWithContext`](../types/log_event.md), the second carrying the context of
-  a call with a receiver.
+- **The details are open.** `Detail` is any type; the detail a magic macro passes is
+  [`LogEvent`](../types/log_event.md), to `CanLogWithContext` from a function with a receiver and to
+  `CanLog` from one without.
 
 `CanLog`, `CanLogWithContext`, and `CanFilterLog` are in the prelude. The provider traits and
 component keys are not, and are imported from `cgp::core::log`, as are the level types other than
@@ -203,8 +203,8 @@ body runs.
 
 These constructs are the ones `CanLog`, `CanLogWithContext`, and `CanFilterLog` work with:
 
-- [`LogEvent` / `LogEventWithContext` / `LogSite` / `LogFields`](../types/log_event.md): the details
-  a log call passes, and the site and fields they carry.
+- [`LogEvent` / `LogSite` / `LogFields`](../types/log_event.md): the event a log call passes, and the
+  site and fields it carries.
 - [The log levels](../types/log_levels.md): the level types both components dispatch on, and
   `AnyLogLevel`.
 - [`LogValue`](../traits/log_value.md): the trait every field value implements.

@@ -50,10 +50,9 @@ imported from `cgp::core::log`.
 
 ## Behavior
 
-A backend adds the common fields only to a call made with a receiver, whose detail is a
-[`LogEventWithContext`](../types/log_event.md) that holds a reference to the context. A call without
-a receiver passes a `LogEvent`, which lacks a context to ask, so the backend records it without the
-values.
+A backend adds the common fields only to a call made with a receiver, which reaches its
+[`CanLogWithContext`](can_log.md) provider with the context as `&self`. A call without a receiver
+reaches `CanLog`, which lacks a context to ask, so the backend records it without the values.
 
 A backend that keeps state per call site needs to keep it per site and per set of common keys,
 because two contexts whose keys differ may call the same generic function and so the same call site.
@@ -108,8 +107,7 @@ keys with the values in the way a backend does.
 ## Related constructs
 
 - [`CanLog` / `CanFilterLog`](can_log.md): the components whose backends add the common fields.
-- [`LogEventWithContext`](../types/log_event.md): the detail that gives a backend a reference to the
-  context.
+- [`CanLogWithContext`](can_log.md): the logger that gives a backend the calling context.
 - [`LogValue`](../traits/log_value.md): the trait each common value implements.
 - [Log providers](../providers/log_providers.md): `NoCommonLogFields`, for a context without common
   fields.

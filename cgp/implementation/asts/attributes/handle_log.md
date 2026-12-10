@@ -60,7 +60,7 @@ without a level or without a message after it.
 ## The visitor
 
 `desugar_log_handlers` rewrites the magic macros of one function body and returns the bounds they
-need. It takes the body, the function's receiver, whose presence alone decides the detail type, and
+need. It takes the body, the function's receiver, whose presence alone decides the logger, and
 the `QualifiedSelf` of [`#[handle_error]`'s visitor](handle_error.md#the-visitor), the type the
 expansion names as the context. A magic macro becomes a block:
 
@@ -72,15 +72,13 @@ expansion names as the context. A magic macro becomes a block:
     const __CGP_LOG_KEYS: &[&str; 1] = &["user_id"];
     if <Self as CanFilterLog<LevelInfo>>::log_enabled(&LevelInfo, &__CGP_LOG_SITE, __CGP_LOG_KEYS) {
         let __cgp_log_value_0 = &(id);
-        <Self as CanLog<LevelInfo, LogEventWithContext<'_, Self>>>::log(
+        <Self as CanLogWithContext<LevelInfo, LogEvent<'_>>>::log_with_context(
+            Borrow::<Self>::borrow(&self),
             LevelInfo,
-            LogEventWithContext {
-                context: Borrow::<Self>::borrow(&self),
-                event: LogEvent {
-                    site: &__CGP_LOG_SITE,
-                    message: format_args!("Hello, {}!", name),
-                    fields: LogFields::new(__CGP_LOG_KEYS, &[__cgp_log_value_0 as &dyn LogValue]),
-                },
+            LogEvent {
+                site: &__CGP_LOG_SITE,
+                message: format_args!("Hello, {}!", name),
+                fields: LogFields::new(__CGP_LOG_KEYS, &[__cgp_log_value_0 as &dyn LogValue]),
             },
         );
     }
@@ -93,18 +91,20 @@ The expansion follows these rules:
   line, and the target defaults to the module path. The site uses none of the function's generic
   parameters, so Rust accepts it inside a generic function, and every context that calls the function
   shares it.
-- **The filter first:** the field values, the format arguments, and the `log` call are inside the
+- **The filter first:** the field values, the format arguments, and the logger call are inside the
   `if`, so a call whose filter returns `false` evaluates none of them.
 - **The fields:** each value is bound as `&(expr)`, so a field such as `name = self.name` borrows
   rather than moves, and a `%` or `?` field is recorded as `&LogDisplay(value)` or `&LogDebug(value)`.
-- **The detail:** a function with a receiver passes `LogEventWithContext`, whose context is
-  `Borrow::<Self>::borrow(&self)` for every receiver form, and one without passes `LogEvent` alone.
+- **The logger:** a function with a receiver calls `CanLogWithContext::log_with_context` on
+  `Borrow::<Self>::borrow(&self)`, for every receiver form, and one without calls `CanLog::log`; both
+  pass the same `LogEvent`.
 - **The level:** a static-level macro passes its level type's unit value to both calls;
   `log_any_level!` binds its level once, as `let __cgp_log_level: AnyLogLevel = level;`, before the
   filter, so a level of another type fails to compile there.
-- **The bounds:** each call adds `CanFilterLog<L>` and then `for<'__log> CanLog<L, D>`, where `D` is
-  `LogEventWithContext<'__log, Self>` with a receiver and `LogEvent<'__log>` without one, so a level
-  used several times adds its bounds once. The binder `'__log` follows the convention for generated
+- **The bounds:** each call adds `CanFilterLog<L>` and then
+  `for<'__log> CanLogWithContext<L, LogEvent<'__log>>` with a receiver or
+  `for<'__log> CanLog<L, LogEvent<'__log>>` without one, so a level used several times adds its
+  bounds once. The binder `'__log` follows the convention for generated
   names, as `#[handle_error]`'s `'__message` does.
 
 The visitor, `LogHandlingVisitor`, makes these choices:
@@ -192,16 +192,18 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
 
 - [logging/magic_macros.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/magic_macros.rs)
   checks that a recorded call carries its site, line, message, and typed fields after the context's
-  common fields, that a call whose filter is wired to `IgnoreLog` evaluates neither its field nor its
-  format argument, that a `log_any_level!` call reaches the logger wired for `AnyLogLevel` with its
-  level evaluated once, that a function without a receiver logs a `LogEvent`, and that an `async fn`
-  awaits in its fields and message with a `Send` future.
+  common fields, that a call whose filter is wired to `IgnoreLog` evaluates neither its field nor
+  its format argument, that a `log_any_level!` call reaches the logger wired for `AnyLogLevel` with
+  its level evaluated once, that a function without a receiver logs through `CanLog`, and that an
+  `async fn` awaits in its fields and message with a `Send` future.
 - [logging/provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/provider.rs)
-  runs a `#[cgp_impl]` provider whose methods log with and without a receiver.
+  runs a `#[cgp_impl]` provider whose methods log with and without a receiver, each through its
+  logger.
 - [logging/recording.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/recording.rs)
   holds the recording logger, which records each call, with each field's `LogPrimitive` variant,
-  into the calling context's `recorded_calls` field through a `#[cgp_auto_getter]` trait, or into a
-  thread-local for a call without a receiver.
+  through `log_with_context` into the calling context's `recorded_calls` field, which it reads
+  through a `#[cgp_auto_getter]` trait, or through `log` into a thread-local for a call without a
+  receiver.
 
 Build checks outside the integration targets cover the expansion:
 [cgp-no-std-tests/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-no-std-tests/src/lib.rs)

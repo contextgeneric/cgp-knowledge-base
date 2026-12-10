@@ -3,15 +3,15 @@
 `#[handle_log]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function or a
 [`#[cgp_impl]`](../macros/cgp_impl.md) provider log through *magic macros*, `log_trace!` to
 `log_error!` and `log_any_level!`, which the macro rewrites into a
-[`CanFilterLog`](../components/can_log.md) check and a [`CanLog`](../components/can_log.md) call,
-adding the bounds those calls need.
+[`CanFilterLog`](../components/can_log.md) check and a call of
+[`CanLogWithContext` or `CanLog`](../components/can_log.md), adding the bounds those calls need.
 
 ## Purpose
 
-`#[handle_log]` removes the code a log call through `CanLog` otherwise repeats. Without it, each call
-declares its [`LogSite`](../types/log_event.md) and its field keys, asks `log_enabled`, builds a
-`LogEvent` or a `LogEventWithContext`, and the function lists a `CanFilterLog` and a `CanLog` bound
-for each level it uses, as the [`CanLog` example](../components/can_log.md#examples) does by hand.
+`#[handle_log]` removes the code a log call through the logging components otherwise repeats.
+Without it, each call declares its [`LogSite`](../types/log_event.md) and its field keys, asks
+`log_enabled`, builds a `LogEvent`, and the function lists a filter bound and a logger bound for each
+level it uses, as the [`CanLog` example](../components/can_log.md#examples) does by hand.
 With it, the function writes one macro call per log line, and the macro supplies the rest.
 
 A *magic macro* only looks like a macro call: the enclosing macro rewrites it before the compiler
@@ -24,9 +24,10 @@ level, so a call never names a level type:
 
 A call's fields and message run only when the context's filter for the level answers `true`, so a
 level whose filter is wired to [`IgnoreLog`](../providers/log_providers.md) skips the call's field
-expressions and format arguments. A call in a function with a receiver passes a
-`LogEventWithContext`, which gives the logger a reference to the context and so to its
-[common fields](../components/has_common_log_fields.md), and a call without one passes a `LogEvent`.
+expressions and format arguments. A call in a function with a receiver logs through
+`CanLogWithContext::log_with_context` on the context, which gives the logger the context and so its
+[common fields](../components/has_common_log_fields.md), and a call without one logs through
+`CanLog::log`. Both pass the same `LogEvent`.
 
 ## Syntax
 
@@ -116,13 +117,13 @@ argument, as `format!` takes it, which parses as an assignment `Expression`.
 ## Expansion
 
 Each magic macro expands to a block that declares the call's site and keys, asks the filter, and
-only then evaluates the fields and the message and calls `log`. `L` is the level type the macro
-names, `AnyLogLevel` for `log_any_level!`:
+only then evaluates the fields and the message and calls the logger with a `LogEvent`. `L` is the
+level type the macro names, `AnyLogLevel` for `log_any_level!`:
 
-| Written | Level value | Detail | Bounds on `Self` |
+| Written | Level value | Logger call | Bounds on `Self` |
 | --- | --- | --- | --- |
-| `log_trace!(…)` to `log_error!(…)`, with a receiver | the level type's unit value | `LogEventWithContext` | `CanFilterLog<L> + for<'__log> CanLog<L, LogEventWithContext<'__log, Self>>` |
-| the same, without a receiver | the level type's unit value | `LogEvent` | `CanFilterLog<L> + for<'__log> CanLog<L, LogEvent<'__log>>` |
+| `log_trace!(…)` to `log_error!(…)`, with a receiver | the level type's unit value | `CanLogWithContext::log_with_context` on the borrowed context | `CanFilterLog<L> + for<'__log> CanLogWithContext<L, LogEvent<'__log>>` |
+| the same, without a receiver | the level type's unit value | `CanLog::log` | `CanFilterLog<L> + for<'__log> CanLog<L, LogEvent<'__log>>` |
 | `log_any_level!(level, …)` | `level`, bound once as an `AnyLogLevel` | by the receiver, as above | the same, with `L` = `AnyLogLevel` |
 
 Given the `serve` function above, the macro generates the trait `Serve` and this impl, whose `where`
@@ -133,9 +134,9 @@ implicit argument's `HasField` bound:
 impl<__Context__> Serve for __Context__
 where
     Self: CanFilterLog<LevelDebug>
-        + for<'__log> CanLog<LevelDebug, LogEventWithContext<'__log, Self>>
+        + for<'__log> CanLogWithContext<LevelDebug, LogEvent<'__log>>
         + CanFilterLog<LevelInfo>
-        + for<'__log> CanLog<LevelInfo, LogEventWithContext<'__log, Self>>,
+        + for<'__log> CanLogWithContext<LevelInfo, LogEvent<'__log>>,
     Self: HasField<Symbol!("name"), Value: AsRef<str> + 'static>,
 {
     fn serve(&self, port: u16) {
@@ -150,18 +151,16 @@ where
                 __CGP_LOG_KEYS,
             ) {
                 let __cgp_log_value_0 = &(expensive_summary());
-                <Self as CanLog<LevelDebug, LogEventWithContext<'_, Self>>>::log(
+                <Self as CanLogWithContext<LevelDebug, LogEvent<'_>>>::log_with_context(
+                    Borrow::<Self>::borrow(&self),
                     LevelDebug,
-                    LogEventWithContext {
-                        context: Borrow::<Self>::borrow(&self),
-                        event: LogEvent {
-                            site: &__CGP_LOG_SITE,
-                            message: format_args!("starting {name}"),
-                            fields: LogFields::new(
-                                __CGP_LOG_KEYS,
-                                &[__cgp_log_value_0 as &dyn LogValue],
-                            ),
-                        },
+                    LogEvent {
+                        site: &__CGP_LOG_SITE,
+                        message: format_args!("starting {name}"),
+                        fields: LogFields::new(
+                            __CGP_LOG_KEYS,
+                            &[__cgp_log_value_0 as &dyn LogValue],
+                        ),
                     },
                 );
             }
@@ -177,7 +176,7 @@ where
             ) {
                 let __cgp_log_value_0 = &(port);
                 let __cgp_log_value_1 = &(name);
-                // The same `log` call at `LevelInfo`, with the fields
+                // The same `log_with_context` call at `LevelInfo`, with the fields
                 // `&[__cgp_log_value_0 as &dyn LogValue, &LogDisplay(__cgp_log_value_1) as &dyn LogValue]`.
             }
         };
@@ -189,16 +188,16 @@ The real expansion names every CGP item through `::cgp::macro_prelude` and every
 through `::core`, so it compiles without the prelude in scope. A `%` field is recorded as
 `&LogDisplay(value)` and a `?` field as `&LogDebug(value)`. `log_any_level!` adds
 `let __cgp_log_level: AnyLogLevel = level;` before the `if` and passes `&__cgp_log_level` to the
-filter and `__cgp_log_level` to `log`.
+filter and `__cgp_log_level` to the logger.
 
 These parts of the expansion matter to a caller:
 
 - **The site:** the `static LogSite` uses none of the function's generic parameters, so Rust accepts
   it inside the generic impl, and every context that calls the function shares it. Its line is the
   line of the magic macro.
-- **The context:** `Borrow::<Self>::borrow(&self)` borrows the context for every receiver form that
-  implements `Borrow<Self>`, as in `#[handle_error]`'s messages; Known issues records the receivers
-  that do not.
+- **The context:** `Borrow::<Self>::borrow(&self)` borrows the context that `log_with_context`
+  receives, for every receiver form that implements `Borrow<Self>`, as in `#[handle_error]`'s
+  messages; Known issues records the receivers that do not.
 - **Missing bounds at a call site:** each bound carries the span of the `!` of the first call that
   needs it, so the compiler's note "unsatisfied trait bound introduced here" points at that call
   when a context lacks the wiring for a level.
@@ -211,16 +210,17 @@ The `#[cgp_fn]` impl's `where` clause places them after `#[handle_error]`'s pred
 
 ## Examples
 
-`App`, an environmental context, records INFO calls through `RecordLog`, a provider it defines for
-`LogEventWithContext`, and drops DEBUG calls through `IgnoreLog`. `RecordLog` writes each line into
-the calling context's `log_lines` field, which it reads through the `HasLogLines` getter:
+`App`, an environmental context, records INFO calls through `RecordLog`, a provider of
+`LoggerWithContext` it defines, and drops DEBUG calls through `IgnoreLog`. `RecordLog` writes each
+line into the calling context's `log_lines` field, which it reads through the `HasLogLines` getter:
 
 ```rust
 use core::cell::RefCell;
 use core::fmt::Debug;
 
 use cgp::core::log::{
-    EnableLog, IgnoreLog, LevelDebug, LevelInfo, LogFilterComponent, Logger, LoggerComponent,
+    EnableLog, IgnoreLog, LevelDebug, LevelInfo, LogFilterComponent, LoggerWithContext,
+    LoggerWithContextComponent,
 };
 use cgp::prelude::*;
 
@@ -231,14 +231,13 @@ pub trait HasLogLines {
 
 #[cgp_impl(new RecordLog)]
 #[uses(HasLogLines)]
-impl<'a, Level: Debug> Logger<Level, LogEventWithContext<'a, Self>> {
-    fn log(level: Level, detail: LogEventWithContext<'a, Self>) {
-        let event = detail.event;
+impl<'a, Level: Debug> LoggerWithContext<Level, LogEvent<'a>> {
+    fn log_with_context(&self, level: Level, event: LogEvent<'a>) {
         let mut line = format!("{level:?} {}: {}", event.site.target, event.message);
         for (key, value) in event.fields.keys().iter().zip(event.fields.values()) {
             line.push_str(&format!(" {key}={value}"));
         }
-        detail.context.log_lines().borrow_mut().push(line);
+        self.log_lines().borrow_mut().push(line);
     }
 }
 
@@ -250,11 +249,11 @@ pub struct App {
 
 delegate_components! {
     App {
-        open { LoggerComponent, LogFilterComponent };
+        open { LoggerWithContextComponent, LogFilterComponent };
 
-        @[LogFilterComponent, LoggerComponent].LevelDebug: IgnoreLog,
+        @[LogFilterComponent, LoggerWithContextComponent].LevelDebug: IgnoreLog,
         @LogFilterComponent.LevelInfo: EnableLog,
-        @LoggerComponent.LevelInfo: RecordLog,
+        @LoggerWithContextComponent.LevelInfo: RecordLog,
     }
 }
 
@@ -282,9 +281,10 @@ name=api` to its `log_lines` and never prints `summarizing`, because the DEBUG f
 
 These constructs are the ones `#[handle_log]` works with:
 
-- [`CanLog` and `CanFilterLog`](../components/can_log.md): the components every magic macro calls.
-- [`LogEvent`, `LogEventWithContext`, `LogSite`, and `LogFields`](../types/log_event.md): the details
-  a call passes, and the site and fields they carry.
+- [`CanLog`, `CanLogWithContext`, and `CanFilterLog`](../components/can_log.md): the components
+  every magic macro calls.
+- [`LogEvent`, `LogSite`, and `LogFields`](../types/log_event.md): the event a call passes, and the
+  site and fields it carries.
 - [The log levels](../types/log_levels.md): the level types the macros name, and `AnyLogLevel`.
 - [`LogValue`](../traits/log_value.md): the trait a field's value implements, with `LogDisplay` and
   `LogDebug` for the `%` and `?` forms.
