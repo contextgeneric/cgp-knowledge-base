@@ -88,7 +88,7 @@ code calls `CanLog::log` directly:
 | Filter | Logger | Result |
 |---|---|---|
 | the backend | the backend | correct, and the default |
-| `EnableLog` | the backend | wrong: `LogToTracing` records events that the subscribers' cached interest rejects, and `LogToLog` records above `log`'s maximum level unless the logger filters by level |
+| `EnableLog` | the backend | wrong: `LogToTracing` records events that the subscribers' cached interest rejects, `LogToLog` records above `log`'s maximum level unless the logger filters by level, and `LogToSlog` records above `slog`'s compile-time maximum unless a drain filters by level |
 | `EnableLog` | the backend as `<true>` | correct; the fields run before the backend's own check |
 | `IgnoreLog` | any | nothing is logged |
 
