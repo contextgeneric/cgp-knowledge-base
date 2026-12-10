@@ -46,9 +46,10 @@ it instead of restating them. A project document explains the project's own desi
 
 ## The catalog
 
-Four projects are documented so far. All four track the CGP release in preparation, 0.8.0, and
-most are cited by public posts whose code has since gone stale, which is a recurring pattern worth
-expecting: the project moves with the library while the post that announced it does not.
+Five projects are documented so far. The first four track `cgp` 0.8.0 and the logging backends
+`cgp` 0.9.0, and most are cited by public posts whose code has since gone stale, which is a recurring
+pattern worth expecting: the project moves with the library while the post that announced it does
+not.
 
 - [hypershell/](hypershell/README.md): a modular, type-level DSL for shell-script-like programs
   written as Rust types and interpreted at compile time. The project that drove the handler family
@@ -67,6 +68,10 @@ expecting: the project moves with the library while the post that announced it d
   `cgp-error-std`, which each make one concrete type a context's abstract error. Documented with one
   subdirectory per crate and a shared architecture and guides, against the `cgp` repository's `main`
   branch, where they live under `crates/standalone/error/`.
+- [log/](log/README.md): the logging backends `cgp-log-tracing`, `cgp-log-log`, and `cgp-log-slog`,
+  which each send a context's log calls to one logging library. Documented with one subdirectory per
+  crate and a shared architecture and guide, against the `cgp-crates` repository's `main` branch,
+  where they live under `crates/log/`.
 - [writing-guide.md](writing-guide.md): this section's rules, on verifying a section against its
   project's source, probing a runtime claim, and the shape each project document follows.
 

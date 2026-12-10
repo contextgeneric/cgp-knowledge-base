@@ -1,0 +1,53 @@
+# cgp-log-slog
+
+`cgp-log-slog` sends a CGP context's log calls to a `slog::Logger` that the context gives it, as
+records whose key-values carry the call's fields.
+
+- **Source**:
+  [`crates/log/cgp-log-slog/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-slog)
+  in the `cgp-crates` repository, on `main`; see
+  [which revision](../README.md#which-revision-these-documents-describe)
+- **Crate**: `cgp-log-slog` 0.1.0, depending on `cgp` and `slog` 2.8.2 with its default features
+- **Tests**: the crate's unit and integration test crates, which [testing.md](testing.md) lists
+
+## What it provides
+
+The crate exports `LogToSlog<const RECHECK: bool = false>`, the provider of both logging components;
+`AsSlogLevel`, which maps the level types to `slog::Level`; the `HasSlogLogger` getter and the
+`HasGlobalSlogLogger` component, through which a context gives the backend its logger; and the
+filter's and the logger's functions, `enabled` and `record`. [reference.md](reference.md) documents
+each.
+
+`slog` passes loggers as values, so the context holds the logger, and the filter, which has no
+context value, checks only `slog`'s compile-time maximum level. Without `slog`'s level features that
+maximum is DEBUG in a debug build and INFO in a release build, as for `slog`'s own macros. The
+logger's drains filter each record afterwards, so a call that a drain drops has already evaluated its
+fields and arguments.
+
+A context wires the provider for both components, the field that holds its logger, and its common
+fields, and a context whose functions without a receiver log also wires `HasGlobalSlogLogger`:
+
+```rust
+delegate_components! {
+    App {
+        [LoggerComponent, LogFilterComponent]: LogToSlog,
+        SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
+        CommonLogFieldsGetterComponent: NoCommonLogFields,
+    }
+}
+```
+
+The crate's README runs this wiring as a doctest, with a logger over `slog::Discard`.
+
+## Who uses it
+
+No project in the ecosystem wires it yet.
+
+## The catalog
+
+- [reference.md](reference.md): `LogToSlog`, `AsSlogLevel`, `HasSlogLogger`,
+  `HasGlobalSlogLogger`, `enabled`, and `record`.
+- [testing.md](testing.md): what the tests pin and what nothing tests.
+- [issues.md](issues.md): open items.
+
+**Public material derived from this:** the crate's README, which is its rustdoc front page.

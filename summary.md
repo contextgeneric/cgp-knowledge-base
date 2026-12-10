@@ -1460,3 +1460,38 @@ it stale.
   files, including the chain walk, and what nothing tests.
 - [projects/error/cgp-error-std/issues.md](projects/error/cgp-error-std/issues.md) — no open items of
   its own.
+- [projects/log/README.md](projects/log/README.md) — the logging backends `cgp-log-tracing`,
+  `cgp-log-log`, and `cgp-log-slog` in the `cgp-crates` repository: the table of their providers,
+  filters, and handles, the revision documented, building and testing, the confirmed gaps, and the
+  catalog.
+- [projects/log/architecture.md](projects/log/architecture.md) — the filter and logger roles, the
+  trusted logger and `RECHECK`, the level traits, the common fields, how each library's handle is
+  reached, how each value kind is recorded, and the features.
+- [projects/log/guides/README.md](projects/log/guides/README.md) — the guide catalog.
+- [projects/log/guides/choosing-a-backend.md](projects/log/guides/choosing-a-backend.md) — which
+  backend, the wiring forms, removing a level at compile time, when `RECHECK` is needed, and building
+  against a local `cgp`.
+- [projects/log/cgp-log-tracing/README.md](projects/log/cgp-log-tracing/README.md) — `tracing` with a
+  registered callsite per log site: what the crate provides and its wiring.
+- [projects/log/cgp-log-tracing/reference.md](projects/log/cgp-log-tracing/reference.md) —
+  `LogToTracing`, `AsTracingLevel`, `enabled_metadata` and `record`, the callsite map and types,
+  `CommonKeys`, and `CachedInterest` with `wants_call`.
+- [projects/log/cgp-log-tracing/testing.md](projects/log/cgp-log-tracing/testing.md) — the unit,
+  integration, interest-cache, and end-to-end tests, and what nothing tests.
+- [projects/log/cgp-log-tracing/issues.md](projects/log/cgp-log-tracing/issues.md) — the `message`
+  field name, leaked callsites, the map's cost, and the undocumented `value_set_all`.
+- [projects/log/cgp-log-log/README.md](projects/log/cgp-log-log/README.md) — `log`'s global logger,
+  with records whose key-values carry the fields: what the crate provides and its wiring.
+- [projects/log/cgp-log-log/reference.md](projects/log/cgp-log-log/reference.md) — `LogToLog`,
+  `AsLogLevel`, `enabled`, and `record`.
+- [projects/log/cgp-log-log/testing.md](projects/log/cgp-log-log/testing.md) — the capturing-logger
+  and maximum-level tests, and what nothing tests.
+- [projects/log/cgp-log-log/issues.md](projects/log/cgp-log-log/issues.md) — no open items of its own.
+- [projects/log/cgp-log-slog/README.md](projects/log/cgp-log-slog/README.md) — a `slog::Logger` the
+  context holds: what the crate provides, the compile-time filter, and its wiring.
+- [projects/log/cgp-log-slog/reference.md](projects/log/cgp-log-slog/reference.md) — `LogToSlog`,
+  `AsSlogLevel`, `HasSlogLogger`, `HasGlobalSlogLogger`, `enabled`, and `record`.
+- [projects/log/cgp-log-slog/testing.md](projects/log/cgp-log-slog/testing.md) — the capturing-drain
+  tests in a debug and a release build, and what nothing tests.
+- [projects/log/cgp-log-slog/issues.md](projects/log/cgp-log-slog/issues.md) — fields that run for a
+  call a drain drops.

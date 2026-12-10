@@ -3,7 +3,8 @@
 `cgp-log` ships three providers for the logging components: `IgnoreLog` drops log calls, `EnableLog`
 admits every call to a logger that filters for itself, and `NoCommonLogFields` gives a context an
 empty set of common fields. The backends that record through a logging library are separate crates
-in the [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository.
+in the [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository, documented in
+[projects/log/](../../../projects/log/README.md).
 
 ## Purpose
 

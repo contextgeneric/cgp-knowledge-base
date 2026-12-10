@@ -143,7 +143,8 @@ its message, and its `LogFields` of [`LogValue`](traits/log_value.md)s.
 request ID, to every call made with a receiver. The [log providers](providers/log_providers.md)
 `IgnoreLog`, `EnableLog`, and `NoCommonLogFields` do not need a logging library: wiring a level's
 filter to `IgnoreLog` removes that level at compile time. The backends for `tracing`, `log`, and
-`slog` are separate crates in the `cgp-crates` repository. The consumer traits, `AnyLogLevel`, and
+`slog` are separate crates in the `cgp-crates` repository, documented in
+[projects/log/](../../projects/log/README.md). The consumer traits, `AnyLogLevel`, and
 the details are in the prelude; the keys, the level types, and the providers come from
 `cgp::core::log`.
 

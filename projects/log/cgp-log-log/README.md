@@ -1,0 +1,50 @@
+# cgp-log-log
+
+`cgp-log-log` sends a CGP context's log calls to the `log` crate's global logger, as records whose
+key-values carry the call's fields.
+
+- **Source**:
+  [`crates/log/cgp-log-log/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-log)
+  in the `cgp-crates` repository, on `main`; see
+  [which revision](../README.md#which-revision-these-documents-describe)
+- **Crate**: `cgp-log-log` 0.1.0, depending on `cgp` and `log` 0.4.35 with its `kv_std` feature
+- **Tests**: the crate's unit, integration, and maximum-level test crates, which
+  [testing.md](testing.md) lists
+
+## What it provides
+
+The crate exports `LogToLog<const RECHECK: bool = false>`, the provider of both logging components,
+`AsLogLevel`, which maps the level types to `log::Level`, and the filter's and the logger's functions,
+`enabled` and `record`. [reference.md](reference.md) documents each.
+
+The filter checks `log`'s static and global maximum levels and then asks the global logger's
+`enabled`, as `log`'s `log_enabled!` macro does, so a logger that drops a call by its target stops
+it before its fields are evaluated. The logger builds a `log::Record` with the site's target, module
+path, file, and line, the call's message as its arguments, and the fields as its key-values, the
+context's common fields first.
+
+A context wires the provider for both components, and its common fields when it logs with a
+receiver:
+
+```rust
+delegate_components! {
+    App {
+        [LoggerComponent, LogFilterComponent]: LogToLog,
+        CommonLogFieldsGetterComponent: NoCommonLogFields,
+    }
+}
+```
+
+The crate's README runs this wiring as a doctest, with a `#[handle_log]` function that logs at INFO.
+
+## Who uses it
+
+No project in the ecosystem wires it yet.
+
+## The catalog
+
+- [reference.md](reference.md): `LogToLog`, `AsLogLevel`, `enabled`, and `record`.
+- [testing.md](testing.md): what the tests pin and what nothing tests.
+- [issues.md](issues.md): open items.
+
+**Public material derived from this:** the crate's README, which is its rustdoc front page.
