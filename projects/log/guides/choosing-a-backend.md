@@ -41,20 +41,24 @@ delegate_components! {
 `@cgp.core.log: LogToLogComponents<RequestIdFields>` wires the context's own common fields, where
 `RequestIdFields` stands for the application's `CommonLogFieldsGetter` provider.
 
-A context that wires the backend as `<true>`, or that wires a level's filter separately, names the
-logging components by their paths instead, `@cgp.core.log.logger` for both loggers, `.filter`, and
-`.fields`, and wires the backend's two roles in one entry:
+A context that wires the backend as `<true>` names the logging components by their paths instead,
+`@cgp.core.log.logger` for both loggers, `.filter`, and `.fields`, and wires the backend's two roles
+in one entry:
 
 ```rust
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.log.[logger, filter]: LogToLog,
+        @cgp.core.log.[logger, filter]: LogToLog<true>,
         @cgp.core.log.fields: NoCommonLogFields,
     }
 }
 ```
+
+A context that wires a level's filter separately cannot forward `.filter` whole beside its per-level
+entries, so it forwards only the logger whole, as [Removing a level at compile
+time](#removing-a-level-at-compile-time) shows.
 
 A context outside the namespace wires the bare keys instead, with one array key for the filter and
 both loggers:
