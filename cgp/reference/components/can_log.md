@@ -112,6 +112,37 @@ that context, as with any unwired component. [`AnyLogLevel`](../types/log_levels
 like the others, so a context wires it to serve calls whose level is chosen at runtime, and wiring
 cannot remove such calls per level.
 
+A context that joins `DefaultNamespace` wires the paths in one of three forms:
+
+```rust
+// Each role by its own path.
+@cgp.core.log.logger: Record,
+@cgp.core.log.filter: EnableLog,
+@cgp.core.log.fields: RequestIdFields,
+
+// The logger forwarded whole, and the filter per level, with TRACE removed.
+@cgp.core.log.logger: Record,
+@cgp.core.log.filter.LogFilterComponent.LevelTrace: IgnoreLog,
+@cgp.core.log.filter.LogFilterComponent.[LevelInfo, LevelWarn]: EnableLog,
+@cgp.core.log.fields: RequestIdFields,
+
+// All of `@cgp.core.log`, through an aggregate provider that joins `DefaultNamespace` itself.
+@cgp.core.log: RecordAllLog,
+```
+
+Only the filter needs entries per level to remove one: a filter wired to `IgnoreLog` keeps every
+call at its level from reaching a logger, so the loggers serve every level from one entry. Two
+wirings fail with ``error[E0119]: conflicting implementations of trait `DelegateComponent<…>` ``:
+
+- **A path beside a longer one beneath it:** `@cgp.core.log: X` or `@cgp.core.log.filter: X` with an
+  entry under it, such as `@cgp.core.log.filter.LogFilterComponent.LevelTrace: IgnoreLog`, so a
+  context that removes a level does not forward the whole path.
+- **A bare key inside the namespace:** `LoggerComponent: X` in a context that joins
+  `DefaultNamespace`, which conflicts with the route the namespace gives the key.
+
+A backend is not forwarded `@cgp.core.log` directly, since the path also holds the common fields,
+which the backend does not provide; an aggregate provider wires both.
+
 ## Examples
 
 `App`, an environmental context, records INFO calls through `RecordLog`, a provider it defines for
