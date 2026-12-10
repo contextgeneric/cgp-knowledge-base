@@ -56,9 +56,9 @@ delegate_components! {
 }
 ```
 
-A context that wires a level's filter separately cannot forward `.filter` whole beside its per-level
-entries, so it forwards only the logger whole, as [Removing a level at compile
-time](#removing-a-level-at-compile-time) shows.
+A context that wires a level's filter separately forwards only the logger's whole path, as
+[Removing a level at compile time](#removing-a-level-at-compile-time) shows, because a `.filter`
+entry beside its per-level entries fails with `E0119`.
 
 A context outside the namespace wires the bare keys instead, with one array key for the filter and
 both loggers:
