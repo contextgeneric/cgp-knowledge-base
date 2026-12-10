@@ -13,7 +13,8 @@ to INFO run in a binary of their own.
 - [`tests/integration-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/tests/integration-tests.rs),
   running `#[handle_log]` functions under a capturing `Log` whose `enabled`, and so its `log`, rejects
   one target: a record's level, target, module path, file, line, message, and typed key-values, a
-  value behind `Any`, and an absent value; the common fields ahead of the call's own, and none for a
+  value behind `Any`, an absent value, and an owned `String`, which compiles through the crate's
+  `alloc` feature; the common fields ahead of the call's own, and none for a
   context without them; a function without a receiver; runtime levels; and a call that the logger's
   `enabled` rejects, which evaluates none of its fields or arguments.
 - [`tests/max-level-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/tests/max-level-tests.rs),
@@ -27,7 +28,8 @@ to INFO run in a binary of their own.
 
 Mutations of the filter's logger check, its maximum-level check, the recheck, and the order of the
 common and own fields each fail the test that claims that path; the logger-check mutation also fails
-the `env_logger` directive test.
+the `env_logger` directive test. Without the `alloc` feature on `cgp`, the integration tests fail
+to compile on the owned `String`.
 
 ## What nothing tests
 

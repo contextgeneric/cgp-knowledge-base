@@ -18,8 +18,9 @@ binary of its own.
   follow the keys' content.
 - [`tests/integration-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-tracing/tests/integration-tests.rs),
   running `#[handle_log]` functions under a recording subscriber: an event's level, target, file,
-  line, message, and typed fields, a value behind `Any`, and an absent value; a 40-field call, and
-  calls of 0, 4, 5, 8, 9, 16, and 17 fields at each side of the buffer steps; two contexts sharing a
+  line, message, and typed fields, a value behind `Any`, an absent value, and an owned `String`,
+  which compiles through the crate's `alloc` feature; a 40-field call, and calls of 0, 4, 5, 8, 9,
+  16, and 17 fields at each side of the buffer steps; two contexts sharing a
   site with their own common fields and callsites; a function without a receiver; runtime levels
   with a callsite per level; a rejected call that evaluates none of its fields or arguments; and
   `LogToTracing<true>` dropping a direct call that the subscriber rejects.

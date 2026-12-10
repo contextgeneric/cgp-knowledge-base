@@ -11,8 +11,9 @@ function without a receiver logs to.
   the level law of `AsSlogLevel` for every level type.
 - [`tests/integration-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-slog/tests/integration-tests.rs),
   running `#[handle_log]` functions under capturing drains, some behind `slog::LevelFilter`: a
-  record's level, tag, module, file, line, message, and typed key-values, a value behind `Any`, and an
-  absent value; each context recording its common fields, ahead of the call's own, to its own logger;
+  record's level, tag, module, file, line, message, and typed key-values, a value behind `Any`, an
+  absent value, and an owned `String`, which compiles through the crate's `alloc` feature; each
+  context recording its common fields, ahead of the call's own, to its own logger;
   a function without a receiver logging to the global logger; runtime levels, with the levels above
   the compile-time maximum dropped; an INFO call that a WARNING drain drops after its field and
   argument ran; and `LogToSlog<true>` keeping a direct DEBUG call from a drain whose `is_enabled`
