@@ -13,8 +13,8 @@ to INFO run in a binary of their own.
 - [`tests/integration-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/tests/integration-tests.rs),
   running `#[handle_log]` functions under a capturing `Log` whose `enabled`, and so its `log`, rejects
   one target: a record's level, target, module path, file, line, message, and typed key-values, a
-  value behind `Any`, and an absent value; a 40-field call; two contexts sharing a site with their
-  own common fields; a function without a receiver; runtime levels; and a call that the logger's
+  value behind `Any`, and an absent value; the common fields ahead of the call's own, and none for a
+  context without them; a function without a receiver; runtime levels; and a call that the logger's
   `enabled` rejects, which evaluates none of its fields or arguments.
 - [`tests/max-level-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-log/tests/max-level-tests.rs),
   under `log`'s maximum level of INFO: a DEBUG call that the filter's level check stops before its

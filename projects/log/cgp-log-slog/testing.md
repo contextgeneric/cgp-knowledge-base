@@ -12,15 +12,14 @@ function without a receiver logs to.
 - [`tests/integration-tests.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/log/cgp-log-slog/tests/integration-tests.rs),
   running `#[handle_log]` functions under capturing drains, some behind `slog::LevelFilter`: a
   record's level, tag, module, file, line, message, and typed key-values, a value behind `Any`, and an
-  absent value; two contexts sharing a site, each recording its own common fields to its own logger;
+  absent value; each context recording its common fields, ahead of the call's own, to its own logger;
   a function without a receiver logging to the global logger; runtime levels, with the levels above
   the compile-time maximum dropped; an INFO call that a WARNING drain drops after its field and
   argument ran; and `LogToSlog<true>` keeping a direct DEBUG call from a drain whose `is_enabled`
   rejects DEBUG, which the default `LogToSlog` passes on.
 - [`cgp-log-slog-tests`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/tests/cgp-log-slog-tests),
-  under `slog-term`'s full format behind a `slog::LevelFilter`: it prints a call as it prints
-  `slog::info!` with the same message and key-value, and the filter drops an INFO call and prints a
-  WARN one under a WARNING level.
+  under `slog-term`'s full format: it prints a call as it prints `slog::info!` with the same message
+  and key-value.
 
 The tests pass in a debug and a release build: the runtime-level test takes its expected levels from
 `slog`'s default maximum for the build, DEBUG or INFO. Mutations of the recheck's `is_enabled`, the
