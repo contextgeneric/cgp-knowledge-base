@@ -121,7 +121,7 @@ LogMessage -> STRING_LITERAL ( `,` Expression )* `,`?
 The parser splits a call's tokens once, at the first `;` outside any group, so a `;` inside a block,
 a closure, or a string literal stays in its field or argument. A `LogMessage` argument may be a named
 argument, as `format!` takes it, which parses as an assignment `Expression`. The grammar admits a
-`LogFields` that repeats a key, which the parser then rejects, as the rejections above list.
+`LogFields` that repeats a key, but the parser rejects such a call, as the rejections above list.
 
 ## Expansion
 
