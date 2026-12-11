@@ -305,6 +305,13 @@ detail's `Borrow::<Self>::borrow(&self)` runs after the fields, so a field that 
 `code = Into::<Code>::into(self).0` does, fails with ``E0382 borrow of moved value: `self` `` on the
 magic macro's `!`. Compute the value from a reference, or take the receiver by reference.
 
+**A message argument cannot borrow the context mutably.** The message's arguments run inside the
+logger call, after `Borrow::<Self>::borrow(&self)` has borrowed the context, while the fields run
+before it. So in a `&mut self` method, a message argument that needs `&mut self`, as
+`self.advance_id()` does in `log_info!("next {}", self.advance_id())`, fails with
+``E0502 cannot borrow `*self` as mutable because it is also borrowed as immutable``. Pass the value
+as a field, as `log_info!(id = self.advance_id(); "next")` does, or compute it before the call.
+
 **A pinned receiver cannot be borrowed as the context.** `Pin<&mut Self>` does not implement
 `Borrow<Self>`, so a magic macro in a function with a `self: Pin<&mut Self>` receiver fails with
 ``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on its `!`.
