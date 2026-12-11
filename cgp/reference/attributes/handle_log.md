@@ -68,6 +68,11 @@ The fields come first and end with a `;`, as in `log`'s macros, and the `%` and 
 `tracing`'s. A bare `key` without `=` is rejected, rather than read as `key = key` as `tracing` reads
 it.
 
+Each field takes its own key. A call that repeats a key in any field form, as `%name, name = 1`
+does, is rejected at compile time, where `tracing`, `log`, and `slog` pass both values to the
+backend. The check covers the call's own fields only: the context's common fields come from its
+wiring, which the macro cannot see.
+
 `#[handle_log]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, takes no arguments, and may appear
 once. On a `#[cgp_impl]` block it applies to every method, with or without a receiver. The trait
 macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it
@@ -89,7 +94,8 @@ comma-separated expressions, such as `vec![…]`. It does not change these:
 The macro rejects a call it cannot rewrite, with a message on the offending token, and reports every
 such call in the function, or in every method of a `#[cgp_impl]` block, at once:
 
-- a field without `=`, a bare `key` included, or a field list that is empty before its `;`;
+- a field without `=`, a bare `key` included, a field that repeats an earlier field's key, or a
+  field list that is empty before its `;`;
 - a missing message, or one that does not start with a string literal;
 - a target that is not a string literal;
 - a `log_any_level!` call without a level, or without a message after it;

@@ -50,7 +50,8 @@ log_warn!("no fields: {}", name)
   literal.
 
 The parser rejects each malformed call with a message on the offending token, or on the macro's
-delimiters or the `;` when it has none: a field without `=`, including a bare `key`, an empty field
+delimiters or the `;` when it has none: a field without `=`, including a bare `key`, a field that
+repeats an earlier field's key, compared without `r#` and reported on the repeated key, an empty field
 list before a `;`, including one after a target or a level, a missing message, one that does not
 start with a string literal, a target that is not a string literal, and a call of `log_any_level!`
 without a level or without a message after it.
@@ -164,8 +165,9 @@ compare their output with values written from the grammar and the expansion tabl
 
 - [log_handling_desugar/parsing.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/log_handling_desugar/parsing.rs)
   checks each field form in order, a call without fields, the target, a field named `target`, the
-  level of `log_any_level!`, a `;` inside a string literal, a closure, and a block, raw keys, and
-  each malformed call with its message.
+  level of `log_any_level!`, a `;` inside a string literal, a closure, and a block, raw keys, a key
+  repeated across field forms and across a raw and a plain identifier, and each malformed call with
+  its message.
 - [log_handling_desugar/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/log_handling_desugar/expansion.rs)
   checks every static-level macro with one field of each kind, and `log_any_level!` with a target and
   without fields, with and without a receiver, under `QualifiedSelf::SelfType` and a
