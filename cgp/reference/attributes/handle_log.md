@@ -27,7 +27,9 @@ level whose filter is wired to [`IgnoreLog`](../providers/log_providers.md) skip
 expressions and format arguments. A call in a function with a receiver logs through
 `CanLogWithContext::log_with_context` on the context, which gives the logger the context and so its
 [common fields](../components/has_common_log_fields.md), and a call without one logs through
-`CanLog::log`. Both pass the same `LogEvent`.
+`CanLog::log`. Both pass the same `LogEvent`. A context whose logger implements only `Logger`
+serves the calls with a receiver by wiring
+[`LogWithoutContext`](../providers/log_providers.md), which hands them to its `CanLog`.
 
 ## Syntax
 
@@ -290,7 +292,8 @@ These constructs are the ones `#[handle_log]` works with:
   `LogDebug` for the `%` and `?` forms.
 - [`HasCommonLogFields`](../components/has_common_log_fields.md): the fields a context adds to every
   call with a receiver.
-- [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`.
+- [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
+  `LogWithoutContext`.
 - [`#[handle_error]`](handle_error.md): the attribute whose magic methods this one's macros follow,
   and which composes with it.
 - [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_impl]`](../macros/cgp_impl.md): the hosts.

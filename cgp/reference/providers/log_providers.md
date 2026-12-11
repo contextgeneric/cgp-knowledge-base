@@ -24,8 +24,9 @@ which `#[handle_log]` sends to `CanLogWithContext`.
 
 ## Definition
 
-Each is a unit struct with a `#[cgp_impl]` block per component, generic over every context and, for
-the logging providers, every level and detail:
+Each is a unit struct with a `#[cgp_impl]` block per component, generic over the context and, for
+the logging providers, every level and detail. `LogWithoutContext` alone bounds the context, on its
+`CanLog`:
 
 ```rust
 pub struct NoCommonLogFields;

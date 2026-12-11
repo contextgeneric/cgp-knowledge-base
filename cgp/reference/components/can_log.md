@@ -19,7 +19,9 @@ context can send each level to a different provider.
 calling context as `&self`, from which it reads such values as the context's
 [common fields](has_common_log_fields.md). A provider that needs the context implements only
 `CanLogWithContext`'s provider trait, so the compiler rejects a wiring that would route a call
-without a receiver to it.
+without a receiver to it. A provider that implements only `CanLog`'s provider trait serves the calls
+with a receiver too, once the context wires
+[`LogWithoutContext`](../providers/log_providers.md), which hands them to `CanLog`.
 
 `CanFilterLog` keeps a rejected call cheap. A call asks `log_enabled` first and builds its fields
 and message only when the answer is `true`, so a field expression with a cost or a side effect runs
@@ -245,7 +247,8 @@ These constructs are the ones `CanLog`, `CanLogWithContext`, and `CanFilterLog` 
 - [`LogValue`](../traits/log_value.md): the trait every field value implements.
 - [`HasCommonLogFields`](has_common_log_fields.md): the fields a context adds to every call made
   with a receiver.
-- [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`.
+- [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
+  `LogWithoutContext`.
 - [`delegate_components!`](../macros/delegate_components.md): the `open` statement, the array key,
   and the `@`-paths that wire the components.
 - [`#[handle_log]`](../attributes/handle_log.md): the attribute whose magic macros, such as
