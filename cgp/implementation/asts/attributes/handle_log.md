@@ -19,9 +19,9 @@ these functions:
   rejects arguments, as in `#[handle_log(info)]`, and a second `#[handle_log]` on the same item with
   `handle_log attribute can only be defined once`.
 - **`HandleLogAttribute::desugar_impl_items`:** desugars each method of a `#[cgp_impl]` block
-  through `desugar_log_handlers`, under its own receiver, and returns the bounds of every method, in the
-  methods' order, each once; it combines the rejections of every method rather than stopping at the
-  first.
+  through `desugar_log_handlers`, under its own receiver, and returns the bounds of every method, in
+  the methods' order, each once; it combines the rejections of every method rather than stopping at
+  the first.
 
 `CgpComponentAttributes`, the collector of the trait macros, rejects the attribute with a message
 naming the hosts that take it, as it rejects `#[handle_error]`.
