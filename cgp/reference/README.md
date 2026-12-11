@@ -143,14 +143,15 @@ to `LevelError`, with `AnyLogLevel` for a level chosen at runtime, and the logge
 `LogFields` of [`LogValue`](traits/log_value.md)s.
 [`HasCommonLogFields`](components/has_common_log_fields.md) adds a context's own fields, such as a
 request ID, to every call made with a receiver. The [log providers](providers/log_providers.md)
-`IgnoreLog`, `EnableLog`, and `NoCommonLogFields` do not need a logging library: wiring a level's
-filter to `IgnoreLog` removes that level at compile time. The backends for `tracing`, `log`, and
-`slog` are separate crates in the `cgp-crates` repository, documented in
+`IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and `LogWithoutContext` do not need a logging
+library: wiring a level's filter to `IgnoreLog` removes that level at compile time, and
+`LogWithoutContext` serves a call with a receiver through the context's own `CanLog`. The backends
+for `tracing`, `log`, and `slog` are separate crates in the `cgp-crates` repository, documented in
 [projects/log/](../../projects/log/README.md). The consumer traits, `AnyLogLevel`, and `LogEvent`
 are in the prelude. The other names come from two crates: `cgp-log`, re-exported as
-`cgp::core::log`, holds the loggers' keys, the level types, and `IgnoreLog`, and `cgp-log-extra`,
-re-exported as `cgp::core::log_extra`, holds the filter's and the common fields' keys, `EnableLog`,
-`NoCommonLogFields`, and the parts of a `LogEvent`.
+`cgp::core::log`, holds the loggers' keys, the level types, `IgnoreLog`, and `LogWithoutContext`,
+and `cgp-log-extra`, re-exported as `cgp::core::log_extra`, holds the filter's and the common
+fields' keys, `EnableLog`, `NoCommonLogFields`, and the parts of a `LogEvent`.
 
 ### Checks and debugging
 
@@ -451,7 +452,8 @@ value and exist only at the type level.
   identity/ok/err monad markers.
 - [Error providers](providers/error_providers.md): `RaiseFrom`, `ReturnError`, `DebugError`,
   `DisplayError`, and the other generic providers of the error components.
-- [Log providers](providers/log_providers.md): `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`.
+- [Log providers](providers/log_providers.md): `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
+  `LogWithoutContext`.
 
 ## Runtime traits: [traits/](traits/)
 

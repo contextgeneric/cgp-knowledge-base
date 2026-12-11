@@ -1,10 +1,12 @@
 # Log providers
 
-Three providers serve the logging components: `IgnoreLog` drops log calls, `EnableLog` admits every
-call to a logger that filters for itself, and `NoCommonLogFields` gives a context an empty set of
-common fields. `cgp-log` ships `IgnoreLog` with its loggers, and `cgp-log-extra` ships `IgnoreLog`'s
-filter and the other two providers. The backends that record through a logging library are separate
-crates in the [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository, documented in
+Four providers serve the logging components: `IgnoreLog` drops log calls, `EnableLog` admits every
+call to a logger that filters for itself, `NoCommonLogFields` gives a context an empty set of common
+fields, and `LogWithoutContext` sends a call with a receiver to the context's own `CanLog`.
+`cgp-log` ships `IgnoreLog` with its loggers and `LogWithoutContext`, and `cgp-log-extra` ships
+`IgnoreLog`'s filter, `EnableLog`, and `NoCommonLogFields`. The backends that record through a
+logging library are separate crates in the
+[`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository, documented in
 [projects/log/](../../../projects/log/README.md).
 
 ## Purpose
@@ -16,7 +18,9 @@ optimizer, as a per-context counterpart of the `max_level_*` Cargo features of `
 which act on a whole build. `EnableLog` serves a context whose logger decides for itself, such as a
 user's own backend or a library backend that repeats its library's checks. `NoCommonLogFields`
 satisfies [`HasCommonLogFields`](../components/has_common_log_fields.md) for a context that a
-backend requires to wire it but that does not add fields.
+backend requires to wire it but that does not add fields. `LogWithoutContext` lets a context whose
+logger implements only `Logger`, such as a user's own backend, serve the calls made with a receiver,
+which `#[handle_log]` sends to `CanLogWithContext`.
 
 ## Definition
 
@@ -62,24 +66,45 @@ impl<Level> LogFilter<Level> {
         true
     }
 }
+
+pub struct LogWithoutContext;
+
+#[cgp_impl(LogWithoutContext)]
+#[uses(CanLog<Level, Detail>)]
+impl<Level, Detail> LoggerWithContext<Level, Detail> {
+    fn log_with_context(&self, level: Level, detail: Detail) {
+        Self::log(level, detail)
+    }
+}
 ```
 
-`IgnoreLog` is imported from `cgp::core::log`, and `EnableLog` and `NoCommonLogFields` from
-`cgp::core::log_extra`; none is in the prelude.
+`IgnoreLog` and `LogWithoutContext` are imported from `cgp::core::log`, and `EnableLog` and
+`NoCommonLogFields` from `cgp::core::log_extra`; none is in the prelude.
 
 ## Behavior
 
-Each provider lacks dependencies, so it serves any context, level, and detail:
+Each provider other than `LogWithoutContext` lacks dependencies, so it serves any context, level,
+and detail:
 
 - **`IgnoreLog`** implements `LogFilter`, `Logger`, and `LoggerWithContext`, with the `LogFilter`
-  impl in `cgp-log-extra`, beside the trait. A level whose filter
-  is wired to it never reaches a logger; a level whose logger alone is wired to it runs the filter and
-  the field expressions, then discards the detail.
+  impl in `cgp-log-extra`, beside the trait. A level whose filter is wired to it never reaches a
+  logger; a level whose logger alone is wired to it runs the filter and the field expressions, then
+  discards the detail.
 - **`EnableLog`** implements `LogFilter` alone. Wired beside a backend's logger that trusts its
   filter, it lets through calls that the library would reject, so it belongs beside a logger that
   checks for itself.
 - **`NoCommonLogFields`** gives `COMMON_LOG_KEYS` as an empty slice and calls `f` with an empty
   slice of values.
+- **`LogWithoutContext`** implements `LoggerWithContext` alone, by calling the context's
+  `CanLog<Level, Detail>` with the same level and detail, so a context wired to it needs `CanLog` at
+  each level it logs at. The context's common fields do not reach the call, since `CanLog` lacks a
+  context to ask.
+
+Inside `DefaultNamespace`, a context wires `LogWithoutContext` at
+`@cgp.core.log.logger.LoggerWithContextComponent`, beside its logger at
+`@cgp.core.log.logger.LoggerComponent`. It cannot sit beside a logger wired at the whole
+`@cgp.core.log.logger` path: the longer entry conflicts with that one, and the wiring fails with
+`E0119`. Outside the namespace, a context wires the two bare keys.
 
 ## Examples
 
@@ -117,19 +142,59 @@ assert!(<LoudApp as CanFilterLog<AnyLogLevel>>::log_enabled(&AnyLogLevel::Trace,
 assert_eq!(QuietApp.with_common_log_values(|values| values.len()), 0);
 ```
 
+`PlainApp`, an environmental context whose logger `PrintLog` implements only `Logger`, serves a
+`#[handle_log]` function with a receiver through `LogWithoutContext`:
+
+```rust
+use core::fmt::Debug;
+
+use cgp::core::log::{LogWithoutContext, Logger, LoggerComponent, LoggerWithContextComponent};
+use cgp::core::log_extra::EnableLog;
+use cgp::prelude::*;
+
+#[cgp_impl(new PrintLog)]
+impl<'a, Level: Debug> Logger<Level, LogEvent<'a>> {
+    fn log(level: Level, event: LogEvent<'a>) {
+        println!("{level:?} {}", event.message);
+    }
+}
+
+#[cgp_fn]
+#[handle_log]
+fn serve(&self, port: u16) {
+    log_info!("serving on {port}");
+}
+
+pub struct PlainApp;
+
+delegate_components! {
+    PlainApp {
+        namespace DefaultNamespace;
+
+        @cgp.core.log.logger.LoggerComponent: PrintLog,
+        @cgp.core.log.logger.LoggerWithContextComponent: LogWithoutContext,
+        @cgp.core.log.filter: EnableLog,
+    }
+}
+
+PlainApp.serve(8080); // prints `LevelInfo serving on 8080`
+```
+
 The [`CanLog` document](../components/can_log.md#examples) shows `IgnoreLog` and `EnableLog` wired
 per level beside a provider that records.
 
 ## Related constructs
 
 - [`CanLog` / `CanLogWithContext` / `CanFilterLog`](../components/can_log.md): the components
-  `IgnoreLog` and `EnableLog` serve.
+  `IgnoreLog`, `EnableLog`, and `LogWithoutContext` serve.
+- [`#[handle_log]`](../attributes/handle_log.md): the attribute whose calls with a receiver reach
+  `LogWithoutContext`.
 - [`HasCommonLogFields`](../components/has_common_log_fields.md): the component `NoCommonLogFields`
   serves.
 
 ## Source
 
-- `IgnoreLog` and its loggers are defined in
+- `IgnoreLog` with its loggers, and `LogWithoutContext`, are defined in
   [crates/core/cgp-log/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/providers.rs).
 - `IgnoreLog`'s filter, `EnableLog`, and `NoCommonLogFields` are defined in
   [crates/core/cgp-log-extra/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/providers.rs).
