@@ -199,8 +199,8 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
   its error from the function before the logger runs, and that a field of a `&mut self` method may
   mutate the context.
 - [logging/call_site_shared_by_contexts.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/call_site_shared_by_contexts.rs)
-  runs one call site on two contexts and checks that each record carries its own context's common
-  fields, since every context shares the site's `static LogSite`.
+  runs one call site on two contexts, which share the site's `static LogSite`, and checks that each
+  record carries its own context's common fields.
 - [logging/log_without_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/log_without_context.rs)
   runs a call with a receiver through `LogWithoutContext` to a context's `Logger`, with the loggers
   wired by their bare keys and, inside `DefaultNamespace`, by each key's path.
