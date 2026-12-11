@@ -69,9 +69,9 @@ The fields come first and end with a `;`, as in `log`'s macros, and the `%` and 
 it.
 
 Each field takes its own key. A call that repeats a key in any field form, as `%name, name = 1`
-does, is rejected at compile time, where `tracing`, `log`, and `slog` pass both values to the
-backend. The check covers the call's own fields only: the context's common fields come from its
-wiring, which the macro cannot see.
+does, is rejected at compile time, while `tracing`, `log`, and `slog` accept such a call and pass
+both values to the backend. The check covers the call's own fields only: the context's common fields
+come from its wiring, which the macro cannot see.
 
 `#[handle_log]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, takes no arguments, and may appear
 once. On a `#[cgp_impl]` block it applies to every method, with or without a receiver. The trait

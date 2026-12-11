@@ -51,10 +51,10 @@ log_warn!("no fields: {}", name)
 
 The parser rejects each malformed call with a message on the offending token, or on the macro's
 delimiters or the `;` when it has none: a field without `=`, including a bare `key`, a field that
-repeats an earlier field's key, compared without `r#` and reported on the repeated key, an empty field
-list before a `;`, including one after a target or a level, a missing message, one that does not
-start with a string literal, a target that is not a string literal, and a call of `log_any_level!`
-without a level or without a message after it.
+repeats an earlier field's key, compared without `r#` and reported on the repeated key, an empty
+field list before a `;`, including one after a target or a level, a missing message, one that does
+not start with a string literal, a target that is not a string literal, and a call of
+`log_any_level!` without a level or without a message after it.
 
 ## The visitor
 
@@ -201,6 +201,13 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
 - [logging/call_site_shared_by_contexts.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/call_site_shared_by_contexts.rs)
   runs one call site on two contexts and checks that each record carries its own context's common
   fields, since every context shares the site's `static LogSite`.
+- [logging/log_without_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/log_without_context.rs)
+  runs a call with a receiver through `LogWithoutContext` to a context's `Logger`, with the loggers
+  wired by their bare keys and, inside `DefaultNamespace`, by each key's path.
+- [logging/namespace_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/namespace_wiring.rs)
+  runs calls with and without a receiver in contexts that join `DefaultNamespace`, wired by each
+  role's path, by a whole-path logger beside a filter that drops TRACE, and by one aggregate
+  provider.
 - [logging/provider_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/provider_methods.rs)
   runs a `#[cgp_impl]` provider whose methods log with and without a receiver, each through its
   logger.
