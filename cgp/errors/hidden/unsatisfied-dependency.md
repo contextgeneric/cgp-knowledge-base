@@ -215,6 +215,11 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a [`#[handle_error]`](../../reference/attributes/handle_error.md) function whose `raise_error!` message the
   context's opened raiser has no entry for, called directly; the call-site anchor walks the redirect to
   ``[CGP-E003] missing wiring for `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App` ``.
+- [`hidden/unsatisfied-dependency/logger_without_filter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/logger_without_filter.rs):
+  a [`#[handle_log]`](../../reference/attributes/handle_log.md) function called on a context that joins
+  `DefaultNamespace` and wires `@cgp.core.log.logger` but not `@cgp.core.log.filter`; the call-site anchor walks
+  the filter's redirect to
+  ``[CGP-E003] missing wiring for `@cgp.core.log.filter.LogFilterComponent.LevelInfo` on `App` ``.
 - [`hidden/unsatisfied-dependency/consumer_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs):
   a consumer trait required by a struct's bound, built with a context whose wiring misses the field the provider reads.
 - [`hidden/unsatisfied-dependency/empty_dispatch_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs):
