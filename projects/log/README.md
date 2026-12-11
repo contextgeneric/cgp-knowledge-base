@@ -23,9 +23,10 @@ The crates live in the `cgp-crates` repository, which holds CGP's standalone cra
 workspace with a directory per family. An application adds the backend for the library it uses as a
 separate dependency, and the `cgp` crate depends on none of them or their libraries.
 
-These documents cover only what the three crates add. `cgp-log` holds what the crates implement and
-build on: the components, the level types, the log event and its parts, and the three providers that
-work without a library, `IgnoreLog`, `EnableLog`, and `NoCommonLogFields`. [cgp/](../../cgp/README.md)
+These documents cover only what the three crates add. `cgp-log` and `cgp-log-extra` hold what the
+crates implement and build on: the components, the level types, the log event and its parts, and the
+four providers that work without a library, `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
+`LogWithoutContext`. [cgp/](../../cgp/README.md)
 documents them, from the [`CanLog`](../../cgp/reference/components/can_log.md) reference to the
 [log providers](../../cgp/reference/providers/log_providers.md).
 

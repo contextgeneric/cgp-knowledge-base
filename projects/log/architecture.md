@@ -139,10 +139,11 @@ records the same text, and so their tests reach it.
 
 None of the backends recognises a type behind `Any`, so such a value is recorded through its
 `Display`. `slog` takes only `&'static str` keys without its `dynamic-keys` feature, which
-`cgp-log-slog` does not enable; the `cgp-log` keys are `&'static str`, so they pass as they are.
+`cgp-log-slog` does not enable; the keys of `cgp-log-extra`'s `LogFields` are `&'static str`, so
+they pass as they are.
 
-Neither `log`'s nor `slog`'s traits can be implemented on `cgp-log`'s types in a third crate, so
-`cgp-log-log` and `cgp-log-slog` each wrap a record's fields in a local `KeyValues` type, which
+Neither `log`'s nor `slog`'s traits can be implemented on `cgp-log-extra`'s types in a third crate,
+so `cgp-log-log` and `cgp-log-slog` each wrap a record's fields in a local `KeyValues` type, which
 implements `log::kv::Source` or `slog::KV` and borrows the fields for the call.
 
 ## Features and dependencies
@@ -151,7 +152,8 @@ Each crate depends on the `cgp` facade and on its one library through the worksp
 `[workspace.dependencies]`. `cgp-log-tracing` takes `tracing` and `tracing-core` 0.1 with `std`
 only. `cgp-log-log` enables `log`'s `kv_std` feature, which brings `log`'s key-value API and its
 typed path for errors, and with it the `value-bag` crate. `cgp-log-slog` takes `slog` 2.8 with its
-default features. The crates allocate, so none is `no_std`; `cgp-log` itself stays `no_std`.
+default features. The crates allocate, so none is `no_std`; `cgp-log` and `cgp-log-extra` stay
+`no_std`.
 
 Each crate turns on `cgp`'s `alloc` feature, which gives `String` and `Box` their `LogValue` impls,
 so a project that wires a backend logs `String` and `Box` values without turning the feature on
@@ -167,7 +169,9 @@ maximum that `LogToSlog` reads.
 - [`crates/log/cgp-log-log/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-log)
 - [`crates/log/cgp-log-slog/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-slog)
 - [`crates/core/cgp-log/src/`](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log/src):
-  the components and types the providers implement
+  the loggers and the level types the providers implement and map
+- [`crates/core/cgp-log-extra/src/`](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log-extra/src):
+  the filter, the common fields, and the event and value types the providers implement and read
 
 **Public material derived from this:** the crates' READMEs, and the `/cgp` skill's
 [logging backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/log-backends.md)

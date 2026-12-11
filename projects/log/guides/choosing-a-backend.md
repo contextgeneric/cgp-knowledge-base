@@ -92,9 +92,10 @@ delegate_components! {
 ```
 
 `GlobalLogger` stands for a provider of the application's own that returns a
-`&'static slog::Logger`, such as one kept in a `OnceLock`. The wiring keys of the logging components
-and `NoCommonLogFields` come from `cgp::core::log`, `UseField` from `cgp::core::field::impls`, and
-the providers, the aggregate providers, and the `slog` getter keys from the backend crate. A path
+`&'static slog::Logger`, such as one kept in a `OnceLock`. The loggers' keys come from
+`cgp::core::log`, the filter's and the common fields' keys and `NoCommonLogFields` from
+`cgp::core::log_extra`, `UseField` from `cgp::core::field::impls`, and the providers, the aggregate
+providers, and the `slog` getter keys from the backend crate. A path
 entry still names its component's key, so the context imports the key.
 
 ## Removing a level at compile time
