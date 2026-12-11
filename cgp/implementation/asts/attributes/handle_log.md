@@ -18,10 +18,8 @@ these functions:
 - **`HandleLogAttribute::parse_into`:** parses the attribute into the collector's `Option`, and
   rejects arguments, as in `#[handle_log(info)]`, and a second `#[handle_log]` on the same item with
   `handle_log attribute can only be defined once`.
-- **`HandleLogAttribute::desugar_body`:** desugars one body through `desugar_log_handlers` and
-  returns its bounds.
 - **`HandleLogAttribute::desugar_impl_items`:** desugars each method of a `#[cgp_impl]` block
-  through `desugar_body`, under its own receiver, and returns the bounds of every method, in the
+  through `desugar_log_handlers`, under its own receiver, and returns the bounds of every method, in the
   methods' order, each once; it combines the rejections of every method rather than stopping at the
   first.
 
@@ -145,8 +143,8 @@ would leave it in the unparsed body of a magic macro, which `#[handle_error]` re
 `#[cgp_fn]` lowers the attribute in `ItemCgpFn::preprocess`, after the implicit arguments' bindings
 are prepended to the body:
 
-- **The body:** `desugar_body` desugars the function's body with `QualifiedSelf::SelfType` and its
-  receiver, and `PreprocessedItemCgpFn` keeps the bounds in `log_bounds`.
+- **The body:** `desugar_log_handlers` desugars the function's body with `QualifiedSelf::SelfType`
+  and its receiver, and `PreprocessedItemCgpFn` keeps the bounds in `log_bounds`.
 - **The impl:** `to_item_impl` joins those bounds into one `Self:` predicate, when there are any,
   placed after the `#[handle_error]` predicate and before the implicit-argument bounds.
 
