@@ -194,10 +194,10 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
   its format argument, that a `log_any_level!` call reaches the logger wired for `AnyLogLevel` with
   its level evaluated once, that a function without a receiver logs through `CanLog`, and that an
   `async fn` awaits in its fields and message with a `Send` future.
-- [logging/details.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/details.rs)
+- [logging/call_site_shared_by_contexts.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/call_site_shared_by_contexts.rs)
   runs one call site on two contexts and checks that each record carries its own context's common
   fields, since every context shares the site's `static LogSite`.
-- [logging/provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/provider.rs)
+- [logging/provider_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/provider_methods.rs)
   runs a `#[cgp_impl]` provider whose methods log with and without a receiver, each through its
   logger.
 - [logging/recording.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/recording.rs)
