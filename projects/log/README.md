@@ -24,11 +24,11 @@ workspace with a directory per family. An application adds the backend for the l
 separate dependency, and the `cgp` crate depends on none of them or their libraries.
 
 These documents cover only what the three crates add. `cgp-log` and `cgp-log-extra` hold what the
-crates implement and build on: the components, the level types, the log event and its parts, and the
-four providers that work without a library, `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
-`LogWithoutContext`. [cgp/](../../cgp/README.md)
-documents them, from the [`CanLog`](../../cgp/reference/components/can_log.md) reference to the
-[log providers](../../cgp/reference/providers/log_providers.md).
+crates implement and build on: the components, the level types, and the log event and its parts.
+They also hold the four providers that work without a library, `IgnoreLog`, `EnableLog`,
+`NoCommonLogFields`, and `LogWithoutContext`. [cgp/](../../cgp/README.md) documents them, from the
+[`CanLog`](../../cgp/reference/components/can_log.md) reference to the [log
+providers](../../cgp/reference/providers/log_providers.md).
 
 The three crates share one design, set out in [architecture.md](architecture.md). Each exports one
 provider that a context wires as its log filter and both of its loggers, an aggregate provider that
