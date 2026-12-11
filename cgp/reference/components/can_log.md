@@ -75,9 +75,10 @@ The traits share these conventions:
   [`LogEvent`](../types/log_event.md), to `CanLogWithContext` from a function with a receiver and to
   `CanLog` from one without.
 
-`CanLog`, `CanLogWithContext`, and `CanFilterLog` are in the prelude. The provider traits and
-component keys are not, and are imported from `cgp::core::log`, as are the level types other than
-`AnyLogLevel`.
+`CanLog`, `CanLogWithContext`, and `CanFilterLog` are in the prelude, while their provider traits
+and component keys are not. The loggers' provider traits and keys come from `cgp::core::log`, the
+`cgp-log` crate, as do the level types other than `AnyLogLevel`. `LogFilter` and its key come from
+`cgp::core::log_extra`, the `cgp-log-extra` crate.
 
 ## Behavior
 
@@ -158,10 +159,8 @@ by hand in the shape that [`#[handle_log]`](../attributes/handle_log.md)'s magic
 use core::cell::RefCell;
 use core::fmt::Debug;
 
-use cgp::core::log::{
-    EnableLog, IgnoreLog, LevelDebug, LevelInfo, LogFields, LogFilterComponent, LogSite, Logger,
-    LoggerComponent,
-};
+use cgp::core::log::{IgnoreLog, LevelDebug, LevelInfo, Logger, LoggerComponent};
+use cgp::core::log_extra::{EnableLog, LogFields, LogFilterComponent, LogSite};
 use cgp::prelude::*;
 
 std::thread_local! {
@@ -254,7 +253,9 @@ These constructs are the ones `CanLog`, `CanLogWithContext`, and `CanFilterLog` 
 
 ## Source
 
-- The three traits are defined in
+- `CanLog` and `CanLogWithContext` are defined in
   [crates/core/cgp-log/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/components.rs).
+- `CanFilterLog` is defined in
+  [crates/core/cgp-log-extra/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/components.rs).
 - They enter the prelude in
   [crates/main/cgp-core/src/prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp-core/src/prelude.rs).

@@ -147,7 +147,10 @@ request ID, to every call made with a receiver. The [log providers](providers/lo
 filter to `IgnoreLog` removes that level at compile time. The backends for `tracing`, `log`, and
 `slog` are separate crates in the `cgp-crates` repository, documented in
 [projects/log/](../../projects/log/README.md). The consumer traits, `AnyLogLevel`, and `LogEvent`
-are in the prelude; the keys, the level types, and the providers come from `cgp::core::log`.
+are in the prelude. The other names come from two crates: `cgp-log`, re-exported as
+`cgp::core::log`, holds the loggers' keys, the level types, and `IgnoreLog`, and `cgp-log-extra`,
+re-exported as `cgp::core::log_extra`, holds the filter's and the common fields' keys, `EnableLog`,
+`NoCommonLogFields`, and the parts of a `LogEvent`.
 
 ### Checks and debugging
 

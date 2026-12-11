@@ -65,7 +65,8 @@ pub struct LogEvent<'a> {
 }
 ```
 
-`LogEvent` is in the prelude. `LogSite` and `LogFields` are imported from `cgp::core::log`.
+`LogEvent` is in the prelude. `LogSite` and `LogFields` are imported from `cgp::core::log_extra`,
+the `cgp-log-extra` crate that defines all three.
 
 ## Behavior
 
@@ -100,7 +101,8 @@ A call builds its site once, as a static, and its fields and message only after 
 it:
 
 ```rust
-use cgp::core::log::{LevelInfo, LogFields, LogSite};
+use cgp::core::log::LevelInfo;
+use cgp::core::log_extra::{LogFields, LogSite};
 use cgp::prelude::*;
 
 fn log_listening<Context>(port: u16)
@@ -139,8 +141,8 @@ records this event.
 ## Source
 
 - `LogSite` is defined in
-  [crates/core/cgp-log/src/site.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/site.rs).
+  [crates/core/cgp-log-extra/src/site.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/site.rs).
 - `LogFields` is defined in
-  [crates/core/cgp-log/src/fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/fields.rs).
+  [crates/core/cgp-log-extra/src/fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/fields.rs).
 - `LogEvent` is defined in
-  [crates/core/cgp-log/src/event.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/event.rs).
+  [crates/core/cgp-log-extra/src/event.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/event.rs).

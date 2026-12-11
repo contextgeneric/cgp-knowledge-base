@@ -1,9 +1,10 @@
 # Log providers
 
-`cgp-log` ships three providers for the logging components: `IgnoreLog` drops log calls, `EnableLog`
-admits every call to a logger that filters for itself, and `NoCommonLogFields` gives a context an
-empty set of common fields. The backends that record through a logging library are separate crates
-in the [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository, documented in
+Three providers serve the logging components: `IgnoreLog` drops log calls, `EnableLog` admits every
+call to a logger that filters for itself, and `NoCommonLogFields` gives a context an empty set of
+common fields. `cgp-log` ships `IgnoreLog` with its loggers, and `cgp-log-extra` ships `IgnoreLog`'s
+filter and the other two providers. The backends that record through a logging library are separate
+crates in the [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) repository, documented in
 [projects/log/](../../../projects/log/README.md).
 
 ## Purpose
@@ -63,13 +64,15 @@ impl<Level> LogFilter<Level> {
 }
 ```
 
-The providers are imported from `cgp::core::log`; none is in the prelude.
+`IgnoreLog` is imported from `cgp::core::log`, and `EnableLog` and `NoCommonLogFields` from
+`cgp::core::log_extra`; none is in the prelude.
 
 ## Behavior
 
 Each provider lacks dependencies, so it serves any context, level, and detail:
 
-- **`IgnoreLog`** implements `LogFilter`, `Logger`, and `LoggerWithContext`. A level whose filter
+- **`IgnoreLog`** implements `LogFilter`, `Logger`, and `LoggerWithContext`, with the `LogFilter`
+  impl in `cgp-log-extra`, beside the trait. A level whose filter
   is wired to it never reaches a logger; a level whose logger alone is wired to it runs the filter and
   the field expressions, then discards the detail.
 - **`EnableLog`** implements `LogFilter` alone. Wired beside a backend's logger that trusts its
@@ -84,9 +87,9 @@ Each provider lacks dependencies, so it serves any context, level, and detail:
 while `LoudApp` admits every call:
 
 ```rust
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, EnableLog, IgnoreLog, LogFilterComponent, LogSite,
-    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
+use cgp::core::log::{IgnoreLog, LoggerComponent, LoggerWithContextComponent};
+use cgp::core::log_extra::{
+    CommonLogFieldsGetterComponent, EnableLog, LogFilterComponent, LogSite, NoCommonLogFields,
 };
 use cgp::prelude::*;
 
@@ -126,5 +129,7 @@ per level beside a provider that records.
 
 ## Source
 
-- The three providers are defined in
+- `IgnoreLog` and its loggers are defined in
   [crates/core/cgp-log/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/providers.rs).
+- `IgnoreLog`'s filter, `EnableLog`, and `NoCommonLogFields` are defined in
+  [crates/core/cgp-log-extra/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/providers.rs).

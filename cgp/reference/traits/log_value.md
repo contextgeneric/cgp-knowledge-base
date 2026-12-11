@@ -1,9 +1,9 @@
 # `LogValue`, `LogPrimitive`, `LogAny`
 
 `LogValue` is the trait every log field value implements: it converts the value into a
-`LogPrimitive`, an enum of the value kinds every backend records, with `Any` for a type `cgp-log`
-does not know. `LogDisplay`, `LogDebug`, and `LogOption` wrap a value to record it through
-`Display`, through `Debug`, or as optional.
+`LogPrimitive`, an enum of the value kinds every backend records, with `Any` for a type
+`cgp-log-extra` does not know. `LogDisplay`, `LogDebug`, and `LogOption` wrap a value to record it
+through `Display`, through `Debug`, or as optional.
 
 ## Purpose
 
@@ -60,12 +60,13 @@ pub struct LogDebug<T>(pub T);
 pub struct LogOption<T>(pub Option<T>);
 ```
 
-The trait, the enum, and the wrappers are imported from `cgp::core::log`; none is in the prelude.
+The trait, the enum, and the wrappers are imported from `cgp::core::log_extra`, the `cgp-log-extra`
+crate; none is in the prelude.
 
 ## Behavior
 
-`cgp-log` implements `LogValue` for the types `tracing` records other than `[u8]`, each giving its
-own variant:
+`cgp-log-extra` implements `LogValue` for the types `tracing` records other than `[u8]`, each giving
+its own variant:
 
 | Type | Variant |
 | --- | --- |
@@ -100,12 +101,12 @@ The variants divide the values by who knows their type:
   `None`.
 
 `LogPrimitive` is `#[non_exhaustive]`, so a `match` on it in another crate needs a `_` arm, and one
-without fails with `E0004`. A later version of `cgp-log` may then add a variant without breaking
-a backend, whose fallback arm records the value through `LogValue`'s `Display` supertrait.
+without fails with `E0004`. A later version of `cgp-log-extra` may then add a variant without
+breaking a backend, whose fallback arm records the value through `LogValue`'s `Display` supertrait.
 `LogDebug`'s `Display` writes the value's `Debug` output, so it meets the supertrait too.
 
-`cgp-log` does not implement `LogValue` for `[u8]`, though `tracing` records it, because `[u8]`
-lacks `Display`; a byte slice goes through `LogDebug`.
+`cgp-log-extra` does not implement `LogValue` for `[u8]`, though `tracing` records it, because
+`[u8]` lacks `Display`; a byte slice goes through `LogDebug`.
 
 ## Examples
 
@@ -115,7 +116,7 @@ crate does, with a fallback arm that records the value through its `Display`:
 ```rust
 use core::fmt::{self, Display};
 
-use cgp::core::log::{LogDebug, LogDisplay, LogOption, LogPrimitive, LogValue};
+use cgp::core::log_extra::{LogDebug, LogDisplay, LogOption, LogPrimitive, LogValue};
 
 pub struct RequestId(pub u64);
 
@@ -167,4 +168,4 @@ if let LogPrimitive::Any(any) = RequestId(9).log_value() {
 ## Source
 
 - `LogValue`, `LogPrimitive`, `LogAny`, and the wrappers are defined in
-  [crates/core/cgp-log/src/value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/value.rs).
+  [crates/core/cgp-log-extra/src/value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/value.rs).

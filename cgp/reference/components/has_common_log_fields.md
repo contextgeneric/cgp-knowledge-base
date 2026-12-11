@@ -47,7 +47,7 @@ and a provider that returns must call it, since it lacks any other value of type
 can still panic or loop instead.
 
 `HasCommonLogFields` is in the prelude. `CommonLogFieldsGetter` and its key are not, and are
-imported from `cgp::core::log`.
+imported from `cgp::core::log_extra`, the `cgp-log-extra` crate.
 
 ## Behavior
 
@@ -64,7 +64,7 @@ because two contexts whose keys differ may call the same generic function and so
 through `RequestIdFields`, a provider that reads it as an implicit argument:
 
 ```rust
-use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
+use cgp::core::log_extra::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
 use cgp::prelude::*;
 
 #[cgp_impl(new RequestIdFields)]
@@ -118,4 +118,4 @@ keys with the values in the way a backend does.
 ## Source
 
 - `HasCommonLogFields` is defined in
-  [crates/core/cgp-log/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/components.rs).
+  [crates/core/cgp-log-extra/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/components.rs).

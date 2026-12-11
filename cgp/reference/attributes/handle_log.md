@@ -219,9 +219,9 @@ use core::cell::RefCell;
 use core::fmt::Debug;
 
 use cgp::core::log::{
-    EnableLog, IgnoreLog, LevelDebug, LevelInfo, LogFilterComponent, LoggerWithContext,
-    LoggerWithContextComponent,
+    IgnoreLog, LevelDebug, LevelInfo, LoggerWithContext, LoggerWithContextComponent,
 };
+use cgp::core::log_extra::{EnableLog, LogFilterComponent};
 use cgp::prelude::*;
 
 #[cgp_auto_getter]
@@ -331,7 +331,8 @@ item still calls the user's macro, since the rewrite skips nested items.
   [crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs)
   (`ItemCgpImpl::lower`).
 - The components and types the expansion names: the `cgp-log` crate,
-  [crates/core/cgp-log/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log/src/).
+  [crates/core/cgp-log/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log/src/), and the `cgp-log-extra` crate,
+  [crates/core/cgp-log-extra/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log-extra/src/).
 - Implementation document (the parser, the visitor, the spans, and the index of tests and
   snapshots):
   [implementation/asts/attributes/handle_log.md](../../implementation/asts/attributes/handle_log.md).
