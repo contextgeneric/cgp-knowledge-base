@@ -275,9 +275,9 @@ pub fn serve(&self, #[implicit] name: &str, port: u16) {
 The `summary` field's value is a `String`, whose `LogValue` impl needs `cgp`'s `alloc` feature, so
 the example builds with `cgp = { version = "0.9", features = ["alloc"] }`.
 
-`serve(8080)` on an `App` named `"api"` adds `LevelInfo app::server: listening on 8080 port=8080
-name=api` to its `log_lines` and never prints `summarizing`, because the DEBUG filter answers
-`false` before the call evaluates its field.
+`serve(8080)` on an `App` named `"api"` adds
+`LevelInfo app::server: listening on 8080 port=8080 name=api` to its `log_lines` and never prints
+`summarizing`, because the DEBUG filter answers `false` before the call evaluates its field.
 
 ## Related constructs
 
