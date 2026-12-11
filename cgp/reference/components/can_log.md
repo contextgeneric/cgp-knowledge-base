@@ -104,6 +104,8 @@ such a context correct.
 
 `IgnoreLog` and `EnableLog` follow the law trivially: `IgnoreLog` answers `false` and records
 nothing through either logger, and `EnableLog` answers `true` for a logger that filters for itself.
+`LogWithoutContext` records only through the context's `CanLog`, so it keeps the law whenever that
+logger does.
 
 A context outside the namespace wires the components by their keys, per level with `open`, or all at
 once with an array key when one provider serves every level, as
