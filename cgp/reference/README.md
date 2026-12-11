@@ -148,10 +148,10 @@ library: wiring a level's filter to `IgnoreLog` removes that level at compile ti
 `LogWithoutContext` serves a call with a receiver through the context's own `CanLog`. The backends
 for `tracing`, `log`, and `slog` are separate crates in the `cgp-crates` repository, documented in
 [projects/log/](../../projects/log/README.md). The consumer traits, `AnyLogLevel`, and `LogEvent`
-are in the prelude. The other names come from two crates: `cgp-log`, re-exported as
-`cgp::core::log`, holds the loggers' keys, the level types, `IgnoreLog`, and `LogWithoutContext`,
-and `cgp-log-extra`, re-exported as `cgp::core::log_extra`, holds the filter's and the common
-fields' keys, `EnableLog`, `NoCommonLogFields`, and the parts of a `LogEvent`.
+are in the prelude. The other names come from two crates. `cgp-log`, re-exported as
+`cgp::core::log`, holds the loggers' keys, the level types, `IgnoreLog`, and `LogWithoutContext`.
+`cgp-log-extra`, re-exported as `cgp::core::log_extra`, holds the filter's and the common fields'
+keys, `EnableLog`, `NoCommonLogFields`, and the parts of a `LogEvent`.
 
 ### Checks and debugging
 

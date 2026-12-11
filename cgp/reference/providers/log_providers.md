@@ -25,8 +25,8 @@ which `#[handle_log]` sends to `CanLogWithContext`.
 ## Definition
 
 Each is a unit struct with a `#[cgp_impl]` block per component, generic over the context and, for
-the logging providers, every level and detail. `LogWithoutContext` alone bounds the context, on its
-`CanLog`:
+the logging providers, every level and detail. Only `LogWithoutContext` bounds the context: it
+requires the context's `CanLog`:
 
 ```rust
 pub struct NoCommonLogFields;
@@ -103,9 +103,9 @@ and detail:
 
 Inside `DefaultNamespace`, a context wires `LogWithoutContext` at
 `@cgp.core.log.logger.LoggerWithContextComponent`, beside its logger at
-`@cgp.core.log.logger.LoggerComponent`. It cannot sit beside a logger wired at the whole
-`@cgp.core.log.logger` path: the longer entry conflicts with that one, and the wiring fails with
-`E0119`. Outside the namespace, a context wires the two bare keys.
+`@cgp.core.log.logger.LoggerComponent`. Beside a logger wired at the whole `@cgp.core.log.logger`
+path, the wiring fails with `E0119`, because that path already covers the provider's longer one.
+Outside the namespace, a context wires the two bare keys.
 
 ## Examples
 
@@ -195,7 +195,7 @@ per level beside a provider that records.
 
 ## Source
 
-- `IgnoreLog` with its loggers, and `LogWithoutContext`, are defined in
+- `IgnoreLog`, its loggers, and `LogWithoutContext` are defined in
   [crates/core/cgp-log/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/providers.rs).
 - `IgnoreLog`'s filter, `EnableLog`, and `NoCommonLogFields` are defined in
   [crates/core/cgp-log-extra/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/providers.rs).

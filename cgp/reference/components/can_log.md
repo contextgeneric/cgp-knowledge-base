@@ -19,9 +19,9 @@ context can send each level to a different provider.
 calling context as `&self`, from which it reads such values as the context's
 [common fields](has_common_log_fields.md). A provider that needs the context implements only
 `CanLogWithContext`'s provider trait, so the compiler rejects a wiring that would route a call
-without a receiver to it. A provider that implements only `CanLog`'s provider trait serves the calls
-with a receiver too, once the context wires
-[`LogWithoutContext`](../providers/log_providers.md), which hands them to `CanLog`.
+without a receiver to it. A provider that implements only `CanLog`'s provider trait serves those
+calls too when the context wires [`LogWithoutContext`](../providers/log_providers.md), which hands
+them to `CanLog`.
 
 `CanFilterLog` keeps a rejected call cheap. A call asks `log_enabled` first and builds its fields
 and message only when the answer is `true`, so a field expression with a cost or a side effect runs
