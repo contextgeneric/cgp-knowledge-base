@@ -58,7 +58,8 @@ A context sets its error type in one of three ways:
   generated `UseType` impl supports.
 - **Wire a backend provider** from the [error backends](../../../projects/error/README.md).
   `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std` each provide a provider for this
-  component, such as `UseAnyhowError`, that sets `Error` to the backend's type.
+  component, such as `UseAnyhowErrorType`, that sets `Error` to the backend's type, and an aggregate
+  provider, such as `UseAnyhowError`, that wires the type with the backend's raiser and wrapper.
 
 `cgp::core::error` also carries `ErrorOnly<E>`, a zero-sized context defined in
 `cgp-error`'s `contexts` module whose one trait is `HasErrorType`, with `Error = E` for any

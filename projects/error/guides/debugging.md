@@ -18,7 +18,7 @@ The raise provider accepts standard errors and the formatted messages of `#[hand
 ```rust
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseAnyhowError,
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
         ErrorRaiserComponent: RaiseAnyhowError,
     }
 }
@@ -64,7 +64,7 @@ check_components! {
 
 `cargo cgp check` reports `[CGP-E001]` with the root cause `[CGP-E113]`, both reading "missing wiring
 for `ErrorTypeProviderComponent` on `App`". The tree shows the missing `HasErrorType` twice, once as the consumer trait's supertrait and once as
-the provider's pin. Add `ErrorTypeProviderComponent: UseAnyhowError`.
+the provider's pin. Add `ErrorTypeProviderComponent: UseAnyhowErrorType`.
 
 ## Two backends on one context
 
@@ -74,7 +74,7 @@ own type. This context sets a boxed standard error and raises with anyhow's prov
 ```rust
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseBoxedStdError,
+        ErrorTypeProviderComponent: UseBoxedStdErrorType,
         ErrorRaiserComponent: RaiseAnyhowError,
     }
 }
@@ -104,7 +104,7 @@ delegate_components! {
     App {
         open ErrorRaiserComponent;
 
-        ErrorTypeProviderComponent: UseAnyhowError,
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
         @ErrorRaiserComponent.ParseIntError: DebugError,
         @ErrorRaiserComponent.String: DebugError,
     }
@@ -145,7 +145,7 @@ impl Loader {
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseAnyhowError,
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
         LoaderComponent: LoadFile,
     }

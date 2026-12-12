@@ -90,6 +90,14 @@ requirements never leak into the consumer trait a caller bounds on. A loader, fo
 only `Context: CanRaiseError<String> + CanWrapError<String>` to produce and enrich an error it knows
 nothing concrete about.
 
+A call made from a method with a receiver has the context at hand, and
+`CanRaiseErrorWithContext<SourceError>` and `CanWrapErrorWithContext<Detail>` serve it. Their
+methods, `raise_error_with_context` and `wrap_error_with_context`, take `&self`, so their providers
+can read the context while they build or enrich the error.
+[`#[handle_error]`](../reference/attributes/handle_error.md) calls them in a function with a
+receiver. A context whose providers have no use for the context forwards them to the plain
+operations through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`.
+
 ## Strategies as interchangeable providers
 
 Because raising and wrapping are components, the *strategy* for each becomes a provider a context
@@ -119,25 +127,28 @@ statement about which source errors a context accepts and how it treats them.
 Sitting alongside the generic strategy providers are the standalone backends, each pinning the
 abstract error to one concrete library type and supplying the raisers and wrappers that go with it.
 The `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std` crates each export a type-setting
-provider, `UseAnyhowError` sets `Self::Error` to `anyhow::Error`, for instance, together with
+provider, `UseAnyhowErrorType` sets `Self::Error` to `anyhow::Error`, for instance, together with
 providers like `RaiseAnyhowError` and `DebugAnyhowError` that raise and wrap into that concrete
-type. Wiring a backend is what makes the abstract error concrete:
+type. Each also exports an aggregate provider, such as `UseAnyhowError`, that wires the type and the
+standard-error provider to every error component, so a context in `DefaultNamespace` wires a backend
+in one entry. Wiring a backend is what makes the abstract error concrete:
 
 ```rust
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
-use cgp_error_anyhow::{RaiseAnyhowError, UseAnyhowError};
+use cgp::prelude::*;
+use cgp_error_anyhow::UseAnyhowError;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseAnyhowError,
-        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
     }
 }
 ```
 
 The backend is opt-in and confined to these wiring lines, which is the whole point of keeping it
-separate. Choosing `eyre` instead is a matter of swapping `UseAnyhowError`/`RaiseAnyhowError` for
-their `eyre` counterparts, and no provider that calls `raise_error` changes, because none of them
+separate. Choosing `eyre` instead is a matter of swapping `UseAnyhowError` for its `eyre`
+counterpart, and no provider that calls `raise_error` changes, because none of them
 named the concrete type in the first place. A typical application wires a mix: a backend for the
 concrete error type, plus the generic strategy providers for the cross-cutting cases the backend
 does not cover. The backends are documented as a project of their own under
@@ -151,11 +162,12 @@ A context also raises plain formatted messages, the stringly errors that `anyhow
 [`#[handle_error]`](../reference/attributes/handle_error.md) gives a `#[cgp_fn]` function or a
 `#[cgp_impl]` provider the magic methods that build one: `raise_error!("no port given")` raises a
 message, and `.raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")` raises a `Result`'s
-error and wraps it with one. A message is an
-[`ArgumentsWithContext`](../reference/types/arguments_with_context.md), which carries the context
-that raised it, or a `FormattedArguments` in a function without a receiver, and it travels through
-`CanRaiseError` and `CanWrapError` like any other source error rather than through a component of
-its own:
+error and wraps it with one. A message is a
+[`FormattedArguments`](../reference/types/formatted_arguments.md), and it travels through the error
+components like any other source error rather than through a component of its own. In a function
+with a receiver, the magic methods call `CanRaiseErrorWithContext` and `CanWrapErrorWithContext`,
+which also pass the context to the provider, and in one without, `CanRaiseError` and
+`CanWrapError`:
 
 ```rust
 #[cgp_fn]
@@ -169,60 +181,64 @@ fn parse_port(&self, raw: &str) -> Result<u16, Error> {
 }
 ```
 
-The error backends serve both message types under the one-line wiring above: each standard-error
-provider raises a message as an error holding its text and wraps with its text, dispatching on the
-source's [kind](../reference/traits/impl_kind.md), as the backends'
-[architecture](../../projects/error/architecture.md#kind-dispatch-in-the-raise-role) explains. On a
-context wired with `UseAnyhowError` and `RaiseAnyhowError`, `parse_port("80a")` fails with
-`invalid port "80a": invalid digit found in string` under `{:#}`. A context whose error is a
-`String` serves the messages through `DisplayError`. A context that opens its raiser component gives
-the message types entries of their own, since an opened raiser looks up every source type in its
-table.
+The error backends serve the message under the one-entry wiring above: each standard-error provider
+raises a message as an error holding its text and wraps with its text, dispatching on the source's
+[kind](../reference/traits/impl_kind.md), as the backends'
+[architecture](../../projects/error/architecture.md#kind-dispatch-in-the-raise-role) explains, and
+the aggregate forwards the calls with a context to it. On a context wired with `UseAnyhowError`,
+`parse_port("80a")` fails with `invalid port "80a": invalid digit found in string` under `{:#}`. A
+context whose error is a `String` serves the message through `DisplayError`. A context that opens
+its raiser component gives the message an entry of its own, since an opened raiser looks up every
+source type in its table.
 
 ## Details from the context
 
-A raiser keyed on `ArgumentsWithContext` reads the context that raised a message, which is how an
-application adds a session ID or the current action to every message. `raise_error` takes no
-`self`, so that it works in functions without a receiver, and the message is the only way a raiser
-sees the context. The pattern is a higher-order provider that builds a new message from the context
-and defers to the backend's raiser:
+A raiser for the components with a context reads the context that raised an error, which is how an
+application adds a session ID or the current action to every message. `raise_error_with_context`
+takes `&self`, so the provider reads the context from its receiver. The pattern is a higher-order
+provider that builds a new message from the context and defers to an inner raiser with a context,
+such as `RaiseErrorWithoutContext`, which reaches the backend's raiser:
 
 ```rust
 #[cgp_impl(new WithSession<Inner>)]
 #[uses(HasSession)]
 #[use_type(HasErrorType.Error)]
-impl<'a, Inner> ErrorRaiser<ArgumentsWithContext<'a, Self>>
+impl<'a, Inner> ErrorRaiserWithContext<FormattedArguments<'a>>
 where
-    Inner: for<'b> ErrorRaiser<Self, ArgumentsWithContext<'b, Self>>,
+    Inner: for<'b> ErrorRaiserWithContext<Self, FormattedArguments<'b>>,
 {
-    fn raise_error(message: ArgumentsWithContext<'a, Self>) -> Error {
-        let context = message.context;
-        Inner::raise_error(ArgumentsWithContext::new(
-            context,
-            format_args!("[session {}] {}", context.session(), message.arguments),
-        ))
+    fn raise_error_with_context(&self, message: FormattedArguments<'a>) -> Error {
+        Inner::raise_error_with_context(
+            self,
+            FormattedArguments::new(format_args!(
+                "[session {}] {}",
+                self.session(),
+                message.arguments
+            )),
+        )
     }
 }
 
 delegate_components! {
     <'a> App<'a> {
-        open ErrorRaiserComponent;
+        open ErrorRaiserWithContextComponent;
 
-        ErrorTypeProviderComponent: UseAnyhowError,
-        ErrorWrapperComponent: RaiseAnyhowError,
-        @ErrorRaiserComponent.<'m> ArgumentsWithContext<'m, App<'a>>: WithSession<RaiseAnyhowError>,
-        @ErrorRaiserComponent.<'m> FormattedArguments<'m>: RaiseAnyhowError,
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
+        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+        @ErrorRaiserWithContextComponent.<'m> FormattedArguments<'m>:
+            WithSession<RaiseErrorWithoutContext>,
     }
 }
 ```
 
-The context uses `WithSession` by opening its raiser component and routing `ArgumentsWithContext` to
-it, so every other source type it raises needs an entry of its own, `FormattedArguments` included.
-The inner bound is higher-ranked because the new message borrows a `format_args!` that lives only
-for the call, shorter than the impl's `'a`. The context may itself borrow, since the bound a magic
-method adds quantifies over the message's lifetime alone. A function on this `App` that raises
-`raise_error!("no entry {key:?}")` for the key `host`, on a context whose session is `s-42`, fails
-with `[session s-42] no entry "host"`.
+The context uses `WithSession` by opening its raiser component with a context and routing
+`FormattedArguments` to it, so every other source type it raises with a receiver needs an entry of
+its own. The inner bound is higher-ranked because the new message borrows a
+`format_args!` that lives only for the call, shorter than the impl's `'a`. The context may itself
+borrow, since the bound a magic method adds quantifies over the message's lifetime alone. A function
+on this `App` that raises `raise_error!("no entry {key:?}")` for the key `host`, on a context whose
+session is `s-42`, fails with `[session s-42] no entry "host"`.
 
 ## Dispatching per source error type
 
@@ -284,7 +300,8 @@ plain message.
 Modular error handling is built entirely from ordinary CGP constructs. The abstract error is
 [`HasErrorType`](../reference/components/has_error_type.md), an [abstract-type](abstract-types.md)
 component defined with [`#[cgp_type]`](../reference/macros/cgp_type.md); the raising and wrapping
-components are [`CanRaiseError` / `CanWrapError`](../reference/components/can_raise_error.md), and
+components are [`CanRaiseError` / `CanWrapError`](../reference/components/can_raise_error.md),
+with their counterparts with a context, and
 the strategies that satisfy them are the [error
 providers](../reference/providers/error_providers.md) plus the standalone
 [backends](../../projects/error/README.md), and

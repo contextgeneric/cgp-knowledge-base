@@ -238,8 +238,9 @@ belong to this entrypoint:
   whose inner provider's `IsProviderFor` counterpart names the key by that path too.
 - [error_handling/expand_cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/expand_cgp_impl.rs):
   a `#[handle_error]` provider with the bare header and two methods that use every magic method,
-  showing `__Context__` in place of `Self` in each call, and the bounds in order of first use across
-  the methods, once each, on the provider impl and its `IsProviderFor` impl.
+  showing `__Context__` in place of `Self` in each call on the error traits with a context, and the
+  bounds in order of first use across the methods, once each, on the provider impl and its
+  `IsProviderFor` impl.
 - [logging/expand_handle_log_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/expand_handle_log_impl.rs):
   a `#[handle_log]` provider with a method that has a receiver and one that has none, showing
   `__Context__` as each call's `Self`, a `CanLogWithContext` call on the borrowed context with the

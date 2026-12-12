@@ -23,9 +23,13 @@ These files cover this crate:
   the test's own that implements only `Display`, each printed as the outermost message above the
   raised `io::Error`.
 - [`formatted_messages.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/tests/cgp-error-tests/tests/integration/formatted_messages.rs):
-  the standard-error provider of each backend, `RaiseAnyhowError` here, under the one-line wiring:
-  both message types raise as their text with a one-link chain, and both wrap an `io::Error` as the
+  the standard-error provider of each backend, `RaiseAnyhowError` here, under the one-line wiring: a
+  message raises as its text with a one-link chain, and two messages wrap an `io::Error` as the
   outermost messages above it in `{:#}`.
+- [`aggregate_wiring.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/tests/cgp-error-tests/tests/integration/aggregate_wiring.rs):
+  each backend's aggregate, `UseAnyhowError` here, wired by `@cgp.core.error` in `DefaultNamespace`
+  and by every bare key, serves `#[handle_error]` functions with and without a receiver: a wrapped
+  `io::Error` prints the message, then the source, and a raised message prints its text alone.
 - [`registered_kinds.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/tests/integration/registered_kinds.rs):
   a type of the test crate's own, declared `IsUnimplemented` for both kind traits and given
   `IntoAnyhowError` and `IntoAnyhowContext` impls, raises and wraps through `RaiseAnyhowError` under
@@ -36,7 +40,8 @@ These files cover this crate:
   `UseType<anyhow::Error>` with the generic `RaiseFrom` raises an `io::Error` exactly as the backend
   does, and re-raises an `anyhow::Error` through the reflexive `From`, which are the claims in
   [architecture.md](../architecture.md#what-a-backend-adds-over-the-generic-providers).
-- The crate README's example, which runs as the crate's doctest through its
+- The crate README's two examples, the aggregate in `DefaultNamespace` and a raiser routed per
+  source type beside it, which run as the crate's doctests through its
   `#![doc = include_str!("../README.md")]`.
 - [`swapping_backends.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/tests/cgp-error-tests/tests/integration/swapping_backends.rs):
   one provider generic over `CanRaiseError` and `CanWrapError` runs unchanged on an anyhow, an eyre,

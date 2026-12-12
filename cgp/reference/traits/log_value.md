@@ -60,8 +60,8 @@ pub struct LogDebug<T>(pub T);
 pub struct LogOption<T>(pub Option<T>);
 ```
 
-The trait, the enum, and the wrappers are imported from `cgp::core::log_extra`, the `cgp-log-extra`
-crate; none is in the prelude.
+The trait, the enum, and the wrappers are imported from `cgp::core::log`, which re-exports the
+`cgp-log-extra` crate that defines them; none is in the prelude.
 
 ## Behavior
 
@@ -116,7 +116,7 @@ crate does, with a fallback arm that records the value through its `Display`:
 ```rust
 use core::fmt::{self, Display};
 
-use cgp::core::log_extra::{LogDebug, LogDisplay, LogOption, LogPrimitive, LogValue};
+use cgp::core::log::{LogDebug, LogDisplay, LogOption, LogPrimitive, LogValue};
 
 pub struct RequestId(pub u64);
 

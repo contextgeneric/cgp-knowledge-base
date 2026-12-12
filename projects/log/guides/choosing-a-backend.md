@@ -95,8 +95,8 @@ delegate_components! {
 `&'static slog::Logger`, such as one kept in a `OnceLock`. The wiring imports each name it uses
 from the module that holds it:
 
-- **`cgp::core::log`:** the loggers' keys.
-- **`cgp::core::log_extra`:** the filter's and the common fields' keys, and `NoCommonLogFields`.
+- **`cgp::core::log`:** the loggers', the filter's, and the common fields' keys, and
+  `NoCommonLogFields`.
 - **`cgp::core::field::impls`:** `UseField`.
 - **The backend crate:** the providers, the aggregate providers, and the `slog` getter keys.
 

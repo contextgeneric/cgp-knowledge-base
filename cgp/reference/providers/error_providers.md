@@ -25,6 +25,11 @@ All seven are reached through `cgp::extra::error`, with `DisplayError`'s per-kin
 `ErrorRaiser` and `ErrorWrapper`, and the keys `ErrorRaiserComponent` and `ErrorWrapperComponent`,
 are imported from `cgp::core::error`.
 
+Two more providers, `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, live beside the
+components in `cgp-error` and are imported from `cgp::core::error`. They serve the components with a
+context by forwarding to the plain ones, as [The providers without a
+context](#the-providers-without-a-context) describes.
+
 ## Providers
 
 The seven providers fall into three groups:
@@ -191,11 +196,11 @@ where
 ```
 
 `DisplayError` has the same shape but formats with `Display`, and it also serves the formatted
-messages of [`#[handle_error]`](../attributes/handle_error.md), [`ArgumentsWithContext` and
-`FormattedArguments`](../types/arguments_with_context.md), which do not implement `Display`. It
+message of [`#[handle_error]`](../attributes/handle_error.md),
+[`FormattedArguments`](../types/formatted_arguments.md), which does not implement `Display`. It
 dispatches on the source's or the detail's [`DisplayImplKind`](../traits/impl_kind.md) through the
 per-kind trait `IntoDisplayString`, whose impl for a displayable value calls `to_string()` and whose
-impls for the two message types format the message's arguments:
+impl for the message formats the message's arguments:
 
 ```rust
 #[cgp_provider]
@@ -212,7 +217,7 @@ where
 
 The wrapper does the same through `CanWrapError<String>`, so a context whose error is a `String`
 raises and wraps formatted messages through `DisplayError`. `DebugError` does not need the dispatch,
-since both message types implement `Debug`, which prints the message's text.
+since the message implements `Debug`, which prints the message's text.
 
 Both require the context to already raise and wrap `String`, which is the indirection that lets
 them reduce any `Debug` or `Display` error to the string case the context knows how to handle. A
@@ -228,6 +233,31 @@ either component. The `String` key goes to a provider that finishes the job, suc
 a backend provider. Because they allocate a `String`, both sit behind an `alloc` feature that is off
 by default: enable `features = ["alloc"]` on the `cgp` dependency, or on `cgp-error-extra` when you
 name it directly.
+
+### The providers without a context
+
+`RaiseErrorWithoutContext` and `WrapErrorWithoutContext` implement the two
+[components with a context](../components/can_raise_error.md), `ErrorRaiserWithContext` and
+`ErrorWrapperWithContext`, by calling the context's own `CanRaiseError` and `CanWrapError` and
+discarding the context. A context whose raisers and wrappers do not read the context wires them
+beside its plain raiser and wrapper, so a `#[handle_error]` function with a receiver raises through
+the same providers as one without:
+
+```rust
+#[cgp_impl(RaiseErrorWithoutContext)]
+#[uses(CanRaiseError<SourceError>)]
+#[use_type(HasErrorType.Error)]
+impl<SourceError> ErrorRaiserWithContext<SourceError> {
+    fn raise_error_with_context(&self, error: SourceError) -> Error {
+        Self::raise_error(error)
+    }
+}
+```
+
+`WrapErrorWithoutContext` has the same shape over `ErrorWrapperWithContext` and `CanWrapError`. Each
+forwards for every source or detail type the context's plain component accepts, and keeps the
+caller's `#[track_caller]` location. Each error backend's aggregate provider, such as
+`UseAnyhowError`, wires both for the context.
 
 ## Behavior
 
@@ -312,6 +342,8 @@ These constructs are the ones the error providers work with:
   [impls/alloc/debug_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-error-extra/src/impls/alloc/debug_error.rs)
   and
   [display_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-error-extra/src/impls/alloc/display_error.rs).
+- `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` are defined in `cgp-error`, in
+  [crates/core/cgp-error/src/providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/providers.rs).
 - The `ErrorRaiser`/`ErrorWrapper` provider traits and the
   `CanRaiseError`/`CanWrapError`/`HasErrorType` consumer traits they build on are in
   [crates/core/cgp-error/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-error/src/).
@@ -321,14 +353,15 @@ These constructs are the ones the error providers work with:
 
 ## Public pages derived from this document
 
-The public reference gives each provider here its own page, so this document feeds the [error
-providers overview](https://contextgeneric.dev/docs/reference/providers/error/) and seven construct
-pages: [`debug_error`](https://contextgeneric.dev/docs/reference/providers/error/debug_error),
+The public reference gives each provider here its own page, so this document feeds the
+[error providers overview](https://contextgeneric.dev/docs/reference/providers/error/) and seven
+construct pages:
+[`debug_error`](https://contextgeneric.dev/docs/reference/providers/error/debug_error),
 [`discard_detail`](https://contextgeneric.dev/docs/reference/providers/error/discard_detail),
 [`display_error`](https://contextgeneric.dev/docs/reference/providers/error/display_error),
 [`panic_on_error`](https://contextgeneric.dev/docs/reference/providers/error/panic_on_error),
 [`raise_from`](https://contextgeneric.dev/docs/reference/providers/error/raise_from),
 [`raise_infallible`](https://contextgeneric.dev/docs/reference/providers/error/raise_infallible),
-and [`return_error`](https://contextgeneric.dev/docs/reference/providers/error/return_error). A
-change here is propagated to each page it touches, per the [synchronization
-rule](../../../AGENTS.md#the-synchronization-rule).
+and [`return_error`](https://contextgeneric.dev/docs/reference/providers/error/return_error). The
+providers without a context have no public page yet. A change here is propagated to each page it
+touches, per the [synchronization rule](../../../AGENTS.md#the-synchronization-rule).

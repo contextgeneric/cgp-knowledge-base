@@ -9,16 +9,19 @@ providers. The crate also re-exports
 eyre's installed handler, which the crate's `auto-install` feature supplies; see
 [the report handler](README.md#the-report-handler).
 
-## `UseEyreError`
+`UseEyreError` aggregates the type provider and `RaiseEyreError` for every error component under
+`@cgp.core.error`, as its section after the type provider describes.
 
-`UseEyreError` sets the context's abstract error type to `eyre::Report`.
+## `UseEyreErrorType`
+
+`UseEyreErrorType` sets the context's abstract error type to `eyre::Report`.
 
 ### Definition
 
 ```rust
-pub struct UseEyreError;
+pub struct UseEyreErrorType;
 
-#[cgp_impl(UseEyreError)]
+#[cgp_impl(UseEyreErrorType)]
 impl ErrorTypeProvider {
     type Error = eyre::Report;
 }
@@ -33,6 +36,41 @@ Wired to `ErrorTypeProviderComponent`, it makes the context implement `HasErrorT
 ### Context dependencies
 
 None.
+
+## `UseEyreError`
+
+`UseEyreError` is the aggregate provider for every error component under `@cgp.core.error`: it wires
+`UseEyreErrorType` and `RaiseEyreError` to the plain components, and forwards the components with a
+context to them.
+
+### Definition
+
+```rust
+pub struct UseEyreError;
+
+delegate_components! {
+    UseEyreError {
+        ErrorTypeProviderComponent: UseEyreErrorType,
+        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseEyreError,
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+    }
+}
+```
+
+### Behavior
+
+A context in `DefaultNamespace` wires it as `@cgp.core.error: UseEyreError`, which serves every
+error component through this table. Its table is keyed by the bare component keys and joins no
+namespace, so a context outside a namespace names it under each key, as
+`ErrorTypeProviderComponent: UseEyreError`. A context that routes its raiser per source type names
+it only under the other keys, since a whole-path `@cgp.core.error` entry beside per-type paths fails
+with `E0119`; see [choosing-a-backend.md](../guides/choosing-a-backend.md#routing-each-source-type).
+`cgp-error-tests`' `aggregate_wiring.rs` runs both wirings.
+
+### Context dependencies
+
+Those of `UseEyreErrorType` and `RaiseEyreError`, for each component the context uses through it.
 
 ## `RaiseEyreError`
 
@@ -93,16 +131,17 @@ After the chain the handler prints a `Location:` section with the file, line, an
 `#[track_caller]` through every impl; wrapping keeps that location. When `RUST_BACKTRACE` or
 `RUST_LIB_BACKTRACE` is set, the handler also captures a backtrace and appends it at the end.
 
-A formatted message, `ArgumentsWithContext` or `FormattedArguments`, raises as a new report holding
-its text, with the same `Location:` as a standard error, and wraps the report with its text. The
-provider does not read the context an `ArgumentsWithContext` carries.
+A formatted message, `FormattedArguments`, raises as a new report holding its text, with the same
+`Location:` as a standard error, and wraps the report with its text. In a `#[handle_error]` function
+with a receiver, the message reaches the provider through `RaiseErrorWithoutContext`, which the
+aggregate wires.
 
 The raiser rejects any other source that is not a standard error, and the wrapper rejects a borrowed
 detail, exactly as anyhow's do; see [debugging](../guides/debugging.md).
 
 ### Context dependencies
 
-`HasErrorType<Error = eyre::Report>`, which `UseEyreError` supplies.
+`HasErrorType<Error = eyre::Report>`, which `UseEyreErrorType` supplies.
 
 ## `IntoEyreReport`
 
@@ -122,14 +161,12 @@ where
     E: StdError + Send + Sync + 'static,
 { ... }
 
-impl<Context: ?Sized> IntoEyreReport<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
-
 impl IntoEyreReport<IsUnimplemented> for FormattedArguments<'_> { ... }
 ```
 
 ### Behavior
 
-The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impls build a report
+The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impl builds a report
 from the message's text with `eyre::Report::msg`, which records the caller's location as
 `Into::into` does. The trait is public because `RaiseEyreError`'s impl names it in its bounds. A
 crate registers a type of its own by declaring the type's `ErrorImplKind` as `IsUnimplemented` and
@@ -157,15 +194,13 @@ where
     Detail: Display + Send + Sync + 'static,
 { ... }
 
-impl<Context: ?Sized> IntoEyreContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
-
 impl IntoEyreContext<IsUnimplemented> for FormattedArguments<'_> { ... }
 ```
 
 ### Behavior
 
 The `IsImplemented` impl adds the detail with `report.wrap_err(self)`, and the `IsUnimplemented`
-impls wrap the report with the message's text.
+impl wraps the report with the message's text.
 
 ### Context dependencies
 
@@ -256,7 +291,8 @@ accepts a borrowed detail.
   the eyre features and why
 - [`src/lib.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/lib.rs):
   the re-exports
-- [`src/impls/use_eyre_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/use_eyre_error.rs)
+- [`src/impls/use_eyre_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/use_eyre_error.rs):
+  the type provider and the aggregate
 - [`src/impls/raise_eyre_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/raise_eyre_error.rs)
 - [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/debug_error.rs)
 - [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/display_error.rs)

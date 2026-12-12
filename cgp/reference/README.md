@@ -118,17 +118,20 @@ components carry that strategy. [`HasErrorType`](components/has_error_type.md) g
 shared `Error` type (an abstract-type component, so wired with `UseType`; `ErrorOnly<E>` in
 `cgp::core::error` is a context carrying nothing but that type), and
 [`CanRaiseError` / `CanWrapError`](components/can_raise_error.md) construct that error from a source
-error and attach detail to it, dispatching per source or detail type. The interchangeable strategies
+error and attach detail to it, dispatching per source or detail type, with
+`CanRaiseErrorWithContext` / `CanWrapErrorWithContext` doing the same for a call made with a
+receiver, whose provider receives the context. The interchangeable strategies
 that satisfy them (the [error providers](providers/error_providers.md) `RaiseFrom`, `ReturnError`,
 `RaiseInfallible`, `DebugError`/`DisplayError`, `DiscardDetail`, and `PanicOnError`) stay generic
 over the context's error type, while the concrete backends (`cgp-error-anyhow`, `cgp-error-eyre`,
 `cgp-error-std`) are opt-in and named in their own crates, documented as the
 [error backends](../../projects/error/README.md) project. The wiring keys and the error providers
 are not in the prelude: the keys come from `cgp::core::error` and the providers from
-`cgp::extra::error`. A formatted message raised through these components is an
-[`ArgumentsWithContext` or `FormattedArguments`](types/arguments_with_context.md), and the
-[kind traits `ErrorImplKind` and `DisplayImplKind`](traits/impl_kind.md) let one provider serve
-those messages beside every standard error.
+`cgp::extra::error`; `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, which forward the
+components with a context to the plain ones, come from `cgp::core::error` too. A formatted message
+raised through these components is a [`FormattedArguments`](types/formatted_arguments.md), and the
+[kind traits `ErrorImplKind` and `DisplayImplKind`](traits/impl_kind.md) let one provider serve that
+message beside every standard error.
 
 ### Logging
 
@@ -148,10 +151,10 @@ library: wiring a level's filter to `IgnoreLog` removes that level at compile ti
 `LogWithoutContext` serves a call with a receiver through the context's own `CanLog`. The backends
 for `tracing`, `log`, and `slog` are separate crates in the `cgp-crates` repository, documented in
 [projects/log/](../../projects/log/README.md). The consumer traits, `AnyLogLevel`, and `LogEvent`
-are in the prelude. The other names come from two crates. `cgp-log`, re-exported as
-`cgp::core::log`, holds the loggers' keys, the level types, `IgnoreLog`, and `LogWithoutContext`.
-`cgp-log-extra`, re-exported as `cgp::core::log_extra`, holds the filter's and the common fields'
-keys, `EnableLog`, `NoCommonLogFields`, and the parts of a `LogEvent`.
+are in the prelude. The other names come from `cgp::core::log`, which re-exports two crates:
+`cgp-log` holds the loggers' keys, the level types, `IgnoreLog`, and `LogWithoutContext`, and
+`cgp-log-extra` holds the filter's and the common fields' keys, `EnableLog`, `NoCommonLogFields`,
+and the parts of a `LogEvent`.
 
 ### Checks and debugging
 
@@ -272,8 +275,8 @@ wiring traits (`DelegateComponent`, `IsProviderFor`, `CanUseComponent`), the fie
 traits (`HasField`, `HasFields`), the extensible-data builder and extractor families, the
 type-level operations, the kind traits (`ErrorImplKind`, `DisplayImplKind`), and `LogValue`. The [types/](types/) directory documents the type-level building-block types
 the rest of CGP is constructed from (`Field`, `Index`, the `Cons`/`Nil` product list, the
-`Either`/`Void` sum list, and the `Chars`/`PathCons` lists), with the formatted error messages
-(`ArgumentsWithContext`, `FormattedArguments`) and the logging details and levels.
+`Either`/`Void` sum list, and the `Chars`/`PathCons` lists), with the formatted error message
+(`FormattedArguments`) and the logging details and levels.
 
 The distinction between [components/](components/) and [traits/](traits/) is whether the trait is a
 CGP component: a document belongs in `components/` when its trait is defined with
@@ -405,7 +408,7 @@ it defines itself.
 - [`HasType` / `TypeProvider`](components/has_type.md): CGP's tag-indexed abstract-type component.
 - [`HasErrorType`](components/has_error_type.md): the abstract error type component.
 - [`CanRaiseError` / `CanWrapError`](components/can_raise_error.md): raising and wrapping source
-  errors into the abstract error type.
+  errors into the abstract error type, without and with a context.
 - [`Computer` / `CanCompute`](components/computer.md): the synchronous computation component and its
   by-reference and async variants.
 - [`TryComputer` / `CanTryCompute`](components/try_computer.md): the fallible computation component.
@@ -451,7 +454,8 @@ value and exist only at the type level.
 - [Monad providers](providers/monad_providers.md): `PipeMonadic`, `BindOk`, `BindErr`, and the
   identity/ok/err monad markers.
 - [Error providers](providers/error_providers.md): `RaiseFrom`, `ReturnError`, `DebugError`,
-  `DisplayError`, and the other generic providers of the error components.
+  `DisplayError`, the other generic providers of the error components, and the providers without a
+  context.
 - [Log providers](providers/log_providers.md): `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
   `LogWithoutContext`.
 
@@ -506,8 +510,8 @@ These are the type-level building-block types the macros and traits operate on.
 - [`PathCons`](types/path_cons.md): the type-level path list behind `Path!`.
 - [`Life`](types/life.md): a lifetime lifted into a type.
 - [`MRef`](types/mref.md): an owned-or-borrowed value.
-- [`ArgumentsWithContext` / `FormattedArguments`](types/arguments_with_context.md): the formatted error
-  messages a context raises, with and without the context.
+- [`FormattedArguments`](types/formatted_arguments.md): the formatted error message a context
+  raises.
 - [`LogEvent`](types/log_event.md): the detail a log call passes, with its `LogSite` and
   `LogFields`.
 - [Log levels](types/log_levels.md): the level types `LevelTrace` to `LevelError`, and

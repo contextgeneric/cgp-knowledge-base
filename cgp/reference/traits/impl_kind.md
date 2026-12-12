@@ -10,18 +10,18 @@ The kind traits let one provider serve types that implement a foreign trait and 
 An error backend such as `cgp-error-anyhow` converts every `core::error::Error` that is
 `Send + Sync + 'static` into its error type with one impl of `ErrorRaiser`. A second impl for a type
 that does not implement `Error`, such as
-[`ArgumentsWithContext`](../types/arguments_with_context.md), conflicts with the first:
+[`FormattedArguments`](../types/formatted_arguments.md), conflicts with the first:
 
 ```rust
 impl<Context, E: Error + Send + Sync + 'static> ErrorRaiser<Context, E> for RaiseAnyhowError { … }
-impl<Context, C> ErrorRaiser<Context, ArgumentsWithContext<'_, C>> for RaiseAnyhowError { … }
+impl<Context> ErrorRaiser<Context, FormattedArguments<'_>> for RaiseAnyhowError { … }
 ```
 
-The compiler reports `E0119`, because coherence assumes the crate that owns `ArgumentsWithContext`
+The compiler reports `E0119`, because coherence assumes the crate that owns `FormattedArguments`
 could implement `Error` for it in a later version. A kind trait removes the overlap: the provider
 keeps one impl, bounded on the type's kind, and a helper trait gives one impl per kind. The two
 helper impls are keyed on different markers, so they never overlap. The three error backends'
-standard-error providers and the in-tree `DisplayError` serve the message types this way, and the
+standard-error providers and the in-tree `DisplayError` serve the message this way, and the
 backends' [architecture](../../../projects/error/architecture.md#kind-dispatch-in-the-raise-role)
 lists their helper traits.
 
@@ -58,8 +58,8 @@ impl<T: core::fmt::Display> DisplayImplKind for T {
 }
 ```
 
-`cgp-base-types` gives both message types the kind `IsUnimplemented` for both traits:
-`ArgumentsWithContext<'_, Context>` for every `Context: ?Sized`, and `FormattedArguments<'_>`.
+`cgp-base-types` gives the message type `FormattedArguments<'_>` the kind `IsUnimplemented` for
+both traits.
 
 ## Behavior
 
@@ -156,8 +156,8 @@ as `"rejected with 404"`, all through the one wiring entry.
 
 ## Related constructs
 
-- [`ArgumentsWithContext` / `FormattedArguments`](../types/arguments_with_context.md): the message
-  types both kind traits classify as `IsUnimplemented`.
+- [`FormattedArguments`](../types/formatted_arguments.md): the message type both kind traits
+  classify as `IsUnimplemented`.
 - [`CanRaiseError` / `CanWrapError`](../components/can_raise_error.md): the components whose
   providers dispatch on the kinds.
 - The [error backends](../../../projects/error/README.md) and
@@ -167,7 +167,7 @@ as `"rejected with 404"`, all through the one wiring entry.
 
 ## Source
 
-- The kind traits and the message types' impls are defined in
+- The kind traits and the message type's impls are defined in
   [crates/core/cgp-base-types/src/traits/impl_kind.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/traits/impl_kind.rs).
 - `IsImplemented` and `IsUnimplemented` are defined in
   [crates/core/cgp-base-types/src/types/impl_kind.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/impl_kind.rs).

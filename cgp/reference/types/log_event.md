@@ -65,8 +65,8 @@ pub struct LogEvent<'a> {
 }
 ```
 
-`LogEvent` is in the prelude. `LogSite` and `LogFields` are imported from `cgp::core::log_extra`,
-the `cgp-log-extra` crate that defines all three.
+`LogEvent` is in the prelude. `LogSite` and `LogFields` are imported from `cgp::core::log`, which
+re-exports the `cgp-log-extra` crate that defines all three.
 
 ## Behavior
 
@@ -101,8 +101,7 @@ A call builds its site once, as a static, and its fields and message only after 
 it:
 
 ```rust
-use cgp::core::log::LevelInfo;
-use cgp::core::log_extra::{LogFields, LogSite};
+use cgp::core::log::{LevelInfo, LogFields, LogSite};
 use cgp::prelude::*;
 
 fn log_listening<Context>(port: u16)

@@ -232,7 +232,7 @@ accepted there alongside a bounded type parameter.
 1. the function's own `where` clause;
 2. a single `Self: …` predicate joining every `#[extend]` bound followed by every `#[uses]` bound;
 3. the `#[extend_where]` predicates;
-4. a single `Self: …` predicate joining the `CanRaiseError` bounds of `#[handle_error]`'s list
+4. a single `Self: …` predicate joining the raise bounds of `#[handle_error]`'s list
    followed by the bounds its magic methods need, in the order of the calls, when there are any;
 5. a single `Self: …` predicate joining the filter and logger bounds of `#[handle_log]`'s magic
    macros, in the order of the calls, when there are any;

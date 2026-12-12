@@ -21,7 +21,8 @@ and re-exports `eyre::Error`, eyre's own alias for `Report`, as `cgp_error_eyre:
 
 | Provider | Implements | Accepts | Produces |
 |---|---|---|---|
-| `UseEyreError` | `ErrorTypeProvider` | — | `Error = eyre::Report` |
+| `UseEyreError` | every error component, through its wiring table | — | the aggregate of the next two rows: `UseEyreErrorType` as the error type, `RaiseEyreError` as the raiser and the wrapper, and the components with a context forwarded to them through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` |
+| `UseEyreErrorType` | `ErrorTypeProvider` | — | `Error = eyre::Report` |
 | `RaiseEyreError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static` or a formatted message; `Detail: Display + Send + Sync + 'static` or a formatted message | the source converted with `From`, or a report holding the message's text; the detail, or the message's text, added with `wrap_err` |
 | `DebugEyreError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Debug`; `Detail: Debug` | a new report formatted with `{:?}`; the formatted detail added with `wrap_err` |
 | `DisplayEyreError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Display`; `Detail: Display` | a new report formatted with `{}`; the formatted detail added with `wrap_err` |
@@ -43,8 +44,10 @@ default handler stays. Without `auto-install`, building a report with no hook in
 
 The crate also enables eyre's `track-caller` feature, so the default handler prints a `Location:`
 section naming where the report was built. That is the line that called `raise_error`, for a
-standard error and a formatted message alike, because `raise_error` is `#[track_caller]` through
-every impl CGP generates and through the per-kind conversion; see
+standard error and a formatted message alike, or the line of a magic method in a `#[handle_error]`
+function, because `raise_error` and `raise_error_with_context` are `#[track_caller]` through every
+impl CGP generates, `RaiseErrorWithoutContext`'s forwarding included, and through the per-kind
+conversion; see
 [architecture](../architecture.md#features-no_std-and-dependencies).
 
 ## Who uses it

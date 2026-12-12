@@ -40,10 +40,11 @@ Three walkthroughs, one architecture page, two guides, 15 reference pages, and t
     the same wiring, and the report handler that `auto-install` supplies.
   - `std/index.md` — from [cgp-error-std/README.md](../../projects/error/cgp-error-std/README.md): a
     boxed standard error, and how a reporter walks its chain.
-- **Architecture** — `architecture.md`, from [architecture.md](../../projects/error/architecture.md):
-  the four roles, what a backend adds over the generic providers, the `Send + Sync + 'static` bounds,
-  the feature and `no_std` facts, and the namespace paths the components register under, which a
-  reader wiring through a namespace needs. The one unverified claim, that `cgp-error-anyhow` and
+- **Architecture** — `architecture.md`, from
+  [architecture.md](../../projects/error/architecture.md): the four roles and the aggregate
+  provider, what a backend adds over the generic providers, the `Send + Sync + 'static` bounds, the
+  feature and `no_std` facts, and the namespace paths the components register under, which a reader
+  wiring through a namespace needs. The one unverified claim, that `cgp-error-anyhow` and
   `cgp-error-std` build for a target without `std`, is stated as unverified.
 - **Guides** — `guides/choosing-a-backend.md` and `guides/debugging.md`, from
   [guides/](../../projects/error/guides/README.md). The choosing guide drops its section on testing a
@@ -51,10 +52,12 @@ Three walkthroughs, one architecture page, two guides, 15 reference pages, and t
   guide keeps each mistake's snippet and its `cargo cgp check` output.
 - **Reference**, one page per construct under each crate's directory, from each crate's
   `reference.md`:
-  - `anyhow/` — `UseAnyhowError`, `RaiseAnyhowError`, `DebugAnyhowError`, and `DisplayAnyhowError`.
-  - `eyre/` — `UseEyreError`, `RaiseEyreError`, `DebugEyreError`, and `DisplayEyreError`.
-  - `std/` — `UseBoxedStdError`, `RaiseBoxedStdError`, `DebugBoxedStdError`, `DisplayBoxedStdError`,
-    and the types `Error`, `StringError`, and `WrapError`.
+  - `anyhow/` — `UseAnyhowError`, `UseAnyhowErrorType`, `RaiseAnyhowError`, `DebugAnyhowError`, and
+    `DisplayAnyhowError`.
+  - `eyre/` — `UseEyreError`, `UseEyreErrorType`, `RaiseEyreError`, `DebugEyreError`, and
+    `DisplayEyreError`.
+  - `std/` — `UseBoxedStdError`, `UseBoxedStdErrorType`, `RaiseBoxedStdError`, `DebugBoxedStdError`,
+    `DisplayBoxedStdError`, and the types `Error`, `StringError`, and `WrapError`.
 
   `cgp_error_anyhow::Error` re-exports `anyhow::Error`, so the anyhow index mentions it and it gets no
   page.

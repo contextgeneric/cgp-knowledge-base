@@ -79,8 +79,9 @@ impl<Level, Detail> LoggerWithContext<Level, Detail> {
 }
 ```
 
-`IgnoreLog` and `LogWithoutContext` are imported from `cgp::core::log`, and `EnableLog` and
-`NoCommonLogFields` from `cgp::core::log_extra`; none is in the prelude.
+All four are imported from `cgp::core::log`, `IgnoreLog` and `LogWithoutContext` from the `cgp-log`
+crate it re-exports and `EnableLog` and `NoCommonLogFields` from `cgp-log-extra`; none is in the
+prelude.
 
 ## Behavior
 
@@ -113,9 +114,9 @@ Outside the namespace, a context wires the two bare keys.
 while `LoudApp` admits every call:
 
 ```rust
-use cgp::core::log::{IgnoreLog, LoggerComponent, LoggerWithContextComponent};
-use cgp::core::log_extra::{
-    CommonLogFieldsGetterComponent, EnableLog, LogFilterComponent, LogSite, NoCommonLogFields,
+use cgp::core::log::{
+    CommonLogFieldsGetterComponent, EnableLog, IgnoreLog, LogFilterComponent, LogSite,
+    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 
@@ -149,8 +150,9 @@ assert_eq!(QuietApp.with_common_log_values(|values| values.len()), 0);
 ```rust
 use core::fmt::Debug;
 
-use cgp::core::log::{LogWithoutContext, Logger, LoggerComponent, LoggerWithContextComponent};
-use cgp::core::log_extra::EnableLog;
+use cgp::core::log::{
+    EnableLog, LogWithoutContext, Logger, LoggerComponent, LoggerWithContextComponent,
+};
 use cgp::prelude::*;
 
 #[cgp_impl(new PrintLog)]

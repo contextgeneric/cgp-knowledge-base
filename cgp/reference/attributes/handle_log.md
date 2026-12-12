@@ -230,7 +230,7 @@ use core::fmt::Debug;
 use cgp::core::log::{
     IgnoreLog, LevelDebug, LevelInfo, LoggerWithContext, LoggerWithContextComponent,
 };
-use cgp::core::log_extra::{EnableLog, LogFilterComponent};
+use cgp::core::log::{EnableLog, LogFilterComponent};
 use cgp::prelude::*;
 
 #[cgp_auto_getter]

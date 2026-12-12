@@ -7,16 +7,19 @@ dispatches through two per-kind traits, `IntoAnyhowError` and `IntoAnyhowContext
 the providers. The crate also re-exports `anyhow::Error` as `cgp_error_anyhow::Error`, so a project
 can name its error type without depending on anyhow directly.
 
-## `UseAnyhowError`
+`UseAnyhowError` aggregates the type provider and `RaiseAnyhowError` for every error component under
+`@cgp.core.error`, as its section after the type provider describes.
 
-`UseAnyhowError` sets the context's abstract error type to `anyhow::Error`.
+## `UseAnyhowErrorType`
+
+`UseAnyhowErrorType` sets the context's abstract error type to `anyhow::Error`.
 
 ### Definition
 
 ```rust
-pub struct UseAnyhowError;
+pub struct UseAnyhowErrorType;
 
-#[cgp_impl(UseAnyhowError)]
+#[cgp_impl(UseAnyhowErrorType)]
 impl ErrorTypeProvider {
     type Error = anyhow::Error;
 }
@@ -31,6 +34,42 @@ Wired to `ErrorTypeProviderComponent`, it makes the context implement `HasErrorT
 ### Context dependencies
 
 None.
+
+## `UseAnyhowError`
+
+`UseAnyhowError` is the aggregate provider for every error component under `@cgp.core.error`: it
+wires `UseAnyhowErrorType` and `RaiseAnyhowError` to the plain components, and forwards the
+components with a context to them.
+
+### Definition
+
+```rust
+pub struct UseAnyhowError;
+
+delegate_components! {
+    UseAnyhowError {
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
+        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+    }
+}
+```
+
+### Behavior
+
+A context in `DefaultNamespace` wires it as `@cgp.core.error: UseAnyhowError`, which serves every
+error component through this table. Its table is keyed by the bare component keys and joins no
+namespace, so a context outside a namespace names it under each key, as
+`ErrorTypeProviderComponent: UseAnyhowError`. A context that routes its raiser per source type names
+it only under the other keys, since a whole-path `@cgp.core.error` entry beside per-type paths fails
+with `E0119`; see [choosing-a-backend.md](../guides/choosing-a-backend.md#routing-each-source-type).
+`cgp-error-tests`' `aggregate_wiring.rs` runs both wirings.
+
+### Context dependencies
+
+Those of `UseAnyhowErrorType` and `RaiseAnyhowError`, for each component the context uses through
+it.
 
 ## `RaiseAnyhowError`
 
@@ -79,10 +118,11 @@ Wrapping calls `anyhow::Error::context` with the detail. The result prints the o
 `"while loading"` and then `String::from("while starting")` around an `io::Error` reading `no file`
 gives `while starting: while loading: no file` under `{:#}`.
 
-A formatted message, `ArgumentsWithContext` or `FormattedArguments`, raises as a new anyhow message
-holding its text, and wraps as context holding its text: raising `FormattedArguments` of
-`format_args!("port {port} is taken")` with `port` set to 8080 prints `port 8080 is taken`. The
-provider does not read the context an `ArgumentsWithContext` carries.
+A formatted message, `FormattedArguments`, raises as a new anyhow message holding its text, and
+wraps as context holding its text: raising `FormattedArguments` of
+`format_args!("port {port} is taken")` with `port` set to 8080 prints `port 8080 is taken`. In a
+`#[handle_error]` function with a receiver, the message reaches the provider through
+`RaiseErrorWithoutContext`, which the aggregate wires.
 
 The raiser rejects any other source that is not a standard error, `String` included, and the
 wrapper rejects a borrowed detail; see
@@ -91,7 +131,7 @@ wrapper rejects a borrowed detail; see
 
 ### Context dependencies
 
-`HasErrorType<Error = anyhow::Error>`, which `UseAnyhowError` supplies.
+`HasErrorType<Error = anyhow::Error>`, which `UseAnyhowErrorType` supplies.
 
 ## `IntoAnyhowError`
 
@@ -111,14 +151,12 @@ where
     E: StdError + Send + Sync + 'static,
 { ... }
 
-impl<Context: ?Sized> IntoAnyhowError<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
-
 impl IntoAnyhowError<IsUnimplemented> for FormattedArguments<'_> { ... }
 ```
 
 ### Behavior
 
-The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impls build
+The `IsImplemented` impl converts with `Into::into`, and the `IsUnimplemented` impl builds
 `anyhow!("{}", self.arguments)`. The trait is public because `RaiseAnyhowError`'s impl names it in
 its bounds. A crate registers a type of its own by declaring the type's `ErrorImplKind` as
 `IsUnimplemented` and implementing `IntoAnyhowError<IsUnimplemented>` for it.
@@ -145,15 +183,13 @@ where
     Detail: Display + Send + Sync + 'static,
 { ... }
 
-impl<Context: ?Sized> IntoAnyhowContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> { ... }
-
 impl IntoAnyhowContext<IsUnimplemented> for FormattedArguments<'_> { ... }
 ```
 
 ### Behavior
 
-The `IsImplemented` impl adds the detail with `error.context(self)`, and the `IsUnimplemented` impls
-add the message's text as context.
+The `IsImplemented` impl adds the detail with `error.context(self)`, and the `IsUnimplemented` impl
+adds the message's text as context.
 
 ### Context dependencies
 
@@ -248,7 +284,8 @@ detail that `RaiseAnyhowError` would reject.
 
 - [`src/lib.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/lib.rs):
   the re-exports
-- [`src/impls/use_anyhow_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/use_anyhow_error.rs)
+- [`src/impls/use_anyhow_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/use_anyhow_error.rs):
+  the type provider and the aggregate
 - [`src/impls/raise_anyhow_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/raise_anyhow_error.rs)
 - [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/debug_error.rs)
 - [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/display_error.rs)

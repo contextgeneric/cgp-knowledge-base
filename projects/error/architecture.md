@@ -1,9 +1,10 @@
 # Architecture of the error backends
 
 Each backend fixes a context's abstract error to one concrete type through four providers that play
-the same four roles in every crate. This document states that shared design once, so the per-crate
-references only record what differs. The error components themselves, `HasErrorType`,
-`CanRaiseError`, and `CanWrapError`, are documented in [cgp/](../../cgp/README.md): see
+the same four roles in every crate, and an aggregate provider that wires two of them to every error
+component. This document states that shared design once, so the per-crate references only record
+what differs. The error components themselves, `HasErrorType`, `CanRaiseError`, `CanWrapError`, and
+their counterparts with a context, are documented in [cgp/](../../cgp/README.md): see
 [`HasErrorType`](../../cgp/reference/components/has_error_type.md),
 [`CanRaiseError` and `CanWrapError`](../../cgp/reference/components/can_raise_error.md), and the
 [modular error handling](../../cgp/concepts/modular-error-handling.md) concept.
@@ -16,7 +17,7 @@ builds or extends it change.
 
 | Role | Implements | anyhow | eyre | std |
 |---|---|---|---|---|
-| Set the error type | `ErrorTypeProvider` | `UseAnyhowError` | `UseEyreError` | `UseBoxedStdError` |
+| Set the error type | `ErrorTypeProvider` | `UseAnyhowErrorType` | `UseEyreErrorType` | `UseBoxedStdErrorType` |
 | Raise a standard error intact, wrap a detail as context | `ErrorRaiser`, `ErrorWrapper` | `RaiseAnyhowError` | `RaiseEyreError` | `RaiseBoxedStdError` |
 | Format with `{:?}` | `ErrorRaiser`, `ErrorWrapper` | `DebugAnyhowError` | `DebugEyreError` | `DebugBoxedStdError` |
 | Format with `{}` | `ErrorRaiser`, `ErrorWrapper` | `DisplayAnyhowError` | `DisplayEyreError` | `DisplayBoxedStdError` |
@@ -34,13 +35,38 @@ how they accept values that are not standard errors at all, such as `String` or 
 `#[derive(Debug)]` struct. A context therefore routes each source type by what that type is, and
 [choosing-a-backend.md](guides/choosing-a-backend.md#routing-each-source-type) gives the table.
 
-The raise role also serves the formatted messages of
-[`#[handle_error]`](../../cgp/reference/attributes/handle_error.md), [`ArgumentsWithContext` and
-`FormattedArguments`](../../cgp/reference/types/arguments_with_context.md), which are not standard
-errors: each raise provider raises a message as an error holding its text, and wraps with its text.
+The raise role also serves the formatted message of
+[`#[handle_error]`](../../cgp/reference/attributes/handle_error.md),
+[`FormattedArguments`](../../cgp/reference/types/formatted_arguments.md), which is not a standard
+error: each raise provider raises a message as an error holding its text, and wraps with its text.
 So the one-line wiring `[ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError` serves a
 context whose sources are standard errors and messages, and [kind
 dispatch](#kind-dispatch-in-the-raise-role) explains how one provider serves both.
+
+## The aggregate provider
+
+Each crate's aggregate provider, `UseAnyhowError`, `UseEyreError`, or `UseBoxedStdError`, wires the
+type role and the raise role to every error component under `@cgp.core.error`, and forwards the
+components with a context to them through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`:
+
+```rust
+delegate_components! {
+    UseAnyhowError {
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
+        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+    }
+}
+```
+
+A context in `DefaultNamespace` wires it as `@cgp.core.error: UseAnyhowError`, and a
+`#[handle_error]` function then raises and wraps through the raise role whether or not it has a
+receiver. The table is keyed by bare component keys and joins no namespace: the namespace entry
+finds each component in it by its bare key, and a context outside a namespace names the aggregate
+under each key instead. The aggregate leaves the formatting roles out: a context that
+routes source types to them opens its raiser and names the aggregate only under the keys it does not
+route, as [choosing-a-backend.md](guides/choosing-a-backend.md#routing-each-source-type) shows.
 
 ## How the providers are written
 
@@ -77,7 +103,7 @@ dispatch](#kind-dispatch-in-the-raise-role) explains. The type providers do not 
 
 Each raise provider keeps one `ErrorRaiser` impl and one `ErrorWrapper` impl, and serves standard
 errors and formatted messages through a per-kind trait keyed on the source's kind. Two direct impls,
-one for `E: StdError + Send + Sync + 'static` and one for `ArgumentsWithContext`, overlap under
+one for `E: StdError + Send + Sync + 'static` and one for `FormattedArguments`, overlap under
 coherence and fail with `E0119`, because coherence assumes `cgp-base-types` could implement `Error`
 for the message type later. The [kind traits](../../cgp/reference/traits/impl_kind.md) remove the
 overlap: the raiser bounds the source on `ErrorImplKind` and on the per-kind trait for its kind, and
@@ -112,7 +138,7 @@ implementing the backend's per-kind trait for it.
 ## What a backend adds over the generic providers
 
 The generic providers in `cgp-error-extra` already cover two of the four roles.
-`UseType<anyhow::Error>` sets the error type exactly as `UseAnyhowError` does, since
+`UseType<anyhow::Error>` sets the error type exactly as `UseAnyhowErrorType` does, since
 [`HasErrorType`](../../cgp/reference/components/has_error_type.md) is a `#[cgp_type]` component, and
 `RaiseFrom` raises a standard error exactly as `RaiseAnyhowError`'s raiser does, since both convert
 through `From`. `RaiseFrom` goes one step further: through the reflexive `From<T> for T` it also
@@ -143,8 +169,8 @@ the libraries, not from CGP: `anyhow::Error` and `eyre::Report` are thread-safe,
 that can be downcast, so anything stored inside them must be sendable, shareable, and free of
 borrows. `Box<dyn Error + Send + Sync>` imposes the same on what `RaiseBoxedStdError` boxes. The std
 wrapper is the exception, since it converts the detail to a `String` before storing it and therefore
-needs only `Detail: Display`. The message types carry none of these bounds: their conversions format
-the message into a `String` first, so a message may borrow its context and its arguments.
+needs only `Detail: Display`. The message carries none of these bounds: its conversions format the
+message into a `String` first, so a message may borrow its arguments.
 
 The practical consequence is that a borrowed detail such as a `&'a str` taken from a function
 argument cannot go through `RaiseAnyhowError` or `RaiseEyreError` as a wrapper, while a
@@ -154,11 +180,14 @@ borrowed detail, which is why hypershell wraps every detail with `DebugAnyhowErr
 
 ## The namespace paths
 
-`HasErrorType`, `CanRaiseError`, and `CanWrapError` register in `DefaultNamespace` under the prefix
-`@cgp.core.error`, so a context that joins `DefaultNamespace` wires a backend by path rather than by
-component name, for instance
-`@cgp.core.error.ErrorRaiserComponent.std::io::Error: RaiseAnyhowError`. Nothing about the backends
-changes under a namespace; the providers are the same structs, reached by a different key.
+`HasErrorType`, `CanRaiseError`, `CanWrapError`, and the two components with a context register in
+`DefaultNamespace` under the prefix `@cgp.core.error`, so a context that joins `DefaultNamespace`
+wires a backend by path rather than by component name: the whole prefix to the aggregate, as
+`@cgp.core.error: UseAnyhowError`, or one path per role, for instance
+`@cgp.core.error.ErrorRaiserComponent.std::io::Error: RaiseAnyhowError`. The two forms do not mix,
+because the whole-prefix entry overlaps every path beneath it and fails with `E0119`. Nothing else
+about the backends changes under a namespace; the providers are the same structs, reached by a
+different key.
 [choosing-a-backend.md](guides/choosing-a-backend.md#the-wiring-forms) shows each wiring form, and
 the mechanism is in [namespaces](../../cgp/concepts/namespaces.md).
 
@@ -190,7 +219,7 @@ it records the caller's line for an eyre context in the same way.
 
 Each crate depends on the `cgp` facade, as every crate in the `cgp-crates` repository does. The
 facade gives the crate the paths an application uses, so the crate names the error components
-through `cgp::core::error`, and its README's example compiles as its own doctest. The dependency
+through `cgp::core::error`, and its README's examples compile as its own doctests. The dependency
 must keep the name `cgp`, because CGP's macros emit paths through `::cgp`.
 
 ## Source

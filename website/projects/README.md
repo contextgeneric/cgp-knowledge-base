@@ -49,7 +49,7 @@ true before the pages are written, and the posts that get a pointer.
   a comparison with shell scripts.
 - [cgp-serde.md](cgp-serde.md) — Serde as components, with the comparison with Serde.
 - [error-backends.md](error-backends.md) — `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std`,
-  one walkthrough per crate; the only section that ships from the `cgp` repository.
+  one walkthrough per crate, from the `cgp-crates` repository.
 
 ## Prerequisites for a project's pages
 

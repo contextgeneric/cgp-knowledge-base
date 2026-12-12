@@ -21,7 +21,8 @@ plus three types:
 
 | Item | Implements | Accepts | Produces |
 |---|---|---|---|
-| `UseBoxedStdError` | `ErrorTypeProvider` | — | `Error = cgp_error_std::Error` |
+| `UseBoxedStdError` | every error component, through its wiring table | — | the aggregate of the next two rows: `UseBoxedStdErrorType` as the error type, `RaiseBoxedStdError` as the raiser and the wrapper, and the components with a context forwarded to them through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` |
+| `UseBoxedStdErrorType` | `ErrorTypeProvider` | — | `Error = cgp_error_std::Error` |
 | `RaiseBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static` or a formatted message; `Detail: Display` or a formatted message | the source boxed, or a boxed `StringError` holding the message's text; a `WrapError` around the error |
 | `DebugBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Debug`; `Detail: Debug` | a boxed `StringError` formatted with `{:?}`; a `WrapError` with the detail formatted the same way |
 | `DisplayBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Display`; `Detail: Display` | a boxed `StringError` formatted with `{}`; a `WrapError` with the detail formatted the same way |

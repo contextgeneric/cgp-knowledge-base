@@ -150,7 +150,7 @@ it stale.
   `CanFilterLog`, which record a log call per level, without and with a receiver, and answer first
   whether it is wanted.
 - [can_raise_error.md](cgp/reference/components/can_raise_error.md) — raising and wrapping a source
-  error into the context's abstract error type.
+  error into the context's abstract error type, without and with a context.
 - [computer.md](cgp/reference/components/computer.md) — the synchronous, infallible transform and its
   by-reference and async variants.
 - [handler.md](cgp/reference/components/handler.md) — the general async, fallible, error-aware
@@ -173,7 +173,8 @@ it stale.
 - [dispatch_combinators.md](cgp/reference/providers/dispatch_combinators.md) — the variant-matching
   and record-assembling routing providers.
 - [error_providers.md](cgp/reference/providers/error_providers.md) — `RaiseFrom`, `ReturnError`,
-  `DebugError`, and the other generic providers for the error components.
+  `DebugError`, the other generic providers for the error components, and the providers without a
+  context.
 - [handler_combinators.md](cgp/reference/providers/handler_combinators.md) — `ComposeHandlers`,
   `PipeHandlers`, `ReturnInput`, the `Promote*` lifts, and dispatching on the input with `open`,
   with `UseInputDelegate` as the legacy form.
@@ -240,12 +241,12 @@ it stale.
 
 #### `cgp/reference/types/`
 
-- [arguments_with_context.md](cgp/reference/types/arguments_with_context.md) — the formatted error
-  messages `ArgumentsWithContext` and `FormattedArguments`.
 - [chars.md](cgp/reference/types/chars.md) — the type-level character list behind `Symbol`.
 - [cons.md](cgp/reference/types/cons.md) — the `Cons`/`Nil` product (record) list.
 - [either.md](cgp/reference/types/either.md) — the `Either`/`Void` sum (variant) list.
 - [field.md](cgp/reference/types/field.md) — a value paired with its type-level name tag.
+- [formatted_arguments.md](cgp/reference/types/formatted_arguments.md) — the formatted error message
+  `FormattedArguments`.
 - [index.md](cgp/reference/types/index.md) — a type-level natural number, tagging tuple-struct fields.
 - [life.md](cgp/reference/types/life.md) — a lifetime lifted into a type.
 - [log_event.md](cgp/reference/types/log_event.md) — `LogEvent`, the detail a log call passes, with
@@ -1045,7 +1046,8 @@ it stale.
   paths, the `open` statement, the removal of presets, the `no_std` build and its `alloc` feature,
   the syntax and behavior changes since v0.7.0, and why it is not v0.7.1.
 - [v0-9-0.md](releases/v0-9-0.md) — the release after v0.8.0: the `#[handle_error]` attribute, the
-  formatted error messages, the kind traits, and editor navigation through the span helpers.
+  error components with a context, the formatted error message, the kind traits, and editor
+  navigation through the span helpers.
 
 ## `projects/`
 
@@ -1419,9 +1421,9 @@ it stale.
   of their providers, the revision documented, building and testing, the confirmed gaps, and the
   catalog.
 - [projects/error/architecture.md](projects/error/architecture.md) — the four roles every backend
-  fills, how the providers are written, the raise role's kind dispatch, what a backend adds over the
-  generic providers, the
-  `Send + Sync + 'static` bounds, the `@cgp.core.error` paths, and the feature and `no_std` facts.
+  fills, the aggregate provider, how the providers are written, the raise role's kind dispatch, what
+  a backend adds over the generic providers, the `Send + Sync + 'static` bounds, the
+  `@cgp.core.error` paths, and the feature and `no_std` facts.
 - [projects/error/guides/README.md](projects/error/guides/README.md) — the guide catalog.
 - [projects/error/guides/choosing-a-backend.md](projects/error/guides/choosing-a-backend.md) — which
   backend, when none is needed, routing each source and detail type including formatted messages and

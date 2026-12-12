@@ -49,9 +49,10 @@ generic trait, whose declaration must also give the arguments the call uses
 
 An untyped `.raise_error()` in a [`#[handle_error]`](../../reference/attributes/handle_error.md) body
 needs its source type declared by other means, because it does not add a bound of its own. It uses
-`CanRaiseError` for the type the compiler infers from the `Result`, so that type must be listed in
-the attribute, as in `#[handle_error(ParseIntError)]`, named in a turbofish, as in
-`.raise_error::<ParseIntError>()`, or declared through `#[uses(CanRaiseError<ParseIntError>)]`.
+`CanRaiseErrorWithContext`, or `CanRaiseError` in a function without a receiver, for the type the
+compiler infers from the `Result`, so that type must be listed in the attribute, as in
+`#[handle_error(ParseIntError)]`, named in a turbofish, as in `.raise_error::<ParseIntError>()`, or
+declared through `#[uses(...)]`, as `#[uses(CanRaiseErrorWithContext<ParseIntError>)]`.
 
 ### An inner provider without `#[use_provider]`
 

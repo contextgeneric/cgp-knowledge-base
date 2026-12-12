@@ -2,9 +2,10 @@
 
 `#[handle_error]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function or a
 [`#[cgp_impl]`](../macros/cgp_impl.md) provider raise and wrap its context's abstract error through
-*magic methods*, which the macro rewrites into calls of
-[`CanRaiseError` and `CanWrapError`](../components/can_raise_error.md), adding the bounds those
-calls need.
+*magic methods*, which the macro rewrites into calls of the
+[error components](../components/can_raise_error.md), adding the bounds those calls need: of
+`CanRaiseErrorWithContext` and `CanWrapErrorWithContext` in a function with a receiver, and of
+`CanRaiseError` and `CanWrapError` in one without.
 
 ## Purpose
 
@@ -27,16 +28,20 @@ magic methods take these forms:
 - **`expr.raise_and_wrap_error::<E>("fmt", args…)`** raises a `Result`'s error as `E`, then wraps
   it with the message.
 
-A formatted message carries the context when the function has a receiver, as an
-[`ArgumentsWithContext`](../types/arguments_with_context.md), so a raiser can add details the
-context holds, such as a session ID. Without a receiver it is a
-[`FormattedArguments`](../types/arguments_with_context.md), which carries none. Both are raised and
-wrapped through `CanRaiseError` and `CanWrapError` like any other source error, so the context's
-wiring decides how a message becomes its error. Each
-[error backend](../../../projects/error/README.md)'s standard-error provider, such as
-`RaiseAnyhowError`, raises and wraps both types as their text under its one-line wiring, and the
-in-tree [`DisplayError`](../providers/error_providers.md) formats them for a context whose error is
-a `String`.
+The receiver decides which components the magic methods call. In a function with a receiver, every
+magic method raises and wraps through `CanRaiseErrorWithContext` and `CanWrapErrorWithContext`,
+which pass the context to the provider, so a raiser can add details the context holds, such as a
+session ID. In a function without one, every magic method goes through `CanRaiseError` and
+`CanWrapError`. A context whose raisers do not read the context wires the two components with a
+context to `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, which forward each call to the
+plain components, and each [error backend](../../../projects/error/README.md)'s aggregate provider,
+such as `UseAnyhowError`, does so for it.
+
+A formatted message is a [`FormattedArguments`](../types/formatted_arguments.md) in both kinds of
+function. It is raised and wrapped like any other source error, so the context's wiring decides how
+a message becomes its error. Each backend's standard-error provider, such as `RaiseAnyhowError`,
+raises and wraps it as its text, and the in-tree [`DisplayError`](../providers/error_providers.md)
+formats it for a context whose error is a `String`.
 
 ## Syntax
 
@@ -65,14 +70,16 @@ The attribute has these effects:
   an aliased `#[use_type(HasErrorType.Error as AppError)]`, or another import already named `Error`.
   An import of another context's error, written with `in Context`, is not the function's own, so the
   attribute still adds its import beside it.
-- **The listed types:** each type in its list adds a `CanRaiseError<Type>` bound, which is how an
-  untyped `.raise_error()` gets the bound for its source type.
+- **The listed types:** each type in its list adds a raise bound for that type,
+  `CanRaiseErrorWithContext<Type>` on a method with a receiver and `CanRaiseError<Type>` on one
+  without, which is how an untyped `.raise_error()` gets the bound for its source type. A
+  `#[cgp_impl]` block that mixes both kinds of method gets both bounds.
 - **The magic methods:** each magic method in the body is rewritten, and adds its own bound.
 
 `.raise_error::<E>()` and `.raise_and_wrap_error::<E>(…)` name their source type in a turbofish,
-which adds the `CanRaiseError<E>` bound without listing `E` in the attribute. Without the turbofish,
-the source type is inferred from the `Result`, and its bound must come from the attribute's list or
-another dependency; otherwise the compiler reports the missing `CanRaiseError` on the magic method's
+which adds the raise bound for `E` without listing `E` in the attribute. Without the turbofish, the
+source type is inferred from the `Result`, and its bound must come from the attribute's list or
+another dependency; otherwise the compiler reports the missing raise bound on the magic method's
 name.
 
 A message is written as `format!` takes it: a string literal, then its arguments, with inline
@@ -119,21 +126,24 @@ body, whose forms [Purpose](#purpose) lists.
 ## Expansion
 
 Each magic method expands to an inline `match`, or for `raise_error!` to a direct call, on the error
-traits. `MSG` stands for `ArgumentsWithContext::new(CTX, format_args!(…))` in a function with a
-receiver, where `CTX` is `Borrow::<Self>::borrow(&self)`, and for
-`FormattedArguments::new(format_args!(…))` in one without:
+traits. `MSG` stands for `FormattedArguments::new(format_args!(…))`. In a function with a receiver,
+`RAISE(x)` is `<Self as CanRaiseErrorWithContext<_>>::raise_error_with_context(CTX, x)` and
+`WRAP(e, d)` is `<Self as CanWrapErrorWithContext<_>>::wrap_error_with_context(CTX, e, d)`, where
+`CTX` is `Borrow::<Self>::borrow(&self)`. In one without, `RAISE(x)` is
+`<Self as CanRaiseError<_>>::raise_error(x)` and `WRAP(e, d)` is
+`<Self as CanWrapError<_>>::wrap_error(e, d)`:
 
 | Written | Expands to | Bound on `Self` |
 | --- | --- | --- |
-| `raise_error!("fmt", …)` | `<Self as CanRaiseError<_>>::raise_error(MSG)` | `for<'__message> CanRaiseError<ArgumentsWithContext<'__message, Self>>`, or `FormattedArguments<'__message>` |
-| `expr.raise_error()` | `match expr { Ok(v) => Ok(v), Err(e) => Err(<Self as CanRaiseError<_>>::raise_error(e)) }` | none |
-| `expr.raise_error::<E>()` | the same, with `CanRaiseError<E>` | `CanRaiseError<E>` |
-| `expr.wrap_error("fmt", …)` | the same `match`, with `Err(<Self as CanWrapError<_>>::wrap_error(e, MSG))` | `for<'__message> CanWrapError<ArgumentsWithContext<'__message, Self>>`, or `FormattedArguments<'__message>` |
-| `expr.raise_and_wrap_error::<E>("fmt", …)` | the `wrap_error` `match`, with `<Self as CanRaiseError<E>>::raise_error(e)` in place of `e` | `CanRaiseError<E>`, then the wrap bound |
+| `raise_error!("fmt", …)` | `RAISE(MSG)` | `for<'__message> CanRaiseErrorWithContext<FormattedArguments<'__message>>`, or `CanRaiseError` without a receiver |
+| `expr.raise_error()` | `match expr { Ok(v) => Ok(v), Err(e) => Err(RAISE(e)) }` | none |
+| `expr.raise_error::<E>()` | the same, raising through the trait for `E` | `CanRaiseErrorWithContext<E>`, or `CanRaiseError<E>` |
+| `expr.wrap_error("fmt", …)` | the same `match`, with `Err(WRAP(e, MSG))` | `for<'__message> CanWrapErrorWithContext<FormattedArguments<'__message>>`, or `CanWrapError` |
+| `expr.raise_and_wrap_error::<E>("fmt", …)` | the `wrap_error` `match`, with `RAISE(e)` as `E` in place of `e` | the raise bound for `E`, then the wrap bound |
 
 `CTX` borrows the context through `Borrow<Self>`, which `&self`, `&'a self`, `&mut self`, `self`,
 `mut self`, `self: &Self`, and `self: Box<Self>` all implement; Known issues records the receivers
-that do not. Given this function:
+and the borrows it cannot serve. Given this function:
 
 ```rust
 #[cgp_fn]
@@ -157,27 +167,28 @@ pub trait ParseLevel: HasErrorType {
 
 impl<__Context__> ParseLevel for __Context__
 where
-    Self: CanRaiseError<ParseIntError>
-        + for<'__message> CanWrapError<ArgumentsWithContext<'__message, Self>>
-        + for<'__message> CanRaiseError<ArgumentsWithContext<'__message, Self>>,
+    Self: CanRaiseErrorWithContext<ParseIntError>
+        + for<'__message> CanWrapErrorWithContext<FormattedArguments<'__message>>
+        + for<'__message> CanRaiseErrorWithContext<FormattedArguments<'__message>>,
     Self: HasErrorType,
 {
     fn parse_level(&self, text: &str) -> Result<u32, <Self as HasErrorType>::Error> {
         let level = match text.parse::<u32>() {
             Ok(__value__) => Ok(__value__),
-            Err(__error__) => Err(<Self as CanWrapError<_>>::wrap_error(
-                <Self as CanRaiseError<ParseIntError>>::raise_error(__error__),
-                ArgumentsWithContext::new(
+            Err(__error__) => Err(<Self as CanWrapErrorWithContext<_>>::wrap_error_with_context(
+                Borrow::<Self>::borrow(&self),
+                <Self as CanRaiseErrorWithContext<ParseIntError>>::raise_error_with_context(
                     Borrow::<Self>::borrow(&self),
-                    format_args!("parsing {text}"),
+                    __error__,
                 ),
+                FormattedArguments::new(format_args!("parsing {text}")),
             )),
         }?;
         if level > 3 {
-            return Err(<Self as CanRaiseError<_>>::raise_error(ArgumentsWithContext::new(
+            return Err(<Self as CanRaiseErrorWithContext<_>>::raise_error_with_context(
                 Borrow::<Self>::borrow(&self),
-                format_args!("level {level} is above 3"),
-            )));
+                FormattedArguments::new(format_args!("level {level} is above 3")),
+            ));
         }
         Ok(level)
     }
@@ -192,9 +203,9 @@ come first, then those of the body. The `where` clause places them after the `#[
 The expansion keeps the user's line in its spans, so locations and errors point at the magic
 method rather than at `#[cgp_fn]`:
 
-- **Locations:** `raise_error` and `wrap_error` are `#[track_caller]`, and every raise and wrap a
-  magic method makes records the line of the magic method's call as its location, for both halves
-  of `.raise_and_wrap_error`.
+- **Locations:** the four error methods are `#[track_caller]`, and every raise and wrap a magic
+  method makes records the line of the magic method's call as its location, for both halves of
+  `.raise_and_wrap_error`.
 - **Missing bounds inside the body:** the generated call's method name and its `Self` carry the
   span of the magic method's name, so a bound the function lacks, such as an untyped `.raise_error()`
   whose source type nothing lists, is reported on that name.
@@ -218,19 +229,22 @@ impl LevelLoader {
 }
 ```
 
-the raise becomes `<__Context__ as CanRaiseError<io::Error>>::raise_error(__error__)`, under the
-bound `__Context__: CanRaiseError<io::Error>`. The [`#[cgp_impl(Self)]`](../macros/cgp_impl.md)
-form keeps `Self` as written, since its block is a consumer impl on the context itself.
+the raise becomes
+`<__Context__ as CanRaiseErrorWithContext<io::Error>>::raise_error_with_context(Borrow::<__Context__>::borrow(&__context__), __error__)`,
+under the bound `__Context__: CanRaiseErrorWithContext<io::Error>`. The
+[`#[cgp_impl(Self)]`](../macros/cgp_impl.md) form keeps `Self` as written, since its block is a
+consumer impl on the context itself.
 
 ## Examples
 
-A context wires a provider for each message type and source error, and the magic methods raise
-through them. This context's error is a `String`, and its providers format each source:
+A context wires a raiser and a wrapper for each source error its functions raise, and with a
+receiver those are the components with a context, whose providers read the context. This context's
+error is a `String`, and its providers prefix each message with the context's name:
 
 ```rust
 use cgp::core::error::{
-    ErrorRaiser, ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapper,
-    ErrorWrapperComponent,
+    ErrorRaiserWithContext, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperWithContext, ErrorWrapperWithContextComponent,
 };
 use cgp::prelude::*;
 
@@ -240,26 +254,24 @@ pub struct App {
 }
 
 #[cgp_impl(new FormatMessage)]
-impl<'a> ErrorRaiser<ArgumentsWithContext<'a, App>> for App {
-    fn raise_error(message: ArgumentsWithContext<'a, App>) -> String {
-        format!("[{}] {}", message.context.name, message.arguments)
+impl<'a> ErrorRaiserWithContext<FormattedArguments<'a>> for App {
+    fn raise_error_with_context(&self, message: FormattedArguments<'a>) -> String {
+        format!("[{}] {}", self.name, message.arguments)
     }
 }
 
 #[cgp_impl(new WrapMessage)]
-impl<'a> ErrorWrapper<ArgumentsWithContext<'a, App>> for App {
-    fn wrap_error(error: String, detail: ArgumentsWithContext<'a, App>) -> String {
-        format!("[{}] {}: {error}", detail.context.name, detail.arguments)
+impl<'a> ErrorWrapperWithContext<FormattedArguments<'a>> for App {
+    fn wrap_error_with_context(&self, error: String, detail: FormattedArguments<'a>) -> String {
+        format!("[{}] {}: {error}", self.name, detail.arguments)
     }
 }
 
 delegate_components! {
     App {
-        open ErrorRaiserComponent;
-
         ErrorTypeProviderComponent: UseType<String>,
-        ErrorWrapperComponent: WrapMessage,
-        @ErrorRaiserComponent.<'a> ArgumentsWithContext<'a, App>: FormatMessage,
+        ErrorRaiserWithContextComponent: FormatMessage,
+        ErrorWrapperWithContextComponent: WrapMessage,
     }
 }
 
@@ -282,18 +294,20 @@ pub fn check_twice(&self, code: u32) -> Result<u32, Error> {
 ```
 
 `App { name: "app".to_owned() }.check_twice(7)` returns
-`Err("[app] checking 7 twice: [app] code 7")`: `raise_error!` raises the message with the context
-through `FormatMessage`, and `.wrap_error` wraps the abstract error that `check_code` returned,
-rather than raising it again.
+`Err("[app] checking 7 twice: [app] code 7")`: `raise_error!` raises the message through
+`FormatMessage`, which reads the context's name, and `.wrap_error` wraps the abstract error that
+`check_code` returned, rather than raising it again. A context whose raisers ignore the context
+wires `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` instead, as
+[`CanRaiseError`](../components/can_raise_error.md#examples) shows.
 
 ## Related constructs
 
 These constructs are the ones `#[handle_error]` works with:
 
-- [`CanRaiseError` and `CanWrapError`](../components/can_raise_error.md): the components every magic
-  method calls.
-- [`ArgumentsWithContext` and `FormattedArguments`](../types/arguments_with_context.md): the
-  formatted messages a magic method raises or wraps with.
+- [`CanRaiseError` and `CanWrapError`](../components/can_raise_error.md), with their counterparts
+  with a context: the components every magic method calls.
+- [`FormattedArguments`](../types/formatted_arguments.md): the formatted message a magic method
+  raises or wraps with.
 - [`HasErrorType`](../components/has_error_type.md): the abstract error the attribute imports as
   `Error`.
 - [`#[use_type]`](use_type.md): the import mechanism behind the bare `Error`.
@@ -317,17 +331,26 @@ error-handling `match`, and fails to type-check, as `Wrapper.wrap_error("detail"
 ``E0308 mismatched types``. Call such a method through its path, as
 `Wrapper::wrap_error(&Wrapper, "detail")`, which the rewrite leaves alone.
 
-**A message cannot borrow the context from a pinned receiver.** The context expression borrows
-through `Borrow<Self>`, which `Pin<&mut Self>` does not implement, so a message in a function with a
-`self: Pin<&mut Self>` receiver fails with
+**A pinned receiver cannot lend the context.** The context expression borrows through
+`Borrow<Self>`, which `Pin<&mut Self>` does not implement, so every magic method in a function with
+a `self: Pin<&mut Self>` receiver fails with
 ``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on the magic
-method's `.` or `!`. A magic method without a message, such as `.raise_error()`, is unaffected.
+method's `.` or `!`, `.raise_error()` included. Call the plain trait there, as
+`.map_err(Self::raise_error)` under `#[uses(CanRaiseError<E>)]`.
 
-**A message cannot borrow a context the receiver expression consumed.** In a function that takes
-`self` by value, a message's `Borrow::<Self>::borrow(&self)` runs after the receiver expression, so a
-receiver that moves `self`, as `self.into_code().raise_and_wrap_error::<String>("…")` does, fails
-with ``E0382 borrow of moved value: `self` `` on the magic method's `.`. Use a magic method without a
-message there, such as `.raise_error::<String>()`, or take the receiver by reference.
+**A magic method cannot borrow a context the receiver expression consumed.** In a function that
+takes `self` by value, the context's `Borrow::<Self>::borrow(&self)` runs after the receiver
+expression, so a receiver that moves `self`, as `self.into_code().raise_error::<String>()` does,
+fails with ``E0382 borrow of moved value: `self` `` on the magic method's `.`. Take the receiver by
+reference, or call the plain trait as above.
+
+**A `&mut self` method cannot return a borrow of `self` from a magic method.** The error arm borrows
+`self` for the context while the `Ok` value still borrows it, so a method that returns
+`self.next_entry().raise_error()` as a `Result<&mut Entry, Error>` fails with
+``E0502 cannot borrow `self` as immutable because it is also borrowed as mutable`` on the magic
+method's `.`. The same call whose `Ok` value is used inside the method, after a `?`, compiles. Call
+the plain trait there, as `.map_err(Self::raise_error)` under `#[uses(CanRaiseError<E>)]`, or stop
+returning the borrow.
 
 **A user's `macro_rules! raise_error` is not called in a `#[handle_error]` function.** The rewrite
 treats every bare `raise_error!` in the body as the magic method, whatever macro is in scope. A

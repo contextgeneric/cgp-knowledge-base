@@ -138,8 +138,9 @@ from `cgp` would make every `cgp` user link `alloc`, and the only alternative wa
 
 In the fourth shape, the macro copies a name from a function's body into a bound outside it.
 [`#[handle_error]`](../../reference/attributes/handle_error.md) turns the turbofish of
-`.raise_error::<E>()` into the bound `Self: CanRaiseError<E>` on the generated impl, where a type the
-body declares or imports is out of scope:
+`.raise_error::<E>()` into the bound `Self: CanRaiseErrorWithContext<E>` on the generated impl, or
+`Self: CanRaiseError<E>` in a function without a receiver, where a type the body declares or
+imports is out of scope:
 
 ```rust
 #[cgp_fn]

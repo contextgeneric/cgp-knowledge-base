@@ -72,6 +72,7 @@ the [`cgp`](https://github.com/contextgeneric/cgp) source at the relevant tag.
 | `#[cgp_inherit]` | [v0.6.0](v0-6-0.md) | Removed in [v0.8.0](v0-8-0.md) with the presets it inherited from |
 | `for_each_replace!` | [v0.2.0](v0-2-0.md) | Removed in [v0.4.0](v0-4-0.md) |
 | `replace_with!` | [v0.2.0](v0-2-0.md) | Removed in [v0.8.0](v0-8-0.md) with the presets that expanded through it |
+| `UseAnyhowError`, `UseEyreError`, `UseBoxedStdError` as type providers | [v0.3.0](v0-3-0.md) | Renamed `UseAnyhowErrorType`, `UseEyreErrorType`, `UseBoxedStdErrorType` in [v0.9.0](v0-9-0.md); the old names denote the backends' aggregate providers |
 | A preset's struct `{Preset}` and traits `Is{Preset}`, `DelegatesTo{Preset}` | [v0.2.0](v0-2-0.md) | Replaced by the module `{Preset}` with `Provider` and `IsPreset` in [v0.4.0](v0-4-0.md) |
 | `cgp-component-macro`, `cgp-component-macro-lib`, `cgp-field-macro`, `cgp-field-macro-lib` | [v0.1.0](v0-1-0.md) | Replaced by `cgp-macro` and `cgp-macro-lib` in [v0.4.0](v0-4-0.md) |
 | Greek-letter type names (`π`, `ε`, `σ`, `θ`, `ω`, `δ`, then `ψ` and `ζ`) | [v0.4.0](v0-4-0.md), [v0.5.0](v0-5-0.md) | Removed in [v0.8.0](v0-8-0.md); the types keep only their English names |
@@ -124,8 +125,8 @@ and that post's [internal document](../website/blog/README.md), and closes with 
   `#[uses]`, `#[extend]`, `#[use_provider]`, `#[use_type]`, and the removal of `#[cgp_context]`.
 - [v0.8.0](v0-8-0.md): 18 November 2026. Namespaces and paths, the `open` statement, the removal of
   presets, and the adoption of `cargo-cgp`.
-- [v0.9.0](v0-9-0.md): Easier error handling, through `#[handle_error]`'s magic methods and
-  formatted messages that can carry the context that raised them.
+- [v0.9.0](v0-9-0.md): Easier error handling, through `#[handle_error]`'s magic methods and the
+  error components with a context, whose providers read the context that raised the error.
 
 There is **no v0.7.1**. It was planned as a minor namespace release, grew past that, and was
 renumbered to v0.8.0; the announcement drafted under the old number is documented at

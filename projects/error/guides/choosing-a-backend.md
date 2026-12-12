@@ -36,7 +36,7 @@ provider names:
 | Source or detail | Raise with | Wrap with | Why |
 |---|---|---|---|
 | A standard error: `std::io::Error`, `ParseIntError`, `serde_json::Error` | `Raise…` | — | kept intact, so `downcast_ref` and the chain still reach it |
-| A formatted message of `#[handle_error]`: `ArgumentsWithContext`, `FormattedArguments` | `Raise…` | `Raise…` | raised and wrapped as its text; `Display…` rejects it, since it does not implement `Display` |
+| A formatted message of `#[handle_error]`: `FormattedArguments` | `Raise…` | `Raise…` | raised and wrapped as its text; `Display…` rejects it, since it does not implement `Display` |
 | `String`, `&'static str`, or another message | `Display…` | `Display…` or `Raise…` | not a standard error; `{}` prints it without quotes |
 | A type with only `Debug`, such as a `#[derive(Debug)]` struct | `Debug…` | `Debug…` | the only trait it has |
 | A borrowed detail such as a `&'a str` | — | `Display…` or `Debug…` | the `Raise…` wrapper needs `'static` in anyhow and eyre |
@@ -48,62 +48,93 @@ quotation marks included. Prefer `Display…` for anything that is already a mes
 ## The wiring forms
 
 A context can wire a backend in any of the forms `delegate_components!` accepts, and the providers
-are the same structs in each. The simplest form wires one provider for every source type, which
-works when every source is a standard error or a formatted message:
-
-```rust
-delegate_components! {
-    App {
-        ErrorTypeProviderComponent: UseAnyhowError,
-        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
-    }
-}
-```
-
-The `open` statement dispatches per source or detail type, which is the usual form once a context
-raises both standard errors and messages:
-
-```rust
-delegate_components! {
-    App {
-        open ErrorRaiserComponent;
-
-        ErrorTypeProviderComponent: UseAnyhowError,
-        @ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
-        @ErrorRaiserComponent.String: DisplayAnyhowError,
-        ErrorWrapperComponent: RaiseAnyhowError,
-    }
-}
-```
-
-An opened raiser looks up every source type in the table, so a context whose code uses
-`#[handle_error]` gives the two message types entries of their own. Without them, a call of a
-function that raises a message fails with `E0599`, naming the bounds its context does not satisfy:
-
-```rust
-@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
-@ErrorRaiserComponent.<'a> ArgumentsWithContext<'a, App>: RaiseAnyhowError,
-```
-
-A context that joins `DefaultNamespace` wires the same entries by the path the error components
-register under:
+are the same structs in each. The simplest form forwards every error component under
+`@cgp.core.error` to the backend's aggregate provider, which a context in `DefaultNamespace` writes
+in one entry. It serves standard errors and formatted messages, raised and wrapped with a receiver
+or without one:
 
 ```rust
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowError,
-        @cgp.core.error.ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
-        @cgp.core.error.ErrorRaiserComponent.String: DisplayAnyhowError,
+        @cgp.core.error: UseAnyhowError,
     }
 }
 ```
 
-Hypershell's namespace uses this form, adding a whole list of source types to one path with a
-bracket group. Older code builds a `UseDelegate` table under `ErrorRaiserComponent` instead; it
-still works, and [dispatching per type](../../../cgp/guides/dispatching-per-type.md) explains why
-`open` replaces it.
+A context outside a namespace names the aggregate under each key instead:
+
+```rust
+delegate_components! {
+    App {
+        [
+            ErrorTypeProviderComponent,
+            ErrorRaiserComponent,
+            ErrorWrapperComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: UseAnyhowError,
+    }
+}
+```
+
+The `open` statement dispatches per source or detail type, which is the usual form once a context
+raises sources that the aggregate's raise provider rejects, such as a `String`. The context then
+names the aggregate only under the keys it does not route per type, so the aggregate still sets the
+error type and forwards the calls with a receiver to the context's own raiser and wrapper:
+
+```rust
+delegate_components! {
+    App {
+        open ErrorRaiserComponent;
+
+        [
+            ErrorTypeProviderComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: UseAnyhowError,
+        @ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
+        @ErrorRaiserComponent.String: DisplayAnyhowError,
+        @ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
+        ErrorWrapperComponent: RaiseAnyhowError,
+    }
+}
+```
+
+An opened raiser looks up every source type in the table, so a context whose code uses
+`#[handle_error]` gives the formatted message an entry of its own, as the last raiser entry above
+does. Without it, a call of a function that raises a message fails with `E0599`, naming the bounds
+its context does not satisfy. A context that wires the providers by key without the aggregate
+wires the components with a context too, to `RaiseErrorWithoutContext` and
+`WrapErrorWithoutContext`, since a `#[handle_error]` function with a receiver raises through them.
+
+A context that joins `DefaultNamespace` and routes per type writes the same entries by the path the
+error components register under, and leaves out `@cgp.core.error: UseAnyhowError`, since that entry
+overlaps every path beneath it and fails with `E0119`:
+
+```rust
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.error.[
+            ErrorTypeProviderComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: UseAnyhowError,
+        @cgp.core.error.ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
+        @cgp.core.error.ErrorRaiserComponent.String: DisplayAnyhowError,
+        @cgp.core.error.ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
+        @cgp.core.error.ErrorWrapperComponent: RaiseAnyhowError,
+    }
+}
+```
+
+Hypershell's namespace wires its raiser by path in the same way, without the aggregate, adding a
+whole list of source types to one path with a bracket group. Older code builds a `UseDelegate` table
+under `ErrorRaiserComponent` instead; it still works, and
+[dispatching per type](../../../cgp/guides/dispatching-per-type.md) explains why `open` replaces it.
 
 The wiring keys come from `cgp::core::error` and the providers from the backend crate. A check block
 lists the source types the context must accept, which catches a type routed to the wrong provider at

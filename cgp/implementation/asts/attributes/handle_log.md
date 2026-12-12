@@ -204,6 +204,10 @@ The integration tests run `#[handle_log]` functions and a provider through a rec
 - [logging/log_without_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/log_without_context.rs)
   runs a call with a receiver through `LogWithoutContext` to a context's `Logger`, with the loggers
   wired by their bare keys and, inside `DefaultNamespace`, by each key's path.
+- [logging/raised_errors.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/raised_errors.rs)
+  runs a higher-order error raiser that logs what its inner raiser raises: an `ErrorRaiser` that
+  logs through `CanLog`, and an `ErrorRaiserWithContext` that logs through `CanLogWithContext` into
+  the calling context, each checking the raised error and the one ERROR call.
 - [logging/namespace_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/namespace_wiring.rs)
   runs calls with and without a receiver in contexts that join `DefaultNamespace`, wired by each
   role's path, by a whole-path logger beside a filter that drops TRACE, and by one aggregate

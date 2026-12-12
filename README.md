@@ -152,8 +152,8 @@ part of it: [hypershell](projects/hypershell/README.md), a type-level shell-scri
 [cgp-serde](projects/cgp-serde/README.md), Serde rebuilt as swappable components,
 [cgp-examples](projects/cgp-examples/README.md), a repository of independent example crates
 documented as one subproject per crate, the [error backends](projects/error/README.md), three
-opt-in crates that ship from the `cgp` repository without being part of the `cgp` crate, and the
-[logging backends](projects/log/README.md), three crates in the `cgp-crates` repository. Each
+opt-in crates that are not part of the `cgp` crate, and the
+[logging backends](projects/log/README.md), both families in the `cgp-crates` repository. Each
 project section is verified against its project's source at the branch recorded for it and grows
 from a single orienting `README.md` into the shape its rules describe: the project's architecture, a
 reference for its public items, guides, its tests, its open issues, and one document per runnable

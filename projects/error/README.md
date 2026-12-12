@@ -31,13 +31,16 @@ only what the three crates add.
 The three crates share one design, set out in [architecture.md](architecture.md). Each exports a
 provider that sets the error type, a provider that raises a standard error without formatting it
 and a formatted message of `#[handle_error]` as its text, and two providers that format any `Debug`
-or `Display` value into a message, where the last three also wrap a detail onto an existing error:
+or `Display` value into a message, where the last three also wrap a detail onto an existing error.
+Each also exports an aggregate provider that wires the type provider and the raise provider to every
+error component under `@cgp.core.error`, so a context in `DefaultNamespace` wires a backend in one
+entry, as `@cgp.core.error: UseAnyhowError`:
 
-| Crate | Error type | Type provider | Raise | Format with `{:?}` | Format with `{}` | `no_std` |
-|---|---|---|---|---|---|---|
-| [`cgp-error-anyhow`](cgp-error-anyhow/README.md) | `anyhow::Error` | `UseAnyhowError` | `RaiseAnyhowError` | `DebugAnyhowError` | `DisplayAnyhowError` | yes |
-| [`cgp-error-eyre`](cgp-error-eyre/README.md) | `eyre::Report` | `UseEyreError` | `RaiseEyreError` | `DebugEyreError` | `DisplayEyreError` | no |
-| [`cgp-error-std`](cgp-error-std/README.md) | `Box<dyn core::error::Error + Send + Sync>` | `UseBoxedStdError` | `RaiseBoxedStdError` | `DebugBoxedStdError` | `DisplayBoxedStdError` | yes |
+| Crate | Error type | Aggregate | Type provider | Raise | Format with `{:?}` | Format with `{}` | `no_std` |
+|---|---|---|---|---|---|---|---|
+| [`cgp-error-anyhow`](cgp-error-anyhow/README.md) | `anyhow::Error` | `UseAnyhowError` | `UseAnyhowErrorType` | `RaiseAnyhowError` | `DebugAnyhowError` | `DisplayAnyhowError` | yes |
+| [`cgp-error-eyre`](cgp-error-eyre/README.md) | `eyre::Report` | `UseEyreError` | `UseEyreErrorType` | `RaiseEyreError` | `DebugEyreError` | `DisplayEyreError` | no |
+| [`cgp-error-std`](cgp-error-std/README.md) | `Box<dyn core::error::Error + Send + Sync>` | `UseBoxedStdError` | `UseBoxedStdErrorType` | `RaiseBoxedStdError` | `DebugBoxedStdError` | `DisplayBoxedStdError` | yes |
 
 `cgp-error-anyhow` is the one the ecosystem uses: [hypershell](../hypershell/README.md), the
 [cgp-serde](../cgp-serde/README.md) tests, and the [cgp-examples](../cgp-examples/README.md)
@@ -60,14 +63,14 @@ the crate's doctest and stays the only copy of its example. Each crate's own tes
 `crates/tests/cgp-error-tests`. Each crate's `testing.md` says what they pin. CI runs them with the
 rest of the workspace, and checks each backend in a build of its own.
 
-These documents were verified against the `cgp-crates` source on `main` at commit `a8b16b3`, with
-`rustc` 1.98.1, and every command of the repository's CI passes: rustfmt, Clippy with
-`-D warnings`, the tests with the three README doctests, each backend alone, the docs, and the check
-on Rust 1.89. One
-claim could not be checked by building: that `cgp-error-anyhow` and `cgp-error-std` compile for a
-target without `std`, because no such target was installed. The `no_std` column above therefore
-rests on the crates' source and on anyhow declaring itself `no_std`, and the repository's CI does
-not build any crate for a bare-metal target either.
+These documents were verified against the `cgp-crates` source on `main` at commit `368dedb`, with
+`rustc` 1.98.1, built against the `cgp` change that adds the error components with a context, and
+every command of the repository's CI passes: rustfmt, Clippy with `-D warnings`, the tests with each
+README's two doctests, each backend alone, the docs, and the check on Rust 1.89. One claim could not
+be checked by building: that `cgp-error-anyhow` and `cgp-error-std` compile for a target without
+`std`, because no such target was installed. The `no_std` column above therefore rests on the
+crates' source and on anyhow declaring itself `no_std`, and the repository's CI does not build any
+crate for a bare-metal target either.
 
 ## Confirmed gaps
 
@@ -85,10 +88,10 @@ subdirectory per crate. Because the three crates are near copies of each other, 
 guides are shared at the project level rather than repeated in each crate, and each crate carries a
 single `reference.md` in place of a `reference/` directory.
 
-- [architecture.md](architecture.md): the shared design: the four roles, how each maps onto the
-  error components, the raise role's kind dispatch, what a backend adds over the generic providers,
-  the `Send + Sync + 'static` bounds, the namespace paths the components register under, and the
-  feature and `no_std` facts.
+- [architecture.md](architecture.md): the shared design: the four roles and the aggregate, how each
+  maps onto the error components, the raise role's kind dispatch, what a backend adds over the
+  generic providers, the `Send + Sync + 'static` bounds, the namespace paths the components register
+  under, and the feature and `no_std` facts.
 - [guides/](guides/README.md): choosing a backend and routing each source type, and debugging the
   wiring mistakes a backend invites.
 - [cgp-error-anyhow/](cgp-error-anyhow/README.md): `anyhow::Error` as the context's error.
