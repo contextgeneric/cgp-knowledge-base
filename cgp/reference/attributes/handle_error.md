@@ -30,12 +30,12 @@ magic methods take these forms:
 
 The receiver decides which components the magic methods call. In a function with a receiver, every
 magic method raises and wraps through `CanRaiseErrorWithContext` and `CanWrapErrorWithContext`,
-which pass the context to the provider, so a raiser can add details the context holds, such as a
+which pass the context to the provider. A raiser can then add details the context holds, such as a
 session ID. In a function without one, every magic method goes through `CanRaiseError` and
 `CanWrapError`. A context whose raisers do not read the context wires the two components with a
 context to `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, which forward each call to the
-plain components, and each [error backend](../../../projects/error/README.md)'s aggregate provider,
-such as `UseAnyhowError`, does so for it.
+plain components. Each [error backend](../../../projects/error/README.md)'s aggregate provider, such
+as `UseAnyhowError`, wires them that way for the context.
 
 A formatted message is a [`FormattedArguments`](../types/formatted_arguments.md) in both kinds of
 function. It is raised and wrapped like any other source error, so the context's wiring decides how

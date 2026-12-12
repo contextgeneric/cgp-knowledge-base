@@ -93,7 +93,7 @@ nothing concrete about.
 A call made from a method with a receiver has the context at hand, and
 `CanRaiseErrorWithContext<SourceError>` and `CanWrapErrorWithContext<Detail>` serve it. Their
 methods, `raise_error_with_context` and `wrap_error_with_context`, take `&self`, so their providers
-can read the context while they build or enrich the error.
+can read the context as they build or enrich the error.
 [`#[handle_error]`](../reference/attributes/handle_error.md) calls them in a function with a
 receiver. A context whose providers have no use for the context forwards them to the plain
 operations through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`.
@@ -193,11 +193,11 @@ source type in its table.
 
 ## Details from the context
 
-A raiser for the components with a context reads the context that raised an error, which is how an
-application adds a session ID or the current action to every message. `raise_error_with_context`
-takes `&self`, so the provider reads the context from its receiver. The pattern is a higher-order
-provider that builds a new message from the context and defers to an inner raiser with a context,
-such as `RaiseErrorWithoutContext`, which reaches the backend's raiser:
+A raiser for the components with a context reads the context that raised an error. An application
+adds a session ID or the current action to every message this way. `raise_error_with_context` takes
+`&self`, so the provider reads the context from its receiver. The pattern is a higher-order provider
+that builds a new message from the context and defers to an inner raiser with a context, such as
+`RaiseErrorWithoutContext`, which reaches the backend's raiser:
 
 ```rust
 #[cgp_impl(new WithSession<Inner>)]

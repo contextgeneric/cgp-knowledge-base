@@ -14,9 +14,9 @@ format at all.
 [`#[handle_error]`](../attributes/handle_error.md)'s magic methods build a `FormattedArguments` for
 every formatted message, in a function with a receiver and in one without. In a function with a
 receiver, the call that carries the message also passes the context, through
-[`CanRaiseErrorWithContext` and `CanWrapErrorWithContext`](../components/can_raise_error.md), so a
-raiser that adds details from the context, such as a session or a request ID, reads them from its
-own receiver rather than from the message.
+[`CanRaiseErrorWithContext` and `CanWrapErrorWithContext`](../components/can_raise_error.md). A
+raiser that adds details from the context, such as a session or a request ID, therefore reads them
+from its own receiver rather than from the message.
 
 `FormattedArguments` implements neither `Display` nor `core::error::Error`, and says so through the
 [kind traits](../traits/impl_kind.md), so one provider can serve it beside every standard error.

@@ -62,9 +62,9 @@ delegate_components! {
 
 A context in `DefaultNamespace` wires it as `@cgp.core.error: UseAnyhowError`, and a
 `#[handle_error]` function then raises and wraps through the raise role whether or not it has a
-receiver. The table is keyed by bare component keys and joins no namespace: the namespace entry
+receiver. The table is keyed by bare component keys and joins no namespace. The namespace entry
 finds each component in it by its bare key, and a context outside a namespace names the aggregate
-under each key instead. The aggregate leaves the formatting roles out: a context that routes source
+under each key instead. The aggregate leaves the formatting roles out. A context that routes source
 types to them opens its raiser and names the aggregate only under the keys it does not route, as
 [choosing-a-backend.md](guides/choosing-a-backend.md#routing-each-source-type) shows.
 

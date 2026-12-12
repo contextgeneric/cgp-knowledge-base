@@ -79,9 +79,9 @@ delegate_components! {
 }
 ```
 
-The `open` statement dispatches per source or detail type, which is the usual form once a context
-raises sources that the aggregate's raise provider rejects, such as a `String`. The context then
-names the aggregate only under the keys it does not route per type, so the aggregate still sets the
+The `open` statement dispatches per source or detail type. It is the usual form once a context
+raises a source that the aggregate's raise provider rejects, such as a `String`. The context then
+names the aggregate only under the keys it does not route per type. The aggregate still sets the
 error type and forwards the calls with a receiver to the context's own raiser and wrapper:
 
 ```rust
@@ -105,9 +105,9 @@ delegate_components! {
 An opened raiser looks up every source type in the table, so a context whose code uses
 `#[handle_error]` gives the formatted message an entry of its own, as the last raiser entry above
 does. Without it, a call of a function that raises a message fails with `E0599`, naming the bounds
-its context does not satisfy. A context that wires the providers by key without the aggregate
-wires the components with a context too, to `RaiseErrorWithoutContext` and
-`WrapErrorWithoutContext`, since a `#[handle_error]` function with a receiver raises through them.
+its context does not satisfy. A context that wires the providers by key without the aggregate also
+wires the components with a context, to `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`,
+because a `#[handle_error]` function with a receiver raises through them.
 
 A context that joins `DefaultNamespace` and routes per type writes the same entries by the path the
 error components register under, and leaves out `@cgp.core.error: UseAnyhowError`, since that entry

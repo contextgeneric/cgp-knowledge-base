@@ -20,7 +20,7 @@ motions: raise a foreign error into the abstract one, then wrap context onto it 
 
 `CanRaiseErrorWithContext` and `CanWrapErrorWithContext` serve a call made from a method with a
 receiver, which has the context at hand. Their methods take `&self`, so a provider can read the
-context while it builds or enriches the error, such as to add a session ID or the current action.
+context as it builds or enriches the error, such as to add a session ID or the current action.
 [`#[handle_error]`](../attributes/handle_error.md) calls them in a function with a receiver and the
 plain traits in one without. A context whose providers have no use for the context forwards both to
 the plain traits through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`.
