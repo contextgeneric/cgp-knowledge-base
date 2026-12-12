@@ -111,8 +111,8 @@ Each impl dispatches on the source's or the detail's kind, as the backends'
 [`IntoBoxedContext`](#intoboxedcontext), and a formatted message the `IsUnimplemented` one.
 
 Raising boxes the source, so `downcast_ref::<E>()` on the boxed error finds it and the error prints
-as the source prints. A formatted message, `FormattedArguments`, raises as
-a boxed `StringError` holding its text.
+as the source prints. A formatted message, `FormattedArguments`, raises as a boxed `StringError`
+holding its text.
 
 Wrapping converts the detail with `to_string`, or takes a message's text, and boxes a `WrapError`
 holding it and the wrapped error. The result downcasts to `WrapError`, prints the detail with `{}`,

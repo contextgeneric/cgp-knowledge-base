@@ -26,7 +26,7 @@ one the ecosystem's projects use.
 
 ## The pages
 
-Three walkthroughs, one architecture page, two guides, 15 reference pages, and the index: about 22.
+Three walkthroughs, one architecture page, two guides, 18 reference pages, and the index: about 25.
 
 - **Index** — from the [project README](../../projects/error/README.md): the table of the three
   crates, the four roles each fills, which to reach for first, and the route to the walkthroughs and

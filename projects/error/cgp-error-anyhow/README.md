@@ -74,10 +74,10 @@ pins that a raised `std::io::Error` still downcasts after wrapping.
 Three projects wire it, each documented in its own section:
 
 - **hypershell**: its namespace sets `UseAnyhowError`, the type provider's name in the 0.8.0 release
-  it takes, raises standard errors with
-  `RaiseAnyhowError` and two non-standard ones with `DebugAnyhowError`, and wraps every detail with
-  `DebugAnyhowError`; see [error handling](../../hypershell/architecture/error-handling.md). Its
-  prelude re-exports `cgp_error_anyhow::Error`.
+  it takes, raises standard errors with `RaiseAnyhowError` and two non-standard ones with
+  `DebugAnyhowError`, and wraps every detail with `DebugAnyhowError`; see
+  [error handling](../../hypershell/architecture/error-handling.md). Its prelude re-exports
+  `cgp_error_anyhow::Error`.
 - **cgp-serde**: three of its examples wire `UseAnyhowError`, as the 0.8.0 type provider, and
   `RaiseAnyhowError`; see
   [wiring a context](../../cgp-serde/guides/wiring-a-context.md).
