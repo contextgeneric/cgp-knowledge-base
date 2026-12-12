@@ -12,7 +12,7 @@ traits concrete.
   [sibling-projects.md](../../sibling-projects.md)
 - **Branch documented**: `main`
 - **Crates**: `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std`, all at 0.8.0
-- **Tracks**: `cgp`, through the `cgp-crates` workspace's dependency on it
+- **Tracks**: `cgp` 0.9.0
 - **Status**: Small and complete for what they cover; tested by each crate's own tests and by the
   unpublished `cgp-error-tests`
 
