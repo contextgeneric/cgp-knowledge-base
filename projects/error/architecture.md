@@ -188,10 +188,10 @@ the calls that build a report are `#[track_caller]` too: `RaiseEyreError`'s per-
 location passes through them to eyre. The generic `RaiseFrom` converts with `Into::into` as well, so
 it records the caller's line for an eyre context in the same way.
 
-Each crate depends on the `cgp` facade, as every crate in the `cgp-crates` repository does. It
-names the error components through `cgp::core::error`, and an application's example compiles in the
-crate's own doctests. The dependency must keep the name `cgp`, because CGP's macros emit paths
-through `::cgp`.
+Each crate depends on the `cgp` facade, as every crate in the `cgp-crates` repository does. The
+facade gives the crate the paths an application uses, so the crate names the error components
+through `cgp::core::error`, and its README's example compiles as its own doctest. The dependency
+must keep the name `cgp`, because CGP's macros emit paths through `::cgp`.
 
 ## Source
 
