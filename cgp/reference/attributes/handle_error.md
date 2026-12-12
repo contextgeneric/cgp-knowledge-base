@@ -345,8 +345,8 @@ fails with ``E0382 borrow of moved value: `self` `` on the magic method's `.`. T
 reference, or call the plain trait as above.
 
 **A `&mut self` method cannot return a borrow of `self` from a magic method.** The error arm borrows
-`self` for the context while the `Ok` value still borrows it, so a method that returns
-`self.next_entry().raise_error()` as a `Result<&mut Entry, Error>` fails with
+`self` for the context while the `Ok` value still borrows it, so on stable Rust a method that
+returns `self.next_entry().raise_error()` as a `Result<&mut Entry, Error>` fails with
 ``E0502 cannot borrow `self` as immutable because it is also borrowed as mutable`` on the magic
 method's `.`. The same call whose `Ok` value is used inside the method, after a `?`, compiles. Call
 the plain trait there, as `.map_err(Self::raise_error)` under `#[uses(CanRaiseError<E>)]`, or stop

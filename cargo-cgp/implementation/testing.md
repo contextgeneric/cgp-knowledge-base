@@ -123,7 +123,8 @@ The suite is a **custom test harness written in Rust**, in its own crate,
 whose `ui` target sets `harness = false` and provides its own `fn main`, the same shape as Clippy's
 `tests/compile-test.rs`. It is a full workspace member, so `cargo test` runs it. It shells out to
 `cargo` and `cargo-cgp` rather than linking the tool's libraries, and it expects a sibling `cgp`
-checkout at `../cgp`.
+checkout at `../cgp` and a sibling `cgp-crates` checkout at `../cgp-crates`, since the harness
+materializes every auxiliary crate at the start of a run, `cgp-test-error-std` among them.
 
 A fixture states what the harness must do through **directives**: line comments starting with `//@`.
 The seven are `//@aux-build: <crate>`, `//@rewrites-falsely: <reason>`,
@@ -161,6 +162,10 @@ These constraints shape the harness and are easy to break:
   into `target/ui-harness/aux/` once per run, writing its manifest from a template whose `cgp`
   dependency is a placeholder for the sibling checkout's path, and rewrites a worker's manifest
   only when its dependency set changes, so ordinary fixtures never disturb the cached `cgp` build.
+  A template may also name the sibling `cgp-crates` checkout through a second placeholder, as
+  `cgp-test-error-std` does for `cgp-error-std`. The crates in `cgp-crates` name `cgp` by Git, so
+  every worker's manifest patches that Git source to the sibling `cgp` checkout, and the build
+  compiles a single `cgp`.
   A fixture lists only the crates it uses directly, since cargo reaches an auxiliary crate's own
   auxiliary dependency through the materialized sibling it names by path. The rejection
   of `// @aux-build:` matters here: a dropped directive leaves a fixture that fails on an unresolved
@@ -174,12 +179,13 @@ These constraints shape the harness and are easy to break:
   `--verbose`.
 
 Normalization makes output independent of the machine. The `-q` flag removes cargo's progress lines.
-The `normalize` module rewrites paths to `$CGP`, `$DIR`, and `$SYSROOT`, replaces a crash report's
-thread id, host triple, and driver version with `$TID`, `$HOST`, and `$VERSION`, and drops cargo's
-`could not compile` summary and the note about a long type's temp file, which only the baseline
-prints, since it lacks `--verbose`. It also drops two flags from a crash report's compiler flags
-that record how the harness ran: `incremental=…`, because whether cargo passes it depends on the
-caller's `CARGO_INCREMENTAL`, which the workspace's CI sets to `0`, and `threads=…`, which the
+The `normalize` module rewrites paths to `$CGP`, `$CGP_CRATES`, `$DIR`, and `$SYSROOT`, handling
+the `cgp-crates` checkout first, since the `cgp` checkout's path is its prefix. It replaces a crash
+report's thread id, host triple, and driver version with `$TID`, `$HOST`, and `$VERSION`, and drops
+cargo's `could not compile` summary and the note about a long type's temp file, which only the
+baseline prints, since it lacks `--verbose`. It also drops two flags from a crash report's compiler
+flags that record how the harness ran: `incremental=…`, because whether cargo passes it depends on
+the caller's `CARGO_INCREMENTAL`, which the workspace's CI sets to `0`, and `threads=…`, which the
 [parallel mode](#parallel-runs) sets. The crash report keeps rustc's own version, so a toolchain
 bump still re-blesses it. The baseline alone also collapses each `Chars<…>` spine to `Chars<..>`,
 because plain rustc truncates it at a depth that varies between runs. `--print` shows the raw

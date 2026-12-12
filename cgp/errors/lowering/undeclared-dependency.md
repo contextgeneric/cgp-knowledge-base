@@ -152,12 +152,13 @@ Each shape has its own diagnostic:
   trait, which suggests a missing field, or `DelegateComponent<NameGetterComponent>` for a
   `#[cgp_getter]` component. The error can repeat, once for each place the compiler checks the
   bound.
-- **An untyped raise in a `#[handle_error]` body:** two `E0277` blocks for each magic method, both
-  "the trait bound `__Context__: CanRaiseError<_>` is not satisfied" with the caret on the magic
-  method's name and the source type left as `_`. One labels the unmet
-  `DelegateComponent<ErrorRaiserComponent>` and offers to restrict `__Context__` by it, spliced after
-  the `#[cgp_fn]` or `#[cgp_impl]` attribute; the other lists the types that implement
-  `IsProviderFor`.
+- **An untyped raise in a `#[handle_error]` body:** one `E0277` block for each magic method, "the
+  trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied" in a function with a
+  receiver, with the caret on the magic method's name and the source type left as `_`. Its help
+  points at the component's `#[cgp_component]` and labels the unmet
+  `DelegateComponent<ErrorRaiserWithContextComponent>`, `IsProviderFor`, and provider-trait
+  requirements. A function without a receiver names `CanRaiseError<_>` and `ErrorRaiserComponent`
+  instead.
 
 ## Where the root cause is
 
@@ -244,8 +245,8 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
 - **A trait with a lifetime or const parameter:** the `[CGP-E030]` and `[CGP-E031]` helps write only
   type arguments, so the header stands without one.
 - **An untyped raise in a `#[handle_error]` body:** the tool leaves the `E0277` on
-  `__Context__: CanRaiseError<_>` as `rustc` wrote it, so nothing names the source type or the
-  attribute's list.
+  `__Context__: CanRaiseErrorWithContext<_>`, or `CanRaiseError<_>` without a receiver, as `rustc`
+  wrote it, so nothing names the source type or the attribute's list.
 - **A provider called by its own path:** a provider body calling another provider directly,
   `WidthArea::area(self)`, without declaring what that provider requires of the context, keeps
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so

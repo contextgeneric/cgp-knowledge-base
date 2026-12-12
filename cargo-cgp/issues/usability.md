@@ -183,9 +183,10 @@ reading of the compiler's state the tool does not have:
   and on its own the overflow keeps rustc's wording
   ([`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)).
 - **An untyped raise in a `#[handle_error]` body:** an untyped `.raise_error()` whose source type
-  nothing declares keeps rustc's `E0277` on `__Context__: CanRaiseError<_>`, with the source type as
-  `_`, where an explicit `Self::raise_error(…)` gets `[CGP-E030]` and a `#[uses(CanRaiseError<…>)]`
-  help; nothing names the attribute's list or the type the `Result` holds
+  nothing declares keeps rustc's `E0277` on `__Context__: CanRaiseErrorWithContext<_>`, or
+  `CanRaiseError<_>` in a function without a receiver, with the source type as `_`, where an
+  explicit `Self::raise_error(…)` gets `[CGP-E030]` and a `#[uses(CanRaiseError<…>)]` help; nothing
+  names the attribute's list or the type the `Result` holds
   ([`untyped_raise_without_source`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_without_source.rs)).
 - **A turbofish type declared in a `#[handle_error]` body:** the `E0425` "cannot find type" lands on
   a type the body declares, because the macro copies the turbofish into a bound outside the body, and
