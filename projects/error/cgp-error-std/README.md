@@ -6,13 +6,13 @@ to it, together with the two error types those providers build. It needs nothing
 it suits a library or a `no_std` context that wants an open-ended error type.
 
 - **Source**:
-  [`crates/standalone/error/cgp-error-std/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/cgp-error-std)
-  in the `cgp` repository, on `main`; see
+  [`crates/error/cgp-error-std/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-std)
+  in the `cgp-crates` repository, on `main`; see
   [which revision](../README.md#which-revision-these-documents-describe)
-- **Crate**: `cgp-error-std` 0.8.0, depending only on `cgp-core`
+- **Crate**: `cgp-error-std` 0.8.0, depending only on `cgp`
 - **`no_std`**: yes, with `alloc`
-- **Tests**: the `std_*` files, `readme_std.rs`, and the shared files of the `error_backends`
-  target that [testing.md](testing.md) lists
+- **Tests**: the crate's own `tests/`, its README's doctest, and the shared files of `cgp-error-tests`
+  that [testing.md](testing.md) lists
 
 ## What it provides
 

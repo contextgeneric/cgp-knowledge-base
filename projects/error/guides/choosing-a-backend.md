@@ -122,19 +122,19 @@ check_components! {
 
 A project that uses a backend from crates.io is tested against a local change to the crates through
 its workspace's `[patch.crates-io]` section, never by rewriting its dependency lines. Override `cgp`
-together with the backend, because the backend's `cgp-core` must be the same copy the project's
-`cgp` uses. Patching the backend alone leaves two copies of the CGP crates in the graph, and a probe
+together with the backend, because the backend's `cgp` must be the same copy the project's `cgp`
+uses. Patching the backend alone leaves two copies of the CGP crates in the graph, and a probe
 that did so failed with `E0599` on `raise_error`, with rustc noting "there are multiple different
 versions of crate `cgp_error` in the dependency graph":
 
 ```toml
 [patch.crates-io]
 cgp              = { path = "../cgp/crates/main/cgp" }
-cgp-error-anyhow = { path = "../cgp/crates/standalone/error/cgp-error-anyhow" }
+cgp-error-anyhow = { path = "../cgp-crates/crates/error/cgp-error-anyhow" }
 ```
 
-Use local paths while the change is being tested and switch the same entries to the `cgp` git
-repository when the change is committed. When the change raises a minimum dependency version, the
+Use local paths while the change is being tested and switch the same entries to the `cgp` and
+`cgp-crates` git repositories when the change is committed. When the change raises a minimum dependency version, the
 project's lockfile may pin an older one and fail to resolve until `cargo update -p <crate>` moves
 it.
 

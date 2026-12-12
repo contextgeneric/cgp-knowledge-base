@@ -7,8 +7,7 @@ smallest of the four sections, and the one a reader of the error-handling pages 
 
 - **Planned URL** — `https://contextgeneric.dev/docs/projects/error-backends/`
 - **Ports** — [projects/error/](../../projects/error/README.md)
-- **Repository** — [`cgp`](https://github.com/contextgeneric/cgp), under `crates/standalone/error/`
-  on `main`
+- **Repository** — [`cgp-crates`](https://github.com/contextgeneric/cgp-crates), under `crates/error/` on `main`
 - **Status** — planned; no page written
 
 ## What it covers
@@ -72,12 +71,13 @@ each crate README's example, which the walkthroughs quote.
 [cgp-error-anyhow/README.md](../../projects/error/cgp-error-anyhow/README.md#what-it-provides) quotes a
 wiring and its printed error. The [eyre](../../projects/error/cgp-error-eyre/README.md) and
 [std](../../projects/error/cgp-error-std/README.md) records say only that the wiring is the same with
-their names, so each needs its README's example quoted with the output its `readme_eyre.rs` or
-`readme_std.rs` test produced: for eyre, the report with its `Location:` section, and for std, the
-chain printed with `{}` and with `{:#}`. Those outputs distinguish the three walkthroughs.
+their names, so each needs its README's example quoted with the output its doctest produced: for
+eyre, the report with its `Location:` section, and for std, the chain printed with `{}` and with
+`{:#}`. Those outputs distinguish the three walkthroughs.
 
-**The release condition is the `cgp` release itself.** The crates ship from the `cgp` repository at the
-same version, so the pages are written against the source and published once 0.8.0 is on crates.io.
+**The release condition is the crates' own release.** The crates ship from the `cgp-crates`
+repository, so the pages are written against its source and published once the release is on
+crates.io.
 
 ## Links into the section
 

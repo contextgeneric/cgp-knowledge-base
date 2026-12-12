@@ -6,20 +6,21 @@ the providers that raise errors into it and add detail to it. Generic code is wr
 `HasErrorType`, `CanRaiseError`, and `CanWrapError`; a backend is what a context wires to make those
 traits concrete.
 
-- **Repository**: <https://github.com/contextgeneric/cgp>, under
-  [`crates/standalone/error/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error)
-- **Local checkout**: `../cgp/crates/standalone/error`, per
+- **Repository**: <https://github.com/contextgeneric/cgp-crates>, under
+  [`crates/error/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error)
+- **Local checkout**: `../cgp-crates/crates/error`, per
   [sibling-projects.md](../../sibling-projects.md)
 - **Branch documented**: `main`
 - **Crates**: `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std`, all at 0.8.0
-- **Tracks**: `cgp` 0.8.0, through a path dependency on `cgp-core`
-- **Status**: Small and complete for what they cover; tested by the `error_backends` target of
-  `cgp-tests`
+- **Tracks**: `cgp`, through the `cgp-crates` workspace's dependency on it
+- **Status**: Small and complete for what they cover; tested by each crate's own tests and by the
+  unpublished `cgp-error-tests`
 
 ## What they are
 
-The crates live in the `cgp` repository but are not part of the `cgp` crate: an application adds the
-one it wants as a separate dependency, and nothing in `cgp` depends on them. So they are documented
+The crates live in the `cgp-crates` repository, beside the logging backends, and are not part of the
+`cgp` crate: an application adds the one it wants as a separate dependency, and nothing in `cgp`
+depends on them. So they are documented
 here as a project of their own rather than under [cgp/](../../cgp/README.md), which documents the
 traits they implement. The traits, the in-tree generic providers such as `RaiseFrom` and
 `DebugError`, and the idea of treating the error type as a wiring decision all belong to
@@ -45,32 +46,28 @@ or `Display` value into a message, where the last three also wrap a detail onto 
 
 ## Which revision these documents describe
 
-These documents describe the crates on the `cgp` repository's `main` branch as release 0.8.0, per
-the
-base's [rule on versions](../../AGENTS.md#document-official-versions). Source links point at `main`, which is the branch
-[sibling-projects.md](../../sibling-projects.md) records for this project.
+These documents describe the crates on the `cgp-crates` repository's `main` branch, per the base's
+[rule on versions](../../AGENTS.md#document-official-versions). Source links point at `main`, which
+is the branch [sibling-projects.md](../../sibling-projects.md) records for this project.
 
 ## Building and testing
 
-The crates are members of the `cgp` workspace, so they build with it: stable Rust 1.89 or later, the
-2024 edition, and the toolchain pinned in the workspace's `rust-toolchain.toml`. Each depends on
-`cgp-core` under the name `cgp`, because the CGP macros emit paths through `::cgp`. For the same
-reason the example in each crate's README is marked `ignore` rather than run as a doctest: in the
-crate's own doctests `cgp` names `cgp-core`, which has no `core` module, while the example imports
-from the `cgp` facade the way an application does. The tests live in the `cgp-tests` crate's
-`error_backends` target and run with the rest of the suite, which CI runs through `cargo nextest`;
-each crate's `testing.md` says what they pin. So that the README examples are still checked, the
-`cgp-tests` build script reads each README, turns its `ignore` block into a test module, and the
-`readme_anyhow.rs`, `readme_eyre.rs`, and `readme_std.rs` files include it, which keeps the README
-the only copy of its example.
+The crates are members of the `cgp-crates` workspace, so they build with it: stable Rust 1.89 or
+later, the 2024 edition, and the toolchain pinned in the workspace's `rust-toolchain.toml`. Each
+depends on the `cgp` facade, as an application does, so the example in each crate's README runs as
+the crate's doctest and stays the only copy of its example. Each crate's own tests live in its
+`tests/` directory, and the tests that run all three backends side by side live in the unpublished
+`crates/tests/cgp-error-tests`; each crate's `testing.md` says what they pin. CI runs them with the
+rest of the workspace, and checks each backend in a build of its own.
 
-These documents were verified against the `cgp` source on `main` at commit `bc5febb`, with `rustc`
-1.98.1: the `error_backends` target passes, and clippy is clean for the three crates and `cgp-tests`
-in both CI configurations (`--all-features` and `--no-default-features`, with `-D warnings`). One
+These documents were verified against the `cgp-crates` source on `main` at commit `a8b16b3`, with
+`rustc` 1.98.1: every command of the repository's CI passes, which are rustfmt, Clippy with
+`-D warnings`, the tests with the three README doctests, each backend alone, the docs, and the check
+on Rust 1.89. One
 claim could not be checked by building: that `cgp-error-anyhow` and `cgp-error-std` compile for a
 target without `std`, because no such target was installed. The `no_std` column above therefore
-rests on the crates' source and on anyhow declaring itself `no_std`, and the `cgp` repository's CI
-does not build any crate for a bare-metal target either.
+rests on the crates' source and on anyhow declaring itself `no_std`, and the repository's CI does
+not build any crate for a bare-metal target either.
 
 ## Confirmed gaps
 

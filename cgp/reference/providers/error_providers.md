@@ -316,7 +316,7 @@ These constructs are the ones the error providers work with:
   `CanRaiseError`/`CanWrapError`/`HasErrorType` consumer traits they build on are in
   [crates/core/cgp-error/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-error/src/).
 - The standalone backend counterparts are in
-  [crates/standalone/error/](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/),
+  [crates/error/](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/) of the `cgp-crates` repository,
   documented in [projects/error/](../../../projects/error/README.md).
 
 ## Public pages derived from this document

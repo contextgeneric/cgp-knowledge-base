@@ -249,7 +249,8 @@ The behavioral tests confirm the generated wiring works:
   type argument, and computes an area at run time.
 - [generic_components/component_lifetime.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/component_lifetime.rs)
   wires the lifetime-carrying component and passes `check_components!`.
-- [error_backends/eyre_location.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_backends/eyre_location.rs)
+- [`cgp-error-eyre`'s eyre_location.rs](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/tests/integration/eyre_location.rs),
+  in the `cgp-crates` repository,
   checks that a method attribute reaches every generated impl: `CanRaiseError::raise_error` is
   `#[track_caller]`, the macro copies the attribute onto the provider trait's declaration, and an
   eyre report raised through plain, `open`, and namespace-path wiring records the test's own line as

@@ -118,7 +118,7 @@ The generic providers in `cgp-error-extra` already cover two of the four roles.
 through `From`. `RaiseFrom` goes one step further: through the reflexive `From<T> for T` it also
 re-raises a value that is already the context's error, which the backend raisers cannot, because
 neither `anyhow::Error`, `eyre::Report`, nor a boxed `dyn Error` is itself a standard error. The
-`error_backends` tests pin both facts. What a backend adds is the rest:
+`generic_equivalents.rs` test of `cgp-error-anyhow` pins both facts. What a backend adds is the rest:
 
 - **Attaching a detail.** No generic provider stores a detail in the error by itself:
   `DiscardDetail` drops it, and the generic `DebugError` and `DisplayError` format it and forward
@@ -188,14 +188,15 @@ the calls that build a report are `#[track_caller]` too: `RaiseEyreError`'s per-
 location passes through them to eyre. The generic `RaiseFrom` converts with `Into::into` as well, so
 it records the caller's line for an eyre context in the same way.
 
-Each crate depends on `cgp-core` under the name `cgp` rather than on the `cgp` facade, which keeps
-`cgp-extra` out of its build. The name matters because CGP's macros emit paths through `::cgp`.
+Each crate depends on the `cgp` facade, as every crate in the `cgp-crates` repository does, so it
+names the error components through `cgp::core::error` and an application's example compiles in the
+crate's own doctests. The name matters because CGP's macros emit paths through `::cgp`.
 
 ## Source
 
-- [`crates/standalone/error/cgp-error-anyhow/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/cgp-error-anyhow)
-- [`crates/standalone/error/cgp-error-eyre/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/cgp-error-eyre)
-- [`crates/standalone/error/cgp-error-std/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/cgp-error-std)
+- [`crates/error/cgp-error-anyhow/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-anyhow)
+- [`crates/error/cgp-error-eyre/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-eyre)
+- [`crates/error/cgp-error-std/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-std)
 - [`crates/core/cgp-error/src/traits/`](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-error/src/traits):
   the components the providers implement
 

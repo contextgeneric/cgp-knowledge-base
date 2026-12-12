@@ -187,7 +187,7 @@ and one with an error backend:
   method named `wrap_error`.
 - [error_handling/context_details.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/error_handling/context_details.rs)
   raises a message from a context that borrows, through a higher-order raiser that adds the context's
-  session before `RaiseAnyhowError` raises it.
+  session before `DisplayError` raises it as a `String`.
 
 Build checks outside the integration targets cover the expansion:
 

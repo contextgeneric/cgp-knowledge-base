@@ -300,15 +300,15 @@ so a nested `WrapError` contributes its detail alone and the walk continues past
 
 ## Source
 
-- [`src/lib.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/lib.rs):
+- [`src/lib.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/lib.rs):
   the re-exports
-- [`src/types/error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/types/error.rs)
-- [`src/types/string.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/types/string.rs)
-- [`src/types/wrap.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/types/wrap.rs)
-- [`src/impls/use_boxed.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/impls/use_boxed.rs)
-- [`src/impls/raise_boxed.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/impls/raise_boxed.rs)
-- [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/impls/debug_error.rs)
-- [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-std/src/impls/display_error.rs)
+- [`src/types/error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/types/error.rs)
+- [`src/types/string.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/types/string.rs)
+- [`src/types/wrap.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/types/wrap.rs)
+- [`src/impls/use_boxed.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/impls/use_boxed.rs)
+- [`src/impls/raise_boxed.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/impls/raise_boxed.rs)
+- [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/impls/debug_error.rs)
+- [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/impls/display_error.rs)
 
 **Public material derived from this:** the crate's README, and the item docs in its source, and one
 page per construct under `std/` in the planned

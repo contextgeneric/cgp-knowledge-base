@@ -5,14 +5,14 @@ providers that raise errors into it and add context to it. It is the backend the
 projects wire, and the one to reach for first.
 
 - **Source**:
-  [`crates/standalone/error/cgp-error-anyhow/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/cgp-error-anyhow)
-  in the `cgp` repository, on `main`; see
+  [`crates/error/cgp-error-anyhow/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-anyhow)
+  in the `cgp-crates` repository, on `main`; see
   [which revision](../README.md#which-revision-these-documents-describe)
-- **Crate**: `cgp-error-anyhow` 0.8.0, depending on `cgp-core` and `anyhow` 1.0.104 without
+- **Crate**: `cgp-error-anyhow` 0.8.0, depending on `cgp` and `anyhow` 1.0.104 without
   default features
 - **`no_std`**: yes, using anyhow's `no_std` mode
-- **Tests**: the `anyhow_*` files, `readme_anyhow.rs`, and the shared files of the
-  `error_backends` target that [testing.md](testing.md) lists
+- **Tests**: the crate's own `tests/`, its README's doctest, and the shared files of `cgp-error-tests`
+  that [testing.md](testing.md) lists
 
 ## What it provides
 
@@ -62,7 +62,7 @@ delegate_components! {
 With that wiring, `App.parse_port("")` fails with an error whose `{}` is `no port given`, and
 `App.parse_port("80a")` with one whose `{:#}` is
 `invalid port "80a": invalid digit found in string`. This is the example in the crate's own README,
-which asserts both forms and which `readme_anyhow.rs` compiles and runs. `anyhow_raise_and_wrap.rs`
+which asserts both forms and runs as the crate's doctest. `anyhow_raise_and_wrap.rs`
 pins that a raised `std::io::Error` still downcasts after wrapping.
 
 ## Who uses it

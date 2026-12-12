@@ -252,14 +252,14 @@ accepts a borrowed detail.
 
 ## Source
 
-- [`Cargo.toml`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-eyre/Cargo.toml):
+- [`Cargo.toml`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/Cargo.toml):
   the eyre features and why
-- [`src/lib.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-eyre/src/lib.rs):
+- [`src/lib.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/lib.rs):
   the re-exports
-- [`src/impls/use_eyre_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-eyre/src/impls/use_eyre_error.rs)
-- [`src/impls/raise_eyre_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-eyre/src/impls/raise_eyre_error.rs)
-- [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-eyre/src/impls/debug_error.rs)
-- [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-eyre/src/impls/display_error.rs)
+- [`src/impls/use_eyre_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/use_eyre_error.rs)
+- [`src/impls/raise_eyre_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/raise_eyre_error.rs)
+- [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/debug_error.rs)
+- [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-eyre/src/impls/display_error.rs)
 
 **Public material derived from this:** the crate's README, and the item docs in its source, and one
 page per provider under `eyre/` in the planned

@@ -129,5 +129,5 @@ These constructs are the ones `HasErrorType` works with:
   and the underlying `HasType`/`TypeProvider`/`UseType` definitions are in
   [crates/core/cgp-type/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-type/src/).
 - The pluggable concrete error backends are in
-  [crates/standalone/error/](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/),
+  [crates/error/](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/) of the `cgp-crates` repository,
   documented in [projects/error/](../../../projects/error/README.md).

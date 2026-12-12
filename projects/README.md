@@ -66,8 +66,8 @@ not.
   `main` branch, with all five subprojects written.
 - [error/](error/README.md): the error backends `cgp-error-anyhow`, `cgp-error-eyre`, and
   `cgp-error-std`, which each make one concrete type a context's abstract error. Documented with one
-  subdirectory per crate and a shared architecture and guides, against the `cgp` repository's `main`
-  branch, where they live under `crates/standalone/error/`.
+  subdirectory per crate and a shared architecture and guides, against the `cgp-crates` repository's
+  `main` branch, where they live under `crates/error/`.
 - [log/](log/README.md): the logging backends `cgp-log-tracing`, `cgp-log-log`, and `cgp-log-slog`,
   which each send a context's log calls to one logging library. Documented with one subdirectory per
   crate and a shared architecture and guide, against the `cgp-crates` repository's `main` branch,

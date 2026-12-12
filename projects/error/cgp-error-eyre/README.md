@@ -5,14 +5,14 @@ providers that raise errors into it and add context to it. It suits an applicati
 customizable reports; no project in the ecosystem wires it yet.
 
 - **Source**:
-  [`crates/standalone/error/cgp-error-eyre/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/cgp-error-eyre)
-  in the `cgp` repository, on `main`; see
+  [`crates/error/cgp-error-eyre/`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-eyre)
+  in the `cgp-crates` repository, on `main`; see
   [which revision](../README.md#which-revision-these-documents-describe)
-- **Crate**: `cgp-error-eyre` 0.8.0, depending on `cgp-core` and `eyre` 0.6.14 with the
+- **Crate**: `cgp-error-eyre` 0.8.0, depending on `cgp` and `eyre` 0.6.14 with the
   `auto-install` and `track-caller` features
 - **`no_std`**: no, because eyre requires `std`
-- **Tests**: the `eyre_*` files, `readme_eyre.rs`, and the shared files of the `error_backends`
-  target that [testing.md](testing.md) lists
+- **Tests**: the crate's own `tests/`, its README's doctest, and the shared files of `cgp-error-tests`
+  that [testing.md](testing.md) lists
 
 ## What it provides
 

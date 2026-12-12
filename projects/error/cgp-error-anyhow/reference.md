@@ -246,12 +246,12 @@ detail that `RaiseAnyhowError` would reject.
 
 ## Source
 
-- [`src/lib.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-anyhow/src/lib.rs):
+- [`src/lib.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/lib.rs):
   the re-exports
-- [`src/impls/use_anyhow_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-anyhow/src/impls/use_anyhow_error.rs)
-- [`src/impls/raise_anyhow_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-anyhow/src/impls/raise_anyhow_error.rs)
-- [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-anyhow/src/impls/debug_error.rs)
-- [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/standalone/error/cgp-error-anyhow/src/impls/display_error.rs)
+- [`src/impls/use_anyhow_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/use_anyhow_error.rs)
+- [`src/impls/raise_anyhow_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/raise_anyhow_error.rs)
+- [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/debug_error.rs)
+- [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/display_error.rs)
 
 **Public material derived from this:** the crate's README, and the item docs in its source, and one
 page per provider under `anyhow/` in the planned

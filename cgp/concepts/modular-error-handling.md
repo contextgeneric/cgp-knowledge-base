@@ -307,5 +307,5 @@ The abstract error type and the raising and wrapping traits are defined in
 the generic strategy providers are in
 [crates/extra/cgp-error-extra/src/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-error-extra/src/),
 and the pluggable concrete backends in
-[crates/standalone/error/](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/),
+[crates/error/](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/) of the `cgp-crates` repository,
 documented in [projects/error/](../../projects/error/README.md).

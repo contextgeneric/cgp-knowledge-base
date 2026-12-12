@@ -163,7 +163,7 @@ These constructs are the ones `CanRaiseError` and `CanWrapError` work with:
 - Both build on `HasErrorType` from
   [crates/core/cgp-error/src/traits/has_error_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/traits/has_error_type.rs).
 - The pluggable providers that implement them live in
-  [crates/standalone/error/](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/),
+  [crates/error/](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/) of the `cgp-crates` repository,
   documented in [projects/error/](../../../projects/error/README.md).
 
 ## Public pages derived from this document
