@@ -295,7 +295,7 @@ pub fn check_twice(&self, code: u32) -> Result<u32, Error> {
 
 `App { name: "app".to_owned() }.check_twice(7)` returns
 `Err("[app] checking 7 twice: [app] code 7")`: `raise_error!` raises the message through
-`FormatMessage`, which reads the context's name, and `.wrap_error` wraps the abstract error that
+`FormatMessage`, which reads the context's name. `.wrap_error` then wraps the abstract error that
 `check_code` returned, rather than raising it again. A context whose raisers ignore the context
 wires `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` instead, as
 [`CanRaiseError`](../components/can_raise_error.md#examples) shows.

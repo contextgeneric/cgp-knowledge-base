@@ -233,12 +233,12 @@ delegate_components! {
 ```
 
 The context uses `WithSession` by opening its raiser component with a context and routing
-`FormattedArguments` to it, so every other source type it raises with a receiver needs an entry of
-its own. The inner bound is higher-ranked because the new message borrows a
-`format_args!` that lives only for the call, shorter than the impl's `'a`. The context may itself
-borrow, since the bound a magic method adds quantifies over the message's lifetime alone. A function
-on this `App` that raises `raise_error!("no entry {key:?}")` for the key `host`, on a context whose
-session is `s-42`, fails with `[session s-42] no entry "host"`.
+`FormattedArguments` to it. Every other source type it raises with a receiver then needs an entry of
+its own. The inner bound is higher-ranked because the new message borrows a `format_args!` that
+lives only for the call, shorter than the impl's `'a`. The context may itself borrow, since the
+bound a magic method adds quantifies over the message's lifetime alone. A function on this `App`
+that raises `raise_error!("no entry {key:?}")` for the key `host`, on a context whose session is
+`s-42`, fails with `[session s-42] no entry "host"`.
 
 ## Dispatching per source error type
 

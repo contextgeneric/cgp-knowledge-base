@@ -105,7 +105,7 @@ delegate_components! {
 
 The `App` context, an environmental context that holds the session, then raises
 `app.raise_error_with_context(FormattedArguments::new(format_args!("disk full")))` as
-`"[session 7] disk full"` for a session of 7, and a `#[handle_error]` method on it raises its
+`"[session 7] disk full"` for a session of 7. A `#[handle_error]` method on it raises its
 `raise_error!` messages the same way.
 
 ## Related constructs

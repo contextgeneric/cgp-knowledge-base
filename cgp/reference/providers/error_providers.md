@@ -240,8 +240,8 @@ name it directly.
 [components with a context](../components/can_raise_error.md), `ErrorRaiserWithContext` and
 `ErrorWrapperWithContext`, by calling the context's own `CanRaiseError` and `CanWrapError` and
 discarding the context. A context whose raisers and wrappers do not read the context wires them
-beside its plain raiser and wrapper, so a `#[handle_error]` function with a receiver raises through
-the same providers as one without:
+beside its plain raiser and wrapper. A `#[handle_error]` function with a receiver then raises
+through the same providers as one without:
 
 ```rust
 #[cgp_impl(RaiseErrorWithoutContext)]
