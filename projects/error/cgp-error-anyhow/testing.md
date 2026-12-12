@@ -1,7 +1,7 @@
 # Testing cgp-error-anyhow
 
 The crate's own tests live in its `tests/` directory, and the tests that run all three backends side
-by side live in the unpublished `cgp-error-tests`; both run with the rest of the `cgp-crates`
+by side live in the unpublished `cgp-error-tests`. Both run with the rest of the `cgp-crates`
 workspace. Each file that wires a context also
 asserts the wiring with `check_components!`, and checks at runtime what the raised and wrapped
 errors print and whether the source survives.

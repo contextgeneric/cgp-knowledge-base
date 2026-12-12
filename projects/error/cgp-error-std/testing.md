@@ -1,7 +1,7 @@
 # Testing cgp-error-std
 
 The crate's own tests live in its `tests/` directory, and the tests that run all three backends side
-by side live in the unpublished `cgp-error-tests`; both run with the rest of the `cgp-crates`
+by side live in the unpublished `cgp-error-tests`. Both run with the rest of the `cgp-crates`
 workspace.
 
 ## What the tests pin

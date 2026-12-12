@@ -57,11 +57,11 @@ later, the 2024 edition, and the toolchain pinned in the workspace's `rust-toolc
 depends on the `cgp` facade, as an application does, so the example in each crate's README runs as
 the crate's doctest and stays the only copy of its example. Each crate's own tests live in its
 `tests/` directory, and the tests that run all three backends side by side live in the unpublished
-`crates/tests/cgp-error-tests`; each crate's `testing.md` says what they pin. CI runs them with the
+`crates/tests/cgp-error-tests`. Each crate's `testing.md` says what they pin. CI runs them with the
 rest of the workspace, and checks each backend in a build of its own.
 
 These documents were verified against the `cgp-crates` source on `main` at commit `a8b16b3`, with
-`rustc` 1.98.1: every command of the repository's CI passes, which are rustfmt, Clippy with
+`rustc` 1.98.1, and every command of the repository's CI passes: rustfmt, Clippy with
 `-D warnings`, the tests with the three README doctests, each backend alone, the docs, and the check
 on Rust 1.89. One
 claim could not be checked by building: that `cgp-error-anyhow` and `cgp-error-std` compile for a

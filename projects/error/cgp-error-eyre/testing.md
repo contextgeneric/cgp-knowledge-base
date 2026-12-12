@@ -1,7 +1,7 @@
 # Testing cgp-error-eyre
 
 The crate's own tests live in its `tests/` directory, and the tests that run all three backends side
-by side live in the unpublished `cgp-error-tests`; both run with the rest of the `cgp-crates`
+by side live in the unpublished `cgp-error-tests`. Both run with the rest of the `cgp-crates`
 workspace. No test in either crate calls `eyre::set_hook`, so every eyre test also checks that the
 crate's `auto-install` feature supplies a handler: with the feature removed, every test that builds
 an eyre report fails with the handler panic.
