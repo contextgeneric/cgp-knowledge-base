@@ -122,8 +122,8 @@ pins it, which is accepted on `#[cgp_fn]` and `#[cgp_impl]` and rejected on `#[c
 `open` is a contextual keyword, read only when another identifier follows it, so a type named `open`
 stays a plain import; an open import takes no `= Type`, and only an open import takes the type's own
 `GenericArgs`, Rust's angle-bracketed arguments, type and const ones alone, which name one instance
-of a generic associated type. An empty braced list parses: it imports no
-names but still adds the trait's bound.
+of a generic associated type. An empty braced list parses: it imports no names but still adds the
+trait's bound.
 
 ## Expansion
 
@@ -310,9 +310,9 @@ not substituted in a pin's right-hand side is the pinned alias itself, so a self
 ### Grounding and order
 
 Grounding reaches a trait's own generic arguments, an `in Context` clause, and an open import's own
-arguments, since each ends up inside an emitted `<Context as Trait<Args…>>::Assoc<Own…>` path or an
-open import's alias. So an alias may parameterize the
-trait it is imported from: `#[use_type(HasDbType.Db, HasPoolType<Db>.Pool)]` projects against
+type arguments, since each ends up inside an emitted `<Context as Trait<Args…>>::Assoc<Own…>` path
+or an open import's alias. So an alias may parameterize the trait it is imported from:
+`#[use_type(HasDbType.Db, HasPoolType<Db>.Pool)]` projects against
 `HasPoolType<<Self as HasDbType>::Db>`, in the rewritten signature and the added supertrait alike.
 This composes with a pin, so `#[use_type(HasDbType.Db, HasPoolType<Db>.{Pool = u32})]` emits
 `Self: HasPoolType<<Self as HasDbType>::Db, Pool = u32>`.

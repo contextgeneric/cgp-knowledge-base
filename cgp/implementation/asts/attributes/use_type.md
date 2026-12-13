@@ -38,9 +38,10 @@ reads an optional `open`, then the identifier, then an open import's angle-brack
 optionally `as <ident>`, then optionally `= <type>`, so the grammar is
 `open Ident GenericArgs? (as Ident)?` or `Ident (as Ident)? (= Type)?`. `open` is a contextual
 keyword: the parser takes it only when another identifier follows, so a type named `open` stays a
-plain import. It rejects a plain import followed by `<`, a generic associated type that only an open
-import names, an open import's lifetime or binding argument, since a module type has no lifetime
-parameters, and an open import followed by `= Type`, each with its own message.
+plain import. It rejects three forms, each with its own message: a plain import followed by `<`,
+since only an open import names a generic associated type; a lifetime or a binding argument on an
+open import, since a module type has no lifetime parameters; and an open import followed by
+`= Type`.
 
 ## `UseTypeAttribute`
 

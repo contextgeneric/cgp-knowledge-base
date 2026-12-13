@@ -20,8 +20,8 @@ and every other item kind. `ModuleAttributes` holds the `#[generics]` parameters
 The checks in `checks.rs` are pure functions, each with its postcondition in its doc:
 `reject_restricted_visibility`, `reject_item_attributes`, `reject_non_type_generics`,
 `reject_public_lifetimes`, `reject_name_collisions` over `ReservedNames` (the trait's name, the
-`#[use_type]` imports, and the `#[generics]` parameters, none of which, nor a module type, may be
-named `__Context__`), `reject_implicit_method_generics`, and
+`#[use_type]` imports, and the `#[generics]` parameters, where neither these nor a module type may
+be named `__Context__`), `reject_implicit_method_generics`, and
 `reject_conflicting_implicit_fields`, which compares the field types `pinned_field_type` gives each
 implicit argument across the module's functions.
 

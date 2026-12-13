@@ -80,12 +80,12 @@ that named `Self::Amount` would make the impl depend on itself (`E0275`).
 
 ## Failure modes
 
-The macro adds no field for a parameter a capturing type leaves unused and defers it to rustc, as
-the design decided: a module generic left unused fails with `E0392` on the hidden item, pointing at
-the `#[generics]` parameter, and the context left unused fails with `E0091` on the alias, pointing
-at the type's name. The reference names the `PhantomData` fix. No `cargo-cgp` fixture pins these
-errors yet, and none pins an open import that omits a defaulted trait argument of a generic
-associated type, which fails with `E0107` on the pin.
+The macro adds no field for a parameter a capturing type leaves unused and leaves the error to
+rustc, as the design decided: a module generic left unused fails with `E0392` on the hidden item,
+pointing at the `#[generics]` parameter, and the context left unused fails with `E0091` on the
+alias, pointing at the type's name. The reference names the `PhantomData` fix. No `cargo-cgp`
+fixture pins these errors yet, and none pins an open import that omits a defaulted trait argument of
+a generic associated type, which fails with `E0107` on the pin.
 
 ## Known issues
 
@@ -158,9 +158,8 @@ the generated docs and the `no_std` build. The rejections are pinned in
 each with its message: a module without an inline body, each unsupported item kind, restricted
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
 lifetime, lifetime and const `#[generics]`, implicit arguments that disagree on a field's type, an
-implicit argument that names a method generic, duplicate names, and each name collision, the
-hidden items' `__Context__` included, with a
-test that runs the macro on the near miss of each.
+implicit argument that names a method generic, duplicate names, and each name collision, the hidden
+items' `__Context__` included, with a test that runs the macro on the near miss of each.
 
 ## Source
 

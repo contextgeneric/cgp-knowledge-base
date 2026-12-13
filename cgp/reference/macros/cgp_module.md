@@ -112,7 +112,7 @@ A module type **captures** when its body mentions an abstract type the module im
 item prefixed with `__`, with parameters over the abstract types it mentions and every module
 generic, as `__Amount<Currency, Quantity>`. Every capturing module type, type aliases included,
 also gets an alias with its own name over the context's projections, `Amount<Context>`, which takes
-the context and every module generic whichever of them its fields use:
+the context and every module generic, whether or not its fields use them:
 
 - **Derives:** the hidden item keeps the user's derives, which then bound the abstract types rather
   than the context, so `#[derive(Clone, Debug)]` works for any context whose currency and quantity
