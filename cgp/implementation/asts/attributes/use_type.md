@@ -39,10 +39,10 @@ optionally `as <ident>`, then optionally `= <type>`, so the grammar is
 `open Ident GenericArgs? (as Ident)?` or `Ident (as Ident)? (= Type)?`. `open` is a contextual
 keyword: the parser takes it only when another identifier follows, so a type named `open` stays a
 plain import. An open name's arguments parse as `TypeArgs`, the crate's list of lifetimes, types,
-and consts, which rejects a binding or a bound with its own message, since no associated type's
-arguments take either; a lifetime passes, since an open import can name a hand-written trait's
-associated type. The parser also rejects a plain import followed by `<`, since only an open import
-names a generic associated type, and an open import followed by `= Type`.
+and consts. `TypeArgs` rejects a binding or a bound with its own message, since no associated
+type's arguments take either, and keeps a lifetime, since an open import can name a hand-written
+trait's associated type. The parser also rejects a plain import followed by `<`, since only an open
+import names a generic associated type, and an open import followed by `= Type`.
 
 ## `UseTypeAttribute`
 
