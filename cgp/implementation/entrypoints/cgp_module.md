@@ -62,8 +62,16 @@ that named `Self::Amount` would make the impl depend on itself (`E0275`).
 - **Implicit arguments of one field:** two functions that read one field as different types would
   give the shared clause two equality bounds (`E0284`), so `reject_conflicting_implicit_fields`
   rejects them; a `&str` or a `&[T]` argument asks only for a conversion and pins nothing.
-- **`#[generics]`:** the traits take the parameters with their defaults, and the impls without
-  them, since an impl rejects a default. A lifetime or a const parameter is rejected.
+- **`#[generics]`:** the traits take the parameters with their bounds and defaults, and the impls
+  without the defaults, since an impl rejects a default. `ModuleTypeNames` keeps each parameter's
+  kind: every module type takes the module's lifetimes, before its own, and the type and const
+  parameters after its abstract types, a const declared with its type. `RewriteInTypeDefs` and the
+  forms over `Self` put the module's lifetimes before a reference's own, and the name checks hold
+  lifetimes apart from the names of types.
+- **Private aliases inlined:** a private module alias inlined into a hidden item takes a reference's
+  lifetimes for its own lifetimes and the other arguments for its type and const parameters, in
+  order, with a const's default where the reference gives none; a const argument given to a type
+  parameter reaches rustc as written.
 - **The capture rule:** a module type captures when it reaches an abstract type, a module generic,
   or `Self`, and every type of a module with `#[generics]` captures; `capture_module_generics`
   widens each capturing type's inferred list to every module generic, and every capturing type's
@@ -81,11 +89,14 @@ that named `Self::Amount` would make the impl depend on itself (`E0275`).
 ## Failure modes
 
 The macro adds no field for a parameter a capturing type leaves unused and leaves the error to
-rustc, as the design decided: a module generic left unused fails with `E0392` on the hidden item,
-pointing at the `#[generics]` parameter, and the context left unused fails with `E0091` on the
-alias, pointing at the type's name. The reference names the `PhantomData` fix. No `cargo-cgp`
-fixture pins these errors yet, and none pins an open import that omits a defaulted trait argument of
-a generic associated type, which fails with `E0107` on the pin.
+rustc, as the design decided: a module generic or lifetime left unused fails with `E0392` on the
+hidden item, pointing at the `#[generics]` parameter, and the context left unused fails with `E0091`
+on the alias, pointing at the type's name. The reference names the `PhantomData` fix. The macro adds
+no outlives bound either: a type that borrows an abstract type for a module lifetime fails with
+`E0309` on the impl until the module states the bound, as the reference describes. A private module
+type that names `Self` needs `where Self: Sized` on the functions that name it (`E0277`). No
+`cargo-cgp` fixture pins these errors yet, and none pins an open import that omits a defaulted trait
+argument of a generic associated type, which fails with `E0107` on the pin.
 
 ## Known issues
 
@@ -112,6 +123,9 @@ The `cgp_modules` target of `cgp-tests` owns the `snapshot_cgp_module!` snapshot
 - [cgp_modules/expand_module_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_module_generics.rs):
   a module with `#[generics]`, whose types take the context and every module generic, a body's
   `Self` as `__Context__`, and an alias default.
+- [cgp_modules/expand_lifetime_const_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_lifetime_const_generics.rs):
+  a module with `#[generics('a, T, const N: usize = 3)]`, whose struct, enum, tuple struct, and type
+  alias take `'a` first and `N` with its type, and whose impl carries the user's outlives bound.
 
 ## Tests
 
@@ -132,6 +146,11 @@ target:
 - [module_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/module_generics.rs) and
   [generic_defaults.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/generic_defaults.rs):
   `#[generics]` on the types and the traits, and a parameter's default kept off the impls.
+- [lifetime_and_const_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/lifetime_and_const_generics.rs):
+  lifetime and const `#[generics]` end to end: a lifetime alone and a const alone, a borrowed
+  abstract type with the user's outlives bound, every kind of module type with the lifetime first, a
+  private type with a lifetime of its own, a lifetime's bound, and `#[cgp_fn]` consumers that open a
+  type by a lifetime of their own or by `'static`.
 - [self_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/self_context.rs): `PhantomData<Self>` names
   the context in a type without abstract types, and a unit struct of a generic module becomes a
   tuple struct.
@@ -146,7 +165,8 @@ target:
 - [name_resolution.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/name_resolution.rs): an attribute that
   names its trait through `super::`.
 - [near_misses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/near_misses.rs): the near misses of the
-  name checks, which the macro accepts.
+  name checks, which the macro accepts, with a `pub` type that borrows for the module's lifetime and
+  an implicit argument over the module's const.
 - The `open_*` files test [open imports](../asts/attributes/use_type.md#openmoduletypes) of module
   types from consumers, and `open_generic_modules.rs` opens a generic module's types by the
   trait's arguments, a generic associated type by its own, a default-filled argument, and `in`
@@ -158,9 +178,10 @@ the generated docs and the `no_std` build. The rejections are pinned in
 [parser_rejections/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_module.rs),
 each with its message: a module without an inline body, each unsupported item kind, restricted
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
-lifetime, lifetime and const `#[generics]`, implicit arguments that disagree on a field's type, an
-implicit argument that names a method generic, duplicate names, and each name collision, the hidden
-items' `__Context__` included, with a test that runs the macro on the near miss of each.
+lifetime of its own, implicit arguments that disagree on a field's type, an implicit argument that
+names a method generic, duplicate names, and each name collision, the hidden items' `__Context__`
+and a type's own lifetime or const named like a `#[generics]` one included, with a test that runs
+the macro on the near miss of each.
 
 ## Source
 

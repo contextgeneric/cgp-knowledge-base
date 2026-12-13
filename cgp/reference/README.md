@@ -380,7 +380,8 @@ These attributes refine what the definition macros generate and are used inside 
   definition.
 - [`#[impl_generics]`](attributes/impl_generics.md): declare a generic parameter on a `#[cgp_fn]`
   impl alone, inferred from an implicit argument's field.
-- [`#[generics]`](attributes/generics.md): give a `#[cgp_module]`'s traits type parameters.
+- [`#[generics]`](attributes/generics.md): give a `#[cgp_module]`'s traits lifetime, type, and
+  const parameters.
 - [`#[bounds]`](attributes/bounds.md): declare the bounds of a `#[cgp_module]` type's associated
   type.
 - [`#[handle_error]`](attributes/handle_error.md): raise and wrap the abstract error of a

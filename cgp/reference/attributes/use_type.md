@@ -370,17 +370,35 @@ with its arguments:
   tuple struct can be neither called nor matched through an alias; a trailing `..` stays as the
   pattern's rest.
 
-The alias takes the import's context, then the trait path's type arguments in order, then the open
-name's own arguments, the order in which a [`#[generics]`](generics.md) module declares them on
-every type's alias. A generic module's type is opened through the trait's instantiation, and a
-generic associated type through one instance of it, with each argument a concrete type or a
-parameter of the consumer's own item:
+The alias takes the trait path's lifetimes, then the import's context, then the trait path's type
+and const arguments in order, then the open name's own arguments, the order in which a
+[`#[generics]`](generics.md) module declares them on every type's alias. A generic module's type is
+opened through the trait's instantiation, and a generic associated type through one instance of it,
+with each argument a concrete type or a parameter of the consumer's own item:
 
 | Written | Pin | Struct expression |
 | --- | --- | --- |
 | `Tags<u8, bool>.{open Tag}` | `Self: Tags<u8, bool, Tag = Tag<Self, u8, bool>>` | `Tag::<Self, u8, bool> { .. }` |
 | `Tags<u8>.{open Tagged<V>}` | `Self: Tags<u8, Tagged<V> = Tagged<Self, u8, V>>` | `Tagged::<Self, u8, V> { .. }` |
 | `Tags<u8>.{open Tag} in Bank` | `Bank: Tags<u8, Tag = Tag<Bank, u8>>` | `Tag::<Bank, u8> { .. }` |
+| `Tags<'a, u8, 3>.{open Tag}` | `Self: Tags<'a, u8, 3, Tag = Tag<'a, Self, u8, 3>>` | `Tag::<'a, Self, u8, 3> { .. }` |
+
+A trait path's lifetime must be one the consumer declares: a lifetime of a `#[cgp_fn]`'s function,
+which the function lifts onto its trait, or `'static`. A lifetime declared with
+[`#[impl_generics]`](impl_generics.md) fails with `E0261`, since the method's signature names it
+where only the impl declares it. When the opened type borrows an abstract type for that lifetime,
+the consumer states the outlives bound for itself, as the module does, since the module's bound
+does not reach the consumer's impl:
+
+```rust
+#[cgp_fn]
+#[use_type(HasCurrencyType.Currency, Tags<'a, u8, 3>.{open Tag})]
+#[uses(HasCurrencyType<Currency: 'a>)]
+pub fn read_tag<'a>(&self, currency: &'a Currency) -> u8 {
+    let Tag { tag, .. } = Tag { currency, tag: 7, codes: [1, 2, 3], context: PhantomData };
+    tag
+}
+```
 
 A bare `Tagged` in a type position becomes `<Self as Tags<u8>>::Tagged<V>`, and `as` renames only
 the consumer's name, so `{open Tagged<V> as Bytes}` turns `Bytes { .. }` into

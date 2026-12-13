@@ -18,10 +18,11 @@ and every other item kind. `ModuleAttributes` holds the `#[generics]` parameters
 ## The checks
 
 The checks in `checks.rs` are pure functions, each with its postcondition in its doc:
-`reject_restricted_visibility`, `reject_item_attributes`, `reject_non_type_generics`,
-`reject_public_lifetimes`, `reject_name_collisions` over `ReservedNames` (the trait's name, the
-`#[use_type]` imports, and the `#[generics]` parameters, where neither these nor a module type may
-be named `__Context__`), `reject_implicit_method_generics`, and
+`reject_restricted_visibility`, `reject_item_attributes`, `reject_public_lifetimes`,
+`reject_name_collisions` over `ReservedNames` (the trait's name, the `#[use_type]` imports, the type
+and const `#[generics]` parameters, and the `#[generics]` lifetimes apart, where neither these nor a
+module type may be named `__Context__`, and a type's own lifetime or const may not take a
+`#[generics]` name), `reject_implicit_method_generics`, and
 `reject_conflicting_implicit_fields`, which compares the field types `pinned_field_type` gives each
 implicit argument across the module's functions.
 
@@ -33,32 +34,39 @@ and the module types it names, through the shared `bare_alias_ident` guard, so a
 one segment counts as none. `infer_module_type_params` (`params.rs`) grows each type's set through
 the types it mentions until no set changes, so recursive and mutually recursive types end with
 finite lists, and orders each set as `Self`, the `#[use_type]` aliases, and then the `#[generics]`
-parameters. `capture_module_generics` then gives every capturing type every module generic, in
-declaration order, and in a module with `#[generics]` every type captures.
+parameters. `capture_module_generics` then gives every capturing type every type and const module
+generic, in declaration order, and in a module with `#[generics]` every type captures. A const named
+only in an expression, as `[u8; N]`, is not a mention, which the capture makes up for, and the
+module's lifetimes reach every type through `ModuleTypeNames::new` rather than the inference.
 
 ## `ModuleTypeNames` and the emitted types
 
 `ModuleTypeNames` (`names.rs`) maps each module type's name to whether it is `pub`, its inferred
-parameters, and its kind: an item, or an alias with its generics and body. `hidden_ident` gives
-`__Amount`, `has_params`, `has_hidden_item`, and `module_generics_of` answer the rewrites'
-questions, and `with_module_generic_defaults` records the `#[generics]` defaults. In `types.rs`,
-`hidden_item` emits a struct or an enum with parameters as `__Amount`, with `__Context__` first when
-its body reaches `Self`, `#[doc(hidden)]` and without `#[bounds]`, and a type without parameters as
-written; `context_alias` emits the alias `Amount<Context, T>` over the projections that
-`UseTypeAttributes::resolved_specs_for(Context)` gives, with every module generic and its default
-when the type has no type or const parameters of its own, the item's doc comment and `#[cfg]`, and
-`#[allow(dead_code)]` when private.
+parameters, the module's lifetimes, and its kind: an item, or an alias with its generics and body.
+It keeps the `#[generics]` parameters as `GenericParam`s, without their bounds and with their
+defaults, so `module_generic` and `declared_param` declare a const with its type. `hidden_ident`
+gives `__Amount`, and `has_params`, `has_hidden_item`, and `module_generics_of` answer the rewrites'
+questions. In `types.rs`, `hidden_item` emits a struct or an enum with parameters as `__Amount`,
+with the module's lifetimes before its own and `__Context__` first among its parameters when its
+body reaches `Self`, `#[doc(hidden)]` and without `#[bounds]`, and a type without parameters as
+written; `context_alias` emits the alias `Amount<Context, T>`, or
+`Tag<'a, Context, T, const N: usize>` with module lifetimes, over the projections that
+`UseTypeAttributes::resolved_specs_for(Context)` gives, with every type and const module generic and
+its default when the type has no type or const parameters of its own, the item's doc comment and
+`#[cfg]`, and `#[allow(dead_code)]` when private.
 
 ## The rewrites
 
 `rewrite.rs` holds the rewrites by position:
 
 - **`RewriteInTypeDefs`:** a hidden item's or an alias's body, where a struct or an enum becomes
-  `__Amount<Currency, Quantity, args>`, a module alias becomes its body, inlined once when it is
-  recursive, and a bare `Self` becomes `__Context__` in a hidden item and `Context` in an alias.
+  `__Amount<Currency, Quantity, args>`, with the module's lifetimes before the reference's own, a
+  module alias becomes its body with its own lifetimes, types, and consts replaced by the
+  reference's arguments, inlined once when it is recursive, and a bare `Self` becomes `__Context__`
+  in a hidden item and `Context` in an alias.
 - **`RewriteInFunctions`:** a function, where a `pub` type becomes `Self::Amount`, a private type
-  its alias over `Self`, and a struct or an enum in an expression or a pattern its hidden name; a
-  nested item keeps its names.
+  its alias over `Self`, as `Mismatch<'a, Self, T, N>` with the module's lifetimes first, and a
+  struct or an enum in an expression or a pattern its hidden name; a nested item keeps its names.
 - **`RewriteInImplPredicates`** and **`rewrite_impl_predicate`:** a predicate the user writes for
   the impls, where a module type becomes its alias over `Self`.
 - **`rewrite_self_projections`:** each built impl's predicates, where `Self::Amount` becomes
@@ -92,7 +100,8 @@ file each:
   bare `Self` beside the near miss `Self::Amount`.
 - [hidden_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/hidden_items.rs), [context_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/context_aliases.rs), and
   [generic_aliases_take_their_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/generic_aliases_take_their_arguments.rs): the hidden
-  items, the aliases, and a generic alias inlined with its arguments or defaults.
+  items, the aliases, and a generic alias inlined with its arguments or defaults, its own lifetime
+  and const included, and a const argument given to a type parameter passed as written.
 - [recursive_aliases_end.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/recursive_aliases_end.rs): a recursive alias is inlined once.
 - [function_rewrite_by_position.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/function_rewrite_by_position.rs): each position against
   each kind of module type.
@@ -107,6 +116,9 @@ file each:
 - [self_names_the_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/self_names_the_context.rs): a
   body's `Self` becomes the hidden item's `__Context__` and the alias's `Context`, also when reached
   through another type.
+- [lifetime_and_const_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/lifetime_and_const_generics.rs): the module's
+  lifetimes lead every declaration and reference, a const keeps its type, and a lifetime alone makes
+  every type capture.
 
 ## Source
 
