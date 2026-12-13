@@ -76,7 +76,10 @@ them. A lifetime or const argument is skipped, since neither can name an abstrac
 applies them. It exposes two entry points, `transform_item_trait` for a generated trait and
 `transform_item_impl` for a generated impl, and both run the same three steps, differing only in the
 bounds they add at the end. Each returns early when there are no specs, then calls `resolved_specs`,
-which pairs `forbid_duplicate_aliases` with [`ground_specs`](#ground_specs).
+which pairs `forbid_duplicate_aliases` with [`ground_specs`](#ground_specs). A third method,
+`resolved_specs_for`, returns the resolved specs with each `Self` in their groundable positions
+replaced by a given type, so `#[cgp_module]`'s context aliases project the abstract types on their
+own `Context` parameter, as in `<Context as HasCurrencyType>::Currency`.
 
 **Step one, resolution.** `ground_specs` rewrites each spec's
 [groundable positions](#usetypeattribute) into fully-qualified form up front, so the later steps
@@ -429,9 +432,9 @@ Five `cargo-cgp` UI fixtures pin the post-codegen behavior the attribute defers 
 - The `use_type/` submodule in
   [cgp-macro-core/src/types/attributes/use_type/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/use_type/):
   `attribute.rs` (`UseTypeAttribute`, its parser, and the `groundable_types` positions), `ident.rs`
-  (`UseTypeIdent`), `attributes.rs` (`UseTypeAttributes`, `resolved_specs`, and the two
-  `transform_item_*` entry points), `grounding.rs` (`ground_specs` and the depth-first `Grounding`
-  walk that grounds in dependency order and rejects a cycle), and `type_predicates.rs`
+  (`UseTypeIdent`), `attributes.rs` (`UseTypeAttributes`, `resolved_specs`, `resolved_specs_for`,
+  and the two `transform_item_*` entry points), `grounding.rs` (`ground_specs` and the depth-first
+  `Grounding` walk that grounds in dependency order and rejects a cycle), and `type_predicates.rs`
   (`derive_use_type_predicates`, `forbid_duplicate_aliases`, and the equality-unification helpers).
 - `PathWithTypeArgs::to_bound_tokens` in
   [cgp-macro-core/src/types/ident/path_with_type_args.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/ident/path_with_type_args.rs)
