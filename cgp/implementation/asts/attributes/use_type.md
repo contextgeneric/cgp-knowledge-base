@@ -41,8 +41,8 @@ keyword: the parser takes it only when another identifier follows, so a type nam
 plain import. It rejects two forms, each with its own message: a plain import followed by `<`,
 since only an open import names a generic associated type, and an open import followed by
 `= Type`. It keeps every kind of argument after an open name, lifetimes and bindings included, since
-an open import can name a hand-written trait's associated type, which may take a lifetime, and rustc
-judges each argument at the pin.
+an open import can name a hand-written trait's associated type. rustc then judges each argument at
+the pin.
 
 ## `UseTypeAttribute`
 

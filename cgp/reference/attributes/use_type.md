@@ -92,7 +92,7 @@ Four restrictions guard against imports the macro cannot lower unambiguously:
   `a plain import cannot name a generic associated type; open it, …`, since only an open import
   takes the type's own arguments. An open import passes its own arguments on unchanged,
   lifetimes and bindings included, since it can name a hand-written trait's associated type as
-  well as a module's, and rustc judges each argument at the pin. A lifetime compiles when the
+  well as a module's; rustc judges each argument at the pin. A lifetime compiles when the
   associated type and the alias both take one, and otherwise fails with `E0107`; a binding always
   fails with `E0229`, since an associated type's arguments carry no bindings.
 
