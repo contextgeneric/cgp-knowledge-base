@@ -90,11 +90,12 @@ Four restrictions guard against imports the macro cannot lower unambiguously:
   `Open imports cannot be used in component trait definition`, since a trait has no impl to carry
   the pin. A plain import of a generic associated type, `{Tagged<u8>}`, is rejected with
   `a plain import cannot name a generic associated type; open it, …`, since only an open import
-  takes the type's own arguments. An open import passes its own arguments on unchanged,
-  lifetimes and bindings included, since it can name a hand-written trait's associated type as
-  well as a module's; rustc judges each argument at the pin. A lifetime compiles when the
-  associated type and the alias both take one, and otherwise fails with `E0107`; a binding always
-  fails with `E0229`, since an associated type's arguments carry no bindings.
+  takes the type's own arguments. An open import's own arguments are lifetimes, types, and
+  consts; a binding or a bound, as `{open Tagged<Item = u8>}`, is rejected with
+  ``associated bindings (`Name = ...`) are not allowed in type arguments`` or its bound
+  counterpart, since no associated type's arguments take either. A lifetime passes, since an open
+  import can name a hand-written trait's associated type as well as a module's: it compiles when
+  the associated type and the alias both take one, and otherwise fails with `E0107`.
 
 ## Syntax Grammar
 
