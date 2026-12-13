@@ -373,8 +373,8 @@ nested item still calls the user's macro, since the rewrite skips nested items.
   [crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs)
   (`ItemCgpFn::preprocess`).
 - Injecting the bounds on `#[cgp_fn]`:
-  [crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs)
-  (`PreprocessedItemCgpFn::to_item_impl`).
+  [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs)
+  (`BlanketTraitBuilder::to_item_impl`).
 - Adding the error import, rewriting the bodies, and injecting the bounds on `#[cgp_impl]`:
   [crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs)
   (`ItemCgpImpl::lower`).

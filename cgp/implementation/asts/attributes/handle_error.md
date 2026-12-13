@@ -104,13 +104,13 @@ expressions when this pass reaches them.
 bindings are prepended to the body:
 
 - **The import:** `add_error_import` adds the error import to the `#[use_type]` list, which both
-  `to_item_trait` and `to_item_impl` apply, so `HasErrorType` becomes the trait's supertrait and the
-  bare `Error` is rewritten in the signature and the body.
+  `BlanketTraitBuilder::to_item_trait` and `to_item_impl` apply, so `HasErrorType` becomes the
+  trait's supertrait and the bare `Error` is rewritten in the signature and the body.
 - **The body:** `desugar_body` desugars the function's body with `QualifiedSelf::SelfType` and its
   receiver, and `PreprocessedItemCgpFn` keeps the bounds in `error_bounds`.
-- **The impl:** `to_item_impl` joins those bounds into one `Self:` predicate, when there are any,
-  placed after the `#[extend]`, `#[uses]`, and `#[extend_where]` predicates and before the
-  `#[handle_log]` predicate and the implicit-argument bounds.
+- **The impl:** `BlanketTraitBuilder::to_item_impl` joins those bounds into one `Self:` predicate,
+  when there are any, placed after the `#[extend]`, `#[uses]`, and `#[extend_where]` predicates and
+  before the `#[handle_log]` predicate and the implicit-argument bounds.
 
 `#[cgp_impl]` lowers the attribute in `ItemCgpImpl::lower`, after the implicit-argument and
 `#[uses]` bounds and before the `#[use_type]` transform and the provider rewrite:

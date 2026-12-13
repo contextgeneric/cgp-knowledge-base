@@ -344,9 +344,13 @@ trait explicitly, as `#[cgp_fn(Type)]`, avoids it.
 - Logic:
   [crates/macros/cgp-macro-core/src/types/cgp_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_fn/):
   `item.rs` performs the PascalCase default-name derivation (`to_camel_case_str`), implicit-argument
-  extraction, and attribute parsing; `preprocessed.rs` builds the trait in `to_item_trait` and the
-  blanket impl in `to_item_impl`, including the generics/`where`-clause split and the insertion of
-  the leading `__Context__` parameter.
+  extraction, and attribute parsing; `preprocessed.rs` places the function's docs and fills a
+  `BlanketTraitBuilder` with the function as its one method.
+- Trait and impl:
+  [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs):
+  `BlanketTraitBuilder` builds the trait in `to_item_trait` and the blanket impl in `to_item_impl`,
+  including the generics/`where`-clause split and the insertion of the leading `__Context__`
+  parameter.
 - Implicit-argument handling:
   [crates/macros/cgp-macro-core/src/types/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/implicits/);
   the companion-attribute parsing in

@@ -202,8 +202,9 @@ reports the attribute as a misplaced CGP attribute.
 - Parsing: the `impl_generics` field of `FunctionAttributes` in
   [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs),
   which reads the argument as a comma-separated list of `syn::GenericParam`.
-- Injection: the parameters are appended to the impl's generic list in `to_item_impl`, in
-  [crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs),
+- Injection: the parameters are appended to the impl's generic list in
+  `BlanketTraitBuilder::to_item_impl`, in
+  [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs),
   after the leading `__Context__` and the function's own generics.
 - Implementation documents (the pipeline that lowers the attribute, its failure mode, and the index
   of tests and snapshots):

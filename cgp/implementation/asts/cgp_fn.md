@@ -30,20 +30,29 @@ the function's generics out into a separate field. Everything it produces is pac
 `ItemFn` (implicit arguments already removed, body bindings already prepended), the parsed
 `ImplicitArgFields`, the `FunctionAttributes`, the bounds `#[handle_error]` needs in `error_bounds`
 and those `#[handle_log]` needs in `log_bounds`, the saved visibility, and the saved generics. Its
-`to_items` produces the two output items by calling `to_item_trait` and `to_item_impl`.
+`to_builder` fills a `BlanketTraitBuilder` with the function as its one method, and `to_items`
+produces the two output items by calling the builder's `to_item_trait` and `to_item_impl`.
 
-`to_item_trait` builds the trait: it wraps the function's signature as a `TraitItemFn` with no body,
-applies the saved generics (dropping the `where` clause, which is impl-side only), extends the
-supertraits with the `#[extend(...)]` bounds, adds any `#[extend_where(...)]` predicates to the
-trait's own `where` clause, runs the `#[use_type]` transform, re-attaches the raw attributes, and
-sets the saved visibility. `to_item_impl` builds the blanket impl: it emits
-`impl #ident #type_generics for __Context__` with the full function body, inserts `__Context__` as
-the leading generic parameter, appends any `#[impl_generics(...)]` parameters, then layers the
-`where` clause after the function's own: one `Self: …` predicate carrying the `#[extend]` bounds
-followed by the `#[uses]` bounds, then the `#[extend_where]` predicates, then one `Self: …`
-predicate carrying `error_bounds` when it is not empty, then one carrying `log_bounds` when it is
-not empty, then the implicit `HasField` bounds, and
-last the predicates the `#[use_type]` and `#[use_provider]` transforms add.
+`to_builder` decides what belongs to the function alone: the function's doc comment, or a generated
+line naming the operation, goes on the method, and the other raw attributes and a generated line
+naming the trait go on the trait. The raw attributes, doc comment included, also go on the impl. It
+passes no associated types, no extra supertraits, and no extra predicates.
+
+`BlanketTraitBuilder` builds one trait and its blanket impl from a list of methods and a list of
+associated types. `to_item_trait` builds the trait: it declares the associated types and then each
+method's signature as a `TraitItemFn` with no body, applies the saved generics (dropping the `where`
+clause, which is impl-side only), extends the supertraits with the builder's own supertraits and
+then the `#[extend(...)]` bounds, adds any `#[extend_where(...)]` predicates to the trait's own
+`where` clause, runs the `#[use_type]` transform, attaches the trait's attributes, and sets the
+saved visibility. `to_item_impl` builds the blanket impl: it emits
+`impl #ident #type_generics for __Context__` with each associated type's value and each method's
+full body, inserts `__Context__` as the leading generic parameter, appends any
+`#[impl_generics(...)]` parameters, then layers the `where` clause after the function's own: one
+`Self: …` predicate carrying the `#[extend]` bounds followed by the `#[uses]` bounds, then the
+`#[extend_where]` predicates, then one `Self: …` predicate carrying `error_bounds` when it is not
+empty, then one carrying `log_bounds` when it is not empty, then the implicit `HasField` bounds,
+then the predicates the `#[use_type]` and `#[use_provider]` transforms add, and last the builder's
+extra predicates.
 
 The ordering is what the snapshots pin: user-declared dependencies come before field requirements,
 and the imported abstract types and higher-order providers come after both.
@@ -93,8 +102,10 @@ single-function `extract_and_parse_implicit_args` path.
 
 - The stack lives in
   [cgp-macro-core/src/types/cgp_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_fn/):
-  `ItemCgpFn` and its `preprocess` in `item.rs`, `PreprocessedItemCgpFn` and its
-  `to_item_trait`/`to_item_impl` in `preprocessed.rs`.
+  `ItemCgpFn` and its `preprocess` in `item.rs`, `PreprocessedItemCgpFn` and its `to_builder` in
+  `preprocessed.rs`.
+- `BlanketTraitBuilder`, with its `to_item_trait` and `to_item_impl`, is in
+  [cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
 - The implicit-argument types are in
   [cgp-macro-core/src/types/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/implicits/)
   and their extraction in

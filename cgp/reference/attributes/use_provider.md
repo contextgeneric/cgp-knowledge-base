@@ -219,7 +219,7 @@ These constructs are the ones `#[use_provider]` works with:
   attribute.
 - Collection and application: collected for `#[cgp_impl]` in
   `types/attributes/cgp_impl_attributes.rs` and for `#[cgp_fn]` in `types/attributes/function.rs`,
-  and applied in `types/cgp_impl/item.rs` and `types/cgp_fn/preprocessed.rs`.
+  and applied in `types/cgp_impl/item.rs` and `types/blanket_trait/builder.rs`.
 - Implementation document (the internal AST type, the bound completion, and the index of tests and
   snapshots):
   [implementation/asts/attributes/use_provider.md](../../implementation/asts/attributes/use_provider.md).

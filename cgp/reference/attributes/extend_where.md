@@ -121,7 +121,7 @@ These constructs are the ones `#[extend_where]` works with:
 - Parsing: the `extend_where` field of `FunctionAttributes` in
   [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
 - Injection: the predicates are added to both the trait and the impl `where` clauses in
-  [crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs).
+  [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
 - Implementation document (what the attribute injects into its host and the index of tests and
   snapshots):
   [implementation/asts/attributes/extend_where.md](../../implementation/asts/attributes/extend_where.md).
