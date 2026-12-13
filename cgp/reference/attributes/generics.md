@@ -113,8 +113,7 @@ in one of two forms:
   of the trait must prove it.
 
 A consumer that opens such a type states the bound for itself, since a bound on the module's impl
-does not reach the consumer's own impl, as
-[`#[use_type]`](use_type.md#open-imports) shows.
+does not reach the consumer's own impl, as [`#[use_type]`](use_type.md#open-imports) shows.
 
 ## Examples
 

@@ -19,12 +19,13 @@ and every other item kind. `ModuleAttributes` holds the `#[generics]` parameters
 
 The checks in `checks.rs` are pure functions, each with its postcondition in its doc:
 `reject_restricted_visibility`, `reject_item_attributes`, `reject_public_lifetimes`,
-`reject_name_collisions` over `ReservedNames` (the trait's name, the `#[use_type]` imports, the type
-and const `#[generics]` parameters, and the `#[generics]` lifetimes apart, where neither these nor a
-module type may be named `__Context__`, and a type's own lifetime or const may not take a
-`#[generics]` name), `reject_implicit_method_generics`, and
+`reject_name_collisions`, `reject_implicit_method_generics`, and
 `reject_conflicting_implicit_fields`, which compares the field types `pinned_field_type` gives each
-implicit argument across the module's functions.
+implicit argument across the module's functions. `reject_name_collisions` reads `ReservedNames`: the
+trait's name, the `#[use_type]` imports, the type and const `#[generics]` parameters, and the
+`#[generics]` lifetimes, held apart from the names of types. No `#[generics]` parameter, imported
+alias, or module type may be named `__Context__`, and a module type's own lifetime or const may not
+take a `#[generics]` name.
 
 ## Parameter inference
 
@@ -36,8 +37,9 @@ the types it mentions until no set changes, so recursive and mutually recursive 
 finite lists, and orders each set as `Self`, the `#[use_type]` aliases, and then the `#[generics]`
 parameters. `capture_module_generics` then gives every capturing type every type and const module
 generic, in declaration order, and in a module with `#[generics]` every type captures. A const named
-only in an expression, as `[u8; N]`, is not a mention, which the capture makes up for, and the
-module's lifetimes reach every type through `ModuleTypeNames::new` rather than the inference.
+only in an expression, as `[u8; N]`, is not a mention, and the capture still gives it to every type
+of the module. The module's lifetimes reach every type through `ModuleTypeNames::new`, not the
+inference.
 
 ## `ModuleTypeNames` and the emitted types
 
@@ -46,14 +48,16 @@ parameters, the module's lifetimes, and its kind: an item, or an alias with its 
 It keeps the `#[generics]` parameters as `GenericParam`s, without their bounds and with their
 defaults, so `module_generic` and `declared_param` declare a const with its type. `hidden_ident`
 gives `__Amount`, and `has_params`, `has_hidden_item`, and `module_generics_of` answer the rewrites'
-questions. In `types.rs`, `hidden_item` emits a struct or an enum with parameters as `__Amount`,
-with the module's lifetimes before its own and `__Context__` first among its parameters when its
-body reaches `Self`, `#[doc(hidden)]` and without `#[bounds]`, and a type without parameters as
-written; `context_alias` emits the alias `Amount<Context, T>`, or
+questions.
+
+In `types.rs`, `hidden_item` emits a struct or an enum with parameters as `__Amount`, marked
+`#[doc(hidden)]` and without `#[bounds]`. It declares the module's lifetimes before the type's own,
+and `__Context__` first among its parameters when its body reaches `Self`; a type without parameters
+stays as written. `context_alias` emits the alias `Amount<Context, T>`, or
 `Tag<'a, Context, T, const N: usize>` with module lifetimes, over the projections that
-`UseTypeAttributes::resolved_specs_for(Context)` gives, with every type and const module generic and
-its default when the type has no type or const parameters of its own, the item's doc comment and
-`#[cfg]`, and `#[allow(dead_code)]` when private.
+`UseTypeAttributes::resolved_specs_for(Context)` gives. The alias declares every type and const
+module generic, with its default when the type has no type or const parameters of its own, and
+carries the item's doc comment and `#[cfg]`, and `#[allow(dead_code)]` when private.
 
 ## The rewrites
 
