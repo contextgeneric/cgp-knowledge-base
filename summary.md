@@ -334,10 +334,11 @@ it stale.
   namespace over a `UseDelegate` table, and a longer path key over a `UseInputDelegate` table when
   dispatching on a later parameter.
 - [importing-abstract-types.md](cgp/guides/importing-abstract-types.md) — prefer `#[use_type]` aliases
-  over a supertrait plus `Self::Type`.
+  over a supertrait plus `Self::Type`, and import a `#[cgp_module]`'s types plain or open.
 - [naming-a-type-dependency.md](cgp/guides/naming-a-type-dependency.md) — infer a needed type from a
   field with `#[impl_generics]`, climb to an abstract type when it must be named or two types must
-  agree, and never thread it as a generic parameter on the trait.
+  agree, never thread it as a generic parameter on the trait, and hold abstract types in a
+  `#[cgp_module]`'s concrete types.
 - [namespaces-and-prefixes.md](cgp/guides/namespaces-and-prefixes.md) — keep a growing wiring table
   short with prefixes, bundles behind them, namespaces, and per-type defaults, worked as a
   refactoring.

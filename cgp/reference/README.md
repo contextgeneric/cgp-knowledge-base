@@ -33,8 +33,10 @@ layers [`#[cgp_provider]`](macros/cgp_provider.md) and
 [`#[cgp_new_provider]`](macros/cgp_new_provider.md) implement the provider trait directly (the
 latter also declaring the provider struct) and are mostly what you read rather than write. When a
 trait has a single implementation and needs no wiring, [`#[cgp_fn]`](macros/cgp_fn.md) generates a
-blanket-impl trait straight from a function, and [`#[blanket_trait]`](macros/blanket_trait.md) does
-the same from a trait with default methods and supertrait dependencies;
+blanket-impl trait straight from a function, [`#[cgp_module]`](macros/cgp_module.md) generates one
+from an inline module, whose types become its associated types, and
+[`#[blanket_trait]`](macros/blanket_trait.md) does the same from a trait with default methods and
+supertrait dependencies;
 [`#[async_trait]`](macros/async_trait.md) rewrites a trait's `async fn` declarations into the
 lint-clean `-> impl Future` form that CGP's async methods use.
 
@@ -92,7 +94,9 @@ counterpart of `#[uses]`, and the only way to add a supertrait in `#[cgp_fn]`), 
 [`#[extend_where]`](attributes/extend_where.md) promotes a `where` predicate onto a `#[cgp_fn]`
 trait's own definition rather than only its impl. [`#[impl_generics]`](attributes/impl_generics.md)
 declares a bounded generic parameter on a `#[cgp_fn]` impl alone, so a type the context fixes
-through a field is inferred rather than exposed as a trait parameter.
+through a field is inferred rather than exposed as a trait parameter. A
+[`#[cgp_module]`](macros/cgp_module.md) takes each of these for all its items, beside its own
+[`#[generics]`](attributes/generics.md) and [`#[bounds]`](attributes/bounds.md).
 
 ### Abstract types
 
@@ -101,13 +105,15 @@ chooses for itself. [`#[cgp_type]`](macros/cgp_type.md) defines an abstract-type
 trait with one associated type, layering a [`UseType`](providers/use_type.md) blanket impl on top of
 [`#[cgp_component]`](macros/cgp_component.md) so a context binds the concrete type by wiring the
 component to `UseType<T>`; its generated `WithProvider` impl connects it to CGP's tag-indexed
-abstract-type component, [`HasType` / `TypeProvider`](components/has_type.md). The [`#[use_type]`](attributes/use_type.md)
-attribute, distinct from the `UseType` provider despite the shared name, imports an abstract type
-into a `#[cgp_fn]`/`#[cgp_impl]`/`#[cgp_component]` definition, rewriting a bare `Error` or `Scalar`
-into its fully-qualified `<Self as Trait>::Type` form and adding the supertrait or bound, and it
-also carries the equality form that pins an abstract type to a concrete one.
-[`UseDelegatedType`](providers/use_delegated_type.md) resolves an abstract type through a lookup
-table instead of a fixed type, and [`WithProvider`](providers/with_provider.md) (with its
+abstract-type component, [`HasType` / `TypeProvider`](components/has_type.md). The
+[`#[use_type]`](attributes/use_type.md) attribute, distinct from the `UseType` provider despite the
+shared name, imports an abstract type into a
+`#[cgp_fn]`/`#[cgp_impl]`/`#[cgp_component]`/`#[cgp_module]` definition, rewriting a bare `Error` or
+`Scalar` into its fully-qualified `<Self as Trait>::Type` form and adding the supertrait or bound,
+and it also carries the equality form that pins an abstract type to a concrete one and the open form
+that gives a consumer a module type's struct. [`UseDelegatedType`](providers/use_delegated_type.md)
+resolves an abstract type through a lookup table instead of a fixed type, and
+[`WithProvider`](providers/with_provider.md) (with its
 `WithType`/`WithField`/`WithContext`/`WithDelegatedType` aliases) is the adapter that lets a
 foundational `TypeProvider` or `FieldGetter` stand in as a named component's provider.
 

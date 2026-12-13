@@ -48,9 +48,11 @@ recommendations and follow a link for the full before/after mapping and the rule
   traits.
 - [Naming a type dependency](naming-a-type-dependency.md): where a type the implementation needs
   should live (inferred from a field with `#[impl_generics]`, or declared as an abstract type the
-  context supplies), and why a generic parameter on the trait is the form both exist to avoid.
+  context supplies), why a generic parameter on the trait is the form both exist to avoid, and a
+  `#[cgp_module]` for concrete types that hold abstract ones.
 - [Importing abstract types](importing-abstract-types.md): `#[use_type]` aliases and the
-  concrete-type equality form instead of a supertrait plus `Self::Type`.
+  concrete-type equality form instead of a supertrait plus `Self::Type`, and a `#[cgp_module]`'s
+  types imported plain or open.
 - [Adding method supertraits](method-supertraits.md): `#[extend]` instead of native `:` supertrait
   syntax.
 - [Dispatching a component per type](dispatching-per-type.md): the `open` statement or a namespace
@@ -85,7 +87,8 @@ form only when a construct genuinely cannot express the case. Each row below is 
 | require a trait on the context or an inner provider ([guide](declaring-dependencies.md)) | `#[uses(Trait)]` / `#[use_provider(P: Trait)]`: several traits comma-separated in one `#[uses]`, one `#[use_provider]` per inner provider; `#[uses]` covers ordinary Rust traits too (`#[uses(AsRef<[u8]>)]`) | hand-written `Self:`/`P: Trait<Self>` `where` bounds |
 | read a value from the context's own field ([guide](reading-context-fields.md)) | an `#[implicit]` argument | a getter trait declared only to read it |
 | give a type the implementation needs a home ([guide](naming-a-type-dependency.md)) | `#[impl_generics]` while the type only flows through implicit arguments; an abstract type once it appears in a signature or two such types must agree | a generic parameter on the trait, which every caller and every intermediate has to declare and bound |
-| name an abstract type ([guide](importing-abstract-types.md)) | `#[use_type(Trait.Type)]` + the bare alias (`Trait.Type in Context` for a foreign type, `{Type = Concrete}` to pin one) | a `: Trait` supertrait + qualified `Self::Type`, or `where Context: Trait` + `Context::Type` |
+| name an abstract type ([guide](importing-abstract-types.md)) | `#[use_type(Trait.Type)]` + the bare alias (`Trait.Type in Context` for a foreign type, `{Type = Concrete}` to pin one, `{open Type}` to build a `#[cgp_module]` type's struct) | a `: Trait` supertrait + qualified `Self::Type`, or `where Context: Trait` + `Context::Type` |
+| share a concrete type that holds abstract types ([guide](naming-a-type-dependency.md#concrete-types-that-hold-abstract-types)) | a `#[cgp_module]` that declares the type beside the functions that build and read it | a struct with a generic parameter per abstract type, or one over the context, whose derives demand the context's own `Clone` |
 | add a non-type supertrait that contributes methods ([guide](method-supertraits.md)) | `#[extend(Trait)]` | native `: Supertrait` inheritance syntax |
 | dispatch a generic-parameter component per type ([guide](dispatching-per-type.md)) | the `open` statement or a [namespace](namespaces-and-prefixes.md), with one path segment per dispatched parameter | `#[derive_delegate]` + a `UseDelegate` or `UseInputDelegate` nested table |
 

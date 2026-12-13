@@ -11,8 +11,9 @@ host accepts which) so the per-modifier pages can stay focused on their own type
 user-facing syntax and expansion of each, read the reference documents in the
 [reference `attributes/` subdirectory](../../../reference/attributes/uses.md); for how the hosts
 drive them, see [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md),
-[entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md), and
-[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).
+[entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md),
+[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md), and
+[entrypoints/cgp_module.md](../../entrypoints/cgp_module.md).
 
 ## The pages
 
@@ -26,7 +27,8 @@ Each modifier has its own page in this directory:
   provider.
 - [`#[extend]`](extend.md): add *supertrait* bounds to a generated trait.
 - [`#[extend_where]`](extend_where.md): add `where` predicates to a generated trait definition.
-- [`#[impl_generics]`](impl_generics.md): add generic parameters to a `#[cgp_fn]`'s impl alone.
+- [`#[impl_generics]`](impl_generics.md): add generic parameters to a `#[cgp_fn]`'s impl alone, or to
+  a `#[cgp_module]`'s impls.
 - [`#[handle_error]`](handle_error.md): import the abstract error and rewrite a function's magic
   methods into calls of the error components.
 - [`#[handle_log]`](handle_log.md): rewrite a function's magic macros into a log filter check and a
@@ -42,7 +44,7 @@ The modifiers do not parse themselves out of the token stream on their own; a ho
 first. Each host macro owns a collector type that walks the item's attribute list once, matches the
 leading identifier (`uses`, `use_type`, …) of every attribute, parses that attribute's arguments
 into the corresponding AST type, and passes any unrecognized attribute through untouched onto the
-generated code. There are three collectors, one per host:
+generated code. There are three collectors:
 
 - `CgpComponentAttributes` (in `cgp_component_attributes.rs`) collects the modifiers
   `#[cgp_component]` accepts, during its `preprocess` stage.
@@ -50,6 +52,11 @@ generated code. There are three collectors, one per host:
   during `ItemCgpImpl::lower`.
 - `FunctionAttributes` (in `function.rs`) collects the modifiers `#[cgp_fn]` accepts, during
   `ItemCgpFn::preprocess`.
+
+`#[cgp_module]` reuses `FunctionAttributes` through `ModuleAttributes`, which reads its own
+`#[generics]` first and passes the rest on, so a module takes every modifier `#[cgp_fn]` takes, for
+all its items; its [`#[bounds]`](../../../reference/attributes/bounds.md) on a module type is read by
+the module itself, as its [entrypoint document](../../entrypoints/cgp_module.md) describes.
 
 The macros built on the component pipeline reuse `CgpComponentAttributes`: `#[cgp_type]` and
 `#[cgp_getter]` through `ItemCgpComponent::preprocess`, and `#[cgp_auto_getter]` by calling
