@@ -164,6 +164,9 @@ target:
   function, on and off.
 - [name_resolution.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/name_resolution.rs): an attribute that
   names its trait through `super::`.
+- [private_self_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/private_self_types.rs): a private type that
+  names `Self` needs `where Self: Sized` on the function whose signature names it, and not on one
+  that only builds it and calls that function.
 - [near_misses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/near_misses.rs): the near misses of the
   name checks, which the macro accepts, with a `pub` type that borrows for the module's lifetime and
   an implicit argument over the module's const.
