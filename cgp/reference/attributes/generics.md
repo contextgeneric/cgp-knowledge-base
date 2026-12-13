@@ -55,10 +55,10 @@ GenericsArgs -> TypeParam ( `,` TypeParam )* `,`?
 The parameters go on both traits, with their defaults, and on both impls after `__Context__`,
 without their defaults, which an impl rejects. A module type that mentions a parameter takes it
 after the abstract types, so `Pair` becomes `__Pair<Currency, T>`, and its alias takes it after
-`Context`, as `Pair<Context, T>`. Inside the module, a `pub` type is named `Self::Pair` as before,
-and a private type's form over `Self` names its module generics after `Self`, as
-`Mismatch<Self, T>`. A module type that mentions only module generics takes no `Context`, so its
-alias is `Wrapper<T>`, since an alias that ignores a parameter fails with `E0091`.
+`Context`, as `Pair<Context, T>`. Inside the module, a `pub` type is named `Self::Pair`, as in a
+module without generics, and a private type's form over `Self` names its module generics after
+`Self`, as `Mismatch<Self, T>`. A module type that mentions only module generics takes no `Context`,
+so its alias is `Wrapper<T>`, since an alias that ignores a parameter fails with `E0091`.
 
 ## Examples
 

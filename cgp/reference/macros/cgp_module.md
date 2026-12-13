@@ -296,14 +296,13 @@ let amount = App::new_amount("EUR".into(), 5);
 app.check_limit(&amount)?;
 ```
 
-A consumer outside the module imports the type plainly and builds it through the module, or opens
-it and builds it with a literal:
+A consumer outside the module opens the type and builds it with a literal:
 
 ```rust
 #[cgp_fn]
-#[use_type(HasCurrencyType.Currency, Transfers.{open Amount})]
-pub fn zero_amount(&self, currency: Currency) -> Amount {
-    Amount { currency, quantity: 0 }
+#[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity, Transfers.{open Amount})]
+pub fn amount_of(&self, currency: Currency, quantity: Quantity) -> Amount {
+    Amount { currency, quantity }
 }
 ```
 

@@ -3,8 +3,8 @@
 `#[cgp_module]` turns an inline module into one blanket trait, with a private trait for the private
 functions, by inferring each module type's parameters, emitting its hidden item and its alias,
 rewriting the module types in each function by position, and lowering each function as `#[cgp_fn]`
-lowers its one. This document covers how that works internally; for the accepted syntax and the
-complete expansion a user sees, read the reference document
+lowers its single function. This document covers how that works internally; for the accepted syntax
+and the complete expansion a user sees, read the reference document
 [reference/macros/cgp_module.md](../../reference/macros/cgp_module.md).
 
 ## Entry point

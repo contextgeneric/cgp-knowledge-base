@@ -219,8 +219,8 @@ pub fn shout(&mut self, #[implicit] name: &mut str) {
 These constructs are the ones `#[implicit]` works with:
 
 - [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_impl]`](../macros/cgp_impl.md): the two hosts that
-  consume the attribute, with the functions of a [`#[cgp_module]`](../macros/cgp_module.md), whose implicit arguments join one
-  `where` clause.
+  consume the attribute, with the functions of a [`#[cgp_module]`](../macros/cgp_module.md), whose
+  implicit arguments join one `where` clause.
 - [`#[derive(HasField)]`](../derives/derive_has_field.md): supplies the field access the generated
   bounds require.
 - [`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md): shares the access forms, and is the choice

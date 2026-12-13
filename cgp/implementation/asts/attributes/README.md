@@ -55,8 +55,8 @@ generated code. There are three collectors:
 
 `#[cgp_module]` reuses `FunctionAttributes` through `ModuleAttributes`, which reads its own
 `#[generics]` first and passes the rest on, so a module takes every modifier `#[cgp_fn]` takes, for
-all its items; its [`#[bounds]`](../../../reference/attributes/bounds.md) on a module type is read by
-the module itself, as its [entrypoint document](../../entrypoints/cgp_module.md) describes.
+all its items. The module itself reads [`#[bounds]`](../../../reference/attributes/bounds.md) on a
+module type, as its [entrypoint document](../../entrypoints/cgp_module.md) describes.
 
 The macros built on the component pipeline reuse `CgpComponentAttributes`: `#[cgp_type]` and
 `#[cgp_getter]` through `ItemCgpComponent::preprocess`, and `#[cgp_auto_getter]` by calling

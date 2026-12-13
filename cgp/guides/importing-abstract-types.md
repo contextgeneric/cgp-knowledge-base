@@ -6,8 +6,8 @@ a type into a definition as a plain alias rather than a supertrait plus a fully-
 
 It applies inside [`#[cgp_component]`](../reference/macros/cgp_component.md) definitions,
 [`#[cgp_impl]`](../reference/macros/cgp_impl.md)/[`#[cgp_fn]`](../reference/macros/cgp_fn.md)
-providers, and [`#[cgp_module]`](../reference/macros/cgp_module.md) modules alike, and is the recommended form for the built-in error type as much as for a domain
-type.
+providers, and [`#[cgp_module]`](../reference/macros/cgp_module.md) modules alike, and is the
+recommended form for the built-in error type as much as for a domain type.
 
 ## Import abstract types with `#[use_type]`
 
@@ -152,13 +152,13 @@ what the consumer does with the type:
   literal, matches it, or reads its fields. The import pins the type to the module's alias, so the
   struct is the consumer's to use, and the consumer imports the alias beside the trait.
 
-Before, a consumer that needed the struct had to write the pin by hand and turbofish every literal:
+Without it, a consumer that needs the struct writes the pin by hand and turbofishes every literal:
 
 ```rust
 #[cgp_fn]
-#[use_type(HasCurrencyType.Currency, Transfers.{Amount = Amount<Self>})]
-pub fn zero_amount(&self, currency: Currency) -> Amount {
-    Amount::<Self> { currency, quantity: 0 }
+#[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity, Transfers.{Amount = Amount<Self>})]
+pub fn new_amount(&self, currency: Currency, quantity: Quantity) -> Amount {
+    Amount::<Self> { currency, quantity }
 }
 ```
 
@@ -166,9 +166,9 @@ The open import says the same in one word, and the literal reads as the struct i
 
 ```rust
 #[cgp_fn]
-#[use_type(HasCurrencyType.Currency, Transfers.{open Amount})]
-pub fn zero_amount(&self, currency: Currency) -> Amount {
-    Amount { currency, quantity: 0 }
+#[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity, Transfers.{open Amount})]
+pub fn new_amount(&self, currency: Currency, quantity: Quantity) -> Amount {
+    Amount { currency, quantity }
 }
 ```
 

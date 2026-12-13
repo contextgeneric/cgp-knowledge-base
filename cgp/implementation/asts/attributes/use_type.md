@@ -17,7 +17,8 @@ runs in three steps off `UseTypeAttributes`: **ground** each spec's own type pos
 **substitute** every bare alias in one traversal with the `SubstituteAbstractTypes` visitor, and
 **add the bounds** to the trait or impl. The type-equality (`= T`) pins and the open pins are
 derived separately by `derive_use_type_predicates`, and on an impl, an open import's
-[`OpenModuleTypes`](#openmoduletypes) rewrite runs before the substitution. The sections below follow the data through those types in order.
+[`OpenModuleTypes`](#openmoduletypes) rewrite runs before the substitution. The sections below
+follow the data through those types in order.
 
 Grounding and the validation it needs are one step rather than two. `forbid_duplicate_aliases` runs
 first, establishing the one property the resolution assumes (that an alias has exactly one owning

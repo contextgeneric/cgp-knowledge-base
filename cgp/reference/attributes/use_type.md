@@ -362,7 +362,7 @@ with its argument:
 The rewrite reads a single-segment call or tuple pattern of an opened name as a tuple struct, and a
 longer path as an enum's variant. It reaches closures, `if let`, `let else`, struct updates, and
 nested patterns, but not a macro body, as Known issues records. The rewrite runs on impls alone, so
-on a `#[cgp_fn]`, a `#[cgp_impl]`, and a module's functions.
+it reaches the bodies of a `#[cgp_fn]`, a `#[cgp_impl]`, and a module's functions.
 
 ## Examples
 
