@@ -105,7 +105,10 @@ has no class for them yet: [`cgp_module_unused_module_generic.rs`](https://githu
 [`cgp_module_unused_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_unused_context.rs),
 [`cgp_module_missing_outlives_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_missing_outlives_bound.rs),
 and [`cgp_module_open_omits_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_open_omits_default.rs),
-beside the open imports of a type without abstract types and of a lifetime its alias lacks. The
+beside the open imports of a type without abstract types,
+[`cgp_module_open_type_without_abstract_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_open_type_without_abstract_types.rs),
+and of a lifetime its alias lacks,
+[`cgp_module_open_lifetime_without_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_open_lifetime_without_parameter.rs). The
 `Self: Sized` case has no fixture while the author's question on the macro adding the bound stays
 open. The cataloged failures, a module's attribute trait missing from its body and an open
 import's alias missing from the consumer's scope, are
