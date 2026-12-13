@@ -29,17 +29,17 @@ alias's name, and a module type's own lifetime or const may not take a `#[generi
 
 ## Parameter inference
 
-`collect_type_mentions` (`mentions.rs`) reads, from each module type's fields, variants, alias
-body, and `where` clause, the abstract-type aliases, the `#[generics]` parameters, a bare `Self`,
-and the module types it names, through the shared `bare_alias_ident` guard, so a path of more than
-one segment counts as none. `infer_module_type_params` (`params.rs`) grows each type's set through
-the types it mentions until no set changes, so recursive and mutually recursive types end with
-finite lists, and orders each set as `Self`, the `#[use_type]` aliases, and then the `#[generics]`
-parameters. `capture_module_generics` then gives every capturing type every type and const module
-generic, in declaration order, and in a module with `#[generics]` every type captures. A const named
-only in an expression, as `[u8; N]`, is not a mention, and the capture still gives it to every type
-of the module. The module's lifetimes reach every type through `ModuleTypeNames::new`, not the
-inference.
+`collect_type_mentions` (`mentions.rs`) reads, from each module type's fields, variants, alias body,
+and `where` clause, the abstract-type aliases, the `#[generics]` parameters, and a bare `Self`
+through the shared `bare_alias_ident` guard, and the module types it names as single-segment paths
+with or without arguments, so a path of more than one segment counts as neither.
+`infer_module_type_params` (`params.rs`) grows each type's set through the types it mentions until
+no set changes, so recursive and mutually recursive types end with finite lists, and orders each set
+as `Self`, the `#[use_type]` aliases, and then the `#[generics]` parameters.
+`capture_module_generics` then gives every capturing type every type and const module generic, in
+declaration order, and in a module with `#[generics]` every type captures. A const named only in an
+expression, as `[u8; N]`, is not a mention, and the capture still gives it to every type of the
+module. The module's lifetimes reach every type through `ModuleTypeNames::new`, not the inference.
 
 ## `ModuleTypeNames` and the emitted types
 

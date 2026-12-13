@@ -73,7 +73,7 @@ is available to another. Use a second attribute only when there is a reason to.
 
 ### Restrictions
 
-Four restrictions guard against imports the macro cannot lower unambiguously:
+Six restrictions guard against imports the macro cannot lower unambiguously:
 
 - **No two imports may share a bare name or alias**, whether in different specs or in one braced
   list, on any host. The substitution could pick only one and would silently drop the other, so a
@@ -84,14 +84,16 @@ Four restrictions guard against imports the macro cannot lower unambiguously:
   `#[cgp_impl]`, where it becomes a `where` bound.
 - **Imports may not resolve through one another in a cycle**, since a cycle leaves no order to
   resolve them in, as Expansion describes.
-- **An open import is rejected** with an equality, as
-  ``an open import pins the type to the module's alias; remove the `= ...` ``, and on
-  `#[cgp_component]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, as
+- **An open import is rejected with an equality,** as
+  ``an open import pins the type to the module's alias; remove the `= ...` ``, **and on
+  `#[cgp_component]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`,** as
   `Open imports cannot be used in component trait definition`, since a trait has no impl to carry
-  the pin. A plain import of a generic associated type, `{Tagged<u8>}`, is rejected with
+  the pin.
+- **A plain import of a generic associated type,** `{Tagged<u8>}`, is rejected with
   `a plain import cannot name a generic associated type; open it, …`, since only an open import
-  takes the type's own arguments. An open import's own arguments are lifetimes, types, and
-  consts; a binding or a bound, as `{open Tagged<Item = u8>}`, is rejected with
+  takes the type's own arguments.
+- **An open import's own arguments are lifetimes, types, and consts.** A binding or a bound, as
+  `{open Tagged<Item = u8>}`, is rejected with
   ``associated bindings (`Name = ...`) are not allowed in type arguments`` or its bound
   counterpart, since no associated type's arguments take either. A lifetime passes, since an open
   import can name a hand-written trait's associated type as well as a module's: it compiles when
