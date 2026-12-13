@@ -396,7 +396,9 @@ These cases are left to the compiler or unsupported, and each is worth recognizi
   `where Self: Sized` on each function whose signature names it, since the trait's methods do not
   assume `Self: Sized` and the hidden item takes the context as a sized parameter (`E0277`, "the
   size for values of type `Self` cannot be known at compilation time"). A body that only builds or
-  reads the type needs no bound, since it runs in the impl, where the context is sized.
+  reads the type needs no bound, since it runs in the impl, where the context is sized. The
+  catalog's [module type parameter mismatch](../../errors/lowering/module-type-parameters.md) shows
+  the error.
 - **Diagnostics name the hidden items,** as
   `transfers::__Amount<<App as HasCurrencyType>::Currency, …>`.
 - **Impl blocks cannot go in the module.** A hand-written `Display` for a module type goes outside

@@ -99,12 +99,11 @@ type that names `Self` needs `where Self: Sized` on the functions whose signatur
 (`E0277`). An open import that omits a defaulted trait argument of a generic associated type fails
 with `E0107` on the pin.
 
-The unused parameters, the missing outlives bound, and the omitted default, with an open import of
-a type without abstract types or of a lifetime its alias lacks, form the catalog's [module type
-parameter mismatch](../../errors/lowering/module-type-parameters.md) class, whose `cargo-cgp`
-fixtures sit under `lowering/module-type-parameters/`. The `Self: Sized` case, whose bound stays the
-user's to write, has no fixture yet. A module's attribute trait missing from its body and an open
-import's alias missing from the consumer's scope are
+The unused parameters, the missing outlives bound, the missing `Self: Sized`, and the omitted
+default, with an open import of a type without abstract types or of a lifetime its alias lacks, form
+the catalog's [module type parameter mismatch](../../errors/lowering/module-type-parameters.md)
+class, whose `cargo-cgp` fixtures sit under `lowering/module-type-parameters/`. A module's attribute
+trait missing from its body and an open import's alias missing from the consumer's scope are
 [out-of-scope generated names](../../errors/lowering/out-of-scope-generated-name.md), and a module
 function called on a context that misses its dependency is an
 [unsatisfied dependency](../../errors/hidden/unsatisfied-dependency.md).

@@ -405,8 +405,8 @@ it stale.
   named where a provider trait belongs or the reverse, or `#[cgp_impl]` on a non-component (`E0107`).
 - [lowering/module-type-parameters.md](cgp/errors/lowering/module-type-parameters.md) — a
   `#[cgp_module]` type's generated parameters that its body leaves unused (`E0392`, `E0091`), a
-  borrowed abstract type without its outlives bound (`E0309`), or an open import's wrong arguments
-  (`E0107`).
+  borrowed abstract type without its outlives bound (`E0309`), a private type that names `Self`
+  without `Self: Sized` (`E0277`), or an open import's wrong arguments (`E0107`).
 - [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, or cast
   applied in a state its value does not allow, or to a type without its data derive, reported as a
   bound on a generated partial type (`E0277`, `E0271`, `E0599`, `E0308`).

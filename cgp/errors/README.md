@@ -259,7 +259,8 @@ Lowering errors, in [lowering/](lowering/):
 - [Module type parameter mismatch](lowering/module-type-parameters.md): a `#[cgp_module]` type's
   generated parameters that do not match its body or an open import: a module generic, lifetime, or
   the context left unused (`E0392`, `E0091`), a borrowed abstract type without its outlives bound
-  (`E0309`), or an open import whose pin gives the alias the wrong arguments (`E0107`).
+  (`E0309`), a private type that names `Self` in a signature without `where Self: Sized` (`E0277`),
+  or an open import whose pin gives the alias the wrong arguments (`E0107`).
 
 Extensible-data errors, in [data/](data/):
 

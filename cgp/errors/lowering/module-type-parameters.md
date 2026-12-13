@@ -3,7 +3,8 @@
 A [`#[cgp_module]`](../../reference/macros/cgp_module.md) type's generated parameters do not match
 its body or the arguments an open import passes, so the compiler rejects the generated items. A
 parameter the body leaves unused fails with `E0392` or `E0091`, a borrowed abstract type without
-its outlives bound with `E0309`, and an open import whose pin gives the alias the wrong arguments
+its outlives bound with `E0309`, a private type that names `Self` in a signature without
+`where Self: Sized` with `E0277`, and an open import whose pin gives the alias the wrong arguments
 with `E0107`.
 
 ## What triggers it
@@ -56,6 +57,30 @@ pub mod views {
 
 The macro adds no such bound, so the impl fails with `E0309`.
 
+**A private type that names `Self` in a signature without `Self: Sized`.** The hidden item takes
+the context as a type parameter, which Rust requires to be sized, while a trait's method does not
+assume `Self: Sized`. A private function's signature names a private type through its alias over
+`Self`, in the module's private trait, so the signature fails with `E0277`:
+
+```rust
+#[cgp_module]
+pub mod holders {
+    use core::marker::PhantomData;
+
+    struct Holder {
+        context: PhantomData<Self>, // the hidden `__Holder<__Context__>` needs a sized context
+    }
+
+    fn take(holder: Holder) -> u8 { // needs `where Self: Sized`
+        let _ = holder;
+        1
+    }
+}
+```
+
+A body that only builds or reads such a type needs no bound, since it runs in the impl, where the
+context is sized.
+
 **An open import whose pin gives the alias the wrong arguments.** The pin's alias takes the trait
 path's lifetimes, the context, the trait path's other arguments, and the open name's own arguments,
 and three mistakes leave it with the wrong count (`E0107`):
@@ -80,10 +105,11 @@ pub fn value_of(&self, tagged: Tagged<u32>) -> u32 {
 ```
 
 The macro leaves these to the compiler by design: the user places each unused parameter in a
-`PhantomData` and writes the outlives bound, and `#[use_type]` cannot see the module's items when it
-pins an open import. Each is an acceptable failure. The omitted default is also one of the open
-import's [known issues](../../reference/attributes/use_type.md#known-issues), which explain the
-alias's missing default.
+`PhantomData` and writes the outlives bound and `where Self: Sized`, and `#[use_type]` cannot see
+the module's items when it pins an open import. Each is an acceptable failure. The omitted default
+is also one of the open import's
+[known issues](../../reference/attributes/use_type.md#known-issues), which explain the alias's
+missing default.
 
 ## The raw diagnostic
 
@@ -104,6 +130,11 @@ reports the mismatch as its primary error, without a note chain through CGP's tr
   borrowing field. A `help:` suggests
   `#[cgp_module] where <__Context__ as HasCurrencyType>::Currency: 'a`, an edit after the
   attribute, where no `where` clause can go.
+- **Unsized context:** [`E0277`](../error_codes/e0277.md) "the size for values of type `Self`
+  cannot be known at compilation time", with the caret on the `#[cgp_module]` attribute and a note
+  "required by an implicit `Sized` bound in `__Holder`" on the type's name. One `help:` adds
+  `where Self: Sized` to the function, and another relaxes the type's parameter as
+  `struct Holder: ?Sized`, which is not valid Rust for a struct.
 - **Open import:** [`E0107`](../error_codes/e0107.md) on the opened name. A type without abstract
   types gives "struct takes 0 generic arguments but 1 generic argument was supplied". A lifetime
   the alias lacks gives two, "associated type takes 0 lifetime arguments but 1 lifetime argument
@@ -127,17 +158,19 @@ The root cause is **present in the primary error** of each shape, though the mes
 parameters and types the user did not write: the alias's `Context` and `T`, and the impl's
 `__Context__`. The carets lead back to the user's tokens. The unused parameter's caret sits on the
 `#[generics]` parameter or on the type's name, and the outlives bound's label sits on the module's
-`'a`, with stable's note on the borrowing field. An open import's caret sits on the opened name, and
-for an omitted default the note's parameter list names the trait argument the import left out. The
-`E0277` errors after an omitted default are a consequence of the misplaced argument, not a second
-mistake.
+`'a`, with stable's note on the borrowing field. The unsized context's note names the type and its
+hidden item, and its first `help:` writes the fix on the function. An open import's caret sits on
+the opened name, and for an omitted default the note's parameter list names the trait argument the
+import left out. The `E0277` errors after an omitted default are a consequence of the misplaced
+argument, not a second mistake.
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` passes every shape through without a `[CGP-Exxx]` code. Six fixtures record
+`cargo-cgp` passes every shape through without a `[CGP-Exxx]` code. Seven fixtures record
 `acceptable` quality. The tool drops rustc's `where` suggestion from the `E0309`, which names a
-place the user cannot write. For the omitted default, the tool prints the pin's `E0107` first and
-once, then the signature's, and keeps the `E0277`; that fixture records `usability` quality.
+place the user cannot write, and keeps both of the unsized context's suggestions, the `?Sized`
+relaxation included. For the omitted default, the tool prints the pin's `E0107` first and once, then
+the signature's, and keeps the `E0277`; that fixture records `usability` quality.
 
 ## Resolving it
 
@@ -151,6 +184,8 @@ Match the type's body, or the import, to the parameters the macro generates:
 - **Outlives bound:** state the bound on the module, as `#[uses(HasCurrencyType<Currency: 'a>)]` or
   `#[extend_where(Currency: 'a)]`, as [`#[generics]`](../../reference/attributes/generics.md#outlives-bounds)
   describes, and ignore rustc's suggestion. A consumer that opens such a type states its own bound.
+- **Unsized context:** write `where Self: Sized` on each function whose signature names the type,
+  and ignore the `?Sized` suggestion.
 - **Open import:** name a type without abstract types directly, through a plain import; write the
   trait's argument that a default would fill, as `Tags<u8>.{open Tagged<u32>}`; and drop a lifetime
   argument, or give the associated type and its alias the lifetime.
@@ -169,6 +204,9 @@ Match the type's body, or the import, to the parameters the macro generates:
 - [`lowering/module-type-parameters/cgp_module_missing_outlives_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_missing_outlives_bound.rs):
   a type that holds `&'a Currency` without the outlives bound; the snapshots pin `E0309` on the
   attribute, and the `.cgp.stderr` without rustc's suggestion (`acceptable`).
+- [`lowering/module-type-parameters/cgp_module_private_type_without_sized_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_private_type_without_sized_bound.rs):
+  a private type that names `Self` in a private function's signature without `where Self: Sized`;
+  the snapshots pin `E0277` on the attribute with both suggestions (`acceptable`).
 - [`lowering/module-type-parameters/cgp_module_open_type_without_abstract_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_type_without_abstract_types.rs):
   an open import of a type that stays as written; the snapshots pin `E0107` on the opened name
   (`acceptable`).
@@ -184,7 +222,7 @@ Match the type's body, or the import, to the parameters the macro generates:
 
 - [`#[cgp_module]`](../../reference/macros/cgp_module.md#module-types) and
   [`#[generics(...)]`](../../reference/attributes/generics.md): the parameters each module type
-  takes, the `PhantomData` fields, and the outlives bound.
+  takes, the `PhantomData` fields, the outlives bound, and `where Self: Sized`.
 - [`#[use_type]`](../../reference/attributes/use_type.md#open-imports): the open import's pin and
   its arguments, and the limits its known issues list.
 - [`cgp_module` implementation document](../../implementation/entrypoints/cgp_module.md#failure-modes):
