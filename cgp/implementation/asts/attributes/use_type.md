@@ -38,10 +38,10 @@ reads an optional `open`, then the identifier, then an open import's angle-brack
 optionally `as <ident>`, then optionally `= <type>`, so the grammar is
 `open Ident GenericArgs? (as Ident)?` or `Ident (as Ident)? (= Type)?`. `open` is a contextual
 keyword: the parser takes it only when another identifier follows, so a type named `open` stays a
-plain import. It rejects three forms, each with its own message: a plain import followed by `<`,
-since only an open import names a generic associated type; a lifetime or a binding argument on an
-open import, since a module type has no lifetime parameters; and an open import followed by
-`= Type`.
+plain import. It rejects two forms, each with its own message: a plain import followed by `<`,
+since only an open import names a generic associated type, and an open import followed by
+`= Type`. It keeps every kind of argument after an open name, lifetimes and bindings included, since
+an open import can name a hand-written trait's associated type, and rustc judges them at the pin.
 
 ## `UseTypeAttribute`
 
@@ -455,10 +455,10 @@ The behavioral tests span every host and every form the attribute accepts:
 The open import has tests of its own:
 
 - The [`use_type_desugar`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/use_type_desugar_tests.rs) target of
-  `cgp-macro-tests` checks the contextual `open` keyword and an open name's own arguments
-  (`open_parse.rs`), the pin of each import form, with the trait's and the type's own arguments
-  (`open_bound.rs`), and the rewrite of each written form against the rewrite table, with the forms
-  it leaves as written and the arguments' order (`open_rewrite.rs`).
+  `cgp-macro-tests` checks the contextual `open` keyword and an open name's own arguments, lifetimes
+  and bindings included (`open_parse.rs`), the pin of each import form, with the trait's and the
+  type's own arguments (`open_bound.rs`), and the rewrite of each written form against the rewrite
+  table, with the forms it leaves as written and the arguments' order (`open_rewrite.rs`).
 - [abstract_types/use_type_fn_open.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_fn_open.rs)
   snapshots a consumer's expansion with an opened struct, enum, and tuple struct.
 - The `open_*` files of `cgp-tests`' `cgp_modules` target run consumers of module types: structs and
@@ -470,13 +470,12 @@ The open import has tests of its own:
 
 The rejection cases are pinned in
 [parser_rejections/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_type.rs):
-a `=` equality on a component; a plain import of a generic associated type; an open import with a
-lifetime or a binding argument; an open import with an equality, on a component with a default
-method, on the getters, and beside a plain import of the same type; a duplicate identifier or alias
-across specs, within one braced list, and on a component; and five grounding cycles: a
-self-referential context, a two-spec cycle, a three-spec cycle (which a check comparing only
-adjacent pairs would miss), a cycle running through a trait argument rather than an `in` clause, and
-a cycle on a component trait rather than a function.
+a `=` equality on a component; a plain import of a generic associated type; an open import with an
+equality, on a component with a default method, on the getters, and beside a plain import of the
+same type; a duplicate identifier or alias across specs, within one braced list, and on a
+component; and five grounding cycles: a self-referential context, a two-spec cycle, a three-spec
+cycle (which a check comparing only adjacent pairs would miss), a cycle running through a trait
+argument rather than an `in` clause, and a cycle on a component trait rather than a function.
 
 Five `cargo-cgp` UI fixtures pin the post-codegen behavior the attribute defers to the compiler
 (`cargo-cgp` files each by the quality of the output it renders):

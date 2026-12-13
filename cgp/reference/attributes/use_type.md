@@ -90,10 +90,9 @@ Four restrictions guard against imports the macro cannot lower unambiguously:
   `Open imports cannot be used in component trait definition`, since a trait has no impl to carry
   the pin. A plain import of a generic associated type, `{Tagged<u8>}`, is rejected with
   `a plain import cannot name a generic associated type; open it, …`, since only an open import
-  takes the type's own arguments. An open import's own arguments are type and const arguments
-  alone; a lifetime or a binding, as `{open Tagged<'a>}`, is rejected with
-  `an open import takes type and const arguments only, …`, since a module type has no lifetime
-  parameters.
+  takes the type's own arguments. An open import passes its own arguments on unchanged,
+  lifetimes and bindings included, since it can name a hand-written trait's associated type as
+  well as a module's; rustc judges each argument at the pin.
 
 ## Syntax Grammar
 
