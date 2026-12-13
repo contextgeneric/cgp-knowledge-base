@@ -1,8 +1,8 @@
 # Module type parameter mismatch
 
 A [`#[cgp_module]`](../../reference/macros/cgp_module.md) type's generated parameters do not match
-its body or the arguments an open import passes, so the compiler rejects the generated items:
-a parameter the body leaves unused fails with `E0392` or `E0091`, a borrowed abstract type without
+its body or the arguments an open import passes, so the compiler rejects the generated items. A
+parameter the body leaves unused fails with `E0392` or `E0091`, a borrowed abstract type without
 its outlives bound with `E0309`, and an open import whose pin gives the alias the wrong arguments
 with `E0107`.
 
