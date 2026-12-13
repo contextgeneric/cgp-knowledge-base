@@ -24,8 +24,8 @@ The checks in `checks.rs` are pure functions, each with its postcondition in its
 implicit argument across the module's functions. `reject_name_collisions` reads `ReservedNames`: the
 trait's name, the `#[use_type]` imports, the type and const `#[generics]` parameters, and the
 `#[generics]` lifetimes, held apart from the names of types. No `#[generics]` parameter, imported
-alias, or module type may be named `__Context__`, and a module type's own lifetime or const may not
-take a `#[generics]` name.
+alias, or module type may be named `__Context__`, no `#[generics]` parameter may take an imported
+alias's name, and a module type's own lifetime or const may not take a `#[generics]` name.
 
 ## Parameter inference
 

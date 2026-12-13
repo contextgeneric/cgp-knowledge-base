@@ -169,8 +169,9 @@ target:
   names `Self` needs `where Self: Sized` on the function whose signature names it, and not on one
   that only builds it and calls that function.
 - [near_misses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/near_misses.rs): the near misses of the
-  name checks, which the macro accepts, with a `pub` type that borrows for the module's lifetime and
-  an implicit argument over the module's const.
+  name checks, which the macro accepts, with a `pub` type that borrows for the module's lifetime, an
+  implicit argument over the module's const, and a `#[generics]` parameter named apart from an
+  import.
 - The `open_*` files test [open imports](../asts/attributes/use_type.md#openmoduletypes) of module
   types from consumers, and `open_generic_modules.rs` opens a generic module's types by the
   trait's arguments, a generic associated type by its own, a default-filled argument, and `in`
@@ -183,9 +184,10 @@ the generated docs and the `no_std` build. The rejections are pinned in
 each with its message: a module without an inline body, each unsupported item kind, restricted
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
 lifetime of its own, implicit arguments that disagree on a field's type, an implicit argument that
-names a method generic, duplicate names, and each name collision, the hidden items' `__Context__`
-and a type's own lifetime or const named like a `#[generics]` one included, with a test that runs
-the macro on the near miss of each.
+names a method generic, duplicate names, and each name collision, the hidden items' `__Context__`,
+a type's own lifetime or const named like a `#[generics]` one, and a `#[generics]` parameter named
+like an import in each import form included, with a test that runs the macro on the near miss of
+each.
 
 ## Source
 

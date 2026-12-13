@@ -201,14 +201,15 @@ The module rejects at expansion, each with a spanned message:
 - a `pub` module type with a lifetime parameter of its own;
 - two implicit arguments that read one field as different types, and an implicit argument whose
   type names its function's generic parameter;
-- each name that would mean two things: two items of one name, even under exclusive `#[cfg]`s; a
-  module type named `Context`, like the trait, like an imported alias, like a `#[generics]`
-  parameter, or like the own name of an imported associated type; a module type's type parameter
-  named `Context` or like an alias, a `#[generics]` parameter, or a module type; a module type's own
-  lifetime or const parameter named like a `#[generics]` one; a `#[generics]` parameter named
-  `Context`, which the aliases declare beside it; a module type, a `#[generics]` parameter, or an
-  imported alias named `__Context__`, the hidden items' context parameter; an item named like
-  another's hidden name, `__Amount`; and a method generic named like a module type.
+- each name that would mean two things: two module types or two functions of one name, even under
+  exclusive `#[cfg]`s; a module type named `Context`, like the trait, like an imported alias, like a
+  `#[generics]` parameter, or like the own name of an imported associated type; a module type's type
+  parameter named `Context` or like an alias, a `#[generics]` parameter, or a module type; a module
+  type's own lifetime or const parameter named like a `#[generics]` one; a `#[generics]` parameter
+  named `Context`, which the aliases declare beside it, or like an imported alias, which the
+  module's items would read as the import; a module type, a `#[generics]` parameter, or an imported
+  alias named `__Context__`, the hidden items' context parameter; an item named like another's
+  hidden name, `__Amount`; and a method generic named like a module type.
 
 ## Syntax Grammar
 

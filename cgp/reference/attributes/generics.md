@@ -137,9 +137,11 @@ lifetimes to the alias before the context and its type and const arguments after
 These cases are unsupported or left to the compiler:
 
 - **A module type named like a parameter, or with a type parameter named like one,** is rejected.
-  So is a parameter named `Context`, which the module types' aliases declare beside it, and a module
-  type's own lifetime or const parameter named like a `#[generics]` one, which its hidden item and
-  its alias would declare twice. A lifetime `'a` leaves the name `a` free for a module type.
+  So is a parameter named `Context`, which the module types' aliases declare beside it, a parameter
+  named like an abstract type the module imports, which the module's items would read as the import,
+  and a module type's own lifetime or const parameter named like a `#[generics]` one, which its
+  hidden item and its alias would declare twice. A lifetime `'a` leaves the name `a` free for a
+  module type.
 - **A borrowed abstract type without the outlives bound** fails with `E0309` on the generated impl,
   which the macro does not add; see [Outlives bounds](#outlives-bounds).
 - **An open import that omits a defaulted argument** of a type with type or const parameters of its

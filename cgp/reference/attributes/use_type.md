@@ -123,9 +123,9 @@ the first identifier is the associated type's own name, `as` gives it a local al
 pins it, which is accepted on `#[cgp_fn]` and `#[cgp_impl]` and rejected on `#[cgp_component]`.
 `open` is a contextual keyword, read only when another identifier follows it, so a type named `open`
 stays a plain import; an open import takes no `= Type`, and only an open import takes the type's own
-`GenericArgs`, Rust's angle-bracketed arguments, type and const ones alone, which name one instance
-of a generic associated type. An empty braced list parses: it imports no names but still adds the
-trait's bound.
+`GenericArgs`, Rust's angle-bracketed arguments, limited to lifetimes, types, and consts, which name
+one instance of a generic associated type. An empty braced list parses: it imports no names but
+still adds the trait's bound.
 
 ## Expansion
 
