@@ -1,0 +1,105 @@
+# The `cgp_module` AST stack
+
+`#[cgp_module]` parses into an `ItemCgpModule`, whose `preprocess` sorts and checks the module,
+infers its types' parameters, emits their hidden items and aliases, and lowers its functions into a
+`PreprocessedItemCgpModule`, whose `to_items` emits the module and its re-export. The
+[entrypoint document](../entrypoints/cgp_module.md) gives the pipeline; this page covers the types
+and the pure functions behind it.
+
+## `ItemCgpModule` and `ModuleItems`
+
+`ItemCgpModule` holds the attribute's optional trait name and the `ItemMod`. `ModuleItems::sort`
+splits the module's body into its `use` declarations, its module types as `ModuleTypeItem`s (a
+struct, an enum, or a type alias), and its functions, and rejects a module without an inline body
+and every other item kind. `ModuleAttributes` holds the `#[generics]` parameters beside the
+`FunctionAttributes` that `#[cgp_fn]` parses, `parse_type_bounds` reads a module type's
+`#[bounds(...)]` lists, and `MODULE_LEVEL_ATTRIBUTES` names the attributes an item cannot carry.
+
+## The checks
+
+The checks in `checks.rs` are pure functions, each with its postcondition in its doc:
+`reject_restricted_visibility`, `reject_item_attributes`, `reject_non_type_generics`,
+`reject_public_lifetimes`, `reject_name_collisions` over `ReservedNames` (the trait's name, the
+`#[use_type]` imports, and the `#[generics]` parameters), `reject_implicit_method_generics`, and
+`reject_conflicting_implicit_fields`, which compares the field types `pinned_field_type` gives each
+implicit argument across the module's functions.
+
+## Parameter inference
+
+`collect_type_mentions` (`mentions.rs`) reads, from each module type's fields, variants, alias
+body, and `where` clause, the abstract-type aliases, the `#[generics]` parameters, and the module
+types it names, through the shared `bare_alias_ident` guard, so a path of more than one segment
+counts as none. `infer_module_type_params` (`params.rs`) grows each type's set through the types
+it mentions until no set changes, so recursive and mutually recursive types end with finite lists,
+and orders each set as the `#[use_type]` aliases and then the `#[generics]` parameters.
+
+## `ModuleTypeNames` and the emitted types
+
+`ModuleTypeNames` (`names.rs`) maps each module type's name to whether it is `pub`, its inferred
+parameters, and its kind: an item, or an alias with its generics and body. `hidden_ident` gives
+`__Amount`, and `has_params`, `has_hidden_item`, `module_generics_of`, and `uses_context`
+answer the rewrites' questions; `with_foreign_aliases` records the aliases imported `in` another
+context, which take no `Context`. In `types.rs`, `hidden_item` emits a struct or an enum with
+parameters as `__Amount`, `#[doc(hidden)]` and without `#[bounds]`, and a type without
+parameters as written; `context_alias` emits the alias `Amount<Context>` over the projections that
+`UseTypeAttributes::resolved_specs_for(Context)` gives, with the item's doc comment and `#[cfg]`,
+and `#[allow(dead_code)]` when private.
+
+## The rewrites
+
+`rewrite.rs` holds the rewrites by position:
+
+- **`RewriteInTypeDefs`:** a hidden item's or an alias's body, where a struct or an enum becomes
+  `__Amount<Currency, Quantity, args>` and a module alias becomes its body, inlined once when it is
+  recursive.
+- **`RewriteInFunctions`:** a function, where a `pub` type becomes `Self::Amount`, a private type
+  its alias over `Self`, and a struct or an enum in an expression or a pattern its hidden name; a
+  nested item keeps its names.
+- **`RewriteInImplPredicates`** and **`rewrite_impl_predicate`:** a predicate the user writes for
+  the impls, where a module type becomes its alias over `Self`.
+- **`rewrite_self_projections`:** each built impl's predicates, where `Self::Amount` becomes
+  `Amount<Self>`; `module_type_in_impls` gives a `pub` type's value on the impl the same way.
+
+## `PreprocessedItemCgpModule`
+
+`PreprocessedItemCgpModule` (`preprocessed.rs`) holds the trait's name, the module's name,
+visibility, and remaining attributes, the attributes copied onto the traits and impls, the companion
+attributes in their trait form and their impl form, the generics with and without defaults, the
+`use` declarations, the emitted types, the associated types and their `#[bounds]` predicates, the
+public and private methods, and the joined implicit arguments, error bounds, and log bounds.
+`to_items` builds the traits and impls through `BlanketTraitBuilder` and wraps them in the private
+module and its re-export.
+
+## Tests
+
+The `module_types` target of `cgp-macro-tests` holds the unit tests of the pure functions, one
+file each:
+
+- [inference_matches_reachability.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_matches_reachability.rs): inference agrees with
+  a depth-first model on every graph of three types and two aliases.
+- [inference_orders_generics_after_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_orders_generics_after_aliases.rs):
+  the order of the inferred parameters.
+- [mentions_by_position.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_by_position.rs) and
+  [mentions_of_generic_module_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_of_generic_module_types.rs): what
+  `collect_type_mentions` reads.
+- [hidden_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/hidden_items.rs), [context_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/context_aliases.rs), and
+  [generic_aliases_take_their_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/generic_aliases_take_their_arguments.rs): the hidden
+  items, the aliases, and a generic alias inlined with its arguments or defaults.
+- [recursive_aliases_end.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/recursive_aliases_end.rs): a recursive alias is inlined once.
+- [function_rewrite_by_position.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/function_rewrite_by_position.rs): each position against
+  each kind of module type.
+- [nested_items_keep_their_names.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/nested_items_keep_their_names.rs): a nested item stays
+  as written.
+- [impl_predicates_name_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/impl_predicates_name_aliases.rs) and
+  [self_projections_in_impl_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/self_projections_in_impl_predicates.rs): the two
+  impl rewrites.
+- [module_generics_follow_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/module_generics_follow_self.rs): module generics after
+  `Self` and a type without `Context`.
+
+## Source
+
+- [cgp-macro-core/src/types/cgp_module/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_module/): `item.rs`, `items.rs`,
+  `attributes.rs`, `checks.rs`, `mentions.rs`, `params.rs`, `names.rs`, `module_type.rs`,
+  `types.rs`, `rewrite.rs`, and `preprocessed.rs`.
+- The builder of the traits and impls:
+  [cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).

@@ -111,8 +111,9 @@ promote a predicate. Sparing callers a bound is not, and only a supertrait added
 These constructs are the ones `#[extend_where]` works with:
 
 - [`#[extend]`](extend.md): the supertrait sibling: both put a requirement on the generated trait.
-- [`#[cgp_fn]`](../macros/cgp_fn.md): the only host, since only there is the written `where` clause
-  kept off the trait.
+- [`#[cgp_fn]`](../macros/cgp_fn.md): the host for one function, since only there is the written
+  `where` clause kept off the trait; since `cgp` v0.9.0, [`#[cgp_module]`](../macros/cgp_module.md) also reads it at the module
+  level, for both of its traits and impls.
 - [`#[uses]`](uses.md): adds hidden impl-side bounds instead of trait-visible ones.
 - [`#[impl_generics]`](impl_generics.md): the opposite placement, a parameter on the impl alone.
 

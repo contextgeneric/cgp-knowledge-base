@@ -64,6 +64,8 @@ it stale.
   source field is chosen by wiring.
 - [cgp_impl.md](cgp/reference/macros/cgp_impl.md) — write a provider in consumer-trait shape, the
   idiomatic form; includes the `#[cgp_impl(Self)]` direct-impl form.
+- [cgp_module.md](cgp/reference/macros/cgp_module.md) — turn an inline module into one blanket trait,
+  with hidden module types over the abstract types and their aliases over the context.
 - [cgp_namespace.md](cgp/reference/macros/cgp_namespace.md) — define a reusable, inheritable wiring
   table; also documents the `#[prefix(...)]` registration attribute, and which of
   `delegate_components!`'s shared body forms mean something here.
@@ -99,6 +101,8 @@ it stale.
 
 #### `cgp/reference/attributes/`
 
+- [bounds.md](cgp/reference/attributes/bounds.md) — declare the bounds of a `#[cgp_module]` type's
+  associated type, which every consumer may use.
 - [default_impl.md](cgp/reference/attributes/default_impl.md) — register a `#[cgp_impl]` provider as
   a namespace's default for a type or path key, from the provider's own definition.
 - [derive_delegate.md](cgp/reference/attributes/derive_delegate.md) — generate the `UseDelegate`
@@ -107,6 +111,8 @@ it stale.
   preferred way to import a supertrait that contributes methods.
 - [extend_where.md](cgp/reference/attributes/extend_where.md) — add `where` predicates to a
   `#[cgp_fn]` trait's own definition rather than only its impl.
+- [generics.md](cgp/reference/attributes/generics.md) — give a `#[cgp_module]`'s traits type
+  parameters, which its functions and types may name.
 - [handle_error.md](cgp/reference/attributes/handle_error.md) — raise and wrap the abstract error
   of a `#[cgp_fn]` function or a `#[cgp_impl]` provider through the magic methods `raise_error!`,
   `.raise_error()`, `.wrap_error()`, and `.raise_and_wrap_error()`, defining *magic method*.
@@ -124,7 +130,8 @@ it stale.
 - [uses.md](cgp/reference/attributes/uses.md) — import `Self` trait bounds, reading like a `use`
   statement.
 - [use_type.md](cgp/reference/attributes/use_type.md) — import an abstract associated type as a bare
-  alias, including the equality form that pins it to a concrete type.
+  alias, including the equality form that pins it to a concrete type and the open import of a
+  `#[cgp_module]` type.
 
 #### `cgp/reference/derives/`
 
@@ -465,6 +472,8 @@ it stale.
   `UseField`/`UseFields` provider impls.
 - [cgp_impl.md](cgp/implementation/entrypoints/cgp_impl.md) — lowering consumer-style syntax into a
   provider impl.
+- [cgp_module.md](cgp/implementation/entrypoints/cgp_module.md) — one blanket trait from an inline
+  module, with the module types' inference, emission, and rewrite by position.
 - [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — reusable, inheritable wiring
   tables via `RedirectLookup`.
 - [cgp_new_provider.md](cgp/implementation/entrypoints/cgp_new_provider.md) — `#[cgp_provider]` with
@@ -550,6 +559,8 @@ it stale.
   `#[cgp_auto_getter]`.
 - [cgp_impl.md](cgp/implementation/asts/cgp_impl.md) — the stack that lowers consumer-style syntax to
   a provider impl.
+- [cgp_module.md](cgp/implementation/asts/cgp_module.md) — the stack behind `#[cgp_module]`, with its
+  checks, parameter inference, and rewrites.
 - [cgp_producer.md](cgp/implementation/asts/cgp_producer.md) — the stack behind `#[cgp_producer]`,
   evaluating into the shared handler-function IR.
 - [cgp_provider.md](cgp/implementation/asts/cgp_provider.md) — the stack shared by `#[cgp_provider]`

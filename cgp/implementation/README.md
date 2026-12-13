@@ -76,6 +76,8 @@ Functions and getters:
 
 - [`#[cgp_fn]`](entrypoints/cgp_fn.md): a trait with a single blanket implementation, with
   `#[implicit]` argument lowering.
+- [`#[cgp_module]`](entrypoints/cgp_module.md): one trait with a single blanket implementation from
+  an inline module, with hidden module types and their aliases.
 - [`#[cgp_getter]`](entrypoints/cgp_getter.md): a getter component wired through CGP, adding
   `UseField`/`UseFields` provider impls.
 - [`#[cgp_auto_getter]`](entrypoints/cgp_auto_getter.md): a getter as a blanket impl over
@@ -133,7 +135,8 @@ One document per evaluation stack, grouped by the macro that owns it:
 
 - [cgp_component](asts/cgp_component.md), [cgp_impl](asts/cgp_impl.md),
   [cgp_provider](asts/cgp_provider.md), [cgp_type](asts/cgp_type.md), [cgp_fn](asts/cgp_fn.md),
-  [cgp_getter](asts/cgp_getter.md), [blanket_trait](asts/blanket_trait.md).
+  [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
+  [blanket_trait](asts/blanket_trait.md).
 - [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md),
   [namespace](asts/namespace.md).
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
@@ -406,6 +409,9 @@ enables `missing_docs` depends on it:
 - **`#[cgp_fn]`** keeps the function's doc on the method, where the function's body lands, and gives
   the trait a generated line naming the operation. A function with no doc leaves the method with a
   generated line too.
+- **`#[cgp_module]`** keeps each function's doc on its method and each `pub` type's doc on its
+  associated type, its hidden item, and its alias, gives each trait a generated line naming the
+  module, and gives a function or a type without a doc a generated line.
 - **`#[cgp_getter]` and `#[cgp_auto_getter]`** keep the trait's and the method's own docs, and add a
   line only where one is missing. `#[cgp_getter]`'s provider trait also carries the key paragraph
   `#[cgp_component]` gives it.

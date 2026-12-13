@@ -314,6 +314,9 @@ to these constructs:
 - [`#[blanket_trait]`](blanket_trait.md) emits the same style of blanket impl; the difference is that
   `#[cgp_fn]` derives the trait and its body from a function rather than from a trait with default
   methods.
+- [`#[cgp_module]`](cgp_module.md) extends `#[cgp_fn]` from one function to an inline module, whose
+  functions share one trait and whose types become its associated types; it lowers each function as
+  `#[cgp_fn]` does, with the same companion attributes.
 
 ## Known issues
 

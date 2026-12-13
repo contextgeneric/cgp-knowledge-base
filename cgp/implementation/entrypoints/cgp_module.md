@@ -1,0 +1,150 @@
+# `#[cgp_module]`: implementation
+
+`#[cgp_module]` turns an inline module into one blanket trait, with a private trait for the private
+functions, by inferring each module type's parameters, emitting its hidden item and its alias,
+rewriting the module types in each function by position, and lowering each function as `#[cgp_fn]`
+lowers its one. This document covers how that works internally; for the accepted syntax and the
+complete expansion a user sees, read the reference document
+[reference/macros/cgp_module.md](../../reference/macros/cgp_module.md).
+
+## Entry point
+
+The macro is driven by the thin `cgp_module` function in
+[cgp-macro-lib/src/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_module.rs),
+which parses the item into a `syn::ItemMod` and the attribute into an optional trait-name `Ident`,
+then runs the two-stage pipeline:
+
+```rust
+let item_cgp_module = ItemCgpModule { ident, item_mod };
+let items = item_cgp_module.preprocess()?.to_items()?;
+```
+
+All real logic lives in `cgp-macro-core`, in the [`cgp_module` AST stack](../asts/cgp_module.md).
+
+## Pipeline
+
+The macro moves through two stages:
+
+- **preprocess** sorts the module's items with `ModuleItems::sort`, parses `ModuleAttributes`
+  (`#[generics]` beside the `FunctionAttributes` `#[cgp_fn]` parses), adds `#[handle_error]`'s
+  `Error` import, resolves the trait name, and runs the checks. It then infers the module types'
+  parameters, emits each type's hidden item and alias, builds the `pub` types' associated types
+  with their `#[bounds]` predicates, and lowers each function: its module types rewritten by
+  `RewriteInFunctions`, its implicit arguments extracted, its `#[handle_log]` and then
+  `#[handle_error]` calls rewritten, and their bounds joined across functions, each once.
+- **to_items** builds the public trait and its impl, and the private trait and its impl when the
+  module has private functions, each from a `BlanketTraitBuilder`, the builder `#[cgp_fn]` shares.
+  The traits take the companion attributes with module types in their trait form, as
+  `Self::Amount`, and the impls take them as aliases over `Self` through
+  `RewriteInImplPredicates`; each impl's predicates then pass `rewrite_self_projections`, so an
+  implicit argument's `HasField` bound names `Amount<Self>`. The private module and its glob
+  re-export follow.
+
+## Generated items
+
+The macro emits two items: the module, private and under its own name, and `use module::*` with the
+module's visibility. The module holds, in order, the user's `use` declarations, each module type's
+hidden item or own item with its alias, the public trait and its impl, and the private trait
+`__{Trait}Private` and its impl. The public trait's generated doc reads "The trait for the
+`money` module.", and a type or a function without a doc gets one, so a crate that denies
+`missing_docs` accepts the expansion.
+
+The two attribute forms are needed because each place reads a module type differently. A trait's
+`where` clause that named the bare alias would lack its argument (`E0107`), and an impl predicate
+that named `Self::Amount` would make the impl depend on itself (`E0275`).
+
+## Behavior and corner cases
+
+- **The shared `where` clause:** the implicit-argument bounds, the error bounds, and the log bounds
+  of every function join one list each, so both impls require what any function needs, and the
+  functions call each other in any direction. The private impl leaves out `Self: Trait`, which would
+  make the module types opaque in the private functions (`E0609`).
+- **Implicit arguments of one field:** two functions that read one field as different types would
+  give the shared clause two equality bounds (`E0284`), so `reject_conflicting_implicit_fields`
+  rejects them; a `&str` or a `&[T]` argument asks only for a conversion and pins nothing.
+- **`#[generics]`:** the traits take the parameters with their defaults, and the impls without
+  them, since an impl rejects a default. A lifetime or a const parameter is rejected.
+- **Foreign imports:** a module type that mentions only abstract types imported `in` another
+  context, or only module generics, takes no `Context` on its alias
+  (`ModuleTypeNames::uses_context`, with the foreign aliases `with_foreign_aliases` records).
+- **`#[async_trait]`:** copied onto both traits and both impls; the copies sit inside the module,
+  so the body imports it.
+- **`#[use_provider]`:** a module type in its bound stays as written.
+- **Generic module types:** a `pub` type with its own type parameters becomes a generic associated
+  type, and its `#[bounds]` declare the associated type's bounds without an impl predicate.
+
+## Known issues
+
+The reference's [Known issues](../../reference/macros/cgp_module.md#known-issues) list the
+user-visible cases. Two are implementation limits:
+
+- **The rewrite sees only bare names,** so `self::Amount` and a module type inside a macro
+  invocation stay as written.
+- **`#[cfg]` on an item that adds a predicate** leaves the predicate on the shared clause, since
+  attributes on `where` predicates are unstable; the combination is unsupported.
+
+## Snapshots
+
+The `cgp_modules` target of `cgp-tests` owns the `snapshot_cgp_module!` snapshots:
+
+- [cgp_modules/expand_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_types.rs):
+  a struct over two abstract types, a plain struct, and a type alias, with their associated types.
+- [cgp_modules/expand_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_predicates.rs):
+  an implicit argument of a module type and `#[bounds]`, whose impl predicates name the alias.
+- [cgp_modules/expand_private_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_private_functions.rs):
+  a public and a private function that call each other, with the private trait and its impl.
+- [cgp_modules/expand_emission.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_emission.rs):
+  a private and a `pub` module, with the re-export's visibility and its `allow`.
+
+## Tests
+
+The behavioral tests run modules through the real macro, one test per file in the `cgp_modules`
+target:
+
+- [transfers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/transfers.rs): the design's
+  `transfers` module end to end, with a raise through `#[handle_error]` and a private function.
+- [derives.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/derives.rs): derives bound the abstract
+  types, so a context that is neither `Clone` nor `Debug` holds and clones a module type.
+- [plain_consumers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/plain_consumers.rs): plain imports
+  through builders, getters, `#[bounds]`, and a consumer's own bound.
+- [generic_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/generic_types.rs): a module type with
+  its own parameter as a generic associated type.
+- [types_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/types_only.rs): a module of types alone,
+  imported by a second module.
+- [imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/imports.rs): `use` and `pub use` in the body.
+- [module_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/module_generics.rs) and
+  [generic_defaults.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/generic_defaults.rs):
+  `#[generics]` on the types and the traits, and a parameter's default kept off the impls.
+- [logging.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/logging.rs) and
+  [async_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/async_functions.rs): `#[handle_log]`
+  and `#[async_trait]` on a module.
+- [foreign_imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/foreign_imports.rs): a module type over
+  an abstract type imported `in` another context, alone and beside one of the module's context.
+- [cfg_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/cfg_items.rs): `#[cfg]` on a type and on a
+  function, on and off.
+- [name_resolution.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/name_resolution.rs): an attribute that
+  names its trait through `super::`.
+- [near_misses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/near_misses.rs): the near misses of the
+  name checks, which the macro accepts.
+- The `open_*` files test [open imports](../asts/attributes/use_type.md#openmoduletypes) of module
+  types from consumers.
+
+The library's `generated_docs` module and `cgp-no-std-tests` each hold a module, so the build checks
+the generated docs and the `no_std` build. The rejections are pinned in
+[parser_rejections/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_module.rs),
+each with its message: a module without an inline body, each unsupported item kind, restricted
+visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
+lifetime, lifetime and const `#[generics]`, implicit arguments that disagree on a field's type, an
+implicit argument that names a method generic, duplicate names, and each name collision, with a
+test that runs the macro on the near miss of each.
+
+## Source
+
+- Entry point: `cgp_module` in
+  [cgp-macro-lib/src/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_module.rs).
+- Pipeline and its AST types:
+  [cgp-macro-core/src/types/cgp_module/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_module/),
+  documented in [asts/cgp_module.md](../asts/cgp_module.md).
+- Trait and impl builder:
+  [cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
+- Snapshot macro: `snapshot_cgp_module!`, as [snapshot_macros.md](snapshot_macros.md) lists.

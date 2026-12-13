@@ -188,6 +188,22 @@ fails its [check](../reference/macros/check_components.md) with `E0271`, reporte
 and naming both types. Under `#[impl_generics]` the two could never disagree, because there was only
 ever one of them; here the agreement is stated and verified rather than assumed.
 
+## Concrete types that hold abstract types
+
+Once a type is abstract, a concrete type that holds it, such as a `Payment` with a `Db` handle and a
+`Transaction`, has the same question to answer: a struct with a generic parameter per abstract type
+makes every user name them, and a struct over the context makes its derives demand the context's own
+`Clone` and `Debug`. Since `cgp` v0.9.0, [`#[cgp_module]`](../reference/macros/cgp_module.md) answers
+it: a struct inside the module that names `Db` is emitted over the abstract types it mentions, with
+an alias over the context, `Payment<App>`, and becomes an associated type of the module's trait. The
+derives then bound the abstract types, so they work for any context whose database and transaction
+types support them, and code outside imports the type through the trait with `#[use_type]`, opaque
+or [open](importing-abstract-types.md#import-a-module-type-plain-or-open).
+
+Keep a module's types and the functions that build and read them in a module of their own when other
+code imports the types: a consumer that imports a module type bounds the module's trait, and with it
+every dependency of the module's functions.
+
 ## Pitfalls
 
 Four details are easy to get wrong, and three of them are about naming rather than design.
@@ -221,7 +237,7 @@ struct too, which compiles and is almost never what you want, so name them apart
 - [Choosing a component's shape](choosing-a-component-shape.md): the decision that comes first (what
   goes in `Self`, and whether the component targets `Self` or a parameter).
 - [Importing abstract types](importing-abstract-types.md): the `#[use_type]` forms to use once you
-  have decided a type should be abstract, including the `in Context` and equality forms.
+  have decided a type should be abstract, including the `in Context`, equality, and open forms.
 - [Reading context fields](reading-context-fields.md): the value-level counterpart, where the same
   reasoning picks `#[implicit]` over a getter trait.
 - [Declaring a provider's dependencies](declaring-dependencies.md): where a bound belongs once the

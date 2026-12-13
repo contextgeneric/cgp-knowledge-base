@@ -192,7 +192,8 @@ These constructs are the ones `#[extend]` works with:
 
 - [`#[uses]`](uses.md): the `use` counterpart, adding hidden impl-side bounds with the same syntax.
 - [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_component]`](../macros/cgp_component.md): the main
-  hosts; `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]` accept it too.
+  hosts; `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]` accept it too, and
+  [`#[cgp_module]`](../macros/cgp_module.md) at the module level, for both of its traits.
 - [`#[use_type]`](use_type.md): the preferred form for an abstract-type supertrait, which also
   rewrites the bare type name.
 - [`#[extend_where]`](extend_where.md): adds `where` predicates, rather than supertraits, to a

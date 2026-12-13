@@ -4,9 +4,9 @@ CGP abstracts over types with associated types on components, and this guide is 
 a type into a definition as a plain alias rather than a supertrait plus a fully-qualified
 `Self::Type` at every use.
 
-It applies inside [`#[cgp_component]`](../reference/macros/cgp_component.md) definitions and
+It applies inside [`#[cgp_component]`](../reference/macros/cgp_component.md) definitions,
 [`#[cgp_impl]`](../reference/macros/cgp_impl.md)/[`#[cgp_fn]`](../reference/macros/cgp_fn.md)
-providers alike, and is the recommended form for the built-in error type as much as for a domain
+providers, and [`#[cgp_module]`](../reference/macros/cgp_module.md) modules alike, and is the recommended form for the built-in error type as much as for a domain
 type.
 
 ## Import abstract types with `#[use_type]`
@@ -137,6 +137,45 @@ dependency, and naming both states each where a reader can see it.
 When a supertrait has no associated type to import, as with a plain method trait like `HasName`, add
 it with [`#[extend]`](method-supertraits.md) rather than `#[use_type]`. Use `#[use_type]` when the
 signature names the trait's associated type; use `#[extend]` when it only calls the trait's methods.
+
+## Import a module type, plain or open
+
+Since `cgp` v0.9.0, a [`#[cgp_module]`](../reference/macros/cgp_module.md) exports its public types
+as associated types of its trait, and `#[use_type]` imports them as it imports any abstract type.
+Choose the form by what the consumer does with the type:
+
+- **Plain, `#[use_type(Transfers.Amount)]`,** when the consumer only passes the type to the module's
+  functions and reads it through them. The type stays opaque, so the consumer depends on the
+  module's interface alone, and clones it only through a [`#[bounds]`](../reference/attributes/bounds.md)
+  the module declares or a bound it writes itself.
+- **Open, `#[use_type(Transfers.{open Amount})]`,** when the consumer builds the struct with a
+  literal, matches it, or reads its fields. The import pins the type to the module's alias, so the
+  struct is the consumer's to use, and the consumer imports the alias beside the trait.
+
+Before, a consumer that needed the struct had to write the pin by hand and turbofish every literal:
+
+```rust
+#[cgp_fn]
+#[use_type(HasCurrencyType.Currency, Transfers.{Amount = Amount<Self>})]
+pub fn zero_amount(&self, currency: Currency) -> Amount {
+    Amount::<Self> { currency, quantity: 0 }
+}
+```
+
+The open import says the same in one word, and the literal reads as the struct it builds:
+
+```rust
+#[cgp_fn]
+#[use_type(HasCurrencyType.Currency, Transfers.{open Amount})]
+pub fn zero_amount(&self, currency: Currency) -> Amount {
+    Amount { currency, quantity: 0 }
+}
+```
+
+An open import needs the module's alias to take only the context, so a module type that mentions a
+`#[generics]` parameter is pinned by hand, as above, with its arguments; the
+[`#[use_type]` reference](../reference/attributes/use_type.md#open-imports) lists the forms the open
+import rewrites and the ones it leaves.
 
 ## Related guides
 

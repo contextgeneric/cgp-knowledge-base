@@ -152,8 +152,9 @@ contexts**, since the wired type is the data the greeting reads, and both traits
 
 ## Related constructs
 
-`#[impl_generics(...)]` is specific to [`#[cgp_fn]`](../macros/cgp_fn.md), whose generics split it
-extends with a third placement. The parameter is pinned by an [`#[implicit]`](implicit.md) argument
+`#[impl_generics(...)]` belongs to [`#[cgp_fn]`](../macros/cgp_fn.md), whose generics split it
+extends with a third placement, and, since `cgp` v0.9.0, to [`#[cgp_module]`](../macros/cgp_module.md) at the module level, for
+both of its impls. The parameter is pinned by an [`#[implicit]`](implicit.md) argument
 through the [`HasField`](../traits/has_field.md) bound it produces.
 [`#[extend_where]`](extend_where.md) is the trait-side counterpart, a predicate on the trait's own
 parameters that callers must see, and [`#[uses]`](uses.md) is the other kind of private requirement,
@@ -189,8 +190,8 @@ Rust `GenericParam`, and the compiler then rejects the generated impl with
 `defaults for generic parameters are not allowed here`, a deny-by-default lint scheduled to become a
 hard error.
 
-On any host other than `#[cgp_fn]` the attribute is not consumed and reaches the compiler as
-`cannot find attribute 'impl_generics' in this scope`. It is reported once even on a
+On any host other than `#[cgp_fn]` and `#[cgp_module]` the attribute is not consumed and reaches the
+compiler as `cannot find attribute 'impl_generics' in this scope`. It is reported once even on a
 `#[cgp_component]`, whose generated items all carry the forwarded attribute, because the copies
 share the attribute's span and rustc deduplicates them. On a `#[cgp_impl]` a second error follows,
 since the parameter the attribute would have declared never exists: a method naming it, as in

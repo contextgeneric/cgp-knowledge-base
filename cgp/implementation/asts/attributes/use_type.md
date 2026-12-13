@@ -15,8 +15,9 @@ An import parses into a `UseTypeAttribute` per spec, each carrying one or more `
 entries, and the specs a host collects are held together in a `UseTypeAttributes`. Application then
 runs in three steps off `UseTypeAttributes`: **ground** each spec's own type positions,
 **substitute** every bare alias in one traversal with the `SubstituteAbstractTypes` visitor, and
-**add the bounds** to the trait or impl. The type-equality (`= T`) pins are derived separately by
-`derive_use_type_predicates`. The sections below follow the data through those types in order.
+**add the bounds** to the trait or impl. The type-equality (`= T`) pins and the open pins are
+derived separately by `derive_use_type_predicates`, and on an impl, an open import's
+[`OpenModuleTypes`](#openmoduletypes) rewrite runs before the substitution. The sections below follow the data through those types in order.
 
 Grounding and the validation it needs are one step rather than two. `forbid_duplicate_aliases` runs
 first, establishing the one property the resolution assumes (that an alias has exactly one owning
@@ -26,13 +27,16 @@ beforehand.
 
 ## `UseTypeIdent`
 
-`UseTypeIdent` is one imported associated type within a spec. It captures three pieces: the
+`UseTypeIdent` is one imported associated type within a spec. It captures four pieces: the
 `type_ident` (the associated type's name, e.g. `Error`), an optional `as_alias` (the `as NewName`
-rename), and an optional `equals` (the `= ConcreteType` pin). Its `alias_ident()` returns the alias
-when one is written and the type identifier otherwise; this is the name that appears bare in the
-host's signatures and that the substitution matches against. Parsing reads the identifier, then
-optionally `as <ident>`, then optionally `= <type>`, so the grammar is
-`Ident (as Ident)? (= Type)?`.
+rename), an optional `equals` (the `= ConcreteType` pin), and `open`, set by an
+[open import](#openmoduletypes). Its `alias_ident()` returns the alias when one is written and the
+type identifier otherwise; this is the name that appears bare in the host's signatures and that the
+substitution matches against. Parsing reads an optional `open`, then the identifier, then optionally
+`as <ident>`, then optionally `= <type>`, so the grammar is `open? Ident (as Ident)? (= Type)?`.
+`open` is a contextual keyword: the parser takes it only when another identifier follows, so a type
+named `open` stays a plain import, and it rejects an open import followed by `<`, a generic
+associated type, or by `= Type`, each with its own message.
 
 ## `UseTypeAttribute`
 
@@ -69,6 +73,11 @@ either resolves to nothing, which is why the set is one notion rather than two. 
 spec keeps the three things that walk it in agreement: the grounding pass that rewrites those
 positions, the bounds derived from them, and the cycle check that reads dependency edges out of
 them. A lifetime or const argument is skipped, since neither can name an abstract type.
+
+Its `open_alias_path` gives the path of the module's alias an open import pins its type to: the
+trait's path with its last segment replaced by the type's own name, whatever its alias, and the
+spec's context as its one argument, as `ledger::Amount<Self>`, or in the turbofish form
+`ledger::Amount::<Self>` that expressions and patterns need.
 
 ## `UseTypeAttributes` and the three-step transform
 
@@ -112,10 +121,11 @@ matching rules are covered under [SubstituteAbstractTypes](#substituteabstractty
   substituted `<Context as Trait>::Assoc` signatures are well-formed without the author declaring
   the bound. The type-equality (`= T`) form is an impl-side pin and is deliberately *not* added to a
   trait here.
-- `transform_item_impl` derives the impl-side `where` predicates through
+- `transform_item_impl` first runs [`OpenModuleTypes`](#openmoduletypes) when the specs hold an
+  open import, then the substitution, and derives the impl-side `where` predicates through
   `derive_use_type_predicates` and extends the impl's `where` clause with them. These carry the
-  `= T` equality pins as associated-type bindings; the pins are impl-side only and never reach the
-  trait.
+  `= T` equality pins and the open pins as associated-type bindings; the pins are impl-side only and
+  never reach the trait.
 
 ## `derive_use_type_predicates` and the equality pins
 
@@ -159,6 +169,11 @@ or alias: it flattens every `UseTypeIdent` across all specs into one list and co
 `alias_ident()`, so the check catches a collision across separate specs *and* within a single braced
 list, uniformly for components, impls, and functions. A shared alias would make the substitution
 silently pick the first match and drop the rest, so it must be an error.
+
+An open import's pin comes from `open_alias_path` rather than from a right-hand side, so
+`find_type_equalities` gives it the binding `Amount = Amount<Self>` beside the equality pins, and
+one spec's open, pinned, and plain imports share one predicate. The spec is grounded, so a context
+that names another import is already its projection in the alias's argument.
 
 ## `ground_specs`
 
@@ -230,7 +245,33 @@ is not disturbed. Factoring the guard out of the visitor rather than inlining it
 [`ground_specs`](#ground_specs) build its dependency graph from exactly the references the
 substitution would rewrite, through the read-only `CollectBareAliases` counterpart that shares it.
 
+## `OpenModuleTypes`
+
+`OpenModuleTypes` (in
+[visitors/open_module_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/open_module_types.rs))
+rewrites a consumer's expressions and patterns for its open imports. It maps each opened alias as
+written to its turbofish path, and replaces the first segment of a struct expression's and a struct
+pattern's path, and of a path expression's, a tuple-struct pattern's, and a path pattern's of two or
+more segments, when that segment is an opened alias written bare: `Amount { .. }` becomes
+`Amount::<Self> { .. }`, and `Outcome::Held { .. }` becomes `Outcome::<Self>::Held { .. }`. A call
+or a tuple pattern of a single-segment opened name becomes the braces form,
+`Pair::<Self> { 0: a, 1: b }`, since a tuple struct can be neither called nor matched through an
+alias; a trailing `..` stays as the pattern's rest, and a `..` before another element leaves the
+pattern as written.
+
+The visitor cannot see whether a name is a tuple struct or an enum, since the module is another
+item, so it reads a single-segment call or tuple pattern as a tuple struct and a longer path as a
+variant. It runs before `SubstituteAbstractTypes`, whose qualified-type rewrite of a multi-segment
+expression path would name a variant through a qualified path, unstable in a struct expression
+(`E0658`). It runs on impls alone: no trait that `#[use_type]` transforms holds both an open import
+and a body, since the trait hosts that allow default methods reject the import.
+
 ## Behavior and corner cases
+
+**An open import is rejected on `#[cgp_component]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`.**
+`CgpComponentAttributes::parse`, which all three use, returns "Open imports cannot be used in
+component trait definition" for an imported `UseTypeIdent` with `open`, as it rejects an equality,
+since the trait has no impl to carry the pin.
 
 **A `=` equality is rejected outright on `#[cgp_component]`.** `CgpComponentAttributes::parse` scans
 each imported `UseTypeIdent` for an `equals` and returns a spanned "Type equality constraints cannot
@@ -398,9 +439,25 @@ The behavioral tests span every host and every form the attribute accepts:
   dependencies rather than against the specs preceding it: the collector flattens every attribute's
   specs into one list before any of them is resolved.
 
+The open import has tests of its own:
+
+- The [`use_type_desugar`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/use_type_desugar_tests.rs) target of
+  `cgp-macro-tests` checks the contextual `open` keyword (`open_parse.rs`), the pin of each import
+  form (`open_bound.rs`), and the rewrite of each written form against the rewrite table, with the
+  forms it leaves as written (`open_rewrite.rs`).
+- [abstract_types/use_type_fn_open.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_fn_open.rs)
+  snapshots a consumer's expansion with an opened struct, enum, and tuple struct.
+- The `open_*` files of `cgp-tests`' `cgp_modules` target run consumers of module types: structs and
+  a tuple struct beside a context field of the alias (`open_structs.rs`), enum variants
+  (`open_enums.rs`), a type alias (`open_aliases.rs`), renamed and foreign imports and
+  `#[cgp_impl]` (`open_paths.rs`), an open import on `#[cgp_module]` (`open_in_modules.rs`), and
+  host and body forms (`open_forms.rs`).
+
 The rejection cases are pinned in
 [parser_rejections/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_type.rs):
-a `=` equality on a component; a duplicate identifier or alias across specs, within one braced list,
+a `=` equality on a component; an open import with an equality, of a generic associated type, on a
+component with a default method, on the getters, and beside a plain import of the same type; a
+duplicate identifier or alias across specs, within one braced list,
 and on a component; and five grounding cycles: a self-referential context, a two-spec cycle, a
 three-spec cycle (which a check comparing only adjacent pairs would miss), a cycle running through a
 trait argument rather than an `in` clause, and a cycle on a component trait rather than a function.
@@ -436,6 +493,8 @@ Five `cargo-cgp` UI fixtures pin the post-codegen behavior the attribute defers 
   and the two `transform_item_*` entry points), `grounding.rs` (`ground_specs` and the depth-first
   `Grounding` walk that grounds in dependency order and rejects a cycle), and `type_predicates.rs`
   (`derive_use_type_predicates`, `forbid_duplicate_aliases`, and the equality-unification helpers).
+- The open import's rewrite is `OpenModuleTypes` in
+  [cgp-macro-core/src/visitors/open_module_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/open_module_types.rs).
 - `PathWithTypeArgs::to_bound_tokens` in
   [cgp-macro-core/src/types/ident/path_with_type_args.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/ident/path_with_type_args.rs)
   renders a trait path with associated-type bindings merged into its own argument list, the form a

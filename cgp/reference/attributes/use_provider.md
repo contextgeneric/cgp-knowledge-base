@@ -199,7 +199,8 @@ never wrote `InnerCalculator: AreaCalculator<Self>`. The
 
 These constructs are the ones `#[use_provider]` works with:
 
-- [`#[cgp_impl]`](../macros/cgp_impl.md) and [`#[cgp_fn]`](../macros/cgp_fn.md): the two hosts.
+- [`#[cgp_impl]`](../macros/cgp_impl.md) and [`#[cgp_fn]`](../macros/cgp_fn.md): the two hosts, with
+  [`#[cgp_module]`](../macros/cgp_module.md) at the module level, where a module type in the bound stays as written.
 - [`#[uses]`](uses.md): the counterpart for a bound on the context itself rather than on a separate
   provider.
 - [Higher-order providers](../../concepts/higher-order-providers.md): the pattern this attribute

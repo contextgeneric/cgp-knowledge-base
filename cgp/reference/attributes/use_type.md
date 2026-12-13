@@ -30,7 +30,9 @@ two imported types can be stated declaratively. That is why the `/cgp` skill rec
 [`#[cgp_component]`](../macros/cgp_component.md), and by [`#[cgp_type]`](../macros/cgp_type.md),
 [`#[cgp_getter]`](../macros/cgp_getter.md), and
 [`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md), which share `#[cgp_component]`'s attribute
-collector. Its argument names a trait, then a `.`, then one or more of the trait's associated types:
+collector. Since `cgp` v0.9.0, [`#[cgp_module]`](../macros/cgp_module.md) takes it at the module
+level, for every item of the module. Its argument names a trait, then a `.`, then one or more of the
+trait's associated types:
 
 ```rust
 #[use_type(HasScalarType.Scalar)]
@@ -40,7 +42,7 @@ The rewrite target defaults to `Self`, so this rewrites `Scalar` to
 `<Self as HasScalarType>::Scalar`. The separator is `.` rather than `::`, so the trait itself can be
 a full path or carry generic arguments with ordinary `::`.
 
-A spec combines up to four features, which may be used together:
+A spec combines up to five features, which may be used together:
 
 - **A trait path or generic trait.** `#[use_type(errors::HasErrorType.Error)]` imports from a trait
   named by path without bringing it into scope, and `#[use_type(HasFooType<X>.Foo)]` imports from
@@ -52,6 +54,9 @@ A spec combines up to four features, which may be used together:
   its own name and `Bar` under the alias `Baz`.
 - **An equality pin.** `#[use_type(HasScalarType.{Scalar = f64})]` imports `Scalar` and also
   constrains it, emitting `Self: HasScalarType<Scalar = f64>`.
+- **An open import.** Since `cgp` v0.9.0, `#[use_type(Transfers.{open Amount})]` imports a
+  [`#[cgp_module]`](../macros/cgp_module.md) type and pins it to the module's alias, so the item
+  builds the struct with a literal and reads its fields, as [Open imports](#open-imports) describes.
 - **A foreign context.** A trailing `in Context` clause changes the rewrite target from `Self` to a
   named type: `#[use_type(HasScalarType.Scalar in Types)]` rewrites `Scalar` to
   `<Types as HasScalarType>::Scalar`. `Types` is usually a generic parameter, so a trait can take an
@@ -68,7 +73,7 @@ is available to another. Use a second attribute only when there is a reason to.
 
 ### Restrictions
 
-Three restrictions guard against imports the macro cannot lower unambiguously:
+Four restrictions guard against imports the macro cannot lower unambiguously:
 
 - **No two imports may share a bare name or alias**, whether in different specs or in one braced
   list, on any host. The substitution could pick only one and would silently drop the other, so a
@@ -79,6 +84,12 @@ Three restrictions guard against imports the macro cannot lower unambiguously:
   `#[cgp_impl]`, where it becomes a `where` bound.
 - **Imports may not resolve through one another in a cycle**, since a cycle leaves no order to
   resolve them in, as Expansion describes.
+- **An open import is rejected** with an equality, as
+  ``an open import pins the type to the module's alias; remove the `= ...` ``; of a generic
+  associated type, as `an open import cannot name a generic associated type; …`; and on
+  `#[cgp_component]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, as
+  `Open imports cannot be used in component trait definition`, since a trait has no impl to carry
+  the pin.
 
 ## Syntax Grammar
 
@@ -95,15 +106,17 @@ TraitPath    -> TypePath
 TypeItems    -> UseTypeIdent
               | `{` ( UseTypeIdent ( `,` UseTypeIdent )* `,`? )? `}`
 
-UseTypeIdent -> IDENTIFIER ( `as` IDENTIFIER )? ( `=` Type )?
+UseTypeIdent -> `open`? IDENTIFIER ( `as` IDENTIFIER )? ( `=` Type )?
 ```
 
 `ContextPath` and `TraitPath` are Rust `TypePath`s, whose last segment may carry angle-bracketed
 generic arguments. Their `::` segments belong to the path, and the `.` after the trait starts the
 associated-type list. An omitted `in ContextPath` makes `Self` the target. In each `UseTypeIdent`,
 the first identifier is the associated type's own name, `as` gives it a local alias, and `= Type`
-pins it, which is accepted on `#[cgp_fn]` and `#[cgp_impl]` and rejected on `#[cgp_component]`. An
-empty braced list parses: it imports no names but still adds the trait's bound.
+pins it, which is accepted on `#[cgp_fn]` and `#[cgp_impl]` and rejected on `#[cgp_component]`.
+`open` is a contextual keyword, read only when another identifier follows it, so a type named `open`
+stays a plain import; an open import takes no `= Type`. An empty braced list parses: it imports no
+names but still adds the trait's bound.
 
 ## Expansion
 
@@ -310,6 +323,47 @@ is rejected at macro time with the caret on the alias that closes the loop and a
 ``cannot ground `#[use_type]` imports: they resolve through one another in a cycle `B` -> `A` -> `B`. …``.
 Correct the imports so the positions form an acyclic chain; any acyclic order will do.
 
+### Open imports
+
+A plain import of a [`#[cgp_module]`](../macros/cgp_module.md) type keeps it opaque, since the
+consumer sees the module trait's associated type. An open import, `{open Amount}`, pins the type to
+the module's alias over the import's context, so the consumer builds and reads the struct:
+
+```rust
+#[cgp_fn]
+#[use_type(HasCurrencyType.Currency, Transfers.{open Amount, open Outcome, open Pair})]
+pub fn settle(&self, outcome: Outcome, pair: Pair) -> (Amount, Pair) {
+    let Pair(first, second) = pair;
+    match outcome {
+        Outcome::Held { amount: Amount { currency, cents } } => {
+            (Amount { currency, cents }, Pair(second, first))
+        }
+        Outcome::Done(amount) => (amount, Pair(first, second)),
+    }
+}
+```
+
+The pin joins the spec's bound, as
+`Self: Transfers<Amount = Amount<Self>, Outcome = Outcome<Self>, Pair = Pair<Self>>`. The alias's
+path is the trait's path with its last segment replaced by the type's own name, so
+`ledger::Transfers.{open Amount as Money}` pins `ledger::Amount<Self>`, and with `in Bank` the alias
+takes `Bank`. A type position still takes the qualified projection, which the pin makes equal to the
+struct, and the expressions and patterns that name an opened type are rewritten to reach the alias
+with its argument:
+
+- **Structs:** `Amount { .. }`, in an expression or a pattern, becomes `Amount::<Self> { .. }`.
+- **Variants:** `Outcome::Held { .. }`, `Outcome::Done(x)`, and `Outcome::Empty` take the alias on
+  their first segment, as `Outcome::<Self>::Held { .. }`, in place of the qualified-type rewrite a
+  plain import gives a multi-segment path.
+- **Tuple structs:** `Pair(a, b)`, called or matched, becomes `Pair::<Self> { 0: a, 1: b }`, since a
+  tuple struct can be neither called nor matched through an alias; a trailing `..` stays as the
+  pattern's rest.
+
+The rewrite reads a single-segment call or tuple pattern of an opened name as a tuple struct, and a
+longer path as an enum's variant. It reaches closures, `if let`, `let else`, struct updates, and
+nested patterns, but not a macro body, as Known issues records. The rewrite runs on impls alone, so
+on a `#[cgp_fn]`, a `#[cgp_impl]`, and a module's functions.
+
 ## Examples
 
 This example threads one abstract `Scalar` through a component and its provider, with neither
@@ -397,6 +451,21 @@ One further case is a defect rather than a deliberate deferral:
   `<Self as HasErrorType>::Error` inside the macro until the
   [fix](../../implementation/asts/attributes/use_type.md#known-issues) lands.
 
+**An open import has limits that `#[use_type]` cannot see,** since the module is another item:
+
+- **An alias that takes other arguments** fails on the pin with `E0107`: a module type that mentions
+  a `#[generics]` parameter, whose alias is `Tagged<Context, T>`, and one that mentions only such
+  parameters or only abstract types imported `in` another context, whose alias takes no `Context`.
+  A plain type, which has no alias, fails the same way with "struct takes 0 generic arguments". Pin
+  such a type by hand with the equality form, as `Tags<u8>.{Tagged = Tagged<Self, u8>}`.
+- **The alias must be in scope at the trait's path:** a consumer that imports only the trait gets
+  "cannot find type `Amount`" on a bound it never wrote; import the alias beside the trait, or name
+  the trait by a path whose prefix reaches it.
+- **A pattern inside a macro body,** such as `matches!(o, Outcome::Done(_))`, keeps the bare alias
+  and fails with `E0284`; write `Outcome::<Self>::Done(_)` there.
+- **A tuple pattern with a `..` before another element,** as `Pair(.., b)`, stays as written and
+  fails with `E0532`, since the struct's arity is in the module.
+
 ## Source
 
 - Parsing: `UseTypeAttribute` in
@@ -414,7 +483,12 @@ One further case is a defect rather than a deliberate deferral:
 - Name substitution: the `SubstituteAbstractTypes` pass in
   [crates/macros/cgp-macro-core/src/visitors/substitute_abstract_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/substitute_abstract_type.rs),
   which rewrites single-segment, argument-free type paths in one traversal.
-- Rejection of the equality form on component traits:
+- Open imports: the `open` flag of `UseTypeIdent` in `ident.rs`, the alias path from
+  `UseTypeAttribute::open_alias_path` in `attribute.rs`, the pin in `type_predicates.rs`, and the
+  `OpenModuleTypes` rewrite in
+  [crates/macros/cgp-macro-core/src/visitors/open_module_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/open_module_types.rs),
+  which `transform_item_impl` runs before `SubstituteAbstractTypes`.
+- Rejection of the equality form and of an open import on component traits:
   [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
 - Implementation document (the internal AST types, the transform, and the index of tests and
   snapshots):

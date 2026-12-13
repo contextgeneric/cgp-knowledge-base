@@ -316,6 +316,8 @@ CGP code.
   provider struct.
 - [`#[cgp_fn]`](macros/cgp_fn.md): define a trait with a single blanket implementation from a
   function.
+- [`#[cgp_module]`](macros/cgp_module.md): turn an inline module into one trait with a single
+  blanket implementation, whose methods are its functions and whose associated types are its types.
 - [`#[async_trait]`](macros/async_trait.md): rewrite a trait's `async fn` declarations to
   `-> impl Future`, the lint-clean way to declare async CGP methods.
 - [`#[cgp_type]`](macros/cgp_type.md): define an abstract-type component.
@@ -358,13 +360,13 @@ variant shapes) that the rest of CGP is built on.
 ## Attribute modifiers: [attributes/](attributes/)
 
 These attributes refine what the definition macros generate and are used inside `#[cgp_impl]`,
-`#[cgp_fn]`, and `#[cgp_component]`.
+`#[cgp_fn]`, `#[cgp_component]`, and `#[cgp_module]`.
 
 - [`#[implicit]`](attributes/implicit.md): extract a function argument from a context field
   automatically.
 - [`#[uses]`](attributes/uses.md): import the traits an implementation depends on as `Self` bounds.
 - [`#[use_type]`](attributes/use_type.md): import an abstract associated type with fully-qualified
-  rewriting.
+  rewriting, or a `#[cgp_module]` type, plain or open.
 - [`#[use_provider]`](attributes/use_provider.md): complete an inner provider's bound in
   higher-order providers.
 - [`#[extend]`](attributes/extend.md): add supertrait bounds to a generated trait.
@@ -372,6 +374,9 @@ These attributes refine what the definition macros generate and are used inside 
   definition.
 - [`#[impl_generics]`](attributes/impl_generics.md): declare a generic parameter on a `#[cgp_fn]`
   impl alone, inferred from an implicit argument's field.
+- [`#[generics]`](attributes/generics.md): give a `#[cgp_module]`'s traits type parameters.
+- [`#[bounds]`](attributes/bounds.md): declare the bounds of a `#[cgp_module]` type's associated
+  type.
 - [`#[handle_error]`](attributes/handle_error.md): raise and wrap the abstract error of a
   `#[cgp_fn]` function or a `#[cgp_impl]` provider through magic methods, which the macro rewrites
   into calls of the error components.

@@ -231,6 +231,8 @@ These constructs are the ones `#[blanket_trait]` is most often compared with:
 - [`#[cgp_fn]`](cgp_fn.md): also a single-implementation blanket impl with no wiring, but built from
   a function with `#[implicit]` field arguments; `#[blanket_trait]` fits better when the
   dependencies are traits rather than fields.
+- [`#[cgp_module]`](cgp_module.md): the same kind of blanket impl for a whole inline module, whose
+  functions become the trait's methods and whose types its associated types.
 - [`#[cgp_component]`](cgp_component.md): the multiple-implementation alternative, selected per
   context through [`delegate_components!`](delegate_components.md), and the natural promotion when
   one implementation is no longer enough.
