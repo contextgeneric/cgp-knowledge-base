@@ -167,9 +167,9 @@ The module rejects at expansion, each with a spanned message:
   type names its function's generic parameter;
 - each name that would mean two things: two items of one name, even under exclusive `#[cfg]`s; a
   module type named `Context`, like the trait, like an imported alias, like a `#[generics]`
-  parameter, or like the own name of an imported associated type; a type parameter named like an
-  alias or a `#[generics]` parameter; an item named like another's hidden name, `__Amount`; and a
-  method generic named like a module type.
+  parameter, or like the own name of an imported associated type; a module type's type parameter
+  named like an alias, a `#[generics]` parameter, or a module type; an item named like another's
+  hidden name, `__Amount`; and a method generic named like a module type.
 
 ## Syntax Grammar
 
