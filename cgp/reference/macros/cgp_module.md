@@ -106,34 +106,55 @@ module-level form, since every function shares one impl. `#[implicit]` on an arg
 
 ### Module types
 
-Each struct and enum that mentions an abstract type the module imports, or a `#[generics]`
-parameter, directly or through another module type, is emitted as a hidden item prefixed with `__`,
-with one parameter per abstract type and module generic it mentions, as
-`__Amount<Currency, Quantity>`. Every such module type, type aliases included, also gets an alias
-with its own name over the context's projections, `Amount<Context>`:
+A module type **captures** when its body mentions an abstract type the module imports, a
+`#[generics]` parameter, or `Self`, directly or through another module type; in a module with
+`#[generics]`, every module type captures. Each capturing struct and enum is emitted as a hidden
+item prefixed with `__`, with parameters over the abstract types it mentions and every module
+generic, as `__Amount<Currency, Quantity>`. Every capturing module type, type aliases included,
+also gets an alias with its own name over the context's projections, `Amount<Context>`, which takes
+the context and every module generic whichever of them its fields use:
 
 - **Derives:** the hidden item keeps the user's derives, which then bound the abstract types rather
   than the context, so `#[derive(Clone, Debug)]` works for any context whose currency and quantity
   implement them.
-- **Parameters:** they follow the order of the `#[use_type]` imports and then of `#[generics]`, and
-  come before the type's own parameters. They are computed as a fixed point, so a recursive type
-  and two types that mention each other get finite lists.
-- **Aliases:** the alias's parameters are the type's own lifetimes, then `Context`, then the module
-  generics it mentions, then its own type parameters. A type that mentions only module generics, or
-  only abstract types imported `in` another context, takes no `Context`, as `Wrapper<T>`, since an
-  alias that ignores a parameter fails with `E0091`.
-- **Plain types:** a struct, enum, or alias that mentions neither an abstract type nor a module
-  generic, such as `pub struct Marker;`, stays as written, without a hidden item or an alias.
+- **Parameters:** `__Context__` comes first when the body reaches `Self`, then the abstract types
+  in the order of the `#[use_type]` imports, then every `#[generics]` parameter, all before the
+  type's own parameters. They are computed as a fixed point, so a recursive type and two types that
+  mention each other get finite lists.
+- **Aliases:** the alias's parameters are the type's own lifetimes, then `Context`, then every
+  module generic in declaration order, then its own type parameters. A module generic keeps its
+  `#[generics]` default on the alias when the type has no type or const parameters of its own, as
+  `Tag<Context, T, U = u8>`, since Rust rejects a defaulted parameter before one without a default.
+- **`Self`:** in a module type's body, `Self` stands for the context. A hidden item whose body
+  reaches `Self` takes the context as its first parameter, `__Context__`, which no module type,
+  `#[generics]` parameter, or imported alias may be named, and its alias passes `Context` for it.
+- **Unused parameters:** the macro adds no field. A capturing type that leaves a module generic
+  unused fails on its hidden item with `E0392`, "type parameter `U` is never used", pointing at the
+  `#[generics]` parameter, and one that leaves the context unused fails on its alias with `E0091`,
+  "type parameter `Context` is never used", pointing at the type's name. Hold each in a
+  `PhantomData` field, as `PhantomData<U>` or `PhantomData<Self>`. A type without abstract types
+  names the context as `pub struct Wrapper { pub inner: T, pub context: PhantomData<(Self, U)> }`,
+  and so does a type whose abstract types are all imported `in` another context; a unit struct in
+  a generic module becomes `pub struct Marker(pub PhantomData<(Self, T)>);`. A type alias cannot
+  hold a field, so a capturing alias names the context and every module generic in its body, or
+  moves to a module of its own. A type that should not take every module generic belongs in a
+  module without them.
+- **Derives with `Self`:** a hidden item that takes `__Context__` bounds it in its derives, so
+  `#[derive(Clone)]` on a type with `PhantomData<Self>` requires the context to be `Clone`; a type
+  that captures the context only through abstract types keeps it out of the hidden item.
+- **Plain types:** in a module without `#[generics]`, a struct, enum, or alias that mentions no
+  abstract type and no `Self`, such as `pub struct Marker;`, stays as written, without a hidden
+  item or an alias.
 - **Visibility:** the hidden item and the alias take the item's visibility; a `pub` hidden item is
   `#[doc(hidden)]`, and a private alias carries `#[allow(dead_code)]`. A doc comment and `#[cfg]`
   reach every item generated from the type.
 
 Inside the module, a module type is named by where it appears: a `pub` type as `Self::Amount` in a
 signature, a `where` clause, an implicit argument's type, and every type position of a body; a
-private type as its alias over `Self`, as `Mismatch<Self>`; a struct or enum in an expression or a
-pattern as its hidden name, `__Amount { .. }`, whose parameters the compiler infers; and a module
-type in the impls' predicates as its alias over `Self`, since `Self::Amount` there makes the impl
-depend on itself (`E0275`).
+private type as its alias over `Self`, with every module generic after it, as `Mismatch<Self>` or
+`Mismatch<Self, T>`; a struct or enum in an expression or a pattern as its hidden name,
+`__Amount { .. }`, whose parameters the compiler infers; and a module type in the impls' predicates
+as its alias over `Self`, since `Self::Amount` there makes the impl depend on itself (`E0275`).
 
 ### Types in the trait
 
@@ -150,9 +171,11 @@ Each `pub` module type becomes an associated type of the trait, set on the impl 
 - **A context's field** of a module type is declared through the alias, as
   `pub balance: Amount<App>`.
 
-A module type with its own type parameters becomes a generic associated type, `type Tagged<T>;`,
-which a consumer names by hand as `<Self as Transfers>::Tagged<u8>`, since `#[use_type]` imports
-only a bare name.
+A module type with its own type parameters becomes a generic associated type, `type Tagged<V>;`,
+which an open import names with its own arguments, as `Tags<u8>.{open Tagged<V>}`, and a consumer
+otherwise names by hand, as `<Self as Tags<u8>>::Tagged<V>`, since a plain import takes only a bare
+name. An open import of a generic module's type takes the trait's arguments, as
+`Tags<u8>.{open Tag}`, which [`#[use_type]`](../attributes/use_type.md#open-imports) describes.
 
 ### Rejections
 
@@ -169,8 +192,9 @@ The module rejects at expansion, each with a spanned message:
   module type named `Context`, like the trait, like an imported alias, like a `#[generics]`
   parameter, or like the own name of an imported associated type; a module type's type parameter
   named `Context` or like an alias, a `#[generics]` parameter, or a module type; a `#[generics]`
-  parameter named `Context`, which the aliases declare beside it; an item named like another's
-  hidden name, `__Amount`; and a method generic named like a module type.
+  parameter named `Context`, which the aliases declare beside it; a module type, a `#[generics]`
+  parameter, or an imported alias named `__Context__`, the hidden items' context parameter; an item
+  named like another's hidden name, `__Amount`; and a method generic named like a module type.
 
 ## Syntax Grammar
 
@@ -350,6 +374,9 @@ These cases are left to the compiler or unsupported, and each is worth recognizi
   the type's alias over `Self`, as it does in the other impl predicates. A generic module type's
   `#[bounds]` declare the associated type's bounds without an impl predicate, so its own parameters
   carry the bounds its derives need.
+- **An unused parameter** fails with `E0392` on the hidden item or `E0091` on the alias, naming a
+  parameter the user did not write on the type, rather than with a message that names the missing
+  `PhantomData`; see [Module types](#module-types).
 - **Diagnostics name the hidden items,** as
   `transfers::__Amount<<App as HasCurrencyType>::Currency, …>`.
 - **Impl blocks cannot go in the module.** A hand-written `Display` for a module type goes outside

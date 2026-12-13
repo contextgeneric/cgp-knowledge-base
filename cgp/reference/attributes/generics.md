@@ -7,9 +7,9 @@ parameters of their own, which the module's functions and types may name.
 
 A module's traits take no parameters by default: a function's own generics stay on its method, as on
 any trait method. `#[generics(...)]` adds parameters that the whole module shares, such as the tag
-of a module that every context instantiates per tag. Both traits and both impls take them, and a
-module type that mentions one takes it as a parameter of its own, so the type's alias stays usable
-outside the module.
+of a module that every context instantiates per tag. Both traits and both impls take them, and every
+module type of the module takes the context and every parameter, so each type's alias takes the
+same arguments as the trait, after the context.
 
 ## Syntax
 
@@ -53,12 +53,18 @@ GenericsArgs -> TypeParam ( `,` TypeParam )* `,`?
 ## Expansion
 
 The parameters go on both traits, with their defaults, and on both impls after `__Context__`,
-without their defaults, which an impl rejects. A module type that mentions a parameter takes it
-after the abstract types, so `Pair` becomes `__Pair<Currency, T>`, and its alias takes it after
-`Context`, as `Pair<Context, T>`. Inside the module, a `pub` type is named `Self::Pair`, as in a
-module without generics, and a private type's form over `Self` names its module generics after
-`Self`, as `Mismatch<Self, T>`. A module type that mentions only module generics takes no `Context`,
-so its alias is `Wrapper<T>`, since an alias that ignores a parameter fails with `E0091`.
+without their defaults, which an impl rejects. Every module type of the module takes every
+parameter after its abstract types, so `Pair` becomes `__Pair<Currency, T>`, and its alias takes
+them after `Context`, as `Pair<Context, T = u8>`, keeping the defaults when the type has no type
+parameters of its own. Inside the module, a `pub` type is named `Self::Pair`, as in a module without
+generics, and a private type's form over `Self` names every module generic after `Self`, as
+`Mismatch<Self, T>`.
+
+A type that does not use every parameter, or does not name the context, holds the rest in
+`PhantomData`, as `pub struct Wrapper { pub inner: T, pub context: PhantomData<Self> }`, where
+`Self` stands for the context; the macro adds no field, and a missing one fails with `E0392` or
+`E0091`, as [`#[cgp_module]`](../macros/cgp_module.md#module-types) describes. A type that should
+not take every parameter belongs in a module without them.
 
 ## Examples
 
@@ -72,8 +78,9 @@ let pair = <App as Pairs<u8>>::pair("EUR".into(), 7);
 
 `#[generics(...)]` is specific to [`#[cgp_module]`](../macros/cgp_module.md). A function's own
 generics stay on its method, and [`#[impl_generics]`](impl_generics.md) adds parameters to the impls
-alone. A module type that names a module generic is imported through the trait's instantiation, as
-`Pairs<u8>.Pair` with [`#[use_type]`](use_type.md).
+alone. A module type is imported through the trait's instantiation, as `Pairs<u8>.Pair` with
+[`#[use_type]`](use_type.md), or opened, as `Pairs<u8>.{open Pair}`, whose pin passes the trait's
+arguments to the alias after the context.
 
 ## Known issues
 
@@ -83,10 +90,10 @@ These cases are unsupported or left to the compiler:
   as a parameter of its own, which the inference, reading only type paths, does not give it.
 - **A module type named like a parameter, or with a type parameter named like one,** is rejected,
   and so is a parameter named `Context`, which the module types' aliases declare beside it.
-- **An open import of a module type that mentions a parameter** fails with `E0107` on the pin,
-  since the pin gives the alias only the import's context, as `Pair<Self>`, while the alias is
-  `Pair<Context, T>`; pin it by hand with the equality form, as
-  `Pairs<u8>.{Pair = Pair<Self, u8>}`.
+- **An open import that omits a defaulted argument** of a type with type parameters of its own,
+  as `Tags.{open Tagged<V>}` beside `#[generics(T = u8)]`, fails with `E0107` on the pin, since the
+  pin passes only the trait arguments the import writes, and that type's alias keeps no default;
+  write the argument, as `Tags<u8>.{open Tagged<V>}`.
 
 ## Source
 
@@ -94,7 +101,7 @@ These cases are unsupported or left to the compiler:
   [crates/macros/cgp-macro-core/src/types/cgp_module/attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_module/attributes.rs),
   and the rejection `reject_non_type_generics` in `checks.rs`.
 - Placement: `ItemCgpModule::preprocess` in `item.rs` builds the traits' generics and the impls'
-  generics without defaults, and `ModuleTypeNames` in `names.rs` records which module generics each
-  type mentions.
+  generics without defaults; `capture_module_generics` in `params.rs` gives every capturing type
+  every module generic, and `context_alias` in `types.rs` declares them with their defaults.
 - Implementation document:
   [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md).

@@ -64,14 +64,28 @@ that named `Self::Amount` would make the impl depend on itself (`E0275`).
   rejects them; a `&str` or a `&[T]` argument asks only for a conversion and pins nothing.
 - **`#[generics]`:** the traits take the parameters with their defaults, and the impls without
   them, since an impl rejects a default. A lifetime or a const parameter is rejected.
-- **Foreign imports:** a module type that mentions only abstract types imported `in` another
-  context, or only module generics, takes no `Context` on its alias
-  (`ModuleTypeNames::uses_context`, with the foreign aliases `with_foreign_aliases` records).
+- **The capture rule:** a module type captures when it reaches an abstract type, a module generic,
+  or `Self`, and every type of a module with `#[generics]` captures; `capture_module_generics`
+  widens each capturing type's inferred list to every module generic, and every capturing type's
+  alias declares `Context`, a type over abstract types imported `in` another context included.
+- **`Self` in a module type:** `collect_type_mentions` records a bare `Self` as a mention of the
+  context, and `RewriteInTypeDefs` writes it as `__Context__` in the hidden item and `Context` in
+  the alias; the context parameters take the type's own span, so rustc's `E0091` points at the
+  user's type.
 - **`#[async_trait]`:** copied onto both traits and both impls; the copies sit inside the module,
   so the body imports it.
 - **`#[use_provider]`:** a module type in its bound stays as written.
 - **Generic module types:** a `pub` type with its own type parameters becomes a generic associated
   type, and its `#[bounds]` declare the associated type's bounds without an impl predicate.
+
+## Failure modes
+
+The macro adds no field for a parameter a capturing type leaves unused and defers it to rustc, as
+the design decided: a module generic left unused fails with `E0392` on the hidden item, pointing at
+the `#[generics]` parameter, and the context left unused fails with `E0091` on the alias, pointing
+at the type's name. The reference names the `PhantomData` fix. No `cargo-cgp` fixture pins these
+errors yet, and none pins an open import that omits a defaulted trait argument of a generic
+associated type, which fails with `E0107` on the pin.
 
 ## Known issues
 
@@ -95,6 +109,9 @@ The `cgp_modules` target of `cgp-tests` owns the `snapshot_cgp_module!` snapshot
   a public and a private function that call each other, with the private trait and its impl.
 - [cgp_modules/expand_emission.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_emission.rs):
   a private and a `pub` module, with the re-export's visibility and its `allow`.
+- [cgp_modules/expand_module_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_module_generics.rs):
+  a module with `#[generics]`, whose types take the context and every module generic, a body's
+  `Self` as `__Context__`, and an alias default.
 
 ## Tests
 
@@ -115,11 +132,15 @@ target:
 - [module_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/module_generics.rs) and
   [generic_defaults.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/generic_defaults.rs):
   `#[generics]` on the types and the traits, and a parameter's default kept off the impls.
+- [self_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/self_context.rs): `PhantomData<Self>` names
+  the context in a type without abstract types, and a unit struct of a generic module becomes a
+  tuple struct.
 - [logging.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/logging.rs) and
   [async_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/async_functions.rs): `#[handle_log]`
   and `#[async_trait]` on a module.
 - [foreign_imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/foreign_imports.rs): a module type over
-  an abstract type imported `in` another context, alone and beside one of the module's context.
+  an abstract type imported `in` another context, which names the context as `PhantomData<Self>`,
+  alone and beside one of the module's context.
 - [cfg_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/cfg_items.rs): `#[cfg]` on a type and on a
   function, on and off.
 - [name_resolution.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/name_resolution.rs): an attribute that
@@ -127,7 +148,9 @@ target:
 - [near_misses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/near_misses.rs): the near misses of the
   name checks, which the macro accepts.
 - The `open_*` files test [open imports](../asts/attributes/use_type.md#openmoduletypes) of module
-  types from consumers.
+  types from consumers, and `open_generic_modules.rs` opens a generic module's types by the
+  trait's arguments, a generic associated type by its own, a default-filled argument, and `in`
+  another context.
 
 The library's `generated_docs` module and `cgp-no-std-tests` each hold a module, so the build checks
 the generated docs and the `no_std` build. The rejections are pinned in
@@ -135,7 +158,8 @@ the generated docs and the `no_std` build. The rejections are pinned in
 each with its message: a module without an inline body, each unsupported item kind, restricted
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
 lifetime, lifetime and const `#[generics]`, implicit arguments that disagree on a field's type, an
-implicit argument that names a method generic, duplicate names, and each name collision, with a
+implicit argument that names a method generic, duplicate names, and each name collision, the
+hidden items' `__Context__` included, with a
 test that runs the macro on the near miss of each.
 
 ## Source

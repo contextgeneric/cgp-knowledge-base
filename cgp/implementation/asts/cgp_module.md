@@ -20,38 +20,42 @@ and every other item kind. `ModuleAttributes` holds the `#[generics]` parameters
 The checks in `checks.rs` are pure functions, each with its postcondition in its doc:
 `reject_restricted_visibility`, `reject_item_attributes`, `reject_non_type_generics`,
 `reject_public_lifetimes`, `reject_name_collisions` over `ReservedNames` (the trait's name, the
-`#[use_type]` imports, and the `#[generics]` parameters), `reject_implicit_method_generics`, and
+`#[use_type]` imports, and the `#[generics]` parameters, none of which, nor a module type, may be
+named `__Context__`), `reject_implicit_method_generics`, and
 `reject_conflicting_implicit_fields`, which compares the field types `pinned_field_type` gives each
 implicit argument across the module's functions.
 
 ## Parameter inference
 
 `collect_type_mentions` (`mentions.rs`) reads, from each module type's fields, variants, alias
-body, and `where` clause, the abstract-type aliases, the `#[generics]` parameters, and the module
-types it names, through the shared `bare_alias_ident` guard, so a path of more than one segment
-counts as none. `infer_module_type_params` (`params.rs`) grows each type's set through the types
-it mentions until no set changes, so recursive and mutually recursive types end with finite lists,
-and orders each set as the `#[use_type]` aliases and then the `#[generics]` parameters.
+body, and `where` clause, the abstract-type aliases, the `#[generics]` parameters, a bare `Self`,
+and the module types it names, through the shared `bare_alias_ident` guard, so a path of more than
+one segment counts as none. `infer_module_type_params` (`params.rs`) grows each type's set through
+the types it mentions until no set changes, so recursive and mutually recursive types end with
+finite lists, and orders each set as `Self`, the `#[use_type]` aliases, and then the `#[generics]`
+parameters. `capture_module_generics` then gives every capturing type every module generic, in
+declaration order, and in a module with `#[generics]` every type captures.
 
 ## `ModuleTypeNames` and the emitted types
 
 `ModuleTypeNames` (`names.rs`) maps each module type's name to whether it is `pub`, its inferred
 parameters, and its kind: an item, or an alias with its generics and body. `hidden_ident` gives
-`__Amount`, and `has_params`, `has_hidden_item`, `module_generics_of`, and `uses_context`
-answer the rewrites' questions; `with_foreign_aliases` records the aliases imported `in` another
-context, which take no `Context`. In `types.rs`, `hidden_item` emits a struct or an enum with
-parameters as `__Amount`, `#[doc(hidden)]` and without `#[bounds]`, and a type without
-parameters as written; `context_alias` emits the alias `Amount<Context>` over the projections that
-`UseTypeAttributes::resolved_specs_for(Context)` gives, with the item's doc comment and `#[cfg]`,
-and `#[allow(dead_code)]` when private.
+`__Amount`, `has_params`, `has_hidden_item`, and `module_generics_of` answer the rewrites'
+questions, and `with_module_generic_defaults` records the `#[generics]` defaults. In `types.rs`,
+`hidden_item` emits a struct or an enum with parameters as `__Amount`, with `__Context__` first when
+its body reaches `Self`, `#[doc(hidden)]` and without `#[bounds]`, and a type without parameters as
+written; `context_alias` emits the alias `Amount<Context, T>` over the projections that
+`UseTypeAttributes::resolved_specs_for(Context)` gives, with every module generic and its default
+when the type has no type or const parameters of its own, the item's doc comment and `#[cfg]`, and
+`#[allow(dead_code)]` when private.
 
 ## The rewrites
 
 `rewrite.rs` holds the rewrites by position:
 
 - **`RewriteInTypeDefs`:** a hidden item's or an alias's body, where a struct or an enum becomes
-  `__Amount<Currency, Quantity, args>` and a module alias becomes its body, inlined once when it is
-  recursive.
+  `__Amount<Currency, Quantity, args>`, a module alias becomes its body, inlined once when it is
+  recursive, and a bare `Self` becomes `__Context__` in a hidden item and `Context` in an alias.
 - **`RewriteInFunctions`:** a function, where a `pub` type becomes `Self::Amount`, a private type
   its alias over `Self`, and a struct or an enum in an expression or a pattern its hidden name; a
   nested item keeps its names.
@@ -77,11 +81,15 @@ file each:
 
 - [inference_matches_reachability.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_matches_reachability.rs): inference agrees with
   a depth-first model on every graph of three types and two aliases.
+- [capture_takes_every_module_generic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/capture_takes_every_module_generic.rs):
+  `capture_module_generics` against a filter model, exhaustively, with and without `#[generics]`.
 - [inference_orders_generics_after_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_orders_generics_after_aliases.rs):
   the order of the inferred parameters.
 - [mentions_by_position.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_by_position.rs) and
   [mentions_of_generic_module_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_of_generic_module_types.rs): what
-  `collect_type_mentions` reads.
+  `collect_type_mentions` reads, and
+  [mentions_of_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_of_self.rs) its reading of a
+  bare `Self` beside the near miss `Self::Amount`.
 - [hidden_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/hidden_items.rs), [context_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/context_aliases.rs), and
   [generic_aliases_take_their_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/generic_aliases_take_their_arguments.rs): the hidden
   items, the aliases, and a generic alias inlined with its arguments or defaults.
@@ -93,8 +101,12 @@ file each:
 - [impl_predicates_name_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/impl_predicates_name_aliases.rs) and
   [self_projections_in_impl_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/self_projections_in_impl_predicates.rs): the two
   impl rewrites.
-- [module_generics_follow_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/module_generics_follow_self.rs): module generics after
-  `Self` and a type without `Context`.
+- [module_generics_follow_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/module_generics_follow_self.rs):
+  every type of a generic module takes the context and every module generic on its alias and on
+  every form over `Self`.
+- [self_names_the_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/self_names_the_context.rs): a
+  body's `Self` becomes the hidden item's `__Context__` and the alias's `Context`, also when reached
+  through another type.
 
 ## Source
 

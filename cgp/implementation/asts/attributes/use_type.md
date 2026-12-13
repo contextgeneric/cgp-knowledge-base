@@ -28,16 +28,18 @@ beforehand.
 
 ## `UseTypeIdent`
 
-`UseTypeIdent` is one imported associated type within a spec. It captures four pieces: the
+`UseTypeIdent` is one imported associated type within a spec. It captures five pieces: the
 `type_ident` (the associated type's name, e.g. `Error`), an optional `as_alias` (the `as NewName`
-rename), an optional `equals` (the `= ConcreteType` pin), and `open`, set by an
-[open import](#openmoduletypes). Its `alias_ident()` returns the alias when one is written and the
-type identifier otherwise; this is the name that appears bare in the host's signatures and that the
-substitution matches against. Parsing reads an optional `open`, then the identifier, then optionally
-`as <ident>`, then optionally `= <type>`, so the grammar is `open? Ident (as Ident)? (= Type)?`.
-`open` is a contextual keyword: the parser takes it only when another identifier follows, so a type
-named `open` stays a plain import, and it rejects an open import followed by `<`, a generic
-associated type, or by `= Type`, each with its own message.
+rename), an optional `equals` (the `= ConcreteType` pin), `open`, set by an [open
+import](#openmoduletypes), and an open import's own `args`, as `V` in `open Tagged<V>`. Its
+`alias_ident()` returns the alias when one is written and the type identifier otherwise; this is the
+name that appears bare in the host's signatures and that the substitution matches against. Parsing
+reads an optional `open`, then the identifier, then an open import's angle-bracketed arguments, then
+optionally `as <ident>`, then optionally `= <type>`, so the grammar is
+`open Ident GenericArgs? (as Ident)?` or `Ident (as Ident)? (= Type)?`. `open` is a contextual
+keyword: the parser takes it only when another identifier follows, so a type named `open` stays a
+plain import. It rejects a plain import followed by `<`, a generic associated type that only an open
+import names, and an open import followed by `= Type`, each with its own message.
 
 ## `UseTypeAttribute`
 
@@ -62,23 +64,28 @@ or path:
 ```
 
 `UseTypeAttribute` also carries `replace_ident`, the per-spec lookup the substitution visitor calls:
-given an identifier, it returns the fully-qualified replacement identifier if the identifier matches
-one of the spec's `alias_ident()`s, and **stamps the user's original span onto the replacement**.
-Preserving the span is what makes a caret on a mistyped imported type point at the identifier the
-user wrote rather than at the whole macro block.
+given an identifier, it returns the replacement path segment, the imported type's own name with an
+open import's own arguments, if the identifier matches one of the spec's `alias_ident()`s, and
+**stamps the user's original span onto the replacement**. Preserving the span is what makes a caret
+on a mistyped imported type point at the identifier the user wrote rather than at the whole macro
+block.
 
 Its third pair of methods, `groundable_types` and `groundable_types_mut`, names the spec's own type
-positions that *grounding* resolves: the `context_type`, and the type arguments of the `trait_path`.
-Both end up inside the emitted `<Context as Trait<Args…>>::Assoc` path, so an alias left bare in
-either resolves to nothing, which is why the set is one notion rather than two. Naming it on the
+positions that *grounding* resolves: the `context_type`, the type arguments of the `trait_path`, and
+each open import's own type arguments. Each ends up inside an emitted
+`<Context as Trait<Args…>>::Assoc<Own…>` path or an open import's alias, so an alias left bare in
+one resolves to nothing, which is why the set is one notion rather than two. Naming it on the
 spec keeps the three things that walk it in agreement: the grounding pass that rewrites those
 positions, the bounds derived from them, and the cycle check that reads dependency edges out of
 them. A lifetime or const argument is skipped, since neither can name an abstract type.
 
 Its `open_alias_path` gives the path of the module's alias an open import pins its type to: the
-trait's path with its last segment replaced by the type's own name, whatever its alias, and the
-spec's context as its one argument, as `ledger::Amount<Self>`, or in the turbofish form
-`ledger::Amount::<Self>` that expressions and patterns need.
+trait's path with its last segment replaced by the type's own name, whatever its alias, and for
+arguments the spec's context, then the trait path's type arguments, then the open name's own, as
+`ledger::Amount<Self>` or `Tagged<Self, u8, V>` for `Tags<u8>.{open Tagged<V>}`, or in the
+turbofish form `ledger::Amount::<Self>` that expressions and patterns need. The order is the one a
+`#[cgp_module]` alias declares, so a trait argument the import omits is missing from the alias's
+arguments, which the alias's default fills only for a type without type parameters of its own.
 
 ## `UseTypeAttributes` and the three-step transform
 
@@ -172,9 +179,11 @@ list, uniformly for components, impls, and functions. A shared alias would make 
 silently pick the first match and drop the rest, so it must be an error.
 
 An open import's pin comes from `open_alias_path` rather than from a right-hand side, so
-`find_type_equalities` gives it the binding `Amount = Amount<Self>` beside the equality pins, and
-one spec's open, pinned, and plain imports share one predicate. The spec is grounded, so a context
-that names another import is already its projection in the alias's argument.
+`find_type_equalities` gives it the binding `Amount = Amount<Self>`, or
+`Tagged<V> = Tagged<Self, u8, V>` with the open name's own arguments on the bound side, beside the
+equality pins, and one spec's open, pinned, and plain imports share one predicate. The spec is
+grounded, so a context or an argument that names another import is already its projection in the
+alias's arguments.
 
 ## `ground_specs`
 
@@ -443,25 +452,27 @@ The behavioral tests span every host and every form the attribute accepts:
 The open import has tests of its own:
 
 - The [`use_type_desugar`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/use_type_desugar_tests.rs) target of
-  `cgp-macro-tests` checks the contextual `open` keyword (`open_parse.rs`), the pin of each import
-  form (`open_bound.rs`), and the rewrite of each written form against the rewrite table, with the
-  forms it leaves as written (`open_rewrite.rs`).
+  `cgp-macro-tests` checks the contextual `open` keyword and an open name's own arguments
+  (`open_parse.rs`), the pin of each import form, with the trait's and the type's own arguments
+  (`open_bound.rs`), and the rewrite of each written form against the rewrite table, with the forms
+  it leaves as written and the arguments' order (`open_rewrite.rs`).
 - [abstract_types/use_type_fn_open.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_fn_open.rs)
   snapshots a consumer's expansion with an opened struct, enum, and tuple struct.
 - The `open_*` files of `cgp-tests`' `cgp_modules` target run consumers of module types: structs and
   a tuple struct beside a context field of the alias (`open_structs.rs`), enum variants
   (`open_enums.rs`), a type alias (`open_aliases.rs`), renamed and foreign imports and
   `#[cgp_impl]` (`open_paths.rs`), an open import on `#[cgp_module]` (`open_in_modules.rs`), and
-  host and body forms (`open_forms.rs`).
+  host and body forms (`open_forms.rs`), and a generic module's types opened by the trait's and the
+  type's own arguments (`open_generic_modules.rs`).
 
 The rejection cases are pinned in
 [parser_rejections/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_type.rs):
-a `=` equality on a component; an open import with an equality, of a generic associated type, on a
-component with a default method, on the getters, and beside a plain import of the same type; a
-duplicate identifier or alias across specs, within one braced list,
-and on a component; and five grounding cycles: a self-referential context, a two-spec cycle, a
-three-spec cycle (which a check comparing only adjacent pairs would miss), a cycle running through a
-trait argument rather than an `in` clause, and a cycle on a component trait rather than a function.
+a `=` equality on a component; a plain import of a generic associated type; an open import with an
+equality, on a component with a default method, on the getters, and beside a plain import of the
+same type; a duplicate identifier or alias across specs, within one braced list, and on a component;
+and five grounding cycles: a self-referential context, a two-spec cycle, a three-spec cycle (which a
+check comparing only adjacent pairs would miss), a cycle running through a trait argument rather
+than an `in` clause, and a cycle on a component trait rather than a function.
 
 Five `cargo-cgp` UI fixtures pin the post-codegen behavior the attribute defers to the compiler
 (`cargo-cgp` files each by the quality of the output it renders):

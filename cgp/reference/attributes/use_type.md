@@ -85,11 +85,12 @@ Four restrictions guard against imports the macro cannot lower unambiguously:
 - **Imports may not resolve through one another in a cycle**, since a cycle leaves no order to
   resolve them in, as Expansion describes.
 - **An open import is rejected** with an equality, as
-  ``an open import pins the type to the module's alias; remove the `= ...` ``; of a generic
-  associated type, as `an open import cannot name a generic associated type; …`; and on
+  ``an open import pins the type to the module's alias; remove the `= ...` ``, and on
   `#[cgp_component]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, as
   `Open imports cannot be used in component trait definition`, since a trait has no impl to carry
-  the pin.
+  the pin. A plain import of a generic associated type, `{Tagged<u8>}`, is rejected with
+  `a plain import cannot name a generic associated type; open it, …`, since only an open import
+  takes the type's own arguments.
 
 ## Syntax Grammar
 
@@ -106,7 +107,8 @@ TraitPath    -> TypePath
 TypeItems    -> UseTypeIdent
               | `{` ( UseTypeIdent ( `,` UseTypeIdent )* `,`? )? `}`
 
-UseTypeIdent -> `open`? IDENTIFIER ( `as` IDENTIFIER )? ( `=` Type )?
+UseTypeIdent -> `open` IDENTIFIER GenericArgs? ( `as` IDENTIFIER )?
+              | IDENTIFIER ( `as` IDENTIFIER )? ( `=` Type )?
 ```
 
 `ContextPath` and `TraitPath` are Rust `TypePath`s, whose last segment may carry angle-bracketed
@@ -115,7 +117,9 @@ associated-type list. An omitted `in ContextPath` makes `Self` the target. In ea
 the first identifier is the associated type's own name, `as` gives it a local alias, and `= Type`
 pins it, which is accepted on `#[cgp_fn]` and `#[cgp_impl]` and rejected on `#[cgp_component]`.
 `open` is a contextual keyword, read only when another identifier follows it, so a type named `open`
-stays a plain import; an open import takes no `= Type`. An empty braced list parses: it imports no
+stays a plain import; an open import takes no `= Type`, and only an open import takes the type's own
+`GenericArgs`, Rust's angle-bracketed arguments, which name one instance of a generic associated
+type. An empty braced list parses: it imports no
 names but still adds the trait's bound.
 
 ## Expansion
@@ -302,8 +306,9 @@ not substituted in a pin's right-hand side is the pinned alias itself, so a self
 
 ### Grounding and order
 
-Grounding reaches a trait's own generic arguments as well as an `in Context` clause, since both end
-up inside the emitted `<Context as Trait<Args…>>::Assoc` path. So an alias may parameterize the
+Grounding reaches a trait's own generic arguments, an `in Context` clause, and an open import's own
+arguments, since each ends up inside an emitted `<Context as Trait<Args…>>::Assoc<Own…>` path or an
+open import's alias. So an alias may parameterize the
 trait it is imported from: `#[use_type(HasDbType.Db, HasPoolType<Db>.Pool)]` projects against
 `HasPoolType<<Self as HasDbType>::Db>`, in the rewritten signature and the added supertrait alike.
 This composes with a pin, so `#[use_type(HasDbType.Db, HasPoolType<Db>.{Pool = u32})]` emits
@@ -327,7 +332,8 @@ Correct the imports so the positions form an acyclic chain; any acyclic order wi
 
 A plain import of a [`#[cgp_module]`](../macros/cgp_module.md) type keeps it opaque, since the
 consumer sees the module trait's associated type. An open import, `{open Amount}`, pins the type to
-the module's alias over the import's context, so the consumer builds and reads the struct:
+the module's alias over the import's context and arguments, so the consumer builds and reads the
+struct:
 
 ```rust
 #[cgp_fn]
@@ -349,7 +355,7 @@ path is the trait's path with its last segment replaced by the type's own name, 
 `ledger::Transfers.{open Amount as Money}` pins `ledger::Amount<Self>`, and with `in Bank` the alias
 takes `Bank`. A type position still takes the qualified projection, which the pin makes equal to the
 struct, and the expressions and patterns that name an opened type are rewritten to reach the alias
-with its argument:
+with its arguments:
 
 - **Structs:** `Amount { .. }`, in an expression or a pattern, becomes `Amount::<Self> { .. }`.
 - **Variants:** `Outcome::Held { .. }`, `Outcome::Done(x)`, and `Outcome::Empty` take the alias on
@@ -358,6 +364,25 @@ with its argument:
 - **Tuple structs:** `Pair(a, b)`, called or matched, becomes `Pair::<Self> { 0: a, 1: b }`, since a
   tuple struct can be neither called nor matched through an alias; a trailing `..` stays as the
   pattern's rest.
+
+The alias takes the import's context, then the trait path's type arguments in order, then the open
+name's own arguments, the order in which a [`#[generics]`](generics.md) module declares them on
+every type's alias. A generic module's type is opened through the trait's instantiation, and a
+generic associated type through one instance of it, with each argument a concrete type or a
+parameter of the consumer's own item:
+
+| Written | Pin | Struct expression |
+| --- | --- | --- |
+| `Tags<u8, bool>.{open Tag}` | `Self: Tags<u8, bool, Tag = Tag<Self, u8, bool>>` | `Tag::<Self, u8, bool> { .. }` |
+| `Tags<u8>.{open Tagged<V>}` | `Self: Tags<u8, Tagged<V> = Tagged<Self, u8, V>>` | `Tagged::<Self, u8, V> { .. }` |
+| `Tags<u8>.{open Tag} in Bank` | `Bank: Tags<u8, Tag = Tag<Bank, u8>>` | `Tag::<Bank, u8> { .. }` |
+
+A bare `Tagged` in a type position becomes `<Self as Tags<u8>>::Tagged<V>`, and `as` renames only
+the consumer's name, so `{open Tagged<V> as Bytes}` turns `Bytes { .. }` into
+`Tagged::<Self, u8, V> { .. }`.
+An argument that names another import is grounded like a trait argument, so
+`#[use_type(HasCurrencyType.Currency, Tags.{open Tagged<Currency>})]` pins
+`Tagged<<Self as HasCurrencyType>::Currency>`.
 
 The rewrite reads a single-segment call or tuple pattern of an opened name as a tuple struct, and a
 longer path as an enum's variant. It reaches closures, `if let`, `let else`, struct updates, and
@@ -453,11 +478,13 @@ One further case is a defect rather than a deliberate deferral:
 
 **An open import has limits that `#[use_type]` cannot see,** since the module is another item:
 
-- **An alias that takes other arguments** fails on the pin with `E0107`: a module type that mentions
-  a `#[generics]` parameter, whose alias is `Tagged<Context, T>`, and one that mentions only such
-  parameters or only abstract types imported `in` another context, whose alias takes no `Context`.
-  A plain type, which has no alias, fails the same way with "struct takes 0 generic arguments". Pin
-  such a type by hand with the equality form, as `Tags<u8>.{Tagged = Tagged<Self, u8>}`.
+- **A plain type,** which has no alias, fails on the pin with `E0107`, "struct takes 0 generic
+  arguments"; the consumer names the type directly.
+- **An omitted defaulted argument** of a generic module's trait works for a type without type
+  parameters of its own, whose alias keeps the `#[generics]` default, but fails with `E0107` for a
+  generic associated type, whose alias keeps none: `Tags.{open Tagged<V>}` beside
+  `#[generics(T = u8)]` pins `Tagged<Self, V>` against `Tagged<Context, T, V>`. Write the trait's
+  argument, as `Tags<u8>.{open Tagged<V>}`.
 - **The alias must be in scope at the trait's path:** a consumer that imports only the trait gets
   "cannot find type `Amount`" on a bound it never wrote; import the alias beside the trait, or name
   the trait by a path whose prefix reaches it.

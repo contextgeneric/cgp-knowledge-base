@@ -172,8 +172,9 @@ pub fn new_amount(&self, currency: Currency, quantity: Quantity) -> Amount {
 }
 ```
 
-An open import needs the module's alias to take only the context, so a module type that mentions a
-`#[generics]` parameter is pinned by hand, as above, with its arguments; the
+A module with [`#[generics]`](../reference/attributes/generics.md) is opened through the trait's
+instantiation, as `Tags<u8>.{open Tag}`, which pins `Tag<Self, u8>`, and a module type with type
+parameters of its own through one instance, as `Tags<u8>.{open Tagged<V>}`; the
 [`#[use_type]` reference](../reference/attributes/use_type.md#open-imports) lists the forms the open
 import rewrites and the ones it leaves.
 
