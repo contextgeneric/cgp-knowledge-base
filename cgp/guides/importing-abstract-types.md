@@ -152,7 +152,8 @@ what the consumer does with the type:
   literal, matches it, or reads its fields. The import pins the type to the module's alias, so the
   struct is the consumer's to use, and the consumer imports the alias beside the trait.
 
-Without it, a consumer that needs the struct writes the pin by hand and turbofishes every literal:
+Without an open import, a consumer that needs the struct writes the pin by hand and turbofishes
+every literal:
 
 ```rust
 #[cgp_fn]

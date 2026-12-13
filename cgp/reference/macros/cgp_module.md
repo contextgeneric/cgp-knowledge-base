@@ -140,13 +140,12 @@ the context and every module generic, whether or not its fields use them:
   borrow for as `PhantomData<&'a ()>` ("lifetime parameter `'a` is never used", `E0392`); a module
   const needs no field. A type that holds another module's type opened by the module's lifetime
   still holds `PhantomData<&'a ()>`, since its hidden item takes the opened type as a parameter. A
-  type without abstract types
-  names the context as `pub struct Wrapper { pub inner: T, pub context: PhantomData<(Self, U)> }`,
-  and so does a type whose abstract types are all imported `in` another context; a unit struct in
-  a generic module becomes `pub struct Marker(pub PhantomData<(Self, T)>);`. A type alias cannot
-  hold a field, so a capturing alias names the context and every module generic in its body, or
-  moves to a module of its own. A type that should not take every module generic belongs in a
-  module without them.
+  type without abstract types names the context as
+  `pub struct Wrapper { pub inner: T, pub context: PhantomData<(Self, U)> }`, and so does a type
+  whose abstract types are all imported `in` another context; a unit struct in a generic module
+  becomes `pub struct Marker(pub PhantomData<(Self, T)>);`. A type alias cannot hold a field, so a
+  capturing alias names the context and every module generic in its body, or moves to a module of
+  its own. A type that should not take every module generic belongs in a module without them.
 - **Outlives bounds:** a type that borrows an abstract type for a module lifetime, as
   `&'a Currency`, needs `<Self as HasCurrencyType>::Currency: 'a` on the impl, which the macro does
   not add; the module writes `#[uses(HasCurrencyType<Currency: 'a>)]` or

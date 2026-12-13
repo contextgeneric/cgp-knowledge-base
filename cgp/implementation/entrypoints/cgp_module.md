@@ -49,9 +49,10 @@ hidden item or own item with its alias, the public trait and its impl, and the p
 `money` module.", and a type or a function without a doc gets one, so a crate that denies
 `missing_docs` accepts the expansion.
 
-The two attribute forms are needed because each place reads a module type differently. A trait's
-`where` clause that named the bare alias would lack its argument (`E0107`), and an impl predicate
-that named `Self::Amount` would make the impl depend on itself (`E0275`).
+The traits and the impls take the companion attributes in two forms, `Self::Amount` and
+`Amount<Self>`, because each place reads a module type differently. A trait's `where` clause that
+named the bare alias would lack its argument (`E0107`), and an impl predicate that named
+`Self::Amount` would make the impl depend on itself (`E0275`).
 
 ## Behavior and corner cases
 
