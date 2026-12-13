@@ -94,9 +94,9 @@ hidden item, pointing at the `#[generics]` parameter, and the context left unuse
 on the alias, pointing at the type's name. The reference names the `PhantomData` fix. The macro adds
 no outlives bound either: a type that borrows an abstract type for a module lifetime fails with
 `E0309` on the impl until the module states the bound, as the reference describes. A private module
-type that names `Self` needs `where Self: Sized` on the functions that name it (`E0277`). No
-`cargo-cgp` fixture pins these errors yet, and none pins an open import that omits a defaulted trait
-argument of a generic associated type, which fails with `E0107` on the pin.
+type that names `Self` needs `where Self: Sized` on the functions whose signatures name it
+(`E0277`). No `cargo-cgp` fixture pins these errors yet, and none pins an open import that omits a
+defaulted trait argument of a generic associated type, which fails with `E0107` on the pin.
 
 ## Known issues
 
