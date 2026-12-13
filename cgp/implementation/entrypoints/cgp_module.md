@@ -150,7 +150,8 @@ target:
 - The `open_*` files test [open imports](../asts/attributes/use_type.md#openmoduletypes) of module
   types from consumers, and `open_generic_modules.rs` opens a generic module's types by the
   trait's arguments, a generic associated type by its own, a default-filled argument, and `in`
-  another context.
+  another context; `open_hand_written.rs` opens a hand-written trait's associated type with a
+  lifetime argument.
 
 The library's `generated_docs` module and `cgp-no-std-tests` each hold a module, so the build checks
 the generated docs and the `no_std` build. The rejections are pinned in

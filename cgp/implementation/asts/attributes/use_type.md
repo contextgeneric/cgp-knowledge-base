@@ -465,9 +465,10 @@ The open import has tests of its own:
 - The `open_*` files of `cgp-tests`' `cgp_modules` target run consumers of module types: structs and
   a tuple struct beside a context field of the alias (`open_structs.rs`), enum variants
   (`open_enums.rs`), a type alias (`open_aliases.rs`), renamed and foreign imports and
-  `#[cgp_impl]` (`open_paths.rs`), an open import on `#[cgp_module]` (`open_in_modules.rs`), and
-  host and body forms (`open_forms.rs`), and a generic module's types opened by the trait's and the
-  type's own arguments (`open_generic_modules.rs`).
+  `#[cgp_impl]` (`open_paths.rs`), an open import on `#[cgp_module]` (`open_in_modules.rs`), host
+  and body forms (`open_forms.rs`), a generic module's types opened by the trait's and the type's
+  own arguments (`open_generic_modules.rs`), and a hand-written trait's associated type opened with
+  a lifetime argument (`open_hand_written.rs`).
 
 The rejection cases are pinned in
 [parser_rejections/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_type.rs):
