@@ -39,8 +39,22 @@ the same way on `'a`. A type that names neither an abstract type nor `Self` leav
 
 **A borrowed abstract type without its outlives bound.** A type that holds `&'a Currency` in a
 module with `#[generics('a)]` needs `<Self as HasCurrencyType>::Currency: 'a` on the generated impl,
-which sets the associated type to the alias over `Self`. The macro adds no such bound, so the impl
-fails with `E0309`.
+which sets the associated type to the alias over `Self`:
+
+```rust
+#[cgp_module]
+#[generics('a)]
+#[use_type(HasCurrencyType.Currency)]
+pub mod views {
+    use super::HasCurrencyType;
+
+    pub struct View {
+        pub currency: &'a Currency, // the impl needs `Currency: 'a`, which the module never states
+    }
+}
+```
+
+The macro adds no such bound, so the impl fails with `E0309`.
 
 **An open import whose pin gives the alias the wrong arguments.** The pin's alias takes the trait
 path's lifetimes, the context, the trait path's other arguments, and the open name's own arguments,
@@ -50,9 +64,20 @@ and three mistakes leave it with the wrong count (`E0107`):
   written, without an alias, so the pin passes the context to a struct that takes no parameters.
 - **An omitted defaulted argument:** an alias keeps a `#[generics]` default only for a type without
   type or const parameters of its own, so `Tags.{open Tagged<u32>}` beside `#[generics(T = u8)]`
-  gives `Tagged<Context, T, V>` two arguments, where it takes three.
+  gives `Tagged<Context, T, V>` two arguments, where it takes three, as the example below shows.
 - **A lifetime the alias lacks:** an open import of a hand-written trait's associated type passes
   `View<'static>` to an associated type and an alias that take no lifetime.
+
+The omitted default, in the module `tags` whose `Tagged<V>` holds a `Currency`, a `T`, and a `V`:
+
+```rust
+#[cgp_fn]
+#[use_type(Tags.{open Tagged<u32>})] // `Tagged`'s alias has no default for `T`
+pub fn value_of(&self, tagged: Tagged<u32>) -> u32 {
+    let Tagged { value, .. } = tagged;
+    value
+}
+```
 
 The macro leaves these to the compiler by design: the user places each unused parameter in a
 `PhantomData` and writes the outlives bound, and `#[use_type]` cannot see the module's items when it
@@ -67,17 +92,18 @@ it](#how-cargo-cgp-presents-it) below covers the tool. This is a **surfaced** cl
 reports the mismatch as its primary error, without a note chain through CGP's traits.
 
 - **Unused parameter:** [`E0392`](../error_codes/e0392.md) "type parameter `T` is never used", or
-  "lifetime parameter `'a` is never used", labeled `unused type parameter` or `unused lifetime
-  parameter`, with a `help:` to remove the parameter or use a marker such as `PhantomData`. The
-  caret sits on the parameter in `#[generics(...)]`. The context's form is
+  "lifetime parameter `'a` is never used", labeled `unused type parameter` or
+  `unused lifetime parameter`, with a `help:` to remove the parameter or use a marker such as
+  `PhantomData`. The caret sits on the parameter in `#[generics(...)]`. The context's form is
   [`E0091`](../error_codes/e0091.md) "type parameter `Context` is never used", with the caret on
   the type's name and a `help:` to remove `Context` or refer to it in the body of the type alias.
-- **Outlives bound:** [`E0309`](../error_codes/e0309.md) "the associated type `<__Context__ as
-  HasCurrencyType>::Currency` may not live long enough", with the caret on the `#[cgp_module]`
-  attribute, a label on the `'a` in `#[generics('a)]` saying the associated type "must be valid for
-  the lifetime `'a`", and a note "...that is required by this bound" on the borrowing field. A
-  `help:` suggests `#[cgp_module] where <__Context__ as HasCurrencyType>::Currency: 'a`, an edit
-  after the attribute, where no `where` clause can go.
+- **Outlives bound:** [`E0309`](../error_codes/e0309.md) "the associated type
+  `<__Context__ as HasCurrencyType>::Currency` may not live long enough", with the caret on the
+  `#[cgp_module]` attribute, a label on the `'a` in `#[generics('a)]` saying the associated type
+  "must be valid for the lifetime `'a`", and a note "...that is required by this bound" on the
+  borrowing field. A `help:` suggests
+  `#[cgp_module] where <__Context__ as HasCurrencyType>::Currency: 'a`, an edit after the
+  attribute, where no `where` clause can go.
 - **Open import:** [`E0107`](../error_codes/e0107.md) on the opened name. A type without abstract
   types gives "struct takes 0 generic arguments but 1 generic argument was supplied". A lifetime
   the alias lacks gives two, "associated type takes 0 lifetime arguments but 1 lifetime argument
@@ -86,8 +112,9 @@ reports the mismatch as its primary error, without a note chain through CGP's tr
   "but 1 generic argument was supplied" on the bare `Tagged<u32>` in the function's signature, each
   with a note that lists the alias's parameters, `Context`, `T`, and `V`. Two
   [`E0277`](../error_codes/e0277.md) errors follow, since the misplaced `u32` lands in the context's
-  position: ``the trait bound `u32: DelegateComponent<CurrencyTypeProviderComponent>` is not
-  satisfied`` and its `IsProviderFor` counterpart, each "required for `u32` to implement
+  position:
+  ``the trait bound `u32: DelegateComponent<CurrencyTypeProviderComponent>` is not satisfied``
+  and its `IsProviderFor` counterpart, each "required for `u32` to implement
   `CurrencyTypeProvider<u32>`".
 
 The nightly that `cargo-cgp` pins prints two of these differently, as its `.rust.stderr` snapshots
