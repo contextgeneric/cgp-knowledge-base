@@ -168,9 +168,9 @@ The module rejects at expansion, each with a spanned message:
 - each name that would mean two things: two items of one name, even under exclusive `#[cfg]`s; a
   module type named `Context`, like the trait, like an imported alias, like a `#[generics]`
   parameter, or like the own name of an imported associated type; a module type's type parameter
-  named like an alias, a `#[generics]` parameter, or a module type; a module type's type parameter
-  or a `#[generics]` parameter named `Context`, which the aliases declare beside them; an item named
-  like another's hidden name, `__Amount`; and a method generic named like a module type.
+  named `Context` or like an alias, a `#[generics]` parameter, or a module type; a `#[generics]`
+  parameter named `Context`, which the aliases declare beside it; an item named like another's
+  hidden name, `__Amount`; and a method generic named like a module type.
 
 ## Syntax Grammar
 
