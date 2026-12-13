@@ -39,7 +39,8 @@ optionally `as <ident>`, then optionally `= <type>`, so the grammar is
 `open Ident GenericArgs? (as Ident)?` or `Ident (as Ident)? (= Type)?`. `open` is a contextual
 keyword: the parser takes it only when another identifier follows, so a type named `open` stays a
 plain import. It rejects a plain import followed by `<`, a generic associated type that only an open
-import names, and an open import followed by `= Type`, each with its own message.
+import names, an open import's lifetime or binding argument, since a module type has no lifetime
+parameters, and an open import followed by `= Type`, each with its own message.
 
 ## `UseTypeAttribute`
 
@@ -467,12 +468,13 @@ The open import has tests of its own:
 
 The rejection cases are pinned in
 [parser_rejections/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_type.rs):
-a `=` equality on a component; a plain import of a generic associated type; an open import with an
-equality, on a component with a default method, on the getters, and beside a plain import of the
-same type; a duplicate identifier or alias across specs, within one braced list, and on a component;
-and five grounding cycles: a self-referential context, a two-spec cycle, a three-spec cycle (which a
-check comparing only adjacent pairs would miss), a cycle running through a trait argument rather
-than an `in` clause, and a cycle on a component trait rather than a function.
+a `=` equality on a component; a plain import of a generic associated type; an open import with a
+lifetime or a binding argument; an open import with an equality, on a component with a default
+method, on the getters, and beside a plain import of the same type; a duplicate identifier or alias
+across specs, within one braced list, and on a component; and five grounding cycles: a
+self-referential context, a two-spec cycle, a three-spec cycle (which a check comparing only
+adjacent pairs would miss), a cycle running through a trait argument rather than an `in` clause, and
+a cycle on a component trait rather than a function.
 
 Five `cargo-cgp` UI fixtures pin the post-codegen behavior the attribute defers to the compiler
 (`cargo-cgp` files each by the quality of the output it renders):

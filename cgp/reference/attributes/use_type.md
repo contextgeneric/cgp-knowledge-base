@@ -90,7 +90,10 @@ Four restrictions guard against imports the macro cannot lower unambiguously:
   `Open imports cannot be used in component trait definition`, since a trait has no impl to carry
   the pin. A plain import of a generic associated type, `{Tagged<u8>}`, is rejected with
   `a plain import cannot name a generic associated type; open it, …`, since only an open import
-  takes the type's own arguments.
+  takes the type's own arguments. An open import's own arguments are type and const arguments
+  alone; a lifetime or a binding, as `{open Tagged<'a>}`, is rejected with
+  `an open import takes type and const arguments only, …`, since a module type has no lifetime
+  parameters.
 
 ## Syntax Grammar
 
@@ -118,8 +121,8 @@ the first identifier is the associated type's own name, `as` gives it a local al
 pins it, which is accepted on `#[cgp_fn]` and `#[cgp_impl]` and rejected on `#[cgp_component]`.
 `open` is a contextual keyword, read only when another identifier follows it, so a type named `open`
 stays a plain import; an open import takes no `= Type`, and only an open import takes the type's own
-`GenericArgs`, Rust's angle-bracketed arguments, which name one instance of a generic associated
-type. An empty braced list parses: it imports no
+`GenericArgs`, Rust's angle-bracketed arguments, type and const ones alone, which name one instance
+of a generic associated type. An empty braced list parses: it imports no
 names but still adds the trait's bound.
 
 ## Expansion
