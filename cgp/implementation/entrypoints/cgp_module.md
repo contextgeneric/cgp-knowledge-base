@@ -96,8 +96,22 @@ on the alias, pointing at the type's name. The reference names the `PhantomData`
 no outlives bound either: a type that borrows an abstract type for a module lifetime fails with
 `E0309` on the impl until the module states the bound, as the reference describes. A private module
 type that names `Self` needs `where Self: Sized` on the functions whose signatures name it
-(`E0277`). No `cargo-cgp` fixture pins these errors yet, and none pins an open import that omits a
-defaulted trait argument of a generic associated type, which fails with `E0107` on the pin.
+(`E0277`). An open import that omits a defaulted trait argument of a generic associated type fails
+with `E0107` on the pin.
+
+`cargo-cgp`'s fixtures pin these errors under `uncataloged/module-types/`, since the error catalog
+has no class for them yet: [`cgp_module_unused_module_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_unused_module_generic.rs),
+[`cgp_module_unused_module_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_unused_module_lifetime.rs),
+[`cgp_module_unused_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_unused_context.rs),
+[`cgp_module_missing_outlives_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_missing_outlives_bound.rs),
+and [`cgp_module_open_omits_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/module-types/cgp_module_open_omits_default.rs),
+beside the open imports of a type without abstract types and of a lifetime its alias lacks. The
+`Self: Sized` case has no fixture while the author's question on the macro adding the bound stays
+open. The cataloged failures, a module's attribute trait missing from its body and an open
+import's alias missing from the consumer's scope, are
+[out-of-scope generated names](../../errors/lowering/out-of-scope-generated-name.md), and a module
+function called on a context that misses its dependency is an
+[unsatisfied dependency](../../errors/hidden/unsatisfied-dependency.md).
 
 ## Known issues
 

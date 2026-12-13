@@ -211,6 +211,13 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_fn]` trait called at a **use site**, on a context that cannot satisfy it.
 - [`hidden/unsatisfied-dependency/cgp_fn_where_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_where_bound.rs):
   a `#[cgp_fn]` trait required through a `where` **bound**, not called as a method.
+- [`hidden/unsatisfied-dependency/cgp_module_bounds_unsatisfied.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_module_bounds_unsatisfied.rs):
+  a [`#[cgp_module]`](../../reference/macros/cgp_module.md) builder called on a context whose
+  currency fails the module type's `#[bounds(Clone)]`; rustc's `E0599` names `NotClone: Clone`
+  through the type's derive, and the tool passes it through (`acceptable`).
+- [`hidden/unsatisfied-dependency/cgp_module_missing_dependency.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_module_missing_dependency.rs):
+  a `#[cgp_module]` function called on a context without the field its implicit argument reads; the
+  tool surfaces the missing field through the module's trait (`[CGP-E003]`).
 - [`hidden/unsatisfied-dependency/message_without_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/message_without_raiser.rs):
   a [`#[handle_error]`](../../reference/attributes/handle_error.md) function with a receiver whose
   `raise_error!` message the context's opened raiser has no entry for, called directly on a context
