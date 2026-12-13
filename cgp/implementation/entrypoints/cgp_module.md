@@ -159,9 +159,9 @@ target:
   [async_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/async_functions.rs): `#[handle_log]`
   and `#[async_trait]` on a module.
 - [recursion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/recursion.rs): functions
-  that recurse directly, through each other across the public and the private trait, and in a
-  generic module, and `async fn`s that recurse through `Box::pin`, without which rustc rejects the
-  recursion with `E0733`.
+  that recurse directly, through each other across the public and the private trait, in a generic
+  module, and over a recursive module type, and `async fn`s that recurse through `Box::pin`, without
+  which rustc rejects the recursion with `E0733`.
 - [foreign_imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/foreign_imports.rs): a module type over
   an abstract type imported `in` another context, which names the context as `PhantomData<Self>`,
   alone and beside one of the module's context.
