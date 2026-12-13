@@ -22,7 +22,7 @@ the *actual* macro rather than a reimplementation.
 
 The family members mirror the CGP macros they pin. The current set is `snapshot_cgp_component!`,
 `snapshot_cgp_impl!`, `snapshot_cgp_provider!`, `snapshot_cgp_new_provider!`, `snapshot_cgp_fn!`,
-`snapshot_cgp_getter!`, `snapshot_cgp_auto_getter!`, `snapshot_cgp_type!`,
+`snapshot_cgp_module!`, `snapshot_cgp_getter!`, `snapshot_cgp_auto_getter!`, `snapshot_cgp_type!`,
 `snapshot_cgp_namespace!`, `snapshot_blanket_trait!`, `snapshot_delegate_components!`,
 `snapshot_check_components!`, `snapshot_delegate_and_check_components!`,
 `snapshot_derive_has_field!`, `snapshot_derive_has_fields!`, `snapshot_derive_cgp_data!`,
