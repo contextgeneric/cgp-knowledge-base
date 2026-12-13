@@ -53,9 +53,9 @@ GenericsArgs -> TypeParam ( `,` TypeParam )* `,`?
 ## Expansion
 
 The parameters go on both traits, with their defaults, and on both impls after `__Context__`,
-without their defaults, which an impl rejects. Every module type of the module takes every
-parameter after its abstract types, so `Pair` becomes `__Pair<Currency, T>`, and its alias takes
-them after `Context`, as `Pair<Context, T = u8>`, keeping the defaults when the type has no type
+without their defaults, which an impl rejects. Every module type of the module takes every parameter
+after its abstract types, so `Pair` becomes `__Pair<Currency, T>`, and its alias takes them after
+`Context`, as `Pair<Context, T = u8>`, keeping the defaults when the type has no type or const
 parameters of its own. Inside the module, a `pub` type is named `Self::Pair`, as in a module without
 generics, and a private type's form over `Self` names every module generic after `Self`, as
 `Mismatch<Self, T>`.
@@ -90,9 +90,9 @@ These cases are unsupported or left to the compiler:
   as a parameter of its own, which the inference, reading only type paths, does not give it.
 - **A module type named like a parameter, or with a type parameter named like one,** is rejected,
   and so is a parameter named `Context`, which the module types' aliases declare beside it.
-- **An open import that omits a defaulted argument** of a type with type parameters of its own,
-  as `Tags.{open Tagged<V>}` beside `#[generics(T = u8)]`, fails with `E0107` on the pin, since the
-  pin passes only the trait arguments the import writes, and that type's alias keeps no default;
+- **An open import that omits a defaulted argument** of a type with type or const parameters of its
+  own, as `Tags.{open Tagged<V>}` beside `#[generics(T = u8)]`, fails with `E0107` on the pin, since
+  the pin passes only the trait arguments the import writes, and that type's alias keeps no default;
   write the argument, as `Tags<u8>.{open Tagged<V>}`.
 
 ## Source

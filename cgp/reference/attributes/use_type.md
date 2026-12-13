@@ -483,9 +483,9 @@ One further case is a defect rather than a deliberate deferral:
 
 - **A plain type,** which has no alias, fails on the pin with `E0107`, "struct takes 0 generic
   arguments"; the consumer names the type directly.
-- **An omitted defaulted argument** of a generic module's trait works for a type without type
-  parameters of its own, whose alias keeps the `#[generics]` default, but fails with `E0107` for a
-  generic associated type, whose alias keeps none: `Tags.{open Tagged<V>}` beside
+- **An omitted defaulted argument** of a generic module's trait works for a type without type or
+  const parameters of its own, whose alias keeps the `#[generics]` default, but fails with `E0107`
+  for a generic associated type, whose alias keeps none: `Tags.{open Tagged<V>}` beside
   `#[generics(T = u8)]` pins `Tagged<Self, V>` against `Tagged<Context, T, V>`. Write the trait's
   argument, as `Tags<u8>.{open Tagged<V>}`.
 - **The alias must be in scope at the trait's path:** a consumer that imports only the trait gets

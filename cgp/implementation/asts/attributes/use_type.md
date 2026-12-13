@@ -83,10 +83,11 @@ them. A lifetime or const argument is skipped, since neither can name an abstrac
 Its `open_alias_path` gives the path of the module's alias an open import pins its type to: the
 trait's path with its last segment replaced by the type's own name, whatever its alias, and for
 arguments the spec's context, then the trait path's type arguments, then the open name's own, as
-`ledger::Amount<Self>` or `Tagged<Self, u8, V>` for `Tags<u8>.{open Tagged<V>}`, or in the
-turbofish form `ledger::Amount::<Self>` that expressions and patterns need. The order is the one a
+`ledger::Amount<Self>` or `Tagged<Self, u8, V>` for `Tags<u8>.{open Tagged<V>}`, or in the turbofish
+form `ledger::Amount::<Self>` that expressions and patterns need. The order is the one a
 `#[cgp_module]` alias declares, so a trait argument the import omits is missing from the alias's
-arguments, which the alias's default fills only for a type without type parameters of its own.
+arguments, which the alias's default fills only for a type without type or const parameters of its
+own.
 
 ## `UseTypeAttributes` and the three-step transform
 
