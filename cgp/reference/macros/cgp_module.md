@@ -251,8 +251,11 @@ mod money {
         Self: HasCurrencyType,
         Self: HasQuantityType,
     {
+        /// An amount of money.
         type Amount = Amount<Self>;
+        /// A marker without abstract types.
         type Marker = Marker;
+        /// A limit.
         type Limit = Limit<Self>;
     }
 }
@@ -343,9 +346,10 @@ These cases are left to the compiler or unsupported, and each is worth recognizi
   the parent names it (`E0659`).
 - **`#[bounds]` restricts the whole module:** a context that fails one module type's bound loses
   every function, and the error names the context's type that fails the bound.
-- **A module type in a `#[use_provider]` bound** stays as written, which the first version does not
-  support, and a generic module type's `#[bounds]` declare the associated type's bounds without an
-  impl predicate, so its own parameters carry the bounds its derives need.
+- **A module type in a `#[use_provider]` bound** stays as written: the macro does not rewrite it to
+  the type's alias over `Self`, as it does in the other impl predicates. A generic module type's
+  `#[bounds]` declare the associated type's bounds without an impl predicate, so its own parameters
+  carry the bounds its derives need.
 - **Diagnostics name the hidden items,** as
   `transfers::__Amount<<App as HasCurrencyType>::Currency, …>`.
 - **Impl blocks cannot go in the module.** A hand-written `Display` for a module type goes outside

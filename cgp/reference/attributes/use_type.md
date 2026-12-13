@@ -30,9 +30,9 @@ two imported types can be stated declaratively. That is why the `/cgp` skill rec
 [`#[cgp_component]`](../macros/cgp_component.md), and by [`#[cgp_type]`](../macros/cgp_type.md),
 [`#[cgp_getter]`](../macros/cgp_getter.md), and
 [`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md), which share `#[cgp_component]`'s attribute
-collector. Since `cgp` v0.9.0, [`#[cgp_module]`](../macros/cgp_module.md) takes it at the module
-level, for every item of the module. Its argument names a trait, then a `.`, then one or more of the
-trait's associated types:
+collector. [`#[cgp_module]`](../macros/cgp_module.md) takes it at the module level, for every item
+of the module. Its argument names a trait, then a `.`, then one or more of the trait's associated
+types:
 
 ```rust
 #[use_type(HasScalarType.Scalar)]
@@ -54,7 +54,7 @@ A spec combines up to five features, which may be used together:
   its own name and `Bar` under the alias `Baz`.
 - **An equality pin.** `#[use_type(HasScalarType.{Scalar = f64})]` imports `Scalar` and also
   constrains it, emitting `Self: HasScalarType<Scalar = f64>`.
-- **An open import.** Since `cgp` v0.9.0, `#[use_type(Transfers.{open Amount})]` imports a
+- **An open import.** `#[use_type(Transfers.{open Amount})]` imports a
   [`#[cgp_module]`](../macros/cgp_module.md) type and pins it to the module's alias, so the item
   builds the struct with a literal and reads its fields, as [Open imports](#open-imports) describes.
 - **A foreign context.** A trailing `in Context` clause changes the rewrite target from `Self` to a

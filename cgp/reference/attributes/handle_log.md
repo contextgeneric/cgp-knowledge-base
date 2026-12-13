@@ -73,12 +73,12 @@ does, is rejected at compile time. `tracing`, `log`, and `slog` accept such a ca
 both values to the backend. The check covers the call's own fields only. The context's common
 fields come from its wiring, which the macro cannot see.
 
-`#[handle_log]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and, since `cgp` v0.9.0, on
-`#[cgp_module]` at the module level, where it rewrites every function and joins their bounds on both
-impls; it takes no arguments, and may appear once. On a `#[cgp_impl]` block it applies to every
-method, with or without a receiver. The trait macros, `#[cgp_component]`, `#[cgp_type]`,
-`#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with a message on the attribute, since a trait
-definition lacks a body to rewrite.
+`#[handle_log]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and on `#[cgp_module]` at the module
+level, where it rewrites every function and joins their bounds on both impls; it takes no arguments,
+and may appear once. On a `#[cgp_impl]` block it applies to every method, with or without a
+receiver. The trait macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and
+`#[cgp_auto_getter]`, reject it with a message on the attribute, since a trait definition lacks a
+body to rewrite.
 
 A function may carry `#[handle_error]` as well, in either order. The log calls are rewritten first,
 so a magic method inside a field or the message, such as `parsed = input.wrap_error("…")?`, is

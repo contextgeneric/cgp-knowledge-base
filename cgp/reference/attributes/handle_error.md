@@ -85,13 +85,12 @@ name.
 A message is written as `format!` takes it: a string literal, then its arguments, with inline
 captures such as `{path}` included. The message's arguments run only when the result is an error,
 inside the function's own body, so an `.await` or a `?` among them behaves as it does anywhere else
-in the function. `#[handle_error]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and, since `cgp`
-v0.9.0, on `#[cgp_module]` at the module level, where it rewrites every function and joins their
-bounds on both impls; it may appear once. On a `#[cgp_impl]` block it applies to every method of the
-block, with or without a receiver, and the block's bounds are those of all its methods, each listed
-once. The trait macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and
-`#[cgp_auto_getter]`, reject it with a message on the attribute, since a trait definition lacks a
-body to rewrite.
+in the function. `#[handle_error]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and on
+`#[cgp_module]` at the module level, where it rewrites every function and joins their bounds on both
+impls; it may appear once. On a `#[cgp_impl]` block it applies to every method of the block, with or
+without a receiver, and the block's bounds are those of all its methods, each listed once. The trait
+macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with
+a message on the attribute, since a trait definition lacks a body to rewrite.
 
 The rewrite changes every magic method in the function's body, including those inside closures and
 inside a macro call whose body parses as comma-separated expressions, such as `vec![…]` or

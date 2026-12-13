@@ -153,8 +153,8 @@ contexts**, since the wired type is the data the greeting reads, and both traits
 ## Related constructs
 
 `#[impl_generics(...)]` belongs to [`#[cgp_fn]`](../macros/cgp_fn.md), whose generics split it
-extends with a third placement, and, since `cgp` v0.9.0, to [`#[cgp_module]`](../macros/cgp_module.md) at the module level, for
-both of its impls. The parameter is pinned by an [`#[implicit]`](implicit.md) argument
+extends with a third placement, and to [`#[cgp_module]`](../macros/cgp_module.md) at the module
+level, for both of its impls. The parameter is pinned by an [`#[implicit]`](implicit.md) argument
 through the [`HasField`](../traits/has_field.md) bound it produces.
 [`#[extend_where]`](extend_where.md) is the trait-side counterpart, a predicate on the trait's own
 parameters that callers must see, and [`#[uses]`](uses.md) is the other kind of private requirement,

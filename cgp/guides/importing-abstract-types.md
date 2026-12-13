@@ -140,9 +140,9 @@ signature names the trait's associated type; use `#[extend]` when it only calls 
 
 ## Import a module type, plain or open
 
-Since `cgp` v0.9.0, a [`#[cgp_module]`](../reference/macros/cgp_module.md) exports its public types
-as associated types of its trait, and `#[use_type]` imports them as it imports any abstract type.
-Choose the form by what the consumer does with the type:
+A [`#[cgp_module]`](../reference/macros/cgp_module.md) exports its public types as associated types
+of its trait, and `#[use_type]` imports them as it imports any abstract type. Choose the form by
+what the consumer does with the type:
 
 - **Plain, `#[use_type(Transfers.Amount)]`,** when the consumer only passes the type to the module's
   functions and reads it through them. The type stays opaque, so the consumer depends on the
