@@ -391,8 +391,9 @@ it stale.
 - [lowering/out-of-scope-generated-name.md](cgp/errors/lowering/out-of-scope-generated-name.md) — an
   `#[impl_generics]` parameter named in the trait's own signature, where only the generated impl
   declares it (`E0433`), plus the abstract type shadowing its own bound (`E0404`), the `Box` a
-  `no_std` crate lacks for a variant with no fields (`E0433`), and a `#[handle_error]` turbofish type
-  declared in the function's body (`E0425`).
+  `no_std` crate lacks for a variant with no fields (`E0433`), a `#[handle_error]` turbofish type
+  declared in the function's body (`E0425`), and a `#[cgp_module]`'s attribute trait or an open
+  import's alias not in scope (`E0405`, `E0425`, `E0422`).
 - [lowering/provider-impl-without-macro.md](cgp/errors/lowering/provider-impl-without-macro.md) — a
   provider trait implemented by a plain `impl`, so the provider has no `IsProviderFor` impl
   (`E0277`).
@@ -402,6 +403,10 @@ it stale.
   `E0220`, `E0425`, `E0277`).
 - [lowering/wrong-component-half.md](cgp/errors/lowering/wrong-component-half.md) — a consumer trait
   named where a provider trait belongs or the reverse, or `#[cgp_impl]` on a non-component (`E0107`).
+- [lowering/module-type-parameters.md](cgp/errors/lowering/module-type-parameters.md) — a
+  `#[cgp_module]` type's generated parameters that its body leaves unused (`E0392`, `E0091`), a
+  borrowed abstract type without its outlives bound (`E0309`), or an open import's wrong arguments
+  (`E0107`).
 - [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, or cast
   applied in a state its value does not allow, or to a type without its data derive, reported as a
   bound on a generated partial type (`E0277`, `E0271`, `E0599`, `E0308`).
@@ -409,6 +414,8 @@ it stale.
   code to its meaning and the CGP classes that emit it.
 - [error_codes/cargo-cgp-codes.md](cgp/errors/error_codes/cargo-cgp-codes.md) — a pointer entry for
   `cargo-cgp`'s own `[CGP-Exxx]` codes and where they are defined.
+- [error_codes/e0091.md](cgp/errors/error_codes/e0091.md) — a type alias's type parameter that is
+  never used.
 - [error_codes/e0107.md](cgp/errors/error_codes/e0107.md) — an item named with the wrong number of
   generic arguments.
 - [error_codes/e0117.md](cgp/errors/error_codes/e0117.md) — the orphan rule for a wholly foreign impl.
@@ -425,8 +432,15 @@ it stale.
   the `Sized` form.
 - [error_codes/e0308.md](cgp/errors/error_codes/e0308.md) — mismatched types: an expression of
   another type than its position expects.
+- [error_codes/e0309.md](cgp/errors/error_codes/e0309.md) — a type that may not live long enough for
+  a lifetime it must outlive.
+- [error_codes/e0392.md](cgp/errors/error_codes/e0392.md) — a struct's or enum's type or lifetime
+  parameter that is never used.
 - [error_codes/e0404.md](cgp/errors/error_codes/e0404.md) — a trait was expected in a bound position
   but the name resolved to something else.
+- [error_codes/e0405.md](cgp/errors/error_codes/e0405.md) — a trait name not found in this scope.
+- [error_codes/e0422.md](cgp/errors/error_codes/e0422.md) — a struct expression or pattern naming
+  something that is not a struct, variant, or union.
 - [error_codes/e0425.md](cgp/errors/error_codes/e0425.md) — an identifier is not found in this scope.
 - [error_codes/e0433.md](cgp/errors/error_codes/e0433.md) — a path's leading segment names an
   undeclared type, crate, or module.

@@ -194,6 +194,14 @@ reading of the compiler's state the tool does not have:
   ([`turbofish_type_declared_in_body`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs)).
   The attribute's [known issues](../../cgp/reference/attributes/handle_error.md#known-issues) record
   the defect.
+- **An open import that omits a `#[generics]` default:** the `E0107` on the pin and on the signature
+  names the alias's parameters, `Context`, `T`, and `V`, but its `help:` adds `V` to the `#[cgp_fn]`
+  attribute and the opened name, and `T, V` to the signature, where the fix is the trait's argument,
+  `Tags<u8>`; the `E0277` that follows asks the misplaced argument to implement the module's
+  abstract-type trait
+  ([`cgp_module_open_omits_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_omits_default.rs)).
+  The open import's [known issues](../../cgp/reference/attributes/use_type.md#known-issues) record
+  the limit.
 
 ## What good presentation looks like
 

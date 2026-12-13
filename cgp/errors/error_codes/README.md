@@ -28,19 +28,23 @@ diagnostic a CGP mistake produces, pinned by their
 
 ## The codes
 
-The catalog surfaces eighteen codes, split by the kind of rule they enforce. Three are **coherence
-and orphan** rules: the compiler refusing overlapping or foreign impls:
+The catalog surfaces twenty-three codes, split by the kind of rule they enforce. Three are
+**coherence and orphan** rules: the compiler refusing overlapping or foreign impls:
 
 - [`E0119`](e0119.md): conflicting implementations of a trait for a type.
 - [`E0210`](e0210.md): orphan rule: an uncovered type parameter in a foreign-trait impl.
 - [`E0117`](e0117.md): orphan rule: a foreign trait implemented for a foreign (arbitrary) type.
 
-Four are **well-formedness** rules on generic parameters, arguments, types, and lifetimes:
+Seven are **well-formedness** rules on generic parameters, arguments, types, and lifetimes:
 
 - [`E0207`](e0207.md): an unconstrained type parameter on an impl.
 - [`E0107`](e0107.md): an item named with more or fewer generic arguments than it declares.
 - [`E0782`](e0782.md): a trait written bare where a type belongs.
 - [`E0477`](e0477.md): a type does not outlive a lifetime a bound requires of it.
+- [`E0309`](e0309.md): a type, often an associated-type projection, may not live long enough for a
+  lifetime it must outlive.
+- [`E0392`](e0392.md): a struct's or enum's type or lifetime parameter is never used.
+- [`E0091`](e0091.md): a type alias's type parameter is never used.
 
 Four are **type-checking and trait-solving** outcomes: an expression of the wrong type, or the
 solver failing to satisfy, project, or terminate a bound:
@@ -51,7 +55,7 @@ solver failing to satisfy, project, or terminate a bound:
 - [`E0275`](e0275.md): overflow evaluating a requirement (a recursion-limit or cycle failure).
 - [`E0308`](e0308.md): an expression's type differs from the type its position expects.
 
-Seven are **name-resolution and method-probe** diagnostics:
+Nine are **name-resolution and method-probe** diagnostics:
 
 - [`E0428`](e0428.md): a name is defined more than once in one scope.
 - [`E0576`](e0576.md): an associated item is named that the trait or type does not declare.
@@ -63,6 +67,9 @@ Seven are **name-resolution and method-probe** diagnostics:
   headline as `E0433` under a different code, so the two must be searched for separately.
 - [`E0404`](e0404.md): a trait was expected in a bound position, but the name resolved to something
   else.
+- [`E0405`](e0405.md): a trait name is not found in this scope.
+- [`E0422`](e0422.md): a struct expression or pattern names something that is neither defined nor a
+  struct, variant, or union; the struct-expression sibling of `E0425`.
 
 Beyond the `rustc` codes, `cargo-cgp` stamps its own `[CGP-Exxx]` codes on a message it rewrites
 into a recognized CGP class. Those are `cargo-cgp`'s, not CGP's, so they are cataloged in one
