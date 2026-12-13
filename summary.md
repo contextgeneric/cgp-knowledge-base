@@ -439,8 +439,8 @@ it stale.
 - [error_codes/e0404.md](cgp/errors/error_codes/e0404.md) — a trait was expected in a bound position
   but the name resolved to something else.
 - [error_codes/e0405.md](cgp/errors/error_codes/e0405.md) — a trait name not found in this scope.
-- [error_codes/e0422.md](cgp/errors/error_codes/e0422.md) — a struct expression or pattern naming
-  something that is not a struct, variant, or union.
+- [error_codes/e0422.md](cgp/errors/error_codes/e0422.md) — a struct expression's or pattern's name
+  not found in this scope.
 - [error_codes/e0425.md](cgp/errors/error_codes/e0425.md) — an identifier is not found in this scope.
 - [error_codes/e0433.md](cgp/errors/error_codes/e0433.md) — a path's leading segment names an
   undeclared type, crate, or module.

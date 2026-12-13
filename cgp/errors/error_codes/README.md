@@ -41,8 +41,8 @@ Seven are **well-formedness** rules on generic parameters, arguments, types, and
 - [`E0107`](e0107.md): an item named with more or fewer generic arguments than it declares.
 - [`E0782`](e0782.md): a trait written bare where a type belongs.
 - [`E0477`](e0477.md): a type does not outlive a lifetime a bound requires of it.
-- [`E0309`](e0309.md): a type, often an associated-type projection, may not live long enough for a
-  lifetime it must outlive.
+- [`E0309`](e0309.md): a type parameter or an associated-type projection may not live long enough
+  for a lifetime it must outlive.
 - [`E0392`](e0392.md): a struct's or enum's type or lifetime parameter is never used.
 - [`E0091`](e0091.md): a type alias's type parameter is never used.
 
@@ -68,8 +68,8 @@ Nine are **name-resolution and method-probe** diagnostics:
 - [`E0404`](e0404.md): a trait was expected in a bound position, but the name resolved to something
   else.
 - [`E0405`](e0405.md): a trait name is not found in this scope.
-- [`E0422`](e0422.md): a struct expression or pattern names something that is neither defined nor a
-  struct, variant, or union; the struct-expression sibling of `E0425`.
+- [`E0422`](e0422.md): a struct expression's or pattern's name is not found in this scope; the
+  struct-expression sibling of `E0425`.
 
 Beyond the `rustc` codes, `cargo-cgp` stamps its own `[CGP-Exxx]` codes on a message it rewrites
 into a recognized CGP class. Those are `cargo-cgp`'s, not CGP's, so they are cataloged in one
