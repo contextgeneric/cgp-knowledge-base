@@ -81,7 +81,8 @@ These cases are unsupported or left to the compiler:
 
 - **A lifetime or a const parameter is rejected,** since a module type that used one would need it
   as a parameter of its own, which the inference, reading only type paths, does not give it.
-- **A module type named like a parameter, or with a type parameter named like one,** is rejected.
+- **A module type named like a parameter, or with a type parameter named like one,** is rejected,
+  and so is a parameter named `Context`, which the module types' aliases declare beside it.
 - **An open import of a module type that mentions a parameter** fails with `E0107` on the pin,
   since the pin gives the alias only the import's context, as `Pair<Self>`, while the alias is
   `Pair<Context, T>`; pin it by hand with the equality form, as
