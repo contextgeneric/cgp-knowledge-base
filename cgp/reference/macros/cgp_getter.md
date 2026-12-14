@@ -59,7 +59,7 @@ Because the getter is a component, its trait also accepts the companion attribut
 `#[cgp_component]` collects, such as [`#[prefix]`](../attributes/prefix.md) to register it in a
 namespace. The exception is [`#[derive_dyn]`](../attributes/derive_dyn.md), which the macro rejects
 with
-``#[derive_dyn]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields, so a dyn value would have nothing to choose``.
+`` `#[derive_dyn]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields, so a dyn value would have nothing to choose ``.
 
 ## Syntax Grammar
 

@@ -212,8 +212,9 @@ The lookup's limits follow from its being trait resolution:
   `Forward<Loop, FooKey>: HasStaticStringFor<FooKey>` ``. CGP meets the same limit with recursive types,
   as [rust-language-proposals.md](../../related-work/rust-language-proposals.md) works out.
 - **Fixed at compile time:** a table cannot be listed, iterated, or changed at runtime, and each lookup
-  adds compile-time work. A CGP table whose entry names [`UseDyn`](../reference/providers/use_dyn.md)
-  stays fixed too; the provider it selects reads a trait object from a field, which can change.
+  adds compile-time work. A CGP table whose entry names
+  [`UseDyn`](../reference/providers/use_dyn.md) stays fixed too; the provider it selects reads a
+  trait object from a field, which can change.
 
 ## Related constructs
 

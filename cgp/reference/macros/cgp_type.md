@@ -121,8 +121,7 @@ would produce for an associated-type trait:
 
 The one companion attribute the macro rejects is [`#[derive_dyn]`](../attributes/derive_dyn.md),
 with
-``#[derive_dyn]` does not apply to a `#[cgp_type]` trait, which declares an abstract type and no method to call through a dyn value``,
-since a dyn value has no method to call.
+`` `#[derive_dyn]` does not apply to a `#[cgp_type]` trait, which declares an abstract type and no method to call through a dyn value ``.
 
 The difference from a behavioral component is that every blanket impl forwards the *associated type*
 rather than a method; see [`#[cgp_component]`](cgp_component.md) for that core shape.

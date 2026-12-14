@@ -16,7 +16,7 @@ the default and otherwise one identifier. `CgpComponentAttributes::parse` collec
 `derive_dyn: Option<DeriveDynAttribute>` field: a bare `#[derive_dyn]`, a `Meta::Path`, takes the
 default without parsing, and a list form, `#[derive_dyn(Name)]` or `#[derive_dyn()]`, is parsed
 with the `Parse` impl. A second attribute on the same trait is rejected, spanned on it, with
-``#[derive_dyn]` may appear once on a component``.
+`` `#[derive_dyn]` may appear once on a component ``.
 
 ## The checks
 

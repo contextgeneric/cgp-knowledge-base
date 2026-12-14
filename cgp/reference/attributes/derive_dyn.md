@@ -58,7 +58,7 @@ pub trait CanAnnounce {
 ```
 
 The attribute may appear once on a component; a second one is rejected with
-``#[derive_dyn]` may appear once on a component``. A context imports the two types the generated
+`` `#[derive_dyn]` may appear once on a component ``. A context imports the two types the generated
 items name, `UseDyn` and `AsDyn`, from `cgp::core::component`, since neither is in the prelude.
 
 **Only a trait whose dyn-compatible counterpart Rust accepts, and whose methods can reach the
@@ -68,16 +68,16 @@ and rejects each item below with a message on the item:
 | Item in the component | Verdict | Message, or why it is accepted |
 | --- | --- | --- |
 | A method with a `&self` receiver, of any lifetime | Accepted | `UseDyn` borrows the field from the context the method receives |
-| A method without a receiver | Rejected | ``#[derive_dyn]` needs a `&self` receiver on each method, since `UseDyn` reads the dyn value from the context`` |
-| A `&mut self`, `self`, or `mut self` receiver, or a typed one such as `self: &Self` or `self: Box<Self>` | Rejected | ``#[derive_dyn]` accepts only methods with a `&self` receiver`` |
-| A method with type or const parameters | Rejected | ``#[derive_dyn]` cannot serve a method with type or const parameters, which a dyn-compatible method cannot have``; lifetime parameters are accepted |
-| An `impl Trait` in an argument's type, at any depth, as in `Option<impl Fn()>` | Rejected | ``#[derive_dyn]` cannot serve a method with an `impl Trait` argument, which is a type parameter that a dyn-compatible method cannot have`` |
-| An `impl Future` in the return type | Rejected | ``#[derive_dyn]` cannot serve a method that returns `impl Future`; write an `async fn`, and place `#[async_trait]` below `#[cgp_component]` or use the `async-trait` crate`` |
-| Any other `impl Trait` in the return type, at any depth | Rejected | ``#[derive_dyn]` cannot serve a method that returns `impl Trait`, which a dyn-compatible method cannot return`` |
+| A method without a receiver | Rejected | `` `#[derive_dyn]` needs a `&self` receiver on each method, since `UseDyn` reads the dyn value from the context `` |
+| A `&mut self`, `self`, or `mut self` receiver, or a typed one such as `self: &Self` or `self: Box<Self>` | Rejected | `` `#[derive_dyn]` accepts only methods with a `&self` receiver `` |
+| A method with type or const parameters | Rejected | `` `#[derive_dyn]` cannot serve a method with type or const parameters, which a dyn-compatible method cannot have ``; lifetime parameters are accepted |
+| An `impl Trait` in an argument's type, at any depth, as in `Option<impl Fn()>` | Rejected | `` `#[derive_dyn]` cannot serve a method with an `impl Trait` argument, which is a type parameter that a dyn-compatible method cannot have `` |
+| An `impl Future` in the return type | Rejected | `` `#[derive_dyn]` cannot serve a method that returns `impl Future`; write an `async fn`, and place `#[async_trait]` below `#[cgp_component]` or use the `async-trait` crate `` |
+| Any other `impl Trait` in the return type, at any depth | Rejected | `` `#[derive_dyn]` cannot serve a method that returns `impl Trait`, which a dyn-compatible method cannot return `` |
 | An `async fn` | Accepted | the attribute that desugars it decides whether the dyn type compiles, as [Async methods](#async-methods) describes |
 | An associated type without parameters | Accepted | the user names it in the dyn type, as `dyn DynTemplateRenderer<App, Output = String>` |
-| A generic associated type | Rejected | ``#[derive_dyn]` cannot serve a trait with a generic associated type, which a dyn-compatible trait cannot have`` |
-| An associated const | Rejected | ``#[derive_dyn]` cannot serve a trait with an associated const, which a dyn-compatible trait cannot have`` |
+| A generic associated type | Rejected | `` `#[derive_dyn]` cannot serve a trait with a generic associated type, which a dyn-compatible trait cannot have `` |
+| An associated const | Rejected | `` `#[derive_dyn]` cannot serve a trait with an associated const, which a dyn-compatible trait cannot have `` |
 | `Self` in a signature | Accepted | the provider trait has already replaced it with the context |
 
 Rustc judges every other part of the dyn-compatible trait, and reports `E0038` where the user names
@@ -89,9 +89,9 @@ read the field, so the error components cannot take the attribute.
 
 **`#[cgp_type]` and `#[cgp_getter]` reject the attribute.** Both build on the component pipeline, so
 they collect it, and each refuses it with a message on the trait's name:
-``#[derive_dyn]` does not apply to a `#[cgp_type]` trait, which declares an abstract type and no method to call through a dyn value``,
+`` `#[derive_dyn]` does not apply to a `#[cgp_type]` trait, which declares an abstract type and no method to call through a dyn value ``,
 and
-``#[derive_dyn]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields, so a dyn value would have nothing to choose``.
+`` `#[derive_dyn]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields, so a dyn value would have nothing to choose ``.
 [`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md) instead drops the attribute without an error,
 as Known issues records.
 

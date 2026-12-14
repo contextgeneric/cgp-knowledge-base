@@ -160,8 +160,8 @@ component name's identifier, the one `name:` sets, without its parameters, so it
 renamed or parameterized key. The stored `provider_trait` lacks the line, because the provider
 blanket impl, the `UseContext`, `RedirectLookup`, and `UseDelegate` impls, and `#[derive_dyn]`'s
 dyn-compatible trait and impls copy its attributes, and a doc that names a trait does not belong on
-an impl. The line serves the editor: the hover on a provider trait in a `use` line
-shows the trait alone, so the doc is where a reader learns the key to import.
+an impl. The line serves the editor: the hover on a provider trait in a `use` line shows the trait
+alone, so the doc is where a reader learns the key to import.
 
 The **marker struct's name span** is the provider identifier's span, not `Span::call_site()`. When
 the component name is not given explicitly, `CgpComponentArgs` derives it as `{Provider}Component`

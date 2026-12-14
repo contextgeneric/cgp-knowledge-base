@@ -334,9 +334,10 @@ to CGP, or that plain Rust generics cannot substitute different collaborator typ
 
 Scope the guarantees to declared dependencies and static provider selection. Checks do not validate
 credentials or other runtime conditions. Contexts and providers can use enums, trait objects, and
-runtime configuration, and a `UseDyn` entry selects a provider from configuration; the [configured
-notifier](../examples/configured-notifier.md) shows one. Avoid claims that a provider necessarily
-disappears from a binary or that a CGP application cannot fail at runtime.
+runtime configuration, and a `UseDyn` entry calls the provider that the application chose from
+configuration and stored in a field; the [configured notifier](../examples/configured-notifier.md)
+shows one. Avoid claims that a provider necessarily disappears from a binary or that a CGP
+application cannot fail at runtime.
 
 ## Sources
 

@@ -508,8 +508,9 @@ provider.
 - The specialized forms [`#[cgp_type]`](cgp_type.md) and [`#[cgp_getter]`](cgp_getter.md) extend
   `#[cgp_component]` for abstract types and getters.
 - The attributes [`#[derive_delegate]`](../attributes/derive_delegate.md),
-  [`#[derive_dyn]`](../attributes/derive_dyn.md), [`#[extend]`](../attributes/extend.md), [`#[use_type]`](../attributes/use_type.md), and
-  [`#[prefix]`](../attributes/prefix.md) modify what the macro generates.
+  [`#[derive_dyn]`](../attributes/derive_dyn.md), [`#[extend]`](../attributes/extend.md),
+  [`#[use_type]`](../attributes/use_type.md), and [`#[prefix]`](../attributes/prefix.md) modify
+  what the macro generates.
 
 ## Known issues
 
@@ -530,14 +531,14 @@ pick one and drop the other, rejected with
 `Multiple abstract types cannot share the same identifier or alias`; and imports that resolve
 through one another in a cycle. [`#[use_type]`](../attributes/use_type.md) documents all three.
 
-**A modifier the component collector does not recognize is forwarded onto the generated items
-rather than rejected.** The unmatched attribute is re-attached to the consumer trait, and from there
-it is cloned onto the provider trait and onto the impls built from each: the two blanket impls, the
+**A modifier the component collector does not recognize is forwarded onto the generated items rather
+than rejected.** The unmatched attribute is re-attached to the consumer trait, and from there it is
+cloned onto the provider trait and onto the impls built from each: the two blanket impls, the
 `UseContext` and `RedirectLookup` provider impls, any `UseDelegate` impl, and with
 [`#[derive_dyn]`](../attributes/derive_dyn.md) the dyn-compatible trait and its `AsDyn` and `UseDyn`
-impls. The marker struct, the namespace impls, and the `IsProviderFor` impls do not receive it. That is what lets `#[allow(...)]`
-or a doc comment apply where it should. A misspelled attribute name surfaces as a
-``cannot find attribute `…` in this scope`` resolution error that does not mention
+impls. The marker struct, the namespace impls, and the `IsProviderFor` impls do not receive it. That
+is what lets `#[allow(...)]` or a doc comment apply where it should. A misspelled attribute name
+surfaces as a ``cannot find attribute `…` in this scope`` resolution error that does not mention
 `#[cgp_component]`; every copy carries the attribute's own span, so rustc deduplicates them into one
 error on the attribute's line. A `#[uses(...)]`, which declares a provider's dependencies, is
 rejected by the macro instead, with a message naming the `#[extend(...)]` form a component uses, and
@@ -550,8 +551,9 @@ impls' methods carry none. For `#[track_caller]` that is enough, because Rust ap
 on a trait method declaration to every impl of the method. It therefore reaches both blanket impls,
 the `UseContext`, `RedirectLookup`, `UseDelegate`, `UseDyn`, and `AsDyn` impls, and every provider,
 so a caller-location lookup such as `Location::caller()` inside a provider reports the line that
-called the consumer method, through direct, `open`, and `UseDyn` wiring alike. [`CanRaiseError`](../components/can_raise_error.md)
-relies on this so that error libraries record where an error was raised.
+called the consumer method, through direct, `open`, and `UseDyn` wiring alike.
+[`CanRaiseError`](../components/can_raise_error.md) relies on this so that error libraries record
+where an error was raised.
 
 **Every method parameter needs a name of its own.** The generated forwarding impls call the
 delegate with each parameter by name, so the macro rejects a parameter whose pattern binds no single

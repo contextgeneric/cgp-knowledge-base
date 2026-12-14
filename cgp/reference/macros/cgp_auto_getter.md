@@ -317,8 +317,8 @@ are accepted on a `#[cgp_auto_getter]` trait and dropped without an error. The m
 attribute collector as [`#[cgp_component]`](cgp_component.md) so that
 [`#[extend]`](../attributes/extend.md) and [`#[use_type]`](../attributes/use_type.md) apply, but it
 generates no component, so the three attributes that need one register nothing and report
-nothing. A getter that must live in a namespace
-or dispatch per type is a [`#[cgp_getter]`](cgp_getter.md) component.
+nothing. A getter that must live in a namespace or dispatch per type is a
+[`#[cgp_getter]`](cgp_getter.md) component.
 
 ## Source
 
