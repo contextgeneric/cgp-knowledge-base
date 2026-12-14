@@ -437,11 +437,11 @@ the log through a second handle to the same `Arc`.
 ## Known issues
 
 **A provider the context cannot satisfy fails at its conversion, unless a check names it.**
-`check_components!` on a `UseDyn` entry checks only the field, so without `#[check_providers]` a
-provider whose field `App` lacks first fails where its value form becomes the trait object, at
-`Arc::new(AsDyn::<GreetByTitle>::new())`, with
-``E0277 the trait bound `GreetByTitle: Greeter<App>` is not satisfied``, which does not name the
-missing field. The `#[check_providers]` check in Examples names it instead:
+`check_components!` on a `UseDyn` entry checks only the field. Without `#[check_providers]`, a
+provider whose field `App` lacks fails first where its value form becomes the trait object, as in
+`Arc::new(AsDyn::<P>::new())`. That `E0277` names the provider and its provider trait, as
+``the trait bound `P: Notifier<App>` is not satisfied``, and not the missing field. The
+`#[check_providers]` check in Examples names the field instead, as
 ``E0277 the trait bound `App: HasField<Symbol<5, Chars<'t', …>>>` is not satisfied``.
 
 **The default name can clash with a user's item.** `Dyn{Provider}` is an ordinary identifier, so a

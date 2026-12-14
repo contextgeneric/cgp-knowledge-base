@@ -505,11 +505,11 @@ member.greeter = Box::new(AsDyn::<GreetFormally>::new());
 println!("{}", member.greet()); // Good day, Dr. Lovelace.
 ```
 
-`member.greet()` reads the field and calls through the vtable, the one indirect call; the greeter it
-reaches reads `Member`'s fields by type-level names, as under static wiring. The field changes while
-the program runs, as a JavaScript object's `greet` can, but only among providers compiled into the
-program, each converted for `Member` and checked against it. The second check names both greeters,
-so a greeter whose fields `Member` lacks fails at the build rather than when it is chosen.
+`member.greet()` reads the field and makes the one indirect call, through the vtable. The greeter it
+reaches reads `Member`'s fields by type-level names, as under static wiring. The field can change
+while the program runs, as a JavaScript object's `greet` can. Its values, though, come only from
+providers compiled into the program, each converted for `Member`. The second check names both
+greeters, so a greeter whose fields `Member` lacks fails at the build rather than when it is chosen.
 
 ## What users like and dislike
 

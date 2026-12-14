@@ -126,10 +126,10 @@ check_components! { EmailApp { NotifierComponent } }
 check_components! { SlackApp { NotifierComponent } }
 ```
 
-Each call compiles to a direct call to its context's provider. The choice, though, is a type: code
-that reads the channel from a configuration file at startup holds an `EmailApp` or a `SlackApp`, so
-every function that receives the service is generic over the context, or the program matches on the
-channel once and runs a different instantiation in each arm.
+Each call compiles to a direct call to its context's provider. The choice of channel, though, is
+now a choice of type. Code that reads the channel from a configuration file at startup ends up with
+an `EmailApp` or a `SlackApp`. The functions that receive the service are then generic over the
+context, or the program matches on the channel once and runs a separate instantiation in each arm.
 
 Concepts: [static wiring](../cgp/concepts/type-level-tables.md), checked per context.
 
