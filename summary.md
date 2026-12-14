@@ -633,6 +633,8 @@ it stale.
   independent per-subsystem builder providers via the extensible builder pattern.
 - [area-calculation.md](examples/area-calculation.md) — computing shape areas, from field-driven
   functions to a wireable component with composable higher-order providers.
+- [configured-notifier.md](examples/configured-notifier.md) — a notifier chosen from configuration,
+  from one context per provider to one context calling the provider a field holds through `UseDyn`.
 - [expression-interpreter.md](examples/expression-interpreter.md) — a modular arithmetic interpreter
   that solves the expression problem with the extensible visitor pattern.
 - [extensible-shapes.md](examples/extensible-shapes.md) — operations over shapes modeled as enum

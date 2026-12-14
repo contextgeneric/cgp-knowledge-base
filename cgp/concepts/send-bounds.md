@@ -160,6 +160,58 @@ CGP's own [`CanSendRun`](../reference/components/runner.md) is the same pattern 
 `cgp-run`: a `Send`-future twin of `CanRun` that a context implements for itself, per task, by
 forwarding to `run`.
 
+## A boxed `Send` future with the `async-trait` crate
+
+The `async-trait` crate's default form states the bound in every method's signature, at the cost of
+one boxed future per call, and it is the form a component whose provider is chosen at runtime needs.
+Placed below `#[cgp_component]`, the crate's attribute is copied onto every generated trait and
+impl, and it rewrites each `async fn` to return `Pin<Box<dyn Future<Output = T> + Send + '_>>`. A
+dyn-compatible trait that [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates can
+return that type, while CGP's `#[async_trait]` gives it `-> impl Future`, which a trait object
+cannot return:
+
+```rust
+#[cgp_component(StatusFetcher)]
+#[derive_dyn]
+#[extend(Sync)]
+#[async_trait::async_trait]
+pub trait CanFetchStatus {
+    async fn fetch_status(&self, service: &str) -> String;
+}
+
+#[cgp_impl(new FetchFromProbe)]
+#[uses(Sync)]
+#[async_trait::async_trait]
+impl StatusFetcher {
+    async fn fetch_status(&self, service: &str) -> String {
+        format!("{service}: up")
+    }
+}
+
+#[derive(HasField)]
+pub struct Monitor {
+    pub status_fetcher: Arc<dyn DynStatusFetcher<Monitor> + Send + Sync>,
+}
+
+delegate_components! {
+    Monitor {
+        StatusFetcherComponent: UseDyn<Symbol!("status_fetcher")>,
+    }
+}
+```
+
+A caller bounding on `CanFetchStatus` knows the future is `Send` from the signature alone, and
+`tokio::spawn(async move { monitor.fetch_status("api").await })` compiles for an `Arc<Monitor>`,
+whose provider is read from the field. The future holds `&Self`, so the crate's `Send` form needs a
+`Sync` context, for any component under it: `#[extend(Sync)]` requires it of every context,
+`#[uses(Sync)]` lets each provider prove it, and the field's `+ Send + Sync` keeps `Monitor` `Sync`.
+[`AsDyn`](../reference/providers/as_dyn.md) is `Send` and `Sync` for every provider, so storing one
+does not take either away.
+
+The two patterns trade different costs. The concrete trait above keeps CGP's unboxed futures and
+pays with one impl per API per context, while the `async-trait` crate needs no impl per context and
+pays with one boxed future per call, and a dyn provider adds one indirect call.
+
 ## Related constructs
 
 The dropped bound originates with [`#[async_trait]`](../reference/macros/async_trait.md), whose

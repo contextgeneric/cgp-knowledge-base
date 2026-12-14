@@ -296,7 +296,12 @@ argues that framework automation can make a dependency graph harder to follow.
 CGP requires declarations, wiring, and compile-time trait resolution. Developers must learn the
 consumer/provider split and trace dependencies through the context. Its wiring selects providers
 statically; runtime reconfiguration requires ordinary Rust mechanisms, such as enums or trait
-objects, inside or alongside that wiring. CGP also leaves object construction and lifecycle
+objects, inside or alongside that wiring. A component marked
+[`#[derive_dyn]`](../cgp/reference/attributes/derive_dyn.md) can take its provider from a trait
+object in a context field, through [`UseDyn`](../cgp/reference/providers/use_dyn.md), so a service
+can pick its implementation from configuration at startup, as a container's binding would. The
+choice is among providers compiled into the program, each checked against the context, and the
+application still builds the value it stores. CGP also leaves object construction and lifecycle
 management to the application.
 
 CGP's raw errors can be difficult to read because they include generated traits and types.
@@ -329,8 +334,9 @@ to CGP, or that plain Rust generics cannot substitute different collaborator typ
 
 Scope the guarantees to declared dependencies and static provider selection. Checks do not validate
 credentials or other runtime conditions. Contexts and providers can use enums, trait objects, and
-runtime configuration. Avoid claims that a provider necessarily disappears from a binary or that a
-CGP application cannot fail at runtime.
+runtime configuration, and a `UseDyn` entry selects a provider from configuration; the [configured
+notifier](../examples/configured-notifier.md) shows one. Avoid claims that a provider necessarily
+disappears from a binary or that a CGP application cannot fail at runtime.
 
 ## Sources
 

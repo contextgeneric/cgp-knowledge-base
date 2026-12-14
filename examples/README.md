@@ -35,7 +35,7 @@ application, carrying choices and often no data at all. The companion label says
 **target**: `Self`, or a type parameter that `Self` only decides for. Both pairs are defined in the
 [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md).
 
-The distribution is the useful part. **Eight of the nine examples wire an environmental context**,
+The distribution is the useful part. **Nine of the ten examples wire an environmental context**,
 which is what almost all real CGP code does, and the ninth is
 [area calculation](area-calculation.md), the one the website's area-calculation tutorial series is
 built from. So the teaching material introduces the least representative shape first, and any
@@ -95,3 +95,9 @@ The authoring rules for examples, including how to add a new one, live in
   context-supplied arena for deserialization, demonstrating the
   [coherence](../cgp/concepts/coherence.md) bypass on a real-world trait. **Environmental context,
   parameter-targeted**: `AppA` and `AppB` carry the wiring and the serialized value is a parameter.
+- [Configured notifier](configured-notifier.md): a service that sends notifications by email or by
+  Slack as its configuration chooses, progressing from a notifier component with two providers
+  through one context per choice to one context that calls the provider a field holds, through
+  [`#[derive_dyn]`](../cgp/reference/attributes/derive_dyn.md), with a check of every selectable
+  provider and a recording notifier for tests. **Environmental context, self-targeted**: `App`
+  carries the settings and the wiring, and sending a notification is about the service.

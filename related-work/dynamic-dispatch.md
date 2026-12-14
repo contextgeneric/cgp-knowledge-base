@@ -1,11 +1,13 @@
 # Dynamic dispatch
 
-Dynamic dispatch answers one question at runtime: which code does this call run? Languages answer it in several ways:
-a name looked up in the receiver and along a chain of dictionaries, a table of function pointers chosen by the
-receiver's type, and a choice made on several arguments. CGP answers the same question at compile time. A context's
-wiring is a table keyed by the component, which the compiler reads for each context, and its providers read the
-context's fields by type-level names. It serves choices known when the program is built, beside runtime dispatch
-rather than in place of it.
+Dynamic dispatch answers one question at runtime: which code does this call run? Languages answer it
+in several ways: a name looked up in the receiver and along a chain of dictionaries, a table of
+function pointers chosen by the receiver's type, and a choice made on several arguments. CGP answers
+the same question at compile time. A context's wiring is a table keyed by the component, which the
+compiler reads for each context, and its providers read the context's fields by type-level names. It
+serves choices known when the program is built, beside runtime dispatch rather than in place of it,
+and a component can hand the choice back to runtime: its context then reads a trait object from a
+field and calls through the vtable.
 
 ## Purpose
 
@@ -14,11 +16,15 @@ implementations chosen later. Readers who know objects, vtables, prototypes, or 
 of CGP's structure under other names. This document explains each family of dispatch as its users know it, then
 places CGP among them.
 
-The framing: CGP is a static dispatch system that chooses methods at compile time, for polymorphic behavior usually
-written with dynamic dispatch. The boundary comes with it: CGP does not choose at runtime, so runtime choice stays with
-the mechanisms below, which a CGP context can hold. The type-system side of duck typing, structural against nominal
-typing, is in [row polymorphism](row-polymorphism.md), dictionary passing is in [type classes](type-classes.md) and
-[Rust's own proposals](rust-language-proposals.md), and runtime field access is in [reflection](reflection.md).
+The framing: CGP is a static dispatch system that chooses methods at compile time, for polymorphic
+behavior usually written with dynamic dispatch. The boundary comes with it: CGP's wiring does not
+choose at runtime, so runtime choice stays with the mechanisms below, which a CGP context can hold.
+One of them, a trait object in a field, can serve as a component's provider through `#[derive_dyn]`
+and `UseDyn`, as [Runtime values inside a context](#runtime-values-inside-a-context) shows. The
+type-system side of duck typing, structural against nominal typing, is in [row
+polymorphism](row-polymorphism.md), dictionary passing is in [type classes](type-classes.md) and
+[Rust's own proposals](rust-language-proposals.md), and runtime field access is in
+[reflection](reflection.md).
 
 ## The concept in depth
 
@@ -277,6 +283,7 @@ code, when a missing method shows up, and whether the choice can change:
 | Method table (Java, C++, Rust `dyn`, Go) | The receiver's class or vtable | A compile error | No |
 | Multiple dispatch (CLOS, Julia) | The runtime types of every argument | Found when the line runs | Yes, by adding methods |
 | CGP wiring | The context's table, read by the compiler | A compile error once used or checked | No, fixed at build |
+| CGP `UseDyn` entry | A trait object in the context's field, through its vtable | A compile error once used or checked | Yes, by assigning the field |
 
 ## How CGP expresses it
 
@@ -444,9 +451,65 @@ JavaScript own property would make.
 
 ### Runtime values inside a context
 
-**Static wiring coexists with runtime dispatch.** A dyn-compatible consumer trait can be used as `dyn Trait`,
-including in a heterogeneous collection of CGP contexts, each still using its own static wiring inside the call, as
-the probe's `Vec<Box<dyn CanGreet>>` shows, and a context may hold trait objects or enums for choices made at runtime.
+**Static wiring coexists with runtime dispatch.** A dyn-compatible consumer trait can be used as
+`dyn Trait`, including in a heterogeneous collection of CGP contexts, each still using its own
+static wiring inside the call, as the probe's `Vec<Box<dyn CanGreet>>` shows, and a context may hold
+trait objects or enums for choices made at runtime.
+
+**A trait object in a field can also be a component's provider.** Marking the component with
+[`#[derive_dyn]`](../cgp/reference/attributes/derive_dyn.md) generates `DynGreeter<Context>`, a
+dyn-compatible trait implemented for [`AsDyn<Provider>`](../cgp/reference/providers/as_dyn.md), the
+value form of every provider. `Member`, which has the fields of both greeters, stores one as a trait
+object and wires the component to [`UseDyn`](../cgp/reference/providers/use_dyn.md) over that field:
+
+```rust
+#[cgp_component(Greeter)]
+#[derive_dyn]
+pub trait CanGreet {
+    fn greet(&self) -> String;
+}
+
+#[derive(HasField)]
+pub struct Member {
+    pub name: String,
+    pub salutation: String,
+    pub last_name: String,
+    pub greeter: Box<dyn DynGreeter<Member>>,
+}
+
+delegate_components! {
+    Member {
+        GreeterComponent: UseDyn<Symbol!("greeter")>,
+    }
+}
+
+check_components! { Member { GreeterComponent } }
+
+check_components! {
+    #[check_trait(CheckMemberGreeters)]
+    #[check_providers(GreetHello, GreetFormally)]
+    Member { GreeterComponent }
+}
+```
+
+```rust
+let mut member = Member {
+    name: "Ada".to_owned(),
+    salutation: "Dr.".to_owned(),
+    last_name: "Lovelace".to_owned(),
+    greeter: Box::new(AsDyn::<GreetHello>::new()),
+};
+println!("{}", member.greet()); // Hello, Ada!
+
+member.greeter = Box::new(AsDyn::<GreetFormally>::new());
+println!("{}", member.greet()); // Good day, Dr. Lovelace.
+```
+
+`member.greet()` reads the field and calls through the vtable, the one indirect call; the greeter it
+reaches reads `Member`'s fields by type-level names, as under static wiring. The field changes while
+the program runs, as a JavaScript object's `greet` can, but only among providers compiled into the
+program, each converted for `Member` and checked against it. The second check names both greeters,
+so a greeter whose fields `Member` lacks fails at the build rather than when it is chosen.
 
 ## What users like and dislike
 
@@ -474,25 +537,31 @@ The costs are stated in the same sources:
 
 ## How CGP compares
 
-**Runtime dispatch supports runtime choice, and CGP does not.** Static wiring cannot discover plugins, replace a
-provider on a live value, or handle an undeclared operation. CGP moves the choice into compilation and pays for it in
-declarations, wiring, compile-time work, and the cycle limit, where a lookup that needs its own answer overflows the
-solver. Field names become dependencies, as [implicit arguments](../cgp/concepts/implicit-arguments.md) states:
-renaming a field breaks the providers that read it, the struct does not list those providers, and Rust cannot tell
-whether two fields with the same name and type mean the same thing. Its raw diagnostics expose generated traits and
-types; `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet reshape
-every class. The [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md) compares these costs with traits,
-generics, and trait objects.
+**Runtime dispatch supports runtime choice, and CGP's static wiring does not.** Static wiring cannot
+discover plugins, replace a provider on a live value, or handle an undeclared operation. A `UseDyn`
+entry replaces a provider on a live value, by assigning the field, but only among values whose types
+the program was built with, and it covers only the operations the component declares. CGP moves the
+choice into compilation and pays for it in declarations, wiring, compile-time work, and the cycle
+limit, where a lookup that needs its own answer overflows the solver. Field names become
+dependencies, as [implicit arguments](../cgp/concepts/implicit-arguments.md) states: renaming a
+field breaks the providers that read it, the struct does not list those providers, and Rust cannot
+tell whether two fields with the same name and type mean the same thing. Its raw diagnostics expose
+generated traits and types; `cargo cgp check` leads with the root cause for the classes it
+recognizes, and the tool does not yet reshape every class. The [modularity
+hierarchy](../cgp/concepts/modularity-hierarchy.md) compares these costs with traits, generics, and
+trait objects.
 
 ### Where the other approach fits
 
-**Runtime dispatch fits implementations chosen while the program runs:** heterogeneous collections, runtime-selected
-services, plugins, and live rebinding. An enum fits a small closed set. Plugin loading also needs a loading and
-interface mechanism; a vtable alone does not provide it. Runtime field access also reaches types the program does not
-own. CGP reads a field only where the context derives `HasField`, and the orphan rule rejects that impl for a type
-from another crate (`E0117`), so such a type needs a local wrapper that holds its fields. Java's reflection and
-dynamic languages read the fields of objects whose classes the program does not own. CGP wiring fits choices known at
-build time, where reusable providers justify the tables.
+**Runtime dispatch fits implementations chosen while the program runs:** heterogeneous collections,
+runtime-selected services, plugins, and live rebinding. An enum fits a small closed set. Plugin
+loading also needs a loading and interface mechanism; a vtable alone does not provide it. Runtime
+field access also reaches types the program does not own. CGP reads a field only where the context
+derives `HasField`, and the orphan rule rejects that impl for a type from another crate (`E0117`),
+so such a type needs a local wrapper that holds its fields. Java's reflection and dynamic languages
+read the fields of objects whose classes the program does not own. CGP wiring fits choices known at
+build time, where reusable providers justify the tables, and a `UseDyn` entry fits a choice among
+those providers made from configuration or while the program runs.
 
 ## Presenting CGP
 
@@ -505,6 +574,9 @@ build time, where reusable providers justify the tables.
 - **Field reuse:** state that statically typed method tables reuse a method only through shared declarations, and
   name the features that go further (base types, casts, reflection) without showing them as dispatch.
 - **The vtable analogy:** use it only for the compiled result, where the chain has been flattened to direct calls.
+- **Runtime choice in CGP:** a `UseDyn` entry calls a trait object in a field through its vtable;
+  say that the providers it can reach are those the program was built with, and that everything
+  behind the call stays static.
 - **The receiver:** say that the chain keeps the original context, not that no call can detach it.
 - **The page's scope:** the website page leaves out C++ and multiple dispatch, which this document keeps in prose.
 - **Avoid:** performance rankings without measurements, and a lineage claim from Self to JavaScript.
@@ -516,10 +588,12 @@ The public version of this document is the website's
 [comparison page guide](../website/writing-guides/related-work.md); a change here updates that page in the same
 change.
 
-The foreign snippets ran as written with Node 25.4.0, Python 3.14.10, OpenJDK 25.0.5, and Go 1.27.4, the last from
-nixpkgs; the C++ size claim was checked with GCC 15.3.1 (`-std=c++23`). The Rust snippets ran with rustc 1.100.0, and
-the CGP snippets against `cgp` 0.8.0, with a `check_components!` assertion per wired context, in the website's
-`example-code` mirror; the `cargo cgp check` reports come from `cargo-cgp` 0.1.0.
+The foreign snippets ran as written with Node 25.4.0, Python 3.14.10, OpenJDK 25.0.5, and Go 1.27.4,
+the last from nixpkgs; the C++ size claim was checked with GCC 15.3.1 (`-std=c++23`). The Rust
+snippets ran with rustc 1.100.0, and the CGP snippets against `cgp` 0.8.0, with a
+`check_components!` assertion per wired context, in the website's `example-code` mirror, apart from
+the `UseDyn` snippet, which ran against `cgp` 0.9.0; the `cargo cgp check` reports come from
+`cargo-cgp` 0.1.0.
 
 - [*Dynamic dispatch* (Wikipedia)](https://en.wikipedia.org/wiki/Dynamic_dispatch): late binding, single and multiple
   dispatch, and Smalltalk's method-dictionary send.
