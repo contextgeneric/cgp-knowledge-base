@@ -202,6 +202,14 @@ reading of the compiler's state the tool does not have:
   ([`cgp_module_open_omits_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_omits_default.rs)).
   The open import's [known issues](../../cgp/reference/attributes/use_type.md#known-issues) record
   the limit.
+- **A dyn provider that fails at its conversion:** an `AsDyn::<P>::new()` converted to a context's
+  dyn type, where `P` needs a field the context lacks, keeps rustc's `E0277` on `P: Notifier<App>`,
+  required for `AsDyn<P>` to implement the dyn-compatible trait; the missing field appears only in a
+  `help:` note on the provider, as a truncated `HasField` bound, where a `#[check_providers]` check
+  gets `[CGP-E002]` with the field as its root cause
+  ([`as_dyn_conversion_unsatisfied_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs)).
+  The attribute's [known issues](../../cgp/reference/attributes/derive_dyn.md#known-issues) record
+  the limit.
 
 ## What good presentation looks like
 
