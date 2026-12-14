@@ -509,6 +509,18 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a resolved dispatch chain over a DSL-sized program, every construct named in full.
 - [`checks/check-trait-failure/missing-wiring/open_key_qualified_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/open_key_qualified_argument.rs):
   an `open` dispatch key whose value type takes a type two modules share a name for.
+- [`checks/check-trait-failure/fields/use_dyn_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/use_dyn_missing_field.rs):
+  a `UseDyn` entry on a context without the field its tag names; `[CGP-E110]` names the field.
+- [`checks/check-trait-failure/field-types/use_dyn_field_of_another_dyn_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_another_dyn_trait.rs):
+  a `UseDyn` field holding another component's dyn value; `[CGP-E117]` names the unmet
+  `dyn DynGreeter<App>: DynNotifier<App>`.
+- [`checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs):
+  `#[check_providers]` over the providers a `UseDyn` field may hold, one of which reads a field the
+  context lacks; `[CGP-E002]` with the field as its root cause.
+- [`checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs):
+  the same provider without the check, failing where `AsDyn::<P>::new()` converts to the field's dyn
+  type; the `E0277` on `P: Notifier<App>` passes through without a `[CGP-Exxx]` code, the missing
+  field only in a `help:` note (`usability`).
 
 ## Related
 

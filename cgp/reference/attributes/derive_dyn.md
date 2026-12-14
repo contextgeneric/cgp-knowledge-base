@@ -106,7 +106,9 @@ desugars it. The macro sees each method as the attributes above it left it, so t
 - **CGP's `#[async_trait]` below `#[cgp_component]`:** the macro sees `async fn` and accepts it. The
   copied attribute then desugars the dyn-compatible trait's methods to `impl Future`, so naming the
   dyn type of a component whose provider trait is `Fetcher` fails with
-  ``E0038 the trait `DynFetcher` is not dyn compatible``.
+  ``E0038 the trait `DynFetcher` is not dyn compatible``, as the
+  [dyn-incompatible generated trait](../../errors/lowering/dyn-incompatible-trait.md) class
+  describes.
 - **The `async-trait` crate below `#[cgp_component]`:** the crate's attribute is copied onto the
   dyn-compatible trait and both impls, where it boxes each future, so the dyn type compiles and
   runs. Its default form returns a `Send` future and needs a `Sync` context, such as through
@@ -439,10 +441,12 @@ the log through a second handle to the same `Arc`.
 **A provider the context cannot satisfy fails at its conversion, unless a check names it.**
 `check_components!` on a `UseDyn` entry checks only the field. Without `#[check_providers]`, a
 provider whose field `App` lacks fails first where its value form becomes the trait object, as in
-`Arc::new(AsDyn::<P>::new())`. That `E0277` names the provider and its provider trait, as
-``the trait bound `P: Notifier<App>` is not satisfied``, and not the missing field. The
-`#[check_providers]` check in Examples names the field instead, as
-``E0277 the trait bound `App: HasField<Symbol<5, Chars<'t', …>>>` is not satisfied``.
+`Arc::new(AsDyn::<P>::new())`. That `E0277` leads with the provider and its provider trait, as
+``the trait bound `P: Notifier<App>` is not satisfied``, and names the missing field only in a
+`help:` note on the provider, as a truncated `HasField<Symbol<…>>` bound. The `#[check_providers]`
+check in Examples names the field in its headline instead, as
+``E0277 the trait bound `App: HasField<Symbol<5, Chars<'t', …>>>` is not satisfied``. The
+[check-trait failure](../../errors/checks/check-trait-failure.md) class pins both cases.
 
 **The default name can clash with a user's item.** `Dyn{Provider}` is an ordinary identifier, so a
 module that already declares an item of that name fails with `E0428`. `#[derive_dyn(Name)]` names

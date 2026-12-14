@@ -28,14 +28,14 @@ diagnostic a CGP mistake produces, pinned by their
 
 ## The codes
 
-The catalog surfaces twenty-three codes, split by the kind of rule they enforce. Three are
+The catalog surfaces twenty-four codes, split by the kind of rule they enforce. Three are
 **coherence and orphan** rules: the compiler refusing overlapping or foreign impls:
 
 - [`E0119`](e0119.md): conflicting implementations of a trait for a type.
 - [`E0210`](e0210.md): orphan rule: an uncovered type parameter in a foreign-trait impl.
 - [`E0117`](e0117.md): orphan rule: a foreign trait implemented for a foreign (arbitrary) type.
 
-Seven are **well-formedness** rules on generic parameters, arguments, types, and lifetimes:
+Eight are **well-formedness** rules on generic parameters, arguments, types, and lifetimes:
 
 - [`E0207`](e0207.md): an unconstrained type parameter on an impl.
 - [`E0107`](e0107.md): an item named with more or fewer generic arguments than it declares.
@@ -45,6 +45,7 @@ Seven are **well-formedness** rules on generic parameters, arguments, types, and
   for a lifetime it must outlive.
 - [`E0392`](e0392.md): a struct's or enum's type or lifetime parameter is never used.
 - [`E0091`](e0091.md): a type alias's type parameter is never used.
+- [`E0038`](e0038.md): a trait named as a dyn type is not dyn compatible.
 
 Four are **type-checking and trait-solving** outcomes: an expression of the wrong type, or the
 solver failing to satisfy, project, or terminate a bound:

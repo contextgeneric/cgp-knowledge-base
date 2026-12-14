@@ -410,6 +410,9 @@ it stale.
   `E0220`, `E0425`, `E0277`).
 - [lowering/wrong-component-half.md](cgp/errors/lowering/wrong-component-half.md) — a consumer trait
   named where a provider trait belongs or the reverse, or `#[cgp_impl]` on a non-component (`E0107`).
+- [lowering/dyn-incompatible-trait.md](cgp/errors/lowering/dyn-incompatible-trait.md) — the
+  dyn-compatible trait of a `#[derive_dyn]` component whose `async fn` CGP's `#[async_trait]`
+  desugars to `impl Future`, named as a dyn type (`E0038`).
 - [lowering/module-type-parameters.md](cgp/errors/lowering/module-type-parameters.md) — a
   `#[cgp_module]` type's generated parameters that its body leaves unused (`E0392`, `E0091`), a
   borrowed abstract type without its outlives bound (`E0309`), a private type that names `Self`
@@ -421,6 +424,8 @@ it stale.
   code to its meaning and the CGP classes that emit it.
 - [error_codes/cargo-cgp-codes.md](cgp/errors/error_codes/cargo-cgp-codes.md) — a pointer entry for
   `cargo-cgp`'s own `[CGP-Exxx]` codes and where they are defined.
+- [error_codes/e0038.md](cgp/errors/error_codes/e0038.md) — a trait named as a dyn type that is not
+  dyn compatible.
 - [error_codes/e0091.md](cgp/errors/error_codes/e0091.md) — a type alias's type parameter that is
   never used.
 - [error_codes/e0107.md](cgp/errors/error_codes/e0107.md) — an item named with the wrong number of

@@ -261,6 +261,9 @@ Lowering errors, in [lowering/](lowering/):
   the context left unused (`E0392`, `E0091`), a borrowed abstract type without its outlives bound
   (`E0309`), a private type that names `Self` in a signature without `where Self: Sized` (`E0277`),
   or an open import whose pin gives the alias the wrong arguments (`E0107`).
+- [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md): the dyn-compatible
+  trait of a `#[derive_dyn]` component whose `async fn` CGP's `#[async_trait]` desugars to
+  `impl Future`, named as a dyn type, which the compiler rejects (`E0038`).
 
 Extensible-data errors, in [data/](data/):
 
