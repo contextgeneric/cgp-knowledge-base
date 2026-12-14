@@ -101,7 +101,8 @@ Two attributes may head a table, in either order, each at most once:
   a higher-order provider are checked one by one. It must list at least one provider. A generic
   table checks the providers at every instantiation, so
   `#[check_providers(RectangleArea)] <T> Gen<T> { AreaCalculatorComponent }` asserts that
-  `RectangleArea` is a provider for each `Gen<T>`.
+  `RectangleArea` is a provider for each `Gen<T>`. It also checks the providers that a
+  [`UseDyn`](../providers/use_dyn.md) field may hold, which no wiring entry names.
 
 Any other attribute is rejected by name, as `Invalid attribute #[allow(unused)]`. An empty
 `#[check_providers()]` fails with `` `#[check_providers(...)]` requires at least one provider type. ``,

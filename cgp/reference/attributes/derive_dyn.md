@@ -117,13 +117,14 @@ The `async-trait` crate below `#[cgp_component]` is the form that works through 
 
 ## Syntax Grammar
 
-The attribute takes at most one identifier, the dyn-compatible trait's name:
+The attribute's argument is at most one identifier, the dyn-compatible trait's name:
 
 ```ebnf
-DeriveDynAttribute -> `derive_dyn` ( `(` IDENTIFIER? `)` )?
+DeriveDynArgs -> IDENTIFIER?
 ```
 
-The bare `#[derive_dyn]` and the empty `#[derive_dyn()]` both take the default name,
+The argument list may be left out entirely. The bare `#[derive_dyn]` and the empty `#[derive_dyn()]`
+both take the default name,
 `Dyn{Provider}`, where `Provider` is the provider trait's identifier. The name is a plain
 `IDENTIFIER`, so it takes no generic arguments: the dyn-compatible trait always has the provider
 trait's generics.

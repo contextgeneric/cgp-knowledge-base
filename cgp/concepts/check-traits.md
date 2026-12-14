@@ -120,6 +120,12 @@ component *as a context*, a role the bundle never plays, so the answer carries n
 Verify an aggregate provider through a real context that delegates to it, or with a
 `#[check_providers]` block that asserts `IsProviderFor` on it for a concrete context.
 
+A provider that a context chooses at runtime needs the same kind of check. A context that wires a
+component to [`UseDyn`](../reference/providers/use_dyn.md) calls whichever provider its field holds,
+and checking that entry verifies only the field. A `#[check_providers]` block naming each provider
+the field may hold verifies them against the context, as
+[`#[derive_dyn]`](../reference/attributes/derive_dyn.md#examples) shows.
+
 ## Checking higher-order providers
 
 For higher-order providers, the `#[check_providers(...)]` form of
