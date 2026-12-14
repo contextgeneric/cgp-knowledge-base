@@ -676,7 +676,8 @@ it stale.
   Guice, and Dagger, and injection without a container or reflection.
 - [dynamic-dispatch.md](related-work/dynamic-dispatch.md) — the families of dispatch (dictionary lookup,
   method tables, multiple dispatch) through one greeting, and CGP's providers, wiring, field reads, and
-  checks as the compile-time answer, with an aggregate provider as a prototype, beside trait objects.
+  checks as the compile-time answer, with an aggregate provider as a prototype, beside trait objects
+  and a `UseDyn` entry that calls one.
 - [implicit-parameters.md](related-work/implicit-parameters.md) — Scala's `given`/`using` and Haskell's
   `ImplicitParams`, and CGP context fields and provider selection within Rust coherence.
 - [ml-modules.md](related-work/ml-modules.md) — signatures, structures, functors, and modular

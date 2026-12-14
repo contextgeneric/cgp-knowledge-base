@@ -100,7 +100,8 @@ policy-based design and the comparison of trait systems without coherence.
   greeting: name lookup in JavaScript and Python objects and prototypes, method tables in Java, Rust
   `dyn`, Go, and C++, and multiple dispatch. CGP's consumer and provider traits, wiring, field
   reads, and checks answer each piece at compile time, with an aggregate provider as the prototype,
-  for choices known when the program is built.
+  for choices known when the program is built, and a `UseDyn` entry calls a trait object chosen at
+  runtime.
 - [Reflection and compile-time introspection](reflection.md): Bevy's runtime reflection, Zig's
   `comptime` as the compile-time model, and Rust's nightly reflection MVP read from its source, set
   against Go, Java, C++26, D, and facet. CGP reaches the same generic-over-structure payoff by

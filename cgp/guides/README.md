@@ -91,6 +91,7 @@ form only when a construct genuinely cannot express the case. Each row below is 
 | share a concrete type that holds abstract types ([guide](naming-a-type-dependency.md#concrete-types-that-hold-abstract-types)) | a `#[cgp_module]` that declares the type beside the functions that build and read it | a struct with a generic parameter per abstract type, or one over the context, whose derives demand the context's own `Clone` |
 | add a non-type supertrait that contributes methods ([guide](method-supertraits.md)) | `#[extend(Trait)]` | native `: Supertrait` inheritance syntax |
 | dispatch a generic-parameter component per type ([guide](dispatching-per-type.md)) | the `open` statement or a [namespace](namespaces-and-prefixes.md), with one path segment per dispatched parameter | `#[derive_delegate]` + a `UseDelegate` or `UseInputDelegate` nested table |
+| choose a component's provider at runtime ([reference](../reference/attributes/derive_dyn.md)) | `#[derive_dyn]` on the component, a field holding `dyn Dyn{Provider}<Context>`, `UseDyn<Tag>` wiring, and a `#[check_providers]` check of each selectable provider | a hand-written provider that matches on an enum or calls a `dyn Trait` field |
 
 **When an explicit form is still right.** Keep a hand-written `where` clause for an
 associated-type-equality bound on a trait you would not `#[use_type]` from (`Iterator<Item = u8>`,
