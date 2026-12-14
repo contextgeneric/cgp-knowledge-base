@@ -375,6 +375,12 @@ this as a lookup once you have the error code and the trait it names.
   opened name means the pin gives the alias the wrong arguments: open only a type with abstract
   types, write a trait argument that a default would fill, and drop a lifetime the alias lacks. See
   [Module type parameter mismatch](../errors/lowering/module-type-parameters.md).
+- **`E0038` "the trait `DynFetcher` is not dyn compatible" on a field's dyn type**: the
+  dyn-compatible trait that [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates has a
+  method that returns `impl Future`, because CGP's `#[async_trait]` desugared the component's
+  `async fn`, and a trait object cannot return `impl Trait`. Declare the method with the
+  `async-trait` crate placed below `#[cgp_component]`, which boxes the future. See
+  [Dyn-incompatible generated trait](../errors/lowering/dyn-incompatible-trait.md).
 - **`E0782` "expected a type, found a trait" on a `delegate_components!` key**: the key names a
   consumer trait (`CanGreet`) where its component marker (`GreeterComponent`) belongs; ignore the
   `dyn` suggestion. See [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md).
