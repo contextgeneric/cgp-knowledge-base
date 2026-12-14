@@ -165,7 +165,7 @@ forwarding to `run`.
 The `async-trait` crate's default form states the bound in every method's signature, at the cost of
 one boxed future per call, and it is the form a component whose provider is chosen at runtime needs.
 Placed below `#[cgp_component]`, the crate's attribute is copied onto every generated trait and
-impl, and it rewrites each `async fn` to return `Pin<Box<dyn Future<Output = T> + Send + '_>>`. A
+impl, and it rewrites each `async fn` to return `Pin<Box<dyn Future<Output = T> + Send + 'async_trait>>`. A
 dyn-compatible trait that [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates can
 return that type, while CGP's `#[async_trait]` gives it `-> impl Future`, which a trait object
 cannot return:

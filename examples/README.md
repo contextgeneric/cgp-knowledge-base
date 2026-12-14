@@ -36,7 +36,7 @@ application, carrying choices and often no data at all. The companion label says
 [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md).
 
 The distribution is the useful part. **Nine of the ten examples wire an environmental context**,
-which is what almost all real CGP code does, and the ninth is
+which is what almost all real CGP code does, and the tenth is
 [area calculation](area-calculation.md), the one the website's area-calculation tutorial series is
 built from. So the teaching material introduces the least representative shape first, and any
 document that draws on both it and one of the others is crossing between shapes without a signature

@@ -83,11 +83,12 @@ impl, the other along a namespace lookup path.
 **Every method parameter must have a name of its own.** The forwarding impls (the consumer blanket
 impl, the provider blanket impl, the `UseContext` and `RedirectLookup` impls, any
 `#[derive_delegate]` impl, and `#[derive_dyn]`'s `AsDyn` and `UseDyn` impls) call the delegate with
-each parameter by name, through
-`signature_to_delegated_impl_item_fn` (see [delegated-impl synthesis](../functions/derive/delegated_impls.md)),
-so a `_`, `ref value`, `pair @ (a, b)`, or destructuring parameter is rejected with a message on its
-pattern saying to name it, such as `_value`, and destructure inside a default body. A `mut value`
-parameter is forwarded by its name, with the `mut` left off the forwarding impls' signatures.
+each parameter by name, read by `arg_to_ident`, through `signature_to_delegated_impl_item_fn` or,
+for `#[derive_dyn]`'s impls, `signature_to_qualified_call_impl_item_fn` (see [delegated-impl
+synthesis](../functions/derive/delegated_impls.md)), so a `_`, `ref value`, `pair @ (a, b)`, or
+destructuring parameter is rejected with a message on its pattern saying to name it, such as
+`_value`, and destructure inside a default body. A `mut value` parameter is forwarded by its name,
+with the `mut` left off the forwarding impls' signatures.
 
 A **supertrait** on the consumer trait is not kept as a supertrait on the provider trait; it is
 lowered to a bound on the context, and the same context bound is threaded onto every generated impl.
@@ -153,12 +154,12 @@ trait through `to_documented_provider_trait`, which adds
 ``Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.``
 after the consumer trait's copied doc, separated from it by an empty `#[doc = ""]` line so the
 consumer's summary stays its own paragraph. Only a `#[doc = "…"]` string counts as a copied doc, so
-a trait with `#[doc(hidden)]` alone gets the line without the empty one. The link takes the component name's identifier, the one
-`name:` sets, without its parameters, so it resolves for a renamed or parameterized key. The stored
-`provider_trait` lacks the line, because the provider blanket impl, the `UseContext`,
-`RedirectLookup`, and `UseDelegate` impls, and `#[derive_dyn]`'s dyn-compatible trait and impls copy
-its attributes, and a doc that names a trait does
-not belong on an impl. The line serves the editor: the hover on a provider trait in a `use` line
+a trait with `#[doc(hidden)]` alone gets the line without the empty one. The link takes the
+component name's identifier, the one `name:` sets, without its parameters, so it resolves for a
+renamed or parameterized key. The stored `provider_trait` lacks the line, because the provider
+blanket impl, the `UseContext`, `RedirectLookup`, and `UseDelegate` impls, and `#[derive_dyn]`'s
+dyn-compatible trait and impls copy its attributes, and a doc that names a trait does not belong on
+an impl. The line serves the editor: the hover on a provider trait in a `use` line
 shows the trait alone, so the doc is where a reader learns the key to import.
 
 The **marker struct's name span** is the provider identifier's span, not `Span::call_site()`. When

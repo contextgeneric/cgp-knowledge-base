@@ -77,10 +77,10 @@ ways, each of which `#[derive_dyn]` needs:
   traits with a method of that name apply to the type.
 
 The helper strips `mut` from each named parameter through `strip_parameter_mutability`, which
-`to_dyn_trait` also calls on each declaration of the dyn-compatible trait, since a declaration
-without a body may not bind one. A `&mut self` receiver keeps its `mut`, which belongs to its type,
-while a `mut self` receiver loses it. Its arguments are named through `arg_to_ident`, the same
-reader the other helpers use.
+`signature_to_delegated_impl_item_fn` also calls, and `to_dyn_trait` on each declaration of the
+dyn-compatible trait, since a declaration without a body may not bind one. A `&mut self` receiver
+keeps its `mut`, which belongs to its type, while a `mut self` receiver loses it. Its arguments are
+named through `arg_to_ident`, the same reader the other helpers use.
 
 ## Behavior and corner cases
 

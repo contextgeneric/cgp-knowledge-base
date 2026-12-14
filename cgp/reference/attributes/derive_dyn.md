@@ -126,10 +126,10 @@ DeriveDynArgs -> IDENTIFIER?
 ```
 
 The argument list may be left out entirely. The bare `#[derive_dyn]` and the empty `#[derive_dyn()]`
-both take the default name,
-`Dyn{Provider}`, where `Provider` is the provider trait's identifier. The name is a plain
-`IDENTIFIER`, so it takes no generic arguments: the dyn-compatible trait always has the provider
-trait's generics.
+both take the default name, `Dyn{Provider}`, where `Provider` is the provider trait's identifier.
+The name is a plain `IDENTIFIER`, so it takes no generic arguments: the dyn-compatible trait always
+has the provider trait's generics. Anything after the identifier, and the name-value form
+`#[derive_dyn = "Name"]`, is rejected.
 
 ## Expansion
 
@@ -444,8 +444,8 @@ provider whose field `App` lacks fails first where its value form becomes the tr
 `Arc::new(AsDyn::<P>::new())`. That `E0277` leads with the provider and its provider trait, as
 ``the trait bound `P: Notifier<App>` is not satisfied``, and names the missing field only in a
 `help:` note on the provider, as a truncated `HasField<Symbol<…>>` bound. The `#[check_providers]`
-check in Examples names the field in its headline instead, as
-``E0277 the trait bound `App: HasField<Symbol<5, Chars<'t', …>>>` is not satisfied``. The
+check in Examples names the field in its headline instead on stable `rustc`, as an `E0277` on an
+unsatisfied `App: HasField<Symbol<…>>` bound. The
 [check-trait failure](../../errors/checks/check-trait-failure.md) class pins both cases.
 
 **The default name can clash with a user's item.** `Dyn{Provider}` is an ordinary identifier, so a

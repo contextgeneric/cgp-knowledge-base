@@ -519,8 +519,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   context lacks; `[CGP-E002]` with the field as its root cause.
 - [`checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs):
   the same provider without the check, failing where `AsDyn::<P>::new()` converts to the field's dyn
-  type; the `E0277` on `P: Notifier<App>` passes through without a `[CGP-Exxx]` code, the missing
-  field only in a `help:` note (`usability`).
+  type; the tool keeps rustc's `E0277` on `P: Notifier<App>` without a `[CGP-Exxx]` code, rewriting
+  only its symbols, and the missing field appears only in a `help:` note (`usability`).
 
 ## Related
 
