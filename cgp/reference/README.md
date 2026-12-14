@@ -57,7 +57,11 @@ provider (it is never wired for the very component it serves, which would be a c
 one component per value of a generic parameter, prefer the `open` statement of
 `delegate_components!`; the legacy path is the [`UseDelegate`](providers/use_delegate.md) provider
 and the [`#[derive_delegate]`](attributes/derive_delegate.md) attribute that generates its dispatch
-impl, which you still meet in existing code and in CGP's own error and handler components.
+impl, which you still meet in existing code and in CGP's own error and handler components. To choose
+a component's provider at runtime instead, mark the component with
+[`#[derive_dyn]`](attributes/derive_dyn.md), store the provider's value form,
+[`AsDyn`](providers/as_dyn.md), or a value of your own type in a field as a trait object, and wire
+the component to [`UseDyn`](providers/use_dyn.md) over that field.
 
 ### Basic field access
 
@@ -396,6 +400,8 @@ These attributes refine what the definition macros generate and are used inside 
   namespace's default for a key.
 - [`#[derive_delegate]`](attributes/derive_delegate.md): generate `UseDelegate` providers that
   dispatch on a generic parameter.
+- [`#[derive_dyn]`](attributes/derive_dyn.md): generate a component's dyn-compatible trait, its
+  `AsDyn` impl, and a `UseDyn` provider, so a context chooses the provider at runtime.
 
 ## Data derives: [derives/](derives/)
 
@@ -438,7 +444,8 @@ it defines itself.
 ## Providers: [providers/](providers/)
 
 These are the zero-sized provider structs a context delegates components to. They carry no runtime
-value and exist only at the type level.
+value and exist only at the type level, apart from `AsDyn`, the value form of a provider, which a
+context stores in a field.
 
 - [`UseContext`](providers/use_context.md): satisfy a provider trait by routing back through the
   context's own consumer-trait impl.
@@ -446,6 +453,10 @@ value and exist only at the type level.
   type-level table.
 - [`UseDelegatedType`](providers/use_delegated_type.md): resolve an abstract type through an inner
   table.
+- [`UseDyn`](providers/use_dyn.md): implement a `#[derive_dyn]` component by calling the dyn value
+  stored in a context field.
+- [`AsDyn`](providers/as_dyn.md): the value form of a provider, which implements a `#[derive_dyn]`
+  component's dyn-compatible trait.
 - [`UseField`](providers/use_field.md): implement a getter by reading a named context field.
 - [`UseFieldRef`](providers/use_field_ref.md): implement a getter by reading a field through
   `AsRef`/`AsMut`.

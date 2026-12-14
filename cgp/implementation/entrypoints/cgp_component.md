@@ -32,16 +32,21 @@ The macro moves through three stages, each a method on the AST type the previous
   them from the plain trait the later stages transform.
 - **eval** is the core derivation: it builds the provider trait, the consumer and provider blanket
   impls, and the component marker struct.
-- **to_items** renders everything into the final `Vec<syn::Item>`, appending the standard provider
-  impls: `UseContext`, `RedirectLookup`, one `UseDelegate` impl per `#[derive_delegate]`, and one
-  namespace impl per `#[prefix]`. Each provider impl (`UseContext`, `RedirectLookup`, `UseDelegate`)
-  is paired with an `IsProviderFor` impl carrying the same `where` clause.
+- **to_items** first runs `#[derive_dyn]`'s checks on a component that carries it, then renders
+  everything into the final `Vec<syn::Item>`: the five core items, `#[derive_dyn]`'s dyn-compatible
+  trait and `AsDyn` impl, and the standard provider impls, `UseContext`, `RedirectLookup`, one
+  `UseDelegate` impl per `#[derive_delegate]`, the `UseDyn` impl of `#[derive_dyn]`, and one
+  namespace impl per `#[prefix]`. Each provider impl (`UseContext`, `RedirectLookup`, `UseDelegate`,
+  `UseDyn`) is paired with an `IsProviderFor` impl carrying the same `where` clause.
 
 ## Generated items
 
 The macro emits five core items in a fixed order (consumer trait, consumer blanket impl, provider
-trait, provider blanket impl, component struct), followed by the standard provider impls. The order
-is what the canonical snapshot pins, so it is a contract rather than an incidental detail.
+trait, provider blanket impl, component struct), followed by `#[derive_dyn]`'s dyn-compatible trait
+and `AsDyn` impl when the component carries the attribute, then the standard provider impls. The
+order is what the canonical snapshot pins, so it is a contract rather than an incidental detail.
+[asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md) covers how the three
+`#[derive_dyn]` items are built.
 
 The interesting work is deriving the provider trait from the consumer trait: the original `Self`
 becomes an explicit leading context parameter, `self`/`Self` in every signature are rewritten to the
@@ -76,8 +81,9 @@ impl, the other along a namespace lookup path.
 ## Behavior and corner cases
 
 **Every method parameter must have a name of its own.** The forwarding impls (the consumer blanket
-impl, the provider blanket impl, the `UseContext` and `RedirectLookup` impls, and any
-`#[derive_delegate]` impl) call the delegate with each parameter by name, through
+impl, the provider blanket impl, the `UseContext` and `RedirectLookup` impls, any
+`#[derive_delegate]` impl, and `#[derive_dyn]`'s `AsDyn` and `UseDyn` impls) call the delegate with
+each parameter by name, through
 `signature_to_delegated_impl_item_fn` (see [delegated-impl synthesis](../functions/derive/delegated_impls.md)),
 so a `_`, `ref value`, `pair @ (a, b)`, or destructuring parameter is rejected with a message on its
 pattern saying to name it, such as `_value`, and destructure inside a default body. A `mut value`
@@ -149,8 +155,9 @@ after the consumer trait's copied doc, separated from it by an empty `#[doc = ""
 consumer's summary stays its own paragraph. Only a `#[doc = "…"]` string counts as a copied doc, so
 a trait with `#[doc(hidden)]` alone gets the line without the empty one. The link takes the component name's identifier, the one
 `name:` sets, without its parameters, so it resolves for a renamed or parameterized key. The stored
-`provider_trait` lacks the line, because the provider blanket impl and the `UseContext`,
-`RedirectLookup`, and `UseDelegate` impls copy its attributes, and a doc that names a trait does
+`provider_trait` lacks the line, because the provider blanket impl, the `UseContext`,
+`RedirectLookup`, and `UseDelegate` impls, and `#[derive_dyn]`'s dyn-compatible trait and impls copy
+its attributes, and a doc that names a trait does
 not belong on an impl. The line serves the editor: the hover on a provider trait in a `use` line
 shows the trait alone, so the doc is where a reader learns the key to import.
 
@@ -227,6 +234,10 @@ all belong to this entrypoint:
   [namespaces/default_impls.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impls.rs),
   [namespaces/prefix_default_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/prefix_default_namespace.rs):
   the namespace and prefix-impl variants.
+- [dyn_providers/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/expansion.rs):
+  `#[derive_dyn]` on a component with an imported abstract type, an associated type, and a
+  `#[track_caller]` method, adding the dyn-compatible trait, its `AsDyn` impl, and the `UseDyn` impl
+  with its `IsProviderFor` pair.
 
 One variant has no snapshot yet: the `UseDelegate` impl a `#[derive_delegate]` attribute adds to a
 bare component, exercised through the error and handler families instead.
@@ -266,6 +277,9 @@ The behavioral tests confirm the generated wiring works:
   `#[handle_error]`, each with the message `CgpComponentAttributes` gives, and
   [parser_rejections/handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_log.rs)
   asserts the same of `#[handle_log]`.
+- The `dyn_desugar` target of `cgp-macro-tests`, `parser_rejections/derive_dyn.rs`, and the
+  `dyn_providers` target of `cgp-tests` test `#[derive_dyn]`'s checks and generated items, as
+  [asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md#tests) lists.
 - The `cargo-cgp` UI fixture
   [`wiring/conflicting-wiring/duplicate_component_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_component_name.rs)
   pins that the derived marker's `E0428` "previous definition" note falls on the provider name

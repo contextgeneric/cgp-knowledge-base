@@ -153,6 +153,7 @@ One document per evaluation stack, grouped by the macro that owns it:
   [`#[extend_where]`](asts/attributes/extend_where.md),
   [`#[impl_generics]`](asts/attributes/impl_generics.md),
   [`#[derive_delegate]`](asts/attributes/derive_delegate.md),
+  [`#[derive_dyn]`](asts/attributes/derive_dyn.md),
   [`#[prefix]`](asts/attributes/prefix.md), and
   [`#[default_impl]`](asts/attributes/default_impl.md).
 

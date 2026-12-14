@@ -102,9 +102,11 @@ mutability rather than from the return type's, so a `&mut self` getter returning
 getter macros share the defect; it is described with its fix in
 [entrypoints/cgp_auto_getter.md](../entrypoints/cgp_auto_getter.md#known-issues).
 
-`ItemCgpAutoGetter::preprocess` discards the collected attributes, so `#[prefix]` and
-`#[derive_delegate]` on a `#[cgp_auto_getter]` trait are dropped without an error, as the same
-document records.
+`ItemCgpAutoGetter::preprocess` discards the collected attributes, so `#[prefix]`,
+`#[derive_delegate]`, and `#[derive_dyn]` on a `#[cgp_auto_getter]` trait are dropped without an
+error, as the same document records. `#[cgp_getter]` instead rejects `#[derive_dyn]`:
+`ItemCgpGetter::to_items` checks for it before emitting anything and fails with a spanned error on
+the trait's name, since a getter reads a field and a dyn value would have nothing to choose.
 
 ## Tests
 

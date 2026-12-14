@@ -106,6 +106,11 @@ omitted provider name becomes `{Type}TypeProvider` (from the associated type), w
 supplied name such as `#[cgp_type(ProvideFooType)]` overrides this exactly as it does for
 `#[cgp_component]`.
 
+**`#[derive_dyn]` is rejected before any item is emitted.** The shared collector accepts it, so
+`ItemCgpType::to_items` checks the collected attributes first and fails with a spanned error on the
+trait's name, since an abstract-type trait has no method to call through a dyn value; see
+[asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md).
+
 ## Failure modes
 
 One acceptable failure is worth recording because the expansion is what shapes its wording. Naming
@@ -173,6 +178,8 @@ entrypoint returns `Err`:
 - [parser_rejections/cgp_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_type.rs)
   covers a non-trait item, an empty trait, a trait whose only item is a method, a trait with two
   associated types, a generic associated type, and an associated type with a `where` clause.
+- [parser_rejections/derive_dyn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/derive_dyn.rs)
+  covers `#[derive_dyn]` on a `#[cgp_type]` trait, with its message.
 
 ## Source
 

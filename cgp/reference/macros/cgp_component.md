@@ -22,7 +22,10 @@ component. A concrete context then picks one provider per component through wiri
 consumer-trait call through that choice. Without `#[cgp_component]`, a trait is just a vanilla Rust
 trait and takes no part in this mechanism. The choice costs nothing at run time: the compiler
 resolves the provider while it type-checks the call and monomorphizes it into a direct, statically
-dispatched call, with no runtime table or vtable.
+dispatched call, with no runtime table or vtable. A component that carries
+[`#[derive_dyn]`](../attributes/derive_dyn.md) can instead be wired to `UseDyn`, which reads the
+provider from a field at runtime and calls it through a vtable; that is the one wiring choice that
+adds an indirect call.
 
 **A component is worth its cost only when a trait needs more than one implementation and the
 choice belongs to the type using it.** A component is a consumer trait, a provider trait, a marker,
@@ -121,19 +124,23 @@ of the macro, and [sizing a component](../../guides/sizing-a-component.md) answe
 one component is decided by one provider, so items that a single provider choice settles belong
 together, while items that separate choices settle are better off in separate components.
 
-Four companion attributes extend the macro for special cases, and each is documented separately:
+Five companion attributes extend the macro for special cases, and each is documented separately:
 
 - [`#[extend(...)]`](../attributes/extend.md) adds supertrait bounds to the generated consumer trait.
 - [`#[use_type(...)]`](../attributes/use_type.md) imports an abstract associated type, adding the
   owning trait as a supertrait and rewriting the bare alias throughout the signatures.
 - [`#[derive_delegate(...)]`](../attributes/derive_delegate.md) generates `UseDelegate` providers
   that dispatch on a generic parameter.
+- [`#[derive_dyn]`](../attributes/derive_dyn.md) generates a dyn-compatible trait, its impl for
+  [`AsDyn`](../providers/as_dyn.md), and a [`UseDyn`](../providers/use_dyn.md) provider, so a
+  context can choose the component's provider at runtime.
 - [`#[prefix(@path in Namespace)]`](../attributes/prefix.md) registers the component into a
   namespace under a type-level path, emitting one namespace impl per attribute.
 
-Any of the four may be repeated. `#[extend]` and `#[use_type]` also accept a comma-separated list in
-one attribute. `#[derive_delegate]` takes a single dispatch spec per attribute (whose parameter may
-itself be a parenthesized tuple), so a second dispatcher needs a second attribute.
+Any of them but `#[derive_dyn]` may be repeated; `#[derive_dyn]` may appear once. `#[extend]` and
+`#[use_type]` also accept a comma-separated list in one attribute. `#[derive_delegate]` takes a
+single dispatch spec per attribute (whose parameter may itself be a parenthesized tuple), so a
+second dispatcher needs a second attribute.
 
 **Three modifiers that other host macros accept are not accepted here.** `#[uses(...)]`,
 `#[extend_where(...)]`, and `#[use_provider(...)]` are meaningful only where there is a provider
@@ -370,7 +377,7 @@ pub struct AreaCalculatorComponent;
 ```
 
 **Beyond these five items, the macro generates standard provider impls that make the component
-usable in the patterns CGP relies on.** Two are unconditional and two are one per attribute:
+usable in the patterns CGP relies on.** Two are unconditional and three come from attributes:
 
 - A [`UseContext`](../providers/use_context.md) impl, so that the provider trait can be satisfied by
   routing back through a context's own consumer-trait implementation. Its `where` clause adds
@@ -383,17 +390,21 @@ usable in the patterns CGP relies on.** Two are unconditional and two are one pe
 - One [`UseDelegate`](../providers/use_delegate.md) impl per
   [`#[derive_delegate(...)]`](../attributes/derive_delegate.md) attribute, dispatching on the named
   generic parameter.
+- With [`#[derive_dyn]`](../attributes/derive_dyn.md), a [`UseDyn`](../providers/use_dyn.md) impl
+  that reads a value of the component's dyn-compatible trait from a field and calls it. The
+  dyn-compatible trait and its [`AsDyn`](../providers/as_dyn.md) impl are emitted right after the
+  marker struct, ahead of the provider impls.
 - One namespace impl per [`#[prefix(@path in Namespace)]`](../attributes/prefix.md) attribute,
   binding the component's key inside that namespace to a `RedirectLookup` down the given path with the
   component's own name appended.
 
-Each of the provider impls in the first three bullets is emitted together with a matching
+Each of the provider impls in the first four bullets is emitted together with a matching
 [`IsProviderFor`](../traits/is_provider_for.md) impl under the same `where` clause, so wiring a
-component to `UseContext`, `open`-ing it, or dispatching it through `UseDelegate` keeps the
-dependency-surfacing error messages. The `RedirectLookup` impl additionally requires the redirected
-provider to be `IsProviderFor` the component, which is how a missing dependency is reported through
-an `open` entry or a namespace path. The namespace impls carry no `IsProviderFor` impl, since they
-are table entries rather than providers.
+component to `UseContext` or `UseDyn`, `open`-ing it, or dispatching it through `UseDelegate` keeps
+the dependency-surfacing error messages. The `RedirectLookup` impl additionally requires the
+redirected provider to be `IsProviderFor` the component, which is how a missing dependency is
+reported through an `open` entry or a namespace path. The namespace impls carry no `IsProviderFor`
+impl, since they are table entries rather than providers.
 
 **The `RedirectLookup` impl is where a component's own type parameters join a path, and it is the
 mechanism behind `@AreaCalculatorComponent.Rectangle`.** When the component has type parameters, the
@@ -497,7 +508,7 @@ provider.
 - The specialized forms [`#[cgp_type]`](cgp_type.md) and [`#[cgp_getter]`](cgp_getter.md) extend
   `#[cgp_component]` for abstract types and getters.
 - The attributes [`#[derive_delegate]`](../attributes/derive_delegate.md),
-  [`#[extend]`](../attributes/extend.md), [`#[use_type]`](../attributes/use_type.md), and
+  [`#[derive_dyn]`](../attributes/derive_dyn.md), [`#[extend]`](../attributes/extend.md), [`#[use_type]`](../attributes/use_type.md), and
   [`#[prefix]`](../attributes/prefix.md) modify what the macro generates.
 
 ## Known issues
@@ -522,8 +533,9 @@ through one another in a cycle. [`#[use_type]`](../attributes/use_type.md) docum
 **A modifier the component collector does not recognize is forwarded onto the generated items
 rather than rejected.** The unmatched attribute is re-attached to the consumer trait, and from there
 it is cloned onto the provider trait and onto the impls built from each: the two blanket impls, the
-`UseContext` and `RedirectLookup` provider impls, and any `UseDelegate` impl. The marker struct, the
-namespace impls, and the `IsProviderFor` impls do not receive it. That is what lets `#[allow(...)]`
+`UseContext` and `RedirectLookup` provider impls, any `UseDelegate` impl, and with
+[`#[derive_dyn]`](../attributes/derive_dyn.md) the dyn-compatible trait and its `AsDyn` and `UseDyn`
+impls. The marker struct, the namespace impls, and the `IsProviderFor` impls do not receive it. That is what lets `#[allow(...)]`
 or a doc comment apply where it should. A misspelled attribute name surfaces as a
 ``cannot find attribute `…` in this scope`` resolution error that does not mention
 `#[cgp_component]`; every copy carries the attribute's own span, so rustc deduplicates them into one
@@ -532,12 +544,13 @@ rejected by the macro instead, with a message naming the `#[extend(...)]` form a
 so are a `#[handle_error]` and a `#[handle_log]`, with a message naming the hosts that take them.
 
 **Attributes on a trait *method* follow a different path.** Each is kept on the consumer trait's
-method and copied onto the matching method declaration of the provider trait, while the generated
+method and copied onto the matching method declaration of the provider trait, and of the
+dyn-compatible trait that [`#[derive_dyn]`](../attributes/derive_dyn.md) adds, while the generated
 impls' methods carry none. For `#[track_caller]` that is enough, because Rust applies the attribute
 on a trait method declaration to every impl of the method. It therefore reaches both blanket impls,
-the `UseContext`, `RedirectLookup`, and `UseDelegate` impls, and every provider, so a caller-location
-lookup such as `Location::caller()` inside a provider reports the line that called the consumer
-method, through direct and `open` wiring alike. [`CanRaiseError`](../components/can_raise_error.md)
+the `UseContext`, `RedirectLookup`, `UseDelegate`, `UseDyn`, and `AsDyn` impls, and every provider,
+so a caller-location lookup such as `Location::caller()` inside a provider reports the line that
+called the consumer method, through direct, `open`, and `UseDyn` wiring alike. [`CanRaiseError`](../components/can_raise_error.md)
 relies on this so that error libraries record where an error was raised.
 
 **Every method parameter needs a name of its own.** The generated forwarding impls call the
@@ -559,7 +572,8 @@ inherits, keeps it.
 - Logic:
   [crates/macros/cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/):
   argument parsing in `args/`, the provider trait and blanket impls in `preprocessed/`, and the
-  standard provider impls (`UseContext`, `RedirectLookup`, `UseDelegate`) in `evaluated/`.
+  standard provider impls (`UseContext`, `RedirectLookup`, `UseDelegate`, and `#[derive_dyn]`'s
+  items) in `evaluated/`.
 - Default identifiers `__Context__` and `{Provider}Component`: set in `args/component_args.rs`.
 - Internal walkthrough (pipeline stages, synthesizing functions, corner cases, and the index of tests
   and snapshots): [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md).

@@ -312,11 +312,12 @@ differ in mutability") on the `#[cgp_auto_getter]` attribute. The reference, `&s
 would be to choose the conversion from the return type's mutability while keeping `get_field_mut`
 for the read. Until then, return `Option<&mut T>` from a `&mut self` getter, or take `&self`.
 
-`#[prefix(...)]` and `#[derive_delegate(...)]` are accepted on a `#[cgp_auto_getter]` trait and
-dropped without an error. The macro runs the same attribute collector as
-[`#[cgp_component]`](cgp_component.md) so that [`#[extend]`](../attributes/extend.md) and
-[`#[use_type]`](../attributes/use_type.md) apply, but it generates no component, so the two
-attributes that need one register nothing and report nothing. A getter that must live in a namespace
+`#[prefix(...)]`, `#[derive_delegate(...)]`, and [`#[derive_dyn]`](../attributes/derive_dyn.md)
+are accepted on a `#[cgp_auto_getter]` trait and dropped without an error. The macro runs the same
+attribute collector as [`#[cgp_component]`](cgp_component.md) so that
+[`#[extend]`](../attributes/extend.md) and [`#[use_type]`](../attributes/use_type.md) apply, but it
+generates no component, so the three attributes that need one register nothing and report
+nothing. A getter that must live in a namespace
 or dispatch per type is a [`#[cgp_getter]`](cgp_getter.md) component.
 
 ## Source

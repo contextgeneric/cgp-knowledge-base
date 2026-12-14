@@ -2,7 +2,7 @@
 
 The attribute modifiers (`#[uses]`, `#[use_type]`, `#[use_provider]`, `#[extend]`,
 `#[extend_where]`, `#[impl_generics]`, `#[handle_error]`, `#[handle_log]`, `#[derive_delegate]`,
-`#[prefix]`, and `#[default_impl]`) are
+`#[derive_dyn]`, `#[prefix]`, and `#[default_impl]`) are
 not standalone macros; each is an `#[…]` attribute that a host macro strips off its input, parses
 into an AST type, and folds into the code it generates. This directory documents one modifier per
 page: each page covers that modifier's AST types, what it parses from, and what it injects into its
@@ -35,6 +35,8 @@ Each modifier has its own page in this directory:
   log call.
 - [`#[derive_delegate]`](derive_delegate.md): generate a `UseDelegate` dispatcher provider impl for
   a component.
+- [`#[derive_dyn]`](derive_dyn.md): check a component, then generate its dyn-compatible trait, the
+  trait's `AsDyn` impl, and a `UseDyn` provider impl.
 - [`#[prefix]`](prefix.md): register a component into a namespace under a path prefix.
 - [`#[default_impl]`](default_impl.md): register a provider as a namespace's per-path default.
 
@@ -61,8 +63,9 @@ module type, as its [entrypoint document](../../entrypoints/cgp_module.md) descr
 The macros built on the component pipeline reuse `CgpComponentAttributes`: `#[cgp_type]` and
 `#[cgp_getter]` through `ItemCgpComponent::preprocess`, and `#[cgp_auto_getter]` by calling
 `CgpComponentAttributes::preprocess` directly. `#[cgp_auto_getter]` generates no component, so it
-applies `#[extend]` and `#[use_type]` but discards `#[prefix]` and `#[derive_delegate]` without an
-error, as its [entrypoint document](../../entrypoints/cgp_auto_getter.md#known-issues) records.
+applies `#[extend]` and `#[use_type]` but discards `#[prefix]`, `#[derive_delegate]`, and
+`#[derive_dyn]` without an error, as its
+[entrypoint document](../../entrypoints/cgp_auto_getter.md#known-issues) records.
 
 An unrecognized attribute is never an error: a collector that does not match an attribute's leading
 identifier pushes it back onto a `raw_attributes` list (or straight back onto the item, for the
@@ -77,10 +80,10 @@ attribute.
 ## Which host accepts which modifier
 
 Which modifiers a host accepts differs, because a modifier is only meaningful on the construct that
-can consume it: `#[derive_delegate]` needs a component's provider trait to dispatch,
-`#[default_impl]` needs a provider to register, and `#[extend_where]` needs a generated trait whose
-own `where` clause it can extend. A modifier therefore appears only in the collectors of the hosts
-that consume it:
+can consume it: `#[derive_delegate]` and `#[derive_dyn]` need a component's provider trait to
+generate a provider impl from, `#[default_impl]` needs a provider to register, and `#[extend_where]`
+needs a generated trait whose own `where` clause it can extend. A modifier therefore appears only in
+the collectors of the hosts that consume it:
 
 | Modifier | `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]` | `#[cgp_impl]` | `#[cgp_fn]` |
 |---|:---:|:---:|:---:|
@@ -90,6 +93,7 @@ that consume it:
 | `#[extend]` | ✓ | | ✓ |
 | `#[extend_where]` | | | ✓ |
 | `#[derive_delegate]` | ✓ | | |
+| `#[derive_dyn]` | ✓, rejected by `#[cgp_type]` and `#[cgp_getter]` | | |
 | `#[default_impl]` | | ✓ | |
 | `#[prefix]` | ✓ | | |
 | `#[impl_generics]` | | | ✓ |

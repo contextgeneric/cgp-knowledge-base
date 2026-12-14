@@ -57,16 +57,20 @@ described in the [entrypoint document](../entrypoints/cgp_component.md).
 ## `EvaluatedCgpComponent`
 
 `EvaluatedCgpComponent` is the final stage: the derived items plus the consumer trait, args, and
-attributes needed to render the provider impls. Its `to_items` step emits the five core items in a
+attributes needed to render the provider impls. Its `to_items` step first runs `check_dyn_component`
+on a component with [`#[derive_dyn]`](attributes/derive_dyn.md), then emits the five core items in a
 fixed order (consumer trait, consumer blanket impl, provider trait, provider blanket impl, marker
-struct) and then the provider impls:
+struct), `#[derive_dyn]`'s dyn-compatible trait and `AsDyn` impl through `to_dyn_items`, and then
+the provider impls:
 
 - the `UseContext` and `RedirectLookup` impls, always;
 - one `UseDelegate` impl per [`#[derive_delegate]`](attributes/derive_delegate.md) attribute;
+- the `UseDyn` impl of a `#[derive_dyn]` component, through `to_use_dyn_provider_impl`;
 - one namespace impl per [`#[prefix]`](attributes/prefix.md) attribute.
 
-The first three kinds each come paired with an `IsProviderFor` impl through `ItemProviderImpls`; the
-`#[prefix]` impl implements a namespace trait and has no pair.
+The first four kinds each come paired with an `IsProviderFor` impl through `ItemProviderImpls`; the
+`#[prefix]` impl implements a namespace trait and has no pair, and the `AsDyn` impl implements the
+dyn-compatible trait, which is not a provider trait, so it has none either.
 
 `to_items` emits the provider trait through `to_documented_provider_trait`, which adds the doc line
 naming the component key. The stored `provider_trait` field lacks that line, because the provider
@@ -88,6 +92,7 @@ impls copy its attributes; the
   - the argument types in `args/` (`raw.rs` and `component_args.rs`);
   - `ItemCgpComponent` in `item.rs`;
   - `PreprocessedCgpComponent` in `preprocessed/`, one file per derived item;
-  - `EvaluatedCgpComponent` in `evaluated/`, with the `UseContext` and `RedirectLookup` builders.
+  - `EvaluatedCgpComponent` in `evaluated/`, with the `UseContext` and `RedirectLookup` builders,
+    and `#[derive_dyn]`'s builders in `to_dyn_items.rs`.
 - The `self`/`Self` rewriting is done by the visitors in
   [cgp-macro-core/src/visitors/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/visitors/).

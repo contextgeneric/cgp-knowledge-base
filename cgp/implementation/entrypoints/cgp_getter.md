@@ -108,6 +108,11 @@ conversions, along with their mutable mirrors under a `&mut self` receiver
 [`#[cgp_auto_getter]`](cgp_auto_getter.md) treat a given signature identically. They differ only in
 the items they emit around the shared getter-method body.
 
+**`#[derive_dyn]` is rejected before any item is emitted.** The shared collector accepts it, so
+`ItemCgpGetter::to_items` checks the collected attributes first and fails with a spanned error on
+the trait's name, since a getter reads the context's field and a dyn value would have nothing to
+choose; see [asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md).
+
 ## Known issues
 
 The shared getter-method body has the defect recorded for
@@ -195,8 +200,10 @@ auto-getter entrypoint:
   rejects const, async, unsafe, and generic getter methods, a by-value `self` receiver, a `&mut`
   return under a `&self` receiver, an optional reference to a slice or a trait object, two
   associated types, and an associated type beside a second method, all checked by the shared field
-  parsing. No rejection test drives `cgp_getter` itself, so
-  its own "the `provider` key must be given" path for a trait not named `Has…` is untested.
+  parsing. No rejection test drives `cgp_getter`'s own "the `provider` key must be given" path for
+  a trait not named `Has…`, so it is untested.
+- [parser_rejections/derive_dyn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/derive_dyn.rs)
+  covers `#[derive_dyn]` on a `#[cgp_getter]` trait, with its message.
 
 ## Source
 
