@@ -121,9 +121,7 @@ The checks have unit tests in the `dyn_desugar` target of `cgp-macro-tests`, whi
 
 - [dyn_desugar/receivers_by_async.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dyn_desugar/receivers_by_async.rs)
   enumerates every class of receiver, with and without `async`, and accepts only `&self` and
-  `&'a self`.
-- [dyn_desugar/named_receiver_lifetime.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dyn_desugar/named_receiver_lifetime.rs)
-  accepts `&'a self`.
+  `&'a self`, the named lifetime included.
 - [dyn_desugar/typed_ref_receiver.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dyn_desugar/typed_ref_receiver.rs)
   rejects `self: &Self` with the message naming `&self`.
 - [dyn_desugar/generic_parameters.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dyn_desugar/generic_parameters.rs)
@@ -137,9 +135,9 @@ The checks have unit tests in the `dyn_desugar` target of `cgp-macro-tests`, whi
   accepts an associated type without parameters and rejects a generic associated type and an
   associated const.
 - [parser_rejections/derive_dyn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/derive_dyn.rs)
-  pins each rejection's message through the macro, a repeated attribute, and the attribute on
-  `#[cgp_type]` and `#[cgp_getter]`, and checks that the supported forms expand with the attribute
-  consumed.
+  pins each rejection's message through the macro, a repeated attribute, a malformed attribute,
+  and the attribute on `#[cgp_type]` and `#[cgp_getter]`, and checks that the supported forms
+  expand with the attribute consumed.
 
 The generated items have behavior tests in the `dyn_providers` target of `cgp-tests`:
 
