@@ -26,8 +26,8 @@ pub struct App {
 }
 ```
 
-The macro cannot tell the two async attributes apart by what they will emit, since it sees the
-`async fn` before either runs, so the mistake reaches the compiler as an
+The macro sees the `async fn` before either async attribute runs, so it cannot tell which one will
+desugar the method. The mistake therefore reaches the compiler as an
 [acceptable failure](../../implementation/writing-guide.md#documenting-failure-modes). CGP's
 `#[async_trait]` placed *above* `#[cgp_component]` runs first instead, and `#[derive_dyn]` rejects
 its `impl Future` return with a message naming the fix.
