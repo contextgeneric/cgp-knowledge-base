@@ -155,6 +155,11 @@ The generated items have behavior tests in the `dyn_providers` target of `cgp-te
   returns the stored provider's output through an associated type that the dyn type names.
 - [dyn_providers/lifetime_parameter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/lifetime_parameter.rs)
   serves every lifetime from one higher-ranked dyn value.
+- [dyn_providers/lifetime_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/lifetime_context.rs)
+  calls a dyn value from a context with a lifetime parameter that borrows for less than `'static`.
+- [dyn_providers/namespace_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/namespace_path.rs)
+  reaches a `UseDyn` entry wired at a `DefaultNamespace` path, for a component that `#[prefix]`
+  registers there.
 - [dyn_providers/type_parameter_with_open.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/type_parameter_with_open.rs)
   wires each type argument to its own field through `open`.
 - [dyn_providers/track_caller.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/track_caller.rs)
