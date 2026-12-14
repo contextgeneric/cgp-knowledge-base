@@ -443,8 +443,8 @@ the log through a second handle to the same `Arc`.
 provider whose field `App` lacks fails first where its value form becomes the trait object, as in
 `Arc::new(AsDyn::<P>::new())`. That `E0277` leads with the provider and its provider trait, as
 ``the trait bound `P: Notifier<App>` is not satisfied``, and names the missing field only in a
-`help:` note on the provider, as a truncated `HasField<Symbol<…>>` bound. The `#[check_providers]`
-check in Examples names the field in its headline instead on stable `rustc`, as an `E0277` on an
+`help:` note on the provider, as a truncated `HasField<Symbol<…>>` bound. On stable `rustc`, the
+`#[check_providers]` check in Examples names the field in its headline instead, as an `E0277` on an
 unsatisfied `App: HasField<Symbol<…>>` bound. The
 [check-trait failure](../../errors/checks/check-trait-failure.md) class pins both cases.
 

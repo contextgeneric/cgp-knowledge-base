@@ -83,12 +83,13 @@ impl, the other along a namespace lookup path.
 **Every method parameter must have a name of its own.** The forwarding impls (the consumer blanket
 impl, the provider blanket impl, the `UseContext` and `RedirectLookup` impls, any
 `#[derive_delegate]` impl, and `#[derive_dyn]`'s `AsDyn` and `UseDyn` impls) call the delegate with
-each parameter by name, read by `arg_to_ident`, through `signature_to_delegated_impl_item_fn` or,
-for `#[derive_dyn]`'s impls, `signature_to_qualified_call_impl_item_fn` (see [delegated-impl
-synthesis](../functions/derive/delegated_impls.md)), so a `_`, `ref value`, `pair @ (a, b)`, or
-destructuring parameter is rejected with a message on its pattern saying to name it, such as
-`_value`, and destructure inside a default body. A `mut value` parameter is forwarded by its name,
-with the `mut` left off the forwarding impls' signatures.
+each parameter by name. They read each name through `arg_to_ident` and build the call through
+`signature_to_delegated_impl_item_fn`, or, for `#[derive_dyn]`'s impls,
+`signature_to_qualified_call_impl_item_fn` (see [delegated-impl
+synthesis](../functions/derive/delegated_impls.md)). A `_`, `ref value`, `pair @ (a, b)`, or
+destructuring parameter is therefore rejected with a message on its pattern saying to name it, such
+as `_value`, and destructure inside a default body. A `mut value` parameter is forwarded by its
+name, with the `mut` left off the forwarding impls' signatures.
 
 A **supertrait** on the consumer trait is not kept as a supertrait on the provider trait; it is
 lowered to a bound on the context, and the same context bound is threaded onto every generated impl.
