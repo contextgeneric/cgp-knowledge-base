@@ -55,11 +55,11 @@ bound on that type (`Request: HasBasicAuthHeader<Self>`, with no `self` field to
 that must exist as a *named* trait other code depends on through `#[uses(HasName)]` or a supertrait;
 and a getter whose associated type is inferred from the field
 (`type Name; fn name(&self) -> &Self::Name;`) so the type stays abstract for callers. Both idioms
-share the same reference access rules (`AsRef::as_ref` for a `&str` or a slice, a plain `&T` by
-reference), and owned values are `Copy`-only by default: a bare owned implicit copies through
-`CopyField`, and a non-`Copy` owner names `#[implicit(CloneField)]`, while a getter trait's owned
-return copies through `copy_value` and needs `&T` for a borrowed value. The choice is only about
-whether an implicit argument can reach the value.
+share the same reference access rules: `AsRef::as_ref` for a `&str` or a slice, and a plain `&T` by
+reference. Owned values are `Copy`-only by default. A bare owned implicit copies through `CopyField`,
+and a non-`Copy` owner names `#[implicit(CloneField)]`. A getter trait's owned return copies through
+`copy_value` and needs `&T` for a borrowed value. The choice is only about whether an implicit
+argument can reach the value.
 
 Avoid [`#[cgp_getter]`](../reference/macros/cgp_getter.md) in ordinary code. It builds a full
 wireable component so the source field name can be chosen at wiring time through a

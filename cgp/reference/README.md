@@ -72,9 +72,9 @@ trait (and its mutable and provider-side mirrors) that all value injection stand
 [`Symbol!`](macros/symbol.md) type-level strings for named fields and [`Index`](types/index.md)
 type-level numbers for tuple fields. The default way to read such a field is an
 [`#[implicit]`](attributes/implicit.md) argument, which looks like an ordinary function parameter
-but is sourced from a same-named context field; its access rules (copied through `CopyField` for
-owned `Copy` values, `CloneField` for an opted-in clone, `.as_ref()` for `&str`, and the
-option/slice/mutable forms) live in its document.
+but is sourced from a same-named context field. Its access rules live in its document: owned `Copy`
+values copy through `CopyField`, an owned clone names `CloneField`, `&str` uses `.as_ref()`, and the
+option, slice, and mutable forms follow.
 
 A getter trait is the sparing alternative for the cases an implicit argument cannot reach: a field
 on another type, a named accessor other code requires, or a getter carrying an inferred associated

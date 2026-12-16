@@ -199,10 +199,10 @@ where
 shorthand stands for the type-level string the macro actually emits (for `width`,
 `Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<'h', Nil>>>>>>`). Each implicit binding
 reads its value by the argument's type. A bare owned value reads through `CopyField`'s
-`ValueGetter` impl, which requires its field type to be `Copy`; a named getter such as
+`ValueGetter` impl, which requires its field type to be `Copy`. A named getter such as
 `#[implicit(CloneField)] name: String` reads through its `ValueGetter` or `FieldGetter` impl with no
-conversion, and an argument typed `&str` goes through `.as_ref()`, while a borrowed `&Name` is taken
-by reference with no conversion. The `&str` argument is wider than the getter, which reads a `String`
+conversion. An argument typed `&str` goes through `.as_ref()`, while a borrowed `&Name` is taken by
+reference with no conversion. The `&str` argument is wider than the getter, which reads a `String`
 field: it borrows any field implementing `AsRef<str>`. The full set of forms, getters, and
 rejections is in [`#[implicit]`](../attributes/implicit.md).
 

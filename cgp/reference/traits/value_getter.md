@@ -1,7 +1,7 @@
 # `ValueGetter`
 
-`ValueGetter<Context, Tag>` reads a field's value by value through a getter provider. It is the
-trait behind `CopyField` and `CloneField`, and the bound an owned `#[implicit(GetterType)]` argument
+`ValueGetter<Context, Tag>` reads a field by value through a getter provider. It is the trait
+behind `CopyField` and `CloneField`, and the bound an owned `#[implicit(GetterType)]` argument
 generates.
 
 ## Purpose
@@ -39,7 +39,7 @@ the tag and reads its own path.
 
 A bare owned `#[implicit] x: T` argument defaults to [`CopyField`](../providers/copy_field.md), so
 it generates a `CopyField: ValueGetter<Self, Symbol!("x"), Value = T>` predicate. The provider
-requires `T: Copy`, checking that bound on the context's concrete field type where the function is
+requires `T: Copy`. The bound is checked on the context's concrete field type where the function is
 used, so an abstract type declared only `Clone` still works when a context wires it to a `Copy` type.
 
 A named getter replaces the default. `#[implicit(CloneField)] x: T` generates a

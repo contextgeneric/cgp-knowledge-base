@@ -47,8 +47,8 @@ so it is not in `cgp::macro_prelude`.
 A named getter applies no conversion beyond its own read: `#[implicit(CloneField)] x: T` binds the
 cloned `T`, and the context's field keeps its value after the body changes the clone. The `Clone`
 bound is checked through the provider's impl, so a non-`Clone` field fails at the call with the
-unmet `ValueGetter` bound, and a checked provider walks the chain through the inner `FieldGetter`
-to the missing field.
+unmet `ValueGetter` bound. A checked provider walks the chain through the inner `FieldGetter` to
+the missing field.
 
 A `&T` argument with a getter uses [`FieldGetter`](../traits/has_field.md) instead and borrows the
 field without cloning. A bare [`#[implicit]`](../attributes/implicit.md) argument of a non-`Copy`

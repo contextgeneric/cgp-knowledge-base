@@ -87,11 +87,10 @@ read. The reference forms are shared with [`#[cgp_auto_getter]`](../macros/cgp_a
 | `&[T]` | any `'static` value implementing `AsRef<[T]>` | `.as_ref()` |
 | [`MRef<'_, T>`](../types/mref.md) | `T` | wrapped as `MRef::Ref(…)` |
 
-A bare owned argument no longer clones its field. It reads through
-[`CopyField`](../providers/copy_field.md), whose `ValueGetter` impl requires the context's concrete
-field type to be `Copy`; an abstract type declared with only `Clone` still works when its context
-wires a `Copy` type. To read a `Clone`-only field by value, name
-[`CloneField`](../providers/clone_field.md), or take a borrow such as `&str` or `&[T]`. The
+A bare owned argument reads through [`CopyField`](../providers/copy_field.md), whose `ValueGetter`
+impl requires the context's concrete field type to be `Copy`. An abstract type declared with only
+`Clone` still works when its context wires a `Copy` type. To read a `Clone`-only field by value,
+name [`CloneField`](../providers/clone_field.md), or take a borrow such as `&str` or `&[T]`. The
 [v0.9.0 release notes](../../../releases/v0-9-0.md#breaking-changes) list the replacements.
 
 Each reference form has a mutable mirror, read through [`HasFieldMut`](../traits/has_field.md) and
@@ -253,9 +252,9 @@ method.
 
 In a [`#[cgp_module]`](../macros/cgp_module.md), the conflicting-field check keys a bare argument by
 its field name and a named getter by the getter's tokens and the field name. Two functions reading
-one field bare in different types fail the check, two named getters on one field pass because
-predicates on different getters cannot contradict each other, and a named getter whose getter tokens
-match another's is checked like a bare argument. A getter naming the function's generic parameter is
+one field bare in different types fail the check. Two named getters on one field pass because
+predicates on different getters cannot contradict each other. A named getter whose tokens match
+another's is checked like a bare argument. A getter naming the function's generic parameter is
 rejected, because the module's shared `where` clause cannot see that parameter.
 
 ## Examples
