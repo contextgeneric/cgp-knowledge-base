@@ -14,8 +14,8 @@ body reads, so a parameter on the trait would make every caller, and every trait
 declare the parameter and repeat its bounds for a type they never touch.
 
 `#[impl_generics(...)]` is the third placement. Its parameters land on the impl's generic list only,
-so the trait stays free of them, and the compiler infers each one from the `HasField<…, Value = T>`
-bound that an [`#[implicit]`](implicit.md) argument of that type produces. The result is a trait
+so the trait stays free of them, and the compiler infers each one from the field or getter bound
+that an [`#[implicit]`](implicit.md) argument of that type produces. The result is a trait
 that reads as "this works with any `name` field of a compatible type", without a trait parameter, a
 wiring line, or an associated-type declaration. It is the first form to reach for when a body needs
 a type it does not fix; [naming a type dependency](../../guides/naming-a-type-dependency.md) is the
@@ -47,9 +47,9 @@ comma-separated list.
 
 Every parameter must be pinned by the type of an implicit argument. Rust accepts a parameter on an
 impl only where the impl determines it, and the only place a `#[cgp_fn]` impl determines one is the
-`Value = T` associated-type binding of an implicit argument's field bound. `&Name` pins `Name`, and
-a nested position such as `&Pool<Db>` pins `Db`. A parameter absent from every implicit argument is
-rejected as unconstrained; see Known issues.
+`Value = T` associated-type binding of an implicit argument's field or getter bound. `&Name` pins
+`Name`, and a nested position such as `&Pool<Db>` pins `Db`. A parameter absent from every implicit
+argument is rejected as unconstrained; see Known issues.
 
 The list accepts a lifetime or a const parameter as well as a type parameter, because the parser
 reads Rust `GenericParam` productions. A const parameter is pinned like a type one, by a field type
@@ -155,7 +155,8 @@ contexts**, since the wired type is the data the greeting reads, and both traits
 `#[impl_generics(...)]` belongs to [`#[cgp_fn]`](../macros/cgp_fn.md), whose generics split it
 extends with a third placement, and to [`#[cgp_module]`](../macros/cgp_module.md) at the module
 level, for both of its impls. The parameter is pinned by an [`#[implicit]`](implicit.md) argument
-through the [`HasField`](../traits/has_field.md) bound it produces.
+through the [`HasField`](../traits/has_field.md) or [`ValueGetter`](../traits/value_getter.md) bound
+it produces.
 [`#[extend_where]`](extend_where.md) is the trait-side counterpart, a predicate on the trait's own
 parameters that callers must see, and [`#[uses]`](uses.md) is the other kind of private requirement,
 a trait bound on `Self`. When the type must be named in a signature or shared by two traits, the

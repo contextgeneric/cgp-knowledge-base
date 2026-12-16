@@ -87,14 +87,14 @@ pub fn rectangle_area<Scalar>(
     #[implicit] height: Scalar,
 ) -> Scalar
 where
-    Scalar: Mul<Output = Scalar> + Copy,
+    Scalar: Mul<Output = Scalar>,
 {
     width * height
 }
 ```
 
 Here `Scalar` appears on both `RectangleArea<Scalar>` (the trait) and its impl, while
-`Scalar: Mul<Output = Scalar> + Copy` appears only on the impl. A parameter that should exist on the
+`Scalar: Mul<Output = Scalar>` appears only on the impl. A parameter that should exist on the
 impl but not be a trait parameter can instead be written with the
 [`#[impl_generics(...)]`](../attributes/impl_generics.md) attribute, which adds generic parameters to
 the impl block alone:

@@ -28,18 +28,18 @@ generics, the attribute's parameters, and `syn::Generics::to_tokens` prints life
 lifetime declared in the attribute lands ahead of `__Context__` in the output. `to_item_trait` never
 consults the field, which is the whole point: the trait is emitted without the parameters.
 
-Nothing constrains the parameters except the `HasField<…, Value = T>` bounds the implicit arguments
-append to the impl's `where` clause, so a parameter absent from every implicit argument's type is
-rejected by the compiler as unconstrained. That and the two other compiler-deferred failures, a
-parameter named after the function and a parameter default, are on the
+Nothing constrains the parameters except the field or getter predicates the implicit arguments
+append to the impl's `where` clause, whose `Value = T` bindings pin them, so a parameter absent from
+every implicit argument's type is rejected by the compiler as unconstrained. That and the two other
+compiler-deferred failures, a parameter named after the function and a parameter default, are on the
 [host's page](../../entrypoints/cgp_fn.md#failure-modes).
 
 ## Tests
 
 - [generic_components/fn_impl_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/fn_impl_generics.rs)
   pins the expansion: the parameter on the impl with its inline bound, absent from the trait, and
-  pinned by the implicit argument's field bound; a second `#[cgp_fn]` then consumes the trait
-  through `#[uses]` and drives a runtime assertion.
+  pinned by the implicit argument's field or getter bound; a second `#[cgp_fn]` then consumes the
+  trait through `#[uses]` and drives a runtime assertion.
 - No library fixture pins the unconstrained-parameter (`E0207`), name-clash (`E0404`), or
   default-parameter rejections; each is a plain compiler error on the emitted impl.
 
