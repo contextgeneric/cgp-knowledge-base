@@ -127,7 +127,7 @@ trait the getter implements and whether a conversion applies:
 |---|---|---|
 | owned `T` | `CopyField: ValueGetter<Self, Tag, Value = T>`, read with `get_value` | `G: ValueGetter<Self, Tag, Value = T>`, read with `get_value` |
 | `&T` | `Self: HasField<Tag, Value = T>`, read with `get_field` | `G: FieldGetter<Self, Tag, Value = T>`, read with `get_field` |
-| every other reference form | today's conversion from the table above | rejected |
+| every other reference form | the conversion from the table above | rejected |
 
 A named getter applies no conversion: the argument's type is exactly what the getter provides. For
 an owned argument the getter implements [`ValueGetter`](../traits/value_getter.md), and for a `&T`

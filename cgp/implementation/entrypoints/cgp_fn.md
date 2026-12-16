@@ -128,9 +128,8 @@ inherited-visibility while the trait itself carries the `pub` the user wrote.
 
 **A malformed `#[implicit]` attribute and an unsupported getter are rejected.**
 `parse_implicit_attr` accepts a bare `#[implicit]` or one getter type, `#[implicit(G)]`, and returns
-a spanned error for
-an empty list or a name-value form, rather than leaving the stray attribute on the parameter to
-surface downstream as an obscure `cannot find attribute 'implicit'` error. `implicit_read` returns a
+a spanned error for an empty list or a name-value form, rather than leaving the stray attribute on
+the parameter to surface downstream as an obscure `cannot find attribute 'implicit'` error. `implicit_read` returns a
 getter rejection with its message when a named getter appears on `&str`, `&[T]`, `Option<&...>`,
 `MRef`, or a mutable form.
 

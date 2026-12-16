@@ -117,6 +117,9 @@ These constructs are the ones `ChainGetters` works with:
 - [`FieldGetter`](../traits/has_field.md): the trait it implements and composes, with `FieldMapper`
   from the same crate.
 - [`UseField`](use_field.md) and [`UseFieldRef`](use_field_ref.md): getters used as steps.
+- [`ValueGetter`](../traits/value_getter.md), [`CopyField`](copy_field.md), and
+  [`CloneField`](clone_field.md): wrap `ChainGetters` in `CopyField` or `CloneField` to read an
+  owned nested value, as in `#[implicit(CloneField<ChainGetters<...>>)] host: String`.
 - [`WithProvider`](with_provider.md): the adapter that wires it to a getter component.
 - [`Cons`](../types/cons.md) and [`Product!`](../macros/product.md): the list of steps.
 - [`#[cgp_getter]`](../macros/cgp_getter.md): defines the getter components it serves.

@@ -284,8 +284,8 @@ directory documents the zero-sized provider structs that appear in wiring (`UseF
 [traits/](traits/) directory documents the runtime traits that are *not* themselves components: the
 wiring traits (`DelegateComponent`, `IsProviderFor`, `CanUseComponent`), the field and type access
 traits (`HasField`, `ValueGetter`, `HasFields`), the extensible-data builder and extractor
-families, the
-type-level operations, the kind traits (`ErrorImplKind`, `DisplayImplKind`), and `LogValue`. The [types/](types/) directory documents the type-level building-block types
+families, the type-level operations, the kind traits (`ErrorImplKind`, `DisplayImplKind`), and
+`LogValue`. The [types/](types/) directory documents the type-level building-block types
 the rest of CGP is constructed from (`Field`, `Index`, the `Cons`/`Nil` product list, the
 `Either`/`Void` sum list, and the `Chars`/`PathCons` lists), with the formatted error message
 (`FormattedArguments`) and the logging details and levels.
