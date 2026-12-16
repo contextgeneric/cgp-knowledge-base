@@ -373,6 +373,12 @@ returns `Err`:
   [cgp-macro-core/src/types/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/implicits/).
 - Field-mode helpers:
   [cgp-macro-core/src/functions/field/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/field/).
+- Owned-read trait, providers, and copy helper:
+  [crates/core/cgp-field/src/traits/value_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/value_getter.rs),
+  [crates/core/cgp-field/src/impls/copy_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/copy_field.rs),
+  [crates/core/cgp-field/src/impls/clone_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/clone_field.rs),
+  and
+  [crates/core/cgp-field/src/functions/copy_value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/functions/copy_value.rs).
 - Companion-attribute parsing:
   [cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
 - Fragment construction: [parse_internal!](../macros/parse_internal.md).

@@ -149,6 +149,9 @@ These constructs are the ones `UseField` works with:
 - [`WithProvider`](with_provider.md): the adapter behind `WithField`.
 - [`UseFieldRef`](use_field_ref.md): borrows the field as another type through `AsRef`.
 - [`ChainGetters`](chain_getters.md): reads through nested contexts.
+- [`ValueGetter`](../traits/value_getter.md), [`CopyField`](copy_field.md), and
+  [`CloneField`](clone_field.md): wrap `UseField` in `CopyField` or `CloneField` to read an owned
+  value, as in `#[implicit(CloneField<UseField<Symbol!("first_name")>>)] name: String`.
 - [`UseType`](use_type.md): the counterpart for abstract types.
 
 ## Source
