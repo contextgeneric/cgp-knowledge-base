@@ -178,6 +178,9 @@ These constructs are the ones `UseContext` works with:
   provider to `UseContext`, as the [extensible shapes](../../../examples/extensible-shapes.md)
   example shows.
 - [`WithProvider`](with_provider.md): the adapter behind the `WithContext` alias.
+- [`ValueGetter`](../traits/value_getter.md), [`CopyField`](copy_field.md), and
+  [`CloneField`](clone_field.md): its `FieldGetter` impl supplies their default inner getter for
+  owned `#[implicit]` arguments.
 - [`RedirectLookup`](redirect_lookup.md): the other provider every component gets, which routes
   through a table instead of back to the context.
 - [`IsProviderFor`](../traits/is_provider_for.md): carries its dependency to the checks.
