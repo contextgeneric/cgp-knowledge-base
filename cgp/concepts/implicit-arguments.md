@@ -97,10 +97,11 @@ reach for whenever a provider simply needs a value from its context.
 
 A getter trait written with [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) is worth
 defining only in the cases an implicit argument cannot reach. Because an implicit argument reads
-only from the provider's own `self` and takes a plain `&T` by reference without cloning, it covers
-every same-context read, even a field several providers each consume, declared as the same implicit
-argument in each. A getter trait earns its keep in three situations it cannot handle: the field
-lives on a type *other* than the provider's context, so the getter is required as a `where` bound on
+only from the provider's own `self` and either borrows a `&T` without cloning or names `CloneField`
+for an owned `Clone` value, it covers every same-context read, even a field several providers each
+consume, declared as the same implicit argument in each. A getter trait earns its keep in three
+situations it cannot handle: the field lives on a type *other* than the provider's context, so the
+getter is required as a `where` bound on
 that type (`Request: HasBasicAuthHeader<Self>`, with no `self` field to read); the accessor must
 exist as a *named* trait other code depends on through `#[uses(HasName)]` or a supertrait; or the
 getter carries an associated type inferred from the field so the type stays abstract for callers.
