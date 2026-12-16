@@ -37,8 +37,8 @@ The macro moves through two stages:
   The traits take the companion attributes with module types in their trait form, as
   `Self::Amount`, and the impls take them as aliases over `Self` through
   `RewriteInImplPredicates`; each impl's predicates then pass `rewrite_self_projections`, so an
-  implicit argument's `HasField` bound names `Amount<Self>`. The private module and its glob
-  re-export follow.
+  implicit argument's `HasField` or getter predicate names `Amount<Self>`. The private module and
+  its glob re-export follow.
 
 ## Generated items
 
@@ -62,7 +62,9 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
   make the module types opaque in the private functions (`E0609`).
 - **Implicit arguments of one field:** two functions that read one field as different types would
   give the shared clause two equality bounds (`E0284`), so `reject_conflicting_implicit_fields`
-  rejects them; a `&str` or a `&[T]` argument asks only for a conversion and pins nothing.
+  rejects them. Bare arguments are keyed by the field name and named getters by the getter's tokens
+  and the field name, so predicates on different getters do not conflict; a `&str` or a `&[T]`
+  argument asks only for a conversion and pins nothing.
 - **`#[generics]`:** the traits take the parameters with their bounds and defaults, and the impls
   without the defaults, since an impl rejects a default. `ModuleTypeNames` keeps each parameter's
   kind: every module type takes the module's lifetimes, before its own, and the type and const
@@ -196,11 +198,12 @@ the generated docs and the `no_std` build. The rejections are pinned in
 [parser_rejections/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_module.rs),
 each with its message: a module without an inline body, each unsupported item kind, restricted
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
-lifetime of its own, implicit arguments that disagree on a field's type, an implicit argument that
-names a method generic, duplicate names, and each name collision, the hidden items' `__Context__`,
-a type's own lifetime or const named like a `#[generics]` one, and a `#[generics]` parameter named
+lifetime of its own, implicit arguments that disagree on a field's type through a bare read or one
+named getter, a getter that names a method generic, duplicate names, and each name collision, the
+hidden items' `__Context__`, a type's own lifetime or const named like a `#[generics]` one, and a
+`#[generics]` parameter named
 like an import in each import form included, with a test that runs the macro on the near miss of
-each.
+each; the passing two-getter case is pinned by `accepts_two_getters_on_one_field`.
 
 ## Source
 

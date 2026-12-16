@@ -164,15 +164,21 @@ pub trait RectangleArea: HasScalarType {
 
 impl<__Context__> RectangleArea for __Context__
 where
-    Self: HasField<Symbol!("width"), Value = <Self as HasScalarType>::Scalar>
-        + HasField<Symbol!("height"), Value = <Self as HasScalarType>::Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("width"), Value = <Self as HasScalarType>::Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("height"), Value = <Self as HasScalarType>::Scalar>,
     Self: HasScalarType,
 {
     fn rectangle_area(&self) -> <Self as HasScalarType>::Scalar {
         let width: <Self as HasScalarType>::Scalar =
-            self.get_field(PhantomData::<Symbol!("width")>).clone();
+            <CopyField as ValueGetter<Self, Symbol!("width")>>::get_value(
+                self,
+                PhantomData,
+            );
         let height: <Self as HasScalarType>::Scalar =
-            self.get_field(PhantomData::<Symbol!("height")>).clone();
+            <CopyField as ValueGetter<Self, Symbol!("height")>>::get_value(
+                self,
+                PhantomData,
+            );
         width * height
     }
 }
@@ -270,15 +276,21 @@ impl<__Context__, Types> RectangleArea<Types> for __Context__
 where
     <Types as HasScalarType>::Scalar:
         Mul<Output = <Types as HasScalarType>::Scalar> + Copy,
-    Self: HasField<Symbol!("width"), Value = <Types as HasScalarType>::Scalar>
-        + HasField<Symbol!("height"), Value = <Types as HasScalarType>::Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("width"), Value = <Types as HasScalarType>::Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("height"), Value = <Types as HasScalarType>::Scalar>,
     Types: HasScalarType,
 {
     fn rectangle_area(&self) -> <Types as HasScalarType>::Scalar {
         let width: <Types as HasScalarType>::Scalar =
-            self.get_field(PhantomData::<Symbol!("width")>).clone();
+            <CopyField as ValueGetter<Self, Symbol!("width")>>::get_value(
+                self,
+                PhantomData,
+            );
         let height: <Types as HasScalarType>::Scalar =
-            self.get_field(PhantomData::<Symbol!("height")>).clone();
+            <CopyField as ValueGetter<Self, Symbol!("height")>>::get_value(
+                self,
+                PhantomData,
+            );
         let res: <Types as HasScalarType>::Scalar = width * height;
         res
     }

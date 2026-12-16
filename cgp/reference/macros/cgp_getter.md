@@ -29,8 +29,8 @@ The macro is applied to a getter trait and accepts exactly the method forms
 [`#[cgp_auto_getter]`](cgp_auto_getter.md#syntax) does, because the two share one parser. Those are
 the `&self` and `&mut self` receivers, the typed-reference argument that reads a field of another
 type, the optional `PhantomData<T>` second argument, the return-type forms with their conversions,
-and the single associated type. That document describes each in full. The simplest form takes no
-argument:
+and the single associated type. That document describes each in full; owned returns are `Copy`-only
+through `copy_value`, and return `&T` for a non-`Copy` value. The simplest form takes no argument:
 
 ```rust
 #[cgp_getter]

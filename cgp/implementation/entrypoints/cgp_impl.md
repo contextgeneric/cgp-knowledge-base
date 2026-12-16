@@ -119,9 +119,10 @@ context's. Every other `Self` is rewritten to the context, including `Self::Erro
 `#[use_type]` and a `Self::CEILING` naming a const only the context has.
 
 The **companion attributes** are applied in `ItemCgpImpl::lower` before the provider rewrite:
-`#[implicit]` parameters are extracted from each signature and turned into `HasField` bounds on the
-context (and reads in the body), `#[uses(...)]` adds `Self` trait bounds and `#[use_provider(...)]`
-adds a bound on the named inner provider, completing its context argument, `#[use_type(...)]`
+`#[implicit]` parameters are extracted from each signature and turned into field or getter
+predicates on the context (and reads in the body), `#[uses(...)]` adds `Self` trait bounds and
+`#[use_provider(...)]` adds a bound on the named inner provider, completing its context argument,
+`#[use_type(...)]`
 imports an abstract type and rewrites its occurrences, and each `#[default_impl]` becomes a separate
 namespace-registration impl (`impl Namespace<__Components__> for Key`) emitted alongside the
 provider.
@@ -212,8 +213,11 @@ belong to this entrypoint:
   `impl<Context> FooProvider for Context`, showing the `Self`-to-provider swap, the leading-context
   insertion, and `&self` becoming `__context__: &Context`.
 - [implicit_arguments/cgp_impl_implicit.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_impl_implicit.rs):
-  `#[implicit]` arguments dropped from the signature and turned into `HasField` reads, with the
-  implicit `__Context__` inserted (the `for` clause omitted).
+  `#[implicit]` arguments dropped from the signature and turned into `CopyField`/`ValueGetter`
+  predicates and reads, with the implicit `__Context__` inserted (the `for` clause omitted).
+- [implicit_arguments/cgp_impl_implicit_getters.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_impl_implicit_getters.rs):
+  a provider combining bare and named implicit reads across four methods, pinning one `HasField`,
+  one `CopyField`, and one `CloneField` predicate with the repeated bare owned read de-duplicated.
 - [higher_order_providers/use_provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/use_provider_impl.rs):
   a generic higher-order provider `ScaledArea<Inner>` with `#[use_provider]` completing the inner
   provider's bound.
@@ -295,7 +299,12 @@ The behavioral tests confirm the lowered wiring works:
   and in a macro body.
 - [implicit_arguments/cgp_impl_implicit_generic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_impl_implicit_generic.rs)
   reads `#[implicit]` arguments as a provider's own generic `Scalar`, checked at `f64` through
-  `#[check_params]`.
+  `#[check_params]`; [cgp_impl_implicit_generic_no_copy.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_impl_implicit_generic_no_copy.rs)
+  does the same without a `Copy` bound on `Scalar`, pinning that `CopyField` checks `Copy` on the
+  concrete field type at the use.
+- [implicit_arguments/implicit_getter_owned.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/implicit_getter_owned.rs)
+  exercises `CloneField` in a provider and confirms the field stays intact after the body changes
+  the clone.
 - [implicit_arguments/implicit_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/implicit_context.rs)
   writes providers with no named context (`impl FooProvider { … }`), from a context-free one to ones
   with their own generics or a `HasName` dependency.

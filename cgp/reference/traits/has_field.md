@@ -18,8 +18,10 @@ style is the heart of CGP.
 
 The trait is small because the value-injection macros stand on it.
 [`#[derive(HasField)]`](../derives/derive_has_field.md) generates the impls from a struct's fields,
-and `#[cgp_auto_getter]`, `#[cgp_getter]` through [`UseField`](../providers/use_field.md), and
-`#[implicit]` arguments all desugar into `HasField` bounds and `get_field` calls.
+and `#[cgp_auto_getter]`, `#[cgp_getter]` through [`UseField`](../providers/use_field.md), and the
+reference forms of `#[implicit]` arguments desugar into `HasField` bounds and `get_field` calls.
+Bare owned `#[implicit]` arguments read through [`ValueGetter`](value_getter.md) instead, whose
+[`CopyField`](../providers/copy_field.md) default borrows the field through `FieldGetter`.
 
 ## Definition
 
@@ -70,6 +72,10 @@ pub trait MutFieldGetter<Context, Tag>: FieldGetter<Context, Tag> {
     fn get_field_mut(context: &mut Context, tag: PhantomData<Tag>) -> &mut Self::Value;
 }
 ```
+
+[`ValueGetter`](value_getter.md) is the by-value provider-side mirror used by owned
+`#[implicit]` arguments and its `CopyField` and `CloneField` providers. It is a plain trait beside
+`FieldGetter`, in `cgp::core::field::traits`.
 
 `MapField` and `FieldMapper` add a variant that borrows through a closure. They organize lifetime
 inference: chaining `context.get_field().get_field()` would otherwise force `Self::Value` to be
@@ -202,8 +208,10 @@ hand-written; `#[cgp_auto_getter]`, `#[cgp_getter]`, and `#[implicit]` arguments
 [`Symbol!`](../macros/symbol.md) for named fields and [`Index<N>`](../types/index.md) for tuple
 fields. The provider-side [`UseField`](../providers/use_field.md) provider is the wiring-side
 implementation of `FieldGetter` that `#[cgp_getter]` targets, and field access in general is the
-canonical example of [impl-side dependencies](../../concepts/impl-side-dependencies.md). For the
-whole-struct structural view rather than single-field access, see [`HasFields`](has_fields.md).
+canonical example of [impl-side dependencies](../../concepts/impl-side-dependencies.md). Owned
+reads use [`ValueGetter`](value_getter.md), with [`CopyField`](../providers/copy_field.md) and
+[`CloneField`](../providers/clone_field.md) as its providers. For the whole-struct structural view
+rather than single-field access, see [`HasFields`](has_fields.md).
 
 ## Known issues
 

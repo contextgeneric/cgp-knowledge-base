@@ -282,19 +282,25 @@ anyway.
 When the `for Context` clause is omitted, the only difference is that the inserted context parameter
 is `__Context__`. The earlier `RectangleAreaCalculator` example therefore desugars to the following,
 shown with `Symbol!` sugar in place of the `Symbol<5, Chars<'w', …>>` nest the macro writes out. Its
-two [`#[implicit]`](../attributes/implicit.md) arguments are lowered first: each becomes a `HasField`
-bound on the context and a `get_field` read at the top of the body, cloned because the argument is
-owned.
+two [`#[implicit]`](../attributes/implicit.md) arguments are lowered first: each becomes a
+`CopyField: ValueGetter` predicate and a `get_value` read at the top of the body, since the argument
+is bare and owned.
 
 ```rust
 impl<__Context__> AreaCalculator<__Context__> for RectangleAreaCalculator
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let width: f64 = __context__.get_field(PhantomData::<Symbol!("width")>).clone();
-        let height: f64 = __context__.get_field(PhantomData::<Symbol!("height")>).clone();
+        let width: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("width"),
+        >>::get_value(__context__, PhantomData);
+        let height: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("height"),
+        >>::get_value(__context__, PhantomData);
         width * height
     }
 }
@@ -302,8 +308,8 @@ where
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()>
     for RectangleAreaCalculator
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {
 }
 
@@ -367,7 +373,8 @@ impl AreaCalculator {
 
 The `#[implicit]` parameters are removed from the signature and replaced by reads of the `width` and
 `height` fields from the context, so the provider depends on
-`Self: HasField<Symbol!("width"), Value = f64>` and the matching `height` bound. The provider struct
+`CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>` and the matching `height`
+predicate. The provider struct
 `RectangleAreaCalculator` is defined by the `new` keyword. A concrete context then wires the
 component to this provider, checks the wiring, and uses it:
 

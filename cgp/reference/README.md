@@ -72,8 +72,9 @@ trait (and its mutable and provider-side mirrors) that all value injection stand
 [`Symbol!`](macros/symbol.md) type-level strings for named fields and [`Index`](types/index.md)
 type-level numbers for tuple fields. The default way to read such a field is an
 [`#[implicit]`](attributes/implicit.md) argument, which looks like an ordinary function parameter
-but is sourced from a same-named context field, and whose access rules (`.clone()` for owned,
-`.as_ref()` for `&str`, and the option/slice/mutable forms) live in its document.
+but is sourced from a same-named context field; its access rules (copied through `CopyField` for
+owned `Copy` values, `CloneField` for an opted-in clone, `.as_ref()` for `&str`, and the
+option/slice/mutable forms) live in its document.
 
 A getter trait is the sparing alternative for the cases an implicit argument cannot reach: a field
 on another type, a named accessor other code requires, or a getter carrying an inferred associated
@@ -282,7 +283,8 @@ directory documents the zero-sized provider structs that appear in wiring (`UseF
 `UseDelegate`, `UseContext`, and the rest), the values a context delegates a component to. The
 [traits/](traits/) directory documents the runtime traits that are *not* themselves components: the
 wiring traits (`DelegateComponent`, `IsProviderFor`, `CanUseComponent`), the field and type access
-traits (`HasField`, `HasFields`), the extensible-data builder and extractor families, the
+traits (`HasField`, `ValueGetter`, `HasFields`), the extensible-data builder and extractor
+families, the
 type-level operations, the kind traits (`ErrorImplKind`, `DisplayImplKind`), and `LogValue`. The [types/](types/) directory documents the type-level building-block types
 the rest of CGP is constructed from (`Field`, `Index`, the `Cons`/`Nil` product list, the
 `Either`/`Void` sum list, and the `Chars`/`PathCons` lists), with the formatted error message
@@ -461,6 +463,10 @@ context stores in a field.
 - [`UseFieldRef`](providers/use_field_ref.md): implement a getter by reading a field through
   `AsRef`/`AsMut`.
 - [`UseFields`](providers/use_fields.md): getter provider keyed by the method name.
+- [`CopyField`](providers/copy_field.md): copy a field through an inner getter, the default for bare
+  owned `#[implicit]` arguments.
+- [`CloneField`](providers/clone_field.md): clone a field through an inner getter, the opt-in
+  getter for owned `#[implicit]` arguments.
 - [`UseType`](providers/use_type.md): supply a concrete type for an abstract-type component.
 - [`UseDefault`](providers/use_default.md): marker provider selecting a component's default method
   bodies.
@@ -495,6 +501,8 @@ but must understand to read generated code.
   component.
 - [`HasField`](traits/has_field.md): tag-keyed field access (with `HasFieldMut` and the
   provider-side `FieldGetter`).
+- [`ValueGetter`](traits/value_getter.md): by-value field access through a getter provider, with
+  `CopyField` and `CloneField`.
 - [`OptionAsRef`](traits/option_as_ref.md): borrows the value inside an `Option` as a `&T`, the bound
   an `Option<&str>` implicit argument generates.
 - [`HasFields`](traits/has_fields.md): the whole-shape field representation and its conversions.

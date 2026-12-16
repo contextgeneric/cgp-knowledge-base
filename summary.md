@@ -124,8 +124,9 @@ it stale.
   each a `CanFilterLog` check and a `CanLog` call.
 - [impl_generics.md](cgp/reference/attributes/impl_generics.md) — declare a generic parameter on a
   `#[cgp_fn]` impl alone, inferred from the field an implicit argument reads.
-- [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a same-named
-  context field, with the clone/`as_ref`/option/slice/`MRef`/mutable access rules.
+- [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a
+  context field, with `CopyField`/`CloneField` getters, owned copy-only reads, and
+  `as_ref`/option/slice/`MRef`/mutable access rules.
 - [prefix.md](cgp/reference/attributes/prefix.md) — register a component into a namespace under a
   type-level path prefix, from the component's own trait.
 - [use_provider.md](cgp/reference/attributes/use_provider.md) — complete an inner provider's bound in
@@ -182,6 +183,10 @@ it stale.
   `#[derive_dyn]` component's dyn-compatible trait and is `Send` and `Sync` for every provider.
 - [chain_getters.md](cgp/reference/providers/chain_getters.md) — compose getters to reach a field on a
   nested context.
+- [clone_field.md](cgp/reference/providers/clone_field.md) — clone a field through an inner getter,
+  the opt-in getter for owned `#[implicit]` arguments.
+- [copy_field.md](cgp/reference/providers/copy_field.md) — copy a field through an inner getter, the
+  default getter for bare owned `#[implicit]` arguments.
 - [dispatch_combinators.md](cgp/reference/providers/dispatch_combinators.md) — the variant-matching
   and record-assembling routing providers.
 - [error_providers.md](cgp/reference/providers/error_providers.md) — `RaiseFrom`, `ReturnError`,
@@ -234,6 +239,8 @@ it stale.
 - [has_builder.md](cgp/reference/traits/has_builder.md) — the incremental-builder trait family.
 - [has_field.md](cgp/reference/traits/has_field.md) — tag-keyed field access, with `HasFieldMut` and
   the provider-side `FieldGetter`.
+- [value_getter.md](cgp/reference/traits/value_getter.md) — by-value field access through a getter
+  provider, with `CopyField` and `CloneField`.
 - [option_as_ref.md](cgp/reference/traits/option_as_ref.md) — borrows the value inside an `Option` as a `&T`, the bound an `Option<&str>` implicit argument generates.
 - [has_fields.md](cgp/reference/traits/has_fields.md) — the whole-shape field representation and its
   conversions.

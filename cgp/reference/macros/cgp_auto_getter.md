@@ -14,8 +14,9 @@ declare the accessor as an ordinary trait method, `fn name(&self) -> &str;`, and
 
 Prefer an [`#[implicit]`](../attributes/implicit.md) argument, and declare a getter trait only when
 an implicit argument cannot do the job. An implicit argument reads a field of the provider's own
-context with the same `HasField` bound and the same access rules a getter uses, but needs no
-separate trait. It covers the common case directly, including a field that several providers read. A
+context with the same reference access rules a getter uses and `CopyField`/`CloneField` getters for
+owned values, but needs no separate trait. It covers the common case directly, including a field
+that several providers read. A
 getter trait is worth declaring in three cases an implicit argument cannot reach:
 
 - **A field on another type.** A getter such as `HasBasicAuthHeader` reads from a request or payload
@@ -72,7 +73,11 @@ recognized forms are these:
 | `Option<&str>` | `Option<String>` | `.option_as_ref()` |
 | `&[T]` | any `'static` value implementing `AsRef<[T]>` | `.as_ref()` |
 | [`MRef<'_, T>`](../types/mref.md) | `T` | wrapped as `MRef::Ref(…)` |
-| an owned type (a path, tuple, or array) | the same type | `.clone()` |
+| an owned type (a path, tuple, or array) | the same type | `copy_value` (requires `Copy`) |
+
+An owned return is `Copy`-only: the body copies the field through `copy_value`, so a getter trait
+that declares an owned non-`Copy` return fails at the trait definition with an `E0277` naming
+`Copy`. Return `&T` instead when the value is only borrowed. A getter has no `CloneField` opt-in.
 
 A `&mut self` getter reads the field through `get_field_mut`, so its bound is on
 [`HasFieldMut`](../traits/has_field.md) rather than `HasField`, and each reference form has a
@@ -290,7 +295,8 @@ These constructs are the ones `#[cgp_auto_getter]` relates to:
   [`UseField`](../providers/use_field.md) provider so the field name can differ from the method name
   and the getter can vary per context.
 - [`#[implicit]`](../attributes/implicit.md): the preferred way to read a field of the provider's
-  own context, with the same access rules.
+  own context, with the same reference access rules and `CopyField`/`CloneField` getters for owned
+  values.
 - [`#[derive(HasField)]`](../derives/derive_has_field.md): generates the per-field `HasField` impls,
   keyed by [`Symbol!`](symbol.md), that the blanket impl reads.
 - [`#[cgp_type]`](cgp_type.md): the dedicated abstract-type component, which the associated-type

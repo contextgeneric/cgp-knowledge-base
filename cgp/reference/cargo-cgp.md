@@ -153,15 +153,17 @@ pub trait RectangleArea {
 }
 impl<__Context__> RectangleArea for __Context__
 where
-    Self: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<Self, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<Self, Symbol!("height"), Value = f64>,
 {
     fn rectangle_area(&self) -> f64 {
-        let width: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("width")>),
+        let width: f64 = <CopyField as ValueGetter<Self, Symbol!("width")>>::get_value(
+            self,
+            ::core::marker::PhantomData,
         );
-        let height: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("height")>),
+        let height: f64 = <CopyField as ValueGetter<Self, Symbol!("height")>>::get_value(
+            self,
+            ::core::marker::PhantomData,
         );
         width * height
     }
@@ -169,8 +171,8 @@ where
 ```
 
 Reading that answers two questions at once: what the trait `#[cgp_fn]` generated looks like, and
-what the `#[implicit]` arguments turned into: a `HasField` bound per argument and a `get_field` call
-that clones the value.
+what the `#[implicit]` arguments turned into: a `CopyField: ValueGetter` predicate per bare owned
+argument and a `get_value` call.
 
 **It expands exactly one target**, so a package with both a library and a binary needs `--lib` or
 `--bin NAME`; without one, cargo declines with *"extra arguments to `rustc` can only be passed to

@@ -101,7 +101,7 @@ than one associated type, or an associated type alongside more than one method, 
 field parsing.
 
 **The return-type shorthands are shared with the auto-getter.** The `&str`-reads-`String`,
-`Option<&T>`-reads-`Option<T>`, `&[T]`-reads-`AsRef<[T]>`, `MRef<'_, T>`, and owned-`.clone()`
+`Option<&T>`-reads-`Option<T>`, `&[T]`-reads-`AsRef<[T]>`, `MRef<'_, T>`, and owned-`copy_value`
 conversions, along with their mutable mirrors under a `&mut self` receiver
 (`&mut [T]`-reads-`AsMut<[T]>`, `Option<&mut T>` via `.as_mut()`, `Option<&mut str>` via
 `.as_deref_mut()`), all come from the shared field-mode parsing, so `#[cgp_getter]` and
@@ -130,8 +130,8 @@ belong to this entrypoint:
 - [getters/string.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/string.rs):
   the canonical full expansion: a `&str` getter over a `String` field, showing all five component
   items plus the `UseContext`, `RedirectLookup`, `UseFields`, `UseField`, and `WithProvider` impls.
-- [getters/clone.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/clone.rs):
-  an owned return `.clone()`d out by value.
+- [getters/copy.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/copy.rs):
+  an owned return copied out by value through `copy_value`.
 - [getters/mref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mref.rs):
   an `MRef<'_, String>` return wrapping the borrow in `MRef::Ref`.
 - [getters/option.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/option.rs):
@@ -180,12 +180,12 @@ files carry the behavioral checks:
   [getters/assoc_type_self_referential.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/assoc_type_self_referential.rs)
   confirm that wiring `UseField<Symbol!("first_name")>` makes the getter read a field whose name
   differs from the method.
-- [getters/clone.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/clone.rs),
+- [getters/copy.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/copy.rs),
   [getters/mref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mref.rs),
   [getters/option.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/option.rs),
   and
   [getters/slice.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/slice.rs)
-  verify each return-type shorthand at run time.
+  verify each return-type shorthand at run time; `copy.rs` checks the `copy_value` call.
 - [getters/mut_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mut_getter.rs)
   mutates the context through a `&mut self` getter wired to `UseField`, confirming the mutable
   provider impls resolve;

@@ -165,7 +165,7 @@ pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) ->
 
 the macro produces the trait, with the `#[implicit]` parameters stripped from the signature, followed
 by the blanket impl over the reserved context type `__Context__`. The implicit parameters become
-`HasField` bounds on the impl and `get_field` bindings at the top of the body:
+field or getter predicates on the impl and read bindings at the top of the body:
 
 ```rust
 /// The trait for the `rectangle_area` operation.
@@ -176,12 +176,18 @@ pub trait RectangleArea {
 
 impl<__Context__> RectangleArea for __Context__
 where
-    Self: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<Self, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<Self, Symbol!("height"), Value = f64>,
 {
     fn rectangle_area(&self) -> f64 {
-        let width: f64 = self.get_field(PhantomData::<Symbol!("width")>).clone();
-        let height: f64 = self.get_field(PhantomData::<Symbol!("height")>).clone();
+        let width: f64 = <CopyField as ValueGetter<Self, Symbol!("width")>>::get_value(
+            self,
+            PhantomData,
+        );
+        let height: f64 = <CopyField as ValueGetter<Self, Symbol!("height")>>::get_value(
+            self,
+            PhantomData,
+        );
 
         width * height
     }
@@ -192,15 +198,18 @@ where
 `#[cgp_component]` uses, and references to it inside the impl appear as `Self`. The `Symbol!("...")`
 shorthand stands for the type-level string the macro actually emits (for `width`,
 `Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<'h', Nil>>>>>>`). Each implicit binding
-applies the conversion [`#[cgp_auto_getter]`](cgp_auto_getter.md) applies to the same type: an owned
-value gets a trailing `.clone()`, an argument typed `&str` goes through `.as_ref()`, and a borrowed
-`&Name` is taken by reference with no conversion. The `&str` argument is wider than the getter,
-which reads a `String` field: it borrows any field implementing `AsRef<str>`. The full set of forms,
-including options, slices, and mutable borrows, is in [`#[implicit]`](../attributes/implicit.md).
+reads its value by the argument's type. A bare owned value reads through `CopyField`'s
+`ValueGetter` impl, which requires its field type to be `Copy`; a named getter such as
+`#[implicit(CloneField)] name: String` reads through its `ValueGetter` or `FieldGetter` impl with no
+conversion, and an argument typed `&str` goes through `.as_ref()`, while a borrowed `&Name` is taken
+by reference with no conversion. The `&str` argument is wider than the getter, which reads a `String`
+field: it borrows any field implementing `AsRef<str>`. The full set of forms, getters, and
+rejections is in [`#[implicit]`](../attributes/implicit.md).
 
 Generics and the `where` clause expand according to the split described above. Given the `Scalar`
 example, the generic goes on both trait and impl, while the function's `where` bound stays on the
-impl, ahead of the implicit `HasField` bounds:
+impl, ahead of the implicit predicates; the author does not need `Scalar: Copy`, since `CopyField`
+checks `Copy` on the context's concrete field type at the use:
 
 ```rust
 /// The trait for the `rectangle_area` operation.
@@ -211,9 +220,9 @@ pub trait RectangleArea<Scalar> {
 
 impl<__Context__, Scalar> RectangleArea<Scalar> for __Context__
 where
-    Scalar: Mul<Output = Scalar> + Copy,
-    Self: HasField<Symbol!("width"), Value = Scalar>
-        + HasField<Symbol!("height"), Value = Scalar>,
+    Scalar: Mul<Output = Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("width"), Value = Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("height"), Value = Scalar>,
 {
     fn rectangle_area(&self) -> Scalar { /* ... */ }
 }
@@ -236,7 +245,7 @@ accepted there alongside a bounded type parameter.
    followed by the bounds its magic methods need, in the order of the calls, when there are any;
 5. a single `Self: …` predicate joining the filter and logger bounds of `#[handle_log]`'s magic
    macros, in the order of the calls, when there are any;
-6. the implicit-argument `HasField` bounds;
+6. the implicit arguments' joined `HasField` bounds and their getter predicates;
 7. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order, with
    `#[handle_error]`'s `HasErrorType` import, when it adds one, among the `#[use_type]` ones.
 
@@ -288,10 +297,10 @@ fn report(rect: &Rectangle) {
 }
 ```
 
-Because `Rectangle` derives `HasField` and carries `width`, `height`, and `scale_factor`, it
-satisfies the `HasField` bounds on both generated impls, so `rect.rectangle_area()` and
-`rect.scaled_rectangle_area()` both resolve directly through the blanket impls. There is no
-`delegate_components!` block anywhere in this example.
+Because `Rectangle` derives `HasField` and carries `Copy` `f64` fields `width`, `height`, and
+`scale_factor`, it satisfies the `CopyField` predicates on both generated impls, so
+`rect.rectangle_area()` and `rect.scaled_rectangle_area()` both resolve directly through the blanket
+impls. There is no `delegate_components!` block anywhere in this example.
 
 ## Related constructs
 

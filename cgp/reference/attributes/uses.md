@@ -87,7 +87,7 @@ fn scaled_rectangle_area(&self, #[implicit] scale_factor: f64) -> f64 {
 ```
 
 the second definition's trait is unchanged, and its impl gains a `Self: RectangleArea` predicate
-beside the `HasField` bound of the implicit `scale_factor` argument:
+beside the getter predicate of the implicit `scale_factor` argument:
 
 ```rust
 pub trait ScaledRectangleArea {
@@ -97,11 +97,14 @@ pub trait ScaledRectangleArea {
 impl<__Context__> ScaledRectangleArea for __Context__
 where
     Self: RectangleArea,
-    Self: HasField<Symbol!("scale_factor"), Value = f64>,
+    CopyField: ValueGetter<Self, Symbol!("scale_factor"), Value = f64>,
 {
     fn scaled_rectangle_area(&self) -> f64 {
         let scale_factor: f64 =
-            self.get_field(PhantomData::<Symbol!("scale_factor")>).clone();
+            <CopyField as ValueGetter<Self, Symbol!("scale_factor")>>::get_value(
+                self,
+                PhantomData,
+            );
 
         self.rectangle_area() * scale_factor * scale_factor
     }

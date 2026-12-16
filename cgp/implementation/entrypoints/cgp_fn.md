@@ -52,9 +52,9 @@ lands, and the trait carries a `#[doc]` line naming the operation; when the func
 method gets one too, so a crate that enables `missing_docs` reports neither.
 
 The interesting transform is what happens to an `#[implicit]` argument. The argument is removed from
-the method signature entirely, its field is required as a `HasField` bound on the impl, and a `let`
-binding that reads the field is spliced onto the front of the body so the original body sees the
-name unchanged:
+the method signature entirely, its field or getter is required as a predicate on the impl, and a
+`let` binding that reads the value is spliced onto the front of the body so the original body sees
+the name unchanged:
 
 ```rust
 // input
@@ -80,21 +80,24 @@ where
 }
 ```
 
-The conversion applied to each binding is chosen by the argument's type, following the same
-field-mode rules the getter macros use: a `&str` argument reads any `AsRef<str>` field and appends
-`.as_ref()`, an owned value (a path type, tuple, or array) appends `.clone()`, an `Option<&T>` reads
-an `Option<T>` field and appends `.as_ref()`, an `Option<&str>` reads any `Option<U>` whose `U`
-implements `AsRef<str>` and appends `.option_as_ref()`, an `&[T]` reads an `AsRef<[T]>` field and
-appends `.as_ref()`, and a plain
-`&T` is taken by reference with no conversion. Each reference mode has a mutable mirror selected by
-a `&mut` in the argument's type: a `&mut T` reads through `HasFieldMut`/`get_field_mut`; a
-`&mut [T]` reads an `AsMut<[T]>` field and appends `.as_mut()`; an `Option<&mut T>` reads an
-`Option<T>` field and appends `.as_mut()`; an `Option<&mut str>` appends `.as_deref_mut()`. Every
-mutable read requires a `&mut self` receiver, while every immutable argument reads through
-`HasField`/`get_field` regardless of the receiver. The slice and option modes are keyed off the
-*argument's own* reference, not the receiver's, so an immutable `&[T]` keeps its shared `AsRef<[T]>`
-bound even under a `&mut self` receiver rather than being forced mutable. These modes are shared
-with `#[cgp_auto_getter]` and `#[cgp_getter]` through the
+The read is decided by `implicit_read` in `types/implicits/read.rs`. A bare owned value becomes a
+`CopyField: ValueGetter<Self, Tag, Value = T>` predicate and a `get_value` binding, checked by
+`CopyField`'s `Value` type. A named getter, `#[implicit(G)]`, becomes a `G: ValueGetter` predicate
+for an owned argument or a `G: FieldGetter` predicate for a `&T`, with no conversion; the binding
+calls the matching trait method. A bare reference argument keeps the `HasField` bound and the
+field-mode conversion, chosen as the getter macros choose it: a `&str` argument reads any
+`AsRef<str>` field and appends `.as_ref()`, an `Option<&T>` reads an `Option<T>` field and appends
+`.as_ref()`, an `Option<&str>` reads any `Option<U>` whose `U` implements `AsRef<str>` and appends
+`.option_as_ref()`, an `&[T]` reads an `AsRef<[T]>` field and appends `.as_ref()`, and a plain `&T`
+is taken by reference with no conversion. Each reference mode has a mutable mirror selected by a
+`&mut` in the argument's type: a `&mut T` reads through `HasFieldMut`/`get_field_mut`; a `&mut [T]`
+reads an `AsMut<[T]>` field and appends `.as_mut()`; an `Option<&mut T>` reads an `Option<T>` field
+and appends `.as_mut()`; an `Option<&mut str>` appends `.as_deref_mut()`. Every mutable read
+requires a `&mut self` receiver, while every immutable argument reads through `HasField`/`get_field`
+regardless of the receiver. The slice and option modes are keyed off the *argument's own* reference,
+not the receiver's, so an immutable `&[T]` keeps its shared `AsRef<[T]>` bound even under a
+`&mut self` receiver rather than being forced mutable. These reference modes are shared with
+`#[cgp_auto_getter]` and `#[cgp_getter]` through the
 [field-parsing helpers](../asts/cgp_getter.md); the difference is only where the read lands: a
 prepended `let` in the body here, a getter-method body there.
 
@@ -105,9 +108,10 @@ function's `<...>` list is copied onto both the generated trait and the impl, wh
 own `where` clause is treated as an impl-side dependency and lands only on the impl, hidden from the
 trait interface. The impl's `where` clause is assembled in a fixed order: the function's own clause,
 then one `Self:` predicate carrying the `#[extend]` bounds followed by the `#[uses]` bounds, then
-the `#[extend_where]` predicates, then the implicit `HasField` bounds, and last the predicates
-`#[use_type]` and `#[use_provider]` add. User-declared bounds therefore come first, but field bounds
-are not the last entries when an abstract type or a provider is imported.
+the `#[extend_where]` predicates, then the implicit arguments' joined `HasField` bounds and their
+getter predicates, and last the predicates `#[use_type]` and `#[use_provider]` add. User-declared
+bounds therefore come first, but field bounds are not the last entries when an abstract type or a
+provider is imported.
 
 **The companion attributes are layered into the same two items.** `#[uses(Trait)]` and
 `#[extend(Trait)]` each push a `Self: Trait` predicate onto the impl; `#[extend(Trait)]`
@@ -122,11 +126,13 @@ trait and the impl.
 `ItemFn` and re-applies it to the generated trait, so the emitted method inside the trait is always
 inherited-visibility while the trait itself carries the `pub` the user wrote.
 
-**A malformed `#[implicit]` attribute is rejected at extraction.** `#[implicit]` is recognized only
-as a bare `Meta::Path`; the extraction pass additionally checks for an `implicit`-named attribute in
-any other form (`#[implicit(...)]` or `#[implicit = ...]`) and returns a spanned error, rather than
-leaving the stray attribute on the parameter to surface downstream as an obscure
-`cannot find attribute 'implicit'` error.
+**A malformed `#[implicit]` attribute and an unsupported getter are rejected.**
+`parse_implicit_attr` accepts a bare `#[implicit]` or one getter type, `#[implicit(G)]`, and returns
+a spanned error for
+an empty list or a name-value form, rather than leaving the stray attribute on the parameter to
+surface downstream as an obscure `cannot find attribute 'implicit'` error. `implicit_read` returns a
+getter rejection with its message when a named getter appears on `&str`, `&[T]`, `Option<&...>`,
+`MRef`, or a mutable form.
 
 **A mutable implicit argument must be the only implicit argument.** The `field_mut` of each argument
 follows the argument's own type, not the receiver: it is set from a `&mut` in the type, whether the
@@ -206,7 +212,7 @@ belong to this entrypoint:
   via `HasField` with `AsRef::as_ref` applied.
 - [implicit_arguments/cgp_fn_custom_trait_name.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_custom_trait_name.rs):
   `#[cgp_fn(CanCalculateRectangleArea)]` overrides the generated trait name; two owned `f64`
-  implicits each `.clone()`d.
+  implicits each lowered to a `CopyField: ValueGetter` predicate and `get_value` binding.
 - [implicit_arguments/cgp_fn_mutable.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_mutable.rs):
   `&mut self` with a mutable implicit argument, reading through `HasFieldMut`/`get_field_mut`.
 - [implicit_arguments/cgp_fn_mut_self_immutable.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_mut_self_immutable.rs):
@@ -226,11 +232,17 @@ belong to this entrypoint:
   a mutable `Option<&mut u8>` implicit, reading an `Option<u8>` field through `HasFieldMut` with a
   `get_field_mut(...).as_mut()` read that yields `Option<&mut u8>`.
 - [implicit_arguments/cgp_fn_owned_tuple.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_owned_tuple.rs):
-  an owned, non-path implicit (a tuple) read by value with `.clone()` and a `Value = (f64, f64)`
-  bound, showing owned types beyond path types are accepted.
+  an owned, non-path implicit (a tuple) read by value through `CopyField`'s `ValueGetter` bound,
+  showing owned types beyond path types are accepted.
 - [implicit_arguments/cgp_fn_option_str.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_option_str.rs):
   an `Option<&str>` implicit backed by an `Option<String>` field and read with
   `OptionAsRef::option_as_ref`, composing the `&str` and option modes.
+- [implicit_arguments/cgp_fn_implicit_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_implicit_getter.rs):
+  an owned getter argument `#[implicit(CloneField)] name: String` lowered to a
+  `CloneField: ValueGetter` predicate and a `get_value` binding.
+- [implicit_arguments/cgp_fn_implicit_borrow.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_implicit_borrow.rs):
+  a borrowed getter argument `#[implicit(UseField<Symbol!("first_name")>)] name: &String` lowered
+  to a `UseField<…>: FieldGetter` predicate and a `get_field` binding with no conversion.
 - [implicit_arguments/cgp_fn_calling_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_calling_fn.rs):
   one `#[cgp_fn]` trait depending on another through an explicit `where Self:` bound.
 - [implicit_arguments/cgp_fn_multi_and_use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_multi_and_use_type.rs):
@@ -311,6 +323,20 @@ compile of the file is itself the wiring check. The runtime assertions worth cal
   checks an `MRef<'_, T>` implicit, the one reference-shaped mode with no mutable mirror: it reads a
   plain `T` field, wraps the borrow as `MRef::Ref(..)`, and stays a shared `HasField` read even
   under a `&mut self` receiver, which the second function in the file pins.
+- [implicit_arguments/owned_copy.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/owned_copy.rs)
+  reads `f64` and tuple fields through bare owned implicits in `#[cgp_fn]` and `#[cgp_impl]`.
+- [implicit_arguments/owned_copy_clone_concern.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/owned_copy_clone_concern.rs)
+  confirms `CopyField` copies a `Copy` field whose hand-written `Clone` impl returns another value.
+- [implicit_arguments/cgp_fn_mut_self_owned.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_mut_self_owned.rs)
+  confirms a bare owned read works under a `&mut self` receiver.
+- [implicit_arguments/implicit_getter_owned.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/implicit_getter_owned.rs)
+  confirms `CloneField` clones an owned field and leaves the stored value intact in `#[cgp_fn]` and
+  `#[cgp_impl]`.
+- [implicit_arguments/implicit_getter_paths.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/implicit_getter_paths.rs)
+  confirms named getters read renamed and nested fields through `UseField` and `ChainGetters`.
+- The `implicit_read` target,
+  [implicit_read/mod.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_read/mod.rs),
+  checks `implicit_read`'s getter table exhaustively for every form with and without a getter.
 - The `error_handling` target runs `#[handle_error]` functions end to end, including where their
   errors record their location and when a message's arguments run;
   [asts/attributes/handle_error.md](../asts/attributes/handle_error.md#tests) indexes its files.
@@ -319,14 +345,14 @@ The failure cases pin the inputs `#[cgp_fn]` refuses during expansion, each asse
 returns `Err`:
 
 - [parser_rejections/cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_fn.rs)
-  covers an implicit argument on a function with no `self` receiver, a `mut` binding pattern on an
-  implicit argument, a `&mut` implicit argument that is not the sole implicit (which would borrow
-  the context mutably and again at once), a malformed `#[implicit]` attribute carrying arguments
-  (`#[implicit(...)]` or `#[implicit = ...]`), the two mutable-reference forms under a `&self`
-  receiver (a `&mut [T]` slice and an `Option<&mut T>`), each of which reads through `get_field_mut`
-  and so requires `&mut self`, and an `Option<&[u8]>` argument, rejected with its message because it
-  would read an unsized `Option<[u8]>` field. It also pins the raw-function-name panic from Known
-  issues, as a `#[should_panic]` test rather than a rejection.
+  covers an implicit argument on a function that lacks a `self` receiver, a `mut` binding pattern
+  on an implicit argument, a `&mut` implicit argument that is not the sole implicit (which would
+  borrow the context mutably and again at once), an empty `#[implicit()]` and a name-value
+  `#[implicit = ...]` attribute, the two mutable-reference forms under a `&self` receiver (a
+  `&mut [T]` slice and an `Option<&mut T>`), each of which reads through `get_field_mut` and so
+  requires `&mut self`, an `Option<&[u8]>` argument, and a named getter on each unsupported form
+  (`&mut`, `&str`, `&[T]`, `Option<&T>`, and `MRef`), each with its message. It also pins the
+  raw-function-name panic from Known issues, as a `#[should_panic]` test rather than a rejection.
 - [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   covers the magic-method calls `#[handle_error]` rejects and a second `#[handle_error]`, each with
   its message.
@@ -341,8 +367,10 @@ returns `Err`:
 - Pipeline and its AST types:
   [cgp-macro-core/src/types/cgp_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_fn/),
   documented in [asts/cgp_fn.md](../asts/cgp_fn.md).
-- Implicit-argument extraction and field-reading bindings:
-  [cgp-macro-core/src/functions/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/implicits/).
+- Implicit-argument extraction, read decision, and field-reading bindings:
+  [cgp-macro-core/src/functions/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/implicits/)
+  and
+  [cgp-macro-core/src/types/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/implicits/).
 - Field-mode helpers:
   [cgp-macro-core/src/functions/field/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/field/).
 - Companion-attribute parsing:

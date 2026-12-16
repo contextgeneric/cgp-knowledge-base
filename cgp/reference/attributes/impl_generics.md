@@ -109,8 +109,8 @@ parameters first.
 
 The impl's `where` clause keeps the order [`#[cgp_fn]`](../macros/cgp_fn.md#expansion) documents:
 the function's own predicates, then the `#[extend]` and `#[uses]` bounds, the `#[extend_where]`
-predicates, the `HasField` bounds of the implicit arguments, and finally any `#[use_type]` and
-`#[use_provider]` predicates.
+predicates, the field or getter predicates of the implicit arguments, and finally any `#[use_type]`
+and `#[use_provider]` predicates.
 
 ## Examples
 

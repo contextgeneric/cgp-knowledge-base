@@ -65,8 +65,9 @@ where
 The conversions are exactly those `#[cgp_getter]` uses, because both macros share the
 [getter-field parsing](../asts/cgp_getter.md). A `&str` return reads a `String` field through
 `AsRef::as_ref`, `Option<&T>` reads `Option<T>` through `Option::as_ref`, `&[T]` reads an
-`AsRef<[T]>` field, `MRef<'_, T>` wraps the borrow in `MRef::Ref`, an owned return appends
-`.clone()`, and a plain `&T` is taken by reference. A `&mut self` receiver selects the mutable
+`AsRef<[T]>` field, `MRef<'_, T>` wraps the borrow in `MRef::Ref`, an owned return copies through
+`copy_value` and requires the declared return type to be `Copy`, and a plain `&T` is taken by
+reference. A `&mut self` receiver selects the mutable
 mirrors: a plain `&mut T` is a bare `get_field_mut`, `&mut str` goes through `AsMut::as_mut`,
 `&mut [T]` reads an `AsMut<[T]>` field via `.as_mut()`, `Option<&mut T>` appends `.as_mut()`, and
 `Option<&mut str>` appends `.as_deref_mut()`. The difference is only that `#[cgp_auto_getter]` emits
@@ -159,8 +160,8 @@ all belong to this entrypoint:
 
 - [getters/string_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/string_auto.rs):
   the canonical plain case: a `&str` getter over a `String` field, `AsRef::as_ref` applied, no wiring.
-- [getters/clone_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/clone_auto.rs):
-  an owned return `.clone()`d out by value.
+- [getters/copy_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/copy_auto.rs):
+  an owned return copied out by value through `copy_value`.
 - [getters/mref_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mref_auto.rs):
   an `MRef<'_, String>` return wrapping the borrow in `MRef::Ref`.
 - [getters/option_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/option_auto.rs):
@@ -217,6 +218,9 @@ files carry the behavioral checks too:
   imports a foreign abstract type with `#[use_type(HasUserIdType.UserId in App)]`, so the getter's
   return type is `<App as HasUserIdType>::UserId` and the trait gains the `App: HasUserIdType`
   bound.
+- [getters/copy_concern.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/copy_concern.rs)
+  confirms an owned return copies a `Copy` field through `copy_value` instead of calling its
+  hand-written `Clone` impl.
 
 The rejection cases confirm the macro refuses malformed input:
 

@@ -95,7 +95,7 @@ fn rectangle_area(
 ```
 
 the macro emits a trait with `HasScalarType` as a supertrait, and an impl requiring both
-`Self: HasScalarType` and the `HasField` bounds of the implicit arguments:
+`Self: HasScalarType` and the getter predicates of the implicit arguments:
 
 ```rust
 pub trait RectangleArea: HasScalarType {
@@ -105,14 +105,20 @@ pub trait RectangleArea: HasScalarType {
 impl<__Context__> RectangleArea for __Context__
 where
     Self: HasScalarType,
-    Self: HasField<Symbol!("width"), Value = Self::Scalar>
-        + HasField<Symbol!("height"), Value = Self::Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("width"), Value = Self::Scalar>,
+    CopyField: ValueGetter<Self, Symbol!("height"), Value = Self::Scalar>,
 {
     fn rectangle_area(&self) -> Self::Scalar {
         let width: Self::Scalar =
-            self.get_field(PhantomData::<Symbol!("width")>).clone();
+            <CopyField as ValueGetter<Self, Symbol!("width")>>::get_value(
+                self,
+                PhantomData,
+            );
         let height: Self::Scalar =
-            self.get_field(PhantomData::<Symbol!("height")>).clone();
+            <CopyField as ValueGetter<Self, Symbol!("height")>>::get_value(
+                self,
+                PhantomData,
+            );
 
         width * height
     }

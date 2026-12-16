@@ -50,9 +50,9 @@ full body, inserts `__Context__` as the leading generic parameter, appends any
 `#[impl_generics(...)]` parameters, then layers the `where` clause after the function's own: one
 `Self: …` predicate carrying the `#[extend]` bounds followed by the `#[uses]` bounds, then the
 `#[extend_where]` predicates, then one `Self: …` predicate carrying `error_bounds` when it is not
-empty, then one carrying `log_bounds` when it is not empty, then the implicit `HasField` bounds,
-then the predicates the `#[use_type]` and `#[use_provider]` transforms add, and last the builder's
-extra predicates.
+empty, then one carrying `log_bounds` when it is not empty, then the implicit arguments' joined
+`HasField` bounds and their getter predicates, then the predicates the `#[use_type]` and
+`#[use_provider]` transforms add, and last the builder's extra predicates.
 
 The ordering is what the snapshots pin: user-declared dependencies come before field requirements,
 and the imported abstract types and higher-order providers come after both.
@@ -63,20 +63,23 @@ The implicit-argument types are shared building blocks that `#[cgp_fn]` and `#[c
 so they live under `types/implicits/` rather than in the `cgp_fn` module. An `ImplicitArgField`
 records one extracted argument: its field name, the field type to require, the field mutability (set
 from a `&mut` in the argument's own type, whether the outer reference of `&mut T` or `&mut [T]` or
-the inner one of `Option<&mut T>`), the field mode (the conversion to apply), and the original
-argument type. `ImplicitArgFields` is the collected list.
+the inner one of `Option<&mut T>`), the field mode (the conversion to apply), its `ImplicitRead`,
+and the original argument type. `ImplicitArgFields` is the collected list.
 
 The extraction is driven by `extract_and_parse_implicit_args`, which pulls every
-`#[implicit]`-marked argument out of a signature's inputs, parses each into an `ImplicitArgField`,
-and rejects the inputs extraction cannot lower (a missing `self` receiver, a `mut` pattern, a `&mut`
-implicit sharing the function with any other implicit, and a malformed
-`#[implicit(...)]`/`#[implicit = ...]` attribute that is not the bare marker form).
-`ImplicitArgField` then contributes in two directions: `to_has_field_bound` produces the
-`HasField`/`HasFieldMut` bound the impl requires, and `to_statement` produces the
-`let #name: #arg_type = self.get_field(...) <conversion>;` binding that `prepend_to_block` splices
-onto the front of the body. The conversion is chosen by `parse_field_type`, the same field-mode
-logic the getter macros use; the receiver's mutability enters only to validate that a `&mut T`
-argument is paired with a `&mut self` receiver.
+`#[implicit]`-marked argument out of a signature's inputs, parses each attribute as a bare marker or
+one getter type, and rejects the inputs extraction cannot lower (a missing `self` receiver, a `mut`
+pattern, a `&mut` implicit sharing the function with any other implicit, and a malformed
+`#[implicit()]` or `#[implicit = ...]` attribute). `ImplicitRead` is decided by `implicit_read` in
+`types/implicits/read.rs`: `Field` for a bare reference, `Value(G)` for an owned argument (with
+`CopyField` when bare), and `Borrow(G)` for a `&T` with a named getter. `implicit_read` returns a
+`GetterRejection` for a getter on an unsupported form. `ImplicitArgField` then contributes in two
+directions through its read: `to_has_field_bound` produces the `HasField`/`HasFieldMut` bound of a
+`Field` read, `to_getter_predicate` produces the `ValueGetter` or `FieldGetter` predicate of a
+getter read, and `to_statement` produces the `let #name: #arg_type = <read>;` binding that
+`prepend_to_block` splices onto the front of the body. The conversion of a bare reference is chosen
+by `parse_field_type`, the same field-mode logic the getter macros use; the receiver's mutability
+enters only to validate that a `&mut T` argument is paired with a `&mut self` receiver.
 
 ```rust
 // for `#[implicit] name: &str` on `&self`, to_statement produces:
@@ -94,9 +97,11 @@ single-function `extract_and_parse_implicit_args` path.
   [entrypoint document's Snapshots section](../entrypoints/cgp_fn.md).
 - The rejections enforced during implicit-argument extraction (an implicit argument without a `self`
   receiver, a `mut` binding pattern on an implicit argument, a `&mut` implicit combined with any
-  other implicit, a malformed `#[implicit]` attribute carrying arguments, and a mutable slice or
-  option under `&self`) are pinned by
+  other implicit, a malformed `#[implicit]` attribute, a mutable slice or option under `&self`, and
+  each getter rejection) are pinned by
   [parser_rejections/cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_fn.rs).
+- The read decision's exhaustive table is in
+  [implicit_read/mod.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_read/mod.rs).
 
 ## Source
 

@@ -33,7 +33,7 @@ through the shared `parse_field_type`:
 | `&[T]` | any `AsRef<[T]>` | `Slice` | `.as_ref()` |
 | `MRef<'_, T>` | `T` | `MRef` | `MRef::Ref(...)` |
 | `&T` | `T` | `Reference` | none |
-| any owned type | the type | `Copy` | `.clone()` |
+| any owned type | the type | `Copy` | `copy_value` |
 
 `parse_field_type` also returns an `Option<Mut>` taken from a `&mut` in the type itself (the outer
 reference of `&mut T` or `&mut [T]`, or the inner one of `Option<&mut T>`), which selects the
@@ -51,7 +51,9 @@ which emits `receiver.get_field(PhantomData::<Tag>) <conversion>` for the field'
 conversion suffix is chosen by `FieldMode::apply`, the single function that maps a field mode and
 mutability to its fully qualified conversion (`AsRef::as_ref`, `Option::as_ref`, `MRef::Ref(...)`,
 and the rest); the `#[implicit]` bindings in the [`cgp_fn` stack](cgp_fn.md) reach the same function
-through `GetFieldWithModeExpr`, which is why the two families convert fields identically.
+through `GetFieldWithModeExpr`, which is why the two families convert fields identically. The `Copy`
+arm of `FieldMode::apply` calls `copy_value`; the `Copy` mode keeps its name while the read no
+longer calls `Clone::clone`.
 
 ## `ItemCgpAutoGetter`
 

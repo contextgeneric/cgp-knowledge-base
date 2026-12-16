@@ -88,8 +88,8 @@ Because the raw `HasField` bound is verbose, the surface syntax hides it the sam
 [`#[uses(...)]`](../reference/attributes/uses.md) hides a trait bound. A getter method written with
 [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) generates the `HasField` bound from
 the method name, and an [`#[implicit]`](../reference/attributes/implicit.md) function argument
-generates it from the argument name, both producing the same injected constraint from
-familiar-looking code. That value-injection model, where providers look like functions taking
+generates a field or getter predicate from the argument name, both producing the injected constraint
+from familiar-looking code. That value-injection model, where providers look like functions taking
 arguments sourced from context fields, is the subject of
 [implicit arguments](implicit-arguments.md).
 
