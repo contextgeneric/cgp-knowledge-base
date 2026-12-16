@@ -14,7 +14,7 @@ body reads, so a parameter on the trait would make every caller, and every trait
 declare the parameter and repeat its bounds for a type they never touch.
 
 `#[impl_generics(...)]` is the third placement. Its parameters land on the impl's generic list only,
-so the trait stays free of them, and the compiler infers each one from the field or getter bound
+so the trait stays free of them. The compiler infers each parameter from the field or getter bound
 that an [`#[implicit]`](implicit.md) argument of that type produces. The result is a trait
 that reads as "this works with any `name` field of a compatible type", without a trait parameter, a
 wiring line, or an associated-type declaration. It is the first form to reach for when a body needs

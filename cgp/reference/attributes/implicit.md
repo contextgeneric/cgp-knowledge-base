@@ -39,9 +39,9 @@ fn area(&self, #[implicit] width: f64, #[implicit(CloneField)] label: String) ->
 ```
 
 The getter is parsed as a Rust type, so it may take generic arguments, as in
-`#[implicit(CloneField<UseField<Symbol!("first_name")>>)] name: String`. A malformed attribute, an
-empty list `#[implicit()]`, or a name-value form `#[implicit = ...]` is rejected with
-`` `#[implicit]` takes either nothing or one getter type, as `#[implicit(CloneField)]` ``.
+`#[implicit(CloneField<UseField<Symbol!("first_name")>>)] name: String`. An empty list
+`#[implicit()]`, a name-value form `#[implicit = ...]`, and more than one getter type are rejected
+with `` `#[implicit]` takes either nothing or one getter type, as `#[implicit(CloneField)]` ``.
 
 The argument's name is also the field's tag: `width` is both the local the body uses and the tag
 `Symbol!("width")` that a default getter reads. A raw identifier is read by its logical name, so

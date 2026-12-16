@@ -127,11 +127,12 @@ trait and the impl.
 inherited-visibility while the trait itself carries the `pub` the user wrote.
 
 **A malformed `#[implicit]` attribute and an unsupported getter are rejected.**
-`parse_implicit_attr` accepts a bare `#[implicit]` or one getter type, `#[implicit(G)]`, and returns
-a spanned error for an empty list or a name-value form, rather than leaving the stray attribute on
-the parameter to surface downstream as an obscure `cannot find attribute 'implicit'` error. `implicit_read` returns a
-getter rejection with its message when a named getter appears on `&str`, `&[T]`, `Option<&...>`,
-`MRef`, or a mutable form.
+`parse_implicit_attr` accepts a bare `#[implicit]` or one getter type, `#[implicit(G)]`. It returns a
+spanned error for an empty list, a name-value form, or more than one getter type. It rejects them at
+the attribute rather than leaving a stray attribute on the parameter, which would surface downstream
+as an obscure `cannot find attribute 'implicit'` error. `implicit_read` returns a getter rejection
+with its message when a named getter appears on `&str`, `&[T]`, `Option<&...>`, `MRef`, or a mutable
+form.
 
 **A mutable implicit argument must be the only implicit argument.** The `field_mut` of each argument
 follows the argument's own type, not the receiver: it is set from a `&mut` in the type, whether the

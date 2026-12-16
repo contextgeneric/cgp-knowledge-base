@@ -28,10 +28,10 @@ generics, the attribute's parameters, and `syn::Generics::to_tokens` prints life
 lifetime declared in the attribute lands ahead of `__Context__` in the output. `to_item_trait` never
 consults the field, which is the whole point: the trait is emitted without the parameters.
 
-Nothing constrains the parameters except the field or getter predicates the implicit arguments
-append to the impl's `where` clause, whose `Value = T` bindings pin them, so a parameter absent from
-every implicit argument's type is rejected by the compiler as unconstrained. That and the two other
-compiler-deferred failures, a parameter named after the function and a parameter default, are on the
+Only the field or getter predicates that the implicit arguments append to the impl's `where` clause
+constrain the parameters, through their `Value = T` bindings. A parameter absent from every implicit
+argument's type is therefore unconstrained, and the compiler rejects it. That failure, a parameter
+named after the function, and a parameter default are the compiler-deferred failures on the
 [host's page](../../entrypoints/cgp_fn.md#failure-modes).
 
 ## Tests
