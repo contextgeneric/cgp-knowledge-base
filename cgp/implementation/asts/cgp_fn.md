@@ -31,7 +31,10 @@ the function's generics out into a separate field. Everything it produces is pac
 `ImplicitArgFields`, the `FunctionAttributes`, the bounds `#[handle_error]` needs in `error_bounds`
 and those `#[handle_log]` needs in `log_bounds`, the saved visibility, and the saved generics. Its
 `to_builder` fills a `BlanketTraitBuilder` with the function as its one method, and `to_items`
-produces the two output items by calling the builder's `to_item_trait` and `to_item_impl`.
+produces the two output items by calling the builder's `to_item_trait` and `to_item_impl`. With
+[`#[builder]`](../../reference/attributes/builder.md), `to_items` then appends the builder step's
+trait and impl from `to_builder_items`, as
+[entrypoints/cgp_fn.md](../entrypoints/cgp_fn.md#builder-steps) describes.
 
 `to_builder` decides what belongs to the function alone: the function's doc comment, or a generated
 line naming the operation, goes on the method, and the other raw attributes and a generated line

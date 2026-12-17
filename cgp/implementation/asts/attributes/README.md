@@ -53,7 +53,12 @@ generated code. There are three collectors:
 - `CgpImplAttributes` (in `cgp_impl_attributes.rs`) collects the modifiers `#[cgp_impl]` accepts,
   during `ItemCgpImpl::lower`.
 - `FunctionAttributes` (in `function.rs`) collects the modifiers `#[cgp_fn]` accepts, during
-  `ItemCgpFn::preprocess`.
+  `ItemCgpFn::preprocess`, and the builder attributes
+  [`#[builder]`](../../../reference/attributes/builder.md),
+  [`#[use_builder]`](../../../reference/attributes/use_builder.md), and
+  [`#[finalize]`](../../../reference/attributes/finalize.md), whose types live in `builder.rs`.
+  `#[cgp_builder]` collects through it as well, and rejects the modifiers a composite does not take,
+  as [entrypoints/cgp_builder.md](../../entrypoints/cgp_builder.md) describes.
 
 `#[cgp_module]` reuses `FunctionAttributes` through `ModuleAttributes`, which reads its own
 `#[generics]` first and passes the rest on, so a module takes every modifier `#[cgp_fn]` takes, for
@@ -75,7 +80,8 @@ untouched. The exceptions are `#[uses(...)]`, `#[handle_error]`, and `#[handle_l
 definition: the component collector recognizes each to reject it, `#[uses(...)]` with a message
 naming `#[extend(...)]` and the other two with one naming the hosts that take them, since a
 provider's dependency attribute or a body rewrite there is a mistake rather than a foreign
-attribute.
+attribute. `CgpImplAttributes` likewise rejects `#[builder]`, `#[use_builder]`, and `#[finalize]` on
+a provider, with a message naming the hosts that take them.
 
 ## Which host accepts which modifier
 
@@ -99,6 +105,8 @@ the collectors of the hosts that consume it:
 | `#[impl_generics]` | | | ✓ |
 | `#[handle_error]` | | ✓ | ✓ |
 | `#[handle_log]` | | ✓ | ✓ |
+| `#[builder]` | | rejected | ✓ |
+| `#[use_builder]`, `#[finalize]` | | rejected | rejected |
 
 Two of the modifiers in the table above are lowered by their hosts rather than by the pipeline of a
 construct of their own. `CgpComponentAttributes` collects [`#[prefix(...)]`](prefix.md) into

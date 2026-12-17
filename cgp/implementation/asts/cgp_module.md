@@ -83,8 +83,9 @@ visibility, and remaining attributes, the attributes copied onto the traits and 
 attributes in their trait form and their impl form, the generics with and without defaults, the
 `use` declarations, the emitted types, the associated types and their `#[bounds]` predicates, the
 public and private methods, and the joined implicit arguments, error bounds, and log bounds.
-`to_items` builds the traits and impls through `BlanketTraitBuilder` and wraps them in the private
-module and its re-export.
+`to_items` builds the traits and impls through `BlanketTraitBuilder`, then each `pub` function's
+builder step from its `ModuleBuilderStep`, and wraps them in the private module and its re-export,
+as [entrypoints/cgp_module.md](../entrypoints/cgp_module.md#builder-steps) describes.
 
 ## Tests
 

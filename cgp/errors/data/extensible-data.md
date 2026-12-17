@@ -158,7 +158,7 @@ surfaced class in that the cause is encoded in the output, but it is never state
   the same mistake is an `E0277` that names the missing `HasField` for `config`, then
   ``required for `__PartialApp<IsNothing, IsNothing, IsNothing>` to implement `ConnectDatabase` ``. A
   step whose component the record does not wire reads, behind a check,
-  ``the trait bound `AuditorComponent: DefaultNamespace<App>` is not satisfied``, then
+  ``the trait bound `AuditorComponent: cgp::prelude::DefaultNamespace<App>` is not satisfied``, then
   ``required for `App` to implement `IsProviderFor<AuditorComponent, __PartialApp<…>>` ``.
 - **`E0308`**: a variant extracted twice is a mismatched argument type, labelled with the two tags'
   lengths (``expected `9`, found `6` ``), because the remainder's only applicable `ExtractField` impl

@@ -143,9 +143,9 @@ The other forms change one part each:
 - **The impl's bounds:** the step requires the source's trait, which carries the source's `#[uses]`,
   implicit arguments, and `#[handle_error]` and `#[handle_log]` bounds into the step, and the
   insertion: `BuildField<field, Value = T, Output = __Output__>` for a field step, or
-  `CanBuildFrom<T, Output = __Output__>` for a record step. The step's trait takes the source's
-  `#[use_type]` imports, which give it the `HasErrorType` supertrait and the `Error` alias above,
-  `#[handle_error]`'s import included, and nothing else from the source.
+  `CanBuildFrom<T, Output = __Output__>` for a record step. Of the source's companion attributes,
+  the step's trait takes only the `#[use_type]` imports, `#[handle_error]`'s import included, which
+  give it the `HasErrorType` supertrait and the `Error` alias above.
 - **The body:** a `&mut self` source binds `let mut __context__ = self;` and passes
   `&mut __context__`; an async source awaits the call before the insertion; a plain source returns
   the insertion without `Ok`.

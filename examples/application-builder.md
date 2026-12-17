@@ -558,8 +558,9 @@ let app = App::load_app(&config).await?;
 
 The two forms suit different needs. The handler providers fit subsystems that each context chooses
 by wiring, as the Postgres swap above shows, while builder functions fit steps that read each
-other's results, such as the agent built from the client, and run on the target's own wiring. A
-context can use both, since each builder step is a plain `#[cgp_fn]` trait.
+other's results, such as the agent built from the client, and run on the target's own wiring. Each
+source function also stays an ordinary `#[cgp_fn]` trait, which any context with the fields it reads
+can call directly.
 
 For an agent working on the builders themselves rather than learning their patterns, the crate is
 documented as the [`builder`](../projects/cgp-examples/builder/README.md) subproject of
