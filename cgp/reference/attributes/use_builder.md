@@ -36,8 +36,11 @@ The chains follow these rules:
   [`#[cgp_builder]`](../macros/cgp_builder.md#branching-composites) describes. Attributes never join
   into one longer chain.
 - **Names:** a `=> Name` may follow any step. A name repeated across chains, at any step, states
-  that those outputs are one type. A step without a name gets a hidden parameter of its own chain,
-  `__Chain{c}Step{s}__`, so two chains share an unnamed step's output only by name.
+  that those outputs are one type. A step without a name gets a hidden parameter,
+  `__Chain{c}Step{s}__`.
+- **Shared steps:** two steps with the same input and the same trait path, with its arguments, take
+  one output: the name that one of them gives, or the first chain's hidden name when neither names
+  it. The steps after a shared step share by the same rule, from its one output.
 - **The last step:** every chain ends at the composite's one output. Either every chain names its
   last step, with one shared name, or none does. A last step without a name is allowed only
   under [`#[finalize]`](finalize.md), where the output takes the hidden name `__Last__`.
@@ -121,15 +124,16 @@ These cases are rejected or worth recognizing:
   cannot see which chains the body calls and does not warn.
 - **A step the body calls out of order** fails at the composite's definition, as
   [`#[cgp_builder]`](../macros/cgp_builder.md#checks-at-the-definition) describes.
-- **A step two chains share without a name** gets a hidden output in each chain. The composite's
-  definition then fails with `E0284`, as [`#[cgp_builder]`](../macros/cgp_builder.md#known-issues)
-  describes. Name its output in both.
+- **Two different names on a shared step** keep two outputs, so the composite's definition fails
+  with `E0284`, and **a last step beside another chain's intermediate step** shares the last output,
+  so every call fails, as [`#[cgp_builder]`](../macros/cgp_builder.md#known-issues) describes.
 
 ## Source
 
 - Parsing: `UseBuilderStep`, `BuilderChain`, and `BuilderChains` in
   [crates/macros/cgp-macro-core/src/types/attributes/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/builder.rs).
-- The predicates and parameters: `chain_predicates`, `chain_params`, and `with_output_binding` in
+- The names, predicates, and parameters: `chain_step_names`, `chain_predicates`, `chain_params`,
+  and `with_output_binding` in
   [crates/macros/cgp-macro-core/src/types/cgp_builder/chains.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_builder/chains.rs).
 - Implementation document:
   [implementation/entrypoints/cgp_builder.md](../../implementation/entrypoints/cgp_builder.md).

@@ -34,7 +34,8 @@ let items = ItemCgpBuilder { ident, item_fn }.to_items()?;
    invariant holds: at least one chain, and every chain's last step either named with one shared
    name or unnamed, in which case the last output is `__Last__`. A last output without a name is
    then rejected unless the composite has `#[finalize]`.
-4. **Predicates:** `chain_predicates` binds each step's `Output` from `Self` to the next name,
+4. **Predicates:** `chain_step_names` names each step's output and merges the steps that chains
+   share, `chain_predicates` binds each step's `Output` from `Self` to the next name,
    `chain_params` lists the names once each, and `shared_type_predicates` adds each `#[use_type]`
    import's bound on every name.
 5. **Finalize:** with `#[finalize]`, `finalize_target` reads the success type, turning
@@ -56,8 +57,13 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
 
 - **One chain per attribute:** `FunctionAttributes::parse` pushes each `#[use_builder]` as its own
   `BuilderChain`, so repeated attributes declare branches rather than a longer chain.
-- **Hidden names:** `step_name` gives an unnamed step before the last `__Chain{c}Step{s}__`, unique
-  to its chain and position, so two chains never share a hidden output.
+- **Hidden names:** `step_name` gives an unnamed step before the last `__Chain{c}Step{s}__`, from
+  its chain and position, and a chain's last step takes the last output.
+- **Merged steps:** `chain_step_names` keys each step by its input and its trait path's tokens, and
+  merges the steps with one key into one name when at most one of them is named: that name, or the
+  first step's hidden name. A last output counts as named, `__Last__` included. Each pass merges one
+  key's steps, and passes repeat until nothing changes, so the steps after a merged step merge in
+  turn. Two different names with one key stay apart.
 - **Shared predicates:** `push_unique` drops a predicate whose tokens an earlier chain already
   added, such as a first step that two chains share.
 - **Step arguments:** `with_output_binding` appends `Output = Name` inside the step path's last
@@ -73,22 +79,23 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
 ## Failure modes
 
 These failures are left to the compiler. The macro cannot see which fields a step builds or which
-chains the body calls, and it gives each chain's unnamed steps names of their own:
+chains the body calls, and it keeps the names the chains give:
 
 - **Chains that end in different partial records** compile at the definition, and every call fails
   with an `E0599` that names the composite's trait but not the cause.
 - **A body that calls its steps out of order** fails at the definition with `E0599` on the type
   parameter `__Context__`, and rustc suggests a bound on it.
-- **Two chains that start with the same unnamed step** bound `__Context__` by that step's trait
-  with two hidden outputs, `__Chain0Step0__` and `__Chain1Step0__`, so the definition fails with
-  `E0284` and `E0282`.
+- **Two different names on a shared step** bound `__Context__` by that step's trait with both
+  names, so the definition fails with `E0284`.
+- **A last step beside another chain's intermediate step** merges the intermediate output into the
+  last one, so the longer chain's next step maps the last output to itself. The definition
+  compiles, and every call fails with an `E0599` on the composite's method.
 
 The reference's [Known issues](../../reference/macros/cgp_builder.md#known-issues) describe them for
-users. `cargo-cgp`'s fixtures pin each: diverging chains in the
-[extensible-data class](../../errors/data/extensible-data.md), the body out of order in the
-[undeclared-dependency class](../../errors/lowering/undeclared-dependency.md), and the shared
-unnamed step among the uncataloged macro defects
-([`cgp_builder_chains_share_unnamed_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/cgp_builder_chains_share_unnamed_step.rs)).
+users. `cargo-cgp`'s fixtures pin the first two: diverging chains in the
+[extensible-data class](../../errors/data/extensible-data.md), and the body out of order in the
+[undeclared-dependency class](../../errors/lowering/undeclared-dependency.md). No fixture pins the
+last two yet.
 
 ## Snapshots
 
@@ -115,8 +122,9 @@ The behavioral tests compare each composite with its steps called by hand:
   concrete success type finished under a `where` bound, and a concrete step error converted through
   a `From` bound.
 - [composite_branches.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_branches.rs):
-  each branch of a two-chain composite, chains of different lengths that meet at one output, and
-  the same chains under sync and async `#[finalize]`.
+  each branch of a two-chain composite, chains of different lengths that meet at one output, the
+  same chains under sync and async `#[finalize]`, and each branch of two chains that share an
+  unnamed first step.
 - [composite_finalize.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_finalize.rs):
   an initializer composite under `#[finalize]`, `return` and `?` in sync and async finalizing
   bodies, and `Self::Target` composites, sync and async, on two contexts.
@@ -126,8 +134,10 @@ The behavioral tests compare each composite with its steps called by hand:
   [builder_chains.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/builder_chains.rs)
   for `BuilderChains::new`, and
   [chain_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/chain_predicates.rs)
-  for `chain_predicates`, which it checks against a model over every shape of one or two chains of
-  one to three steps, with `with_output_binding` and the shared-type bounds.
+  for `chain_predicates`, which it checks against a model of the merge rule over every shape of one
+  or two chains of one to three steps, for `chain_step_names` on a shared unnamed step, a named step
+  beside an unnamed one, two different names, a cascade, steps after different inputs, and a last
+  step beside an intermediate, and for `with_output_binding` and the shared-type bounds.
 
 `cgp-tests`' `generated_docs` module and `cgp-no-std-tests`, with and without `alloc`, each hold a
 composite, the latter a finalizing one. The rejections are pinned in

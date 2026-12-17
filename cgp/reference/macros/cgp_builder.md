@@ -126,7 +126,8 @@ where
 The impl's parts come from these rules:
 
 - **Parameters:** each name in the chains, each hidden name, and the last output become impl type
-  parameters, each once, after the function's own generics.
+  parameters, each once, after the function's own generics. A step that chains share takes one
+  parameter, as [Branching composites](#branching-composites) describes.
 - **Chain predicates:** one per step, binding the step's `Output` to the next name, from `Self`
   through the last output, as [`#[use_builder]`](../attributes/use_builder.md#expansion) describes.
 - **Shared types:** each `#[use_type]` import bounds every step output, as
@@ -181,6 +182,31 @@ carries every chain's bounds, which has two consequences:
   fields, in any order, since the partial record's markers are per field. Chains that build
   different fields compile at the definition and fail at every call, as
   [Known issues](#known-issues) shows.
+
+Chains also share the steps they have in common. Two steps with the same input, `Self` or the same
+output before them, and the same trait path with its arguments take one output: the name that one
+of them gives, or the first chain's hidden name when neither names it. The steps after a shared step
+start from its one output and share by the same rule. In this composite, both chains start from one
+`BuildConfig` output, `__Chain0Step0__`:
+
+```rust
+#[cgp_builder]
+#[use_type(HasErrorType.Error)]
+#[use_builder(BuildConfig, BuildDatabase => Built)]
+#[use_builder(BuildConfig, BuildReplica => Built)]
+pub fn build_either_way(self, text: &str, primary: bool) -> Result<Built, Error> {
+    let with_config = self.build_config(text)?;
+
+    if primary {
+        Ok(with_config.build_database())
+    } else {
+        Ok(with_config.build_replica())
+    }
+}
+```
+
+Two different names on such steps state two types, so they stay apart, as
+[Known issues](#known-issues) shows.
 
 ### Checks at the definition
 
@@ -278,12 +304,16 @@ These cases are rejected or worth recognizing:
   call with a bare `E0599`, ``the method `build_diverging` exists for struct
   `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied``, which
   does not name the cause. The macro cannot see which fields a step builds.
-- **Two chains that share an unnamed step,** such as
-  `#[use_builder(BuildConfig, BuildDatabase => Built)]` beside
-  `#[use_builder(BuildConfig, BuildReplica => Built)]`, give that step a hidden output in each
-  chain. The impl then bounds the context by `BuildConfig` with two outputs. The definition fails
-  with `E0284` and `E0282`, "type annotations needed", at the attribute. Name the shared step's
-  output in both chains, as `BuildConfig => WithConfig`.
+- **Two different names on a shared step,** such as `BuildConfig => Own0` in one chain and
+  `BuildConfig => Own1` in the other, keep two outputs. The impl then bounds the context by
+  `BuildConfig` with both, and the definition fails with `E0284`, "type annotations needed", at the
+  attribute. Give the step one name in both chains, or none.
+- **A last step beside another chain's intermediate step,** as
+  `#[use_builder(BuildConfig => Built)]` beside
+  `#[use_builder(BuildConfig, BuildDatabase => Built)]`, shares the last output, `Built`. The
+  longer chain's next step then needs `Built: BuildDatabase<Output = Built>`, which no partial
+  record meets. The definition compiles, and every call fails with a bare `E0599` on the
+  composite's method, since the two chains cannot end at one type.
 - **A step that needs a component the context does not wire** fails where the context's wiring is
   checked or the step is called, naming the key, as for any partial record; see
   [`#[derive(CgpData)]`](../derives/derive_cgp_data.md#wiring-of-partial-types).

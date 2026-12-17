@@ -170,10 +170,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   tool drops its help, which splices a bound into the `#[cgp_builder]` attribute, and the output
   never names the chain's order
   ([`cgp_builder_body_out_of_order`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs)).
-- **Two chains that share an unnamed step:** the composite gives the step a hidden output in each
-  chain. rustc's `E0284` and `E0282` at the attribute name `BuildConfig`'s `Output` but not the
-  missing shared name
-  ([`cgp_builder_chains_share_unnamed_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/cgp_builder_chains_share_unnamed_step.rs)).
 
 ## Errors needing new classes or walks
 
