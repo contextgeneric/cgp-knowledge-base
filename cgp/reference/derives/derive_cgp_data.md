@@ -316,8 +316,8 @@ fn area(shape: Shape) -> f64 {
 ```
 
 These two views are what higher-level constructs build on: builders, the builder steps of
-[`#[builder]`](../attributes/builder.md), and field-dispatch handlers consume the struct machinery, while variant dispatch and the `upcast`/`downcast` casts consume the
-enum machinery.
+[`#[builder]`](../attributes/builder.md), and field-dispatch handlers consume the struct machinery,
+while variant dispatch and the `upcast`/`downcast` casts consume the enum machinery.
 
 ## Related constructs
 
