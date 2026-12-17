@@ -106,7 +106,8 @@ The `builder_functions` target of `cgp-tests` owns the `snapshot_cgp_builder!` s
   bounds.
 - [builder_functions/composite_branches.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_branches.rs):
   `expand_build_in_either_order`, two chains with a shared first step, hidden middle names, and one
-  last name.
+  last name; and `expand_build_either_way`, two chains whose unnamed first step merges into one
+  `__Chain0Step0__` that both continue from.
 - [builder_functions/composite_finalize.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_finalize.rs):
   `expand_load_app`, an initializer composite under `#[finalize]`, with `__Last__`, the
   `FinalizeBuild` bound, and the closure.
