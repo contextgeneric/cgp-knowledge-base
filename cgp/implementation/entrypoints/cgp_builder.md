@@ -63,7 +63,8 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
   merges the steps with one key into one name when at most one of them is named: that name, or the
   first step's hidden name. A last output counts as named, `__Last__` included. Each pass merges one
   key's steps, and passes repeat until nothing changes, so the steps after a merged step merge in
-  turn. Two different names with one key stay apart.
+  turn. Two or more different names with one key stay apart, and the hidden steps beside them take
+  one hidden name.
 - **Shared predicates:** `push_unique` drops a predicate whose tokens an earlier chain already
   added, such as a first step that two chains share.
 - **Step arguments:** `with_output_binding` appends `Output = Name` inside the step path's last
@@ -137,8 +138,9 @@ The behavioral tests compare each composite with its steps called by hand:
   [chain_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/chain_predicates.rs)
   for `chain_predicates`, which it checks against a model of the merge rule over every shape of one
   or two chains of one to three steps, for `chain_step_names` on a shared unnamed step, a named step
-  beside an unnamed one, two different names, a cascade, steps after different inputs, and a last
-  step beside an intermediate, and for `with_output_binding` and the shared-type bounds.
+  beside an unnamed one, two different names, a cascade, steps after different inputs, a step that
+  three or four chains share, and a last step beside an intermediate, and for
+  `with_output_binding` and the shared-type bounds.
 
 `cgp-tests`' `generated_docs` module and `cgp-no-std-tests`, with and without `alloc`, each hold a
 composite, the latter a finalizing one. The rejections are pinned in
