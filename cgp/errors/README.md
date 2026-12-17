@@ -267,10 +267,11 @@ Lowering errors, in [lowering/](lowering/):
 
 Extensible-data errors, in [data/](data/):
 
-- [Extensible data](data/extensible-data.md): a builder, extractor, or cast applied in a state its
-  value does not allow (a field set twice or never set, a variant left unextracted, two enums whose
-  variants do not match) or to a type without its data derive, reported as a bound on a generated
-  partial type (`E0277`, `E0271`, `E0599`, or `E0308`).
+- [Extensible data](data/extensible-data.md): a builder, extractor, cast, or builder step applied in
+  a state its value does not allow (a field set twice or never set, a variant left unextracted, two
+  enums whose variants do not match, a step called before the field it reads) or to a type without
+  its data derive, reported as a bound on a generated partial type (`E0277`, `E0271`, `E0599`, or
+  `E0308`).
 
 Error-code reference, in [error_codes/](error_codes/):
 

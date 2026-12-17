@@ -69,7 +69,8 @@ The authoring rules for examples, including how to add a new one, live in
 - [Application builder](application-builder.md): assembling an application context from independent
   per-subsystem builder providers, progressing from a hand-written constructor through merged
   builder outputs to swapping subsystems and producing several application variants from one builder
-  via the [extensible builder pattern](../cgp/concepts/extensible-records.md). **Environmental
+  via the [extensible builder pattern](../cgp/concepts/extensible-records.md), and finally building
+  the application from builder functions on its own partial records. **Environmental
   context, self-targeted**: the builder contexts carry the wiring.
 - [Expression interpreter](expression-interpreter.md): a modular interpreter for an arithmetic
   language that solves the expression problem, progressing from a closed enum through per-variant

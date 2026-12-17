@@ -149,7 +149,7 @@ it stale.
 
 - [derive_build_field.md](cgp/reference/derives/derive_build_field.md) — builder support for a record.
 - [derive_cgp_data.md](cgp/reference/derives/derive_cgp_data.md) — the umbrella extensible-data
-  derive.
+  derive, with the wiring its partial types forward to the type.
 - [derive_cgp_record.md](cgp/reference/derives/derive_cgp_record.md) — the struct-specific extensible-
   data derive.
 - [derive_cgp_variant.md](cgp/reference/derives/derive_cgp_variant.md) — the enum-specific extensible-
@@ -305,7 +305,8 @@ it stale.
 - [dispatching.md](cgp/concepts/dispatching.md) — routing extensible-data inputs to per-field and
   per-variant handlers.
 - [extensible-records.md](cgp/concepts/extensible-records.md) — building and reading a struct by its
-  named fields, and the extensible builder pattern.
+  named fields, and the extensible builder pattern, through merged handler outputs or builder
+  functions.
 - [extensible-variants.md](cgp/concepts/extensible-variants.md) — constructing and deconstructing an
   enum by its named variants, and the extensible visitor pattern.
 - [handlers.md](cgp/concepts/handlers.md) — the computation family and its sync/async, fallible, and
@@ -432,9 +433,9 @@ it stale.
   `#[cgp_module]` type's generated parameters that its body leaves unused (`E0392`, `E0091`), a
   borrowed abstract type without its outlives bound (`E0309`), a private type that names `Self`
   without `Self: Sized` (`E0277`), or an open import's wrong arguments (`E0107`).
-- [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, or cast
-  applied in a state its value does not allow, or to a type without its data derive, reported as a
-  bound on a generated partial type (`E0277`, `E0271`, `E0599`, `E0308`).
+- [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, cast, or
+  builder step applied in a state its value does not allow, or to a type without its data derive,
+  reported as a bound on a generated partial type (`E0277`, `E0271`, `E0599`, `E0308`).
 - [error_codes/README.md](cgp/errors/error_codes/README.md) — the forward index from a `rustc` error
   code to its meaning and the CGP classes that emit it.
 - [error_codes/cargo-cgp-codes.md](cgp/errors/error_codes/cargo-cgp-codes.md) — a pointer entry for
@@ -511,13 +512,14 @@ it stale.
 - [cgp_computer.md](cgp/implementation/entrypoints/cgp_computer.md) — a `Computer` provider from a
   function.
 - [cgp_fn.md](cgp/implementation/entrypoints/cgp_fn.md) — a blanket-impl trait from a function, with
-  `#[implicit]` argument lowering.
+  `#[implicit]` argument lowering and its `#[builder]` step.
 - [cgp_getter.md](cgp/implementation/entrypoints/cgp_getter.md) — a getter component, adding the
   `UseField`/`UseFields` provider impls.
 - [cgp_impl.md](cgp/implementation/entrypoints/cgp_impl.md) — lowering consumer-style syntax into a
   provider impl.
 - [cgp_module.md](cgp/implementation/entrypoints/cgp_module.md) — one blanket trait from an inline
-  module, with the module types' inference, emission, and rewrite by position.
+  module, with the module types' inference, emission, and rewrite by position, and its functions'
+  builder steps.
 - [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — reusable, inheritable wiring
   tables via `RedirectLookup`.
 - [cgp_new_provider.md](cgp/implementation/entrypoints/cgp_new_provider.md) — `#[cgp_provider]` with
@@ -537,7 +539,7 @@ it stale.
 - [derive_build_field.md](cgp/implementation/entrypoints/derive_build_field.md) — the record-builder
   derive.
 - [derive_cgp_data.md](cgp/implementation/entrypoints/derive_cgp_data.md) — the umbrella
-  extensible-data derive.
+  extensible-data derive, with the forwarding impls of its partial types.
 - [derive_cgp_record.md](cgp/implementation/entrypoints/derive_cgp_record.md) — the struct-side
   extensible-data derive.
 - [derive_cgp_variant.md](cgp/implementation/entrypoints/derive_cgp_variant.md) — the enum-side
@@ -652,7 +654,8 @@ it stale.
   CGP project, re-deriving rather than citing an outside source, standing alone, the document shape, and
   naming the context shape it wires.
 - [application-builder.md](examples/application-builder.md) — assembling an application context from
-  independent per-subsystem builder providers via the extensible builder pattern.
+  independent per-subsystem builder providers via the extensible builder pattern, then from builder
+  functions on its own partial records.
 - [area-calculation.md](examples/area-calculation.md) — computing shape areas, from field-driven
   functions to a wireable component with composable higher-order providers.
 - [configured-notifier.md](examples/configured-notifier.md) — a notifier chosen from configuration,

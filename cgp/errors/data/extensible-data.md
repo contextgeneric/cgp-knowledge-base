@@ -1,9 +1,9 @@
 # Extensible data
 
-An operation on an extensible record or enum (a builder, an extractor, a cast, or a provider that
-builds or matches one) is applied to a value whose fields or variants are not in the state the
-operation needs, or to a type that lacks the data derive it needs, so the compiler rejects a bound on
-a generated partial type (`E0277`, `E0271`, `E0599`, or `E0308`).
+An operation on an extensible record or enum (a builder, an extractor, a cast, a builder step, or a
+provider that builds or matches one) is applied to a value whose fields or variants are not in the
+state the operation needs, or to a type that lacks the data derive it needs, so the compiler rejects
+a bound on a generated partial type (`E0277`, `E0271`, `E0599`, or `E0308`).
 
 ## What triggers it
 

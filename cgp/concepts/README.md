@@ -55,7 +55,7 @@ the constructs, each linking down to the per-construct references for the detail
 - [Handlers](handlers.md): the Computer/Producer/Handler family of computation components and their
   sync/async/fallible/by-reference variants.
 - [Extensible records](extensible-records.md): building and reading a struct by its named fields,
-  and the extensible builder pattern.
+  and the extensible builder pattern, through merged handler outputs or builder functions.
 - [Extensible variants](extensible-variants.md): constructing and deconstructing an enum by its
   named variants, and the extensible visitor pattern.
 - [Dispatching](dispatching.md): routing extensible-data inputs to per-field and per-variant
