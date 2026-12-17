@@ -152,6 +152,29 @@ These errors keep the compiler's output because nothing in the tool starts from 
   error keeps rustc's `E0277`, which states the missing field in a `help` under the bound
   ([`cgp_fn_struct_bound_in_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs)).
 
+- **A builder step's method call:** no anchor reads a builder trait's method, so a step called out
+  of order, a field built twice, a step whose component the record does not wire, a `UseDyn`
+  component called in a step, a module step that needs another step's field, and chains that end in
+  different partial records each keep rustc's `E0599`. Each names the unmet bound, such as the
+  missing `HasField` on the nightly or a `Mapper = IsNothing`, among the step's other bounds
+  ([`builder_step_before_its_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs),
+  [`builder_step_field_built_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_field_built_twice.rs),
+  [`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
+  [`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs),
+  [`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs),
+  [`builder_chains_diverge`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_chains_diverge.rs)).
+  A chain of steps finalized early keeps the "no method named `finalize_build`", since the data-call
+  anchor types `build_field` chains but not a step's result
+  ([`builder_steps_finalized_early`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_finalized_early.rs)).
+- **A composite's body that calls a step out of order:** rustc's `E0599` on `__Context__` stays, and
+  the tool drops its help, which splices a bound into the `#[cgp_builder]` attribute; nothing names
+  the chain's order
+  ([`cgp_builder_body_out_of_order`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs)).
+- **Two chains that share an unnamed step:** the composite's two hidden outputs for one step leave
+  rustc's `E0284` and `E0282` at the attribute, which name `BuildConfig`'s `Output` without saying
+  that the chains need one name for it
+  ([`cgp_builder_chains_share_unnamed_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/cgp_builder_chains_share_unnamed_step.rs)).
+
 ## Errors needing new classes or walks
 
 These errors are reshaped in part or not at all, and stating their cause needs a class, a walk, or a

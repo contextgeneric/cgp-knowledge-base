@@ -422,8 +422,8 @@ it stale.
   (`E0277`).
 - [lowering/undeclared-dependency.md](cgp/errors/lowering/undeclared-dependency.md) — a trait, an
   inner provider, or an abstract type a definition uses without `#[uses]`, `#[use_provider]`,
-  `#[use_type]`, or a `#[handle_error]` list, or a component requirement a provider omits (`E0599`,
-  `E0220`, `E0425`, `E0277`).
+  `#[use_type]`, or a `#[handle_error]` list, a component requirement a provider omits, or a
+  composite step its chains do not declare (`E0599`, `E0220`, `E0425`, `E0277`).
 - [lowering/wrong-component-half.md](cgp/errors/lowering/wrong-component-half.md) — a consumer trait
   named where a provider trait belongs or the reverse, or `#[cgp_impl]` on a non-component (`E0107`).
 - [lowering/dyn-incompatible-trait.md](cgp/errors/lowering/dyn-incompatible-trait.md) — the
@@ -847,8 +847,8 @@ it stale.
 - [README.md](cargo-cgp/issues/README.md) — how pending issues are organized, and the rule that every
   issue is backed by a reproducing fixture.
 - [hidden-root-cause.md](cargo-cgp/issues/hidden-root-cause.md) — the cases where no downstream
-  consumer could recover the cause from the output: none open, the two kinds the driver's flags defeat, and
-  what a new case would look like.
+  consumer could recover the cause from the output: two open builder-step cases, the two kinds the
+  driver's flags defeat, and what a new case would look like.
 - [usability.md](cargo-cgp/issues/usability.md) — output that carries the cause but buries it, the
   readability gaps that remain.
 

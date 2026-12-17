@@ -1,9 +1,9 @@
 # Undeclared dependency
 
-A `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_component]` definition uses a trait, an inner provider, or
-an abstract type it does not declare, so the generated code relies on a bound that the generated
-context or the inner provider lacks, and the compiler reports an error about that parameter
-(`E0599`, `E0220`, `E0425`, or `E0277`).
+A `#[cgp_fn]`, `#[cgp_impl]`, `#[cgp_component]`, or `#[cgp_builder]` definition uses a trait, an
+inner provider, or an abstract type it does not declare, so the generated code relies on a bound
+that the generated context or the inner provider lacks, and the compiler reports an error about that
+parameter (`E0599`, `E0220`, `E0425`, or `E0277`).
 
 ## What triggers it
 
@@ -114,6 +114,23 @@ from its own declarations, so `GreetHello` fails even though its body never call
 [`UseDefault`](../../reference/providers/use_default.md) provider written with
 `#[cgp_impl(UseDefault)]` fails the same way.
 
+### A builder step a composite's chain does not declare
+
+A [`#[cgp_builder]`](../../reference/macros/cgp_builder.md) composite bounds each step's input by
+the steps its [`#[use_builder]`](../../reference/attributes/use_builder.md) chains declare, in their
+order, so its body may call only those steps, in that order:
+
+```rust
+#[cgp_builder]
+#[use_builder(BuildConfig => WithConfig, BuildDatabase => Built)]
+pub fn build_backwards(self) -> Built {
+    self.build_database().build_config() // the chain starts with `BuildConfig`
+}
+```
+
+The impl bounds the generated context by `BuildConfig` alone, so `build_database` on `self` has no
+bound to resolve through. The failure appears at the composite's definition, before any call.
+
 ## The raw diagnostic
 
 This section describes what plain `cargo check` prints on stable `rustc`, the fallback when
@@ -159,6 +176,9 @@ Each shape has its own diagnostic:
   `DelegateComponent<ErrorRaiserWithContextComponent>`, `IsProviderFor`, and provider-trait
   requirements. A function without a receiver names `CanRaiseError<_>` and `ErrorRaiserComponent`
   instead.
+- **An undeclared composite step:** an `E0599` "no method named `build_database` found for type
+  parameter `__Context__`", whose `help:` offers to restrict `__Context__` by `BuildDatabase`,
+  spliced after the `#[cgp_builder]` attribute.
 
 ## Where the root cause is
 
@@ -228,6 +248,8 @@ Declare the dependency on the definition that uses it, with the attribute for it
   (`Error`).
 - **A component requirement:** declare the same trait on the provider, `#[uses(HasName)]` for a
   trait or `#[use_type(HasErrorType.Error)]` for an abstract-type component.
+- **A composite step:** call the steps in the order a `#[use_builder]` chain declares them, or
+  declare a chain in the order the body needs.
 
 A hand-written `where Self: Trait` bound declares a trait as well, but the attributes are the
 idiomatic form, and `#[use_type]` also rewrites the bare type name.
@@ -251,6 +273,8 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `WidthArea::area(self)`, without declaring what that provider requires of the context, keeps
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so
   `[CGP-E031]` does not claim it, and nothing names the missing `#[uses(…)]`.
+- **An undeclared composite step:** the tool keeps rustc's `E0599` and drops its help, which splices
+  a bound into the `#[cgp_builder]` attribute; nothing names the chain's order.
 
 The `[T]: Sized` errors that an unresolved call's result type can trail, notably in an `async` body,
 are also left in place: they can land off the failing expression, where dropping them reliably
@@ -372,6 +396,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/use_default_getter_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/use_default_getter_context.rs):
   a `#[cgp_impl(UseDefault)]` provider omitting a `#[cgp_getter]` requirement; `[CGP-E036]` names
   `UseDefault`.
+- [`lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs):
+  a composite body that calls `build_database` before the `build_config` its chain starts with; the
+  `E0599` on `__Context__` passed through without its help.
 
 ## Related
 

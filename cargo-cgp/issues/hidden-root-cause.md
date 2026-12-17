@@ -5,12 +5,25 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 [usability](usability.md) handles. An issue belongs here only when a fixture under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) reproduces it.
 
-## No open case
+## Open cases
 
-No fixture has `hidden` quality: every post-codegen error class CGP produces has a fixture whose
-cause appears in the tool's output. A namespace inheritance cycle produces no diagnostic at all, but
-because the compiler accepts it, not because a cause is suppressed
-([usability](usability.md#errors-the-tool-cannot-settle)).
+Two fixtures have `hidden` quality, both from builder steps, whose cause the output lacks:
+
+- **A step out of order, called through its trait path:**
+  `BuildDatabase::build_database(App::builder())` takes `[CGP-E003]`, but the call-site anchor types
+  `App::builder()` as `App` rather than as its partial record, so the tree blames an `UpdateField`
+  bound on `App` for `database`, and rustc's `HasField` for `config`, the real cause, is gone
+  ([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
+  The fix is in the anchor's typing of `builder()`, whose result is the partial record.
+- **A step whose provider reads an unbuilt field:** the `E0599` names the provider's unmet
+  `IsProviderFor` on the partial record but not the field it reads, under the next-generation solver
+  as well
+  ([`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs)).
+  A walk from the step's method call, as the call-site anchor does for a consumer method, would
+  reach the field.
+
+A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
+not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).
 
 A cause can be hidden in two ways, and each needs a different flag: the compiler **never computed
 it**, a trait-solver problem, or it computed the cause and **elided it while printing**, a
@@ -50,7 +63,8 @@ plainly.
 
 ## What a new case would look like
 
-A wiring mistake whose cause survives *both* flags belongs here, with a fixture of `hidden` quality
-in its error class's directory that proves the cause is unrecoverable from the text. The catalog's
-[hidden-versus-surfaced axis](../../cgp/errors/README.md#hidden-and-surfaced-causes) is
-the same distinction from the CGP side.
+A wiring mistake whose cause survives *both* flags, or that the tool's rewrite loses, belongs here,
+with a fixture of `hidden` quality in its error class's directory that proves the cause is
+unrecoverable from the text. The catalog's
+[hidden-versus-surfaced axis](../../cgp/errors/README.md#hidden-and-surfaced-causes) is the same
+distinction from the CGP side.

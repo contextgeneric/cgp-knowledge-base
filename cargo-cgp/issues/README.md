@@ -17,8 +17,9 @@ the tool must do, because recovering absent information needs the compiler's sta
 re-presenting present information is post-processing. Each fixture records it in its `//@quality:`
 header.
 
-- [Hidden root cause](hidden-root-cause.md): cases where the output lacks the cause. None is open today,
-  and the document records the two kinds the driver's flags defeat, so they are recognized again.
+- [Hidden root cause](hidden-root-cause.md): cases where the output lacks the cause, two of them
+  open, both from builder steps, and the two kinds the driver's flags defeat, so they are recognized
+  again.
 - [Usability issues](usability.md): output that carries the cause but buries it. The harness lists these
   fixtures with `cargo test -p cargo-cgp-ui-tests --test ui -- --list`.
 

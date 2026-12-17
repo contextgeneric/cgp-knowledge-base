@@ -72,17 +72,23 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
 
 ## Failure modes
 
-Two failures are left to the compiler, since the macro cannot see which fields a step builds or
-which chains the body calls:
+These failures are left to the compiler. The macro cannot see which fields a step builds or which
+chains the body calls, and it names each chain's unnamed steps apart:
 
 - **Chains that end in different partial records** compile at the definition, and every call fails
   with an `E0599` that names the composite's trait but not the cause.
 - **A body that calls its steps out of order** fails at the definition with `E0599` on the type
   parameter `__Context__`, and rustc suggests a bound on it.
+- **Two chains that start with the same unnamed step** bound `__Context__` by that step's trait
+  with two hidden outputs, `__Chain0Step0__` and `__Chain1Step0__`, so the definition fails with
+  `E0284` and `E0282`.
 
-The reference's [Known issues](../../reference/macros/cgp_builder.md#known-issues) describe both
-for users. `cargo-cgp`'s fixtures for them belong to the
-[extensible-data class](../../errors/data/extensible-data.md).
+The reference's [Known issues](../../reference/macros/cgp_builder.md#known-issues) describe them for
+users. `cargo-cgp`'s fixtures pin each: diverging chains in the
+[extensible-data class](../../errors/data/extensible-data.md), the body out of order in the
+[undeclared-dependency class](../../errors/lowering/undeclared-dependency.md), and the shared
+unnamed step among the uncataloged macro defects
+([`cgp_builder_chains_share_unnamed_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/cgp_builder_chains_share_unnamed_step.rs)).
 
 ## Snapshots
 

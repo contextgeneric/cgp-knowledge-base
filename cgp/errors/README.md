@@ -249,9 +249,9 @@ Lowering errors, in [lowering/](lowering/):
   `#[cgp_component]` definition that uses a trait without `#[uses]` (or, for an untyped
   `.raise_error()`, without its source type in `#[handle_error]`), an inner provider without
   `#[use_provider]`, or an abstract type without `#[use_type]`, or a provider that omits a
-  requirement its component places on every context, so the compiler reports an error on the
-  generated `__Context__` or the inner provider (`E0599`, `E0220`, `E0425`, or `E0277`) that names
-  no declaration.
+  requirement its component places on every context, or a `#[cgp_builder]` body that calls a step
+  its chains do not declare, so the compiler reports an error on the generated `__Context__` or the
+  inner provider (`E0599`, `E0220`, `E0425`, or `E0277`) that names no declaration.
 - [Wrong component half](lowering/wrong-component-half.md): a definition that names a component's
   consumer trait where its provider trait belongs (a `#[cgp_impl]` header, a `#[use_provider]`
   bound) or the reverse (`#[uses]`), or applies `#[cgp_impl]` to a trait that is not a component, so a
