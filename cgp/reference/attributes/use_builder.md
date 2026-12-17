@@ -125,8 +125,8 @@ These cases are rejected or worth recognizing:
 - **A step the body calls out of order** fails at the composite's definition, as
   [`#[cgp_builder]`](../macros/cgp_builder.md#checks-at-the-definition) describes.
 - **Two different names on a shared step** keep two outputs, so the composite's definition fails
-  with `E0284`, and **a last step beside another chain's intermediate step** shares the last output,
-  so every call fails, as [`#[cgp_builder]`](../macros/cgp_builder.md#known-issues) describes.
+  with `E0284`. **A last step beside another chain's intermediate step** shares the last output, so
+  every call fails. [`#[cgp_builder]`](../macros/cgp_builder.md#known-issues) describes both.
 
 ## Source
 

@@ -62,8 +62,8 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
 - **Merged steps:** `chain_step_names` keys each step by its input and its trait path's tokens, and
   merges the steps with one key into one name when at most one of them is named: that name, or the
   first step's hidden name. A last output counts as named, `__Last__` included. Each pass merges one
-  key's steps, and passes repeat until nothing changes, so the steps after a merged step merge in
-  turn. Two or more different names with one key stay apart, and the hidden steps beside them take
+  key's steps, and passes repeat until nothing changes, so the steps after a merged step merge as
+  well. Two or more different names with one key stay apart, and the hidden steps beside them take
   one hidden name.
 - **Shared predicates:** `push_unique` drops a predicate whose tokens an earlier chain already
   added, such as a first step that two chains share.
@@ -79,8 +79,8 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
 
 ## Failure modes
 
-These failures are left to the compiler. The macro cannot see which fields a step builds or which
-chains the body calls, and it keeps the names the chains give:
+These failures are left to the compiler. The macro cannot see which fields a step builds, which
+chains the body calls, or whether the chains' outputs can agree:
 
 - **Chains that end in different partial records** compile at the definition, and every call fails
   with an `E0599` that names the composite's trait but not the cause.
@@ -89,8 +89,9 @@ chains the body calls, and it keeps the names the chains give:
 - **Two different names on a shared step** bound `__Context__` by that step's trait with both
   names, so the definition fails with `E0284`.
 - **A last step beside another chain's intermediate step** merges the intermediate output into the
-  last one, so the longer chain's next step maps the last output to itself. The definition
-  compiles, and every call fails with an `E0599` on the composite's method.
+  last one. The longer chain's next step then bounds the last output by its own trait with that
+  output as `Output`, as `Built: BuildDatabase<Output = Built>`. The definition compiles, and every
+  call fails with an `E0599` on the composite's method.
 
 The reference's [Known issues](../../reference/macros/cgp_builder.md#known-issues) describe them for
 users. `cargo-cgp`'s fixtures pin the first two: diverging chains in the
