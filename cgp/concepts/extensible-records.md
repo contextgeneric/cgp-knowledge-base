@@ -134,6 +134,48 @@ several target structs is a matter of dispatching on the builder's `Code` parame
 statement of [`delegate_components!`](../reference/macros/delegate_components.md). The general
 routing mechanism this rests on is described in [dispatching](dispatching.md).
 
+## Builder functions
+
+Builder functions are the second form of the extensible builder pattern, in which the steps run on
+the target's own partial record rather than in a separate builder context.
+[`#[builder]`](../reference/attributes/builder.md) turns a [`#[cgp_fn]`](../reference/macros/cgp_fn.md)
+function into a step that consumes a partial record, runs the function on it, and inserts the
+function's value with `BuildField`, or a whole record with `CanBuildFrom`, and
+[`#[cgp_builder]`](../reference/macros/cgp_builder.md) chains steps into one, which can also start
+and finish the build:
+
+```rust
+#[cgp_fn]
+#[builder(database => build_database)]
+pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+    Database { url: format!("db://{}", config.name) }
+}
+
+let app = App::builder()
+    .build_config("main, 4")?
+    .build_database()
+    .finalize_build();
+```
+
+The two forms differ in where a step's inputs and wiring come from:
+
+- **Earlier fields:** a builder step reads the fields that earlier steps built as `#[implicit]`
+  arguments of its partial record, such as the database above reading the config. A
+  `BuildAndMergeOutputs` provider reads only its builder context's fields and its input.
+- **Wiring:** a partial record of a type that derives `CgpData`, `CgpRecord`, or `CgpVariant`
+  forwards every component to the type, as
+  [`#[derive(CgpData)]`](../reference/derives/derive_cgp_data.md#wiring-of-partial-types) describes,
+  so a step raises errors and logs through the target's own wiring. A handler runs with the builder
+  context's wiring, which is separate from the target's.
+- **What a step is:** a builder step is a function the project can also call directly, and a program
+  calls the steps as methods in a chain; a handler step needs a provider and an entry in a wired
+  list, which a context can swap.
+
+The partial record's markers order the steps, as they order `build_field` calls: a step that reads a
+field compiles only once an earlier step has built it, and `finalize_build` only once every field is
+present. Builder functions suit construction whose steps depend on each other's results, and
+`BuildAndMergeOutputs` suits independent subsystems that each context chooses by wiring.
+
 ## Related constructs
 
 Extensible records are the product half of CGP's extensible data; the sum half is covered in
@@ -146,7 +188,8 @@ from [`HasField`](../reference/traits/has_field.md), and incremental constructio
 [`MapType`](../reference/traits/map_type.md) implementations, merging is `CanBuildFrom` from
 [casting](../reference/traits/cast.md), and the builder dispatcher is among the
 [dispatch combinators](../reference/providers/dispatch_combinators.md), built on the
-[handler families](handlers.md). The worked example is the
+[handler families](handlers.md). Builder functions are [`#[builder]`](../reference/attributes/builder.md)
+and [`#[cgp_builder]`](../reference/macros/cgp_builder.md). The worked example is the
 [application builder](../../examples/application-builder.md).
 
 ## Source

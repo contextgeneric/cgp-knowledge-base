@@ -38,6 +38,10 @@ which one is in play and links to it:
   [`check_components!`](../cgp/reference/macros/check_components.md)
 - choosing among build targets at the type level: the `open` statement of
   [`delegate_components!`](../cgp/reference/macros/delegate_components.md)
+- building the application from its own partial records:
+  [`#[builder]`](../cgp/reference/attributes/builder.md),
+  [`#[cgp_builder]`](../cgp/reference/macros/cgp_builder.md), and
+  [`#[finalize]`](../cgp/reference/attributes/finalize.md)
 
 All snippets assume `use cgp::prelude::*;`, the handler items come from `cgp::extra::handler`, and
 the builder dispatcher from `cgp::extra::dispatch`.
@@ -447,6 +451,115 @@ let _anthropic_and_chat_gpt_app: AnthropicAndChatGptApp = builder
 The same builder, the same config, three different application contexts, selected by type,
 dispatched at compile time, with the builder pipeline for each one assembled from the same decoupled
 providers.
+
+## Building the application with builder functions
+
+The handler providers above build each subsystem in a separate builder context, whose fields hold
+the configuration. [Builder functions](../cgp/concepts/extensible-records.md#builder-functions)
+build `App` from its own partial records instead: each subsystem is a `#[cgp_fn]` function marked
+with [`#[builder]`](../cgp/reference/attributes/builder.md), whose step inserts the function's value
+into one field of `App`, and a composite chains the steps:
+
+```rust
+#[cgp_fn]
+#[use_type(HasErrorType.Error)]
+#[uses(CanRaiseError<reqwest::Error>)]
+#[builder(http_client => init_http_client)]
+pub fn new_http_client(http_user_agent: &str) -> Result<Client, Error> {
+    Client::builder()
+        .user_agent(http_user_agent)
+        .connect_timeout(Duration::from_secs(5))
+        .build()
+        .map_err(Self::raise_error)
+}
+
+#[cgp_fn]
+#[async_trait]
+#[use_type(HasErrorType.Error)]
+#[uses(CanRaiseError<sqlx::Error>)]
+#[builder(sqlite_pool => build_sqlite_pool)]
+pub async fn connect_sqlite(
+    &self,
+    db_options: &str,
+    db_journal_mode: &str,
+) -> Result<SqlitePool, Error> {
+    let journal_mode = SqliteJournalMode::from_str(db_journal_mode).map_err(Self::raise_error)?;
+
+    let db_options = SqliteConnectOptions::from_str(db_options)
+        .map_err(Self::raise_error)?
+        .journal_mode(journal_mode);
+
+    SqlitePool::connect_with(db_options)
+        .await
+        .map_err(Self::raise_error)
+}
+
+#[cgp_fn]
+#[builder(open_ai_client => build_open_ai_client)]
+pub fn new_open_ai_client(&self, open_ai_key: &str) -> openai::Client {
+    openai::Client::new(open_ai_key)
+}
+
+#[cgp_fn]
+#[builder(open_ai_agent => build_open_ai_agent)]
+pub fn new_open_ai_agent(
+    &self,
+    #[implicit] open_ai_client: &openai::Client,
+    open_ai_model: &str,
+    llm_preamble: &str,
+) -> Agent<openai::CompletionModel> {
+    open_ai_client
+        .agent(open_ai_model)
+        .preamble(llm_preamble)
+        .build()
+}
+```
+
+`new_http_client` takes no receiver, so its step is an initializer, which starts the build from
+`App::builder()`. The other steps take `&self`, so each runs on the partial `App` that the step
+before it returns, and `new_open_ai_agent` reads the client that `build_open_ai_client` built as an
+[`#[implicit]`](../cgp/reference/attributes/implicit.md) argument. Calling `build_open_ai_agent`
+before `build_open_ai_client` would not compile, since the partial `App` would lack that field. The
+steps raise errors through `App`'s own wiring, which every partial `App` uses, because `App` derives
+`CgpData`:
+
+```rust
+delegate_components! {
+    App {
+        ErrorTypeProviderComponent:
+            UseAnyhowError,
+        ErrorRaiserComponent:
+            RaiseAnyhowError,
+    }
+}
+```
+
+A finalizing initializer composite, written with
+[`#[cgp_builder]`](../cgp/reference/macros/cgp_builder.md) and
+[`#[finalize]`](../cgp/reference/attributes/finalize.md), chains the four steps and finishes the
+build, so the configuration arrives as arguments rather than as a builder context's fields:
+
+```rust
+#[cgp_builder]
+#[finalize]
+#[async_trait]
+#[use_type(HasErrorType.Error)]
+#[use_builder(InitHttpClient, BuildSqlitePool, BuildOpenAiClient, BuildOpenAiAgent)]
+pub async fn load_app(config: &AppConfig) -> Result<Self, Error> {
+    Ok(Self::init_http_client(&config.http_user_agent)?
+        .build_sqlite_pool(&config.db_options, &config.db_journal_mode)
+        .await?
+        .build_open_ai_client(&config.open_ai_key)
+        .build_open_ai_agent(&config.open_ai_model, &config.llm_preamble))
+}
+
+let app = App::load_app(&config).await?;
+```
+
+The two forms suit different needs. The handler providers fit subsystems that each context chooses
+by wiring, as the Postgres swap above shows, while builder functions fit steps that read each
+other's results, such as the agent built from the client, and run on the target's own wiring. A
+context can use both, since each builder step is a plain `#[cgp_fn]` trait.
 
 For an agent working on the builders themselves rather than learning their patterns, the crate is
 documented as the [`builder`](../projects/cgp-examples/builder/README.md) subproject of

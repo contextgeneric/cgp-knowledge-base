@@ -22,16 +22,17 @@ the *actual* macro rather than a reimplementation.
 
 The family members mirror the CGP macros they pin. The current set is `snapshot_cgp_component!`,
 `snapshot_cgp_impl!`, `snapshot_cgp_provider!`, `snapshot_cgp_new_provider!`, `snapshot_cgp_fn!`,
-`snapshot_cgp_module!`, `snapshot_cgp_getter!`, `snapshot_cgp_auto_getter!`, `snapshot_cgp_type!`,
-`snapshot_cgp_namespace!`, `snapshot_blanket_trait!`, `snapshot_delegate_components!`,
-`snapshot_check_components!`, `snapshot_delegate_and_check_components!`,
-`snapshot_derive_has_field!`, `snapshot_derive_has_fields!`, `snapshot_derive_cgp_data!`,
-`snapshot_derive_build_field!`, `snapshot_derive_extract_field!`,
-`snapshot_derive_from_variant!`, `snapshot_cgp_computer!`, `snapshot_cgp_producer!`, and
-`snapshot_cgp_auto_dispatch!`. The last three call the extra-feature macros' entry functions in
-`cgp-macro-extra-lib`, which `cgp-macro-test-util-lib` depends on beside `cgp-macro-lib`. There is
-no snapshot macro for `#[async_trait]`, which lives in the self-contained `cgp-async-macro` crate,
-so it is pinned only behaviorally, through the async tests indexed in its implementation document.
+`snapshot_cgp_module!`, `snapshot_cgp_builder!`, `snapshot_cgp_getter!`,
+`snapshot_cgp_auto_getter!`, `snapshot_cgp_type!`, `snapshot_cgp_namespace!`,
+`snapshot_blanket_trait!`, `snapshot_delegate_components!`, `snapshot_check_components!`,
+`snapshot_delegate_and_check_components!`, `snapshot_derive_has_field!`,
+`snapshot_derive_has_fields!`, `snapshot_derive_cgp_data!`, `snapshot_derive_build_field!`,
+`snapshot_derive_extract_field!`, `snapshot_derive_from_variant!`, `snapshot_cgp_computer!`,
+`snapshot_cgp_producer!`, and `snapshot_cgp_auto_dispatch!`. The last three call the extra-feature
+macros' entry functions in `cgp-macro-extra-lib`, which `cgp-macro-test-util-lib` depends on beside
+`cgp-macro-lib`. There is no snapshot macro for `#[async_trait]`, which lives in the self-contained
+`cgp-async-macro` crate, so it is pinned only behaviorally, through the async tests indexed in its
+implementation document.
 
 Two derives also have no member, and for a different reason: `#[derive(CgpRecord)]` and
 `#[derive(CgpVariant)]` emit byte-for-byte what `#[derive(CgpData)]` emits on the same shape, so a

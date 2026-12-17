@@ -233,6 +233,10 @@ generates is the [`ExtractField`](../traits/extract_field.md) trait. The generat
 variants in [`sum`](../macros/sum.md)-shaped partial enums ([`Either`/`Void`](../types/either.md))
 and switches on the [`MapType`](../traits/map_type.md) markers `IsPresent`/`IsVoid`.
 
+The two wider derives also forward the enum's wiring to both of its extractors, as
+[`#[derive(CgpData)]`](derive_cgp_data.md#wiring-of-partial-types) describes; `#[derive(ExtractField)]`
+alone does not.
+
 ## Known issues
 
 **A partial enum carries none of the enum's own attributes.** The companion enums are generated

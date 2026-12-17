@@ -53,6 +53,8 @@ it stale.
   dispatches over an extensible-data input from a per-type trait.
 - [cgp_auto_getter.md](cgp/reference/macros/cgp_auto_getter.md) — define a getter as a blanket impl
   over `HasField`, keyed by the method name.
+- [cgp_builder.md](cgp/reference/macros/cgp_builder.md) — chain builder steps into a composite
+  builder, with initializer, finalizing, and branching composites and the attributes it accepts.
 - [cgp_component.md](cgp/reference/macros/cgp_component.md) — the foundational macro: turn one trait
   into a component (consumer trait, provider trait, marker, blanket impls), and how trait and method
   attributes such as `#[track_caller]` carry onto the generated items.
@@ -103,6 +105,8 @@ it stale.
 
 - [bounds.md](cgp/reference/attributes/bounds.md) — declare the bounds of a `#[cgp_module]` type's
   associated type, which every consumer may use.
+- [builder.md](cgp/reference/attributes/builder.md) — make a `#[cgp_fn]` or `#[cgp_module]` function
+  also a field, record, or initializer builder step over a partial record.
 - [default_impl.md](cgp/reference/attributes/default_impl.md) — register a `#[cgp_impl]` provider as
   a namespace's default for a type or path key, from the provider's own definition.
 - [derive_delegate.md](cgp/reference/attributes/derive_delegate.md) — generate the `UseDelegate`
@@ -114,6 +118,8 @@ it stale.
   preferred way to import a supertrait that contributes methods.
 - [extend_where.md](cgp/reference/attributes/extend_where.md) — add `where` predicates to a
   `#[cgp_fn]` trait's own definition rather than only its impl.
+- [finalize.md](cgp/reference/attributes/finalize.md) — finish a `#[cgp_builder]` function's build
+  into the context, running its body in a closure.
 - [generics.md](cgp/reference/attributes/generics.md) — give a `#[cgp_module]`'s traits lifetime,
   type, and const parameters, which its functions and types may name.
 - [handle_error.md](cgp/reference/attributes/handle_error.md) — raise and wrap the abstract error
@@ -129,6 +135,8 @@ it stale.
   `as_ref`/option/slice/`MRef`/mutable access rules.
 - [prefix.md](cgp/reference/attributes/prefix.md) — register a component into a namespace under a
   type-level path prefix, from the component's own trait.
+- [use_builder.md](cgp/reference/attributes/use_builder.md) — declare one chain of builder steps
+  for a `#[cgp_builder]` function, binding the outputs it names.
 - [use_provider.md](cgp/reference/attributes/use_provider.md) — complete an inner provider's bound in
   a higher-order provider by filling in the context argument.
 - [uses.md](cgp/reference/attributes/uses.md) — import `Self` trait bounds, reading like a `use`
@@ -496,6 +504,8 @@ it stale.
   dispatching handler from a per-type trait.
 - [cgp_auto_getter.md](cgp/implementation/entrypoints/cgp_auto_getter.md) — a getter as a blanket impl
   over `HasField`.
+- [cgp_builder.md](cgp/implementation/entrypoints/cgp_builder.md) — a composite builder from a
+  function, with its chain predicates, shared-type bounds, and finalize wrapper.
 - [cgp_component.md](cgp/implementation/entrypoints/cgp_component.md) — the foundational
   component-definition macro and its `preprocess → eval → to_items` pipeline.
 - [cgp_computer.md](cgp/implementation/entrypoints/cgp_computer.md) — a `Computer` provider from a

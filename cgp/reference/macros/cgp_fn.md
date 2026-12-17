@@ -63,6 +63,11 @@ field of the context whose name matches the parameter. The function above theref
 `RectangleArea` trait with a `rectangle_area(&self) -> f64` method, and the body reads `width` and
 `height` from the context rather than from arguments.
 
+An explicit argument may be written as any pattern, such as `mut steps: u32` or
+`(base, extra): (u32, u32)`. Rust denies patterns in a trait method without a body, so the trait's
+declaration drops `mut`, `ref`, and a `@` subpattern from an identifier, and writes every other
+pattern as `_`, while the impl keeps the pattern as written.
+
 The trait name can be set explicitly by passing an identifier as the attribute argument, which
 overrides the PascalCase default. This is useful when a verb-style trait name reads better than the
 function name:
@@ -127,8 +132,12 @@ Several companion attributes refine the generated code, and each is documented s
   rewrites the body's magic methods, such as `raise_error!`, into calls of the error components.
 - [`#[handle_log]`](../attributes/handle_log.md) rewrites the body's magic macros, such as
   `log_info!`, into a log filter check and a log call.
+- [`#[builder(...)]`](../attributes/builder.md) also generates a builder step, a trait whose method
+  inserts the function's value into a partial record.
 
-Each may be repeated, except `#[handle_error]` and `#[handle_log]`, which may each appear once. Each
+Each may be repeated, except `#[handle_error]`, `#[handle_log]`, and `#[builder]`, which may each
+appear once. `#[cgp_fn]` rejects `#[use_builder]` and `#[finalize]`, which belong to
+[`#[cgp_builder]`](cgp_builder.md). Each
 parses a comma-separated list inside one attribute, except `#[use_provider]`: its argument ends in a
 `+`-joined bound list, so a comma after it fails with ``expected `+` `` and a second binding needs a
 second attribute. `#[uses]` takes ordinary Rust traits as readily as CGP ones. An
@@ -326,6 +335,8 @@ to these constructs:
 - [`#[cgp_module]`](cgp_module.md) extends `#[cgp_fn]` from one function to an inline module, whose
   functions share one trait and whose types become its associated types; it lowers each function as
   `#[cgp_fn]` does, with the same companion attributes.
+- [`#[cgp_builder]`](cgp_builder.md) chains the builder steps that `#[builder]` generates, naming its
+  trait and moving its generics and `where` clause as `#[cgp_fn]` does.
 
 ## Known issues
 

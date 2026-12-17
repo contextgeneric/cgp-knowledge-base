@@ -34,7 +34,8 @@ layers [`#[cgp_provider]`](macros/cgp_provider.md) and
 latter also declaring the provider struct) and are mostly what you read rather than write. When a
 trait has a single implementation and needs no wiring, [`#[cgp_fn]`](macros/cgp_fn.md) generates a
 blanket-impl trait straight from a function, [`#[cgp_module]`](macros/cgp_module.md) generates one
-from an inline module, whose types become its associated types, and
+from an inline module, whose types become its associated types,
+[`#[cgp_builder]`](macros/cgp_builder.md) chains builder steps into a composite builder, and
 [`#[blanket_trait]`](macros/blanket_trait.md) does the same from a trait with default methods and
 supertrait dependencies;
 [`#[async_trait]`](macros/async_trait.md) rewrites a trait's `async fn` declarations into the
@@ -229,7 +230,9 @@ umbrella derive; its struct- and enum-specific faces are
 [`#[derive(ExtractField)]`](derives/derive_extract_field.md) (the variant extractor), and
 [`#[derive(FromVariant)]`](derives/derive_from_variant.md) (variant construction). The traits behind
 them are [`HasFields`](traits/has_fields.md), the incremental-builder family in
-[`HasBuilder`](traits/has_builder.md), the extractor family in
+[`HasBuilder`](traits/has_builder.md), whose partial records take the builder steps of
+[`#[builder]`](attributes/builder.md) and [`#[cgp_builder]`](macros/cgp_builder.md), the extractor
+family in
 [`ExtractField`](traits/extract_field.md), [`FromVariant`](traits/from_variant.md), the presence
 markers of [`MapType`](traits/map_type.md), the list algebra of
 [`AppendProduct` / `ConcatProduct` / `MapFields`](traits/product_ops.md), the structural casts
@@ -330,6 +333,8 @@ CGP code.
   function.
 - [`#[cgp_module]`](macros/cgp_module.md): turn an inline module into one trait with a single
   blanket implementation, whose methods are its functions and whose associated types are its types.
+- [`#[cgp_builder]`](macros/cgp_builder.md): turn a function that calls builder steps into a
+  composite builder, which can also start and finish a build.
 - [`#[async_trait]`](macros/async_trait.md): rewrite a trait's `async fn` declarations to
   `-> impl Future`, the lint-clean way to declare async CGP methods.
 - [`#[cgp_type]`](macros/cgp_type.md): define an abstract-type component.
@@ -390,6 +395,12 @@ These attributes refine what the definition macros generate and are used inside 
   const parameters.
 - [`#[bounds]`](attributes/bounds.md): declare the bounds of a `#[cgp_module]` type's associated
   type.
+- [`#[builder]`](attributes/builder.md): make a `#[cgp_fn]` or a `pub` `#[cgp_module]` function also
+  a builder step, which inserts its value into a partial record.
+- [`#[use_builder]`](attributes/use_builder.md): declare a chain of builder steps that a
+  `#[cgp_builder]` function calls, naming their outputs.
+- [`#[finalize]`](attributes/finalize.md): finish a `#[cgp_builder]` function's build into the
+  context.
 - [`#[handle_error]`](attributes/handle_error.md): raise and wrap the abstract error of a
   `#[cgp_fn]` function or a `#[cgp_impl]` provider through magic methods, which the macro rewrites
   into calls of the error components.

@@ -137,6 +137,13 @@ for `__PartialPerson<IsPresent, IsPresent>`, and each `build_field`/`build_from`
 markers. A premature `finalize_build` therefore fails to compile because the all-present impl does
 not apply. The partial type name is the reserved `__Partial{Name}`.
 
+Last, it emits two impls that forward every component of `__PartialPerson` to `Person`, a
+`DelegateComponent` impl with `type Delegate = Person` and an `IsProviderFor` impl that requires
+`Person`'s, so a partial record uses the record's wiring. A builder step from
+[`#[builder]`](../attributes/builder.md) relies on them, and
+[`#[derive(CgpData)]`](derive_cgp_data.md#wiring-of-partial-types) describes them and their limits.
+`#[derive(BuildField)]` alone leaves them out.
+
 ## Examples
 
 A record is most useful when assembling one struct from field-compatible parts. Because both structs

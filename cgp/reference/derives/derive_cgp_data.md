@@ -209,6 +209,54 @@ more fields exposes `Field<Index<N>, _>` entries in its `Fields` product. A tupl
 exactly one field is the exception there: its `Fields` is the bare field type, with no `Field`
 wrapper, as [`#[derive(HasFields)]`](derive_has_fields.md) describes.
 
+## Wiring of partial types
+
+Every partial type the derive generates uses the type's own wiring: the record's `__Partial{Name}`,
+and both of an enum's extractors, `__Partial{Name}` and `__PartialRef{Name}`. The derive emits two
+impls per partial type, which forward every component to the type itself:
+
+```rust
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+    for __PartialPerson<__F0__, __F1__>
+{
+    type Delegate = Person;
+}
+
+impl<__F0__: MapType, __F1__: MapType, __Component__, __Context__, __Params__: ?Sized>
+    IsProviderFor<__Component__, __Context__, __Params__> for __PartialPerson<__F0__, __F1__>
+where
+    Person: IsProviderFor<__Component__, __Context__, __Params__>,
+{
+}
+```
+
+With `type Delegate = Person`, `Person` serves as an aggregate provider for its own partial types: a
+lookup on `__PartialPerson<IsPresent, IsNothing>` reaches `Person`'s table, and the wired provider
+runs with the partial type as its context. The `IsProviderFor` impl is needed beside it, since the
+provider blanket impl requires both traits on the type that delegates. The impls keep the type's own
+generics and `where` clause, and a variantless enum's borrowed extractor, which lacks `'__a__` and
+`__R__`, gets impls without them.
+
+This forwarding is what lets a builder step that [`#[builder]`](../attributes/builder.md) generates
+run on a partial record, raising errors, logging, or calling other components through the record's
+wiring while some of its fields are still absent. It covers wiring alone, which sets these limits:
+
+- **Fields:** a partial type implements `HasField` only for the fields it holds, so a provider that
+  reads a field works only once the field is built.
+- **Direct impls:** a consumer trait that the type implements directly, such as `impl CanGreet for
+  Person` or `#[cgp_impl(Self)]`, and a provider written for the type alone, such as
+  `impl Greeter<Person> for GreetPerson`, do not reach the partial type. Providers written with
+  `#[cgp_impl]` are generic over the context and serve both.
+- **Types that name the context:** a partial type is a different context, so a field whose type
+  names the type, such as a [`UseDyn`](../providers/use_dyn.md) component's
+  `Arc<dyn DynGreeter<Service>>`, does not serve the partial type, which needs
+  `DynGreeter<__PartialService<…>>`.
+- **Conflicts:** a hand-written `DelegateComponent` impl on a partial type overlaps the generated
+  one (`E0119`).
+
+[`#[derive(BuildField)]`](derive_build_field.md) and [`#[derive(ExtractField)]`](derive_extract_field.md)
+alone leave the forwarding out, so their partial types use no wiring.
+
 ## Examples
 
 A struct example shows the builder view end to end. Because `Person` derives `CgpData`, it gains a
@@ -267,8 +315,8 @@ fn area(shape: Shape) -> f64 {
 }
 ```
 
-These two views are what higher-level constructs build on: builders and field-dispatch handlers
-consume the struct machinery, while variant dispatch and the `upcast`/`downcast` casts consume the
+These two views are what higher-level constructs build on: builders, the builder steps of
+[`#[builder]`](../attributes/builder.md), and field-dispatch handlers consume the struct machinery, while variant dispatch and the `upcast`/`downcast` casts consume the
 enum machinery.
 
 ## Related constructs

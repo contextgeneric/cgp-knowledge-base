@@ -54,6 +54,26 @@ no slot for.
 `finalize_build` is implemented only once every field is set, so a builder finalized with a field
 unset fails, and so does a `BuildWithHandlers` list without a step for one field.
 
+### Builder steps out of order
+
+A builder step from [`#[builder]`](../../reference/attributes/builder.md) runs on a partial record,
+so the same markers decide where it applies. A step that reads a field before an earlier step builds
+it fails at its source function's `HasField` bound:
+
+```rust
+#[cgp_fn]
+#[builder(database => build_database)]
+pub fn connect_database(&self, #[implicit] config: &Config) -> Database { /* ... */ }
+
+let _ = App::builder().build_database(); // `config` is not built yet
+```
+
+A step that builds a field twice, and a chain that leaves a field absent, fail as `build_field` and
+`finalize_build` do. A step that needs a component the record does not wire fails on the record's
+own table, since a partial record forwards every component to it. Two
+[`#[cgp_builder]`](../../reference/macros/cgp_builder.md) chains that end in different partial
+records compile at the composite's definition and fail at every call.
+
 ### Repeated extraction and incomplete matches
 
 An extractor yields each variant once, and its remainder finalizes only once every variant is ruled
@@ -131,6 +151,15 @@ surfaced class in that the cause is encoded in the output, but it is never state
 - **`E0599`**: a finalize too early reads "no method named `finalize_build` found", labelled with the
   partial type, and a missing derive reads "the method `upcast` exists for enum `Small`, but its
   trait bounds were not satisfied", with a note that `HasFields` must be implemented.
+- **`E0599` on a builder step's method call**: a step called before the field it reads reads
+  ``the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied``,
+  with ``the trait `ConnectDatabase` must be implemented``, which names the source function's trait
+  but not the field. Called through the trait path, `BuildDatabase::build_database(App::builder())`,
+  the same mistake is an `E0277` that names the missing `HasField` for `config`, then
+  ``required for `__PartialApp<IsNothing, IsNothing, IsNothing>` to implement `ConnectDatabase` ``. A
+  step whose component the record does not wire reads, behind a check,
+  ``the trait bound `AuditorComponent: DefaultNamespace<App>` is not satisfied``, then
+  ``required for `App` to implement `IsProviderFor<AuditorComponent, __PartialApp<…>>` ``.
 - **`E0308`**: a variant extracted twice is a mismatched argument type, labelled with the two tags'
   lengths (``expected `9`, found `6` ``), because the remainder's only applicable `ExtractField` impl
   is for the other variant.
@@ -223,6 +252,10 @@ Each shape has its own fix, named by the cause:
 - **A missing derive**: add the derive the `help` names; `#[derive(CgpData)]` supplies all of them.
 - **A missing `Default`**: implement `Default` for the field's type, or set the field before the
   defaulted finalize.
+- **A builder step out of order**: call the step that builds the field it reads first. Call the step
+  through its trait path, as `BuildDatabase::build_database(builder)`, when the method-call error
+  does not name the field.
+- **A component a step needs**: wire it on the record, whose table the partial record uses.
 
 ## Notes for tooling
 

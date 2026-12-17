@@ -212,6 +212,11 @@ carries `TakeField`, the present-to-absent counterpart of `BuildField` that the 
 partial struct, and switches on the [`MapType`](../traits/map_type.md) markers
 `IsPresent`/`IsNothing`/`IsVoid`.
 
+The two wider derives also forward the record's wiring to its partial struct, as
+[`#[derive(CgpData)]`](derive_cgp_data.md#wiring-of-partial-types) describes; `#[derive(BuildField)]`
+alone does not, so its partial struct takes the [`#[builder]`](../attributes/builder.md) steps that
+need no wiring, such as plain field steps and initializers.
+
 ## Source
 
 - Entry point: `derive_build_field` in

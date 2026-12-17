@@ -146,6 +146,40 @@ borrows and combine freely. A mutable argument additionally requires the `&mut s
 (checked in `parse_field_type`), and a `mut` *pattern* on any implicit argument is rejected
 outright. These checks are enforced during implicit-argument extraction.
 
+**Argument patterns reach only the impl.** Rust denies patterns in a trait method without a body
+(`E0642`), so `LoweredMethod::to_trait_item` declares the method through `strip_patterns` in
+`types/blanket_trait/builder.rs`: a by-value receiver and an identifier pattern lose `mut`, `ref`,
+and a `@` subpattern, and every other pattern, such as `(a, b)`, becomes `_`. The impl's method
+keeps the signature as written, so `mut steps: u32` and `(base, extra): (u32, u32)` bind in the
+body. Every macro that lowers through `LoweredMethod` shares the rule, `#[cgp_module]` and
+`#[cgp_builder]` included.
+
+## Builder steps
+
+With [`#[builder]`](../../reference/attributes/builder.md), `PreprocessedItemCgpFn::to_items`
+appends a builder step's trait and impl after the function's two items, through `to_builder_items`
+in `types/cgp_fn/builder_items.rs`, which `#[cgp_module]` shares. `FunctionAttributes::parse` reads
+the attribute as a `BuilderAttribute`, a target, field or `..`, and the method's name, and rejects a
+second one; `ItemCgpFn::preprocess` rejects `#[use_builder]` and `#[finalize]` through
+`reject_composite_attributes`. The step's parts come from two pure helpers:
+
+- **`ReturnShape::parse`** in `types/builder/return_shape.rs` reads the return type as `Plain` or
+  `Fallible`, the latter for a last path segment `Result` with two type arguments, keeping the
+  source's whole `Result` path for `with_success`. It rejects a `Result` with another argument count
+  and a missing return type.
+- **`builder_signature_and_call`** decides the call from the receiver: `&self` and `&mut self` call
+  with `&__context__` or `&mut __context__`, and no receiver makes an initializer. It renames the
+  explicit arguments `__arg0__`, `__arg1__`, and so on, so any pattern still binds in the source's
+  impl, and it rejects a consuming or typed receiver and a method named like the source.
+
+`to_builder_items` then fills a `BlanketTraitBuilder`: the trait takes the method's name in
+PascalCase, the source's generics and visibility, its `#[use_type]` imports, and its pass-through
+attributes without its doc, and declares `type Output`; the impl adds `__Output__` and requires the
+source trait and the insertion, `BuildField` or `CanBuildFrom`, on `__Context__` or, for an
+initializer, on `<__Context__ as HasBuilder>::Builder` beside `__Context__: HasBuilder`. The body
+names each trait by its path in `cgp::macro_prelude`, through the `BuildField` and `CanBuildFrom`
+entries of `crate::exports`.
+
 ## Failure modes
 
 One acceptable failure follows directly from the generics split above, and it is the boundary that
@@ -292,6 +326,10 @@ belong to this entrypoint:
   `match` or direct call on the error traits with a context, passing the borrowed context first, the
   `where` clause lists the attribute's bound and then the body's in the order of first use, once
   each, and the trait gains `HasErrorType`.
+- [builder_functions/field_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/field_step.rs),
+  [record_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/record_step.rs), and
+  [initializer_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/initializer_step.rs): a fallible field
+  step, a plain record step, and a fallible initializer, each beside its source's two items.
 - [logging/expand_handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/logging/expand_handle_log.rs):
   `#[handle_log]` with a static-level call that has a field of each kind and a `log_any_level!` call
   with a target: each becomes a block that declares its site and keys and filters before it binds
@@ -341,6 +379,23 @@ compile of the file is itself the wiring check. The runtime assertions worth cal
   errors record their location and when a message's arguments run;
   [asts/attributes/handle_error.md](../asts/attributes/handle_error.md#tests) indexes its files.
 
+- The `builder_functions` target runs the steps: each function form in
+  [function_forms.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/function_forms.rs),
+  and in
+  [source_shapes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/source_shapes.rs)
+  a generic source with pattern arguments, tuple and raw field names, a record initializer, a
+  `#[handle_error]` source with a custom trait name, and a source whose `Result` path ignores a
+  one-argument alias. The snapshot files above also run their steps, and the step's source error
+  reaching the caller.
+- [implicit_arguments/cgp_fn_pattern_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_pattern_arguments.rs)
+  compiles and runs `mut` and tuple argument patterns.
+- The `builder_parsing` target of `cgp-macro-tests` unit-tests the helpers:
+  [return_shape.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/return_shape.rs),
+  [step_call.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/step_call.rs),
+  [builder_attribute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/builder_attribute.rs), and
+  [mut_patterns.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/mut_patterns.rs), the last for
+  `strip_patterns`.
+
 The failure cases pin the inputs `#[cgp_fn]` refuses during expansion, each asserting the entrypoint
 returns `Err`:
 
@@ -359,6 +414,13 @@ returns `Err`:
 - [parser_rejections/handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_log.rs)
   covers a malformed magic macro call, one in a macro body that does not parse, a second
   `#[handle_log]`, and one with arguments, each with its message.
+- [parser_rejections/builder_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/builder_attributes.rs)
+  covers the builder attributes each host refuses: a second or malformed `#[builder]`,
+  `#[use_builder]` and `#[finalize]` on `#[cgp_fn]`, `#[finalize]` with arguments, the builder
+  attributes on a `#[cgp_module]` module and its functions, `#[builder]` on a private module
+  function, each builder attribute on `#[cgp_impl]`, and the step sources the generator refuses: a
+  consuming receiver, a one-argument `Result`, a method named like the source, and no return type;
+  with a test that runs the macros on the near miss of each.
 
 ## Source
 
@@ -379,6 +441,10 @@ returns `Err`:
   [crates/core/cgp-field/src/impls/clone_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/clone_field.rs),
   and
   [crates/core/cgp-field/src/functions/copy_value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/functions/copy_value.rs).
+- Builder steps:
+  [cgp-macro-core/src/types/cgp_fn/builder_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/builder_items.rs),
+  [types/builder/return_shape.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/builder/return_shape.rs),
+  and [types/attributes/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/builder.rs).
 - Companion-attribute parsing:
   [cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
 - Fragment construction: [parse_internal!](../macros/parse_internal.md).

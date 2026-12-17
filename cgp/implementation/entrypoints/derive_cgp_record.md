@@ -30,7 +30,9 @@ order: the per-field `HasField`/`HasFieldMut` getters, the five representation i
 `UpdateField` and `HasField`). These are exactly the outputs of
 [`#[derive(HasField)]`](derive_has_field.md), [`#[derive(HasFields)]`](derive_has_fields.md), and
 [`#[derive(BuildField)]`](derive_build_field.md) respectively; this document does not repeat their
-item shapes.
+item shapes. `ItemCgpRecord::to_delegate_impls` then appends the partial record's forwarding impls,
+which [`derive_cgp_data`](derive_cgp_data.md#pipeline) describes and `#[derive(BuildField)]` alone
+leaves out.
 
 The record's corner cases (`Symbol!` versus `Index<N>` tagging, the newtype `HasFields` special
 case, and generic threading) are the same as those building blocks describe, because `CgpRecord`

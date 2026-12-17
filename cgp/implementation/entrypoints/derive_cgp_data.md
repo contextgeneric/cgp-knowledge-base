@@ -39,6 +39,19 @@ There is no multi-stage transform; the composition happens inside the two `to_it
   output), and the incremental extractor items (the
   [`#[derive(ExtractField)]`](derive_extract_field.md) output).
 
+Each path then appends the forwarding impls, which neither building block emits:
+`ItemCgpRecord::to_delegate_impls` calls `derive_delegate_impls` in
+`derive_builder/delegate_impls.rs` for the record's partial record, and
+`ItemCgpVariant::to_delegate_impls` calls `derive_extractor_delegate_impls` in
+`derive_extractor/delegate_impls.rs` for each of the enum's two extractors, built by
+`derive_extractor_enum` and `derive_extractor_enum_ref` so the impls take their generics as they
+are. Both share `derive_forwarding_impls`, which emits a `DelegateComponent` impl whose `Delegate`
+is the type itself and an `IsProviderFor` impl that requires the type's own, each spanned on the
+type's name, as
+[`#[derive(CgpData)]`](../../reference/derives/derive_cgp_data.md#wiring-of-partial-types)
+describes. `#[derive(BuildField)]` and `#[derive(ExtractField)]` call only their slices, so their
+partial types get no forwarding.
+
 Each slice is documented in the entrypoint linked beside it; because `CgpData` reuses those exact
 methods, this document does not repeat the item shapes and points to them instead.
 
@@ -48,11 +61,12 @@ For a struct, the fixed emission order is: the `HasField`/`HasFieldMut` getters 
 `HasFields`, `HasFieldsRef`, `FromFields`, `ToFields`, `ToFieldsRef`, then the builder block: the
 `__Partial{Name}` struct, which carries a `#[doc]` line so `missing_docs` does not report it,
 `HasBuilder`, `IntoBuilder`, `PartialData`, `FinalizeBuild`, then the
-per-field `UpdateField` and `HasField` impls. For an enum: `HasFields`, `HasFieldsRef`,
+per-field `UpdateField` and `HasField` impls, and last the partial record's `DelegateComponent` and
+`IsProviderFor` impls. For an enum: `HasFields`, `HasFieldsRef`,
 `FromFields`, `ToFields`, `ToFieldsRef`, then one `FromVariant` per variant, then the extractor
 block: the `__Partial{Name}` and `__PartialRef{Name}` enums, `PartialData` for each,
 `HasExtractor`/`HasExtractorRef`/`HasExtractorMut`, `FinalizeExtract` for each, then the per-variant
-`ExtractField` impls for both.
+`ExtractField` impls for both, and last the two forwarding impls of each extractor.
 
 The two views this composes are the *representation* view (the `HasFields` product or sum,
 convertible with `FromFields`/`ToFields`) and the *incremental* view (the `__Partial…` companion
@@ -115,6 +129,8 @@ the variant expansion by `extensible_variants`:
 - [extensible_variants/derive_cgp_data_empty.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/derive_cgp_data_empty.rs):
   a variantless enum, the degenerate special case: bare `__Partial*` enums with no parameters and
   `match *self {}` in the borrowed accessors.
+- Every snapshot in this list ends with the forwarding impls, each read against the claim that it
+  names the type itself as `Delegate` and forwards `IsProviderFor` to it.
 - [extensible_variants/derive_cgp_data_empty_variants.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/derive_cgp_data_empty_variants.rs):
   a newtype variant beside the three forms of a variant with no fields, each carrying `Nil`: built
   with `{}`, matched with `{ .. }`, and held as `Nil`, `&Nil`, or `Box::leak(Box::new(Nil))` by the
@@ -151,6 +167,19 @@ the corner cases the snapshots do not:
   [variant_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/variant_dispatch.rs)
   exercise the builder and dispatch behaviors on `CgpData` types.
 
+The forwarding has tests of its own:
+
+- [extensible_records/partial_record_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/partial_record_wiring.rs):
+  `check_components!` on partial records for a plain, an `open`, and a `DefaultNamespace` entry on
+  two marker configurations, calls that run the record's providers on partial records, a generic
+  record, and a `CgpRecord` with a lifetime.
+- [extensible_variants/partial_extractor_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/partial_extractor_wiring.rs):
+  both extractors of an enum with variants and of a variantless enum.
+- The `partial_delegation` target of `cgp-macro-tests`,
+  [forwarding_impls.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/partial_delegation/forwarding_impls.rs), unit-tests
+  the helpers' generics for a plain, a generic, and a lifetime record and a variantless enum, and
+  that `#[derive(BuildField)]` and `#[derive(ExtractField)]` alone emit no forwarding.
+
 The umbrella's own rejection path is pinned in
 [cgp-macro-tests/parser_rejections/derive_cgp_data.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/derive_cgp_data.rs):
 the shape dispatch refuses an item that is neither a struct nor an enum (a union), and the enum path
@@ -169,5 +198,9 @@ propagates the variant-shape restriction it shares with
   [`derive_cgp_record`](derive_cgp_record.md)) and the variant path `ItemCgpVariant::to_items` in
   `variant.rs` (see [`derive_cgp_variant`](derive_cgp_variant.md)), both under
   [cgp-macro-core/src/types/cgp_data/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/).
+- The forwarding:
+  [derive_builder/delegate_impls.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_builder/delegate_impls.rs)
+  and
+  [derive_extractor/delegate_impls.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_extractor/delegate_impls.rs).
 - The runtime traits live in
   [crates/core/cgp-field/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/).

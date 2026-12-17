@@ -31,7 +31,9 @@ extractor items (the `__Partial{Name}` and `__PartialRef{Name}` enums, `PartialD
 `ExtractField` impls). These are exactly the outputs of the enum path of
 [`#[derive(HasFields)]`](derive_has_fields.md), [`#[derive(FromVariant)]`](derive_from_variant.md),
 and [`#[derive(ExtractField)]`](derive_extract_field.md) respectively; this document does not repeat
-their item shapes.
+their item shapes. `ItemCgpVariant::to_delegate_impls` then appends both extractors' forwarding
+impls, which [`derive_cgp_data`](derive_cgp_data.md#pipeline) describes and
+`#[derive(ExtractField)]` alone leaves out.
 
 The variant corner cases are inherited from those building blocks: variant names are keyed by
 [`Symbol!`](../../reference/macros/symbol.md), generics (including a lifetime parameter named `'a`)

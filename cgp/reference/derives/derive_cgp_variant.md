@@ -130,6 +130,12 @@ remainder with one more `IsVoid`; and once every marker is `IsVoid` the value in
 of `extract_field` calls becomes a provably exhaustive match. The partial type names are the
 reserved `__Partial{Name}` and `__PartialRef{Name}`.
 
+Last, it emits two impls for each extractor that forward every component to `Shape`, a
+`DelegateComponent` impl with `type Delegate = Shape` and an `IsProviderFor` impl that requires
+`Shape`'s, so code that runs on an extractor uses the enum's wiring, as
+[`#[derive(CgpData)]`](derive_cgp_data.md#wiring-of-partial-types) describes.
+`#[derive(ExtractField)]` alone leaves them out.
+
 ## Examples
 
 A variant is most useful when matching generically with a guaranteed-exhaustive fallthrough. Because

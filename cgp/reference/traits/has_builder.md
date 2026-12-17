@@ -262,7 +262,11 @@ better served by plain Rust. A struct literal already checks completeness and ge
 struct update expression (`Person { first_name, ..person }`) swaps a field of a complete value, and
 destructuring (`let Person { first_name, .. } = person;`) takes one out. The traits belong
 in generic code: a routine bounded on `HasBuilder`, `BuildField`, and `FinalizeBuild` assembles a
-record it never names, which is the extensible builder pattern. It tracks presence and nothing else,
+record it never names, which is the extensible builder pattern. The builder steps of
+[`#[builder]`](../attributes/builder.md) and [`#[cgp_builder]`](../macros/cgp_builder.md) are such
+routines, generated from functions: each consumes a partial value, inserts a field through
+`BuildField` or `CanBuildFrom`, and returns the next partial value, and an initializer step starts
+from `builder()`. It tracks presence and nothing else,
 with neither defaults nor validation at finalize, so a field with a sensible default still has to be
 set unless the [optional-field extensions](optional_fields.md) are used, and a hand-written builder
 remains the better tool when validation or interdependent fields are the point.

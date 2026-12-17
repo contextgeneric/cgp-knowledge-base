@@ -89,6 +89,27 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
 - **Generic module types:** a `pub` type with its own type parameters becomes a generic associated
   type, and its `#[bounds]` declare the associated type's bounds without an impl predicate.
 
+## Builder steps
+
+A `pub` function's [`#[builder]`](../../reference/attributes/builder.md) becomes a step over the
+module trait:
+
+- **Lowering:** `take_builder_attribute` in `item.rs` takes the attribute off the function before
+  its method is built, so it reaches neither the method nor rustc, and rejects a second one. The
+  function's signature after `RewriteInFunctions`, without its implicit arguments, and its `#[cfg]`
+  attributes go into a `ModuleBuilderStep`. `reject_module_builder_attributes` rejects the builder
+  attributes on the module, and `reject_item_attributes` rejects `#[builder]` on a private function
+  and `#[use_builder]` and `#[finalize]` on any function.
+- **Signature:** `QualifyModuleProjections` in `rewrite.rs` turns each `Self::Amount` of a `pub`
+  module type in the step's signature into `<Self as Module>::Amount`, since the step's trait lacks
+  the module's associated types. When an argument names a module type, the step's trait takes the
+  module trait as a supertrait; the return type alone does not need it, since the trait declares
+  `Self::Output` in its place.
+- **Items:** `to_builder_step_items` in `preprocessed.rs` calls `#[cgp_fn]`'s `to_builder_items`
+  with the module trait and its generics, the module's `#[use_type]` imports, its shared attributes
+  with the function's `#[cfg]`, and `pub` visibility. The steps' items follow the traits inside the
+  module.
+
 ## Failure modes
 
 The macro adds no field for a parameter a capturing type leaves unused and leaves the error to
@@ -122,7 +143,11 @@ user-visible cases. Two are implementation limits:
 
 ## Snapshots
 
-The `cgp_modules` target of `cgp-tests` owns the `snapshot_cgp_module!` snapshots:
+The `cgp_modules` target of `cgp-tests` owns the `snapshot_cgp_module!` snapshots, apart from the
+builder step's, which
+[builder_functions/module_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/module_step.rs)
+pins as `expand_cache_setup`: the step's trait and impl after the module trait, without the
+function's `#[builder]` or its implicit argument in the trait's method.
 
 - [cgp_modules/expand_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_types.rs):
   a struct over two abstract types, a plain struct, and a type alias, with their associated types.
@@ -192,6 +217,13 @@ target:
   trait's arguments, a generic associated type by its own, a default-filled argument, and `in`
   another context; `open_hand_written.rs` opens a hand-written trait's associated type with a
   lifetime argument.
+
+- [builder_functions/module_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/module_step.rs):
+  a field step and an initializer in modules, a module type as a step's value and argument, a
+  composite whose `#[use_type]` imports a module type, a generic module's step, an async step, a
+  `#[handle_error]` module's step, and a step under `#[cfg]`; and the unit test of
+  `QualifyModuleProjections` in `cgp-macro-tests`'
+  [module_types/step_signatures_qualify_projections.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/step_signatures_qualify_projections.rs).
 
 The library's `generated_docs` module and `cgp-no-std-tests` each hold a module, so the build checks
 the generated docs and the `no_std` build. The rejections are pinned in

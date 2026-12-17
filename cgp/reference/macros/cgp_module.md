@@ -191,6 +191,49 @@ name. An open import of a generic module's type takes the trait's arguments, as
 `Tags<u8>.{open Tag}` or `Tags<'a, u8, 3>.{open Tag}`, which
 [`#[use_type]`](../attributes/use_type.md#open-imports) describes.
 
+### Builder steps
+
+[`#[builder(...)]`](../attributes/builder.md) on a `pub` function of the module also generates a
+builder step, whose trait calls the function through the module trait:
+
+```rust
+#[cgp_module]
+pub mod cache_setup {
+    use super::{Cache, Config};
+
+    #[builder(cache => build_cache)]
+    pub fn open_cache(&self, #[implicit] config: &Config) -> Cache {
+        Cache { capacity: config.size * 2 }
+    }
+}
+```
+
+The macro takes the attribute off the function, and emits the step's trait and impl inside the
+module, after the module's traits, so they leave through its re-export. The step's impl requires the
+module trait, `__Context__: CacheSetup`, and calls `<__Context__ as CacheSetup>::open_cache`. The
+step takes the module's `#[use_type]` imports, its `#[generics]` without their defaults, the
+attributes the module copies onto its traits, such as `#[async_trait]`, and the function's own
+`#[cfg]`. A function without a receiver makes an initializer, as outside a module.
+
+A module type in the step's signature names the module trait, since the step's trait lacks the
+module's associated types: a value of `Report` is inserted as `<Self as Reports>::Report`, and an
+argument of a module type reads `<Self as Reports>::Report` too, which gives the step's trait the
+module trait as a supertrait. Two limits follow from the module's one blanket impl:
+
+- **Shared requirements:** a context gets the module trait only when it meets the requirements of
+  every function in the module, so a step runs only on a partial record that holds every field any
+  of the module's functions reads. A module whose second function reads the field its first
+  function's step builds cannot run that step on a record without the field. Steps that read each
+  other's fields go in separate modules or in `#[cgp_fn]`s.
+- **Module types:** a partial record shares the target's abstract types, so a module type over them
+  is one type over the partial record and over the target, and a step can insert it into the
+  target's field, as `pub report: Report<Ledger>`. A type that takes the context itself, such as
+  every type of a generic module or a type that mentions `Self`, differs between the two, and
+  `BuildField`'s `Value` bound fails for it.
+
+`#[builder]` on the module itself, or on a private function, is rejected, since a builder trait is
+public; so are `#[use_builder]` and `#[finalize]`, on the module and on its functions.
+
 ### Rejections
 
 The module rejects at expansion, each with a spanned message:
@@ -361,6 +404,8 @@ constructs:
 - [`#[blanket_trait]`](blanket_trait.md) emits the same kind of blanket impl from a trait with
   default methods.
 - [`#[cgp_component]`](cgp_component.md) is the form for a trait with several implementations.
+- [`#[builder]`](../attributes/builder.md) makes a `pub` function also a builder step, and
+  [`#[cgp_builder]`](cgp_builder.md) chains such steps.
 
 ## Known issues
 
