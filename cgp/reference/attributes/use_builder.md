@@ -121,9 +121,9 @@ These cases are rejected or worth recognizing:
   cannot see which chains the body calls and does not warn.
 - **A step the body calls out of order** fails at the composite's definition, as
   [`#[cgp_builder]`](../macros/cgp_builder.md#checks-at-the-definition) describes.
-- **A step two chains share without a name** gets a hidden output in each chain, and the
-  composite's definition fails with `E0284`, as
-  [`#[cgp_builder]`](../macros/cgp_builder.md#known-issues) describes. Name its output in both.
+- **A step two chains share without a name** gets a hidden output in each chain. The composite's
+  definition then fails with `E0284`, as [`#[cgp_builder]`](../macros/cgp_builder.md#known-issues)
+  describes. Name its output in both.
 
 ## Source
 

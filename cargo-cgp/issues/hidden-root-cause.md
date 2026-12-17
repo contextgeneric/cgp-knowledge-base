@@ -10,9 +10,10 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 Two fixtures have `hidden` quality, both from builder steps, whose cause the output lacks:
 
 - **A step out of order, called through its trait path:**
-  `BuildDatabase::build_database(App::builder())` takes `[CGP-E003]`, but the call-site anchor types
+  `BuildDatabase::build_database(App::builder())` takes `[CGP-E003]`. The call-site anchor types
   `App::builder()` as `App` rather than as its partial record, so the tree blames an `UpdateField`
-  bound on `App` for `database`, and rustc's `HasField` for `config`, the real cause, is gone
+  bound on `App` for `database`. rustc's `HasField` for `config`, the real cause, is missing from
+  the output
   ([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
   The fix is in the anchor's typing of `builder()`, whose result is the partial record.
 - **A step whose provider reads an unbuilt field:** the `E0599` names the provider's unmet
@@ -63,8 +64,8 @@ plainly.
 
 ## What a new case would look like
 
-A wiring mistake whose cause survives *both* flags, or that the tool's rewrite loses, belongs here,
-with a fixture of `hidden` quality in its error class's directory that proves the cause is
-unrecoverable from the text. The catalog's
+A wiring mistake belongs here when its cause survives *both* flags or the tool's rewrite loses it.
+Its fixture, of `hidden` quality and in its error class's directory, proves that the text lacks the
+cause. The catalog's
 [hidden-versus-surfaced axis](../../cgp/errors/README.md#hidden-and-surfaced-causes) is the same
 distinction from the CGP side.

@@ -71,12 +71,12 @@ let _ = App::builder().build_database(); // `config` is not built yet
 A step that builds a field twice, and a chain that leaves a field absent, fail as `build_field` and
 `finalize_build` do. A partial record forwards every component to the record, so a step whose
 component the record lacks fails on the record's own table. A provider that reads a context field
-serves a step only once that field is built, and a component wired to `UseDyn` never serves one,
-since its field holds a trait object over the record rather than the partial record. A
-[`#[cgp_module]`](../../reference/macros/cgp_module.md) step depends on the whole module trait, so
-a module function that reads a field keeps the module's other steps from running before it. Two
-[`#[cgp_builder]`](../../reference/macros/cgp_builder.md) chains that end in different partial
-records compile at the composite's definition and fail at every call.
+serves a step only once that field is built. A component wired to `UseDyn` does not serve a step,
+because its field holds a trait object over the record rather than the partial record. A
+[`#[cgp_module]`](../../reference/macros/cgp_module.md) step depends on the whole module trait. A
+module function that reads a field therefore keeps the module's other steps from running before that
+field is built. Two [`#[cgp_builder]`](../../reference/macros/cgp_builder.md) chains that end in
+different partial records compile at the composite's definition and fail at every call.
 
 ### Repeated extraction and incomplete matches
 
@@ -237,14 +237,14 @@ method called directly through its path takes the provider class, as
 ``[CGP-E002] variant `Rectangle` of `Shape` is not extracted``. The lifetime shape passes through as
 rustc wrote it.
 
-A builder step's failure passes through as rustc wrote it, since no anchor reads a builder trait's
-method call. The `E0599` names the step's unmet bounds: a missing `HasField` on the nightly, an
-unmet `IsProviderFor` for a component or a provider, or a `Mapper = IsNothing` for a field built
-twice. A chain finalized early keeps the "no method named `finalize_build`" whose partial type shows
-the unset field, because the data-call anchor does not type a step's result. Called through its
-trait path, `BuildDatabase::build_database(App::builder())`, a step out of order takes
-`[CGP-E003]`, but the anchor types `App::builder()` as `App`, so the tree blames an `UpdateField`
-bound on `App` and loses the missing field, as
+The tool passes a builder step's failure through unchanged, because its anchors do not read a
+builder trait's method call. The `E0599` names the step's unmet bounds: a missing `HasField` on the
+nightly, an unmet `IsProviderFor` for a component or a provider, or a `Mapper = IsNothing` for a
+field built twice. A chain finalized early keeps the "no method named `finalize_build`", whose
+partial type shows the unset field. The data-call anchor does not type a step's result. A step out
+of order called through its trait path, `BuildDatabase::build_database(App::builder())`, takes
+`[CGP-E003]`. The anchor types `App::builder()` as `App`, so the tree blames an `UpdateField` bound
+on `App` and loses the missing field, as
 [the hidden-cause issues](../../../cargo-cgp/issues/hidden-root-cause.md) record.
 
 ## Resolving it
@@ -268,7 +268,7 @@ Each shape has its own fix, named by the cause:
   defaulted finalize.
 - **A builder step out of order**: call the step that builds the field it reads first. Call the step
   through its trait path, as `BuildDatabase::build_database(builder)`, when the method-call error
-  does not name the field, and read that call's error with plain `cargo check`, since `cargo-cgp`'s
+  does not name the field. Read that call's error with plain `cargo check`, because `cargo-cgp`'s
   rewrite of it loses the field.
 - **A component a step needs**: wire it on the record, whose table the partial record uses.
 - **A provider that reads an unbuilt field**: build the field the provider reads before the step.

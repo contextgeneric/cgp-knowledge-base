@@ -73,7 +73,7 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
 ## Failure modes
 
 These failures are left to the compiler. The macro cannot see which fields a step builds or which
-chains the body calls, and it names each chain's unnamed steps apart:
+chains the body calls, and it gives each chain's unnamed steps names of their own:
 
 - **Chains that end in different partial records** compile at the definition, and every call fails
   with an `E0599` that names the composite's trait but not the cause.

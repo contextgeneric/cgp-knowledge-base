@@ -1,7 +1,7 @@
 # Undeclared dependency
 
 A `#[cgp_fn]`, `#[cgp_impl]`, `#[cgp_component]`, or `#[cgp_builder]` definition uses a trait, an
-inner provider, or an abstract type it does not declare, so the generated code relies on a bound
+inner provider, or an abstract type it does not declare. The generated code then relies on a bound
 that the generated context or the inner provider lacks, and the compiler reports an error about that
 parameter (`E0599`, `E0220`, `E0425`, or `E0277`).
 
@@ -128,7 +128,7 @@ pub fn build_backwards(self) -> Built {
 }
 ```
 
-The impl bounds the generated context by `BuildConfig` alone, so `build_database` on `self` has no
+The impl bounds the generated context by `BuildConfig` alone, so `build_database` on `self` lacks a
 bound to resolve through. The failure appears at the composite's definition, before any call.
 
 ## The raw diagnostic
@@ -274,7 +274,7 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so
   `[CGP-E031]` does not claim it, and nothing names the missing `#[uses(…)]`.
 - **An undeclared composite step:** the tool keeps rustc's `E0599` and drops its help, which splices
-  a bound into the `#[cgp_builder]` attribute; nothing names the chain's order.
+  a bound into the `#[cgp_builder]` attribute. The output never names the chain's order.
 
 The `[T]: Sized` errors that an unresolved call's result type can trail, notably in an `async` body,
 are also left in place: they can land off the failing expression, where dropping them reliably

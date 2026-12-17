@@ -281,9 +281,9 @@ These cases are rejected or worth recognizing:
 - **Two chains that share an unnamed step,** such as
   `#[use_builder(BuildConfig, BuildDatabase => Built)]` beside
   `#[use_builder(BuildConfig, BuildReplica => Built)]`, give that step a hidden output in each
-  chain, so the impl bounds the context by `BuildConfig` with two outputs. The definition fails with
-  `E0284` and `E0282`, "type annotations needed", at the attribute. Name the shared step's output in
-  both chains, as `BuildConfig => WithConfig`.
+  chain. The impl then bounds the context by `BuildConfig` with two outputs. The definition fails
+  with `E0284` and `E0282`, "type annotations needed", at the attribute. Name the shared step's
+  output in both chains, as `BuildConfig => WithConfig`.
 - **A step that needs a component the context does not wire** fails where the context's wiring is
   checked or the step is called, naming the key, as for any partial record; see
   [`#[derive(CgpData)]`](../derives/derive_cgp_data.md#wiring-of-partial-types).
