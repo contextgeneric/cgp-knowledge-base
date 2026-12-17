@@ -11,7 +11,7 @@ inserts the function's value into one field.
 the compiler checking that every field is built once and only after the fields it reads. A builder
 step runs on a partial record, the type that [`HasBuilder`](../traits/has_builder.md) builds a
 record through, as its context. The step reads the fields that earlier steps built as `#[implicit]`
-arguments, and it uses the record's own wiring, since a record that derives
+arguments. It also uses the record's own wiring: a record that derives
 [`CgpData`](../derives/derive_cgp_data.md), [`CgpRecord`](../derives/derive_cgp_record.md), or
 [`CgpVariant`](../derives/derive_cgp_variant.md) forwards every component of its partial types to
 itself. A program then calls the steps as methods in a chain:
@@ -58,10 +58,11 @@ The source function's receiver decides where the step runs:
 
 - **`&self`:** the step consumes the partial record and calls the source with a borrow of it.
 - **`&mut self`:** the same, with a mutable borrow.
-- **No receiver:** an **initializer step**, which starts a build rather than continuing one. The
-  trait is implemented on the context type itself, so a chain starts as `App::init_config(text)`,
-  and the step inserts into `<App as HasBuilder>::builder()`. A record that derives only
-  [`BuildField`](../derives/derive_build_field.md) has `HasBuilder` too, so it takes initializers.
+- **Without a receiver:** an **initializer step**, which starts a build rather than continuing one.
+  The trait is implemented on the context type itself, so a chain starts as
+  `App::init_config(text)`. The step inserts into `<App as HasBuilder>::builder()`. A record that
+  derives only [`BuildField`](../derives/derive_build_field.md) has `HasBuilder` too, so it takes
+  initializers.
 
 The step keeps the source function's form. Its method returns the partial record after the step,
 `Self::Output`, wrapped as the source wraps its value:
@@ -76,11 +77,11 @@ The step keeps the source function's form. Its method returns the partial record
 | `fn f(args) -> Result<T, E>` | `fn init_f(args) -> Result<Self::Output, E>` |
 
 The macro reads a return type whose last path segment is `Result` with two type arguments as
-fallible, and keeps the path the source wrote, so `core::result::Result<T, E>` beside a local
-one-argument `Result` alias still resolves. Every other return type is a plain value. The step
-keeps the source's explicit arguments, in order, and drops its `#[implicit]` ones, which the source
-reads from the partial record. An `async` source carries `#[async_trait]` under `#[cgp_fn]`, and
-the step takes it too.
+fallible. It keeps the path the source wrote, so `core::result::Result<T, E>` beside a local
+one-argument `Result` alias still resolves. Every other return type is a plain value. The step keeps
+the source's explicit arguments, in order, and drops its `#[implicit]` ones, since the source reads
+those from the partial record. An `async` source carries `#[async_trait]` under `#[cgp_fn]`, and the
+step takes it too.
 
 ## Syntax Grammar
 
@@ -205,25 +206,25 @@ fn build_app(text: &str) -> App {
 }
 ```
 
-`open_storage` reads `config`, so `build_storage` compiles only after a step has built it. The
-chain then reaches `finalize_build`, which exists only once every field is present.
+`open_storage` reads `config`, so `build_storage` compiles only after a step builds `config`. The
+chain then reaches `finalize_build`, which exists only with every field present.
 
 ## Rules for writing steps
 
 These rules follow from the partial record, and the compiler enforces each:
 
-- **Order:** a step that reads a field compiles only once an earlier step has built it, through the
-  source's `HasField` bound; a step that builds a field twice fails at `BuildField`, which needs the
-  field absent; and a chain that leaves a field absent lacks `finalize_build`. The method-call form
-  of an ordering mistake hides its cause, and the trait-path form names it, as
+- **Order:** through the source's `HasField` bound, a step that reads a field compiles only after
+  an earlier step builds the field. A step that builds a field twice fails at `BuildField`, which
+  needs the field absent, and a chain that leaves a field absent lacks `finalize_build`. The
+  method-call form of an ordering mistake hides its cause, and the trait-path form names it, as
   [Known issues](#known-issues) shows.
 - **Own fields:** a step reads only other fields. A source that reads the field its step inserts
   needs the field present for `HasField` and absent for `BuildField`, so every call fails.
 - **Owned values:** the step moves the partial record into the insertion after the source returns,
-  so the source returns an owned value; a value that borrows from `self` fails in the borrow
+  so the source returns an owned value. A value that borrows from `self` fails in the borrow
   checker.
-- **Wiring:** a step runs on a partial record, which uses the record's wiring through
-  `delegate_components!` but is a different type with fewer fields. A component that `App`
+- **Wiring:** a step runs on a partial record. The partial record uses the record's wiring through
+  `delegate_components!`, but it is a different type with fewer fields. A component that `App`
   implements directly, a provider written for `App` alone, and a field whose type names `App`, such
   as a [`UseDyn`](../providers/use_dyn.md) component's trait object, do not reach the step, as
   [`#[derive(CgpData)]`](../derives/derive_cgp_data.md#wiring-of-partial-types) describes. A

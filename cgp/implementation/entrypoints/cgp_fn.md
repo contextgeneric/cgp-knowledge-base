@@ -160,7 +160,7 @@ With [`#[builder]`](../../reference/attributes/builder.md), `PreprocessedItemCgp
 appends a builder step's trait and impl after the function's two items, through `to_builder_items`
 in `types/cgp_fn/builder_items.rs`, which `#[cgp_module]` shares. `FunctionAttributes::parse` reads
 the attribute as a `BuilderAttribute`, a target, field or `..`, and the method's name, and rejects a
-second one; `ItemCgpFn::preprocess` rejects `#[use_builder]` and `#[finalize]` through
+second one. `ItemCgpFn::preprocess` rejects `#[use_builder]` and `#[finalize]` through
 `reject_composite_attributes`. The step's parts come from two pure helpers:
 
 - **`ReturnShape::parse`** in `types/builder/return_shape.rs` reads the return type as `Plain` or
@@ -168,13 +168,14 @@ second one; `ItemCgpFn::preprocess` rejects `#[use_builder]` and `#[finalize]` t
   source's whole `Result` path for `with_success`. It rejects a `Result` with another argument count
   and a missing return type.
 - **`builder_signature_and_call`** decides the call from the receiver: `&self` and `&mut self` call
-  with `&__context__` or `&mut __context__`, and no receiver makes an initializer. It renames the
-  explicit arguments `__arg0__`, `__arg1__`, and so on, so any pattern still binds in the source's
-  impl, and it rejects a consuming or typed receiver and a method named like the source.
+  with `&__context__` or `&mut __context__`, and a source without a receiver makes an initializer.
+  It renames the explicit arguments `__arg0__`, `__arg1__`, and so on, so any pattern still binds in
+  the source's impl, and it rejects a consuming or typed receiver and a method named like the
+  source.
 
-`to_builder_items` then fills a `BlanketTraitBuilder`: the trait takes the method's name in
+`to_builder_items` then fills a `BlanketTraitBuilder`. The trait takes the method's name in
 PascalCase, the source's generics and visibility, its `#[use_type]` imports, and its pass-through
-attributes without its doc, and declares `type Output`; the impl adds `__Output__` and requires the
+attributes without its doc, and declares `type Output`. The impl adds `__Output__` and requires the
 source trait and the insertion, `BuildField` or `CanBuildFrom`, on `__Context__` or, for an
 initializer, on `<__Context__ as HasBuilder>::Builder` beside `__Context__: HasBuilder`. The body
 names each trait by its path in `cgp::macro_prelude`, through the `BuildField` and `CanBuildFrom`

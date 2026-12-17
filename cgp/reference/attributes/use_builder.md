@@ -6,11 +6,11 @@ step that takes a `=> Name` to a type parameter of the composite's impl.
 
 ## Purpose
 
-A composite builder is generic over the partial record it consumes, so the compiler checks its body
-against bounds rather than against one concrete record. `#[use_builder]` states those bounds: each
-step's trait on the output of the step before it, starting from `Self`. A name after `=>` lets the
-body and the function's `where` clause refer to the partial record after that step, and the last
-step's name becomes the composite's `Output`.
+A composite builder is generic over the partial record it consumes. The compiler therefore checks
+its body against bounds rather than against one concrete record. `#[use_builder]` states those
+bounds: each step's trait on the output of the step before it, starting from `Self`. A name after
+`=>` lets the body and the function's `where` clause refer to the partial record after that step,
+and the last step's name becomes the composite's `Output`.
 
 ## Syntax
 
@@ -38,8 +38,8 @@ The chains follow these rules:
 - **Names:** a `=> Name` may follow any step. A name repeated across chains, at any step, states
   that those outputs are one type. A step without a name gets a hidden parameter of its own chain,
   `__Chain{c}Step{s}__`, so two chains share an unnamed step's output only by name.
-- **The last step:** every chain ends at the composite's one output, so either every chain names
-  its last step, with one shared name, or none does. A last step without a name is allowed only
+- **The last step:** every chain ends at the composite's one output. Either every chain names its
+  last step, with one shared name, or none does. A last step without a name is allowed only
   under [`#[finalize]`](finalize.md), where the output takes the hidden name `__Last__`.
 - **Step arguments:** a step written with its own arguments, as `BuildLabel<T>`, takes the `Output`
   binding inside the same angle brackets, as `BuildLabel<T, Output = Built>`.

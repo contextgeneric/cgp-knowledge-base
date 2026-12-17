@@ -11,8 +11,8 @@ A builder step that [`#[builder]`](../attributes/builder.md) generates inserts o
 record. `#[cgp_builder]` names a sequence of steps, so a project can reuse a whole part of a build,
 such as loading a configuration and connecting a database from it, in every context that has those
 fields. The composite is itself a builder step, with an `Output`, so another composite can chain
-it. With no receiver it starts a build, and with `#[finalize]` it finishes one, so a program can
-build a context in one call:
+it. Without a receiver it starts a build, and with `#[finalize]` it finishes one. A program can
+then build a context in one call:
 
 ```rust
 let app = App::load_app(text)?;
@@ -24,7 +24,7 @@ called, on the concrete partial record.
 
 ## Syntax
 
-`#[cgp_builder]` goes on a free function that takes `self`, `mut self`, or no receiver. The
+`#[cgp_builder]` goes on a free function that takes `self` or `mut self`, or lacks a receiver. The
 function's name in PascalCase names the trait, unless the attribute names it, as
 `#[cgp_builder(BuildEverything)]`:
 
@@ -50,9 +50,9 @@ The receiver decides where the composite runs:
 - **`self` and `mut self`:** the composite continues a build, passing the partial record from step
   to step. A `mut self` lets the body borrow it before the first step, and the trait's declaration
   drops the `mut`.
-- **No receiver:** an **initializer composite**, which starts a build on the context type. Its first
-  step is an initializer, called as `Self::init_config(text)`, since a step on a partial record does
-  not apply to the context type, which lacks `BuildField` impls.
+- **Without a receiver:** an **initializer composite**, which starts a build on the context type.
+  Its first step is an initializer, called as `Self::init_config(text)`. A step on a partial record
+  does not apply to the context type, which lacks `BuildField` impls.
 
 ### What a composite accepts
 
@@ -143,13 +143,13 @@ The impl's parts come from these rules:
 Each `#[use_type]` import on a composite bounds every step output, named or hidden, the last one
 included, to share the context's type: `#[use_type(HasErrorType.Error)]` gives each output
 `HasErrorType<Error = <Self as HasErrorType>::Error>`. The bounds let `?` convert each step's error
-into the composite's, since the composite cannot see that a partial record has its context's error
-type. They cover a plain step between fallible ones, whose own trait lacks a `HasErrorType`
+into the composite's. Without them, the composite cannot see that a partial record has its context's
+error type. They cover a plain step between fallible ones, whose own trait lacks a `HasErrorType`
 supertrait, and a body that raises an error through its last output. An import of a module type, as
 `#[use_type(Reports.Report)]`, bounds every output the same way, which holds for a module type over
-the context's abstract types. A composite without `#[use_type]` gets no such bounds, so steps with a
-concrete error, such as `ParseIntError`, chain with `?` alone. An import `in` another context, and a
-type that takes its own arguments, add no bound.
+the context's abstract types. A composite without `#[use_type]` lacks these bounds, so steps
+with a concrete error, such as `ParseIntError`, chain with `?` alone. An import `in` another context
+and a type that takes its own arguments do not add a bound.
 
 A step whose concrete error differs from the composite's `Error` composes through `From`, which the
 `where` clause states, as `where Error: From<ParseIntError>`.
@@ -192,9 +192,9 @@ error[E0599]: no method named `build_database` found for type parameter `__Conte
 help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `__Context__` with it:
 ```
 
-rustc's help would make the composite demand the step on the context itself. The fix that matches
-the design is to call the steps in the order a chain declares them, or to declare the chain the
-body needs.
+Following rustc's help would make the composite demand the step on the context itself. The fix that
+matches the design is to call the steps in the order a chain declares them, or to declare the chain
+the body needs.
 
 ## Examples
 

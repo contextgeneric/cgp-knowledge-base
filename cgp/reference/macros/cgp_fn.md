@@ -65,8 +65,8 @@ field of the context whose name matches the parameter. The function above theref
 
 An explicit argument may be written as any pattern, such as `mut steps: u32` or
 `(base, extra): (u32, u32)`. Rust denies patterns in a trait method without a body, so the trait's
-declaration drops `mut`, `ref`, and a `@` subpattern from an identifier, and writes every other
-pattern as `_`, while the impl keeps the pattern as written.
+declaration drops `mut`, `ref`, and a `@` subpattern from an identifier and writes every other
+pattern as `_`. The impl keeps the pattern as written.
 
 The trait name can be set explicitly by passing an identifier as the attribute argument, which
 overrides the PascalCase default. This is useful when a verb-style trait name reads better than the

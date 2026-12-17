@@ -13,7 +13,7 @@ one that takes no receiver, a program then builds a context in one call, such as
 
 ## Syntax
 
-The attribute takes no arguments. The function's success type names what it finishes:
+The attribute is written without arguments. The function's success type names what it finishes:
 
 ```rust
 #[cgp_builder]
@@ -65,7 +65,7 @@ where
   For `Self::Target`, `R` is `<Self as PartialData>::Target`, and the impl adds `Self: PartialData`.
 - **The output:** `type Output` is the success type rather than the last output.
 - **The body:** the body runs in a `move` closure that returns the last output, or in an
-  `async move` block that the function awaits in an async composite, and its result passes through
+  `async move` block that the function awaits in an async composite. Its result passes through
   `finalize_build`, mapped over the `Result` or applied to a plain value. A `return` or `?` in the
   body therefore leaves the closure or block with the last output, as the body's code expects.
 

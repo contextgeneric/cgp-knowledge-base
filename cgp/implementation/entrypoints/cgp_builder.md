@@ -18,8 +18,8 @@ let items = ItemCgpBuilder { ident, item_fn }.to_items()?;
 ```
 
 `cgp-macro` exports the attribute, and `cgp::prelude` and `cgp::macro_prelude` re-export it beside
-`cgp_fn`. `#[use_builder]` and `#[finalize]` are inert attributes that the macro consumes, so they
-need no export.
+`cgp_fn`. `#[use_builder]` and `#[finalize]` are inert attributes that the macro consumes, so
+`cgp-macro` does not export them.
 
 ## Pipeline
 
@@ -64,11 +64,11 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
   angle brackets, as `BuildLabel<T, Output = Built>`, and creates them when the path has none.
 - **Shared types:** `shared_type_predicates` resolves the `#[use_type]` imports on `Self` with
   `resolved_specs_for` and binds every imported type without arguments of its own, equality pins
-  included; an import `in` another context adds nothing.
+  included. An import `in` another context does not add a bound.
 - **The finalize body:** a sync body runs as `(move || -> R { body })()` and an async one as
   `async move { body }.await`, where `R` is the success type's wrapper around the last output;
-  `finalize_build` is then mapped over a `Result` or applied to a plain value, named through
-  `cgp::macro_prelude`'s `FinalizeBuild`.
+  The wrapper then maps `finalize_build` over a `Result` or applies it to a plain value, naming
+  it through `cgp::macro_prelude`'s `FinalizeBuild`.
 
 ## Failure modes
 

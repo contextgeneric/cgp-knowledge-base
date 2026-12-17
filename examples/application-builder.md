@@ -515,13 +515,13 @@ pub fn new_open_ai_agent(
 }
 ```
 
-`new_http_client` takes no receiver, so its step is an initializer, which starts the build from
+`new_http_client` lacks a receiver, so its step is an initializer, which starts the build from
 `App::builder()`. The other steps take `&self`, so each runs on the partial `App` that the step
-before it returns, and `new_open_ai_agent` reads the client that `build_open_ai_client` built as an
+before it returns. `new_open_ai_agent` reads the client from `build_open_ai_client` as an
 [`#[implicit]`](../cgp/reference/attributes/implicit.md) argument. Calling `build_open_ai_agent`
-before `build_open_ai_client` would not compile, since the partial `App` would lack that field. The
-steps raise errors through `App`'s own wiring, which every partial `App` uses, because `App` derives
-`CgpData`:
+before `build_open_ai_client` would not compile, since the partial `App` would lack that field.
+`App` derives `CgpData`, so every partial `App` uses `App`'s wiring, and the steps raise errors
+through it:
 
 ```rust
 delegate_components! {

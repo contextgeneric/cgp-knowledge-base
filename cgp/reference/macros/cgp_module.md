@@ -216,18 +216,18 @@ attributes the module copies onto its traits, such as `#[async_trait]`, and the 
 `#[cfg]`. A function without a receiver makes an initializer, as outside a module.
 
 A module type in the step's signature names the module trait, since the step's trait lacks the
-module's associated types: a value of `Report` is inserted as `<Self as Reports>::Report`, and an
-argument of a module type reads `<Self as Reports>::Report` too, which gives the step's trait the
+module's associated types. A value of `Report` is inserted as `<Self as Reports>::Report`. An
+argument of a module type reads `<Self as Reports>::Report` too, and the step's trait then takes the
 module trait as a supertrait. Two limits follow from the module's one blanket impl:
 
 - **Shared requirements:** a context gets the module trait only when it meets the requirements of
-  every function in the module, so a step runs only on a partial record that holds every field any
-  of the module's functions reads. A module whose second function reads the field its first
-  function's step builds cannot run that step on a record without the field. Steps that read each
-  other's fields go in separate modules or in `#[cgp_fn]`s.
-- **Module types:** a partial record shares the target's abstract types, so a module type over them
-  is one type over the partial record and over the target, and a step can insert it into the
-  target's field, as `pub report: Report<Ledger>`. A type that takes the context itself, such as
+  every function in the module. A step therefore runs only on a partial record that holds every
+  field that a function of the module reads. A module whose second function reads the field its
+  first function's step builds cannot run that step on a record without the field. Steps that read
+  each other's fields go in separate modules or in `#[cgp_fn]`s.
+- **Module types:** a partial record shares the target's abstract types. A module type over them is
+  therefore one type over the partial record and over the target, and a step can insert it into
+  the target's field, as `pub report: Report<Ledger>`. A type that takes the context itself, such as
   every type of a generic module or a type that mentions `Self`, differs between the two, and
   `BuildField`'s `Value` bound fails for it.
 

@@ -69,8 +69,8 @@ let _ = App::builder().build_database(); // `config` is not built yet
 ```
 
 A step that builds a field twice, and a chain that leaves a field absent, fail as `build_field` and
-`finalize_build` do. A step that needs a component the record does not wire fails on the record's
-own table, since a partial record forwards every component to it. Two
+`finalize_build` do. A partial record forwards every component to the record, so a step whose
+component the record lacks fails on the record's own table. Two
 [`#[cgp_builder]`](../../reference/macros/cgp_builder.md) chains that end in different partial
 records compile at the composite's definition and fail at every call.
 

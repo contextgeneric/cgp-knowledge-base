@@ -230,16 +230,16 @@ where
 }
 ```
 
-With `type Delegate = Person`, `Person` serves as an aggregate provider for its own partial types: a
+With `type Delegate = Person`, `Person` serves as an aggregate provider for its own partial types. A
 lookup on `__PartialPerson<IsPresent, IsNothing>` reaches `Person`'s table, and the wired provider
 runs with the partial type as its context. The `IsProviderFor` impl is needed beside it, since the
 provider blanket impl requires both traits on the type that delegates. The impls keep the type's own
-generics and `where` clause, and a variantless enum's borrowed extractor, which lacks `'__a__` and
-`__R__`, gets impls without them.
+generics and `where` clause. A variantless enum's borrowed extractor lacks `'__a__` and `__R__`, so
+its impls lack them too.
 
-This forwarding is what lets a builder step that [`#[builder]`](../attributes/builder.md) generates
-run on a partial record, raising errors, logging, or calling other components through the record's
-wiring while some of its fields are still absent. It covers wiring alone, which sets these limits:
+The forwarding lets a builder step from [`#[builder]`](../attributes/builder.md) run on a partial
+record. The step raises errors, logs, or calls other components through the record's wiring while
+some of the record's fields are still absent. It covers wiring alone, which sets these limits:
 
 - **Fields:** a partial type implements `HasField` only for the fields it holds, so a provider that
   reads a field works only once the field is built.
@@ -255,7 +255,7 @@ wiring while some of its fields are still absent. It covers wiring alone, which 
   one (`E0119`).
 
 [`#[derive(BuildField)]`](derive_build_field.md) and [`#[derive(ExtractField)]`](derive_extract_field.md)
-alone leave the forwarding out, so their partial types use no wiring.
+alone leave the forwarding out, so their partial types do not use the type's wiring.
 
 ## Examples
 

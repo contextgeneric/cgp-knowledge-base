@@ -50,7 +50,7 @@ is the type itself and an `IsProviderFor` impl that requires the type's own, eac
 type's name, as
 [`#[derive(CgpData)]`](../../reference/derives/derive_cgp_data.md#wiring-of-partial-types)
 describes. `#[derive(BuildField)]` and `#[derive(ExtractField)]` call only their slices, so their
-partial types get no forwarding.
+partial types lack the forwarding.
 
 Each slice is documented in the entrypoint linked beside it; because `CgpData` reuses those exact
 methods, this document does not repeat the item shapes and points to them instead.
