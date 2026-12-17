@@ -389,8 +389,8 @@ compile of the file is itself the wiring check. The runtime assertions worth cal
   one-argument alias. The snapshot files above also run their steps, and the step's source error
   reaching the caller.
   [provider_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/provider_fields.rs)
-  runs a step whose source calls a provider that reads a field of the partial record, once
-  `build_field` has built it.
+  runs a step whose source calls a provider reading a field of the partial record. `build_field`
+  builds that field first.
 - [implicit_arguments/cgp_fn_pattern_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_pattern_arguments.rs)
   compiles and runs `mut` and tuple argument patterns.
 - The `builder_parsing` target of `cgp-macro-tests` unit-tests the helpers:
