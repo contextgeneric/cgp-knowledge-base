@@ -268,7 +268,8 @@ Each shape has its own fix, named by the cause:
   defaulted finalize.
 - **A builder step out of order**: call the step that builds the field it reads first. Call the step
   through its trait path, as `BuildDatabase::build_database(builder)`, when the method-call error
-  does not name the field.
+  does not name the field, and read that call's error with plain `cargo check`, since `cargo-cgp`'s
+  rewrite of it loses the field.
 - **A component a step needs**: wire it on the record, whose table the partial record uses.
 - **A provider that reads an unbuilt field**: build the field the provider reads before the step.
 - **A `UseDyn` component in a step**: call the component after `finalize_build`, on the record.
