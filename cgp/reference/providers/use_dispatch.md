@@ -82,7 +82,7 @@ delegate_components! {
 ```
 
 `FooBar`'s variants reach `WriteDebug` through their own entries, while `Nested`'s reach it
-directly, whatever their payload types are.
+directly, without an entry for each payload type; `WriteDebug` needs only each payload's `Debug`.
 
 ## Related constructs
 

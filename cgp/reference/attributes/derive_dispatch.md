@@ -460,8 +460,9 @@ lifetime, and so does a borrow for a trait lifetime parameter, such as `&'a self
 **A borrowed async input's dispatched future is not provably `Send`.** For a concrete context and an
 owned input, the future that `UseDispatch` returns is `Send` when each variant's future is. Under a
 borrowed input, as in `CanHandleRef` or `CanComputeAsyncRef`, rustc reports the walk's impl "not
-general enough" when a caller requires the future to be `Send`, even for a `'static` input, under
-rust-lang issue 100013, while the payload's own provider's future is `Send`.
+general enough" when a caller requires the future to be `Send`, under rust-lang issue 100013, while
+the payload's own provider's future is `Send`. For `handle_ref`, the error holds even for a
+`'static` input.
 
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, an enum whose variant holds the enum through `Box` dispatches when the boxed payload's

@@ -80,10 +80,10 @@ types' projections. It then emits one helper per associated type through `to_ass
   from the first variant's provider, and no `Void` impl, so an empty enum gets no impl of a trait
   with associated types.
 - **The walk** `__{Provider}__method__{method}` takes the walk lifetime when the form is borrowed,
-  the provider trait's own parameters, `__Inner__`, `__Extractor__`, and one parameter per
-  associated type and per imported projection. Its method keeps the provider method's arguments in
-  order, with the extractor in the marked argument's place, and drops the context argument under
-  receiver dispatch. The `Either` impl bounds `__Extractor__: ExtractField<__Tag__, Value = …>`, the
+  the provider trait's parameters other than the dispatched one, `__Inner__`, `__Extractor__`, and
+  one parameter per associated type and per imported projection. Its method keeps the provider
+  method's arguments in order, with the extractor in the marked argument's place, and drops the
+  context argument under receiver dispatch. The `Either` impl bounds `__Extractor__: ExtractField<__Tag__, Value = …>`, the
   inner provider at the payload, the rest of the list at the remainder, each copied bound on `P`
   through `dispatched_bounds`, and, under receiver dispatch, `__Value__: Tr<X = __X__>` for each
   imported projection.
@@ -155,9 +155,10 @@ pub trait HasLength {
 **A borrowed async input's dispatched future is not provably `Send`.** Under a marked `&P` or a
 borrowed receiver, the walk's `impl Future` holds the walk's lifetime as a trait parameter, and
 requiring the future to be `Send` makes rustc report the walk's impl "not general enough", under
-rust-lang issue 100013, even for a `'static` input. A walk without the lifetime parameter, which
-reads the payload through `Borrow`, gives a `Send` future, but cannot serve a method whose return
-borrows from the marked value.
+rust-lang issue 100013; for `handle_ref`, even with a `'static` input. A walk without the lifetime
+parameter, which reads the payload through `Borrow`, gives a `Send` future in a probe. By that
+probe's reading, the form cannot serve a method whose return borrows from the marked value, since
+the payload's borrow then lives only as long as the walk's local binding.
 
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, a `Box<Expr>` payload whose provider is generic over the context and names
