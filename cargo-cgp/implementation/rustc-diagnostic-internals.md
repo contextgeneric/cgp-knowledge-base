@@ -152,11 +152,11 @@ defect. Check a new compiler interaction against every hazard below before trust
 
 ### Re-entering the diagnostic context (`lock was already held`)
 
-**The hazard applies to the diagnostics transformed as they arrive, outside the `analysis` query.** A
-diagnostic `analysis` emits is transformed once the query ends, with no lock held, so a query its
-transform forces that emits is queued instead
-([the driver](driver/program.md#transforming-at-the-end-of-analysis)). Name resolution's errors and
-anything after the query still stream through the emitter under the lock, and the resolver keeps
+**The hazard applies to the diagnostics transformed as they arrive, outside rustc's analysis.** A
+diagnostic the analysis emits is transformed once the analysis ends, with no lock held, so a query
+its transform forces that emits is queued instead
+([the driver](driver/program.md#transforming-at-the-end-of-the-analysis)). Name resolution's errors and
+anything after the analysis still stream through the emitter under the lock, and the resolver keeps
 every rule below for all diagnostics; lifting a rule for the deferred ones, such as the ban on
 forcing `tcx.typeck`, is separate work.
 

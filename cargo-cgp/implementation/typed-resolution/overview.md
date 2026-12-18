@@ -129,22 +129,24 @@ or variant state the operation rejects, since it is otherwise a plain type error
 
 ## When it runs
 
-The resolver runs at the end of rustc's `analysis` query, through the emitter, because no
-compiler callback sees a failing crate. The natural home would be an `after_analysis` callback, but
-the `analysis` query raises a fatal error once type checking reports any non-lint error, before
-`after_analysis` runs. A crate with a CGP failure has an error by definition, the same reason
-Clippy's late passes run only on code that type-checks.
+The resolver runs at the end of rustc's analysis, through the emitter, because no compiler
+callback sees a failing crate. The natural home would be an `after_analysis` callback, but rustc's
+`full_analysis` raises a fatal error once its `required_analysis` query, where the crate is
+type-checked, reports any non-lint error, before `after_analysis` runs. A crate with a CGP failure
+has an error by definition, the same reason Clippy's late passes run only on code that type-checks.
 
-So the driver wraps the `analysis` provider: the emitter queues each diagnostic the query emits,
-and the wrapper catches the fatal unwind, transforms the queue with a `TyCtxt` in thread-local scope,
-and resumes it ([the driver](../driver/program.md#transforming-at-the-end-of-analysis)). Type
+So the driver wraps the `required_analysis` provider: the emitter queues each diagnostic the
+analysis emits, and for a failing crate the wrapper transforms the queue with a `TyCtxt` in
+thread-local scope before the fatal error ends the crate, while for a crate that type-checks the
+`after_analysis` callback transforms it
+([the driver](../driver/program.md#transforming-at-the-end-of-the-analysis)). Type
 checking has finished there and no diagnostic lock is held, so a query the resolver forces that
 emits queues its diagnostic rather than re-entering the lock. The resolver still runs the trait
 solver again after rustc's own type checking has finished, and a fresh `InferCtxt` per query makes
 this work. Every fixture the resolver reshapes exercises that assumption.
 
-This position is also the source of every panic risk the tool faces. A diagnostic outside
-`analysis` is still transformed under rustc's lock, and the resolver keeps the rules that path
+This position is also the source of every panic risk the tool faces. A diagnostic outside the
+analysis is still transformed under rustc's lock, and the resolver keeps the rules that path
 needs for every diagnostic.
 [rustc diagnostic internals](../rustc-diagnostic-internals.md#panic-hazards)
 catalogs the constraints: never force a query that emits (so `tcx.typeck` is off limits),

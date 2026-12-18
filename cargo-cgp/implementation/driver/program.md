@@ -55,10 +55,10 @@ query carrying unexpected flags also poisons cargo's cache
 ## Running the compiler
 
 `catch_with_exit_code` runs the compiler and returns what plain `rustc` would. `CgpCallbacks` adds
-two hooks:
+three hooks:
 
-- **`config`** installs the emitter, wraps the `analysis` query in a check
-  ([transforming at the end of `analysis`](#transforming-at-the-end-of-analysis)), and turns on
+- **`config`** installs the emitter, wraps the `required_analysis` query in a check
+  ([transforming at the end of the analysis](#transforming-at-the-end-of-the-analysis)), and turns on
   `trimmed_def_paths`, as rustc's own driver does. A
   compiler run through `rustc_driver` leaves it off, so every diagnostic the tool leaves alone would
   print paths plain rustc shortens, suggestions included
@@ -69,6 +69,9 @@ two hooks:
   and
   [drops a suggestion that names a generated identifier](diagnostic-reshapes.md#dropping-a-suggestion-that-names-a-generated-identifier).
   In [expand mode](../expand-command.md) it prints the crate and stops the compilation instead.
+- **`after_analysis`,** called once the analysis of a crate that type-checks returns, transforms the
+  diagnostics the analysis queued
+  ([transforming at the end of the analysis](#transforming-at-the-end-of-the-analysis)).
 
 ## Accessing the Rust compiler API
 
@@ -164,9 +167,9 @@ order on each run, and the output stays the same for three reasons:
   [canonical order](#deciding-and-emitting-in-one-order), so no choice follows rustc's.
 - **Order-free rules:** the rules that relate two diagnostics collect over the whole queue before
   they decide ([diagnostic reshapes](diagnostic-reshapes.md)).
-- **One thread for the transforms:** the diagnostics of `analysis` are transformed once the query
-  ends, after every thread has joined
-  ([transforming at the end of `analysis`](#transforming-at-the-end-of-analysis)).
+- **One thread for the transforms:** the diagnostics of the analysis are transformed once it ends,
+  after every thread has joined
+  ([transforming at the end of the analysis](#transforming-at-the-end-of-the-analysis)).
 
 The UI suite checks the claim in each mode: every snapshot must hold on one thread, with eight,
 and with rustc's default ([parallel runs](../testing.md#parallel-runs)).
@@ -174,27 +177,32 @@ and with rustc's default ([parallel runs](../testing.md#parallel-runs)).
 **The streaming path keeps the lock hazards, in a form that hangs.** Once the compiler runs
 thread-safe, rustc's diagnostic lock blocks on re-entry instead of panicking, so a
 [re-entry](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)
-from a diagnostic transformed as it arrives, outside `analysis`, would hang the compilation where
+from a diagnostic transformed as it arrives, outside the analysis, would hang the compilation where
 one thread would end it with a contained panic. The resolver's rules against forcing a query that
 emits apply to that path as before, and the suite's timeout check fails a fixture that hangs.
 
-## Transforming at the end of `analysis`
+## Transforming at the end of the analysis
 
-**The emitter transforms the diagnostics of rustc's `analysis` query once the query ends, outside
-the diagnostic lock.** rustc emits each diagnostic while it holds its `DiagCtxt`'s lock, and a
+**The emitter transforms the diagnostics of rustc's analysis once the analysis ends, outside the
+diagnostic lock.** rustc emits each diagnostic while it holds its `DiagCtxt`'s lock, and a
 transform forces queries, so a query that emits would re-enter that lock
 ([the hazard](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
-`analysis` is where the crate is type-checked, and where nearly every diagnostic the tool rewrites
-arrives. So the `config` hook replaces the query's provider through `Config::override_queries`, and
-the session's emitter, a `DeferringEmitter`, queues every diagnostic that arrives while the wrapper
-runs the original provider.
+The analysis is where the crate is type-checked, and where nearly every diagnostic the tool
+rewrites arrives. rustc's `full_analysis` runs it in two parts: the `required_analysis` query, which
+type-checks the crate, and then, for a crate whose type checking reported no error, the lint,
+dead-code, and privacy passes. So the `config` hook replaces the query's provider through
+`Config::override_queries`, and the session's emitter, a `DeferringEmitter`, queues every diagnostic
+that arrives from the moment the wrapper runs the original provider until the queue is transformed.
 
-**The wrapper catches the fatal stop.** `analysis` ends a failing crate by raising a
-`FatalErrorMarker` itself once type checking has reported an error, which is why no
-`after_analysis` callback sees one. The wrapper catches that unwind, transforms the queue in the
-[canonical order](#deciding-and-emitting-in-one-order) with the compiler still usable, and resumes
-it. A crate that compiles returns normally and is processed the same way. Any other unwind is a
-crash, which the panic hook has already handled, so it resumes at once.
+**The queue is transformed where the analysis ends.** `full_analysis` stops a crate whose required
+analysis reported an error by raising a `FatalErrorMarker` right after the query, which is why no
+`after_analysis` callback sees a failing crate. So when the query raises a fatal error or reports an
+error, the wrapper transforms the queue in the
+[canonical order](#deciding-and-emitting-in-one-order) with the compiler still usable, then resumes
+the fatal error, or returns for `full_analysis` to raise one. A crate that type-checks keeps
+queueing through the passes after the query, and the `after_analysis` callback transforms the queue
+once they return. Any other unwind is a crash, which the panic hook has already handled, so it
+resumes at once.
 
 **The processing runs in batches.** A query a transform forces may emit; that diagnostic finds the
 emitter locked, is queued, and is transformed in the next batch. After eight batches (`MAX_ROUNDS`)
@@ -204,10 +212,11 @@ diagnostic and everything after it are buffered as rustc built them, and the unw
 queue is buffered. A fatal error from a query forced outside the transforms, by the check-entry
 lookup or the first batch's read, is kept and stops them the same way, before the next diagnostic.
 
-**Outside `analysis`, diagnostics stream.** Name resolution's errors, which the `after_expansion`
-passes reshape, and anything after the query are transformed as they arrive, under rustc's lock, so
-the lock hazards still bind them. Nothing queued is lost: the panic hook and the emitter's `Drop`
-buffer the queue untransformed before they flush.
+**Outside the analysis, diagnostics stream.** Name resolution's errors, which the
+`after_expansion` passes reshape, and anything after the analysis are transformed as they arrive,
+under rustc's lock, so the lock hazards still bind them. Nothing queued is lost: the panic hook and
+the emitter's `Drop` buffer the queue untransformed before they flush, as they do for a fatal error
+raised in the passes after the query, which no callback sees.
 
 ## Deciding and emitting in one order
 
@@ -323,7 +332,7 @@ CGP keeps both
 ## Containing the driver's own panics
 
 **A panic in the driver's own code never costs the user their diagnostics.** The emitter runs
-compiler code as a diagnostic arrives or at the end of `analysis`, and renders from `Drop`, while
+compiler code as a diagnostic arrives or at the end of the analysis, and renders from `Drop`, while
 the thread unwinds from rustc's fatal-error abort, so a bug in either would lose the output or abort
 the process. So both run under `catch_unwind`:
 
@@ -339,14 +348,14 @@ the process. So both run under `catch_unwind`:
 later ICE report, and the emitter's buffer would put them after it. So the driver wraps rustc's ICE
 hook, installed with cargo-cgp's tracker as the bug-report URL: a panic the emitter is containing is
 recorded for the note and printed nowhere, and any other first has the emitter emit its buffer, and
-the diagnostics still queued during `analysis` after it, untransformed, then hands over. They go out
-untransformed because a second panic inside a panic hook aborts the process, so a crash is no time
-to run the flush's rendering
+the diagnostics still queued during the analysis after it, untransformed, then hands over. They go
+out untransformed because a second panic inside a panic hook aborts the process, so a crash is no
+time to run the flush's rendering
 ([`ice_after_buffered_diagnostic`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/robustness/ice_after_buffered_diagnostic.rs)).
 
 **The hook finds the buffer from whichever thread crashes.** Under the parallel front end, a crash
 can come on any of rustc's threads, while the emitter is installed on one. So the emitter registers
-its output, and the transforming half the `analysis` wrapper uses, in a
+its output, and the transforming half that processes the analysis's queue, in a
 [`Registry`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/registry.rs):
 process-wide while rustc runs thread-safe, through rustc's `FromDyn`, which makes a value its
 threads share sendable only in that mode, and in a thread-local slot otherwise, when the compiler
@@ -400,10 +409,11 @@ The remaining differences are where the driver is simpler than Clippy, or does m
   diagnostic-free output of an info query, so it needs no further guard.
 - **Callbacks.** Clippy carries three `Callbacks` implementations (default, rustc-only, and
   lint-registering) and selects among them per invocation. `cargo-cgp` has one `CgpCallbacks`, which
-  varies by its fields rather than by type: its `config` hook always installs the rewriting emitter,
-  and its `after_expansion` hook reshapes the name-resolution errors, replaces the help on a
-  misspelled `#[use_type]` import, and drops the suggestions that name a generated identifier in a
-  check, and prints the expansion when the invocation carried an expansion request.
+  varies by its fields rather than by type: its `config` hook always installs the rewriting emitter;
+  its `after_expansion` hook reshapes the name-resolution errors, replaces the help on a misspelled
+  `#[use_type]` import, and drops the suggestions that name a generated identifier in a check, and
+  prints the expansion when the invocation carried an expansion request; and its `after_analysis`
+  hook transforms the diagnostics the analysis queued.
 
 ## Further reading
 
@@ -484,12 +494,12 @@ The remaining differences are where the driver is simpler than Clippy, or does m
   the injected flags, whose reasons [the argument levers](#the-drivers-diagnostic-transformations)
   give, and the names the recognition anchors to.
 - [`src/callbacks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/callbacks.rs):
-  the two hooks.
+  the three hooks.
 - [`src/lib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/lib.rs):
   the feature gate and the `extern crate` lines.
 - [`src/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter):
   `install.rs` and `cgp_emitter.rs` for the wrapper and its orchestration, `deferred.rs` for the
-  queue of `analysis`'s diagnostics, `order.rs` for the canonical order, `stage/` and `pipeline/`
+  queue of the analysis's diagnostics, `order.rs` for the canonical order, `stage/` and `pipeline/`
   for the stages, `flush/` for the rendering, `containment.rs`, `fallback.rs`, `output.rs`, and
   `registry.rs` for panics, `repeats.rs` for repeated errors, `buffer.rs` for the diagnostics held
   until the flush, and `edit/` for the `DiagInner` edits, with the rustc phrasings they key on in

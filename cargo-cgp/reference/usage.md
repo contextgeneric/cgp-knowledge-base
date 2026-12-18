@@ -290,8 +290,8 @@ with no arguments prints a short description of the driver and these same flags 
 
 ```text
 cargo-cgp-driver 0.1.0
-pinned-toolchain: nightly-2026-11-16
-built-against-rustc: rustc 1.102.0-nightly (5f4effd57 2026-11-13)
+pinned-toolchain: nightly-2026-12-18
+built-against-rustc: rustc 1.102.0-nightly (781473635 2026-12-17)
 ```
 
 A failure *before* that output, typically

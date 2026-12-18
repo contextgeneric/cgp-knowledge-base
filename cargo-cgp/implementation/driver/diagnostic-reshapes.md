@@ -328,7 +328,7 @@ method bodies, since a body's errors are not about what the impl declares, and e
 in the impl's own `param_env`. The first report per impl is reworded, with the caret moved to the
 macro's call site, and the later ones dropped. Each report lists every unmet clause, which the
 detector evaluates itself, so the message is the same whichever report arrives first. An abstract
-type an `E0220` reports as unimported is collected from the queue of `analysis` before any of it is
+type an `E0220` reports as unimported is collected from the analysis's queue before any of it is
 transformed, so the requirement its import satisfies is left out even when the requirement's
 `E0277` comes first.
 
@@ -408,7 +408,7 @@ hand-written provider-trait impl has none, so the compiler rejects it with an `E
 `Self` and lists every unrelated implementor. The detector confirms the caret is the `Self` of a
 local impl of a CGP provider trait the user named, on a struct, enum, or union with no
 `IsProviderFor` impl for that marker. It words `[CGP-E039]`, and a failing check of a context wiring
-the provider is dropped as the same mistake. Before the queue of `analysis` is transformed, a collect
+the provider is dropped as the same mistake. Before the analysis's queue is transformed, a collect
 pass records every such provider, so the check is dropped whether it arrives before or after the
 impl's error
 ([`provider_impl_without_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs),
