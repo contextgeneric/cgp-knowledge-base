@@ -294,6 +294,14 @@ call.
 awaits each call. So does the walk of a method that [`#[async_trait]`](../macros/async_trait.md) has
 already rewritten to return `impl Future`.
 
+An async method's walk over a marked borrow takes no `'__a__` parameter when its signature names the
+borrow only in the marked value. Its `Either` impl then bounds the extractor's value by
+`Borrow<__Value__>`, or `BorrowMut<__Value__>` for `&mut`, and passes the payload as
+`Borrow::borrow(&__value__)`. `UseDispatch`'s impl keeps its `for<'__a__>` bound over the
+extractor. For a concrete context, the dispatched future is then `Send` when each variant's future
+is. An async method whose return borrows from the marked value keeps `'__a__`, as a synchronous
+method does.
+
 ## Examples
 
 A context encodes two payload types and an enum over them. The component dispatches on its borrowed
@@ -465,12 +473,11 @@ lifetime, and so does a borrow for a trait lifetime parameter, such as `&'a self
 [extensible-data class](../../errors/data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum)
 describes.
 
-**A borrowed async input's dispatched future is not provably `Send`.** For a concrete context and an
-owned input, the future that `UseDispatch` returns is `Send` when each variant's future is. Under a
-borrowed input, as in `CanHandleRef` or `CanComputeAsyncRef`, a caller that requires the future to
-be `Send` gets rustc's error that the walk's impl is "not general enough", under rust-lang issue
-100013. The payload's own provider's future is `Send`. For `handle_ref`, the error holds even for a
-`'static` input.
+**An async method that returns a borrow of its dispatched value gives a future that is not provably
+`Send`.** Its walk keeps `'__a__` as a parameter, since the return names the borrow. Requiring the
+future to be `Send` then fails with rustc's "not general enough" error on the walk's impl, under
+rust-lang issue 100013. Each payload's own future is `Send`. Every other async method, over an
+owned or a borrowed value, gives a `Send` future when each variant's future is.
 
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, an enum whose variant holds the enum through `Box` dispatches when the boxed payload's

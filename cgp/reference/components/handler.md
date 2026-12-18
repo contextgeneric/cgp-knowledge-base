@@ -134,9 +134,8 @@ so it does not carry the attribute.
 `UseDispatch` serves the fallible members as well as `Computer` and `AsyncComputer`, the only
 members that the value matchers among the
 [dispatch combinators](../providers/dispatch_combinators.md) implement. For a concrete context and
-an owned input, the dispatched future of an async member is `Send` when each variant's is. Under a
-borrowed input, as in `CanHandleRef` and `CanComputeAsyncRef`, it is not provably `Send`, as
-[`#[derive_dispatch]`'s Known issues](../attributes/derive_dispatch.md#known-issues) records.
+an owned or a borrowed input, the dispatched future of an async member is `Send` when each
+variant's is, as [`#[derive_dispatch]`](../attributes/derive_dispatch.md#expansion) describes.
 
 ## Examples
 

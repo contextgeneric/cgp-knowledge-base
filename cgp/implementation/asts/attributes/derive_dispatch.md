@@ -127,6 +127,15 @@ return type is an `impl Future` that `#[async_trait]` wrote, gets a walk method 
 `impl Future` with an `async move` body. `future_output` reads the future's `Output` for the walk's
 signature.
 
+**An async walk over a borrow drops `'__a__` when it can.** `MethodWalk::new` sets `lifetime_free`
+for an async method with a quantified borrow whose signature names `'__a__` only in the marked
+input. `names_lifetime_outside` decides that with a `syn` visitor. Such a walk takes no lifetime
+parameter. Its `Either` impl bounds `<__Extractor__ as ExtractField<__Tag__>>::Value` by
+`Borrow<__Value__>`, or `BorrowMut<__Value__>` for `&mut`, and calls `Inner` with
+`borrow(&__value__)` or `borrow_mut(&mut __value__)`. `to_use_dispatch_predicates` still bounds the
+walk `for<'__a__>` over the extractor. With the parameter, rustc cannot prove the dispatched future
+`Send` (rust-lang issue 100013). Without it, `Send` follows each variant's future.
+
 **`#[track_caller]` passes through the walk.** `MethodWalk::new` copies the provider method's
 `#[track_caller]` onto the walk trait's `dispatch` declaration, which every walk impl inherits.
 `UseDispatch`'s method inherits the attribute from the provider trait. A payload's provider that
@@ -159,13 +168,12 @@ pub trait HasLength {
 // bound, while a `Borrowed<'static>` dispatches.
 ```
 
-**A borrowed async input's dispatched future is not provably `Send`.** Under a marked `&P` or a
-borrowed receiver, the walk's `impl Future` holds the walk's lifetime as a trait parameter.
-Requiring the future to be `Send` makes rustc report the walk's impl "not general enough", under
-rust-lang issue 100013, and for `handle_ref` even with a `'static` input. A walk without the
-lifetime parameter, which reads the payload through `Borrow`, gives a `Send` future in a probe. By
-that probe's reading, the form cannot serve a method whose return borrows from the marked value,
-since the payload's borrow then lives only as long as the walk's local binding.
+**An async method that returns a borrow of its dispatched value gives a future that is not provably
+`Send`.** `names_lifetime_outside` finds `'__a__` in the return, so the walk keeps its lifetime
+parameter. Requiring `Send` then fails with rustc's "not general enough" error on the walk's impl,
+under rust-lang issue 100013. By the design report's reading, a walk without the parameter cannot
+serve such a method, since the payload's borrow would live only as long as the walk's local
+binding. No probe has tested that reading.
 
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, a `Box<Expr>` payload whose provider is generic over the context and names
@@ -208,7 +216,7 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
   dispatches a marked borrow with a method lifetime and a receiver for a trait lifetime parameter.
 - [dispatch_derive/trait_shapes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/trait_shapes.rs)
   carries an associated type, several methods, a method type parameter, a copied bound, a later
-  dispatched parameter, and `async` methods.
+  dispatched parameter, and `async` methods over `&T` and `&mut T`, whose futures are `Send`.
 - [dispatch_derive/inner_providers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/inner_providers.rs)
   serves the payloads through `UseContext`, a named provider, and a nested enum.
 - [dispatch_derive/generic_enum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/generic_enum.rs)
@@ -228,7 +236,7 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
   foreign type, and `Nil`.
 - [dispatch_derive/receiver_shapes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/receiver_shapes.rs)
   carries an imported type that every payload shares, an associated type, several methods, a method
-  type parameter, and an `async` method under receiver dispatch.
+  type parameter, and an `async` method under receiver dispatch, whose future is `Send`.
 - [dispatch_derive/receiver_imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/receiver_imports.rs)
   binds an import renamed with `as` and two imports that share an associated name.
 - [dispatch_derive/receiver_concerns.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/receiver_concerns.rs)
@@ -238,7 +246,7 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
   combines `#[derive_dyn]` and `#[derive_dispatch]`, with a dyn value that holds a `UseDispatch`.
 - [dispatch_derive/handler_traits.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/handler_traits.rs)
   dispatches an enum input through each of the eight handler traits, with their `Err` paths and the
-  `Send` of the owned async futures.
+  `Send` of the owned and borrowed async futures.
 - [dispatch_derive/ported/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/dispatch_derive/ported/)
   ports each case of the `auto_dispatch` target to receiver dispatch, one file per case, each
   difference recorded in its file's opening comment.
@@ -249,8 +257,10 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
 ## Snapshots
 
 - [dispatch_derive/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/expansion.rs)
-  pins two whole expansions: `expand_encoder`, a component that dispatches on `value: &T` with an
-  imported abstract type, and `expand_area_calculator`, a component that dispatches on `&self`. Each
+  pins three whole expansions: `expand_encoder`, a component that dispatches on `value: &T` with an
+  imported abstract type, `expand_area_calculator`, a component that dispatches on `&self`, and
+  `expand_async_pricer`, an `#[async_trait]` method over `value: &T` whose walk takes no lifetime
+  parameter. Each
   holds the walk, its `Either` and `Void` impls, and the `UseDispatch` impl with its
   `IsProviderFor` pair, among the component's other items. The owned and mutable forms, the
   associated-type helper, and the imported projections have no snapshot; `generated_items.rs` and
