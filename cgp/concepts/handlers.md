@@ -68,10 +68,10 @@ The components also keep the legacy dispatchers: each input-taking component dec
 [dispatching-per-type](../guides/dispatching-per-type.md) guide converts one form to the other.
 
 Per-type dispatch picks a provider for an input type. An input that is an enum can also be matched
-on its variant: every input-taking component carries
-[`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) with `#[dispatch] input`, so
-`@HandlerComponent.Show.FooBar: UseDispatch` sends each variant's payload to the provider wired for
-its type under the same code, as the
+on its variant, since every input-taking component carries
+[`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) with `#[dispatch] input`.
+`@HandlerComponent.Show.FooBar: UseDispatch` then sends each variant's payload to the provider wired
+for its type under the same code, as the
 [`Handler`](../reference/components/handler.md#dispatching-an-enum-input) reference describes.
 
 ## Promoting providers between members

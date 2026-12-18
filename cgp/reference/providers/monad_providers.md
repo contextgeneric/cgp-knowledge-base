@@ -64,10 +64,10 @@ The markers decide which case of a step's output continues:
 | `AndThenMonadic` | `Ok(value)` | `Err`, the familiar early return on error |
 | `OrElseMonadic` | `Err(value)` | `Ok`, stopping at the first success |
 
-Each `Result` marker is named after the `Result` combinator its pipeline matches:
-`PipeMonadic<AndThenMonadic, Product![A, B, C]>` computes `a.and_then(b).and_then(c)`, and
-`PipeMonadic<OrElseMonadic, Product![A, B, C]>` tries each step, or else the next, as `or_else`
-does.
+Each `Result` marker is named after the `Result` combinator its pipeline matches.
+`PipeMonadic<AndThenMonadic, Product![A, B, C]>` computes `a.and_then(b).and_then(c)`.
+`PipeMonadic<OrElseMonadic, Product![A, B, C]>` runs each step on the previous step's `Err` until
+one returns `Ok`, as a chain of `or_else` calls does.
 
 ```rust
 pub struct IdentMonadic;

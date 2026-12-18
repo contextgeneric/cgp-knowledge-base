@@ -131,10 +131,10 @@ must stay distinct: implementing one as the other collapses the two branches and
 what a short-circuit produces. The mirror-image `OrElseMonadic`/`AndThenMonadic` pair is the model
 to copy.
 
-The names follow `Result`'s combinators: `OrElseMonadic` continues on `Err` and stops on `Ok`, as
-`Result::or_else` does, so its `ContainsValue` value is the error and it lifts with `Err`, which
-makes it the fallback-chain monad, while `AndThenMonadic` continues on `Ok`, as `Result::and_then`
-and `?` do. A stack is written in layer order, and `OrElseMonadicTrans<AndThenMonadic>` and
+The names follow `Result`'s combinators. `OrElseMonadic` continues on `Err` and stops on `Ok`, as
+`Result::or_else` does, so its `ContainsValue` value is the error and it lifts with `Err`. It is the
+fallback-chain monad. `AndThenMonadic` continues on `Ok`, as `Result::and_then` and `?` do. A stack
+is written in layer order, and `OrElseMonadicTrans<AndThenMonadic>` and
 `AndThenMonadicTrans<OrElseMonadic>` unwrap their `Result` layers in opposite orders.
 `MonadicTrans`'s parameter and associated type are both named `M`, which makes a projection such as
 `<Self as MonadicTrans<M>>::M` easy to misread. When every step should run unconditionally, the

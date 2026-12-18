@@ -1,12 +1,13 @@
 # `#[derive_dispatch]`: the AST stack
 
 `#[derive_dispatch]` on a `#[cgp_component]` trait adds one hidden walk trait per method and a
-`UseDispatch` provider impl, so a context can dispatch the value each method marks with `#[dispatch]`
-on its enum variant. It is a modifier attribute collected by the component host; this page covers
-its AST type, the preprocessing step that strips and records the markers, and the generator of the
-walks and the impl, and the shared collection mechanism lives in the
+`UseDispatch` provider impl, so a context can dispatch the value each method marks with
+`#[dispatch]` on its enum variant. It is a modifier attribute collected by the component host. This
+page covers its AST type, the preprocessing step that strips and records the markers, and the
+generator of the walks and the impl. The shared collection mechanism lives in the
 [attribute-modifier overview](README.md). For the user-facing syntax and expansion, read the
-reference document [reference/attributes/derive_dispatch.md](../../../reference/attributes/derive_dispatch.md).
+reference document
+[reference/attributes/derive_dispatch.md](../../../reference/attributes/derive_dispatch.md).
 
 ## `DeriveDispatchAttribute`
 
@@ -21,7 +22,7 @@ trait, spanned on it, with `` `#[derive_dispatch]` may appear once on a componen
 
 `CgpComponentAttributes::preprocess` runs the step right after `parse`, before `#[extend]` adds its
 supertraits and before `#[use_type]` rewrites the trait, so every error points at the source the
-user wrote. With the attribute, it calls `extract_dispatch` and keeps the stripped trait; without
+user wrote. With the attribute, it calls `extract_dispatch` and keeps the stripped trait. Without
 it, it calls `reject_stray_dispatch_markers`, which fails on the first `#[dispatch]` it finds. The
 stripped trait then goes through the usual pipeline, so the consumer trait, the provider trait, and
 `#[derive_dyn]`'s copy carry no marker.
@@ -57,18 +58,18 @@ The step's result is the stripped trait and a `DispatchRecords`:
   writes it as; empty under argument dispatch.
 
 `find_dispatched_type(ty, target, own_associated_types)` is a `syn::visit::Visit` walker. For a type
-parameter target it finds any path type whose first segment is `P`, so `P::Item` counts. For the
-receiver target it finds `Self` alone as a use of the dispatched type, and `Self::X` or
-`<Self as Tr>::X` as a hand-written supertrait type when `X` is not one of the trait's own associated
-types; `Self::Summary` for the trait's own `Summary` passes.
+parameter target, it finds any path type whose first segment is `P`, so `P::Item` counts. For the
+receiver target, it finds `Self` alone as a use of the dispatched type. It finds `Self::X` or
+`<Self as Tr>::X` as a hand-written supertrait type when `X` is not one of the trait's own
+associated types, so `Self::Summary` for the trait's own `Summary` passes.
 
 ## The generator
 
 `to_dispatch_items.rs` holds the generator. `EvaluatedCgpComponent::dispatch_parts` reads the
 records and calls `to_argument_dispatch_items` for a type parameter target or
-`to_receiver_dispatch_items` for the receiver target; both build through `build_dispatch_items`, and
+`to_receiver_dispatch_items` for the receiver target. Both build through `build_dispatch_items`.
 `EvaluatedCgpComponent::to_dispatch_items` and `to_use_dispatch_provider_impl` return its two
-halves. Each returns nothing for a component without the attribute.
+halves, and each returns nothing for a component without the attribute.
 
 `build_dispatch_items` builds a `TraitShape` from the provider trait, which carries the trait's
 generics, the dispatched parameter, the associated types, and, under receiver dispatch, the imported
@@ -101,13 +102,13 @@ adds the `UseDispatch` impl after the `UseDyn` impl.
 ## Behavior and corner cases
 
 **The walk's lifetime is decided once per method.** `fixed_lifetime` returns the lifetime of a
-marked borrow that the trait declares, as `'a` in `&'a self` of `CanPrefix<'a>`; the walk then keeps
+marked borrow that the trait declares, as `'a` in `&'a self` of `CanPrefix<'a>`. The walk then keeps
 that lifetime, and `MethodWalk::is_quantified` is false, so `UseDispatch`'s bound has no
 `for<'__a__>`. Otherwise a borrowed form takes `'__a__`, and `tie_walk_lifetime` rewrites the walk's
-signature: a method lifetime on the marked borrow, as `'a` in
+signature. A method lifetime on the marked borrow, as `'a` in
 `fn label<'a>(&self, value: &'a T) -> &'a str`, becomes `'__a__` throughout and leaves the method's
-generics, and under a borrowed receiver each elided lifetime of the return type is named `'__a__`
-through `NameElidedLifetimes`, which skips `Fn(..)` sugar and bare function types.
+generics. Under a borrowed receiver, `NameElidedLifetimes` names each elided lifetime of the return
+type `'__a__`, skipping `Fn(..)` sugar and bare function types.
 
 **Imported projections follow the import's own name.** `imported_projections` finds each projection
 `<__Context__ as Tr>::X` in the provider trait whose `X` is in `imported_types`, and names its walk
@@ -122,10 +123,10 @@ starts with a context argument or not.
 
 **`async` is read from the provider trait.** A method whose provider signature is `async`, or whose
 return type is an `impl Future` that `#[async_trait]` wrote, gets a walk method that returns
-`impl Future` with an `async move` body; `future_output` reads the future's `Output` for the walk's
+`impl Future` with an `async move` body. `future_output` reads the future's `Output` for the walk's
 signature.
 
-**`#[cgp_getter]` rejects the attribute; `#[cgp_type]` fails its preprocessing.**
+**`#[cgp_getter]` rejects the attribute, and `#[cgp_type]` fails its preprocessing.**
 `ItemCgpGetter::to_items` checks `derive_dispatch` and returns a spanned error on the trait. A
 `#[cgp_type]` trait goes through the same preprocessing, which fails on a trait without methods.
 
@@ -153,17 +154,17 @@ pub trait HasLength {
 ```
 
 **A borrowed async input's dispatched future is not provably `Send`.** Under a marked `&P` or a
-borrowed receiver, the walk's `impl Future` holds the walk's lifetime as a trait parameter, and
-requiring the future to be `Send` makes rustc report the walk's impl "not general enough", under
-rust-lang issue 100013; for `handle_ref`, even with a `'static` input. A walk without the lifetime
-parameter, which reads the payload through `Borrow`, gives a `Send` future in a probe. By that
-probe's reading, the form cannot serve a method whose return borrows from the marked value, since
-the payload's borrow then lives only as long as the walk's local binding.
+borrowed receiver, the walk's `impl Future` holds the walk's lifetime as a trait parameter.
+Requiring the future to be `Send` makes rustc report the walk's impl "not general enough", under
+rust-lang issue 100013, and for `handle_ref` even with a `'static` input. A walk without the
+lifetime parameter, which reads the payload through `Borrow`, gives a `Send` future in a probe. By
+that probe's reading, the form cannot serve a method whose return borrows from the marked value,
+since the payload's borrow then lives only as long as the walk's local binding.
 
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, a `Box<Expr>` payload whose provider is generic over the context and names
 `CanEvaluate<Expr>` in `#[uses]` makes `UseDispatch`'s bound for `Expr` depend on itself, and rustc
-reports `E0275`; a provider written for the concrete context dispatches.
+reports `E0275`. A provider written for the concrete context dispatches.
 
 ## Tests
 

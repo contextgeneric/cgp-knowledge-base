@@ -110,9 +110,9 @@ Every handler-family component with an input carries
 [`#[derive_dispatch]`](../attributes/derive_dispatch.md) with `#[dispatch] input`: `CanCompute`,
 `CanComputeRef`, `CanTryCompute`, `CanTryComputeRef`, `CanComputeAsync`, `CanComputeAsyncRef`,
 `CanHandle`, and `CanHandleRef`. Each provider trait therefore has an impl for
-[`UseDispatch`](../providers/use_dispatch.md), which matches an enum input on its variant and calls
-the provider wired for the payload, with the same context and code. A context wires the enum beside
-its payloads, per code and input, through `open`:
+[`UseDispatch`](../providers/use_dispatch.md). That impl matches an enum input on its variant, and
+calls the provider wired for the payload with the same context and code. A context wires the enum
+beside its payloads, per code and input, through `open`:
 
 ```rust
 delegate_components! {
@@ -131,12 +131,12 @@ delegate_components! {
 unchanged, and every variant's provider must give the same `Output`. `CanProduce` takes no input,
 so it does not carry the attribute.
 
-`UseDispatch` serves the fallible members as well as `Computer` and `AsyncComputer`, which the
-value matchers among the [dispatch combinators](../providers/dispatch_combinators.md) implement
-alone. For a concrete context and an owned input, the dispatched future of an async member is `Send`
-when each variant's is; under a borrowed input, as in `CanHandleRef` and `CanComputeAsyncRef`, it is
-not provably `Send`, as [`#[derive_dispatch]`'s Known
-issues](../attributes/derive_dispatch.md#known-issues) records.
+`UseDispatch` serves the fallible members as well as `Computer` and `AsyncComputer`, the only
+members that the value matchers among the
+[dispatch combinators](../providers/dispatch_combinators.md) implement. For a concrete context and
+an owned input, the dispatched future of an async member is `Send` when each variant's is. Under a
+borrowed input, as in `CanHandleRef` and `CanComputeAsyncRef`, it is not provably `Send`, as
+[`#[derive_dispatch]`'s Known issues](../attributes/derive_dispatch.md#known-issues) records.
 
 ## Examples
 

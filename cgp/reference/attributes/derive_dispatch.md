@@ -1,18 +1,18 @@
 # `#[derive_dispatch]` and `#[dispatch]`
 
 `#[derive_dispatch]` is an attribute on a `#[cgp_component]` trait that implements the component's
-provider trait for [`UseDispatch<Inner>`](../providers/use_dispatch.md), which matches the value
-each method marks with `#[dispatch]` on its enum variant and calls `Inner` with the variant's
-payload. The marked value is one argument of each method, or the receiver, so a component dispatches
-either a value it is given or the context itself.
+provider trait for [`UseDispatch<Inner>`](../providers/use_dispatch.md). That provider matches the
+value each method marks with `#[dispatch]` on its enum variant, and calls `Inner` with the variant's
+payload. The marked value is one argument of each method, or the receiver. A component therefore
+dispatches either a value it is given or the context itself.
 
 ## Purpose
 
 `#[derive_dispatch]` serves a component whose argument, or whose context, is an
-[extensible enum](../derives/derive_cgp_data.md): each variant's payload has its own provider, and
-the enum should reach whichever provider its current variant needs. Without the attribute, a context
-that encodes a `FooBar` enum needs a provider written by hand that matches the enum's variants and
-calls the provider of each payload, one such provider per component and enum.
+[extensible enum](../derives/derive_cgp_data.md). Each variant's payload has its own provider, and
+the enum should reach the provider of its current variant. Without the attribute, a context that
+encodes a `FooBar` enum needs a hand-written provider for it. That provider matches the enum's
+variants and calls each payload's provider, and each component and enum needs one.
 
 With the attribute, the component's own provider trait gains an impl for `UseDispatch`, and a
 context wires the enum to it beside its payloads:
@@ -30,9 +30,9 @@ delegate_components! {
 ```
 
 A call with `FooBar::Bar(bar)` then returns what the call with `bar` returns, through
-`@EncoderComponent.Bar`. The default `Inner`, [`UseContext`](../providers/use_context.md), routes
-each payload back through the context's own wiring; `UseDispatch<EncodeDebug>` names one provider
-for every variant instead.
+`@EncoderComponent.Bar`. The default `Inner`, [`UseContext`](../providers/use_context.md), sends
+each payload back through the context's own wiring. `UseDispatch<EncodeDebug>` instead names one
+provider for every variant.
 
 When every method marks its receiver, the enum is the context. Wiring it once makes the enum
 implement the consumer trait by calling each payload's own implementation:
@@ -45,11 +45,11 @@ delegate_components! {
 }
 ```
 
-The match is resolved at compile time, through the enum's variant list, so a missing provider for a
-variant fails at the context's [`check_components!`](../macros/check_components.md) with an error
-that names the payload, such as
-an unsatisfied `UseContext: Encoder<Partial, Bar>` for a context `Partial` that leaves `Bar`
-unwired.
+The match is resolved at compile time by a hidden **walk**: one trait per method, implemented for
+the enum's variant list, which tries the variants one at a time. A missing provider for a variant
+therefore fails at the context's [`check_components!`](../macros/check_components.md), with an error
+that names the payload. For a context `Partial` that leaves `Bar` unwired, the error is an
+unsatisfied `UseContext: Encoder<Partial, Bar>`.
 
 ## Syntax
 
@@ -74,17 +74,16 @@ pub trait HasArea {
 
 `#[dispatch]` is the first CGP attribute on an argument of a trait declaration. The macro removes
 every marker before it emits the consumer trait, the provider trait, and any other item, so the
-compiler never sees one, and a component's other generated items are the same as without the
-attribute. A context imports `UseDispatch` from `cgp::core::component`, since it is not in the
-prelude.
+compiler never sees one. A component's other generated items are the same as without the attribute.
+A context imports `UseDispatch` from `cgp::core::component`, since it is not in the prelude.
 
 **A trait takes the attribute when `UseDispatch` can implement every one of its methods.** The macro
-checks the trait as the user wrote it, before [`#[use_type]`](use_type.md) rewrites it, and rejects
+checks the trait as the user wrote it, before [`#[use_type]`](use_type.md) rewrites it. It rejects
 each shape below with a message on the item:
 
 | Shape | Verdict | Message, or why it is accepted |
 | --- | --- | --- |
-| A marked argument of type `P`, `&P`, or `&mut P`, for a type parameter `P` of the trait, at any position | Accepted | the walk takes the matching extractor, as [Expansion](#expansion) gives |
+| A marked argument of type `P`, `&P`, or `&mut P`, for a type parameter `P` of the trait, at any position | Accepted | `UseDispatch` reads the value through the matching extractor, as [Expansion](#expansion) gives |
 | A marked `self`, `&self`, or `&mut self` | Accepted | the trait dispatches on `Self`, the context |
 | A marked argument of any other type, such as `u8`, `Vec<T>`, `&&T`, or `Box<T>`, or of a method's own type parameter | Rejected | `` a `#[dispatch]` argument must have the type `P`, `&P`, or `&mut P` for a type parameter `P` of the trait `` |
 | A typed receiver, such as `self: Box<Self>` or `self: &Self` | Rejected | `` `#[derive_dispatch]` accepts only the receivers `self`, `&self`, and `&mut self`, not a typed receiver such as `self: Box<Self>` `` |
@@ -115,14 +114,13 @@ and a `#[cgp_type]` trait, which has no method, fails with the message for a tra
 
 ## Expansion
 
-The attribute adds one hidden walk trait per method, a trait implemented for the enum's variant
-list that tries the variants one at a time, one hidden helper trait per associated type, and the
-`UseDispatch` provider impl, to what
-[`#[cgp_component]`](../macros/cgp_component.md) generates. The walk items follow the component
-marker, after any [`#[derive_dyn]`](derive_dyn.md) items, and the `UseDispatch` impl joins the
-provider impls after the `UseDyn` impl, with an [`IsProviderFor`](../traits/is_provider_for.md)
-impl under the same bounds. A component without the attribute expands as before. For `CanEncode<T>`
-above, the added items are:
+The attribute adds three kinds of item to what [`#[cgp_component]`](../macros/cgp_component.md)
+generates: one hidden walk trait per method, with its impls for the enum's variant list; one hidden
+helper trait per associated type; and the `UseDispatch` impl of the provider trait. The walk items
+follow the component marker, after any [`#[derive_dyn]`](derive_dyn.md) items. The `UseDispatch`
+impl joins the provider impls after the `UseDyn` impl, with an
+[`IsProviderFor`](../traits/is_provider_for.md) impl under the same bounds. A component without the
+attribute expands as before. For `CanEncode<T>` above, the added items are:
 
 ```rust
 #[doc(hidden)]
@@ -211,10 +209,10 @@ where
 }
 ```
 
-The walk's `Either` impl tries one variant: on a match it calls `Inner` with the payload and the
-other arguments unchanged, and on a miss it passes the remainder and the same arguments to the rest
-of the list. The `Void` impl ends the list with `finalize_extract`, which compiles only once every
-variant is ruled out, so the match is exhaustive without a fallback arm. `UseDispatch`'s impl
+The walk's `Either` impl tries one variant. On a match, it calls `Inner` with the payload and the
+other arguments unchanged. On a miss, it passes the remainder and the same arguments to the rest of
+the list. The `Void` impl ends the list with `finalize_extract`, which compiles only once every
+variant is ruled out. The match is therefore exhaustive without a fallback arm. `UseDispatch`'s impl
 rebinds every argument by position, as `__arg_0__`, `__arg_1__`, and so on, and calls the walk with
 the marked value's extractor in its place.
 
@@ -233,15 +231,15 @@ The walk's lifetime follows the marked borrow:
 - **Elided:** the walk takes its own `'__a__`, and `UseDispatch`'s impl bounds the walk
   `for<'__a__>`, as above.
 - **A method lifetime:** a marked borrow for a lifetime the method declares, as `value: &'a T` in
-  `fn label<'a>`, takes `'__a__` in its place throughout the walk's signature, so a return that
-  borrows for that lifetime still type-checks. Under a borrowed receiver, an elided return lifetime
-  is named `'__a__` too.
+  `fn label<'a>`, takes `'__a__` in its place throughout the walk's signature. A return that borrows
+  for that lifetime therefore still type-checks. Under a borrowed receiver, an elided return
+  lifetime is named `'__a__` too.
 - **A trait lifetime parameter:** a marked borrow for a lifetime the trait declares, as `&'a self`
   in `CanPrefix<'a>`, keeps that lifetime in the walk, and `UseDispatch`'s impl bounds the walk
   without `for<'__a__>`.
 
-Under receiver dispatch, the walk has no context argument, since each payload becomes the context of
-its own call, and `UseDispatch`'s impl reads the extractor from the context:
+Under receiver dispatch, each payload becomes the context of its own call, so the walk has no
+context argument. `UseDispatch`'s impl reads the extractor from the context:
 
 ```rust
 impl<__Context__, __Inner__> AreaCalculator<__Context__> for UseDispatch<__Inner__>
@@ -265,14 +263,15 @@ where
 
 The walk's `Either` impl there calls `<__Inner__ as AreaCalculator<__Value__>>::area(__value__)`.
 
-**Imported types under receiver dispatch.** A type that the trait imports with `#[use_type]` and a
-method names belongs to the enum, while each payload's call returns the payload's own. For each such
-type, the walk takes the enum's type as a parameter named after the import's own name, such as
-`__Error__`, and its `Either` impl requires `__Value__: HasErrorType<Error = __Error__>`, which
-`UseDispatch`'s impl sets to `<__Context__ as HasErrorType>::Error`. Each payload must then use the
-enum's error type. An import renamed with `as` binds the renamed type, and two imports of one
-associated name take numbered parameters. A `#[use_type]` type that no method names gets no bound.
-Under argument dispatch the context is the same in every call, so no such bound is needed.
+**Imported types under receiver dispatch.** A method's imported type, such as `Error` from
+`#[use_type(HasErrorType.Error)]`, belongs to the enum, while each payload's call returns the
+payload's own. The walk therefore takes the enum's type as a parameter named after the import's own
+name, such as `__Error__`. Its `Either` impl requires `__Value__: HasErrorType<Error = __Error__>`,
+and `UseDispatch`'s impl sets `__Error__` to `<__Context__ as HasErrorType>::Error`. Each payload
+must then use the enum's error type. An import renamed with `as` binds the renamed type, and two
+imports of one associated name take numbered parameters. A `#[use_type]` type that no method names
+gets no bound. Under argument dispatch, the context is the same in every call, so no such bound is
+needed.
 
 **Associated types.** Each associated type adds a helper trait, `__{Provider}__type__{Type}`, whose
 `Either` impl reads the type from the first variant's provider. Every walk then takes the agreed
@@ -287,9 +286,9 @@ components in one module do not clash. The items carry `#[doc(hidden)]` and
 `#[allow(non_camel_case_types)]`, and take the provider trait's visibility, since `UseDispatch`'s
 impl names them in its bounds.
 
-**`async` methods.** An `async fn`, or a method that [`#[async_trait]`](../macros/async_trait.md)
-has already rewritten to return `impl Future`, gets a walk method that returns `impl Future`, with
-an `async move` body that awaits each call.
+**`async` methods.** The walk of an `async fn` returns `impl Future`, with an `async move` body that
+awaits each call. So does the walk of a method that [`#[async_trait]`](../macros/async_trait.md) has
+already rewritten to return `impl Future`.
 
 ## Examples
 
@@ -412,10 +411,10 @@ delegate_components! {
 
 `Shape::Rectangle(Rectangle { width: 2.0, height: 3.0 }).area()` returns `6.0`. Here `Shape` is a
 **value context**, and the component is **self-targeted**. A payload may be a foreign type, such as
-`u64`, with a direct impl, and a fieldless variant's payload is `Nil`, so one impl or entry for `Nil`
+`u64`, with a direct impl. A fieldless variant's payload is `Nil`, so one impl or entry for `Nil`
 serves every fieldless variant.
 
-The handler traits that take an input carry the attribute, with `#[dispatch] input`, so a context
+The handler traits that take an input carry the attribute, with `#[dispatch] input`. A context
 dispatches an enum input per code through its own wiring, as
 [the handler components](../components/handler.md#dispatching-an-enum-input) describe:
 
@@ -462,15 +461,15 @@ lifetime, and so does a borrow for a trait lifetime parameter, such as `&'a self
 
 **A borrowed async input's dispatched future is not provably `Send`.** For a concrete context and an
 owned input, the future that `UseDispatch` returns is `Send` when each variant's future is. Under a
-borrowed input, as in `CanHandleRef` or `CanComputeAsyncRef`, rustc reports the walk's impl "not
-general enough" when a caller requires the future to be `Send`, under rust-lang issue 100013, while
-the payload's own provider's future is `Send`. For `handle_ref`, the error holds even for a
+borrowed input, as in `CanHandleRef` or `CanComputeAsyncRef`, a caller that requires the future to
+be `Send` gets rustc's error that the walk's impl is "not general enough", under rust-lang issue
+100013. The payload's own provider's future is `Send`. For `handle_ref`, the error holds even for a
 `'static` input.
 
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, an enum whose variant holds the enum through `Box` dispatches when the boxed payload's
-provider is written for the concrete context. A provider generic over the context that names the
-component's consumer trait in `#[uses]` makes `UseDispatch`'s bound depend on itself, and rustc
+provider is written for the concrete context. A provider generic over the context, which names the
+component's consumer trait in `#[uses]`, makes `UseDispatch`'s bound depend on itself. Rustc then
 reports `E0275`, an overflow evaluating `UseDispatch`'s provider trait. Under receiver dispatch, a
 payload's own impl without a `where` clause dispatches without the overflow.
 
