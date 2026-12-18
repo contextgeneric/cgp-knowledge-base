@@ -29,11 +29,16 @@ the abstract error with [`#[use_type(HasErrorType.Error)]`](../attributes/use_ty
 #[prefix(@cgp.extra.handler in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Code>)]
 #[derive_delegate(UseInputDelegate<Input>)]
+#[derive_dispatch]
 #[use_type(HasErrorType.Error)]
 pub trait CanHandle<Code, Input> {
     type Output;
 
-    async fn handle(&self, _tag: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
+    async fn handle(
+        &self,
+        _tag: PhantomData<Code>,
+        #[dispatch] input: Input,
+    ) -> Result<Self::Output, Error>;
 }
 ```
 
@@ -48,9 +53,12 @@ The parts are these:
 - **The `#[derive_delegate(...)]` and [`#[prefix(...)]`](../attributes/prefix.md) attributes** are
   the same as on every handler-family component: legacy delegation tables on `Code` and `Input`, and
   registration under `@cgp.extra.handler` in `DefaultNamespace`.
+- **`#[derive_dispatch]` with `#[dispatch] input`** implements the provider trait for
+  [`UseDispatch`](../providers/use_dispatch.md), as [Dispatching an enum
+  input](#dispatching-an-enum-input) describes.
 
 `HandlerRef`, with consumer trait `CanHandleRef`, is identical except that `handle_ref` takes
-`input: &Input`.
+`#[dispatch] input: &Input`.
 
 The consumer traits `CanHandle` and `CanHandleRef`, the provider traits `Handler` and `HandlerRef`,
 the keys `HandlerComponent` and `HandlerRefComponent`, and the one-step promotion providers are
@@ -95,6 +103,40 @@ A plain `Computer` takes two steps, as `PromoteAsync<Promote<P>>`. The promotion
 [`#[cgp_computer]`](../macros/cgp_computer.md) chain these steps for the author; a provider that
 `#[cgp_computer]` or [`#[cgp_producer]`](../macros/cgp_producer.md) generates is wired to its own
 bundle, so a context wires `HandlerComponent` to it directly.
+
+## Dispatching an enum input
+
+Every handler-family component with an input carries
+[`#[derive_dispatch]`](../attributes/derive_dispatch.md) with `#[dispatch] input`: `CanCompute`,
+`CanComputeRef`, `CanTryCompute`, `CanTryComputeRef`, `CanComputeAsync`, `CanComputeAsyncRef`,
+`CanHandle`, and `CanHandleRef`. Each provider trait therefore has an impl for
+[`UseDispatch`](../providers/use_dispatch.md), which matches an enum input on its variant and calls
+the provider wired for the payload, with the same context and code. A context wires the enum beside
+its payloads, per code and input, through `open`:
+
+```rust
+delegate_components! {
+    App {
+        open HandlerComponent;
+
+        @HandlerComponent.Show.Foo: HandleFoo,
+        @HandlerComponent.Show.Bar: HandleBar,
+        @HandlerComponent.Show.FooBar: UseDispatch,
+    }
+}
+```
+
+`App.handle(PhantomData::<Show>, FooBar::Bar(bar))` then awaits what
+`App.handle(PhantomData::<Show>, bar)` does, an error included. The `Code` parameter passes through
+unchanged, and every variant's provider must give the same `Output`. `CanProduce` takes no input,
+so it does not carry the attribute.
+
+`UseDispatch` serves the fallible members as well as `Computer` and `AsyncComputer`, which the
+value matchers among the [dispatch combinators](../providers/dispatch_combinators.md) implement
+alone. For a concrete context and an owned input, the dispatched future of an async member is `Send`
+when each variant's is; under a borrowed input, as in `CanHandleRef` and `CanComputeAsyncRef`, it is
+not provably `Send`, as [`#[derive_dispatch]`'s Known
+issues](../attributes/derive_dispatch.md#known-issues) records.
 
 ## Examples
 
@@ -212,6 +254,8 @@ These constructs are the ones `Handler` works with:
 - [`HasErrorType`](has_error_type.md): the supertrait whose error it returns.
 - [Handler combinators](../providers/handler_combinators.md): promotion, composition, and piping.
 - [Monadic handlers](../../concepts/monadic-handlers.md): chaining handlers into pipelines.
+- [`#[derive_dispatch]`](../attributes/derive_dispatch.md) and
+  [`UseDispatch`](../providers/use_dispatch.md): dispatching an enum input on its variant.
 - [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
   `Code` or `Input`, replacing the legacy [`UseDelegate`](../providers/use_delegate.md) and
   `UseInputDelegate` tables described in the

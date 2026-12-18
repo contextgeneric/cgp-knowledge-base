@@ -114,6 +114,9 @@ it stale.
 - [derive_dyn.md](cgp/reference/attributes/derive_dyn.md) — let a context choose a component's
   provider at runtime: the dyn-compatible trait, its `AsDyn` impl, the `UseDyn` provider, and the
   items it rejects.
+- [derive_dispatch.md](cgp/reference/attributes/derive_dispatch.md) — dispatch the value each
+  method marks with `#[dispatch]` on its enum variant: the shapes it accepts and rejects, the walk
+  and the `UseDispatch` impl it generates, and its lifetime and `Send` limits.
 - [extend.md](cgp/reference/attributes/extend.md) — add supertrait bounds to a generated trait, the
   preferred way to import a supertrait that contributes methods.
 - [extend_where.md](cgp/reference/attributes/extend_where.md) — add `where` predicates to a
@@ -206,8 +209,8 @@ it stale.
 - [log_providers.md](cgp/reference/providers/log_providers.md) — `IgnoreLog`, `EnableLog`,
   `NoCommonLogFields`, and `LogWithoutContext`, the providers of the logging components that do not
   need a logging library.
-- [monad_providers.md](cgp/reference/providers/monad_providers.md) — `PipeMonadic`, `BindOk`,
-  `BindErr`, and the identity/ok/err monad markers.
+- [monad_providers.md](cgp/reference/providers/monad_providers.md) — `PipeMonadic`, `AndThen`,
+  `OrElse`, and the identity, `and_then`, and `or_else` monad markers.
 - [redirect_lookup.md](cgp/reference/providers/redirect_lookup.md) — re-route a component lookup along
   a type-level path extended by every type parameter; the namespace mechanism.
 - [use_context.md](cgp/reference/providers/use_context.md) — satisfy a provider trait through the
@@ -218,6 +221,9 @@ it stale.
   through a lookup table.
 - [use_delegate.md](cgp/reference/providers/use_delegate.md) — dispatch on a generic parameter through
   an inner table (the legacy form of `open`).
+- [use_dispatch.md](cgp/reference/providers/use_dispatch.md) — implement a `#[derive_dispatch]`
+  component by matching the marked value on its enum variant and calling the provider of its
+  payload.
 - [use_dyn.md](cgp/reference/providers/use_dyn.md) — implement a `#[derive_dyn]` component by calling
   the dyn value stored in a context field.
 - [use_field.md](cgp/reference/providers/use_field.md) — implement a getter by reading a named context
@@ -573,6 +579,9 @@ it stale.
   a `UseDelegate` dispatcher impl for a component.
 - [attributes/derive_dyn.md](cgp/implementation/asts/attributes/derive_dyn.md) — checking a
   component for `#[derive_dyn]` and building its dyn-compatible trait and `AsDyn` and `UseDyn` impls.
+- [attributes/derive_dispatch.md](cgp/implementation/asts/attributes/derive_dispatch.md) — stripping
+  and recording `#[derive_dispatch]`'s markers and generating the variant walks and the `UseDispatch`
+  impl.
 - [attributes/extend.md](cgp/implementation/asts/attributes/extend.md) — adding supertrait bounds to a
   generated trait.
 - [attributes/extend_where.md](cgp/implementation/asts/attributes/extend_where.md) — adding `where`

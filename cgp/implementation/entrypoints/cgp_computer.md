@@ -211,9 +211,9 @@ The behavioral tests exercise the generated provider across the handler family:
   `#[cgp_computer]` providers composed through `PipeHandlers`.
 - [dispatching/compose.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatching/compose.rs):
   `#[cgp_computer]` field-reader providers composed into a higher-order provider.
-- [monadic_handlers/ok_monadic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/monadic_handlers/ok_monadic.rs),
-  [monadic_handlers/err_monadic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/monadic_handlers/err_monadic.rs),
-  [monadic_handlers/ok_err_monadic_trans.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/monadic_handlers/ok_err_monadic_trans.rs):
+- [monadic_handlers/and_then_monadic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/monadic_handlers/and_then_monadic.rs),
+  [monadic_handlers/or_else_monadic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/monadic_handlers/or_else_monadic.rs),
+  [monadic_handlers/or_else_and_then_monadic_trans.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/monadic_handlers/or_else_and_then_monadic_trans.rs):
   `#[cgp_computer]` providers chained through the monadic combinators.
 
 The failure cases pin each rejection and its message with `assert_macro_rejects_with`:

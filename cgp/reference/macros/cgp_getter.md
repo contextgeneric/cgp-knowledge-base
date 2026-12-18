@@ -57,9 +57,11 @@ exactly `Has`, gets no default, and the bare `#[cgp_getter]` then fails with
 
 Because the getter is a component, its trait also accepts the companion attributes
 `#[cgp_component]` collects, such as [`#[prefix]`](../attributes/prefix.md) to register it in a
-namespace. The exception is [`#[derive_dyn]`](../attributes/derive_dyn.md), which the macro rejects
-with
-`` `#[derive_dyn]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields, so a dyn value would have nothing to choose ``.
+namespace. The exceptions are [`#[derive_dyn]`](../attributes/derive_dyn.md), which the macro
+rejects with
+`` `#[derive_dyn]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields, so a dyn value would have nothing to choose ``,
+and [`#[derive_dispatch]`](../attributes/derive_dispatch.md), which it rejects with
+`` `#[derive_dispatch]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields rather than a variant's payload ``.
 
 ## Syntax Grammar
 

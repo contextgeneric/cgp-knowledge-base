@@ -118,4 +118,7 @@ including input dispatchers packaged as aggregate providers; see its
 
 - [Organizing wiring with namespaces and prefixes](namespaces-and-prefixes.md): the full namespace
   treatment, including flattening multi-provider dispatch that `open` alone cannot.
+- [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md): matching an enum value on its
+  variant, which a context wires per type as this guide does, with
+  `@EncoderComponent.FooBar: UseDispatch` beside each payload's entry.
 - [Guides summary](README.md#summary): the cheat-sheet across all the guides.

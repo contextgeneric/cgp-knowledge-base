@@ -81,6 +81,8 @@ the [`cgp`](https://github.com/contextgeneric/cgp) source at the relevant tag.
 | `#[use_type(Trait::Type)]` separator | [v0.7.0](v0-7-0.md) | Changed to `#[use_type(Trait.Type)]` in [v0.8.0](v0-8-0.md) |
 | `#[use_type(@Context::Trait::Type)]` | [v0.7.0](v0-7-0.md) | Changed to `#[use_type(Trait.Type in Context)]` in [v0.8.0](v0-8-0.md) |
 | `#[use_namespace]`, then `#[namespace]` | never released | Both are mid-development names for [v0.8.0](v0-8-0.md)'s `#[prefix]` |
+| `ErrMonadic`, `ErrMonadicTrans`, `BindErr` | [v0.5.0](v0-5-0.md) | Renamed `AndThenMonadic`, `AndThenMonadicTrans`, `AndThen` in [v0.9.0](v0-9-0.md), in the module `monadic::and_then` |
+| `OkMonadic`, `OkMonadicTrans`, `BindOk` | [v0.5.0](v0-5-0.md) | Renamed `OrElseMonadic`, `OrElseMonadicTrans`, `OrElse` in [v0.9.0](v0-9-0.md), in the module `monadic::or_else` |
 
 Three constructs are still present but demoted rather than removed, which is a distinction worth
 keeping: [`#[cgp_provider]` and `#[cgp_new_provider]`](../cgp/reference/macros/cgp_provider.md) work

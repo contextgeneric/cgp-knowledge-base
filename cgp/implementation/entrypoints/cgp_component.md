@@ -43,10 +43,13 @@ The macro moves through three stages, each a method on the AST type the previous
 
 The macro emits five core items in a fixed order (consumer trait, consumer blanket impl, provider
 trait, provider blanket impl, component struct), followed by `#[derive_dyn]`'s dyn-compatible trait
-and `AsDyn` impl when the component carries the attribute, then the standard provider impls. The
-order is what the canonical snapshot pins, so it is a contract rather than an incidental detail.
+and `AsDyn` impl when the component carries the attribute, then `#[derive_dispatch]`'s walk traits
+and their impls when it carries that one, then the standard provider impls. The order is what the
+canonical snapshot pins, so it is a contract rather than an incidental detail.
 [asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md) covers how the three
-`#[derive_dyn]` items are built.
+`#[derive_dyn]` items are built, and
+[asts/attributes/derive_dispatch.md](../asts/attributes/derive_dispatch.md) how the
+`#[derive_dispatch]` items are.
 
 The interesting work is deriving the provider trait from the consumer trait: the original `Self`
 becomes an explicit leading context parameter, `self`/`Self` in every signature are rewritten to the
@@ -240,6 +243,10 @@ all belong to this entrypoint:
   `#[derive_dyn]` on a component with an imported abstract type, an associated type, and a
   `#[track_caller]` method, adding the dyn-compatible trait, its `AsDyn` impl, and the `UseDyn` impl
   with its `IsProviderFor` pair.
+- [dispatch_derive/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/expansion.rs):
+  `#[derive_dispatch]` on a component that dispatches on `value: &T` with an imported abstract type,
+  and on one that dispatches on `&self`, adding the walk trait, its `Either` and `Void` impls, and
+  the `UseDispatch` impl with its `IsProviderFor` pair.
 
 One variant has no snapshot yet: the `UseDelegate` impl a `#[derive_delegate]` attribute adds to a
 bare component, exercised through the error and handler families instead.
@@ -282,6 +289,10 @@ The behavioral tests confirm the generated wiring works:
 - The `dyn_desugar` target of `cgp-macro-tests`, `parser_rejections/derive_dyn.rs`, and the
   `dyn_providers` target of `cgp-tests` test `#[derive_dyn]`'s checks and generated items, as
   [asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md#tests) lists.
+- The `dispatch_desugar` target of `cgp-macro-tests`, `parser_rejections/derive_dispatch.rs`, and
+  the `dispatch_derive` target of `cgp-tests` test `#[derive_dispatch]`'s preprocessing step and
+  generated items, as [asts/attributes/derive_dispatch.md](../asts/attributes/derive_dispatch.md#tests)
+  lists.
 - The `cargo-cgp` UI fixture
   [`wiring/conflicting-wiring/duplicate_component_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_component_name.rs)
   pins that the derived marker's `E0428` "previous definition" note falls on the provider name

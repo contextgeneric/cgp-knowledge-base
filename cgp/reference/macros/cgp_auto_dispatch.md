@@ -238,6 +238,11 @@ These constructs are the ones `#[cgp_auto_dispatch]` builds on:
 - [`#[derive(CgpData)]`](../derives/derive_cgp_data.md): makes the enum extensible, supplying
   [`HasExtractor`](../traits/extract_field.md) and [`HasFields`](../traits/has_fields.md).
 - [Dispatching](../../concepts/dispatching.md): the concept this macro automates.
+- [`#[derive_dispatch]`](../attributes/derive_dispatch.md): a `#[cgp_component]` trait whose methods
+  mark their receiver with `#[dispatch]` dispatches an enum on its variant as this macro does, with
+  the enum wired to [`UseDispatch`](../providers/use_dispatch.md) instead of a blanket impl. It
+  accepts the foreign payload types, fieldless variants, and method type parameters that this macro
+  rejects, and its errors name the payload. This macro stays unchanged beside it.
 
 ## Known issues
 

@@ -433,8 +433,10 @@ the log through a second handle to the same `Arc`.
   the field access `UseDyn` reads through.
 - [`check_components!`](../macros/check_components.md): checks the `UseDyn` entry, and through
   `#[check_providers]` each provider the context may choose.
-- [`#[derive_delegate]`](derive_delegate.md): the other companion attribute that adds a provider
-  impl to a component, choosing a provider per type at compile time.
+- [`#[derive_delegate]`](derive_delegate.md): a companion attribute that adds a provider impl to a
+  component, choosing a provider per type at compile time.
+- [`#[derive_dispatch]`](derive_dispatch.md): a companion attribute that adds a `UseDispatch`
+  provider impl, matching a value on its enum variant; a component may take both.
 
 ## Known issues
 

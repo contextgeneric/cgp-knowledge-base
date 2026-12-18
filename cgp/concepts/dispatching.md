@@ -48,11 +48,11 @@ compile until the variant is handled: the guarantee of a concrete `match`, recov
 one.
 
 The loop is a monadic pipeline. Each handler returns `Result<Output, Remainder>`, `Ok` for a match
-and `Err` for a miss, and the matcher runs the list under the ok monad, which continues on `Err` and
-stops at the first `Ok`. The list is built from small adapters: one that tries a single variant and
-forwards its payload, and one that strips the variant name so the payload's own computer sees the
-bare value. A convenience matcher builds this list from the enum's variants, so wiring an enum to a
-matcher needs only the matcher's name.
+and `Err` for a miss, and the matcher runs the list under the `or_else` monad, which continues on
+`Err` and stops at the first `Ok`. The list is built from small adapters: one that tries a single
+variant and forwards its payload, and one that strips the variant name so the payload's own computer
+sees the bare value. A convenience matcher builds this list from the enum's variants, so wiring an
+enum to a matcher needs only the matcher's name.
 
 ## Routing fields of a record to handlers
 
@@ -83,8 +83,8 @@ Dispatching is the top of a stack, each layer supplying what the layer above nee
 3. **The [handler components](handlers.md)** provide the uniform `(context, Code, Input) -> Output`
    interface every per-element handler and dispatcher speaks.
 4. **The dispatchers** are handler providers: a matcher is a
-   [`PipeMonadic`](../reference/providers/monad_providers.md) pipeline under the ok monad, and a
-   builder is a `PipeHandlers` pipeline.
+   [`PipeMonadic`](../reference/providers/monad_providers.md) pipeline under the `or_else` monad,
+   and a builder is a `PipeHandlers` pipeline.
 
 The two directions implement different members of the family. The matchers and their adapters
 implement `Computer` and `AsyncComputer`, so they serve anywhere an infallible computer is expected.
@@ -105,6 +105,16 @@ To turn a Rust trait with one impl per type into a variant-dispatching impl over
 [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md) generates the matcher wiring, so
 none of these providers has to be named.
 
+A component can match on a variant through its own provider trait instead.
+[`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) on a `#[cgp_component]` trait,
+with `#[dispatch]` on one argument or the receiver of each method, generates an impl for
+[`UseDispatch`](../reference/providers/use_dispatch.md) that walks the enum's variant list with the
+extractor traits, without a matcher or a monad. A context wires the enum as
+`@EncoderComponent.FooBar: UseDispatch` beside its payloads, and an enum that is itself the context
+wires `AreaCalculatorComponent: UseDispatch`. The handler components carry the attribute, so
+`UseDispatch` also serves `TryComputer` and `Handler`, which the matchers do not implement. The
+walk's errors name the payload whose provider is missing.
+
 ## Related constructs
 
 These constructs are the ones dispatching works with:
@@ -118,6 +128,9 @@ These constructs are the ones dispatching works with:
   handler interface and the matcher's pipeline.
 - [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md): automates the pattern for a
   per-type trait.
+- [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) and
+  [`UseDispatch`](../reference/providers/use_dispatch.md): the pattern through a component's own
+  provider trait.
 - [Extensible records](extensible-records.md) and [extensible variants](extensible-variants.md): the
   data-type view behind the two directions.
 - The [application builder](../../examples/application-builder.md),

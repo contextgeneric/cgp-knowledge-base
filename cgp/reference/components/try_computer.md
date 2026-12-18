@@ -26,11 +26,16 @@ type. Because every fallible component in the context names the same
 #[prefix(@cgp.extra.handler in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Code>)]
 #[derive_delegate(UseInputDelegate<Input>)]
+#[derive_dispatch]
 #[use_type(HasErrorType.Error)]
 pub trait CanTryCompute<Code, Input> {
     type Output;
 
-    fn try_compute(&self, _code: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
+    fn try_compute(
+        &self,
+        _code: PhantomData<Code>,
+        #[dispatch] input: Input,
+    ) -> Result<Self::Output, Error>;
 }
 ```
 
@@ -45,9 +50,13 @@ The parts are these:
 - **The `#[derive_delegate(...)]` and `#[prefix(...)]` attributes** are the same as on every
   handler-family component: legacy delegation tables on `Code` and `Input`, and registration under
   `@cgp.extra.handler` in `DefaultNamespace`.
+- **`#[derive_dispatch]` with `#[dispatch] input`** implements the provider trait for
+  [`UseDispatch`](../providers/use_dispatch.md), so a context dispatches an enum input to the
+  provider of each variant's payload, as [`Handler`](handler.md#dispatching-an-enum-input)
+  describes for the whole family.
 
 `TryComputerRef`, with consumer trait `CanTryComputeRef`, is identical except that `try_compute_ref`
-takes `input: &Input`.
+takes `#[dispatch] input: &Input`.
 
 The consumer traits `CanTryCompute` and `CanTryComputeRef`, the provider traits `TryComputer` and
 `TryComputerRef`, the keys `TryComputerComponent` and `TryComputerRefComponent`, and the one-step

@@ -62,7 +62,10 @@ impl, which you still meet in existing code and in CGP's own error and handler c
 a component's provider at runtime instead, mark the component with
 [`#[derive_dyn]`](attributes/derive_dyn.md), store the provider's value form,
 [`AsDyn`](providers/as_dyn.md), or a value of your own type in a field as a trait object, and wire
-the component to [`UseDyn`](providers/use_dyn.md) over that field.
+the component to [`UseDyn`](providers/use_dyn.md) over that field. To dispatch a component's
+argument, or its context, on an enum's variant, mark the component with
+[`#[derive_dispatch]`](attributes/derive_dispatch.md) and `#[dispatch]`, and wire the enum to
+[`UseDispatch`](providers/use_dispatch.md) beside its payloads.
 
 ### Basic field access
 
@@ -215,8 +218,9 @@ per-type trait. The providers that build and route handlers are the
 [handler combinators](providers/handler_combinators.md) (`ComposeHandlers`, `PipeHandlers`,
 `ReturnInput`, the `Promote*` lifts, and `UseInputDelegate`), the
 [dispatch combinators](providers/dispatch_combinators.md) that match enum variants and assemble
-records, and the [monad providers](providers/monad_providers.md) (`PipeMonadic` with the
-ident/ok/err monads) built on the [monad traits](traits/monad.md) for short-circuiting pipelines.
+records, and the [monad providers](providers/monad_providers.md) (`PipeMonadic` with the identity,
+`and_then`, and `or_else` monads) built on the [monad traits](traits/monad.md) for short-circuiting
+pipelines.
 
 ### Extensible data types
 
@@ -415,6 +419,8 @@ These attributes refine what the definition macros generate and are used inside 
   dispatch on a generic parameter.
 - [`#[derive_dyn]`](attributes/derive_dyn.md): generate a component's dyn-compatible trait, its
   `AsDyn` impl, and a `UseDyn` provider, so a context chooses the provider at runtime.
+- [`#[derive_dispatch]`](attributes/derive_dispatch.md): generate a `UseDispatch` provider that
+  matches the value each method marks with `#[dispatch]` on its enum variant.
 
 ## Data derives: [derives/](derives/)
 
@@ -466,6 +472,8 @@ context stores in a field.
   type-level table.
 - [`UseDelegatedType`](providers/use_delegated_type.md): resolve an abstract type through an inner
   table.
+- [`UseDispatch`](providers/use_dispatch.md): implement a `#[derive_dispatch]` component by matching
+  the marked value on its enum variant and calling the provider of its payload.
 - [`UseDyn`](providers/use_dyn.md): implement a `#[derive_dyn]` component by calling the dyn value
   stored in a context field.
 - [`AsDyn`](providers/as_dyn.md): the value form of a provider, which implements a `#[derive_dyn]`
@@ -491,8 +499,8 @@ context stores in a field.
 - [Dispatch combinators](providers/dispatch_combinators.md): `MatchWithHandlers`,
   `MatchWithValueHandlers`, `ExtractFieldAndHandle`, and the rest of the cgp-dispatch routing
   providers.
-- [Monad providers](providers/monad_providers.md): `PipeMonadic`, `BindOk`, `BindErr`, and the
-  identity/ok/err monad markers.
+- [Monad providers](providers/monad_providers.md): `PipeMonadic`, `AndThen`, `OrElse`, and the
+  identity, `and_then`, and `or_else` monad markers.
 - [Error providers](providers/error_providers.md): `RaiseFrom`, `ReturnError`, `DebugError`,
   `DisplayError`, the other generic providers of the error components, and the providers without a
   context.

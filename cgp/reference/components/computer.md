@@ -36,10 +36,11 @@ Each computer component is a `#[cgp_component]`. The synchronous, owned-input on
 #[prefix(@cgp.extra.handler in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Code>)]
 #[derive_delegate(UseInputDelegate<Input>)]
+#[derive_dispatch]
 pub trait CanCompute<Code, Input> {
     type Output;
 
-    fn compute(&self, _code: PhantomData<Code>, input: Input) -> Self::Output;
+    fn compute(&self, _code: PhantomData<Code>, #[dispatch] input: Input) -> Self::Output;
 }
 ```
 
@@ -54,8 +55,12 @@ The parts are these:
   [dispatching](../../concepts/dispatching.md).
 - **`#[prefix(@cgp.extra.handler in DefaultNamespace)]`** registers the component in
   `DefaultNamespace` under `@cgp.extra.handler`, as every handler-family component is.
+- **`#[derive_dispatch]` with `#[dispatch] input`** implements the provider trait for
+  [`UseDispatch`](../providers/use_dispatch.md), so a context dispatches an enum input to the
+  provider of each variant's payload, as [`Handler`](handler.md#dispatching-an-enum-input)
+  describes for the whole family.
 
-`CanComputeRef` is identical except that `compute_ref` takes `input: &Input`.
+`CanComputeRef` is identical except that `compute_ref` takes `#[dispatch] input: &Input`.
 
 The async members declare an `async` method under [`#[async_trait]`](../macros/async_trait.md),
 which rewrites it to return `impl Future<Output = Self::Output>` without boxing and without a `Send`
@@ -67,15 +72,20 @@ bound:
 #[prefix(@cgp.extra.handler in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Code>)]
 #[derive_delegate(UseInputDelegate<Input>)]
+#[derive_dispatch]
 pub trait CanComputeAsync<Code, Input> {
     type Output;
 
-    async fn compute_async(&self, _code: PhantomData<Code>, input: Input) -> Self::Output;
+    async fn compute_async(
+        &self,
+        _code: PhantomData<Code>,
+        #[dispatch] input: Input,
+    ) -> Self::Output;
 }
 ```
 
 `CanComputeAsyncRef` is its by-reference counterpart, with `compute_async_ref` taking
-`input: &Input`. None of the four imports `HasErrorType`, because none can fail.
+`#[dispatch] input: &Input`. None of the four imports `HasErrorType`, because none can fail.
 
 Every name of the four components is imported from `cgp::extra::handler`, because the prelude
 exports none of the handler family: the consumer traits `CanCompute`, `CanComputeRef`,

@@ -60,8 +60,9 @@ described in the [entrypoint document](../entrypoints/cgp_component.md).
 attributes needed to render the provider impls. Its `to_items` step first runs `check_dyn_component`
 on a component with [`#[derive_dyn]`](attributes/derive_dyn.md), then emits the five core items in a
 fixed order (consumer trait, consumer blanket impl, provider trait, provider blanket impl, marker
-struct), `#[derive_dyn]`'s dyn-compatible trait and `AsDyn` impl through `to_dyn_items`, and then
-the provider impls:
+struct), `#[derive_dyn]`'s dyn-compatible trait and `AsDyn` impl through `to_dyn_items`,
+[`#[derive_dispatch]`](attributes/derive_dispatch.md)'s walk traits and impls through
+`to_dispatch_items`, and then the provider impls:
 
 - the `UseContext` and `RedirectLookup` impls, always;
 - one `UseDelegate` impl per [`#[derive_delegate]`](attributes/derive_delegate.md) attribute;

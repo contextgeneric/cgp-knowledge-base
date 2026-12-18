@@ -134,10 +134,14 @@ Five companion attributes extend the macro for special cases, and each is docume
 - [`#[derive_dyn]`](../attributes/derive_dyn.md) generates a dyn-compatible trait, its impl for
   [`AsDyn`](../providers/as_dyn.md), and a [`UseDyn`](../providers/use_dyn.md) provider, so a
   context can choose the component's provider at runtime.
+- [`#[derive_dispatch]`](../attributes/derive_dispatch.md), with `#[dispatch]` on one argument or
+  the receiver of each method, generates a [`UseDispatch`](../providers/use_dispatch.md) provider
+  that matches the marked value on its enum variant and calls the provider of its payload.
 - [`#[prefix(@path in Namespace)]`](../attributes/prefix.md) registers the component into a
   namespace under a type-level path, emitting one namespace impl per attribute.
 
-Any of them but `#[derive_dyn]` may be repeated; `#[derive_dyn]` may appear once. `#[extend]` and
+Any of them but `#[derive_dyn]` and `#[derive_dispatch]` may be repeated; each of those two may
+appear once. `#[extend]` and
 `#[use_type]` also accept a comma-separated list in one attribute. `#[derive_delegate]` takes a
 single dispatch spec per attribute (whose parameter may itself be a parenthesized tuple), so a
 second dispatcher needs a second attribute.
@@ -394,6 +398,10 @@ usable in the patterns CGP relies on.** Two are unconditional and three come fro
   that reads a value of the component's dyn-compatible trait from a field and calls it. The
   dyn-compatible trait and its [`AsDyn`](../providers/as_dyn.md) impl are emitted right after the
   marker struct, ahead of the provider impls.
+- With [`#[derive_dispatch]`](../attributes/derive_dispatch.md), a
+  [`UseDispatch`](../providers/use_dispatch.md) impl that walks the marked value's variants. The
+  hidden walk traits, one per method, and their impls follow the marker struct, after any
+  `#[derive_dyn]` items.
 - One namespace impl per [`#[prefix(@path in Namespace)]`](../attributes/prefix.md) attribute,
   binding the component's key inside that namespace to a `RedirectLookup` down the given path with the
   component's own name appended.
@@ -508,7 +516,8 @@ provider.
 - The specialized forms [`#[cgp_type]`](cgp_type.md) and [`#[cgp_getter]`](cgp_getter.md) extend
   `#[cgp_component]` for abstract types and getters.
 - The attributes [`#[derive_delegate]`](../attributes/derive_delegate.md),
-  [`#[derive_dyn]`](../attributes/derive_dyn.md), [`#[extend]`](../attributes/extend.md),
+  [`#[derive_dyn]`](../attributes/derive_dyn.md),
+  [`#[derive_dispatch]`](../attributes/derive_dispatch.md), [`#[extend]`](../attributes/extend.md),
   [`#[use_type]`](../attributes/use_type.md), and [`#[prefix]`](../attributes/prefix.md) modify
   what the macro generates.
 

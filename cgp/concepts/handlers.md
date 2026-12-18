@@ -67,6 +67,13 @@ The components also keep the legacy dispatchers: each input-taking component dec
 [`UseDelegate`](../reference/providers/use_delegate.md) or `UseInputDelegate` table still works. The
 [dispatching-per-type](../guides/dispatching-per-type.md) guide converts one form to the other.
 
+Per-type dispatch picks a provider for an input type. An input that is an enum can also be matched
+on its variant: every input-taking component carries
+[`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) with `#[dispatch] input`, so
+`@HandlerComponent.Show.FooBar: UseDispatch` sends each variant's payload to the provider wired for
+its type under the same code, as the
+[`Handler`](../reference/components/handler.md#dispatching-an-enum-input) reference describes.
+
 ## Promoting providers between members
 
 Promotion lifts a provider along the natural inclusions between the axes:
@@ -116,6 +123,7 @@ These constructs are the ones the handler family works with:
   functions.
 - [Dispatching per type](../guides/dispatching-per-type.md): routing a handler on its `Code` or
   `Input`.
+- [`UseDispatch`](../reference/providers/use_dispatch.md): matching an enum input on its variant.
 - [Monadic handlers](monadic-handlers.md): chaining handlers with short-circuiting.
 
 ## Source

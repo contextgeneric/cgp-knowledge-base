@@ -25,11 +25,11 @@ provider for the [`Computer`](../reference/components/computer.md) family, so a 
 plugs into the same wiring as any other handler.
 
 CGP ships three monads. The *identity* monad threads every value forward and never short-circuits,
-recovering plain composition. The *ok* monad short-circuits on `Ok` and continues on `Err`. The
-*err* monad short-circuits on `Err` and continues on `Ok`, the familiar `?`-style early return where
-the first error wins. These can also be stacked, so that a pipeline over a nested
-`Result<Result<T, E>, F>` short-circuits on the outer error and applies a second monad to the inner
-result.
+recovering plain composition. The *or_else* monad short-circuits on `Ok` and continues on `Err`, as
+`Result::or_else` does. The *and_then* monad short-circuits on `Err` and continues on `Ok`, as
+`Result::and_then` does: the familiar `?`-style early return where the first error wins. These can
+also be stacked, so that a pipeline over a nested `Result<Result<T, E>, F>` short-circuits on the
+outer error and applies a second monad to the inner result.
 
 ## Behavior
 
@@ -41,12 +41,13 @@ output type, skipping every remaining handler. This repeats down the list, so th
 is either the short-circuit value of whichever handler first produced one, or the output of the
 final handler if none short-circuited.
 
-The err monad makes this concrete. Composing three handlers that each return `Result<T, E>` under
-the err monad runs the first handler on the input; if it returns `Ok`, the contained value is passed
-to the second handler, and so on; if any handler returns `Err`, that error becomes the pipeline's
-output immediately and the remaining handlers do not run. This is the type-level equivalent of
-writing each step with a `?` operator. The ok monad is the mirror image: it continues on `Err` and
-stops on `Ok`, which is useful for pipelines that retry or fall through until something succeeds.
+The `and_then` monad makes this concrete. Composing three handlers that each return `Result<T, E>`
+under the `and_then` monad runs the first handler on the input; if it returns `Ok`, the contained
+value is passed to the second handler, and so on; if any handler returns `Err`, that error becomes
+the pipeline's output immediately and the remaining handlers do not run. This is the type-level
+equivalent of writing each step with a `?` operator. The `or_else` monad is the mirror image: it
+continues on `Err` and stops on `Ok`, which is useful for pipelines that retry or fall through until
+something succeeds.
 
 The whole construction lives in types. The monad is a zero-sized marker, the handler list is a
 [type-level list](../reference/types/cons.md), and the pipeline provider that results carries no
@@ -58,10 +59,13 @@ monadically costs nothing at runtime beyond the branches the logic actually requ
 The entry point is the [`PipeMonadic`](../reference/providers/monad_providers.md) provider, which
 takes a monad marker and a `Product!` list of handler providers. Given an `Increment` computer that
 returns `Result<u8, &str>`, incrementing on success and reporting `"overflow"` as the error,
-composing three copies under the err monad runs them in sequence and stops at the first overflow:
+composing three copies under the `and_then` monad runs them in sequence and stops at the first
+overflow:
 
 ```rust
-PipeMonadic::<ErrMonadic, Product![Increment, Increment, Increment]>::compute(&context, code, 253)
+PipeMonadic::<AndThenMonadic, Product![Increment, Increment, Increment]>::compute(
+    &context, code, 253,
+)
 // 253 -> Ok(254) -> Ok(255) -> Err("overflow")
 ```
 
@@ -72,11 +76,11 @@ forward unchanged, never short-circuiting, which is plain composition and is rar
 `Result`-producing chain wants.
 
 Stacking monads handles nested results. For handlers returning `Result<Result<(), u8>, &str>`, the
-stack `OkMonadicTrans<ErrMonadic>` lets the err monad handle the outer `Result` and the ok monad the
-inner one:
+stack `OrElseMonadicTrans<AndThenMonadic>` lets the `and_then` monad handle the outer `Result` and
+the `or_else` monad the inner one:
 
 ```rust
-PipeMonadic::<OkMonadicTrans<ErrMonadic>, Product![ReturnOkErr, ReturnOkOk, ReturnOkErr]>
+PipeMonadic::<OrElseMonadicTrans<AndThenMonadic>, Product![ReturnOkErr, ReturnOkOk, ReturnOkErr]>
     ::compute(&context, code, 1)
 ```
 
@@ -90,14 +94,14 @@ Monadic handlers build directly on the handler family: the pipelines they produc
 [`Computer`](../reference/components/computer.md) and its async and fallible relatives, so the same
 providers that a monadic pipeline composes are the providers any handler wiring uses.
 [`PipeMonadic`](../reference/providers/monad_providers.md) is the user-facing provider, and the
-monad markers `IdentMonadic`, `OkMonadic`, and `ErrMonadic`, with their transformer forms and the
-per-step `BindOk` and `BindErr` providers, are documented there. The trait layer that defines what a
-monad *is* (which branch continues, which short-circuits, and how to lift a value) lives in
-[the monad traits](../reference/traits/monad.md): `MonadicTrans`, `MonadicBind`, `LiftValue`, and
-`ContainsValue`. The non-monadic composition that monadic pipelines generalize, `ComposeHandlers`
-and `PipeHandlers` plus the `TryPromote` bridge between fallible and infallible handlers, is covered
-in [handler combinators](../reference/providers/handler_combinators.md). For dispatching to
-different handlers by a type-level key rather than running them in sequence, see
+monad markers `IdentMonadic`, `OrElseMonadic`, and `AndThenMonadic`, with their transformer forms
+and the per-step `OrElse` and `AndThen` providers, are documented there. The trait layer that
+defines what a monad *is* (which branch continues, which short-circuits, and how to lift a value)
+lives in [the monad traits](../reference/traits/monad.md): `MonadicTrans`, `MonadicBind`,
+`LiftValue`, and `ContainsValue`. The non-monadic composition that monadic pipelines generalize,
+`ComposeHandlers` and `PipeHandlers` plus the `TryPromote` bridge between fallible and infallible
+handlers, is covered in [handler combinators](../reference/providers/handler_combinators.md). For
+dispatching to different handlers by a type-level key rather than running them in sequence, see
 [dispatch combinators](../reference/providers/dispatch_combinators.md).
 
 ## Source
@@ -105,7 +109,7 @@ different handlers by a type-level key rather than running them in sequence, see
 The monad layer lives in
 [crates/extra/cgp-monad/src/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-monad/src/),
 re-exported as `cgp::extra::monad`. The pipeline provider is in `providers/pipe_monadic.rs`, the
-monad markers in `monadic/{ident,ok,err}.rs`, and the trait layer in `traits/`. The behavior
-described here is exercised by the tests in
+monad markers in `monadic/{ident,and_then,or_else}.rs`, and the trait layer in `traits/`. The
+behavior described here is exercised by the tests in
 [crates/tests/cgp-tests/tests/monadic_handlers/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/monadic_handlers/)
-(`ok_monadic.rs`, `err_monadic.rs`, `ok_err_monadic_trans.rs`).
+(`and_then_monadic.rs`, `or_else_monadic.rs`, `or_else_and_then_monadic_trans.rs`).

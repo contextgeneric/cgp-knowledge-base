@@ -31,12 +31,12 @@ Every matcher runs its handler list through one loop, a monadic pipeline that st
 handler that matches:
 
 ```rust
-pub type DispatchMatchers<Providers> = PipeMonadic<OkMonadic, Providers>;
+pub type DispatchMatchers<Providers> = PipeMonadic<OrElseMonadic, Providers>;
 ```
 
 Each handler in the `Product!` list takes the extractor, a partial view of the enum, and returns
 `Result<Output, Remainder>`. `Ok(output)` means the handler matched. `Err(remainder)` hands back the
-extractor with one more variant ruled out. Under [`OkMonadic`](monad_providers.md) the pipeline
+extractor with one more variant ruled out. Under [`OrElseMonadic`](monad_providers.md) the pipeline
 continues on `Err` and stops on `Ok`, carrying the shrinking remainder from handler to handler. If
 the last handler still returns `Err`, every variant has been ruled out, so the remainder type is
 uninhabited and the matcher discharges it without a fallback arm. Users rarely name
