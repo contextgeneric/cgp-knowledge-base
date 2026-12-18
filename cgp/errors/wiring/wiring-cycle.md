@@ -41,6 +41,15 @@ A lookup that grows without ever repeating overflows the same way, though no obl
 provider of `CanShow<T>` that requires `CanShow<Vec<T>>` of its context asks for `CanShow<Vec<T>>`,
 then `CanShow<Vec<Vec<T>>>`, and so on without end.
 
+An enum holding itself through `Box` loops the same way under
+[`UseDispatch`](../../reference/providers/use_dispatch.md) when its boxed payload's provider is
+generic over the context. `EvalNegate` serves `Box<Expr>` for any context that can evaluate `Expr`.
+`UseDispatch`'s bound for `Expr` therefore asks for itself again through the `Negate` variant.
+Stable rustc reports
+`` overflow evaluating the requirement `App: IsProviderFor<EvaluatorComponent, App, Expr>` ``. A
+provider written for the concrete context ends the loop, as
+[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-issues) records.
+
 ## The raw diagnostic
 
 This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
@@ -186,6 +195,9 @@ neither shape terminates at any depth, so no limit is high enough.
   a dispatcher wired as the entry for the type it dispatches; two `[CGP-E020]` blocks, one whose
   `help:` names `EvalAdd` and one whose loop closes at the dispatcher's inner `UseContext`, so its
   `help:` names no provider.
+- [`wiring/wiring-cycle/dispatch_self_containing_generic_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/dispatch_self_containing_generic_provider.rs):
+  a self-containing enum dispatched through `UseDispatch`, whose boxed payload's provider is generic
+  over the context; `[CGP-E020]`, whose `help:` names `EvalNegate`.
 - [`wiring/wiring-cycle/mutual_cycle_with_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs):
   a two-component cycle (`ProviderA` ↔ `ProviderB`) walked alongside a genuinely missing `width`
   field; its `.rust.stderr` is not an overflow but a raw `E0277` on

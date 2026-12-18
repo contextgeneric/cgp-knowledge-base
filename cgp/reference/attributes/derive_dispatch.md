@@ -461,7 +461,9 @@ marked `&P`, with an elided or method lifetime, rustc proves the `for<'__a__>` b
 parameter therefore dispatches through such a borrow only as `Enum<'static>`, as under
 `#[cgp_auto_dispatch]`, whose bound has the same form. An owned receiver or argument takes any
 lifetime, and so does a borrow for a trait lifetime parameter, such as `&'a self` in
-`CanPrefix<'a>`.
+`CanPrefix<'a>`. The check fails with a bare `E0477`, as the
+[extensible-data class](../../errors/data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum)
+describes.
 
 **A borrowed async input's dispatched future is not provably `Send`.** For a concrete context and an
 owned input, the future that `UseDispatch` returns is `Send` when each variant's future is. Under a
@@ -474,15 +476,20 @@ be `Send` gets rustc's error that the walk's impl is "not general enough", under
 dispatch, an enum whose variant holds the enum through `Box` dispatches when the boxed payload's
 provider is written for the concrete context. A provider generic over the context, which names the
 component's consumer trait in `#[uses]`, makes `UseDispatch`'s bound depend on itself. Rustc then
-reports `E0275`, an overflow evaluating `UseDispatch`'s provider trait. Under receiver dispatch, a
-payload's own impl without a `where` clause dispatches without the overflow.
+reports `E0275`, an overflow on the check's requirement, whose notes pass through `UseDispatch` and
+the walk. Under receiver dispatch, a payload's own impl without a `where` clause dispatches without
+the overflow. The [wiring-cycle class](../../errors/wiring/wiring-cycle.md) describes the error.
 
 **An enum without variants has no impl of a trait with associated types.** The helper reads each
 associated type from the first variant's provider, so `UseDispatch` does not implement such a trait
-for an empty enum.
+for an empty enum. The check then fails on the helper's bound, as the
+[check-trait failure class](../../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch)
+describes.
 
 **The walk's name appears in errors.** A missing variant provider's error passes through the walk's
-`required for` notes, which name the hidden trait, such as `__Encoder__method__encode`.
+`required for` notes, which name the hidden trait, such as `__Encoder__method__encode`. `cargo-cgp`
+ends its tree at the walk's step for some of these failures and drops the payload's bound, as
+[its hidden-cause issues](../../../cargo-cgp/issues/hidden-root-cause.md) record.
 
 ## Source
 

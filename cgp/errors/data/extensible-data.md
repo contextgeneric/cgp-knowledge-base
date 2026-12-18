@@ -135,7 +135,11 @@ need `Default` for every field they leave unset.
 A bound that needs a borrowed view of an enum's fields for every lifetime
 (`for<'b> Value::FieldsRef<'b>: Debug`) holds only for an enum that outlives every borrow, which an
 enum with a lifetime parameter does not, as [`HasFieldsRef`](../../reference/traits/has_fields.md)
-records under its Known issues.
+records under its Known issues. `UseDispatch`'s walk for a borrowed receiver or argument bounds
+`ExtractorRef<'__a__>` the same way, so an enum with a lifetime parameter dispatches by reference
+only as `'static`, as [`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-issues)
+records. Each bound fails the check with a bare `E0477` on the entry, one for each type that
+borrows.
 
 ## The raw diagnostic
 
@@ -411,6 +415,9 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/fields_ref_for_all_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/fields_ref_for_all_lifetimes.rs):
   a bound on a borrowed field view for every lifetime, on an enum with a lifetime; an `E0477` passed
   through.
+- [`data/extensible-data/dispatch_borrowing_enum_by_ref.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/dispatch_borrowing_enum_by_ref.rs):
+  an enum with a lifetime parameter dispatched through `&self` and checked for every lifetime; two
+  `E0477`s, for `Borrowed<'a>` and `Word<'a>`, passed through.
 
 ## Related
 

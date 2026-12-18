@@ -229,6 +229,45 @@ reads "expected `u64`, found `String`". The fix is a provider for these argument
 arguments for this provider: wire a provider written for `Robot`, or make the stage before it
 return what the stage takes.
 
+## When an enum dispatches through `UseDispatch`
+
+A check of an enum wired to [`UseDispatch`](../../reference/providers/use_dispatch.md) fails at a
+variant that the walk cannot serve, or at an empty enum for a trait with an associated type.
+`UseDispatch`, which [`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md)
+implements, sends each variant's payload to its own provider through a hidden walk, one trait per
+method. The failure takes one of these shapes:
+
+- **A payload without a provider:** under argument dispatch, the default `UseContext` sends the
+  payload back through the context's wiring. A context that wires `Foo` but not `Bar` therefore
+  fails at `Bar`'s step. Under receiver dispatch, a payload that lacks the consumer trait fails the
+  same way.
+- **A type the variants disagree on:** `UseDispatch` takes an associated type from the first
+  variant's provider and requires every other variant's provider to give the same one. Under
+  receiver dispatch, an imported [`#[use_type]`](../../reference/attributes/use_type.md) type such as
+  `Error` belongs to the enum, so each payload must give the enum's own type.
+- **An enum without variants:** an empty enum has no first variant to take an associated type from,
+  so `UseDispatch` does not implement a provider trait with associated types for it.
+
+On stable rustc, argument dispatch prints two errors at the check entry. The first is an `E0277`
+on `UseDispatch`'s own bound,
+`` the trait bound `UseDispatch: Encoder<App, FooBar>` is not satisfied ``.
+The second names the leaf:
+
+- **A missing provider:** `` the trait bound `UseContext: Encoder<App, Bar>` is not satisfied ``.
+- **A disagreeing associated type:** an `E0271`,
+  `` type mismatch resolving `<UseContext as Summarizer<App, Pen>>::Summary == String` ``.
+- **An empty enum:** `Void: __Summarizer__type__Summary<App, UseContext>`, the hidden helper's bound
+  on the empty variant list.
+
+Receiver dispatch prints the leaf alone: an `E0277` on `UseContext: AreaCalculator<Square>`, or an
+`E0271` on `<Loud as HasErrorType>::Error == String` with "expected `String`, found `u8`". The
+`required for …` notes pass through the walk's trait, such as `__Encoder__method__encode`, once for
+each variant the walk tried.
+
+The fix follows the leaf. Wire the missing payload, or implement the consumer trait for it. Give
+every variant's provider the same associated type, and wire each payload's abstract type to the
+enum's. An empty enum stays out of `UseDispatch` for a trait with associated types.
+
 ## How cargo-cgp presents it
 
 `cargo-cgp` keeps the `E0277` code and leads with the cause, `` [CGP-E001] missing field `name` on `Person` ``,
@@ -284,6 +323,21 @@ A [provider that takes other arguments](#when-the-provider-takes-other-arguments
 for the context, and `` [CGP-E001] `Double` implements `Computer` only with `Input = u64`, not `Input = String` ``
 for a component parameter. It carries no `help`, since only the reader knows which side should change.
 
+For an enum dispatched through `UseDispatch`, a missing argument provider resolves to the missing
+entry, ``[CGP-E001] missing wiring for `@EncoderComponent.Bar` on `App` ``. Its tree passes
+through a `[CGP-E104]` hop for each walk step, `Enum! { Foo(Foo), Bar(Bar) }` and then
+`Enum! { Bar(Bar) }`.
+A handler trait's associated `Output` comes from the first variant's provider, so an unwired first
+variant fails through that helper as well. The tree then has two branches, the helper's and the
+walk's, which end at the same missing entry.
+A receiver payload without the consumer trait and a disagreeing type end the tree at the walk's
+step for the variant, as a `[CGP-E117]` leaf such as
+`` `Enum! { Square(Square) }: __AreaCalculator__method__area<…>` ``. That leaf names the variant but
+not the payload's unmet bound or mismatched type that rustc's own output names, as
+[the hidden-cause issues](../../../cargo-cgp/issues/hidden-root-cause.md) record. The empty enum
+ends at `` `Sum![]: __Summarizer__type__Summary<App, UseContext>` ``, without a `[CGP-E001]`
+headline.
+
 ## Resolving it
 
 Satisfy the named leaf bound: add the `name` field to `Person`, or wire the getter component to an
@@ -325,7 +379,7 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   [`pipe_handlers_stage_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/pipe_handlers_stage_mismatch.rs)
   (a stage taking `u64` after one returning `String`),
   [`pipe_monadic_non_result`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/pipe_monadic_non_result.rs)
-  (`BindErr` given a `u64` where it takes a `Result`), and
+  (`AndThen` given a `u64` where it takes a `Result`), and
   [`promote_ref_owned_input`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/promote_ref_owned_input.rs)
   (`PromoteRef` passing a reference to a provider that takes its input by value, an `E0271`).
 - [`checks/check-trait-failure/checks/check_trait_named_as_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_trait_named_as_wrapper.rs):
@@ -521,6 +575,23 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   the same provider without the check, failing where `AsDyn::<P>::new()` converts to the field's dyn
   type; the tool keeps rustc's `E0277` on `P: Notifier<App>` without a `[CGP-Exxx]` code, rewriting
   only its symbols, and the missing field appears only in a `help:` note (`usability`).
+- [`checks/check-trait-failure/dispatch/dispatch_variant_provider_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_variant_provider_missing.rs):
+  an enum wired to `UseDispatch` on a context that wires `Foo` but not `Bar`; `[CGP-E113]` names the
+  missing entry.
+- [`checks/check-trait-failure/dispatch/dispatch_computer_first_variant_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_computer_first_variant_unwired.rs):
+  a computer's enum input wired to `UseDispatch` on a context that wires `Square` but not the first
+  variant, `Circle`; the `Output` helper's branch and the walk's both end at `[CGP-E113]`.
+- [`checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs):
+  an enum context whose payload `Square` lacks `HasArea`; the nightly's `.rust.stderr` names
+  `Square: AreaCalculator<Square>`, while the tool's tree ends at the walk's step (`hidden`).
+- [`checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs)
+  and
+  [`dispatch_receiver_imported_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs):
+  a variant's provider that gives `u32` for `Summary`, and a payload whose `Error` is `u8` under an
+  enum whose `Error` is `String`; each `E0271` ends the tool's tree at the walk's step (`hidden`).
+- [`checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs):
+  an empty enum wired to `UseDispatch` for a trait with an associated type; the tree ends at the
+  helper's bound on `Sum![]` (`usability`).
 
 ## Related
 

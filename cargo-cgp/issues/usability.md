@@ -75,6 +75,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
   obligations, and a lifetime requirement gives it no chain to the bound that demands `'static`
   ([`borrowed_detail`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/ordinary-trait-bound/borrowed_detail.rs),
   [`fields_ref_for_all_lifetimes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/fields_ref_for_all_lifetimes.rs)).
+  An enum with a lifetime parameter dispatched by reference through `UseDispatch` fails the same
+  way, with an `E0477` for each type that borrows
+  ([`dispatch_borrowing_enum_by_ref`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/dispatch_borrowing_enum_by_ref.rs)).
 - **A conflict with a namespace another crate joins or inherits:** a local key wired on an upstream
   context that joins a namespace, or registered into an upstream namespace and the parent it
   inherits, overlaps a blanket impl in the other crate. rustc names that impl only in a note, so the
@@ -229,6 +232,11 @@ reading of the compiler's state the tool does not have:
   ([`as_dyn_conversion_unsatisfied_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs)).
   The attribute's [known issues](../../cgp/reference/attributes/derive_dyn.md#known-issues) record
   the limit.
+- **An empty enum dispatched for a trait with an associated type:** the tree ends at the hidden
+  helper's bound on the empty variant list,
+  `` `Sum![]: __Summarizer__type__Summary<App, UseContext>` ``, without a `[CGP-E001]` headline.
+  Nothing in the output says that the enum has no variant to take the type from
+  ([`dispatch_empty_enum_associated_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs)).
 
 ## What good presentation looks like
 
