@@ -543,15 +543,17 @@ through one another in a cycle. [`#[use_type]`](../attributes/use_type.md) docum
 **A modifier the component collector does not recognize is forwarded onto the generated items rather
 than rejected.** The unmatched attribute is re-attached to the consumer trait, and from there it is
 cloned onto the provider trait and onto the impls built from each: the two blanket impls, the
-`UseContext` and `RedirectLookup` provider impls, any `UseDelegate` impl, and with
+`UseContext` and `RedirectLookup` provider impls, any `UseDelegate` impl, with
 [`#[derive_dyn]`](../attributes/derive_dyn.md) the dyn-compatible trait and its `AsDyn` and `UseDyn`
-impls. The marker struct, the namespace impls, and the `IsProviderFor` impls do not receive it. That
-is what lets `#[allow(...)]` or a doc comment apply where it should. A misspelled attribute name
-surfaces as a ``cannot find attribute `…` in this scope`` resolution error that does not mention
-`#[cgp_component]`; every copy carries the attribute's own span, so rustc deduplicates them into one
-error on the attribute's line. A `#[uses(...)]`, which declares a provider's dependencies, is
-rejected by the macro instead, with a message naming the `#[extend(...)]` form a component uses, and
-so are a `#[handle_error]` and a `#[handle_log]`, with a message naming the hosts that take them.
+impls, and with [`#[derive_dispatch]`](../attributes/derive_dispatch.md) the `UseDispatch` impl,
+though not its hidden walk traits. The marker struct, the namespace impls, and the `IsProviderFor`
+impls do not receive it. That is what lets `#[allow(...)]` or a doc comment apply where it should. A
+misspelled attribute name surfaces as a ``cannot find attribute `…` in this scope`` resolution error
+that does not mention `#[cgp_component]`; every copy carries the attribute's own span, so rustc
+deduplicates them into one error on the attribute's line. A `#[uses(...)]`, which declares a
+provider's dependencies, is rejected by the macro instead, with a message naming the
+`#[extend(...)]` form a component uses, and so are a `#[handle_error]` and a `#[handle_log]`, with a
+message naming the hosts that take them.
 
 **Attributes on a trait *method* follow a different path.** Each is kept on the consumer trait's
 method and copied onto the matching method declaration of the provider trait, and of the

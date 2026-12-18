@@ -111,12 +111,12 @@ it stale.
   a namespace's default for a type or path key, from the provider's own definition.
 - [derive_delegate.md](cgp/reference/attributes/derive_delegate.md) — generate the `UseDelegate`
   dispatcher impl for a component generic over a parameter (the legacy dispatch path).
-- [derive_dyn.md](cgp/reference/attributes/derive_dyn.md) — let a context choose a component's
-  provider at runtime: the dyn-compatible trait, its `AsDyn` impl, the `UseDyn` provider, and the
-  items it rejects.
 - [derive_dispatch.md](cgp/reference/attributes/derive_dispatch.md) — dispatch the value each
   method marks with `#[dispatch]` on its enum variant: the shapes it accepts and rejects, the walk
   and the `UseDispatch` impl it generates, and its lifetime and `Send` limits.
+- [derive_dyn.md](cgp/reference/attributes/derive_dyn.md) — let a context choose a component's
+  provider at runtime: the dyn-compatible trait, its `AsDyn` impl, the `UseDyn` provider, and the
+  items it rejects.
 - [extend.md](cgp/reference/attributes/extend.md) — add supertrait bounds to a generated trait, the
   preferred way to import a supertrait that contributes methods.
 - [extend_where.md](cgp/reference/attributes/extend_where.md) — add `where` predicates to a
@@ -577,11 +577,11 @@ it stale.
   provider as a namespace's per-path default.
 - [attributes/derive_delegate.md](cgp/implementation/asts/attributes/derive_delegate.md) — generating
   a `UseDelegate` dispatcher impl for a component.
-- [attributes/derive_dyn.md](cgp/implementation/asts/attributes/derive_dyn.md) — checking a
-  component for `#[derive_dyn]` and building its dyn-compatible trait and `AsDyn` and `UseDyn` impls.
 - [attributes/derive_dispatch.md](cgp/implementation/asts/attributes/derive_dispatch.md) — stripping
   and recording `#[derive_dispatch]`'s markers and generating the variant walks and the `UseDispatch`
   impl.
+- [attributes/derive_dyn.md](cgp/implementation/asts/attributes/derive_dyn.md) — checking a
+  component for `#[derive_dyn]` and building its dyn-compatible trait and `AsDyn` and `UseDyn` impls.
 - [attributes/extend.md](cgp/implementation/asts/attributes/extend.md) — adding supertrait bounds to a
   generated trait.
 - [attributes/extend_where.md](cgp/implementation/asts/attributes/extend_where.md) — adding `where`

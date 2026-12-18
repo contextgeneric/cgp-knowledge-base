@@ -46,7 +46,8 @@ delegate_components! {
 ```
 
 The match is resolved at compile time, through the enum's variant list, so a missing provider for a
-variant fails at the context's `check_components!` with an error that names the payload, such as
+variant fails at the context's [`check_components!`](../macros/check_components.md) with an error
+that names the payload, such as
 an unsatisfied `UseContext: Encoder<Partial, Bar>` for a context `Partial` that leaves `Bar`
 unwired.
 
@@ -217,7 +218,9 @@ variant is ruled out, so the match is exhaustive without a fallback arm. `UseDis
 rebinds every argument by position, as `__arg_0__`, `__arg_1__`, and so on, and calls the walk with
 the marked value's extractor in its place.
 
-The marked form decides three parts of the walk:
+The walk reads the enum's variant list, a sum list of [`Either`](../types/either.md) cells over
+[`Field`](../types/field.md)s ending in `Void`, through the extractor traits of the
+[`ExtractField`](../traits/extract_field.md) family. The marked form decides three parts of the walk:
 
 | Marked value | Extractor trait and call | Payload bound | Walk lifetime |
 | --- | --- | --- | --- |
