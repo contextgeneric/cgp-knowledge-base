@@ -286,6 +286,10 @@ components in one module do not clash. The items carry `#[doc(hidden)]` and
 `#[allow(non_camel_case_types)]`, and take the provider trait's visibility, since `UseDispatch`'s
 impl names them in its bounds.
 
+**`#[track_caller]` methods.** The walk's method takes the provider method's `#[track_caller]`. A
+payload's provider that reads `Location::caller()` therefore sees the location of the dispatched
+call.
+
 **`async` methods.** The walk of an `async fn` returns `impl Future`, with an `async move` body that
 awaits each call. So does the walk of a method that [`#[async_trait]`](../macros/async_trait.md) has
 already rewritten to return `impl Future`.

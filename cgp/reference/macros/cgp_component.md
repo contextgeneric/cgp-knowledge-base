@@ -560,9 +560,11 @@ method and copied onto the matching method declaration of the provider trait, an
 dyn-compatible trait that [`#[derive_dyn]`](../attributes/derive_dyn.md) adds, while the generated
 impls' methods carry none. For `#[track_caller]` that is enough, because Rust applies the attribute
 on a trait method declaration to every impl of the method. It therefore reaches both blanket impls,
-the `UseContext`, `RedirectLookup`, `UseDelegate`, `UseDyn`, and `AsDyn` impls, and every provider,
-so a caller-location lookup such as `Location::caller()` inside a provider reports the line that
-called the consumer method, through direct, `open`, and `UseDyn` wiring alike.
+the `UseContext`, `RedirectLookup`, `UseDelegate`, `UseDyn`, `AsDyn`, and `UseDispatch` impls, and
+every provider. The hidden walk trait that [`#[derive_dispatch]`](../attributes/derive_dispatch.md)
+adds takes the method's `#[track_caller]` alone. A caller-location lookup such as
+`Location::caller()` inside a provider therefore reports the line that called the consumer method,
+through direct, `open`, `UseDyn`, and `UseDispatch` wiring alike.
 [`CanRaiseError`](../components/can_raise_error.md) relies on this so that error libraries record
 where an error was raised.
 

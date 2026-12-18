@@ -33,7 +33,8 @@ stripped trait then goes through the usual pipeline, so the consumer trait, the 
   receiver and the arguments, rejects a typed receiver, a marker with arguments, and a second
   marker, and records the marker's position, its form, and the target it implies. A marked argument
   is classified by `classify_argument`, which accepts `P`, `&P`, or `&mut P` for a type parameter of
-  the trait that the method's own generics do not shadow.
+  the trait that the method's own generics do not shadow. It reads through parentheses and through
+  the invisible group that a `macro_rules!` `$t:ty` fragment puts around a type.
 - **Each associated const** is rejected.
 - **The target** of the first method must match every later one's, or the trait mixes receiver and
   argument dispatch or two parameters, which is rejected on the later marker.
@@ -126,6 +127,11 @@ return type is an `impl Future` that `#[async_trait]` wrote, gets a walk method 
 `impl Future` with an `async move` body. `future_output` reads the future's `Output` for the walk's
 signature.
 
+**`#[track_caller]` passes through the walk.** `MethodWalk::new` copies the provider method's
+`#[track_caller]` onto the walk trait's `dispatch` declaration, which every walk impl inherits.
+`UseDispatch`'s method inherits the attribute from the provider trait. A payload's provider that
+reads `Location::caller()` therefore sees the dispatched call's location, not the generated walk's.
+
 **`#[cgp_getter]` rejects the attribute, and `#[cgp_type]` fails its preprocessing.**
 `ItemCgpGetter::to_items` checks `derive_dispatch` and returns a spanned error on the trait. A
 `#[cgp_type]` trait goes through the same preprocessing, which fails on a trait without methods.
@@ -173,7 +179,7 @@ The preprocessing step and the generator have unit tests in the `dispatch_desuga
 
 - [dispatch_desugar/marked_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_desugar/marked_arguments.rs)
   records a marked argument's position, form, and type parameter for every form, position, and
-  receiver.
+  receiver, and through the invisible group of a `macro_rules!` fragment.
 - [dispatch_desugar/marked_receivers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_desugar/marked_receivers.rs)
   records a marked receiver's form and the imported types that receiver dispatch keeps.
 - [dispatch_desugar/stripped_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_desugar/stripped_trait.rs)
@@ -212,6 +218,11 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
 - [dispatch_derive/concerns.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/concerns.rs)
   covers two variants with one payload type, fieldless variants, a default method, and a
   self-containing enum under argument dispatch.
+- [dispatch_derive/caller_location.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/caller_location.rs)
+  passes a `#[track_caller]` method's caller location through the walk to the payload's provider.
+- [dispatch_derive/macro_marked_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/macro_marked_type.rs)
+  dispatches a component that a `macro_rules!` macro declares, with the marked type from a `$t:ty`
+  fragment.
 - [dispatch_derive/receiver_forms.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/receiver_forms.rs)
   dispatches `&self`, `&mut self`, and `self` to payloads with direct impls, their own wiring, a
   foreign type, and `Nil`.
