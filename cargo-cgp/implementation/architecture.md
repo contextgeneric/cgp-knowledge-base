@@ -57,8 +57,8 @@ mode adds neither flag, because it stops before analysis.
 [`CgpEmitter`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs),
 which receives each diagnostic before any inner emitter sees it. A diagnostic that arrives during
 rustc's analysis, where the crate is type-checked, is queued and transformed once the analysis
-ends, with no compiler lock held; one that arrives before or after it, such as name resolution's,
-is transformed as it arrives
+ends, with no compiler lock held. One that arrives before or after the analysis, such as name
+resolution's, is transformed as it arrives
 ([transforming at the end of the analysis](driver/program.md#transforming-at-the-end-of-the-analysis)).
 It tries an ordered list of stages,
 each recognizing one class of mistake or its consequence and returning a `Verdict`: continue, drop the

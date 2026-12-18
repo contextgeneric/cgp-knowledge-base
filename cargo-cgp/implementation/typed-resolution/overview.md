@@ -129,15 +129,16 @@ or variant state the operation rejects, since it is otherwise a plain type error
 
 ## When it runs
 
-The resolver runs at the end of rustc's analysis, through the emitter, because no compiler
-callback sees a failing crate. The natural home would be an `after_analysis` callback, but rustc's
-`full_analysis` raises a fatal error once its `required_analysis` query, where the crate is
-type-checked, reports any non-lint error, before `after_analysis` runs. A crate with a CGP failure
-has an error by definition, the same reason Clippy's late passes run only on code that type-checks.
+The resolver runs at the end of rustc's analysis, through the emitter, because a failing crate
+never reaches a compiler callback after its type checking. The natural home would be an
+`after_analysis` callback, but rustc's `full_analysis` raises a fatal error before that callback
+once its `required_analysis` query, where the crate is type-checked, reports any non-lint error. A
+crate with a CGP failure has an error by definition, the same reason Clippy's late passes run only
+on code that type-checks.
 
-So the driver wraps the `required_analysis` provider: the emitter queues each diagnostic the
-analysis emits, and for a failing crate the wrapper transforms the queue with a `TyCtxt` in
-thread-local scope before the fatal error ends the crate, while for a crate that type-checks the
+So the driver wraps the `required_analysis` provider, and the emitter queues each diagnostic the
+analysis emits. For a failing crate, the wrapper transforms the queue with a `TyCtxt` in
+thread-local scope before the fatal error ends the crate. For a crate that type-checks, the
 `after_analysis` callback transforms it
 ([the driver](../driver/program.md#transforming-at-the-end-of-the-analysis)). Type
 checking has finished there and no diagnostic lock is held, so a query the resolver forces that

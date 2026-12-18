@@ -187,22 +187,23 @@ emits apply to that path as before, and the suite's timeout check fails a fixtur
 diagnostic lock.** rustc emits each diagnostic while it holds its `DiagCtxt`'s lock, and a
 transform forces queries, so a query that emits would re-enter that lock
 ([the hazard](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
-The analysis is where the crate is type-checked, and where nearly every diagnostic the tool
-rewrites arrives. rustc's `full_analysis` runs it in two parts: the `required_analysis` query, which
-type-checks the crate, and then, for a crate whose type checking reported no error, the lint,
-dead-code, and privacy passes. So the `config` hook replaces the query's provider through
+The crate is type-checked during the analysis, and nearly every diagnostic the tool rewrites
+arrives then. rustc's `full_analysis` runs the analysis in two parts: the `required_analysis` query,
+which type-checks the crate, and then, for a crate whose type checking reported at most lint errors,
+the lint, dead-code, and privacy passes. So the `config` hook replaces the query's provider through
 `Config::override_queries`, and the session's emitter, a `DeferringEmitter`, queues every diagnostic
 that arrives from the moment the wrapper runs the original provider until the queue is transformed.
 
-**The queue is transformed where the analysis ends.** `full_analysis` stops a crate whose required
-analysis reported an error by raising a `FatalErrorMarker` right after the query, which is why no
-`after_analysis` callback sees a failing crate. So when the query raises a fatal error or reports an
-error, the wrapper transforms the queue in the
-[canonical order](#deciding-and-emitting-in-one-order) with the compiler still usable, then resumes
-the fatal error, or returns for `full_analysis` to raise one. A crate that type-checks keeps
+**The wrapper transforms the queue of a failing crate, and the `after_analysis` callback the queue
+of a crate that type-checks.** `full_analysis` stops a crate whose required analysis reported an
+error other than a lint's by raising a `FatalErrorMarker` right after the query, so the
+`after_analysis` callback never sees a failing crate. When the query raises a fatal error or reports
+such an error, the wrapper therefore transforms the queue in the
+[canonical order](#deciding-and-emitting-in-one-order) with the compiler still usable. It then
+resumes the fatal error, or returns for `full_analysis` to raise one. A crate that type-checks keeps
 queueing through the passes after the query, and the `after_analysis` callback transforms the queue
-once they return. Any other unwind is a crash, which the panic hook has already handled, so it
-resumes at once.
+once they return. Any other unwind out of the query is a crash, which the panic hook has already
+handled. The wrapper resumes that unwind at once.
 
 **The processing runs in batches.** A query a transform forces may emit; that diagnostic finds the
 emitter locked, is queued, and is transformed in the next batch. After eight batches (`MAX_ROUNDS`)
@@ -214,9 +215,10 @@ lookup or the first batch's read, is kept and stops them the same way, before th
 
 **Outside the analysis, diagnostics stream.** Name resolution's errors, which the
 `after_expansion` passes reshape, and anything after the analysis are transformed as they arrive,
-under rustc's lock, so the lock hazards still bind them. Nothing queued is lost: the panic hook and
-the emitter's `Drop` buffer the queue untransformed before they flush, as they do for a fatal error
-raised in the passes after the query, which no callback sees.
+under rustc's lock, so the lock hazards still bind them. A diagnostic left in the queue still
+prints: the panic hook and the emitter's `Drop` buffer the queue untransformed before they flush.
+The `Drop` also buffers it when a fatal error in the passes after the query stops the crate before
+`after_analysis`.
 
 ## Deciding and emitting in one order
 
@@ -409,11 +411,11 @@ The remaining differences are where the driver is simpler than Clippy, or does m
   diagnostic-free output of an info query, so it needs no further guard.
 - **Callbacks.** Clippy carries three `Callbacks` implementations (default, rustc-only, and
   lint-registering) and selects among them per invocation. `cargo-cgp` has one `CgpCallbacks`, which
-  varies by its fields rather than by type: its `config` hook always installs the rewriting emitter;
-  its `after_expansion` hook reshapes the name-resolution errors, replaces the help on a misspelled
+  varies by its fields rather than by type. Its `config` hook always installs the rewriting emitter.
+  Its `after_expansion` hook reshapes the name-resolution errors, replaces the help on a misspelled
   `#[use_type]` import, and drops the suggestions that name a generated identifier in a check, and
-  prints the expansion when the invocation carried an expansion request; and its `after_analysis`
-  hook transforms the diagnostics the analysis queued.
+  prints the expansion when the invocation carried an expansion request. The `after_analysis` hook
+  transforms the diagnostics the analysis queued.
 
 ## Further reading
 
