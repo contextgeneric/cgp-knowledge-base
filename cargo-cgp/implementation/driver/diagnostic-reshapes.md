@@ -495,6 +495,10 @@ where it does not resolve, so the suggestion is wrong whatever the error. For a 
 of a `#[cgp_auto_dispatch]` method, `E0106` suggests `Cow<'__a__, str>`, while the `E0726` beside it
 suggests the `Cow<'_, str>` that works
 ([`auto_dispatch_hidden_lifetime`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_lifetime.rs)).
+A `Cow<str>` return gets the same `E0106` without the `E0726`, so the tool drops the suggestion and
+names no fix
+([`auto_dispatch_hidden_return_lifetime`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_return_lifetime.rs),
+`usability`).
 
 **The drop runs in two places, only in a crate that uses CGP.** The emitter applies it as each
 diagnostic arrives. Lifetime errors arrive during name resolution, before an emitted diagnostic can
