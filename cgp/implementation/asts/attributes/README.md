@@ -38,7 +38,7 @@ Each modifier has its own page in this directory:
 - [`#[derive_dyn]`](derive_dyn.md): check a component, then generate its dyn-compatible trait, the
   trait's `AsDyn` impl, and a `UseDyn` provider impl.
 - [`#[derive_dispatch]`](derive_dispatch.md): strip and record each method's `#[dispatch]` marker,
-  then generate the variant walks and a `UseDispatch` provider impl.
+  then generate the [shared variant walks](../dispatch.md) and a `UseDispatch` provider impl.
 - [`#[prefix]`](prefix.md): register a component into a namespace under a path prefix.
 - [`#[default_impl]`](default_impl.md): register a provider as a namespace's per-path default.
 

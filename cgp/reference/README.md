@@ -213,8 +213,8 @@ by-reference and async variants), [`TryComputer`](components/try_computer.md) ad
 execute against. A provider is written from a plain function with
 [`#[cgp_computer]`](macros/cgp_computer.md) or [`#[cgp_producer]`](macros/cgp_producer.md), which
 also wire the promotion tables that let one function answer the whole family, and
-[`#[cgp_auto_dispatch]`](macros/cgp_auto_dispatch.md) generates a variant-dispatching handler from a
-per-type trait. The providers that build and route handlers are the
+[`#[cgp_auto_dispatch]`](macros/cgp_auto_dispatch.md) implements a plain per-type trait for every
+extensible enum of its types. The providers that build and route handlers are the
 [handler combinators](providers/handler_combinators.md) (`ComposeHandlers`, `PipeHandlers`,
 `ReturnInput`, the `Promote*` lifts, and `UseInputDelegate`), the
 [dispatch combinators](providers/dispatch_combinators.md) that match enum variants and assemble
@@ -349,8 +349,8 @@ CGP code.
   methods.
 - [`#[cgp_computer]`](macros/cgp_computer.md): define a `Computer` provider from a function.
 - [`#[cgp_producer]`](macros/cgp_producer.md): define a `Producer` provider from a function.
-- [`#[cgp_auto_dispatch]`](macros/cgp_auto_dispatch.md): generate a handler that dispatches over an
-  extensible-data input.
+- [`#[cgp_auto_dispatch]`](macros/cgp_auto_dispatch.md): implement a plain trait for every extensible
+  enum by calling it on the current variant's payload.
 
 ## Wiring and checking macros: [macros/](macros/)
 

@@ -245,8 +245,9 @@ all belong to this entrypoint:
   with its `IsProviderFor` pair.
 - [dispatch_derive/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/expansion.rs):
   `#[derive_dispatch]` on a component that dispatches on `value: &T` with an imported abstract type,
-  on one that dispatches on `&self`, and on an async method over `value: &T`, adding the walk trait,
-  its `Either` and `Void` impls, and the `UseDispatch` impl with its `IsProviderFor` pair.
+  on one that dispatches on `&self`, and on an async method over `value: &T`, each through an
+  `only: [...]` view that pins the walk trait, its `Either` and `Void` impls, and the `UseDispatch`
+  impl with its `IsProviderFor` pair, without the component's other items.
 
 One variant has no snapshot yet: the `UseDelegate` impl a `#[derive_delegate]` attribute adds to a
 bare component, exercised through the error and handler families instead.

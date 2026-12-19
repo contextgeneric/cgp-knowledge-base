@@ -22,8 +22,9 @@ which one is in play and links to it:
   via [`#[derive(CgpData)]`](../cgp/reference/derives/derive_cgp_data.md)
 - dispatching an operation to per-variant implementations:
   [`#[cgp_auto_dispatch]`](../cgp/reference/macros/cgp_auto_dispatch.md)
-- per-variant handlers as computers: [`#[cgp_computer]`](../cgp/reference/macros/cgp_computer.md)
-  producing [`Computer`](../cgp/reference/components/computer.md) providers
+- per-variant handlers as computers for the combinators:
+  [`#[cgp_computer]`](../cgp/reference/macros/cgp_computer.md) producing
+  [`Computer`](../cgp/reference/components/computer.md) providers
 - widening and narrowing the variant set:
   [upcasting and downcasting](../cgp/reference/traits/cast.md)
 - the dispatch machinery underneath: the
@@ -91,8 +92,8 @@ impl HasArea for Triangle {
 ```
 
 `#[cgp_auto_dispatch]` leaves the trait and these impls untouched and generates, behind the scenes,
-the per-variant handler and the enum-level implementation that runs it. The operation reads like a
-normal method; the dispatch is what the macro supplies.
+a hidden walk over an enum's variants and an implementation of `HasArea` for every extensible enum
+that runs it. The operation reads like a normal method; the dispatch is what the macro supplies.
 
 ## An enum of shapes
 
@@ -125,8 +126,8 @@ is a compile error at the point `Shape::area` is used, not a runtime fallthrough
 
 The same dispatch covers every method shape, not just a by-value reader. A `&mut self` method that
 also takes an argument (scaling a shape by a factor) dispatches identically; `#[cgp_auto_dispatch]`
-selects the matcher form that matches the receiver and threads the extra argument through to each
-variant's implementation:
+reads the variant through the extractor that matches the receiver and passes the extra argument on
+to each variant's implementation:
 
 ```rust
 #[cgp_auto_dispatch]
@@ -160,9 +161,9 @@ assert_eq!(shape.area(), 16.0);
 ```
 
 A trait may mix reading and mutating methods, by-value and by-reference receivers, extra arguments,
-and `async` methods, all dispatched the same way; the
-[`#[cgp_auto_dispatch]`](../cgp/reference/macros/cgp_auto_dispatch.md) reference covers which
-matcher each shape selects.
+methods with their own type parameters, associated types, and `async` methods, all dispatched the
+same way; the [`#[cgp_auto_dispatch]`](../cgp/reference/macros/cgp_auto_dispatch.md) reference
+covers how each shape expands.
 
 ## Widening and narrowing the shape set
 
@@ -206,12 +207,21 @@ pub enum TriangleOnly {
 
 ## The dispatch combinators
 
-What `#[cgp_auto_dispatch]` writes for `Shape::area` is a
-[dispatch combinator](../cgp/reference/providers/dispatch_combinators.md), and the same dispatch can
-be assembled by hand. The macro turns each method into a per-variant
-[`Computer`](../cgp/reference/components/computer.md) provider with
-[`#[cgp_computer]`](../cgp/reference/macros/cgp_computer.md) (`area` yields a provider named
-`ComputeArea`) and then runs a *matcher* over the enum's variants:
+The same dispatch can be assembled by hand from the
+[dispatch combinators](../cgp/reference/providers/dispatch_combinators.md), which serve a
+[`Computer`](../cgp/reference/components/computer.md) input through a list of handlers. Each
+variant's handler is a `Computer` provider, here one written with
+[`#[cgp_computer]`](../cgp/reference/macros/cgp_computer.md) from a function that forwards to the
+trait method, so the provider `ComputeArea` serves every payload that implements `HasArea`:
+
+```rust
+#[cgp_computer]
+fn compute_area<T: HasArea>(shape: T) -> f64 {
+    shape.area()
+}
+```
+
+A *matcher* then runs the handlers over the enum's variants:
 
 ```rust
 use cgp::extra::dispatch::{ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlers};
@@ -227,10 +237,8 @@ let area = MatchWithHandlers::<Product![
 Each `ExtractFieldAndHandle` tries one variant by its [`Symbol!`](../cgp/reference/macros/symbol.md)
 name and, on a match, hands the payload to `ComputeArea`; the list runs first-match-wins, and once
 every variant has been tried the remainder is uninhabited, so the match is provably exhaustive with
-no wildcard arm. The `ComputeArea` provider is what
-[`#[cgp_computer]`](../cgp/reference/macros/cgp_computer.md) produces from a function that forwards
-to the trait method (equivalent to `fn compute_area<S: HasArea>(s: S) -> f64 { s.area() }`) and it
-is exactly the per-variant handler `#[cgp_auto_dispatch]` generates.
+no wildcard arm. `#[cgp_auto_dispatch]`'s walk follows the same steps: one step per variant, the
+payload's own `area` on a match, and an uninhabited remainder at the end.
 
 Spelling out one adapter per variant is mechanical, so `MatchWithValueHandlers` is the shorthand
 that derives the same list from the enum's own variant list; naming the per-variant provider once
@@ -242,9 +250,8 @@ let _area = MatchWithValueHandlers::<ComputeArea>::compute(&(), PhantomData::<()
 ```
 
 The matcher is a `Computer` provider invoked with a unit context `&()`, because the per-variant
-logic depends only on the payload, and this `MatchWithValueHandlers::<ComputeArea>` call is, up to
-naming the `Computer` trait, the body `#[cgp_auto_dispatch]` writes into the enum's generated `area`
-method.
+logic depends only on the payload. The combinators earn their place over `#[cgp_auto_dispatch]` when
+the dispatch should run through a context's wiring, as the next section shows.
 
 ## Wiring dispatch into a context
 

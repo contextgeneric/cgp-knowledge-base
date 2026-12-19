@@ -49,8 +49,8 @@ it stale.
   into the lint-clean `-> impl Future` form CGP's async methods use.
 - [blanket_trait.md](cgp/reference/macros/blanket_trait.md) — generate a blanket impl from a trait
   with default methods and supertrait dependencies.
-- [cgp_auto_dispatch.md](cgp/reference/macros/cgp_auto_dispatch.md) — generate a handler that
-  dispatches over an extensible-data input from a per-type trait.
+- [cgp_auto_dispatch.md](cgp/reference/macros/cgp_auto_dispatch.md) — implement a plain per-type
+  trait for every extensible enum, by walking its variants and calling the payload's own impl.
 - [cgp_auto_getter.md](cgp/reference/macros/cgp_auto_getter.md) — define a getter as a blanket impl
   over `HasField`, keyed by the method name.
 - [cgp_builder.md](cgp/reference/macros/cgp_builder.md) — chain builder steps into a composite
@@ -507,8 +507,8 @@ it stale.
   rewrite.
 - [blanket_trait.md](cgp/implementation/entrypoints/blanket_trait.md) — the blanket impl generated
   from a trait with default methods.
-- [cgp_auto_dispatch.md](cgp/implementation/entrypoints/cgp_auto_dispatch.md) — generating a
-  dispatching handler from a per-type trait.
+- [cgp_auto_dispatch.md](cgp/implementation/entrypoints/cgp_auto_dispatch.md) — the plain-trait
+  dispatch macro's pipeline, its rejections, its blanket impl around the shared walk, and its tests.
 - [cgp_auto_getter.md](cgp/implementation/entrypoints/cgp_auto_getter.md) — a getter as a blanket impl
   over `HasField`.
 - [cgp_builder.md](cgp/implementation/entrypoints/cgp_builder.md) — a composite builder from a
@@ -563,7 +563,7 @@ it stale.
 - [path.md](cgp/implementation/entrypoints/path.md) — the `Path!` type-level path macro.
 - [product.md](cgp/implementation/entrypoints/product.md) — the `Product!`/`product!` list macros.
 - [snapshot_macros.md](cgp/implementation/entrypoints/snapshot_macros.md) — the `snapshot_*!` family
-  that pins macro expansions as `insta` snapshots.
+  that pins macro expansions as `insta` snapshots, and its `only: [...]` view.
 - [struct.md](cgp/implementation/entrypoints/struct.md) — the `Struct!` shape macro: its content-based
   form detection and the derive encoder it reuses.
 - [sum.md](cgp/implementation/entrypoints/sum.md) — the `Sum!` type-level sum macro.
@@ -578,7 +578,7 @@ it stale.
 - [attributes/derive_delegate.md](cgp/implementation/asts/attributes/derive_delegate.md) — generating
   a `UseDelegate` dispatcher impl for a component.
 - [attributes/derive_dispatch.md](cgp/implementation/asts/attributes/derive_dispatch.md) — stripping
-  and recording `#[derive_dispatch]`'s markers and generating the variant walks and the `UseDispatch`
+  and recording `#[derive_dispatch]`'s markers and wrapping the shared walk in the `UseDispatch`
   impl.
 - [attributes/derive_dyn.md](cgp/implementation/asts/attributes/derive_dyn.md) — checking a
   component for `#[derive_dyn]` and building its dyn-compatible trait and `AsDyn` and `UseDyn` impls.
@@ -603,8 +603,7 @@ it stale.
 - [blanket_trait.md](cgp/implementation/asts/blanket_trait.md) — the single-type stack behind
   `#[blanket_trait]`.
 - [cgp_auto_dispatch.md](cgp/implementation/asts/cgp_auto_dispatch.md) — the stack behind
-  `#[cgp_auto_dispatch]`: per-method checks, elided-lifetime naming, and the IR holding a blanket
-  impl and one computer per method.
+  `#[cgp_auto_dispatch]`: its checks, the plain trait's walk specification, and the blanket impl.
 - [cgp_component.md](cgp/implementation/asts/cgp_component.md) — the item → preprocessed → evaluated
   sequence behind `#[cgp_component]`.
 - [cgp_computer.md](cgp/implementation/asts/cgp_computer.md) — the stack behind `#[cgp_computer]`,
@@ -628,6 +627,9 @@ it stale.
   both checking macros.
 - [delegate_component.md](cgp/implementation/asts/delegate_component.md) — the wiring-table AST types
   and the impls they lower to.
+- [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`
+  and `#[cgp_auto_dispatch]` share: its records, validation, specification, callee, lifetime cases,
+  generated items, and hidden names.
 - [ident.md](cgp/implementation/asts/ident.md) — the restricted argument and parameter types that
   replace `syn`'s lenient generic lists.
 - [namespace.md](cgp/implementation/asts/namespace.md) — the namespace table and its evaluated form.

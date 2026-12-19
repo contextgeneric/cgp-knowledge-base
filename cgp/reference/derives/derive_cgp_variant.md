@@ -195,7 +195,8 @@ the empty variant, and is fixed by `extern crate alloc; use alloc::boxed::Box;`.
 **`#[cgp_auto_dispatch]` cannot serve an enum with a variant that has no fields.** Every such
 variant's payload is `Nil`, so the dispatched trait needs an impl for `Nil`. `Nil` is foreign to the
 crate writing it, so that impl conflicts with the blanket impl `#[cgp_auto_dispatch]` emits
-(`E0119`). Dispatch over such an enum with a value or field matcher and a provider instead; see
+(`E0119`). Dispatch over such an enum with `#[derive_dispatch]` and `UseDispatch`, or with a value
+or field matcher and a provider, instead; see
 [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md#known-issues).
 
 ## Source

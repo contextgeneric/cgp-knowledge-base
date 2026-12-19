@@ -19,10 +19,6 @@ unchanged, `ItemCgpProvider::lower` for the provider, and `DelegateTable::eval` 
 stages live in `cgp-macro-extra-core` and are documented in the
 [`cgp_computer` AST stack](../asts/cgp_computer.md).
 
-`#[cgp_auto_dispatch]` uses the same stages: its IR holds one `ItemCgpComputer` per dispatch
-method, which its entrypoint runs through this pipeline instead of emitting a nested
-`#[cgp_computer]` attribute.
-
 ## Pipeline
 
 The pipeline is two stages followed by the IR's own lowering, and it reads two independent facts

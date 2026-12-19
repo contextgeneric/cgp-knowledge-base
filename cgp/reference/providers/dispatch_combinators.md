@@ -389,7 +389,8 @@ These constructs are the ones the dispatch combinators work with:
 - [Dispatching](../../concepts/dispatching.md),
   [extensible variants](../../concepts/extensible-variants.md), and
   [extensible records](../../concepts/extensible-records.md): the concepts these combinators serve.
-- [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): generates a matcher-backed trait impl.
+- [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): implements a plain trait for every
+  extensible enum through a variant walk, without these combinators.
 - The [extensible shapes](../../../examples/extensible-shapes.md),
   [expression interpreter](../../../examples/expression-interpreter.md), and
   [application builder](../../../examples/application-builder.md) examples.

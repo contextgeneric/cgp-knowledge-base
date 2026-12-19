@@ -12,8 +12,7 @@ covers the types.
 ## `ItemCgpComputer`
 
 `ItemCgpComputer` is the raw input stage: the attribute's optional provider name and the annotated
-function. `#[cgp_auto_dispatch]` constructs one directly, per dispatch method, as part of its own IR,
-so it is also the computer pipeline's entry for code that is not a written `#[cgp_computer]`.
+function.
 
 Its `preprocess` reads everything the expansion depends on. It resolves the provider name (the
 attribute identifier, or `derive_provider_ident`'s unrawed PascalCase of the function name), walks
@@ -56,8 +55,8 @@ rather than emitted macro invocations:
   parse from the same body.
 
 The entrypoint lowers it with the owning types' own methods, `ItemCgpProvider::lower` and
-`DelegateTable::eval`, through a helper in `cgp-macro-extra-lib` that both function macros and the
-dispatch macro call, so the expansion is the final code in one step.
+`DelegateTable::eval`, through a helper in `cgp-macro-extra-lib` that both function macros
+call, so the expansion is the final code in one step.
 
 ## Tests
 

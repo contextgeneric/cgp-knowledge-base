@@ -3,8 +3,7 @@
 The case-conversion helpers derive one identifier from another in the naming conventions CGP's
 generated code uses: PascalCase for type and trait names, snake_case for values. `#[cgp_fn]` derives
 its trait name from the function name, `#[cgp_computer]` and `#[cgp_producer]` their provider name,
-`#[cgp_auto_dispatch]` its per-method `Compute…` computer names, and `#[cgp_component]` and
-`#[cgp_impl]` the name of the context value in a provider method.
+and `#[cgp_component]` and `#[cgp_impl]` the name of the context value in a provider method.
 
 ## `to_camel_case_str`
 

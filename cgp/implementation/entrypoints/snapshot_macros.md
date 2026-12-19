@@ -28,11 +28,12 @@ The family members mirror the CGP macros they pin. The current set is `snapshot_
 `snapshot_delegate_and_check_components!`, `snapshot_derive_has_field!`,
 `snapshot_derive_has_fields!`, `snapshot_derive_cgp_data!`, `snapshot_derive_build_field!`,
 `snapshot_derive_extract_field!`, `snapshot_derive_from_variant!`, `snapshot_cgp_computer!`,
-`snapshot_cgp_producer!`, and `snapshot_cgp_auto_dispatch!`. The last three call the extra-feature
-macros' entry functions in `cgp-macro-extra-lib`, which `cgp-macro-test-util-lib` depends on beside
-`cgp-macro-lib`. There is no snapshot macro for `#[async_trait]`, which lives in the self-contained
-`cgp-async-macro` crate, so it is pinned only behaviorally, through the async tests indexed in its
-implementation document.
+`snapshot_cgp_producer!`, and `snapshot_cgp_auto_dispatch!`. `snapshot_cgp_computer!` and
+`snapshot_cgp_producer!` call the extra-feature macros' entry functions in `cgp-macro-extra-lib`,
+which `cgp-macro-test-util-lib` depends on beside `cgp-macro-lib`, and every other member, including
+`snapshot_cgp_auto_dispatch!`, calls its macro's entry function in `cgp-macro-lib`. There is no
+snapshot macro for `#[async_trait]`, which lives in the self-contained `cgp-async-macro` crate, so
+it is pinned only behaviorally, through the async tests indexed in its implementation document.
 
 Two derives also have no member, and for a different reason: `#[derive(CgpRecord)]` and
 `#[derive(CgpVariant)]` emit byte-for-byte what `#[derive(CgpData)]` emits on the same shape, so a
@@ -115,6 +116,35 @@ it runs `cgp-macro-core`'s `strip_macro_prelude` over the tokens to drop the
 `::cgp::macro_prelude::` hygiene prefix, then formats with `prettyplease`, so the snapshot reads as
 the code a user would write rather than as fully-qualified hygienic output.
 
+## Snapshot views
+
+A snapshot may pin only part of an expansion through a **view**, written `only: [...]` after the
+output binding, with the name prefixes to keep:
+
+```rust
+snapshot_cgp_component! {
+    #[cgp_component(AreaCalculator)]
+    #[derive_dispatch]
+    pub trait HasArea {
+        fn area(#[dispatch] &self) -> f64;
+    }
+
+    expand_area_calculator(output, only: ["__CgpDispatch", "UseDispatch"]) {
+        insta::assert_snapshot!(output, @"…");
+    }
+}
+```
+
+`MacroSnapshot` parses the view into a `SnapshotView`, which holds the prefixes in the order
+written, and `wrap_output` then formats the expansion with `pretty_format_view` instead of
+`pretty_format`. Its `select_items` keeps each item whose own name starts with one of the prefixes,
+and each impl whose trait's or self type's last path segment does, in the expansion's order, each
+unchanged; an item without a name of its own, such as a `use`, is left out. The prefixes are the
+caller's choice, not names the view fixes, so `"UseDispatch"` selects the `UseDispatch` impl and its
+`IsProviderFor` pair. The macro still emits the whole expansion into the module, so a view changes
+only what the test compares. `#[derive_dispatch]`'s snapshots use it to pin the dispatch items apart
+from the component's own items, which `#[cgp_component]`'s snapshots pin.
+
 ## Behavior and corner cases
 
 The snapshot **runs the production macro**, not a copy: any change to a `cgp-macro-lib` entry
@@ -150,6 +180,15 @@ usages:
 - [dispatching/use_delegate_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatching/use_delegate_getter.rs):
   `snapshot_delegate_components!` and `snapshot_delegate_and_check_components!`, using the
   `StatementMacroSnapshot` shape.
+- [dispatch_derive/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/expansion.rs):
+  `snapshot_cgp_component!` with an `only: [...]` view.
+
+The views themselves have unit tests in the `snapshot_views` target of `cgp-macro-tests`:
+
+- [snapshot_views/parsed_views.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/snapshot_views/parsed_views.rs):
+  the parsing of a snapshot's binding with and without a view.
+- [snapshot_views/selected_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/snapshot_views/selected_items.rs):
+  the items `select_items` keeps, checked against its postcondition.
 
 The per-macro Snapshots sections, for example [cgp_component.md](cgp_component.md), are the
 canonical index of which expansion variants each family member pins and which are still missing.
@@ -164,6 +203,10 @@ canonical index of which expansion variants each family member pins and which ar
   [src/types/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-test-util-lib/src/types/).
 - Pretty-printer:
   [src/functions/pretty_format.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/functions/pretty_format.rs).
+- Snapshot views: `SnapshotView` in
+  [src/types/snapshot_view.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/types/snapshot_view.rs),
+  and `select_items` and `pretty_format_view` in
+  [src/functions/snapshot_view.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/functions/snapshot_view.rs).
 - Keyword markers:
   [src/keywords.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/keywords.rs).
 - Each snapshot calls the matching production entry function in

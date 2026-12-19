@@ -1,259 +1,248 @@
 # `#[cgp_auto_dispatch]`: implementation
 
-`#[cgp_auto_dispatch]` takes a trait with one impl per payload type and appends the code that makes
-the trait work on an enum of those payloads: a blanket impl of the trait for a fresh enum parameter
-that runs a value-handler matcher, plus one per-variant
-[`Computer`](../../reference/components/computer.md) per method, built through the
-[`#[cgp_computer]`](cgp_computer.md) pipeline. This document covers how the macro is built; for the
-accepted syntax and the full expansion, read the reference document
+`#[cgp_auto_dispatch]` takes a plain trait with one impl per payload type and appends the code that
+makes the trait work on every extensible enum of those payloads: the hidden helper and walk traits
+of [the dispatch walk](../asts/dispatch.md), and a blanket impl of the trait for a fresh enum
+parameter that starts the walks. This document covers how the macro is built; for the accepted
+syntax and the full expansion, read the reference document
 [reference/macros/cgp_auto_dispatch.md](../../reference/macros/cgp_auto_dispatch.md).
 
 ## Entry point
 
 The macro is the `cgp_auto_dispatch` function in
-[cgp-macro-extra-lib/src/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/cgp_auto_dispatch.rs),
-forwarded from the proc-macro shim in `cgp-macro-extra`. It rejects any attribute argument
-("`#[cgp_auto_dispatch]` takes no arguments"), parses the body as a `syn::ItemTrait`, builds an
-`ItemCgpAutoDispatch`, and runs `preprocess()?.eval()?` to get an `EvaluatedCgpAutoDispatch`. That
-IR holds the trait, the blanket impl, and one `ItemCgpComputer` per method. The entrypoint emits the
-trait unchanged and the blanket impl, then runs each `ItemCgpComputer` through the `#[cgp_computer]`
-stages and lowers the result with the helper the computer macro uses. The stages live in
-`cgp-macro-extra-core` and are documented in the
+[cgp-macro-lib/src/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_auto_dispatch.rs),
+forwarded from the proc-macro shim in `cgp-macro` and re-exported by `cgp-core`'s prelude, which
+`cgp::prelude` includes. It rejects any attribute argument ("`#[cgp_auto_dispatch]` takes no
+arguments"), parses the body as a `syn::ItemTrait`, builds an `ItemCgpAutoDispatch`, runs
+`preprocess()?.eval()?`, and emits the `EvaluatedCgpAutoDispatch`'s `to_items()`. The stages live in
+`cgp-macro-core`'s `types/cgp_auto_dispatch/` and are documented in the
 [`cgp_auto_dispatch` AST stack](../asts/cgp_auto_dispatch.md).
 
 The macro is additive: the trait itself is unchanged, so the per-payload impls the user writes still
-satisfy it directly. Everything the macro produces is emitted *after* the trait: the enum-level
-blanket impl first, then one per-variant computer per method.
+satisfy it directly. Everything the macro produces is emitted *after* the trait: the helper and walk
+traits with their impls, then the blanket impl.
 
 ## Pipeline
 
-The pipeline is two stages, then the computer pipeline for each method:
+The pipeline is three stages:
 
-- **`preprocess`** walks the trait's items in order. A non-method item fails with "Only function
-  items are allowed in a dispatch trait", and each method becomes a `DispatchMethod`, whose
-  constructor rejects the shapes the macro cannot dispatch and names every elided lifetime in the
-  signature (see [Behavior and corner cases](#behavior-and-corner-cases)).
-- **`eval`** builds the blanket impl, with one method and one matcher bound per `DispatchMethod`,
-  and one `ItemCgpComputer` per method: the IR for a private helper function that calls the method
-  on the payload, named `__compute_{method}__` so it does not collide with the module's own items,
-  with `Compute{Method}` as the provider name.
-- **The computer pipeline** turns each `ItemCgpComputer` into the helper function, its `Computer`
-  provider, and the promotion wiring, exactly as a written `#[cgp_computer(Compute{Method})]` would.
+- **`preprocess`** rejects the shapes the macro cannot dispatch, in order: a trait `where` clause
+  that names one of the trait's own associated types, then, at the first item that has one, an
+  associated const, an associated type with generic parameters or a `where` clause, an item other
+  than a method or an associated type, a method with a missing or typed receiver, and a method that
+  projects a type on `Self` through another trait than its own.
+- **`eval`** calls `to_plain_trait_dispatch`, which records every method's receiver with
+  `receiver_records`, rejects the remaining shapes with `validate_dispatch` in
+  `#[cgp_auto_dispatch]`'s wording, builds the walk's specification with
+  `DispatchSpec::for_plain_trait`, generates the walks with `build_dispatch_items`, and wraps their
+  entry in the blanket impl with `to_blanket_impl`.
+- **`to_items`** returns the trait, the walks' items, and the blanket impl, in that order.
 
-`DispatchMethod`'s rejections each report through `Error::new_spanned`: a method with a type or
-const generic parameter ("Dispatch trait methods cannot contain non-lifetime generic parameters due
-to the lack of quantified constraints in Rust"), a method without a `self` receiver ("Dispatcher
-method must have a self argument"), and a typed receiver such as `self: Box<Self>`, which no
-matcher can take ("Dispatcher method receiver must be `self`, `&self`, or `&mut self`").
+The rejections each report through `Error::new_spanned` on the offending item:
+
+- **A trait `where` clause on an own associated type:** "`#[cgp_auto_dispatch]` cannot serve a trait
+  `where` clause that names the trait's own associated type `Unit`; bound the associated type
+  itself, as `type Unit: …`", since the enum's impl would bound its own type and overflow the trait
+  solver (`E0275`).
+- **An associated const:** "`#[cgp_auto_dispatch]` cannot serve a trait with an associated const,
+  since nothing makes the variants agree on its value", the shared `associated_const_error`.
+- **An associated type with generics or a `where` clause:** "`#[cgp_auto_dispatch]` cannot serve an
+  associated type with generic parameters or a `where` clause", since its helper trait would have to
+  take them.
+- **Any other item:** "Only methods and associated types are allowed in a dispatch trait".
+- **A missing receiver:** "Dispatcher method must have a self argument", from `receiver_record`.
+- **A typed receiver** such as `self: Box<Self>`: "Dispatcher method receiver must be `self`,
+  `&self`, or `&mut self`", from `receiver_record`.
+- **A projection through another trait:** `<Self as Other>::X`, which names a supertrait's type even
+  beside an own `X`: "the method `other`'s signature projects a supertrait's associated type on
+  `Self`, which `#[cgp_auto_dispatch]` cannot require each payload to share".
+
+`validate_dispatch` then rejects `Self` outside the receiver, in an argument, a return type, or a
+method's bounds other than `where Self: Sized`, and a supertrait's type projected as `Self::X`, with
+the messages the [dispatch walk's Validation](../asts/dispatch.md#validation) describes.
 
 ## Generated items
 
-For each method the computer pipeline emits the helper, its provider `Compute` followed by the
-method name in PascalCase (`area` yields `ComputeArea`), and the provider's wiring. The helper's
-body is the trait-method call on the payload, and it is bound so it applies to every payload type
-implementing the trait; a `&self` method borrows the payload through the receiver's lifetime,
-`'__a__` when elided:
+The specification's callee is `DispatchCallee::OwnTrait`, so each walk takes no inner provider, and
+its `Either` impl bounds `__Value__: Trait<…>` and calls `<__Value__ as Trait<…>>::method(…)` on the
+matched payload. The specification's dispatched parameter is `__Variants__`, which the trait's
+generics do not name, so the walks take the trait's parameters unchanged.
 
-```rust
-// the IR's helper function for `fn area(&self) -> f64;`, lowered as a #[cgp_computer(ComputeArea)]
-fn __compute_area__<'__a__, __Variants__: HasArea>(__Variants__: &'__a__ __Variants__) -> f64 {
-    __Variants__.area()
-}
-```
+`to_blanket_impl` writes `impl<__Variants__, …> Trait<…> for __Variants__` around the walks'
+`DispatchEntry`:
 
-The enum-level blanket impl implements the trait for a fresh parameter `__Variants__` and, in each
-method body, dispatches through the matcher selected for that method's shape, invoking it with a
-unit context `&()` and unit code `PhantomData::<()>`:
+- **Generics:** `__Variants__` first, then the entry's: the trait's generics and one parameter per
+  associated type, with the entry's predicates, which bound `__Variants__` by `HasFields` and the
+  extractor trait of each method's receiver and its `Fields` by each walk and helper.
+- **Supertraits:** `__Variants__: Supertraits` when the trait has any, since implementing the trait
+  for every `__Variants__` would otherwise need each supertrait to hold for every type.
+- **Items:** `type X = __X__;` for each associated type, then each method with the trait's own
+  signature, its arguments rebound by position as `__arg_i__` without `mut`, and a body that calls
+  the method's walk on `<__Variants__ as HasFields>::Fields` with the receiver's extractor.
+- **Safety and spans:** the impl takes the trait's `unsafe`, and its boundary tokens are re-spanned
+  onto the trait identifier with `override_item_span`, so an error on the impl points at the trait.
+
+For `fn area(&self) -> f64;` the blanket impl reads:
 
 ```rust
 impl<__Variants__> HasArea for __Variants__
 where
-    MatchWithValueHandlersRef<ComputeArea>:
-        for<'__a__> Computer<(), (), &'__a__ __Variants__, Output = f64>,
-    __Variants__: HasExtractor,
+    __Variants__: HasFields + HasExtractorRef,
+    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasArea__area<
+        '__a__,
+        <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>,
+    >,
 {
     fn area(&self) -> f64 {
-        <MatchWithValueHandlersRef<ComputeArea> as Computer<_, _, _>>::compute(&(), ::core::marker::PhantomData::<()>, self)
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasArea__area<'_, _>>::dispatch(
+            HasExtractorRef::extractor_ref(self),
+        )
     }
 }
 ```
 
-The matcher is chosen from the value-handler family by two properties of the method: the receiver
-form and whether the method takes extra arguments. With no extra arguments the plain family is used:
-`MatchWithValueHandlersRef` for `&self`, `MatchWithValueHandlersMut` for `&mut self`,
-`MatchWithValueHandlers` for by-value `self`. With extra arguments the first-argument family is used
-instead (`MatchFirstWithValueHandlersRef`, `Mut`, or plain), and the receiver and arguments are
-bundled into the matcher input as `(context, (args…))`. An `async` method selects the
-`AsyncComputer` form of both the `where` bound and the matcher call, and `.await`s the result. The
-call names the provider trait, because a type-relative `Matcher::compute` would also match the
-consumer traits `CanCompute` and `CanComputeAsync` whenever a module imports them, and fail with
-`E0034`. Its trait arguments are the inferred `_, _, _` rather than the input type the `where`
-clause spells out, since that type can name lifetimes that only the clause's `for<…>` declares.
-
-When the trait has supertraits, the blanket impl also requires them of the enum
-(`__Variants__: Supertrait`), since implementing the trait for every `__Variants__` would otherwise
-need each supertrait to hold for every type. Every CGP name in the expansion (the matchers, the
-computer traits, `HasExtractor`) is emitted through an `exports` marker, so the expansion resolves
-with only `cgp` in scope. The blanket impl's boundary tokens are re-spanned onto the trait
-identifier with `override_item_span`, and the helper and computer names are spanned on the method
-identifier they derive from.
+Every CGP name in the expansion, the extractor traits, `HasFields`, `Either`, `Field`, `Void`,
+`ExtractField`, and `FinalizeExtract`, is emitted through an `exports` marker, so the expansion
+resolves with only `cgp` in scope.
 
 ## Behavior and corner cases
 
-The **matcher input reflects the receiver and argument list**. A no-argument method passes the bare
-payload as the input; a method with arguments passes a nested tuple `(self, (arg_0, arg_1, …))`, and
-the arguments are rebound positionally as `arg_i` (the source patterns are discarded).
+**A trait `where` clause bounds the enum and each payload.** `DispatchSpec::for_plain_trait` renames
+each `Self` in the trait's `where` clause to `__Variants__`. The blanket impl then carries the bound
+for the enum, and the walk, which copies the predicates that mention the dispatched parameter with
+`__Value__` in its place, carries it for each payload, as a supertrait would be.
 
-**Elided lifetimes are named by the compiler's elision rules.** The method's argument and return
-types are copied into the matcher bound and the helper's signature, where an elided lifetime is
-either rejected or means something else, so `DispatchMethod` names each one once and both the bound
-and the helper read the result:
+**A method's `where Self: Sized` passes.** `validate_dispatch` accepts exactly that bound under
+`#[cgp_auto_dispatch]`, since each step of the walk and each payload is a sized type, and rejects
+`Self` in a method's other bounds.
 
-- A borrowed receiver keeps the lifetime it names, or gets `'__a__` when elided.
-- Each elided lifetime in an argument type, at any depth (`&str`, `Option<&str>`, `Foo<'_>`), gets
-  its own fresh `'__a1__`, `'__a2__`, …, through the `ElaborateElidedLifetimes` visitor, matching
-  the distinct lifetimes the compiler gives elided inputs.
-- An elided lifetime in the return type takes the receiver's lifetime, or, for a by-value `self`,
-  the one lifetime the arguments use.
-- A function-pointer type (`fn(&T)`) and the `Fn(&T)` sugar bind their own elided lifetimes, so the
-  visitor leaves them untouched.
+**Own associated types are named either way.** A method may name an associated type as `Self::Unit`
+or `<Self as HasUnit>::Unit`, and the walk replaces both with the type's parameter. A projection
+through another trait names that trait's type, so preprocessing rejects it, as it rejects a
+supertrait's `Self::Error`.
 
-```rust
-// fn label(&self, suffix: &str) -> &str;  quantifies a distinct lifetime per elided input:
-MatchFirstWithValueHandlersRef<ComputeLabel>:
-    for<'__a__, '__a1__> Computer<(), (), (&'__a__ __Variants__, (&'__a1__ str)), Output = &'__a__ str>
-```
-
-The matcher bound is quantified, in a single `for<…>`, over the method's own lifetime parameters and
-the lifetimes the elaboration introduced. The trait's lifetime parameters are never quantified,
-because the blanket impl already declares them, and `'static` is never introduced. The helper
-function declares the introduced lifetimes ahead of the trait's and the method's generics.
-
-The **enum must be extensible**: the blanket impl always carries `__Variants__: HasExtractor`, so
-the enum needs a `CgpData`/`CgpVariant`-style derive that supplies the extractor and field
-machinery.
-
-**A method with a type or const generic parameter is rejected by design.** The generated blanket
-impl would need a bound quantified over the method's type parameter to guarantee every payload
-satisfies it for all instantiations, and Rust has no such quantified bound. The user-visible
-consequence is documented in [reference/macros/cgp_auto_dispatch.md](../../reference/macros/cgp_auto_dispatch.md);
-a method that must be generic has to be wired with the dispatch combinators directly.
+The walk's lifetime cases, its handling of `async` methods and `#[track_caller]`, and its explicit
+method arguments are the [dispatch walk's Behavior and corner
+cases](../asts/dispatch.md#behavior-and-corner-cases).
 
 ## Failure modes
 
-**A payload without the trait fails at the call, not at its cause.** The blanket impl's matcher bound
+**A payload without the trait fails at the call, not at its cause.** The blanket impl's walk bound
 holds only when every variant's payload implements the trait, and the macro cannot see the enum's
-variants, so a missing payload impl surfaces as `E0599` where the enum's method is called. The
-compiler's notes name the matcher's unsatisfied `Computer` bound but not the payload that lacks the
-impl:
+variants, so a missing payload impl surfaces where the enum's method is called. The compiler reports
+`E0277` with a headline on `HasFields` for the payload, since it tries the blanket impl for the
+payload, and notes that name the walk's step for the variant:
 
 ```rust
-impl HasArea for Circle { /* … */ }   // but no impl for Square
-let _ = Shape::Circle(Circle).area();  // E0599 at the call
+impl HasArea for Circle { /* … */ }   // but no impl for Rectangle
+let _ = Shape::Circle(Circle).area();  // E0277: `Rectangle: HasFields` is not satisfied
 ```
 
 This is the [hidden unsatisfied dependency](../../errors/hidden/unsatisfied-dependency.md) class,
 pinned by the `cargo-cgp` fixture
-[`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs),
-whose `cargo-cgp` output names the payload's missing impl, `Square: HasArea`.
+[`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs).
 
 **A hand-written impl of the trait for an extensible enum conflicts with the blanket impl** with
-`E0119`, because the blanket impl covers every type implementing `HasExtractor`. The macro cannot see
-the other impls in the crate, so the compiler's coherence check reports it.
+`E0119`, because the blanket impl covers every type implementing `HasFields` and the extractor
+traits. The macro cannot see the other impls in the crate, so the compiler's coherence check reports
+it. An impl for a foreign payload or for `Nil` conflicts for the same reason.
 
-**A lifetime hidden in a path is not named.** A type that carries a lifetime parameter without
-writing it, such as `Cow<str>` for `Cow<'_, str>`, has no token for the elaboration to rewrite, so
-the elided lifetime stays implicit in the matcher bound and the computer's impl header, where
-elision is not allowed. Whether a path hides a lifetime is recoverable only from the type's
-definition, which the macro cannot see, so the compiler reports it:
-
-```rust
-#[cgp_auto_dispatch]
-pub trait CanLabel {
-    fn label(&self, prefix: Cow<str>) -> String;   // E0726 and E0106
-}
-```
-
-For such an argument the compiler reports `E0726` ("implicit elided lifetime not allowed here"),
-whose help suggests the right `Cow<'_, str>`, and `E0106` ("missing lifetime specifier"), whose help
-suggests the generated `'__a__` lifetime it finds in scope, which the user cannot name. For such a
-return type it reports `E0106`. Writing the lifetime out as `Cow<'_, str>` avoids both, since the
-elaboration then names it. The `cargo-cgp` fixture
-[`uncataloged/macro-defects/auto_dispatch_hidden_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_lifetime.rs) pins the argument case, where
-the tool keeps both errors and drops the wrong help, so only the `E0726` suggestion remains (see
-[Dropping a suggestion that names a generated identifier](../../../cargo-cgp/implementation/driver/diagnostic-reshapes.md#dropping-a-suggestion-that-names-a-generated-identifier)).
-
-## Known issues
-
-**Two dispatch traits in one module cannot share a method name.** Both the helper
-(`__compute_{method}__`) and the computer (`Compute{Method}`) are derived from the method identifier
-alone, so two `#[cgp_auto_dispatch]` traits declaring `fn area` in one module emit each twice and
-fail with `E0428` on both names. Stable `rustc` also reports `E0119` on the computers' impls and
-wiring; the nightly `cargo-cgp` pins stops after the `E0428`s. The fix is to fold the trait
-identifier into both names, which renames the public `Compute{Method}` provider that code outside
-the macro wires by name, so it is deferred. The `cargo-cgp` fixture
-[`wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs)
-pins it; the [conflicting wiring](../../errors/wiring/conflicting-wiring.md) class describes the
-errors.
+**A return type that hides its lifetime fails in the walk.** A return type that carries a lifetime
+parameter without writing it, such as `Cow<str>` under `&self`, has no token for the walk to rename,
+and the walk's method has no borrowed input for the lifetime, so the compiler reports `E0106`, whose
+help names the generated `'__a__`. Whether a path hides a lifetime is recoverable only from the
+type's definition, which the macro cannot see. Writing the lifetime out as `Cow<'_, str>` avoids it,
+and the same type in an argument compiles.
 
 ## Snapshots
 
-The expansion is pinned in the `auto_dispatch` target, which owns this macro's snapshots:
+The expansion is pinned in the `auto_dispatch` target, which owns this macro's snapshots, each with
+a `Shows:` claim:
 
+- [auto_dispatch/self_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_only.rs):
+  an owned receiver: a walk without a lifetime, over `HasExtractor`, and a blanket impl without
+  `for<…>`.
 - [auto_dispatch/self_ref_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_ref_only.rs):
-  the canonical `&self` method with no arguments.
-- [auto_dispatch/self_mut_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_mut_only.rs),
-  [auto_dispatch/self_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_only.rs):
-  the `&mut self` and by-value `self` matchers, the latter with no `for<…>` quantifier.
+  a shared receiver: a walk over `'__a__` and `HasExtractorRef`, and a `for<'__a__>` bound.
+- [auto_dispatch/self_mut_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_mut_only.rs):
+  the same over `HasExtractorMut`.
 - [auto_dispatch/multi_args_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/multi_args_ref.rs):
-  the first-argument matcher family, with a named lifetime shared by receiver, argument, and return.
-- [auto_dispatch/async_self_ref_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_self_ref_only.rs):
-  the `AsyncComputer` form, stacked with `#[async_trait]`.
+  arguments after the receiver passed on by position, with the method's `'a` renamed to `'__a__`.
 - [auto_dispatch/self_ref_return_explicit_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_ref_return_explicit_ref.rs):
-  a named return lifetime.
+  a method lifetime on the receiver and the return renamed to the walk's.
 - [auto_dispatch/elided_lifetimes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/elided_lifetimes.rs):
-  distinct lifetimes for an elided receiver and an elided argument.
+  an elided return tied to `'__a__`, with the arguments' lifetimes left elided.
 - [auto_dispatch/generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/generics.rs):
-  a generic trait, with a by-value method whose elided return takes its argument's lifetime.
+  the trait's parameters as the walk's, and an owned receiver whose return borrows an argument.
+- [auto_dispatch/async_self_ref_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_self_ref_only.rs):
+  an async walk without `'__a__`, returning a future and reading the payload through `Borrow`.
 - [auto_dispatch/supertrait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/supertrait.rs):
-  the supertrait bound on the enum.
-- [auto_dispatch/raw_method_name.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/raw_method_name.rs):
-  the unrawed `ComputeType` and `__compute_type__` names for a method named `r#type`.
+  the supertrait as a bound on `__Variants__`.
+- [auto_dispatch/associated_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/associated_types.rs):
+  the helper trait, its parameter in the walk, and `type Unit` in the blanket impl.
+- [auto_dispatch/method_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/method_generics.rs):
+  the walk's method keeping its type and const parameters, the calls that name them, and a variant
+  bound that names none of them.
+
+`raw_method_name.rs` has no snapshot: its runtime test is the check that the walk's name compiles
+for a method named `r#type`.
 
 ## Tests
 
-The behavioral tests cover every receiver-and-argument shape the matcher selection distinguishes,
-the lifetime elaboration, and the generated names:
+The behavioral tests in the `auto_dispatch` target of `cgp-tests` cover each receiver form, the
+walk's reach over the variant list, the lifetime handling, the new shapes, and the concerns of the
+blanket impl:
 
 - [auto_dispatch/shape.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/shape.rs):
   a realistic `Shape` enum with a `&self` reader (`area`) and a `&mut self` mutator (`scale`).
 - [auto_dispatch/self_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_only.rs),
   [auto_dispatch/self_ref_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_ref_only.rs),
   [auto_dispatch/self_mut_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_mut_only.rs):
-  the by-value, `&self`, and `&mut self` no-argument forms, selecting the three plain matchers.
+  the by-value, `&self`, and `&mut self` forms without further arguments.
 - [auto_dispatch/multi_args.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/multi_args.rs),
   [auto_dispatch/multi_args_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/multi_args_ref.rs),
   [auto_dispatch/multi_args_owned_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/multi_args_owned_self.rs):
-  the argument-taking forms, selecting the first-argument matcher family.
+  the argument-taking forms.
+- [auto_dispatch/argument_order.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/argument_order.rs):
+  two arguments of one type that reach the payload in their order, through every step of the walk,
+  under each receiver form.
+- [auto_dispatch/variant_positions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/variant_positions.rs):
+  the one variant of a single-variant enum, and the first, middle, and last variants of a
+  three-variant enum, under each receiver form.
+- [auto_dispatch/variant_tags.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/variant_tags.rs):
+  two variants of one payload type, which a walk step must tell apart by the tag.
 - [auto_dispatch/self_ref_return_implicit_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_ref_return_implicit_ref.rs),
   [auto_dispatch/self_ref_return_explicit_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/self_ref_return_explicit_ref.rs):
   a reference return type with an elided versus an explicit lifetime.
 - [auto_dispatch/named_lifetimes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/named_lifetimes.rs):
-  a named receiver lifetime the return does not mention, a named receiver beside an elided argument,
-  a trait lifetime parameter, and a named receiver whose lifetime an elided return takes.
+  a method's own lifetime on its receiver, which becomes `'__a__`, and a trait lifetime parameter,
+  which stays a parameter of the walk.
 - [auto_dispatch/elided_lifetimes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/elided_lifetimes.rs):
   a borrow returned from `&self` outliving a shorter-lived argument, references nested in
   `Option`, a by-value `self` whose elided return takes its argument's lifetime, and a `Fn(&str)`
-  argument left alone.
+  argument.
+- [auto_dispatch/borrowing_enum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/borrowing_enum.rs):
+  an enum that borrows a local value, dispatched by `&'a self` for a trait lifetime parameter.
 - [auto_dispatch/multi_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/multi_methods.rs):
   a trait mixing `&self`, `&mut self`, and `self` methods over one enum.
 - [auto_dispatch/generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/generics.rs):
-  a generic *trait* (`CanCall<T>`) whose per-variant impls add their own bounds; distinct from a
-  generic *method*, which is rejected.
+  a generic trait (`CanCall<T>`) whose per-variant impls add their own bounds.
+- [auto_dispatch/method_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/method_generics.rs):
+  methods with their own type and const parameters, a const parameter that no input names, a type
+  parameter beside an `impl Trait` argument and an early-bound lifetime, and an `async` method with
+  a const parameter.
+- [auto_dispatch/associated_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/associated_types.rs):
+  an associated type shared by every payload, a bounded one, and both projection forms.
+- [auto_dispatch/where_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/where_self.rs):
+  a trait-level `where Self: Clone`, a bound on a supertrait's type, and a method's
+  `where Self: Sized`.
 - [auto_dispatch/supertrait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/supertrait.rs):
   a dispatch trait whose supertrait is another dispatch trait.
 - [auto_dispatch/default_method.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/default_method.rs):
   a method with a default body, used by one payload and overridden by the other.
+- [auto_dispatch/caller_location.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/caller_location.rs):
+  a `#[track_caller]` method whose payload reads `Location::caller()` through the blanket impl and
+  the walk.
 - [auto_dispatch/async_self_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_self_only.rs),
   [auto_dispatch/async_self_ref_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_self_ref_only.rs),
   [auto_dispatch/async_self_mut_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_self_mut_only.rs),
@@ -261,34 +250,46 @@ the lifetime elaboration, and the generated names:
   [auto_dispatch/async_multi_args_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_multi_args_ref.rs),
   [auto_dispatch/async_multi_args_owned_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_multi_args_owned_self.rs),
   [auto_dispatch/async_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_generics.rs):
-  the same shapes stacked with [`#[async_trait]`](async_trait.md), selecting the `AsyncComputer`
-  matcher form.
+  the same shapes stacked with [`#[async_trait]`](async_trait.md).
+- [auto_dispatch/async_send.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/async_send.rs):
+  the dispatched future is `Send` when each variant's future is, under each receiver form.
+- [auto_dispatch/nested_enum_payload.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/nested_enum_payload.rs):
+  a payload that is itself an extensible enum, which implements the trait through the same blanket
+  impl.
+- [auto_dispatch/boxed_recursive_payload.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/boxed_recursive_payload.rs):
+  an enum that holds itself through `Box`, whose boxed payload calls the trait on the enum.
 - [auto_dispatch/consumer_traits_in_scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/consumer_traits_in_scope.rs):
-  a synchronous and an async dispatch trait in a module that imports `CanCompute` and
-  `CanComputeAsync` beside `Computer` and `AsyncComputer`, pinning that the generated matcher call
-  names its provider trait.
+  a module that imports the extractor traits the walk calls and a trait whose method `dispatch`
+  every type implements, pinning that the walk's calls are qualified.
 - [auto_dispatch/method_name_in_scope.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/method_name_in_scope.rs):
-  a free function named `area` beside a dispatch trait with an `area` method, pinning that the
-  per-variant helper takes a reserved name.
+  a free function named after a method, and two dispatch traits that share a method name in one
+  module.
 - [auto_dispatch/raw_method_name.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/raw_method_name.rs):
   a method named `r#type`.
-- [auto_dispatch/computer_by_name.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/computer_by_name.rs):
-  the generated `ComputeCall` wired by name, called on a payload directly and through a matcher.
 - [auto_dispatch/cross_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/cross_module.rs):
-  a trait declared in one module, its payloads and enum in another, and the call in a third.
+  a `pub` and a `pub(crate)` trait declared in one module, their payloads and enum in another, and
+  the call in a third.
 - [auto_dispatch/without_prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/without_prelude.rs):
-  the macro invoked by path in a module without `cgp::prelude::*` that declares its own `Computer`
-  and `HasExtractor`.
+  the macro invoked by path in a module without `cgp::prelude::*` that declares its own items named
+  like the expansion's.
 - [auto_dispatch/types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/types.rs)
   is the shared fixture the shape tests import: the `FooBar` enum, derived with `CgpVariant`, over
   the unit structs `Foo` and `Bar`.
 
+The `generated_docs` module of `cgp-tests`' library holds a dispatch trait with an argument and an
+associated type, which the `msrv` job builds, and `cgp-no-std-tests` builds one with a method type
+parameter and an associated type without `std`. The shared walk's unit tests, `plain_trait_items.rs`
+and `receiver_records.rs` among them, are in the `dispatch_walk` target, which
+[the dispatch walk's Tests](../asts/dispatch.md#tests) indexes.
+
 The failure cases pin each rejection and its message with `assert_macro_rejects_with`:
 
 - [parser_rejections/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_auto_dispatch.rs)
-  covers an associated type and an associated const in the trait, a method without a `self`
-  receiver, a method with a type or a const generic parameter, a typed receiver, and an attribute
-  argument.
+  covers a method without a `self` receiver, an associated const, a typed receiver, an attribute
+  argument, a generic associated type, an associated type's `where` clause, an item other than a
+  method or an associated type, `Self` in an argument, a return type, and a method's bounds, a
+  supertrait's type projected on `Self`, a trait `where` clause on an own associated type, and
+  `<Self as Other>::Unit` beside an own `Unit`.
 
 The cross-crate cases are `cargo-cgp` fixtures backed by two auxiliary crates:
 [`ok/cross_crate_dispatch_enum.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/cross_crate_dispatch_enum.rs)
@@ -296,20 +297,15 @@ implements and dispatches traits declared in another crate over its own payloads
 [`ok/cross_crate_dispatch_payloads.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/cross_crate_dispatch_payloads.rs)
 spreads the traits, the payloads, and two enums over three crates.
 [`ok/auto_dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/auto_dispatch.rs)
-pins the fully expanded code in its `.expand.rs`. The compile-failure fixtures are linked under
-Failure modes and Known issues.
+pins the fully expanded code in its `.expand.rs`.
 
 ## Source
 
 - Entry point: `cgp_auto_dispatch` in
-  [cgp-macro-extra-lib/src/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/cgp_auto_dispatch.rs),
+  [cgp-macro-lib/src/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_auto_dispatch.rs),
   forwarded from the proc-macro shim in
-  [cgp-macro-extra/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra/src/lib.rs).
-- The stages and `DispatchMethod`: [the `cgp_auto_dispatch` AST stack](../asts/cgp_auto_dispatch.md),
-  in
-  [cgp-macro-extra-core/src/types/cgp_auto_dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_auto_dispatch/),
-  with the lifetime elaboration in
-  [cgp-macro-extra-core/src/visitors/elaborate_lifetimes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-core/src/visitors/elaborate_lifetimes.rs).
-- The per-variant handlers go through [`#[cgp_computer]`](cgp_computer.md)'s stages.
-- The value-handler matchers it wires:
-  [crates/extra/cgp-dispatch/src/providers/matchers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-dispatch/src/providers/matchers/).
+  [cgp-macro/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro/src/lib.rs).
+- The stages: [the `cgp_auto_dispatch` AST stack](../asts/cgp_auto_dispatch.md), in
+  [cgp-macro-core/src/types/cgp_auto_dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_auto_dispatch/).
+- The walk they share with `#[derive_dispatch]`: [the dispatch walk](../asts/dispatch.md), in
+  [cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/).

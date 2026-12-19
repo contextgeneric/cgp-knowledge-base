@@ -300,9 +300,7 @@ headline. The conflicts `cargo-cgp` rewrites:
   two `delegate_and_check_components!` tables for one context, and a table of each macro given one
   `#[check_trait]` name, each `[CGP-E016]` naming the macros the tables were written with.
 - [`wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs):
-  two `#[cgp_auto_dispatch]` traits declaring one method, rewritten to one `[CGP-E061]`. The macro's
-  naming is a known defect rather than a wiring mistake, as its
-  [implementation document](../../implementation/entrypoints/cgp_auto_dispatch.md#known-issues) records.
+  two `#[cgp_auto_dispatch]` traits declaring one method, rewritten to one `[CGP-E061]`.
 - [`wiring/conflicting-wiring/auto_dispatch_shared_method_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_names.rs):
   the same with two shared methods, one `[CGP-E061]` per method.
 - [`wiring/conflicting-wiring/auto_dispatch_shared_method_name_qualified.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_name_qualified.rs):

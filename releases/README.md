@@ -83,6 +83,8 @@ the [`cgp`](https://github.com/contextgeneric/cgp) source at the relevant tag.
 | `#[use_namespace]`, then `#[namespace]` | never released | Both are mid-development names for [v0.8.0](v0-8-0.md)'s `#[prefix]` |
 | `ErrMonadic`, `ErrMonadicTrans`, `BindErr` | [v0.5.0](v0-5-0.md) | Renamed `AndThenMonadic`, `AndThenMonadicTrans`, `AndThen` in [v0.9.0](v0-9-0.md), in the module `monadic::and_then` |
 | `OkMonadic`, `OkMonadicTrans`, `BindOk` | [v0.5.0](v0-5-0.md) | Renamed `OrElseMonadic`, `OrElseMonadicTrans`, `OrElse` in [v0.9.0](v0-9-0.md), in the module `monadic::or_else` |
+| The `Compute{Method}` providers that `#[cgp_auto_dispatch]` generated per method | [v0.5.0](v0-5-0.md) | Removed in [v0.9.0](v0-9-0.md); the macro generates hidden walk traits instead |
+| `#[cgp_auto_dispatch]` in `cgp-extra`'s prelude | [v0.5.0](v0-5-0.md) | Moved to `cgp-core`'s prelude in [v0.9.0](v0-9-0.md), without a re-export from `cgp-extra`; `cgp::prelude` keeps it |
 
 Three constructs are still present but demoted rather than removed, which is a distinction worth
 keeping: [`#[cgp_provider]` and `#[cgp_new_provider]`](../cgp/reference/macros/cgp_provider.md) work

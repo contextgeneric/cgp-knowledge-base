@@ -125,7 +125,7 @@ attribute expands as before. For `CanEncode<T>` above, the added items are:
 ```rust
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __Encoder__method__encode<'__a__, __Context__, __Inner__, __Extractor__>
+pub trait __CgpDispatchWalk__Encoder__encode<'__a__, __Context__, __Inner__, __Extractor__>
 where
     __Context__: HasErrorType,
 {
@@ -136,14 +136,14 @@ where
 }
 
 impl<'__a__, __Context__, __Inner__, __Extractor__, __Tag__, __Value__, __Rest__>
-    __Encoder__method__encode<'__a__, __Context__, __Inner__, __Extractor__>
+    __CgpDispatchWalk__Encoder__encode<'__a__, __Context__, __Inner__, __Extractor__>
     for Either<Field<__Tag__, __Value__>, __Rest__>
 where
     __Context__: HasErrorType,
     __Value__: '__a__,
     __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
     __Inner__: Encoder<__Context__, __Value__>,
-    __Rest__: __Encoder__method__encode<
+    __Rest__: __CgpDispatchWalk__Encoder__encode<
         '__a__,
         __Context__,
         __Inner__,
@@ -159,7 +159,7 @@ where
                 <__Inner__ as Encoder<__Context__, __Value__>>::encode(__arg_0__, __value__)
             }
             ::core::result::Result::Err(__remainder__) => {
-                <__Rest__ as __Encoder__method__encode<
+                <__Rest__ as __CgpDispatchWalk__Encoder__encode<
                     '__a__,
                     __Context__,
                     __Inner__,
@@ -171,7 +171,7 @@ where
 }
 
 impl<'__a__, __Context__, __Inner__, __Extractor__>
-    __Encoder__method__encode<'__a__, __Context__, __Inner__, __Extractor__> for Void
+    __CgpDispatchWalk__Encoder__encode<'__a__, __Context__, __Inner__, __Extractor__> for Void
 where
     __Context__: HasErrorType,
     __Extractor__: FinalizeExtract,
@@ -188,7 +188,7 @@ impl<__Context__, T, __Inner__> Encoder<__Context__, T> for UseDispatch<__Inner_
 where
     __Context__: HasErrorType,
     T: HasFields + HasExtractorRef,
-    for<'__a__> <T as HasFields>::Fields: __Encoder__method__encode<
+    for<'__a__> <T as HasFields>::Fields: __CgpDispatchWalk__Encoder__encode<
         '__a__,
         __Context__,
         __Inner__,
@@ -199,7 +199,7 @@ where
         __arg_0__: &__Context__,
         __arg_1__: &T,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        <<T as HasFields>::Fields as __Encoder__method__encode<
+        <<T as HasFields>::Fields as __CgpDispatchWalk__Encoder__encode<
             '_,
             __Context__,
             __Inner__,
@@ -245,14 +245,14 @@ context argument. `UseDispatch`'s impl reads the extractor from the context:
 impl<__Context__, __Inner__> AreaCalculator<__Context__> for UseDispatch<__Inner__>
 where
     __Context__: HasFields + HasExtractorRef,
-    for<'__a__> <__Context__ as HasFields>::Fields: __AreaCalculator__method__area<
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__AreaCalculator__area<
         '__a__,
         __Inner__,
         <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,
     >,
 {
     fn area(__arg_0__: &__Context__) -> f64 {
-        <<__Context__ as HasFields>::Fields as __AreaCalculator__method__area<
+        <<__Context__ as HasFields>::Fields as __CgpDispatchWalk__AreaCalculator__area<
             '_,
             __Inner__,
             _,
@@ -273,16 +273,18 @@ imports of one associated name take numbered parameters. A `#[use_type]` type th
 gets no bound. Under argument dispatch, the context is the same in every call, so no such bound is
 needed.
 
-**Associated types.** Each associated type adds a helper trait, `__{Provider}__type__{Type}`, whose
-`Either` impl reads the type from the first variant's provider. Every walk then takes the agreed
+**Associated types.** Each associated type adds a helper trait,
+`__CgpDispatchType__{Provider}__{Type}`, whose `Either` impl reads the type from the first variant's
+provider. Every walk then takes the agreed
 type as a parameter and bounds each variant's provider with it, as
 `__Inner__: Summarizer<__Context__, __Value__, Summary = __Summary__>`, and `UseDispatch`'s impl
 sets `type Summary = __Summary__;`. A bound on the associated type, such as `type Summary: Debug;`,
 is added to that parameter.
 
-**Names and visibility.** Each generated item has a reserved name, `__{Provider}__method__{method}`
-for a method's walk and `__{Provider}__type__{Type}` for an associated type's helper, so two
-components in one module do not clash. The items carry `#[doc(hidden)]` and
+**Names and visibility.** Each generated item has a reserved name,
+`__CgpDispatchWalk__{Provider}__{method}` for a method's walk and
+`__CgpDispatchType__{Provider}__{Type}` for an associated type's helper, so two components in one
+module do not clash. The items carry `#[doc(hidden)]` and
 `#[allow(non_camel_case_types)]`, and take the provider trait's visibility, since `UseDispatch`'s
 impl names them in its bounds.
 
@@ -453,9 +455,9 @@ delegate_components! {
   [`ExtractField`](../traits/extract_field.md) extractor family.
 - [`delegate_components!`](../macros/delegate_components.md): wires each payload's provider and the
   enum's `UseDispatch`, per type through `open`.
-- [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): an older macro that implements a plain
-  trait for every extensible enum through a blanket impl; receiver dispatch covers its cases for a
-  component.
+- [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): implements a plain trait for every
+  extensible enum through a blanket impl, with the same walk calling each payload's own impl of the
+  trait, so it needs no component and no wiring; receiver dispatch covers its cases for a component.
 - [Dispatch combinators](../providers/dispatch_combinators.md): the matchers that serve `Computer`
   and `AsyncComputer` through a list of handlers.
 - [`#[derive_dyn]`](derive_dyn.md): the other companion attribute that adds a provider impl on a
@@ -493,20 +495,30 @@ for an empty enum. The check then fails on the helper's bound, as the
 [check-trait failure class](../../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch)
 describes.
 
+**A return type that hides its lifetime cannot be dispatched.** A return type that carries a
+lifetime parameter without writing it, such as `Cow<str>` in
+`fn name(#[dispatch] &self) -> Cow<str>`, gives the walk no lifetime to name, and the walk's method
+has no borrowed input for the lifetime to come from, so the expansion fails with `E0106` (missing
+lifetime specifier), whose help names the walk's own `'__a__`. Writing the lifetime, as
+`Cow<'_, str>`, compiles, since the walk names a written `'_` after the receiver.
+
 **The walk's name appears in errors.** A missing variant provider's error passes through the walk's
-`required for` notes, which name the hidden trait, such as `__Encoder__method__encode`. `cargo-cgp`
-ends its tree at the walk's step for some of these failures and drops the payload's bound, as
-[its hidden-cause issues](../../../cargo-cgp/issues/hidden-root-cause.md) record.
+`required for` notes, which name the hidden trait, such as `__CgpDispatchWalk__Encoder__encode`.
+`cargo-cgp` ends its tree at the walk's step for some of these failures and drops the payload's
+bound, as [its hidden-cause issues](../../../cargo-cgp/issues/hidden-root-cause.md) record.
 
 ## Source
 
 - Parsing: `DeriveDispatchAttribute` and its parser in
   [crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/attribute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/attribute.rs).
 - The preprocessing step: `extract_dispatch` and `reject_stray_dispatch_markers` in
-  [crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/extract.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/extract.rs),
+  [crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/markers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/markers.rs),
   run by `CgpComponentAttributes::preprocess` in
   [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- The generated items: `to_argument_dispatch_items` and `to_receiver_dispatch_items` in
+- The shared checks and the walk: `validate_dispatch`, `to_argument_dispatch_items`, and
+  `to_receiver_dispatch_items` in
+  [crates/macros/cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/).
+- The `UseDispatch` impl in
   [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs).
 - The rejection on `#[cgp_getter]`: `ItemCgpGetter::to_items` in `types/cgp_getter/item.rs`.
 - The provider: `UseDispatch` in

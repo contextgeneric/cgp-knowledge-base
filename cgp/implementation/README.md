@@ -4,7 +4,7 @@ This directory documents the *internals* of the CGP macros: how each macro is im
 [crates/macros/cgp-macro-core](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core)
 and
 [crates/macros/cgp-macro-lib](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-lib),
-or, for the extra-feature macros `#[cgp_computer]`, `#[cgp_producer]`, and `#[cgp_auto_dispatch]`,
+or, for the extra-feature macros `#[cgp_computer]` and `#[cgp_producer]`,
 in
 [crates/macros/cgp-macro-extra-core](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core)
 and
@@ -126,7 +126,8 @@ Handlers and other extra macros:
 - [`#[cgp_computer]`](entrypoints/cgp_computer.md),
   [`#[cgp_producer]`](entrypoints/cgp_producer.md): define `Computer`/`Producer` providers from
   functions.
-- [`#[cgp_auto_dispatch]`](entrypoints/cgp_auto_dispatch.md): generate a dispatching handler.
+- [`#[cgp_auto_dispatch]`](entrypoints/cgp_auto_dispatch.md): implement a plain trait for every
+  extensible enum through the dispatch walk.
 - [`#[async_trait]`](entrypoints/async_trait.md): rewrite trait `async fn` to `-> impl Future`.
 - [The `snapshot_*!` family](entrypoints/snapshot_macros.md): the `cgp-macro-test-util` macros that
   pin macro expansions as `insta` snapshots.
@@ -142,9 +143,11 @@ One document per evaluation stack, grouped by the macro that owns it:
 - [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md),
   [namespace](asts/namespace.md).
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
-- [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md),
-  [cgp_auto_dispatch](asts/cgp_auto_dispatch.md): the `cgp-macro-extra-core` stacks, which evaluate
-  into IR made of `cgp-macro-core` AST nodes.
+- [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
+  `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.
+- [cgp_auto_dispatch](asts/cgp_auto_dispatch.md) and [dispatch](asts/dispatch.md): the plain-trait
+  dispatch macro's stack, and the dispatch walk it shares with
+  [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md).
 - [product](asts/product.md), [sum](asts/sum.md), [path](asts/path.md), [symbol](asts/symbol.md),
   [shape](asts/shape.md): the type-level construction stacks.
 - [ident](asts/ident.md): the restricted argument and parameter types (`TypeArg`,
@@ -419,9 +422,10 @@ enables `missing_docs` depends on it:
 - **`#[cgp_getter]` and `#[cgp_auto_getter]`** keep the trait's and the method's own docs, and add a
   line only where one is missing. `#[cgp_getter]`'s provider trait also carries the key paragraph
   `#[cgp_component]` gives it.
-- **`#[cgp_computer]`, `#[cgp_producer]`, and `#[cgp_auto_dispatch]`** keep the function's or trait's
-  own doc, and the provider struct they declare carries a generated line naming the provider and its
-  provider trait.
+- **`#[cgp_computer]` and `#[cgp_producer]`** keep the function's own doc, and the provider struct
+  they declare carries a generated line naming the provider and its provider trait.
+- **`#[cgp_auto_dispatch]`** keeps the trait's own doc and declares no public item; its walk and
+  helper traits carry `#[doc(hidden)]`, as `#[derive_dispatch]`'s do.
 - **`cgp_namespace!`** cannot take a doc comment, because rustdoc does not document a macro
   invocation, so the marker struct, the lookup trait, and its `Delegate` associated type each carry a
   generated line.

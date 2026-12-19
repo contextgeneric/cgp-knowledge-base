@@ -102,8 +102,9 @@ The concrete providers are these:
   providers.
 
 To turn a Rust trait with one impl per type into a variant-dispatching impl over an enum,
-[`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md) generates the matcher wiring, so
-none of these providers has to be named.
+[`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md) implements the trait for every
+extensible enum, walking the variant list with the extractor traits and calling each payload's own
+impl, so none of these providers has to be named and the trait needs no component.
 
 A component can match on a variant through its own provider trait instead.
 [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) on a `#[cgp_component]` trait,
@@ -113,7 +114,8 @@ extractor traits, without a matcher or a monad. A context wires the enum as
 `@EncoderComponent.FooBar: UseDispatch` beside its payloads, and an enum that is itself the context
 wires `AreaCalculatorComponent: UseDispatch`. The handler components carry the attribute, so
 `UseDispatch` also serves `TryComputer` and `Handler`, which the matchers do not implement. The
-walk's errors name the payload whose provider is missing.
+walk's errors name the payload whose provider is missing. `#[cgp_auto_dispatch]` generates its
+dispatch through the same walk, with the payload's own impl in the provider's place.
 
 ## Related constructs
 
@@ -127,7 +129,7 @@ These constructs are the ones dispatching works with:
 - [Handlers](handlers.md) and [monad providers](../reference/providers/monad_providers.md): the
   handler interface and the matcher's pipeline.
 - [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md): automates the pattern for a
-  per-type trait.
+  plain per-type trait.
 - [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) and
   [`UseDispatch`](../reference/providers/use_dispatch.md): the pattern through a component's own
   provider trait.
