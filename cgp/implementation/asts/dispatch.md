@@ -177,7 +177,8 @@ entry of the impl that starts the walks. A component's `to_argument_dispatch_ite
   types' parameters, the predicates that bound the dispatched type by `HasFields` and the extractor
   trait of each method's form and its `Fields` by each walk and helper, `type X = __X__;` for each
   associated type, and one `DispatchEntryMethod` per method, whose body calls the walk with the
-  marked value's extractor. It leaves the impl header to each macro.
+  marked value's extractor. It leaves the impl header to each macro. The generics drop each
+  parameter's default, as `T = u8`, which an impl's generics reject and the trait keeps.
 
 Every call through a walk names the method's own type and const parameters explicitly, as
 `::<T, N>`, through `method_turbofish`, since a parameter that no input names, as `N` in

@@ -34,9 +34,9 @@ pub trait HasArea {
 
 The trait may carry these items and shapes:
 
-- **Generics and bounds:** generic parameters, lifetimes and consts included, supertraits, and a
-  `where` clause that bounds `Self`, such as `where Self: Clone`, or a supertrait's type, such as
-  `where Self::Error: Debug`.
+- **Generics and bounds:** generic parameters, lifetimes and consts included, with or without
+  defaults, supertraits, and a `where` clause that bounds `Self`, such as `where Self: Clone`, or a
+  supertrait's type, such as `where Self::Error: Debug`.
 - **Receivers:** each method takes `self` by value, by shared reference, or by mutable reference.
 - **Method shapes:** each method may take further arguments by value or by reference, name or elide
   lifetimes anywhere in its signature, have its own type and const parameters, have a default body,
