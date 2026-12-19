@@ -173,9 +173,9 @@ The dispatch-call anchor, tried eighth, reads the probe's "no method named `…`
 through a [`#[cgp_auto_dispatch]`](../../../cgp/reference/macros/cgp_auto_dispatch.md) trait. The
 macro's blanket impl bounds the enum directly, by `HasFields` and an extractor trait, so an enum
 without its data derive fails the method probe before rustc lists a bound. The anchor runs the
-call-site anchor's recovery through those traits alone, recognized by a blanket impl that bounds a
-[dispatch walk](walk.md#descending-a-dispatch-walk), so a misspelled method never reaches another
-trait of that name. The walk then names the missing derive
+call-site anchor's recovery through those traits alone. It recognizes one by a blanket impl that
+bounds a [dispatch walk](walk.md#descending-a-dispatch-walk), so a misspelled method never reaches
+another trait of that name. The walk then names the missing derive
 ([`auto_dispatch_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs)).
 A trait out of scope gives the same `E0599`, but there the enum implements the trait, so the seed
 holds and rustc's error stands

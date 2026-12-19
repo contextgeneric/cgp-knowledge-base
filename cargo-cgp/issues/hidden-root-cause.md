@@ -7,7 +7,7 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 
 ## Open cases
 
-Two fixtures of builder steps have `hidden` quality, whose cause the output lacks:
+Two fixtures of builder steps have `hidden` quality, because the output lacks their cause:
 
 - **A step out of order, called through its trait path:**
   `BuildDatabase::build_database(App::builder())` takes `[CGP-E003]`. The call-site anchor types

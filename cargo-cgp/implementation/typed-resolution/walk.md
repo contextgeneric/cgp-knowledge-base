@@ -104,24 +104,25 @@ Two foreign bounds are followed anyway, because they reach the context only deep
 
 ## Descending a dispatch walk
 
+The walk descends every step of a dispatch walk, as it descends a provider-trait impl.
 `#[derive_dispatch]` and `#[cgp_auto_dispatch]` reach each variant through a hidden walk trait,
 whose `Either` impl tries one variant and whose `Void` impl ends the list. A step's `Self` is the
-variant list, not the context, so the walk would stop at it as a foreign bound and drop the
-variant's own requirement. The walk therefore descends every step, as a provider-trait impl:
+variant list, not the context, so without this rule the walk would stop at the step as a foreign
+bound and drop the variant's own requirement:
 
 - **Recognition:** a walk is a trait named `__CgpDispatchWalk__{Trait}__{method}` with an impl for
   `cgp-field`'s `Either` and one for its `Void`. The name is a contract with `cgp`'s [dispatch
   module](../../../cgp/implementation/asts/dispatch.md#the-names), and the impls anchor it to CGP,
   so a trait that only takes the name is not a walk.
 - **The descent:** a step's unmet clauses are the next step and the variant's own bound. The next
-  step is list plumbing, which the tree drops. The variant's bound is followed: under
-  `#[derive_dispatch]`, the inner provider for the payload, which re-roots at a payload that is a
-  context; under `#[cgp_auto_dispatch]`, the payload's own impl of the trait, a leaf when it is
-  missing.
+  step is list plumbing, which the tree drops, and the variant's bound is followed. Under
+  `#[derive_dispatch]`, that bound is the inner provider for the payload, which re-roots at a
+  payload that is a context. Under `#[cgp_auto_dispatch]`, it is the payload's own impl of the
+  trait, which is a leaf when it is missing.
 - **The hop:** the step reads
   ``[CGP-E105] the dispatch of `area` to the variant `Square` ``, with the variant decoded from the
-  step's `Field` tag. A step whose trait clauses all hold carries the
-  failure in an associated type, so its projection leaf takes the same hop
+  step's `Field` tag. A step whose trait clauses all hold carries the failure in an associated
+  type, so its projection leaf takes the same hop
   ([`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs)).
 
 A payload context whose provider lacks a field then ends at the field
