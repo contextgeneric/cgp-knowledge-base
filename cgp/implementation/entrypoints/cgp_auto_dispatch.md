@@ -63,10 +63,11 @@ the messages the [dispatch walk's Validation](../asts/dispatch.md#validation) de
 
 ## Generated items
 
-The specification's callee is `DispatchCallee::OwnTrait`, so each walk takes no inner provider, and
-its `Either` impl bounds `__Value__: Trait<…>` and calls `<__Value__ as Trait<…>>::method(…)` on the
-matched payload. The specification's dispatched parameter is `__Variants__`, which the trait's
-generics do not name, so the walks take the trait's parameters unchanged.
+The specification's callee is `DispatchCallee::OwnTrait`, so the walks lack the `__Inner__`
+parameter that a component's walks take. Each walk's `Either` impl bounds `__Value__: Trait<…>` and
+calls `<__Value__ as Trait<…>>::method(…)` on the matched payload. The specification's dispatched
+parameter is `__Variants__`, which the trait's generics do not name, so the walks take the trait's
+parameters unchanged.
 
 `to_blanket_impl` writes `impl<__Variants__, …> Trait<…> for __Variants__` around the walks'
 `DispatchEntry`:
@@ -154,11 +155,11 @@ impl HasArea for Shape { /* … */ }  // E0119, when every payload of Shape impl
 impl HasArea for u64 { /* … */ }    // E0119, upstream crates may add `HasFields` for `u64`
 ```
 
-**A return type that hides its lifetime fails in the walk.** A return type that carries a lifetime
-parameter without writing it, such as `Cow<str>` under `&self`, has no token for the walk to rename,
-and the walk's method has no borrowed input for the lifetime, so the compiler reports `E0106`, whose
-help names the generated `'__a__`. Whether a path hides a lifetime is recoverable only from the
-type's definition, which the macro cannot see. Writing the lifetime out as `Cow<'_, str>` avoids it,
+**A return type that hides its lifetime fails in the walk.** A return type such as `Cow<str>` under
+`&self` carries a lifetime parameter without writing it. The walk then lacks a token to rename, and
+its method lacks a borrowed input for the lifetime, so the compiler reports `E0106`, whose help
+names the generated `'__a__`. Whether a path hides a lifetime is recoverable only from the type's
+definition, which the macro cannot see. Writing the lifetime out as `Cow<'_, str>` avoids the error,
 and the same type in an argument compiles.
 
 ## Snapshots

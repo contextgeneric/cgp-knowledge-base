@@ -457,7 +457,8 @@ delegate_components! {
   enum's `UseDispatch`, per type through `open`.
 - [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): implements a plain trait for every
   extensible enum through a blanket impl, with the same walk calling each payload's own impl of the
-  trait, so it needs no component and no wiring; receiver dispatch covers its cases for a component.
+  trait, so it needs neither a component nor wiring; receiver dispatch covers its cases for a
+  component.
 - [Dispatch combinators](../providers/dispatch_combinators.md): the matchers that serve `Computer`
   and `AsyncComputer` through a list of handlers.
 - [`#[derive_dyn]`](derive_dyn.md): the other companion attribute that adds a provider impl on a
@@ -495,12 +496,12 @@ for an empty enum. The check then fails on the helper's bound, as the
 [check-trait failure class](../../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch)
 describes.
 
-**A return type that hides its lifetime cannot be dispatched.** A return type that carries a
-lifetime parameter without writing it, such as `Cow<str>` in
-`fn name(#[dispatch] &self) -> Cow<str>`, gives the walk no lifetime to name, and the walk's method
-has no borrowed input for the lifetime to come from, so the expansion fails with `E0106` (missing
-lifetime specifier), whose help names the walk's own `'__a__`. Writing the lifetime, as
-`Cow<'_, str>`, compiles, since the walk names a written `'_` after the receiver.
+**A return type that hides its lifetime cannot be dispatched.** A return type such as `Cow<str>` in
+`fn name(#[dispatch] &self) -> Cow<str>` carries a lifetime parameter without writing it. The walk
+then lacks a lifetime to name, and its method lacks a borrowed input for the lifetime to come from.
+The expansion therefore fails with `E0106` (missing lifetime specifier), whose help names the walk's
+own `'__a__`. Writing the lifetime, as `Cow<'_, str>`, compiles, since the walk names a written `'_`
+after the receiver.
 
 **The walk's name appears in errors.** A missing variant provider's error passes through the walk's
 `required for` notes, which name the hidden trait, such as `__CgpDispatchWalk__Encoder__encode`.

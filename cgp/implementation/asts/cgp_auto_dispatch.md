@@ -23,7 +23,7 @@ trait item is a method or an associated type that the macro can dispatch:
 - **An associated const** fails with the shared `associated_const_error`, and any other item with
   "Only methods and associated types are allowed in a dispatch trait".
 
-`syn` already rejects a receiver after a method's first input, so `preprocess` has no check for it.
+`syn` already rejects a receiver after a method's first input, so `preprocess` does not check for it.
 
 ## `PreprocessedCgpAutoDispatch`
 
@@ -31,7 +31,7 @@ trait item is a method or an associated type that the macro can dispatch:
 which runs, in order:
 
 - **`receiver_records`** for the trait's `DispatchRecords`: every method at its receiver with the
-  receiver's form, the trait's own associated types, and no imported types.
+  receiver's form, the trait's own associated types, and an empty list of imported types.
 - **`validate_dispatch`** with `DispatchMacro::AutoDispatch`, which rejects `Self` outside the
   receiver and a supertrait's type projected on `Self`, in this macro's wording.
 - **`DispatchSpec::for_plain_trait`**, the walk's specification, with `__Variants__` as the

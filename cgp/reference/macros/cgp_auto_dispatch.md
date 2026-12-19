@@ -13,7 +13,7 @@ the derive that makes the enum extensible, and every such enum gains the trait.
 
 The trait stays a plain Rust trait, with no component, provider, or wiring, so the macro suits code
 that does not otherwise use CGP's components: the enum's derive is the only part of CGP its user
-meets. Each variant's behavior is its payload's own impl, so no context can change how one variant
+meets. Each variant's behavior is its payload's own impl, so a context cannot change how one variant
 is handled. An operation that a context should configure per variant, or whose payloads are foreign
 types or `Nil`, is a [`#[cgp_component]`](cgp_component.md) with
 [`#[derive_dispatch]`](../attributes/derive_dispatch.md), which generates its dispatch through the
@@ -304,9 +304,10 @@ provider is its own.
 `Rectangle`, fails where the enum's method is called with
 ``E0277: the trait bound `Rectangle: HasFields` is not satisfied``. Its notes say
 ``required for `Rectangle` to implement `HasArea` `` and name the walk's step for the variant, as
-``required for `Either<Field<…>, Void>` to implement `__CgpDispatchWalk__HasArea__area<…>` ``.
-The headline names `HasFields` because the solver, finding no impl of `HasArea` for the payload,
-tries the blanket impl for it. The cause is the payload's missing `impl HasArea for Rectangle`.
+``required for `Either<Field<…>, Void>` to implement `__CgpDispatchWalk__HasArea__area<…>` ``. The
+payload lacks an impl of `HasArea`, so the solver tries the blanket impl for it, and the headline
+names the blanket impl's first bound, `HasFields`. The cause is the payload's missing
+`impl HasArea for Rectangle`.
 
 **A mismatched associated type is reported at the call.** A payload that gives an associated type
 other than the first variant's fails where the enum's method is called, and the error's notes name
@@ -330,11 +331,11 @@ let _ = Shape::Circle(Circle).unit();
 ``E0599: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied``, with
 the note that `HasExtractorRef` and `HasFields` must be implemented.
 
-**A return type that hides its lifetime cannot be dispatched.** A return type that carries a
-lifetime parameter without writing it, such as `Cow<str>` in `fn name(&self) -> Cow<str>`, gives the
-walk no lifetime to name, and the walk's method has no borrowed input for the lifetime to come from,
-so the expansion fails with `E0106` (missing lifetime specifier), whose help names the macro's own
-`'__a__`. Writing the lifetime out as `Cow<'_, str>` compiles. The same type in an argument, as
+**A return type that hides its lifetime cannot be dispatched.** A return type such as `Cow<str>` in
+`fn name(&self) -> Cow<str>` carries a lifetime parameter without writing it. The walk then lacks a
+lifetime to name, and its method lacks a borrowed input for the lifetime to come from. The expansion
+therefore fails with `E0106` (missing lifetime specifier), whose help names the macro's own `'__a__`.
+Writing the lifetime out as `Cow<'_, str>` compiles. The same type in an argument, as
 `prefix: Cow<str>`, keeps its elided lifetime and compiles.
 
 **A borrowing enum dispatches by a quantified borrow only as `'static`.** Under `&self` or

@@ -424,7 +424,7 @@ enables `missing_docs` depends on it:
   `#[cgp_component]` gives it.
 - **`#[cgp_computer]` and `#[cgp_producer]`** keep the function's own doc, and the provider struct
   they declare carries a generated line naming the provider and its provider trait.
-- **`#[cgp_auto_dispatch]`** keeps the trait's own doc and declares no public item; its walk and
+- **`#[cgp_auto_dispatch]`** keeps the trait's own doc and declares only hidden items: its walk and
   helper traits carry `#[doc(hidden)]`, as `#[derive_dispatch]`'s do.
 - **`cgp_namespace!`** cannot take a doc comment, because rustdoc does not document a macro
   invocation, so the marker struct, the lookup trait, and its `Delegate` associated type each carry a

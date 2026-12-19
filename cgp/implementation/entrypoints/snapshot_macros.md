@@ -31,9 +31,9 @@ The family members mirror the CGP macros they pin. The current set is `snapshot_
 `snapshot_cgp_producer!`, and `snapshot_cgp_auto_dispatch!`. `snapshot_cgp_computer!` and
 `snapshot_cgp_producer!` call the extra-feature macros' entry functions in `cgp-macro-extra-lib`,
 which `cgp-macro-test-util-lib` depends on beside `cgp-macro-lib`, and every other member, including
-`snapshot_cgp_auto_dispatch!`, calls its macro's entry function in `cgp-macro-lib`. There is no
-snapshot macro for `#[async_trait]`, which lives in the self-contained `cgp-async-macro` crate, so
-it is pinned only behaviorally, through the async tests indexed in its implementation document.
+`snapshot_cgp_auto_dispatch!`, calls its macro's entry function in `cgp-macro-lib`. `#[async_trait]`
+lacks a snapshot macro, since it lives in the self-contained `cgp-async-macro` crate. The async
+tests indexed in its implementation document pin it behaviorally instead.
 
 Two derives also have no member, and for a different reason: `#[derive(CgpRecord)]` and
 `#[derive(CgpVariant)]` emit byte-for-byte what `#[derive(CgpData)]` emits on the same shape, so a

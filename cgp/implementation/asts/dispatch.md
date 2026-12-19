@@ -73,7 +73,7 @@ without a receiver ("Dispatcher method must have a self argument") and a typed r
 
 ## Validation
 
-`validate_dispatch(item_trait, records, macro_)` rejects the trait shapes that no walk can serve,
+`validate_dispatch(item_trait, records, macro_)` rejects the trait shapes that a walk cannot serve,
 whichever macro recorded the methods. `DispatchMacro`, `DeriveDispatch` or `AutoDispatch`, chooses
 each message's wording, so `#[cgp_auto_dispatch]`'s errors never name `#[dispatch]`, and
 `#[derive_dispatch]`'s keep the text that its rejection tests pin:
@@ -159,7 +159,7 @@ entry of the impl that starts the walks. A component's `to_argument_dispatch_ite
 
 - **The helper** `__CgpDispatchType__{Prefix}__{Type}` has one `Either` impl, which takes the
   associated type from the first variant through the callee's `item_path`, and no `Void` impl, so an
-  empty enum gets no impl of a trait with associated types.
+  empty enum lacks an impl of a trait with associated types.
 - **The walk** `__CgpDispatchWalk__{Prefix}__{method}` takes the walk lifetime when it has one, the
   trait's parameters other than the dispatched one, the callee's parameters, `__Extractor__`, and
   one parameter per associated type and per projection. Its method, `dispatch`, keeps the method's
@@ -177,7 +177,7 @@ entry of the impl that starts the walks. A component's `to_argument_dispatch_ite
   types' parameters, the predicates that bound the dispatched type by `HasFields` and the extractor
   trait of each method's form and its `Fields` by each walk and helper, `type X = __X__;` for each
   associated type, and one `DispatchEntryMethod` per method, whose body calls the walk with the
-  marked value's extractor. It holds no impl header.
+  marked value's extractor. It leaves the impl header to each macro.
 
 Every call through a walk names the method's own type and const parameters explicitly, as
 `::<T, N>`, through `method_turbofish`, since a parameter that no input names, as `N` in
@@ -238,9 +238,9 @@ future's `Output` for the walk's signature.
 it. A payload's impl that reads `Location::caller()` therefore sees the dispatched call's location,
 not the generated walk's.
 
-**A hidden lifetime in a return type has no name.** A return type that carries a lifetime parameter
-without writing it, such as `Cow<str>` under `&self`, gives the walk no token to rename, and the
-walk method has no borrowed input for the lifetime to come from, so the expansion fails with
+**A hidden lifetime in a return type cannot be named.** A return type such as `Cow<str>` under
+`&self` carries a lifetime parameter without writing it. The walk then lacks a token to rename, and
+its method lacks a borrowed input for the lifetime to come from. The expansion therefore fails with
 `E0106`, whose help names `'__a__`. `Cow<'_, str>` compiles, since the walk renames a written `'_`.
 The same type in an argument keeps its elided lifetime and compiles.
 

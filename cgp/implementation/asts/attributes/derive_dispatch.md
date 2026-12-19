@@ -171,8 +171,9 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
 - [dispatch_derive/marked_lifetimes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/marked_lifetimes.rs)
   dispatches a marked borrow with a method lifetime and a receiver for a trait lifetime parameter.
 - [dispatch_derive/walk_lifetimes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/walk_lifetimes.rs)
-  dispatches the walk lifetime cases no other file covers: a borrow fixed at `'static` or at a trait
-  lifetime, a `&mut` argument named by the method, and async walks that keep their `'__a__`.
+  dispatches the walk lifetime cases that the other files leave out: a borrow fixed at `'static` or
+  at a trait lifetime, a `&mut` argument named by the method, and async walks that keep their
+  `'__a__`.
 - [dispatch_derive/trait_shapes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/trait_shapes.rs)
   carries an associated type, several methods, a method type parameter, a copied bound, a later
   dispatched parameter, and `async` methods over `&T` and `&mut T`, whose futures are `Send`.
@@ -221,9 +222,10 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
   `IsProviderFor` pair, and none of the component's other items: `expand_encoder`, a component that
   dispatches on `value: &T` with an imported abstract type, `expand_area_calculator`, a component
   that dispatches on `&self`, and `expand_async_pricer`, an `#[async_trait]` method over `value: &T`
-  whose walk takes no lifetime parameter. The owned and mutable forms, the associated-type helper,
-  and the imported projections have no snapshot; `generated_items.rs` and `receiver_items.rs` check
-  them. The component's own items are pinned with the other `#[cgp_component]` snapshots, which the
+  whose walk does not take a lifetime parameter. The owned and mutable forms, the associated-type
+  helper, and the imported projections have no snapshot; `generated_items.rs` and
+  `receiver_items.rs` check them. The component's own items are pinned with the other
+  `#[cgp_component]` snapshots, which the
   [entrypoint document's Snapshots](../../entrypoints/cgp_component.md#snapshots) index with this
   file, and the trait without its markers in `dispatch_desugar/stripped_trait.rs`.
 
