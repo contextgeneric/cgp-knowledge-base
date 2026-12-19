@@ -489,16 +489,20 @@ where it does not resolve, so the suggestion is wrong as it stands. For a `Cow<s
 `#[cgp_auto_dispatch]` method, `E0106` suggests `Cow<'__a__, str>`, the lifetime of the walk's
 method.
 
-**A generated lifetime in an `E0106` suggestion becomes `'_`.** The lifetime that the walk lacks is
-one that the user's own signature elides, so the tool writes the suggestion's generated lifetime as
-the elided `'_` and words the suggestion `` write the lifetime as `'_` ``, which gives the
+**A generated lifetime in an `E0106` suggestion becomes `'_`.** The walk lacks a lifetime that the
+user's own signature elides. The tool therefore writes the suggestion's generated lifetime as the
+elided `'_` and words the suggestion `` write the lifetime as `'_` ``. The help then gives the
 `Cow<'_, str>` that compiles
 ([`auto_dispatch_hidden_return_lifetime`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_return_lifetime.rs)).
-The fix is `MaybeIncorrect`, since the tool does not check it. A suggestion that offers other
-alternatives beside the generated lifetime keeps rustc's wording, which names no single lifetime,
-and alternatives that the elision makes equal are kept once. A substitution that also names a
-generated name other than a lifetime is dropped, as for any other error. An owned receiver's walk
-has no generated lifetime, so its `E0106` keeps rustc's `'static` suggestion.
+The tool does not check the fix, so the fix is `MaybeIncorrect`. These cases take another form:
+
+- **Other alternatives:** a suggestion that also offers a lifetime the program declares keeps
+  rustc's wording, which names no single lifetime.
+- **Equal alternatives:** alternatives that the elision makes equal are kept once.
+- **Other generated names:** a substitution that also names a generated identifier other than a
+  lifetime is dropped, as for any other error.
+- **An owned receiver:** its walk has no generated lifetime, so its `E0106` keeps rustc's
+  `'static` suggestion.
 
 **The edit and the drop run in two places, only in a crate that uses CGP.** The emitter applies
 them as each diagnostic arrives. Lifetime errors arrive during name resolution, before an emitted

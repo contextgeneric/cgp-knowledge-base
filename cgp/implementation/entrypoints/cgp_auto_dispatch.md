@@ -309,9 +309,9 @@ spreads the traits, the payloads, and two enums over three crates.
 [`ok/auto_dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/auto_dispatch.rs)
 pins the fully expanded code in its `.expand.rs`.
 [`ok/auto_dispatch_shared_method_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/auto_dispatch_shared_method_name.rs)
-compiles two traits in one module that share two method names, and
+compiles two traits in one module that share two method names.
 [`ok/auto_dispatch_cow_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/auto_dispatch_cow_argument.rs)
-a `Cow<str>` argument with its lifetime elided.
+compiles a `Cow<str>` argument with its lifetime elided.
 
 ## Source
 
