@@ -143,9 +143,16 @@ pinned by the `cargo-cgp` fixture
 [`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs).
 
 **A hand-written impl of the trait for an extensible enum conflicts with the blanket impl** with
-`E0119`, because the blanket impl covers every type implementing `HasFields` and the extractor
-traits. The macro cannot see the other impls in the crate, so the compiler's coherence check reports
-it. An impl for a foreign payload or for `Nil` conflicts for the same reason.
+`E0119` when every payload implements the trait, since the blanket impl then covers the enum. When a
+payload lacks the impl, the coherence check sees the walk's bound fail, and the two impls do not
+overlap. An impl for a foreign payload or for `Nil` conflicts whatever the payloads, since an
+upstream crate may yet implement `HasFields` and the extractor traits for that type. The macro
+cannot see the other impls in the crate, so the compiler's coherence check reports each conflict:
+
+```rust
+impl HasArea for Shape { /* … */ }  // E0119, when every payload of Shape implements HasArea
+impl HasArea for u64 { /* … */ }    // E0119, upstream crates may add `HasFields` for `u64`
+```
 
 **A return type that hides its lifetime fails in the walk.** A return type that carries a lifetime
 parameter without writing it, such as `Cow<str>` under `&self`, has no token for the walk to rename,

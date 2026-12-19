@@ -273,18 +273,30 @@ These constructs are the ones `#[cgp_auto_dispatch]` builds on or sits beside:
 
 ## Known issues
 
-**The blanket impl covers every extensible enum.** It implements the trait for every type with
-`HasFields` and the extractor traits of the trait's receivers. A hand-written impl of the trait for
-a type outside that set, such as each payload struct, coexists with it, but one for any extensible
-enum, the dispatched `Shape` included, fails with
-``E0119: conflicting implementations of trait `HasArea` ``.
+**The blanket impl covers every extensible enum whose payloads implement the trait.** It implements
+the trait for every type with `HasFields` and the extractor traits of the trait's receivers whose
+variant list the walk serves. A hand-written impl of the trait for a type outside that set, such as
+each payload struct, coexists with it, but one for an enum whose payloads all implement the trait,
+the dispatched `Shape` included, fails with
+``E0119: conflicting implementations of trait `HasArea` for type `Shape` ``. When a payload lacks
+the impl, the compiler sees that the walk's bound fails for the enum, and the enum's own impl
+compiles.
 
 **Every payload type must be local to the crate writing the trait impls.** A crate can implement the
-dispatched trait for its own payload structs, but an impl for a foreign type, such as `u64`, fails
-with ``E0119: conflicting implementations of trait `HasArea` ``, since Rust assumes the foreign
-type's crate may yet implement `HasFields` and the extractor traits. This rules out an enum with a
-variant that has no fields, whose payload is CGP's own `Nil`, and the error's notes say that
-upstream crates may add `HasFields` or `HasExtractorRef` for `Nil`. Such an enum is dispatched with
+dispatched trait for its own payload structs, but an impl for a foreign type fails, since an
+upstream crate may yet implement `HasFields` and the extractor traits for that type, which would
+bring it under the blanket impl:
+
+```rust
+impl HasArea for u64 {
+    fn area(&self) -> f64 { *self as f64 }
+}
+// E0119: conflicting implementations of trait `HasArea` for type `u64`
+// note: upstream crates may add a new impl of trait `HasFields` for type `u64` in future versions
+```
+
+This rules out an enum with a variant that has no fields, whose payload is CGP's own `Nil`, for
+which the same error's notes name `Nil`. Such an enum is dispatched with
 `#[derive_dispatch]` and `UseDispatch` instead, which a crate can serve for `Nil` because the
 provider is its own.
 
@@ -297,9 +309,22 @@ The headline names `HasFields` because the solver, finding no impl of `HasArea` 
 tries the blanket impl for it. The cause is the payload's missing `impl HasArea for Rectangle`.
 
 **A mismatched associated type is reported at the call.** A payload that gives an associated type
-other than the first variant's fails where the enum's method is called with
-``E0599: the method `unit` exists for enum `Shape`, but its trait bounds were not satisfied``, whose
-notes name the walk's bound on the variant list rather than the payload.
+other than the first variant's fails where the enum's method is called, and the error's notes name
+the walk's bound on the variant list rather than the payload:
+
+```rust
+#[cgp_auto_dispatch]
+pub trait HasUnit {
+    type Unit;
+    fn unit(&self) -> Self::Unit;
+}
+
+impl HasUnit for Circle { type Unit = &'static str; fn unit(&self) -> &'static str { "cm" } }
+impl HasUnit for Square { type Unit = u32; fn unit(&self) -> u32 { 1 } }
+
+let _ = Shape::Circle(Circle).unit();
+// E0599: the method `unit` exists for enum `Shape`, but its trait bounds were not satisfied
+```
 
 **An enum without the derive is reported at the call.** Omitting `#[derive(CgpData)]` fails with
 ``E0599: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied``, with
