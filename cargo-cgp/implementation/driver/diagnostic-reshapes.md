@@ -212,7 +212,6 @@ recognized from the generated items at the caret, by a detector under
 | `CGP-E015` | A check entry listed twice | `E0119` on two impls of a check trait; rustc's carets stay |
 | `CGP-E016` | Two check tables sharing a check-trait name | `E0428` during name resolution, so only the span's expansion data is read |
 | `CGP-E060` | A check entry naming no parameters for a component that takes some | `E0277` at a check impl asserting `CanUseComponent<Marker, ()>` |
-| `CGP-E061` | Two `#[cgp_auto_dispatch]` traits sharing a method name | Two `E0428`s, paired as they arrive with no query |
 | `CGP-E017` | A `for` loop whose key skips its variable | `E0207` on a loop-generated entry |
 | `CGP-E018` | A `#[default_impl]` on a generic provider impl | `E0207` on a registration impl |
 | `CGP-E019` | A wiring entry whose key skips its generic parameters | `E0207` on an entry nothing binds |
@@ -236,11 +235,6 @@ These corners need care:
   each kept only when `CanUseComponent` holds in the check impl's environment. With none, the
   detector declines. It runs before the resolver, which declines the unit-parameter obligation
   ([`generic_component_unit_params`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/generic_component_unit_params.rs)).
-- **`CGP-E061` needs both errors.** The helper's caret comes from the macro's expansion but sits on
-  the attribute, and the computer's sits on the method name with no trace of the macro. Whichever
-  arrives second finds the other buffered, and the pair is worded on the computer's, whose carets are
-  the method names
-  ([`auto_dispatch_shared_method_name`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs)).
 - **`CGP-E019` tells a namespace entry from a registration,** since a `#[default_impl]` copies its
   provider impl's parameters: an entry is the only impl declaring its parameter. An entry bounded by
   a lookup trait on the parameter is a `for` loop's.
@@ -491,18 +485,23 @@ lowers the impl's header, with a `TyCtxt` in scope, so the emitter recognizes it
 
 A CGP macro spells the names it declares only in its expansion as reserved identifiers
 (`__Context__`, the lifetime `'__a__`). rustc may suggest inserting one into the user's source,
-where it does not resolve, so the suggestion is wrong whatever the error. For a `Cow<str>` argument
-of a `#[cgp_auto_dispatch]` method, `E0106` suggests `Cow<'__a__, str>`, while the `E0726` beside it
-suggests the `Cow<'_, str>` that works
-([`auto_dispatch_hidden_lifetime`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_lifetime.rs)).
-A `Cow<str>` return gets the same `E0106` without the `E0726`, so the tool drops the suggestion and
-names no fix
-([`auto_dispatch_hidden_return_lifetime`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_return_lifetime.rs),
-`usability`).
+where it does not resolve, so the suggestion is wrong as it stands. For a `Cow<str>` return of a
+`#[cgp_auto_dispatch]` method, `E0106` suggests `Cow<'__a__, str>`, the lifetime of the walk's
+method.
 
-**The drop runs in two places, only in a crate that uses CGP.** The emitter applies it as each
-diagnostic arrives. Lifetime errors arrive during name resolution, before an emitted diagnostic can
-ask whether the crate uses CGP, so the `after_expansion` hook runs it again over what was buffered.
+**A generated lifetime in an `E0106` suggestion becomes `'_`.** The lifetime that the walk lacks is
+one that the user's own signature elides, so the tool writes the suggestion's generated lifetime as
+the elided `'_` and words the suggestion `` write the lifetime as `'_` ``, which gives the
+`Cow<'_, str>` that compiles
+([`auto_dispatch_hidden_return_lifetime`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_return_lifetime.rs)).
+The fix stays `MaybeIncorrect`, since the tool does not check it. A substitution that also names a
+generated name other than a lifetime is dropped, as for any other error. An owned receiver's walk
+has no generated lifetime, so its `E0106` keeps rustc's `'static` suggestion.
+
+**The edit and the drop run in two places, only in a crate that uses CGP.** The emitter applies
+them as each diagnostic arrives. Lifetime errors arrive during name resolution, before an emitted
+diagnostic can ask whether the crate uses CGP, so the `after_expansion` hook runs them again over
+what was buffered.
 
 **It reads the suggestion's text, because the span sits in the user's own code,** where nothing
 marks it as the macro's. It removes each substitution holding a reserved name the edited file does

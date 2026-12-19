@@ -174,14 +174,6 @@ the tables come from different macros. The two carets are labelled as the first 
 table, and a `help:` names the merge or the `#[check_trait(...)]` rename, and only the rename for
 tables of different macros.
 
-Two [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md) traits in one module that
-declare a method of one name produce two `E0428`s, one on the helper function and one on the
-computer the macro names after the method, which become one **`[CGP-E061]`**:
-`` [CGP-E061] two `#[cgp_auto_dispatch]` traits in one module declare the method `area` ``. Its
-carets are the two method names, labelled as the first and the second declaration, a `note:` names
-the generated `ComputeArea` and `__compute_area__`, and a `help:` names the fix: rename the method
-in one trait, or declare the traits in different modules.
-
 One form in this class is a **pass-through** that `cargo-cgp` does not rewrite: the other `E0428`
 name clashes (`duplicate_component_name`, `duplicate_provider_name`) keep `rustc`'s uncoded `E0428`,
 because it already points precisely at the two definitions, and so does a check table whose derived
@@ -299,12 +291,6 @@ headline. The conflicts `cargo-cgp` rewrites:
   [`wiring/conflicting-wiring/check_trait_named_twice_across_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_trait_named_twice_across_macros.rs):
   two `delegate_and_check_components!` tables for one context, and a table of each macro given one
   `#[check_trait]` name, each `[CGP-E016]` naming the macros the tables were written with.
-- [`wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs):
-  two `#[cgp_auto_dispatch]` traits declaring one method, rewritten to one `[CGP-E061]`.
-- [`wiring/conflicting-wiring/auto_dispatch_shared_method_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_names.rs):
-  the same with two shared methods, one `[CGP-E061]` per method.
-- [`wiring/conflicting-wiring/auto_dispatch_shared_method_name_qualified.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_name_qualified.rs):
-  the same with each attribute written `#[cgp::prelude::cgp_auto_dispatch]`.
 
 The two namespace collisions that are *not* duplicate declarations live with their own classes:
 `override_registered_path.rs`, `inherited_override_conflict.rs`, and `for_loop_prefixed_key.rs`

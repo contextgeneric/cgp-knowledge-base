@@ -256,8 +256,8 @@ The second names the leaf:
 - **A missing provider:** `` the trait bound `UseContext: Encoder<App, Bar>` is not satisfied ``.
 - **A disagreeing associated type:** an `E0271`,
   `` type mismatch resolving `<UseContext as Summarizer<App, Pen>>::Summary == String` ``.
-- **An empty enum:** `Void: __Summarizer__type__Summary<App, UseContext>`, the hidden helper's bound
-  on the empty variant list.
+- **An empty enum:** `Void: __CgpDispatchType__Summarizer__Summary<App, UseContext>`, the hidden
+  helper's bound on the empty variant list.
 
 Receiver dispatch prints the leaf alone: an `E0277` on `UseContext: AreaCalculator<Square>`, or an
 `E0271` on `<Loud as HasErrorType>::Error == String` with "expected `String`, found `u8`". The
@@ -336,8 +336,8 @@ and a payload context whose provider lacks a field at
 ``[CGP-E110] missing field `height` on `Square` ``. A disagreeing type ends at a `[CGP-E116]` leaf
 headed `[CGP-E005]`, as
 ``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``. The empty
-enum ends at `` `Sum![]: __Summarizer__type__Summary<App, UseContext>` ``, without a `[CGP-E001]`
-headline.
+enum ends at `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a
+`[CGP-E001]` headline.
 
 ## Resolving it
 

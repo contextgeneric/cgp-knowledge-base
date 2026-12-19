@@ -335,8 +335,8 @@ the note that `HasExtractorRef` and `HasFields` must be implemented.
 `fn name(&self) -> Cow<str>` carries a lifetime parameter without writing it. The walk then lacks a
 lifetime to name, and its method lacks a borrowed input for the lifetime to come from. The expansion
 therefore fails with `E0106` (missing lifetime specifier), whose help names the macro's own `'__a__`.
-Writing the lifetime out as `Cow<'_, str>` compiles. The same type in an argument, as
-`prefix: Cow<str>`, keeps its elided lifetime and compiles.
+Writing the lifetime out as `Cow<'_, str>` compiles, and `cargo cgp check`'s help suggests it. The
+same type in an argument, as `prefix: Cow<str>`, keeps its elided lifetime and compiles.
 
 **A borrowing enum dispatches by a quantified borrow only as `'static`.** Under `&self` or
 `&mut self` with an elided or a method lifetime, the blanket impl's `for<'__a__>` bound over

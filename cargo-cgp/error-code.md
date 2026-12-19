@@ -176,7 +176,7 @@ The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md)
   `#[prefix]` attributes into one namespace, whose carets both cover `#[cgp_component]`.
   **Fix:** keep one redirect.
 
-### `CGP-E015`–`CGP-E019`, `CGP-E060`, and `CGP-E061`: structural mistakes
+### `CGP-E015`–`CGP-E019` and `CGP-E060`: structural mistakes
 
 These codes name a mistake in the shape of what a macro was given, which the compiler rejects through
 the generated items. The raw errors name those items (`__CheckApp`, an impl's type parameter) and
@@ -184,8 +184,8 @@ carry suggestions that do not fix the program, so each rewrite uses the program'
 suggestions, puts the fix in a `help`, and reports the mistake once, however many errors rustc gives.
 A `<key>` in `CGP-E017`, `CGP-E018`, or `CGP-E019` names each type without its module path.
 
-The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md) for `CGP-E015`,
-`CGP-E016`, and `CGP-E061`, [unconstrained generic](../cgp/errors/wiring/unconstrained-generic.md) for
+The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md) for `CGP-E015` and
+`CGP-E016`, [unconstrained generic](../cgp/errors/wiring/unconstrained-generic.md) for
 `CGP-E017` to `CGP-E019`, and
 [check-trait failure](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-parameters)
 for `CGP-E060`.
@@ -234,11 +234,9 @@ for `CGP-E060`.
   `delegate_and_check_components!`, or `` `<entry>: <P>` `` (`` `<entry>: [<P1>, <P2>]` `` for several)
   for `check_components!`. It offers only parameters the context passes the check at, and without one
   the error is not reworded this way.
-- **`CGP-E061`: two `#[cgp_auto_dispatch]` traits in one module that share a method name.**
-  `` [CGP-E061] two `#[cgp_auto_dispatch]` traits in one module declare the method `<method>` ``, one
-  report in place of the two `E0428`s on the items the macro names after the method alone, with its
-  carets labelled `declared first here` and `declared again here` and a note naming the two items.
-  **Help:** `` rename `<method>` in one of the two traits, or declare the traits in different modules ``.
+- **`CGP-E061`: reserved and unused.** `#[cgp_auto_dispatch]` names each method's hidden walk after
+  its trait and the method, so two dispatch traits in one module that share a method name compile,
+  and the code names nothing.
 
 ### `CGP-E020`: wiring that leads back to itself
 

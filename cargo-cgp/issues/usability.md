@@ -234,7 +234,8 @@ reading of the compiler's state the tool does not have:
   the limit.
 - **An empty enum dispatched for a trait with an associated type:** the tree ends at the hidden
   helper's bound on the empty variant list,
-  `` `Sum![]: __Summarizer__type__Summary<App, UseContext>` ``, without a `[CGP-E001]` headline.
+  `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
+  headline.
   Nothing in the output says that the enum has no variant to take the type from
   ([`dispatch_empty_enum_associated_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs)).
 
