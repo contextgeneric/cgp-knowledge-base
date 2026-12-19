@@ -494,7 +494,9 @@ one that the user's own signature elides, so the tool writes the suggestion's ge
 the elided `'_` and words the suggestion `` write the lifetime as `'_` ``, which gives the
 `Cow<'_, str>` that compiles
 ([`auto_dispatch_hidden_return_lifetime`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_hidden_return_lifetime.rs)).
-The fix stays `MaybeIncorrect`, since the tool does not check it. A substitution that also names a
+The fix is `MaybeIncorrect`, since the tool does not check it. A suggestion that offers other
+alternatives beside the generated lifetime keeps rustc's wording, which names no single lifetime,
+and alternatives that the elision makes equal are kept once. A substitution that also names a
 generated name other than a lifetime is dropped, as for any other error. An owned receiver's walk
 has no generated lifetime, so its `E0106` keeps rustc's `'static` suggestion.
 
@@ -551,6 +553,9 @@ user's code
 
 - [`tests/driver/unresolved_overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unresolved_overflow.rs):
   which overflows count as a wiring entry's consequence.
+- [`tests/driver/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/generated_names.rs):
+  an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative,
+  and twice, and dropped outside an `E0106`.
 - [`tests/error_processing/rewrite/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/rewrite):
   the text rewrite over a hand-built name map, including that the lazy map is not forced when no
   message matches.
