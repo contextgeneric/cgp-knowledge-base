@@ -222,3 +222,7 @@ The guards also decide what may be cached: a subtree they cut is never stored, a
   the recursion, and what it walks into.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
   the solver queries the walk and the classifiers share.
+- [`resolve/query/cgp_item/dispatch_walk.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item/dispatch_walk.rs):
+  the dispatch walk's recognition and its step's variant; `dispatch_hop` and `dispatch_step_hop` in
+  [`resolve/label/predicate_label.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/predicate_label.rs)
+  word its hop.
