@@ -503,6 +503,28 @@ The expansion therefore fails with `E0106` (missing lifetime specifier), whose h
 own `'__a__`. Writing the lifetime, as `Cow<'_, str>`, compiles, since the walk names a written `'_`
 after the receiver.
 
+**A supertrait's projection that shares an own type's name fails at expansion.** Under receiver
+dispatch, the check counts `<Self as Tr>::X` as the trait's own type whenever the trait declares an
+`X`, whatever `Tr` names. A method that returns a supertrait's type of the same name therefore
+passes the check, and the expansion fails with an error that names the context parameter:
+
+```rust
+pub trait HasOtherUnit {
+    type Unit;
+}
+
+#[cgp_component(UnitProvider)]
+#[derive_dispatch]
+pub trait HasUnit: HasOtherUnit {
+    type Unit;
+    fn other(#[dispatch] &self) -> <Self as HasOtherUnit>::Unit;
+}
+// E0425: cannot find type `__Context__` in this scope
+```
+
+The same trait without `#[derive_dispatch]` compiles. [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md)
+rejects such a projection with a message.
+
 **The walk's name appears in errors.** A missing variant provider's error passes through the walk's
 `required for` notes, which name the hidden trait, such as `__CgpDispatchWalk__Encoder__encode`.
 `cargo-cgp` ends its tree at the walk's step for some of these failures and drops the payload's
