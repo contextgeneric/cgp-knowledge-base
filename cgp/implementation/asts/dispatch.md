@@ -46,7 +46,9 @@ one part each:
 - **`items.rs`:** `DispatchItems`, `build_dispatch_items`, and a component's two entry points,
   `to_argument_dispatch_items` and `to_receiver_dispatch_items`.
 
-Each item has one public path, `cgp_macro_core::types::dispatch`, which `mod.rs` re-exports.
+Each public item has one path, `cgp_macro_core::types::dispatch`, from `mod.rs`'s re-exports; the
+private `TraitShape` and `MethodWalk`, and the lifetime and projection visitors, stay inside the
+module.
 
 ## The records
 
