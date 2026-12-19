@@ -177,6 +177,9 @@ call-site anchor's recovery through those traits alone, recognized by a blanket 
 [dispatch walk](walk.md#descending-a-dispatch-walk), so a misspelled method never reaches another
 trait of that name. The walk then names the missing derive
 ([`auto_dispatch_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs)).
+A trait out of scope gives the same `E0599`, but there the enum implements the trait, so the seed
+holds and rustc's error stands
+([`auto_dispatch_trait_not_in_scope`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/auto_dispatch_trait_not_in_scope.rs)).
 
 ## Calls to extensible-data operations
 
