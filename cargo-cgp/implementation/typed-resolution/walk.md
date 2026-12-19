@@ -95,12 +95,39 @@ Two foreign bounds are followed anyway, because they reach the context only deep
   This also skips the getter's `HasField` clause on the request, which a plain descent would
   misreport as a missing field. A provider step for another context is not followed, nor is a data
   trait on the foreign type: a `#[cgp_auto_dispatch]` payload lacking its own impl stops at
-  `Square: HasArea` rather than descending the unit-context matcher into extractor bounds a plain
+  `Square: HasArea` rather than descending the trait's blanket impl into extractor bounds a plain
   struct cannot meet
   ([`auto_dispatch_missing_variant_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs)).
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the
   `f64: Eq` guarantee, since a foreign leaf's impl dependency is a different trait.
+
+## Descending a dispatch walk
+
+`#[derive_dispatch]` and `#[cgp_auto_dispatch]` reach each variant through a hidden walk trait,
+whose `Either` impl tries one variant and whose `Void` impl ends the list. A step's `Self` is the
+variant list, not the context, so the walk would stop at it as a foreign bound and drop the
+variant's own requirement. The walk therefore descends every step, as a provider-trait impl:
+
+- **Recognition:** a walk is a trait named `__CgpDispatchWalk__{Trait}__{method}` with an impl for
+  `cgp-field`'s `Either` and one for its `Void`. The name is a contract with `cgp`'s [dispatch
+  module](../../../cgp/implementation/asts/dispatch.md#the-names), and the impls anchor it to CGP,
+  so a trait that only takes the name is not a walk.
+- **The descent:** a step's unmet clauses are the next step and the variant's own bound. The next
+  step is list plumbing, which the tree drops. The variant's bound is followed: under
+  `#[derive_dispatch]`, the inner provider for the payload, which re-roots at a payload that is a
+  context; under `#[cgp_auto_dispatch]`, the payload's own impl of the trait, a leaf when it is
+  missing.
+- **The hop:** the step reads
+  ``[CGP-E105] the dispatch of `area` to the variant `Square` ``, with the variant decoded from the
+  step's `Field` tag. A step whose trait clauses all hold carries the
+  failure in an associated type, so its projection leaf takes the same hop
+  ([`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs)).
+
+A payload context whose provider lacks a field then ends at the field
+([`dispatch_payload_context_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_payload_context_missing_field.rs)),
+and a payload without the consumer trait at the payload's missing wiring
+([`dispatch_receiver_payload_impl_missing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs)).
 
 ## An impl whose trait clauses all hold
 

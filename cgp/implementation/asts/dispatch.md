@@ -194,9 +194,11 @@ so the expansion resolves with only `cgp` in scope.
 prefix is the provider trait's name for a component and the trait's own name for a plain trait, and
 a method's name is taken without its raw-identifier prefix, so `r#type` gives `…__type`. Each walk
 name starts with `__CgpDispatchWalk__`, each helper name with `__CgpDispatchType__`, and a walk's
-`Either` and `Void` impls are for `cgp`'s own `Either<Field<…>, …>` and `Void`. The two prefixes and those impls let a tool such as `cargo-cgp`
-recognize a walk in a diagnostic and read the trait and the method from its name, so a change to
-either function changes what such a tool must match.
+`Either` and `Void` impls are for `cgp`'s own `Either<Field<…>, …>` and `Void`. `cargo-cgp`
+recognizes a walk by its prefix and those impls, reads the method from the part after the trait's
+name, and descends through the walk to each variant's cause, as its [walk
+document](../../../cargo-cgp/implementation/typed-resolution/walk.md#descending-a-dispatch-walk)
+describes. A change to either function therefore changes what `cargo-cgp` matches.
 
 ## Behavior and corner cases
 

@@ -121,9 +121,9 @@ things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, bec
   operation
   ([`finalize_build_premature`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/finalize_build_premature.rs)).
 
-Each hop is a [`DepNode`](../error-processing.md) with a code from `CGP-E101` to `CGP-E104`, and a leaf
-takes one from `CGP-E110` onward. The walk emits one flat path per way a cause is reached, and the
-[dependency graph](../dependency-graph-rendering.md) merges them. List types are resugared as
+Each hop is a [`DepNode`](../error-processing.md) with a code from `CGP-E101` to `CGP-E105`, and a
+leaf takes one from `CGP-E110` onward. The walk emits one flat path per way a cause is reached, and
+the [dependency graph](../dependency-graph-rendering.md) merges them. List types are resugared as
 [Resugaring](../resugaring.md) describes.
 
 ## Tests

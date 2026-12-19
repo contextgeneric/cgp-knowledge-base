@@ -121,8 +121,10 @@ The gate excludes these shapes deliberately, and each exclusion prevents a false
 - **A `?`-operator error** is about `Try` on the call's result, not about the call's bounds.
 
 Two more shapes reach
-[the data-call anchor](call-site.md#calls-to-extensible-data-operations) alone: the
-probe's "no method named `…`" `E0599`, and an `E0308` on a call's argument. A call to an
+[the data-call anchor](call-site.md#calls-to-extensible-data-operations): the
+probe's "no method named `…`" `E0599`, and an `E0308` on a call's argument. The first reaches
+[the dispatch-call anchor](call-site.md#calls-through-a-cgp_auto_dispatch-trait) as well, for a call
+through a `#[cgp_auto_dispatch]` trait. A call to an
 extensible-data operation can fail with either before its bounds are checked, as when a builder
 finalized too early has no `finalize_build`. An `E0308` is taken only when the walk finds the field
 or variant state the operation rejects, since it is otherwise a plain type error.
@@ -193,6 +195,7 @@ behavior. A blank gate takes any candidate:
 | Use site, by component | A consumer call: every component the context in the spans wires | |
 | Use site, by consumer | A local non-generic consumer the spans name, reaching a namespace-joined context | |
 | [Call site](call-site.md) | The call's HIR: a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | |
+| Dispatch call | A call through a `#[cgp_auto_dispatch]` trait that the probe did not find | The "no method named" `E0599` only |
 | Data call | A call to an extensible-data operation | Also the data-call shapes |
 | Provider call | A provider trait's method called through the provider's own path | |
 | Bound call | A generic function's own bound the context fails | `E0277` only |

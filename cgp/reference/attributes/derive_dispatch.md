@@ -527,8 +527,10 @@ rejects such a projection with a message.
 
 **The walk's name appears in errors.** A missing variant provider's error passes through the walk's
 `required for` notes, which name the hidden trait, such as `__CgpDispatchWalk__Encoder__encode`.
-`cargo-cgp` ends its tree at the walk's step for some of these failures and drops the payload's
-bound, as [its hidden-cause issues](../../../cargo-cgp/issues/hidden-root-cause.md) record.
+`cargo-cgp` names that step ``[CGP-E105] the dispatch of `encode` to the variant `Bar` `` instead,
+and descends through it to the variant's own cause, as its [walk
+document](../../../cargo-cgp/implementation/typed-resolution/walk.md#descending-a-dispatch-walk)
+describes.
 
 ## Source
 

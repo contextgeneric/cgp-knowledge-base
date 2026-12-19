@@ -621,6 +621,10 @@ These codes are the steps of the chain:
   named with all its arguments (`` trait impl `EncodeVariants<App>` for `Sum![u64, f64]` ``). A partial
   value of extensible data is named in words, since its type is generated:
   `` trait impl `BuildField<Symbol!("host")>` for the builder of `Config` with `host` and `port` set ``.
+- **`CGP-E105`: dispatch step.**
+  `` the dispatch of `<method>` to the variant `<Variant>` ``, for the step of a
+  `#[derive_dispatch]` or `#[cgp_auto_dispatch]` walk that tries the variant whose requirement fails
+  (`` the dispatch of `area` to the variant `Square` ``).
 
 These codes are the root causes:
 

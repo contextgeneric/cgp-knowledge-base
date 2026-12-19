@@ -2,10 +2,10 @@
 
 An anchor recovers from a failing diagnostic the **real trait obligation** that seeds the
 [walk](walk.md): a consumer obligation `Ctx: ConsumerTrait<Params…>`, or the
-provider obligation a `#[check_providers]` entry or a provider's own method call asserts. Twelve
-anchors read twelve failure shapes, tried in the order the
+provider obligation a `#[check_providers]` entry or a provider's own method call asserts. Thirteen
+anchors read thirteen failure shapes, tried in the order the
 [overview's table](overview.md#how-the-root-cause-is-recovered) gives, and the
-first that succeeds wins. This document covers the eight that match spans; the other four re-read
+first that succeeds wins. This document covers the eight that match spans; the other five re-read
 the call and have [their own document](call-site.md).
 
 Two rules protect the anchors from a false result. An anchor that chooses among candidates seeds
@@ -205,7 +205,7 @@ needs values the entry does not name
 
 - [Typed root-cause resolution](overview.md): the pipeline overview, the anchor
   order, and the boundaries.
-- [The call-site anchor](call-site.md): the seventh to tenth anchors.
+- [The call-site anchor](call-site.md): the seventh to eleventh anchors.
 - [Walking to the root cause](walk.md): the descent every seed feeds.
 
 ## Tests

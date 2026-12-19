@@ -38,7 +38,7 @@ families, so a class document's code can be placed by its number:
 | `CGP-E040` to `CGP-E044` | A wiring key, value, or path type that does not resolve |
 | `CGP-E050` | A failed extensible-data operation |
 | `CGP-E070` | A component a provider header derives under a name that is not the component's |
-| `CGP-E101` to `CGP-E104` | A step of a dependency chain |
+| `CGP-E101` to `CGP-E105` | A step of a dependency chain |
 | `CGP-E110` onward | The root cause a dependency chain ends at |
 
 ## Where CGP classes cite these

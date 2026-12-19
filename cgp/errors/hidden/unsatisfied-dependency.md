@@ -105,8 +105,10 @@ method-probe advice is dropped. The [cargo-cgp error-code catalog](../../../carg
 The leaf names the mistake, and the result reads as a [check-trait failure](../checks/check-trait-failure.md) for the
 same mistake does. Beyond the leaves that class lists, these shapes are specific to a call:
 
-- **A `#[cgp_auto_dispatch]` call** whose enum has a payload without the trait, recovered through the generated
-  matcher: ``[CGP-E003] the trait bound `Square: HasArea` is not satisfied``.
+- **A `#[cgp_auto_dispatch]` call** whose enum has a payload without the trait, recovered through
+  the walk's step for the variant:
+  ``[CGP-E003] the trait bound `Square: HasArea` is not satisfied``. A payload with another
+  associated type ends at a `[CGP-E116]` leaf behind the same step.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
   `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
 - **A hand-written `DelegateComponent` impl** without `IsProviderFor` beside it, which passes a check but fails every
@@ -184,7 +186,10 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
 - [`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs):
   a [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md) call where one of an enum's payloads
-  lacks the trait, leading with `[CGP-E003]` over the matcher chain.
+  lacks the trait, leading with `[CGP-E003]` over the walk's `[CGP-E105]` step for the variant.
+- [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs):
+  a `#[cgp_auto_dispatch]` call where two payloads give the trait's associated type different types,
+  leading with `[CGP-E003]` over the `[CGP-E116]` mismatch for the second payload.
 - [`hidden/unsatisfied-dependency/call_site_annotated_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_annotated_receiver.rs):
   a failing call whose receiver is a `let` with a type annotation.
 - [`hidden/unsatisfied-dependency/call_site_tuple_input.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_tuple_input.rs):

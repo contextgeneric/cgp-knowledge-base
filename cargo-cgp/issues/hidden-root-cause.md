@@ -7,8 +7,7 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 
 ## Open cases
 
-Five fixtures have `hidden` quality, two from builder steps and three from `UseDispatch`'s walk,
-whose cause the output lacks:
+Two fixtures of builder steps have `hidden` quality, whose cause the output lacks:
 
 - **A step out of order, called through its trait path:**
   `BuildDatabase::build_database(App::builder())` takes `[CGP-E003]`. The call-site anchor types
@@ -23,18 +22,6 @@ whose cause the output lacks:
   ([`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs)).
   A walk from the step's method call, as the call-site anchor does for a consumer method, would
   reach the field.
-- **An enum dispatched through `UseDispatch` whose variant is not served:** three shapes end the
-  tree at a `[CGP-E117]` leaf on the walk's step for the variant: a receiver payload without the
-  consumer trait, a variant's provider with another associated type, and a payload with another
-  imported error type. The leaf reads, for example,
-  `` `Enum! { Square(Square) }: __AreaCalculator__method__area<…>` ``. rustc's own output names the
-  cause, `Square: AreaCalculator<Square>` or an `E0271` such as "expected `String`, found `u8`",
-  which the rewrite drops
-  ([`dispatch_receiver_payload_impl_missing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs),
-  [`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs),
-  [`dispatch_receiver_imported_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs)).
-  The resolver reads the walk's trait as an ordinary bound. A descent into its `Either` impl, as
-  into a provider-trait impl, might reach the variant's own requirement. No probe has tried it.
 
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).

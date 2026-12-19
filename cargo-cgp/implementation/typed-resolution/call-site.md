@@ -167,9 +167,20 @@ de-duplicated away
 ([`unrelated_error_before_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/unrelated_error_before_call.rs),
 [`unrelated_error_in_call_argument`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/unrelated_error_in_call_argument.rs)).
 
+## Calls through a `#[cgp_auto_dispatch]` trait
+
+The dispatch-call anchor, tried eighth, reads the probe's "no method named `…`" `E0599` on a call
+through a [`#[cgp_auto_dispatch]`](../../../cgp/reference/macros/cgp_auto_dispatch.md) trait. The
+macro's blanket impl bounds the enum directly, by `HasFields` and an extractor trait, so an enum
+without its data derive fails the method probe before rustc lists a bound. The anchor runs the
+call-site anchor's recovery through those traits alone, recognized by a blanket impl that bounds a
+[dispatch walk](walk.md#descending-a-dispatch-walk), so a misspelled method never reaches another
+trait of that name. The walk then names the missing derive
+([`auto_dispatch_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs)).
+
 ## Calls to extensible-data operations
 
-The data-call anchor, tried eighth, reads a failing call to a builder, extractor, or cast operation.
+The data-call anchor, tried ninth, reads a failing call to a builder, extractor, or cast operation.
 Such a call differs in what it is called on: usually a **partial value** another operation produced,
 which no receiver reading can type. So the anchor types the value through the chain that built it.
 Each step's output is read off the operation's declared signature in a fresh inference context, then
