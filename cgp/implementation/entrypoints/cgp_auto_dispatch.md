@@ -234,7 +234,9 @@ blanket impl:
 - [auto_dispatch/multi_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/multi_methods.rs):
   a trait mixing `&self`, `&mut self`, and `self` methods over one enum.
 - [auto_dispatch/generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/generics.rs):
-  a generic trait (`CanCall<T>`) whose per-variant impls add their own bounds.
+  a generic trait (`CanCall<T>`) whose per-variant impls add their own bounds, a trait with a
+  lifetime and a const parameter (`CanScale<'a, N>`), and a trait whose parameters have defaults
+  (`CanCount<T = u8, const N: usize = 1>`), called at its defaults and at explicit arguments.
 - [auto_dispatch/method_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/auto_dispatch/method_generics.rs):
   methods with their own type and const parameters, a const parameter that no input names, a type
   parameter beside an `impl Trait` argument and an early-bound lifetime, and an `async` method with
