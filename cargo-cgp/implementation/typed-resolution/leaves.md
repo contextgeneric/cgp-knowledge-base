@@ -158,10 +158,12 @@ The second fact is an `ErrorImplKind` bound directly below an `ErrorRaiser` obli
 error that an error raiser dispatches on its kind, which the type lacks. The leaf is then
 `[CGP-E132]`, which names the source. Its fix facts say whether the program owns the type, which
 of `Display` and `Debug` the solver confirms for it, and how the context's own
-`ErrorRaiserComponent` entry routes the raiser: a redirect from `open`, or the bare key wired to
-that raiser. A namespace's blanket join, or an entry that names another provider, gives no route
+`ErrorRaiserComponent` entry routes the raiser: a redirect, from `open` or a `=> @path` entry, with
+the path it reads, or the bare key wired to that raiser. A namespace's blanket join, or an entry
+that names another provider, gives no route
 ([`user_error_routed_to_raise_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs),
 [`user_error_routed_through_open_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_through_open_entry.rs),
+[`user_error_routed_through_redirect_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_through_redirect_path.rs),
 [`user_error_raised_under_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs)).
 A program's own `ErrorImplKind` bound below another provider keeps `[CGP-E117]`
 ([`error_kind_bound_outside_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs)).

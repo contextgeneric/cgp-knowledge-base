@@ -845,10 +845,11 @@ These codes are the root causes:
   `core::error::Error` type has. The cause applies only below an `ErrorRaiser` impl, so a
   program's own `ErrorImplKind` bound stays `CGP-E117`. **Helps:**
   - **A type the program owns:** `` implement `core::error::Error` for `<E>` ``.
-  - **A raiser wired by its bare key,** which an entry beside `open` would conflict with:
+  - **A raiser wired by its bare key,** which conflicts with `open` if kept beside it:
     `` replace `ErrorRaiserComponent: <P>` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `<E>`'s routed to a raiser that formats it through `<Display or Debug>` ``.
-  - **A raiser under `open`:**
-    `` route `<E>` to a raiser that formats it through `<Display or Debug>`, with its entry `@ErrorRaiserComponent.<E>` ``.
+  - **A raiser key redirected,** by `open` or by a `=> @path` entry, to the path `<path>`:
+    `` route `<E>` to a raiser that formats it through `<Display or Debug>`, with its entry `<path>.<E>` ``,
+    where `open` gives `@ErrorRaiserComponent`.
 
   A route help opens with "or" after the impl help, names no provider, and takes `Display` before
   `Debug`. It is left out for a type with neither trait, for a namespace's wiring, and for a source

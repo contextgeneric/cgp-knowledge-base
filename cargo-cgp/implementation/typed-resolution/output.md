@@ -251,8 +251,8 @@ A source error without an error kind (`CGP-E132`) gets
 `` implement `core::error::Error` for `ConfigError` `` for a type of the checked crate. A route
 `help` follows in the form of the context's wiring. A bare key gets
 `` or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug` ``,
-and `open` an entry for the source. The route names no provider, and it needs a formatting trait
-that the solver confirms.
+and a redirect, from `open` or a `=> @path` entry, gets the source's entry under the path it reads.
+The route names no provider, and it needs a formatting trait that the solver confirms.
 
 [The leaves](leaves.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
 name different steps keep none of the step `help`s. A field a builder names that its struct lacks
