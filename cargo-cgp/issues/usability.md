@@ -157,7 +157,8 @@ These errors keep the compiler's output because nothing in the tool starts from 
 
 - **A builder step's method call:** the call-site anchor types the partial record a chain builds and
   walks the step on it. A `UseDyn` component called in a step names the trait object's bound over
-  the partial record's generated type, without saying that a dyn provider is not supported there
+  the partial record's generated type. Its help says that dyn providers are not supported on a
+  partial context
   ([`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs)).
   Chains that end in different partial records, and an initializer whose function needs wiring, keep
   rustc's `E0599`
@@ -256,7 +257,7 @@ reading of the compiler's state the tool does not have:
   [`log_field_generic_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_generic_type_unbounded.rs)).
 - **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
-  not compile, and nothing names `DynGreeter<App>`
+  not compile. Only the tool's error names `DynGreeter<App>`, in its help
   ([`use_dyn_field_of_provider_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs)).
 - **Path entries without the namespace they need:** no lookup reaches `@cgp.core.log` or
   `@cgp.core.error` entries on a context that joins no namespace. The same holds on a context whose

@@ -378,10 +378,22 @@ Under receiver dispatch, the walk's step continues into the payload's own wiring
 the consumer trait ends at ``[CGP-E113] missing wiring for `AreaCalculatorComponent` on `Square` ``,
 and a payload context whose provider lacks a field at
 ``[CGP-E110] missing field `height` on `Square` ``. A disagreeing type ends at a `[CGP-E116]` leaf
-headed `[CGP-E005]`, as
-``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``. The empty
-enum ends at `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a
-`[CGP-E001]` headline.
+headed `[CGP-E005]`. Under argument dispatch, the leaf names the provider the context wires for the
+payload, in place of `UseDispatch`'s inner `UseContext`:
+``associated type `Summary` of `Summarizer` on `SummarizePen` is `u32`, but `String` is required``.
+Its `help` says that dispatch takes `Summary` from the first variant, so `SummarizePen` must give
+`String`. Under receiver dispatch, the enum gives an imported type, as
+``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``, so that
+`help` does not apply. A fieldless variant's payload is `Nil`, which the hops below its step name
+as such. Its missing entry's `help` names the variant and `Nil`'s import, before the wiring `help`.
+The empty enum ends at `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``,
+without a `[CGP-E001]` headline.
+
+A `UseDispatch` or `UseDyn` entry for a component without `#[derive_dispatch]` or `#[derive_dyn]`
+ends at the `[CGP-E115]` leaf. Its `help` adds the attribute to the component's consumer trait. A
+`UseDyn` field whose value lacks the trait `#[derive_dyn]` generates ends at a `[CGP-E117]` leaf.
+Its `help` names the trait object the field must hold, as
+``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``.
 
 ## Resolving it
 
@@ -637,16 +649,20 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a `UseDyn` entry on a context without the field its tag names; `[CGP-E110]` names the field.
 - [`checks/check-trait-failure/field-types/use_dyn_field_of_another_dyn_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_another_dyn_trait.rs):
   a `UseDyn` field holding another component's dyn value; `[CGP-E117]` names the unmet
-  `dyn DynGreeter<App>: DynNotifier<App>`.
+  `dyn DynGreeter<App>: DynNotifier<App>`, with a help that the field must hold
+  `dyn DynNotifier<App>`.
 - [`checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs):
   a `UseDyn` field that holds the consumer trait, `Arc<dyn CanGreet>`; the `[CGP-E117]` leaf names
-  `dyn CanGreet: DynGreeter<App>`.
+  `dyn CanGreet: DynGreeter<App>`, with a help that the field must hold `dyn DynGreeter<App>`.
+- [`checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs):
+  a `UseDyn` field that holds a `u32`; rustc's headline states `u32: Deref`, over the tree, without
+  a help, since the bound's trait is not the generated dyn trait.
 - [`checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs):
   `#[check_providers]` over the providers a `UseDyn` field may hold, one of which reads a field the
   context lacks; `[CGP-E002]` with the field as its root cause.
 - [`checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs):
   `UseDyn` wired for a component without `#[derive_dyn]`; `[CGP-E115]` says it is not a provider of
-  `Greeter`.
+  `Greeter`, with a help to add `#[derive_dyn]` to `CanGreet`.
 - [`checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs):
   the same provider without the check, failing where `AsDyn::<P>::new()` converts to the field's dyn
   type; the tool keeps rustc's `E0277` on `P: Notifier<App>` without a `[CGP-Exxx]` code, rewriting
@@ -668,17 +684,24 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   [`dispatch_receiver_imported_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs):
   a variant's provider that gives `u32` for `Summary`, and a payload whose `Error` is `u8` under an
   enum whose `Error` is `String`; each `E0271` takes `[CGP-E005]` over a `[CGP-E116]` leaf behind
-  the variant's `[CGP-E105]` step.
+  the variant's `[CGP-E105]` step. The first leaf names `SummarizePen`, with the help that dispatch
+  takes `Summary` from the first variant; the second keeps its wiring help alone.
+- [`checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs):
+  `UseDispatch<SummarizeItems>`, whose impls give `Summary` differently for two variants; the leaf
+  names `SummarizeItems`, with the same help.
 - [`checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs):
   an empty enum wired to `UseDispatch` for a trait with an associated type; the tree ends at the
   helper's bound on `Sum![]` (`usability`).
 - [`checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs):
   `UseDispatch` wired for a component without `#[derive_dispatch]`; `[CGP-E115]` says it is not a
-  provider of `Encoder`.
+  provider of `Encoder`, with a help to add `#[derive_dispatch]` to `CanEncode`.
 - [`checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs):
   a fieldless variant whose `Nil` payload the context does not wire; `[CGP-E113]` names
   `@EncoderComponent.Nil` behind the variant's `[CGP-E105]` step, whose hops write the payload as
-  `Product![]`.
+  `Nil`. A help names the variant and `Nil`'s import.
+- [`checks/check-trait-failure/dispatch/dispatch_fieldless_variant_provider_missing_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_provider_missing_entry.rs):
+  a fieldless variant whose `Nil` provider needs `@TaggerComponent.u8`, which the context lacks; the
+  hops below the step write `Nil`, and the help names only the missing entry.
 - [`checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs):
   encoder entries and a `UseDispatch` entry without `open EncoderComponent;`; `[CGP-E113]` reports
   the component as unwired (`usability`).

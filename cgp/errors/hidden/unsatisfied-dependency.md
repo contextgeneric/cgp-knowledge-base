@@ -110,7 +110,8 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
   ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea` ``, which
   the `[CGP-E130]` leaf states. Its help implements the trait for a local payload, holds a foreign
   payload in a payload struct, or gives a fieldless variant a payload struct. A payload with another
-  associated type ends at a `[CGP-E116]` leaf behind the same step.
+  associated type ends at a `[CGP-E116]` leaf behind the same step. Its help says that dispatch
+  takes the type from the first variant, so the payload's impl must give it.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
   `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
 - **A hand-written `DelegateComponent` impl** without `IsProviderFor` beside it, which passes a check but fails every
@@ -192,7 +193,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   the `[CGP-E130]` payload, with a help to implement the trait for it.
 - [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs):
   a `#[cgp_auto_dispatch]` call where two payloads give the trait's associated type different types,
-  leading with `[CGP-E003]` over the `[CGP-E116]` mismatch for the second payload.
+  leading with `[CGP-E003]` over the `[CGP-E116]` mismatch for the second payload, with a help that
+  dispatch takes the type from the first variant.
 - [`hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs):
   a `#[cgp_auto_dispatch]` call whose enum has two payloads without the trait; one `[CGP-E003]`
   headline over both `[CGP-E130]` causes, each behind its variant's `[CGP-E105]` step, and one
@@ -237,7 +239,7 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `App: HasArea`, without the enum impl's data traits.
 - [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs):
   a payload that gives the associated type differently, reached through a generic bound;
-  `[CGP-E005]` over the method-call form's tree.
+  `[CGP-E005]` over the method-call form's tree, with its help.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs):
   a fieldless variant reached through a generic bound; `[CGP-E003]` names the fieldless variant,
   as the method-call form does.

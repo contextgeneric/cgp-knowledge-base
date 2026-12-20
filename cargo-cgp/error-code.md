@@ -726,7 +726,9 @@ These codes are the root causes:
   no provider for a component, or terminates no namespace path. **Helps:** a near miss first,
   `` a similar key exists in the wiring of `<Ctx>`: `<key>` ``, then
   `` wire `<key>` to a provider in the wiring of `<Ctx>` ``. A path holding a reference or an erased
-  lifetime gets no entry `help`, since the reader could not paste it.
+  lifetime gets no entry `help`, since the reader could not paste it. A path that ends in `Nil`
+  below a dispatch step to a fieldless variant gets a `help` before the wiring one:
+  ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``.
 - **`CGP-E114`: missing dispatch entry.** `` missing entry for `<key>` in provider `<T>` ``: the sibling of
   `CGP-E113` for a table that is not the context: an
   [aggregate provider](../cgp/concepts/aggregate-providers.md), including a table a `Key -> Table` entry
@@ -747,12 +749,26 @@ These codes are the root causes:
     ``dispatch with `open AreaCalculatorComponent;` and one `@AreaCalculatorComponent.Shape: <provider>` entry per type, in place of `UseDelegate<AreaTable>` ``.
   - **A provider of other components,** confirmed for the same context:
     ``` `SayBye` provides `Farewell`: wire it under `FarewellComponent`, or wire a provider of `Greeter` here ```.
+  - **`UseDispatch` or `UseDyn` on a component without its attribute:** the attribute that
+    implements the provider trait for that provider, on the component's consumer trait:
+    ``add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` ``,
+    or ``add `#[derive_dyn]` to `CanGreet` ``.
 - **`CGP-E116`: associated type mismatch.** The leaf face of `CGP-E005`, with the same wording.
+  Below a dispatch step, the leaf names what gives the variant's type: the provider the context
+  wires for the payload, in place of `UseDispatch`'s inner `UseContext`, or the payload's own impl
+  under `#[cgp_auto_dispatch]`. **Help:**
+  ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
+  ``… so make `Square`'s impl of `HasUnit` give `&str` ``.
 - **`CGP-E117`: ordinary trait bound.** `` the trait bound `<S: Trait>` is not satisfied ``: the compiler's
   wording, with an empty CGP list written `Product![]` where the compiler prints `Nil`. When rustc's headline
   already states the bound, the tool keeps it, and the note carries the tree alone. A bare owned
   `#[implicit]` read of a field that is not `Copy` reads as `CGP-E131` instead, and a
-  `#[cgp_auto_dispatch]` payload without its trait as `CGP-E130`.
+  `#[cgp_auto_dispatch]` payload without its trait as `CGP-E130`. **Help,** for the bound of a
+  `UseDyn` component on its field's value, when the bound's trait is the one `#[derive_dyn]`
+  generates:
+  ``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``.
+  On a builder's partial context it reads
+  ``dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set``.
 - **`CGP-E118`: field already set.** `` field `<f>` of `<T>` is already set ``: a builder operation needs the
   field unset, as a second `build_field`, a second merge source, or a second builder step does.
   **Help:** `` remove one of the steps that set `<f>`: `<a>` or `<b>` ``, when at least two builder

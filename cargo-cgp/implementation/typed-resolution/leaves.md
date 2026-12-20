@@ -154,6 +154,34 @@ blanket impl
 ([`auto_dispatch_recursive_box_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs),
 [`auto_dispatch_foreign_payload_missing_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs)).
 
+The help facts of three other leaves come from the hop above them, in `resolve/classify/fix/`:
+
+- **A `UseDyn` component's bound:** an ordinary bound under `UseDyn<Tag>`'s impl, whose trait has an
+  impl for `AsDyn`, is the field's value lacking the trait `#[derive_dyn]` generates. Its `help`
+  names the field and that trait. The impl's other bounds, such as the value's `Deref`, get none
+  ([`use_dyn_field_of_consumer_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs),
+  [`use_dyn_field_without_deref`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs)).
+  On a partial value's context, the `help` says that dyn providers are not supported there, since
+  the field's trait object is over the struct
+  ([`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs)).
+- **A dispatched variant's associated type:** a projection mismatch directly below a dispatch walk's
+  step names what gives the type. Under `#[derive_dispatch]`, `UseDispatch`'s inner `UseContext`
+  becomes the provider the context wires for the payload. The search follows the impls' clauses of
+  the provider trait or its consumer to the first local type in the provider's position, and a
+  failed search keeps `UseContext` without a `help`
+  ([`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs),
+  [`dispatch_inner_provider_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs)).
+  Under `#[cgp_auto_dispatch]`, the payload's impl of the dispatched trait gives it. Any other
+  trait's type comes from the enum, such as a payload's `HasErrorType` under receiver dispatch, so
+  it gets no dispatch `help`
+  ([`dispatch_receiver_imported_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs)).
+- **A core provider without its attribute:** a `[CGP-E115]` leaf for `UseDispatch` or `UseDyn<Tag>`
+  names the component's consumer trait, which lacks `#[derive_dispatch]` or `#[derive_dyn]`. The
+  leaf arises only for a provider with no impl of the trait, so a component with the attribute
+  never reaches it
+  ([`use_dispatch_without_derive_dispatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs),
+  [`use_dyn_without_derive_dyn`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs)).
+
 ## The wiring-without-`IsProviderFor` leaf
 
 The one scaffolding bound that can itself be the cause is the context's own `IsProviderFor`. The

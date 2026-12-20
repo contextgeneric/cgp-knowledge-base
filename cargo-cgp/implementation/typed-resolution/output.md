@@ -222,6 +222,26 @@ that `#[cgp_auto_dispatch]` calls each variant's payload. A foreign payload and 
 each get a payload struct named after the variant instead. An impl for the foreign type or for
 `Nil` would conflict with the macro's blanket impl.
 
+Four leaves gain a `help` from the hop above them, as [the leaves](leaves.md#the-leaf-shapes)
+describe:
+
+- **A core provider without its attribute** (`CGP-E115`): `UseDispatch` or `UseDyn<Tag>` on a
+  component that lacks the attribute gets
+  ``add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` ``,
+  or `` add `#[derive_dyn]` to `CanGreet` ``.
+- **A `UseDyn` field's value** (`CGP-E117`) gets
+  ``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``,
+  or on a partial context
+  ``dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set``.
+- **A dispatched variant's associated type** (`CGP-E116`) gets
+  ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
+  ``make `Square`'s impl of `HasUnit` give `&str` `` for a payload's impl.
+- **A fieldless variant's missing `Nil` entry** (`CGP-E113`) gets
+  ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``,
+  before the wiring `help`.
+
+Each of these facts stays only when every route to the cause names the same one.
+
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
 as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It
 also offers `#[implicit(CloneField)]`, with its `use`, when the solver confirms `Clone`.

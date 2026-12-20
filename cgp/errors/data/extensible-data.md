@@ -444,7 +444,8 @@ These fixtures pin the class, one group per shape:
   builder in words, without a step help.
 - [`data/extensible-data/builder_step_use_dyn_on_partial.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs):
   a step that calls a `UseDyn` component after building its field; `[CGP-E051]` names the trait
-  object's unmet `DynGreeter` bound over the partial record (`usability`).
+  object's unmet `DynGreeter` bound over the partial record, with a help that dyn providers are not
+  supported on a partial context (`usability`).
 - [`data/extensible-data/builder_step_mixed_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_mixed_causes.rs):
   a step whose source reads an unset field and needs a component the target lacks. The causes
   differ in kind, so the `[CGP-E051]` headline keeps the class sentence with its count of causes.
