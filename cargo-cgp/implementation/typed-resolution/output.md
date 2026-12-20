@@ -211,8 +211,8 @@ field:
   ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
 
 [The leaves](leaves.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
-name different steps keep no step `help`. A field a builder names that its struct lacks gets none
-either, since a merge can still leave another field unset.
+name different steps keep none of the step `help`s. A field a builder names that its struct lacks
+gets none either, since a merge can still leave another field unset.
 
 ## Emitting the transformed diagnostic
 

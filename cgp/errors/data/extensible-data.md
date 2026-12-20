@@ -259,9 +259,9 @@ An unset field gets a `help` naming each builder step that sets it, as
 only when at least two steps set it:
 ``remove one of the steps that set `config`: `build_config` or `build_other_config` ``. A field
 step sets the field that its marker names, with the type of its value. A record step sets each
-field of its record. The `help` for an unset field leaves out the step whose own call fails, since
-that step cannot run first. It also leaves out an initializer, which starts a build, and a
-program's own trait over `BuildField`, which carries no marker.
+field of its record. The `help` for an unset field leaves out the step whose own call fails, which
+cannot run first. The `help` also leaves out an initializer, which starts a build. A program's own
+trait over `BuildField` lacks a marker, so none of the `help`s names it either.
 
 ## Resolving it
 
@@ -416,8 +416,8 @@ These fixtures pin the class, one group per shape:
   the same after a `?` on a fallible step.
 - [`data/extensible-data/builder_module_step_reads_own_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs):
   a module step whose module also reads the field it builds;
-  ``[CGP-E051] field `config` of `App` is not set``, without a step help, since the only step that
-  sets `config` is the one whose call fails.
+  ``[CGP-E051] field `config` of `App` is not set``, without a step help: the only step that sets
+  `config` is `build_default_config`, whose own call fails.
 - [`data/extensible-data/builder_step_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs):
   a step whose source needs a component the record does not wire. The partial record's lookup
   forwards to `App`, and ``[CGP-E051] missing wiring for `AuditorComponent` on `App` `` names the
@@ -432,7 +432,7 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/builder_step_mixed_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_mixed_causes.rs):
   a step whose source reads an unset field and needs a component the target lacks. The causes
   differ in kind, so the `[CGP-E051]` headline keeps the class sentence with its count of causes.
-  The unset field reads as `[CGP-E119]`, without a step help, since no step sets it.
+  The unset field reads as `[CGP-E119]`, without a step help, since none of the steps sets it.
 - [`data/extensible-data/extractor_consumer_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs):
   a consumer called on an enum's extractor, whose enum does not wire it. The extractor forwards to
   `Shape`, and ``[CGP-E001] missing wiring for `DescriberComponent` on `Shape` `` names the entry.

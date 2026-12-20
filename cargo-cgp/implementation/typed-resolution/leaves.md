@@ -83,14 +83,14 @@ list holds each local trait with a builder-step marker that sets the field:
 - **A record step:** its record holds a field of that name and type
   ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs),
   [`builder_steps_set_an_unset_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_set_an_unset_field.rs)).
-- **Left out:** an initializer, whose method takes no receiver since it starts a build; a
-  composite, which names no field; and a program's own trait over `BuildField`, which carries no
-  marker
+- **Left out:** an initializer, whose method lacks a receiver because it starts a build; a
+  composite, whose marker lacks a field's tag or a record; and a program's own trait over
+  `BuildField`, which lacks a marker
   ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
 
-A step is listed when its value or record field holds a type parameter, whose type cannot be
-compared. A walk whose seed is itself a builder step leaves that step out of each unset field's
-list in `compute_leaves`, because the step's own call is the one that fails
+A step is also listed when its value or record field holds a type parameter, a type that cannot be
+compared. When the walk's seed is itself a builder step, `compute_leaves` leaves that step out of
+each unset field's list. The step's own call fails, so the step cannot set the field first
 ([`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs)).
 The fixtures are in
 [`data/extensible-data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/data/extensible-data).
