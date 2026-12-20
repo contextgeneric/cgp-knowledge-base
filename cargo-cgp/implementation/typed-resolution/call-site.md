@@ -87,10 +87,11 @@ Every anchor reads an expression's type through one expression typer, `ExprTyper
 the type that typeck would give the expression, before any coercion. It reads a part it cannot type
 as a fresh inference variable of its caller's context, so the caller folds that part into a
 placeholder or declines. It follows a binding to its annotation, its initializer, its parameter's
-written type, or the tuple-struct or tuple-variant pattern that binds it (`Err(remainder)`). A path
+written type, or the tuple-struct or tuple-variant pattern that binds it (`Err(remainder)`), and a
+`ref` binding takes a reference to that type. A path
 or struct literal names its type, with each generic argument it leaves out taken from its fields'
-values. A call takes its callee's declared output, with the turbofish and the arguments unified
-into the callee's parameters, so `Err::<u32, _>(ConfigError { line: 3 })` reads as
+values. A call takes its callee's declared output, normalized, with the turbofish and the
+arguments unified into the callee's parameters, so `Err::<u32, _>(ConfigError { line: 3 })` reads as
 `Result<u32, ConfigError>`. A value whose path leaves a parameter out takes it from the values,
 never from the parameter's default, as typeck does. The typer also reads references, the
 dereference of a reference or a `Box`, tuples, arrays, repeat expressions, blocks, and the `T` of a

@@ -378,7 +378,9 @@ These fixtures pin the class, one group per shape:
   the same enum reached through a generic bound, with an array argument; `[CGP-E003]` over the two
   `[CGP-E123]` causes, with the derive `help`; and
   [`auto_dispatch_missing_derive_repeat_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_repeat_generic_bound.rs),
-  the same with a repeat expression.
+  the same with a repeat expression; and
+  [`auto_dispatch_missing_derive_ref_binding_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_ref_binding_generic_bound.rs),
+  with a `ref` binding.
 - [`data/extensible-data/auto_dispatch_struct_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs):
   a `#[cgp_auto_dispatch]` enum with a struct-like variant; `#[derive(CgpData)]` rejects it, naming
   the variant and a payload struct as the fix, and the call's follow-on `[CGP-E003]` asks for the

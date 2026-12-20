@@ -310,6 +310,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   field on `App<u32>`, the argument taken from the field's value; and
   [`call_site_defaulted_struct_literal_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_defaulted_struct_literal_receiver.rs),
   whose parameter's default the literal's field overrides, as `App<u64>`.
+- [`hidden/unsatisfied-dependency/call_site_projection_output_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_projection_output_receiver.rs):
+  a call on a generic function's result whose output is a projection; `[CGP-E003]` names the missing
+  field on `App`, the projection normalized.
 - [`hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs):
   a handler call whose tuple input holds a unit variant, signed literals, and a tuple-struct
   constructor's call; `[CGP-E001]` names the missing field behind the branch.
