@@ -756,7 +756,7 @@ These codes are the root causes:
 - **`CGP-E116`: associated type mismatch.** The leaf face of `CGP-E005`, with the same wording.
   Below a dispatch step, the leaf names what gives the variant's type: the provider the context
   wires for the payload, in place of `UseDispatch`'s inner `UseContext`, or the payload's own impl
-  under `#[cgp_auto_dispatch]`. **Help:**
+  under `#[cgp_auto_dispatch]` and under receiver dispatch. **Help:**
   ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
   ``… so make `Square`'s impl of `HasUnit` give `&str` ``.
 - **`CGP-E117`: ordinary trait bound.** `` the trait bound `<S: Trait>` is not satisfied ``: the compiler's

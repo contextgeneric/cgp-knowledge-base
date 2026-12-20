@@ -382,12 +382,14 @@ headed `[CGP-E005]`. Under argument dispatch, the leaf names the provider the co
 payload, in place of `UseDispatch`'s inner `UseContext`:
 ``associated type `Summary` of `Summarizer` on `SummarizePen` is `u32`, but `String` is required``.
 Its `help` says that dispatch takes `Summary` from the first variant, so `SummarizePen` must give
-`String`. Under receiver dispatch, the enum gives an imported type, as
-``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``, so that
-`help` does not apply. A fieldless variant's payload is `Nil`, which the hops below its step name
-as such. Its missing entry's `help` names the variant and `Nil`'s import, before the wiring `help`.
-The empty enum ends at `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``,
-without a `[CGP-E001]` headline.
+`String`. Under receiver dispatch, the leaf names the payload's own impl, as `Pen`'s impl of
+`CanSummarize`, with the same `help`. An imported type such as `Error` belongs to the enum instead,
+as ``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``, so the
+first-variant `help` does not apply to it. A fieldless variant's payload is `Nil`, which the hops
+below its step name as such. Its missing entry's `help` names the variant and `Nil`'s import,
+before the wiring `help`. The empty enum ends at
+`` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
+headline.
 
 A `UseDispatch` or `UseDyn` entry for a component without `#[derive_dispatch]` or `#[derive_dyn]`
 ends at the `[CGP-E115]` leaf. Its `help` adds the attribute to the component's consumer trait. A
@@ -692,6 +694,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs):
   a payload wired to an aggregate provider whose own entry gives `u32`; the leaf names that entry's
   `SummarizePen` rather than the aggregate.
+- [`checks/check-trait-failure/dispatch/dispatch_receiver_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_associated_type_mismatch.rs):
+  an enum context whose payloads' own impls give `Summary` differently; the leaf names `Pen`'s
+  impl of `CanSummarize`, with the first-variant help.
 - [`checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs):
   an empty enum wired to `UseDispatch` for a trait with an associated type; the tree ends at the
   helper's bound on `Sum![]` (`usability`).
