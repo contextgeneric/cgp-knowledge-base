@@ -163,7 +163,8 @@ These errors keep the compiler's output because nothing in the tool starts from 
   [`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs),
   [`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs),
   [`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs),
-  [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs)).
+  [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs),
+  [`builder_step_mixed_causes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_mixed_causes.rs)).
   A `UseDyn` component called in a step names the trait object's bound, without saying that a dyn
   provider is not supported there. A step that reads a set field as the wrong type writes the
   field's type unnormalized

@@ -414,6 +414,11 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/builder_step_use_dyn_on_partial.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs):
   a step that calls a `UseDyn` component after building its field; `[CGP-E051]` names the trait
   object's unmet `DynGreeter` bound over the partial record (`usability`).
+- [`data/extensible-data/builder_step_mixed_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_mixed_causes.rs):
+  a step whose source reads an unset field and needs a component the target lacks; the causes
+  differ in kind, so the `[CGP-E051]` headline keeps the class sentence, which names the step and
+  the builder in words with the count of causes; the unset field reads as a missing `HasField`
+  derive (`usability`).
 - [`data/extensible-data/cgp_builder_composite_field_set_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/cgp_builder_composite_field_set_twice.rs):
   a `#[cgp_builder]` composite whose chain sets `config`, called on a builder that holds it;
   ``[CGP-E051] field `config` of `App` is already set``, through the composite's chain.
