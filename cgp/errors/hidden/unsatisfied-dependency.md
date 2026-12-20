@@ -215,8 +215,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a provider that requires the trait of a struct context; the chain ends at `[CGP-E117]` on
   `App: HasArea`, without the enum impl's data traits.
 - [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs):
-  a payload that gives the associated type differently, reached through a generic bound; rustc's
-  `E0271` kept (`usability`).
+  a payload that gives the associated type differently, reached through a generic bound;
+  `[CGP-E005]` over the method-call form's tree.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs):
   a fieldless variant reached through a generic bound; the tree under rustc's headline, without a
   code there (`usability`).

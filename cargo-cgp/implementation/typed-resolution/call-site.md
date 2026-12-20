@@ -274,7 +274,7 @@ plainly unless it carries wiring.
 
 ## Calls to a provider's own method
 
-The provider-call anchor, tried ninth, reads a call through a provider's own path, which asserts the
+The provider-call anchor, tried tenth, reads a call through a provider's own path, which asserts the
 provider trait as a `#[check_providers]` entry does. So it seeds the provider obligation and gives
 the provider class `[CGP-E002]`. Candidates are the CGP provider traits in scope that declare a
 function of the name. Every argument is an input, and a binding is typed through it, so a matcher's
@@ -304,9 +304,9 @@ error[E0599]: [CGP-E002] `Increment` implements `Computer` only with `Input = u8
 
 ## Bounds of a called generic function
 
-The bound-call anchor, tried tenth and gated to `E0277`, reads a call to a free generic function by
-path, whose own `where` bound the context fails. Nothing in such a call invokes the trait, so no
-receiver carries the context and no span names the trait:
+The bound-call anchor, tried eleventh and gated to `E0277` and `E0271`, reads a call to a free
+generic function by path, whose own `where` bound the context fails. Nothing in such a call invokes
+the trait, so no receiver carries the context and no span names the trait:
 
 ```rust
 fn fail<Context: CanRaiseError<String>>() -> Context::Error {
@@ -326,6 +326,13 @@ It comes before the by-blanket-trait anchor because rustc's notes name a trait d
 and the tree should start at the bound the call requires
 ([`consumer_bound_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_bound_call.rs)).
 It reads no method's own bound, which is a [boundary](overview.md#boundaries).
+
+The bound can also fail on an associated type that its impl constrains, which rustc reports as an
+`E0271`. A `#[cgp_auto_dispatch]` trait's associated type that one payload gives differently is
+the case: `units<T: HasUnit>` called on `Shape` gets the method-call form's tree, through the
+dispatch of `unit` to `Square`, under ``[CGP-E005] associated type `Unit` of `HasUnit` on `Square`
+is `u32`, but `&str` is required``
+([`auto_dispatch_associated_type_mismatch_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs)).
 
 ## Further reading
 

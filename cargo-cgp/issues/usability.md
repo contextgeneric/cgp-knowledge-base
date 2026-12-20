@@ -293,11 +293,9 @@ reading of the compiler's state the tool does not have:
   [`auto_dispatch_impl_for_nil`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs),
   [`auto_dispatch_impl_for_foreign_payload`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs),
   [`auto_dispatch_impl_on_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs)).
-- **A `#[cgp_auto_dispatch]` trait reached through a generic bound:** a payload's mismatched
-  associated type keeps rustc's `E0271`. A fieldless variant's tree prints under rustc's headline
-  without a code, where the method-call form gets the tool's headline
-  ([`auto_dispatch_associated_type_mismatch_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs),
-  [`auto_dispatch_fieldless_variant_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs)).
+- **A `#[cgp_auto_dispatch]` trait reached through a generic bound:** a fieldless variant's tree
+  prints under rustc's headline without a code, where the method-call form gets the tool's headline
+  ([`auto_dispatch_fieldless_variant_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs)).
 - **A borrowing enum under `#[cgp_auto_dispatch]`:** a call on an enum that borrows its payload's
   data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
   implies. Nothing names the fix, a receiver borrowed for a lifetime the trait declares

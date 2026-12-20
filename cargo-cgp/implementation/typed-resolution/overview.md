@@ -198,7 +198,7 @@ behavior. A blank gate takes any candidate:
 | Dispatch call | A call through a `#[cgp_auto_dispatch]` trait that the probe did not find | The "no method named" `E0599` only |
 | Data call | A call to an extensible-data operation | Also the data-call shapes |
 | Provider call | A provider trait's method called through the provider's own path | |
-| Bound call | A generic function's own bound the context fails | `E0277` only |
+| Bound call | A generic function's own bound the context fails | `E0277` and `E0271` only |
 | By blanket trait | A blanket trait required as a bound elsewhere | `E0277` only |
 | Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | `E0277` only |
 
