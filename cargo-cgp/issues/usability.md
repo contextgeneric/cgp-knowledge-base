@@ -276,13 +276,6 @@ reading of the compiler's state the tool does not have:
   rustc's `E0119` against `@ComputerComponent.<Code> Code.Square`. The check's near-miss help names
   the short key. Neither error says that the key lacks a segment for `Code`
   ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs)).
-- **A `#[cgp_auto_dispatch]` impl beside the blanket impl:** an impl of the trait for `Nil`, for a
-  foreign payload, or for the enum itself keeps rustc's `E0119`. None of these errors says to give
-  the variant a payload struct, to hold the foreign type in a local one, or that the macro
-  implements the trait for the enum
-  ([`auto_dispatch_impl_for_nil`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs),
-  [`auto_dispatch_impl_for_foreign_payload`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs),
-  [`auto_dispatch_impl_on_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs)).
 - **A borrowing enum under `#[cgp_auto_dispatch]`:** a call on an enum that borrows its payload's
   data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
   implies. Nothing names the fix, a receiver borrowed for a lifetime the trait declares

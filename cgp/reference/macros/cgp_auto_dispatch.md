@@ -298,7 +298,9 @@ impl HasArea for u64 {
 This rules out an enum with a variant that has no fields, whose payload is CGP's own `Nil`, for
 which the same error's notes name `Nil`. Such an enum is dispatched with
 `#[derive_dispatch]` and `UseDispatch` instead, which a crate can serve for `Nil` because the
-provider is its own.
+provider is its own. `cargo cgp check` reports each of these conflicts as
+[`[CGP-E023]`](../../../cargo-cgp/error-code.md#cgp-e023-an-impl-beside-a-cgp_auto_dispatch-blanket-impl),
+with the fix for the impl's type.
 
 **A missing variant impl is reported through `HasFields`.** Omitting the impl for one payload, say
 `Rectangle`, fails where the enum's method is called with

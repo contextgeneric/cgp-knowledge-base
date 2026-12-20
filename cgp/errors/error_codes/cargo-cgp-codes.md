@@ -34,6 +34,7 @@ families, so a class document's code can be placed by its number:
 | `CGP-E015` to `CGP-E019`, `CGP-E060` | A structural mistake in a check table or a wiring entry |
 | `CGP-E020`, `CGP-E021` | An `E0275` overflow of a wiring lookup that never ends |
 | `CGP-E022` | An orphan-rule namespace registration |
+| `CGP-E023` | A hand-written impl beside a `#[cgp_auto_dispatch]` trait's blanket impl |
 | `CGP-E030` to `CGP-E039` | A mistake in what a macro was given |
 | `CGP-E040` to `CGP-E044` | A wiring key, value, or path type that does not resolve |
 | `CGP-E050`, `CGP-E051` | A failed extensible-data operation, and a builder step that cannot run |
@@ -51,7 +52,8 @@ example, [check-trait-failure](../checks/check-trait-failure.md) is stamped `[CG
 `[CGP-E002]` for a `#[check_providers]` entry, `[CGP-E003]` for a wrapper or blanket trait) with a
 `root cause:` tree whose leaf is `[CGP-E110]` (missing field) or `[CGP-E111]` (underived), or
 `[CGP-E060]` for a check that names no parameters; the
-[conflicting-wiring](../wiring/conflicting-wiring.md) family maps to `[CGP-E010]`–`[CGP-E016]`; and
+[conflicting-wiring](../wiring/conflicting-wiring.md) family maps to `[CGP-E010]`–`[CGP-E016]` and
+`[CGP-E023]`; and
 [wiring-cycle](../wiring/wiring-cycle.md) maps to `[CGP-E020]` for a cycle and `[CGP-E021]` for a
 lookup that grows. Three lowering classes take the macro-mistake block:
 [undeclared dependency](../lowering/undeclared-dependency.md) maps to `[CGP-E030]`, `[CGP-E031]`,

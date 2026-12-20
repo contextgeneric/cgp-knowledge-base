@@ -36,7 +36,7 @@ The headline codes come in family blocks of ten, and the block says how the tool
 | --- | --- | --- |
 | `CGP-E001` to `CGP-E009` | A trait the context cannot use | The [typed resolver](implementation/typed-resolution/overview.md), with a `root cause:` note over the chain |
 | `CGP-E010` to `CGP-E019` | Conflicting wiring and structural mistakes | The generated items at the caret; rustc's carets show the colliding entries |
-| `CGP-E020` to `CGP-E029` | Endless lookups and the orphan rule | A walk of the lookup, or the impl at the caret |
+| `CGP-E020` to `CGP-E029` | Endless lookups and coherence | A walk of the lookup, or the impls at the carets |
 | `CGP-E030` to `CGP-E039` | Macro input mistakes | The generated item holding the failing token |
 | `CGP-E040` to `CGP-E049` | Unresolved wiring names | The name's position in the wiring, read once name resolution is over |
 | `CGP-E050` to `CGP-E059` | Extensible data | The typed resolver |
@@ -295,6 +295,30 @@ for `CGP-E060`.
   For a re-open,
   `` to extend a foreign namespace, define a new local namespace that inherits it: `cgp_namespace! { new MyNamespace: <Namespace> { … } }` ``.
 - **Class:** [orphan-rule violation](../cgp/errors/wiring/orphan-rule.md).
+
+### `CGP-E023`: an impl beside a `#[cgp_auto_dispatch]` blanket impl
+
+- **Message:**
+  `` [CGP-E023] `#[cgp_auto_dispatch]` implements `<Trait>` for every extensible type, so the impl for `<Type>` overlaps it ``,
+  with rustc's two carets kept.
+- **Means:** the program implements a `#[cgp_auto_dispatch]` trait by hand for a type that the
+  macro's blanket impl covers or may come to cover: `Nil`, the payload of a fieldless variant; a
+  foreign payload such as `String`, whose crate may make it extensible; or the extensible enum
+  itself.
+- **From:** an `E0119` between two local impls of the trait, one of them bounded by the trait's
+  dispatch walk, as the macro's blanket impl is. A conflict between two impls the program wrote
+  keeps rustc's error.
+- **Note:** for `Nil` or a foreign type,
+  `` `<Type>` belongs to another crate, which may make it an extensible type in a later version ``;
+  for the enum,
+  `` `<Type>` is an extensible type, so the macro already implements `<Trait>` for it by calling each variant's payload ``.
+- **Fix (in the `help`):** for `Nil`,
+  `` give each fieldless variant a local payload struct, and implement `<Trait>` for that struct, or dispatch the enum with `#[derive_dispatch]` ``;
+  for a foreign payload,
+  `` hold `<Type>` in a local payload struct, and implement `<Trait>` for that struct, or dispatch the enum with `#[derive_dispatch]` ``;
+  for the enum,
+  `` remove the impl for `<Type>`, or use `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads' ``.
+- **Class:** [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md).
 
 ### `CGP-E030`: trait used but not declared
 

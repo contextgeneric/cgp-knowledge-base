@@ -47,7 +47,9 @@ by keying one code on its own beside keys for the same code, or for every code, 
 The same shape appears with an `open` header colliding with an explicit mapping, a `@`-path
 duplicated under a `namespace` header, a duplicate `cgp_namespace!` entry, a
 `#[cgp_component]`-derived marker clashing with a hand-declared type, a duplicate `#[default_impl]`
-key, or a duplicate `check_components!` entry.
+key, or a duplicate `check_components!` entry. A hand-written impl of a `#[cgp_auto_dispatch]`
+trait overlaps the macro's blanket impl in the same way, when the impl is for `Nil`, for a foreign
+payload, or for the extensible enum itself.
 
 Two namespace collisions that also produce `E0119` are documented separately, because their mistake
 is not a duplicate declaration but a namespace usage: two blanket forwardings that overlap (joining
@@ -174,6 +176,17 @@ the tables come from different macros. The two carets are labelled as the first 
 table, and a `help:` names the merge or the `#[check_trait(...)]` rename, and only the rename for
 tables of different macros.
 
+A hand-written impl of a `#[cgp_auto_dispatch]` trait beside the macro's blanket impl becomes
+**`[CGP-E023]`**:
+`` [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Nil` overlaps it ``.
+Both carets stay, and a `note:` says why the impl overlaps. For `Nil` or a foreign type such as
+`String`, the note says that the type's own crate may make it extensible later. For the enum, it
+says that the macro already implements the trait by calling each variant's payload. A `help:`
+names the fix for that type, as [Resolving it](#resolving-it) lists. The tool takes the conflict
+only when one of the two impls at the carets is bounded by a dispatch walk, so two impls the program
+wrote keep rustc's `E0119`
+([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs)).
+
 One form in this class is a **pass-through** that `cargo-cgp` does not rewrite: the other `E0428`
 name clashes (`duplicate_component_name`, `duplicate_provider_name`) keep `rustc`'s uncoded `E0428`,
 because it already points precisely at the two definitions, and so does a check table whose derived
@@ -197,6 +210,15 @@ add a `#[check_trait(Name)]` to one. The namespace collisions split off above ha
 remedies (inheriting rather than joining several namespaces, or overriding only a path the namespace
 leaves unbound) covered in [overlapping namespace forwarding](namespace-forwarding-conflict.md) and
 [namespace override conflict](namespace-override-conflict.md).
+
+For an impl beside a `#[cgp_auto_dispatch]` blanket impl, the fix follows the impl's type:
+
+- **`Nil`:** give each fieldless variant a local payload struct, and implement the trait for that
+  struct, or dispatch the enum with `#[derive_dispatch]`.
+- **A foreign payload:** hold the type in a local payload struct, and implement the trait for that
+  struct, or dispatch the enum with `#[derive_dispatch]`.
+- **The enum:** remove the impl, since the macro already implements the trait for the enum, or use
+  `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads'.
 
 ## Backing fixtures
 
@@ -292,6 +314,16 @@ headline. The conflicts `cargo-cgp` rewrites:
   two `delegate_and_check_components!` tables for one context, and a table of each macro given one
   `#[check_trait]` name, each `[CGP-E016]` naming the macros the tables were written with.
 
+- [`wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs):
+  a `#[cgp_auto_dispatch]` trait implemented for `Nil`, the payload of a fieldless variant;
+  `[CGP-E023]` with the payload-struct help.
+- [`wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs):
+  the same conflict for a foreign payload, `String`; `[CGP-E023]` with the local-payload help.
+- [`wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs) and
+  [`wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs):
+  a hand-written impl of the trait on the enum, which the macro already implements, after the trait
+  and before it in source order; `[CGP-E023]` with the help to remove the impl.
+
 The two namespace collisions that are *not* duplicate declarations live with their own classes:
 `override_registered_path.rs`, `inherited_override_conflict.rs`, and `for_loop_prefixed_key.rs`
 under [namespace override conflict](namespace-override-conflict.md), and `for_loop_bare_key.rs` and
@@ -324,14 +356,6 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
   an enum input of a computer keyed as `@ComputerComponent.Shape`, without its `Code` segment;
   rustc's `E0119` against `@ComputerComponent.<Code> Code.Square` is kept, and the check's near-miss
   help names the short key (`usability`).
-- [`wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs):
-  a `#[cgp_auto_dispatch]` trait implemented for `Nil`, which conflicts with the macro's blanket
-  impl; rustc's `E0119` with its upstream notes kept (`usability`).
-- [`wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs):
-  the same conflict for a foreign payload, `String` (`usability`).
-- [`wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs):
-  a hand-written impl of the trait on the enum, which the macro already implements; rustc's `E0119`
-  without a note kept (`usability`).
 
 ## Related
 

@@ -26,7 +26,7 @@ this order, from `transform_with` in
 
 1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a provider trait named in `#[uses]`: [a wrong component half](#reshaping-a-wrong-component-half) and [an unresolved wiring name](#reshaping-an-unresolved-wiring-name).
 2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring key: [an unresolved wiring name](#reshaping-an-unresolved-wiring-name).
-3. [A duplicate-key conflict](#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](#reshaping-an-orphan-rule-namespace-registration).
+3. [A duplicate-key conflict](#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](#reshaping-an-orphan-rule-namespace-registration), then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](#reshaping-an-impl-beside-a-cgp_auto_dispatch-blanket-impl).
 4. A method two `#[cgp_auto_dispatch]` traits share, then the other [structural mistakes](#reshaping-a-structural-mistake).
 5. An undeclared trait, then a composite step called out of order, then an unimported inner provider: [an undeclared dependency](#reshaping-an-undeclared-dependency). Then [a getter's owned return](#reshaping-a-getters-owned-return).
 6. [A provider impl written without its macro](#reshaping-a-provider-impl-written-without-its-macro).
@@ -275,6 +275,41 @@ The key prints by its own name, for the reason the `E0207` detectors do: an `E02
 in its message, so nothing has printed one with trimmed paths yet. The impl's own machinery parameter
 says which fix to word
 ([`wiring/orphan-rule/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring/orphan-rule)).
+
+## Reshaping an impl beside a `#[cgp_auto_dispatch]` blanket impl
+
+`#[cgp_auto_dispatch]` implements its trait for every extensible type through one blanket impl. A
+hand-written impl of the trait for `Nil`, for a foreign payload such as `String`, or for the
+extensible enum therefore overlaps it, and rustc reports an `E0119`. Its carets point at the trait's
+name, where the macro spans its blanket impl, and at the program's impl. Its notes say only that an
+upstream crate may implement `HasFields` and `HasExtractorRef` for the type, and nothing names the
+macro or a fix. The reshape `[CGP-E023]` names the macro and the type, keeps both carets, replaces
+the notes with one that says why the impl overlaps, and adds the fix for that type.
+
+**Both impls are named by `DefId`.** The stage runs after the duplicate-key and orphan stages.
+Those stages decline the conflict, since neither impl is a wiring entry or a namespace registration.
+The detector, `classify_auto_dispatch_overlap`, takes the two local impls whose spans the carets
+cover. One must be bounded by a dispatch walk, as the macro's blanket impl is and an impl the
+program writes never is. It does not depend on which impl comes first in source order
+([`auto_dispatch_impl_before_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs)).
+Two impls the program wrote, such as its own blanket impl over `HasFields` beside an impl for an
+extensible enum, keep rustc's error
+([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs)).
+
+**The fix follows the impl's `Self`,** a struct, an enum, or a union, which the detector reads in
+this order:
+
+- **`Nil`,** by `DefId` in `cgp-base-types`: the payload of a fieldless variant, which takes a local
+  payload struct
+  ([`auto_dispatch_impl_for_nil`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs)).
+- **A type of the checked crate:** the extensible enum, which the macro already implements the trait
+  for, so the help removes the impl
+  ([`auto_dispatch_impl_on_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs)).
+- **Any other type:** a foreign payload, which a local payload struct holds
+  ([`auto_dispatch_impl_for_foreign_payload`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs)).
+
+Each fix also offers `#[derive_dispatch]`, whose context can wire a provider for any payload. An
+impl whose `Self` is another kind of type, such as a reference or a tuple, keeps rustc's error.
 
 ## Reshaping an undeclared dependency
 
