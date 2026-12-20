@@ -21,9 +21,11 @@ naming the trait off its `DefId`, so it stays exact when two components share a 
 | `[CGP-E004]` | An `E0271` traced to a `HasField` projection | none: the cause is the headline |
 | `[CGP-E005]` | An `E0271` traced to any other associated type | none: the cause is the headline |
 | `[CGP-E050]` | A call to an extensible-data operation | as `[CGP-E003]` |
+| `[CGP-E051]` | A call to a builder step | `` the builder step `S` cannot run on the builder of `X` with no field set `` |
 
 `[CGP-E003]` and `[CGP-E050]` name a foreign subject, or one that carries no wiring, plainly rather
-than calling it a context. A data cause reached through a check or a consumer keeps that anchor's
+than calling it a context. `[CGP-E051]` names a builder in words, and the context type an
+initializer runs on plainly. A data cause reached through a check or a consumer keeps that anchor's
 class.
 
 **The displayed headline states the causes the note lists, by three rules:**

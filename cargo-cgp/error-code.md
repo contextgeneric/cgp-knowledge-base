@@ -557,8 +557,26 @@ for `CGP-E060`.
   [data-call anchor](implementation/typed-resolution/call-site.md#calls-to-extensible-data-operations)
   types. It fails as an `E0277`, an `E0271`, an `E0599`, or an `E0308` on a tag argument. The same causes
   reached through a check or a consumer keep `CGP-E001`, and a `#[cgp_auto_dispatch]` call keeps `CGP-E003`.
+  A builder step's call takes `CGP-E051` instead.
 - **Fix:** follow the cause. Drop a second setting or extraction, set an unset field, add a missing variant
   or align a payload type, add the derive a `help` names, or call the method a `help` names.
+- **Class:** [extensible data](../cgp/errors/data/extensible-data.md).
+
+### `CGP-E051`: builder step cannot run
+
+- **Message:** `` [CGP-E051] <cause> ``
+  (`` [CGP-E051] missing wiring for `AuditorComponent` on `App` ``), by the rules of `CGP-E001`. The
+  class sentence is `` the builder step `<Step>` cannot run on <value> ``. It names a builder in
+  words, as `` the builder of `App` with no field set ``, and an initializer's context type plainly.
+- **Means:** a builder step, initializer, or composite from `#[builder]` or `#[cgp_builder]` is
+  called on a value that it cannot run on. The step's source may read an unset field, set a field
+  twice, or need wiring the context lacks. The tree's leaf names the cause.
+- **From:** a call to a trait whose supertraits include one of `cgp-field`'s builder-step markers,
+  `IsFieldBuilderStep<Tag>`, `IsRecordBuilderStep<Record>`, or `IsCompositeBuilderStep`, found by
+  `DefId`. The call may be a method call or a call through the step's trait path. A program's own
+  trait with a `BuildField` bound carries no marker, so its call keeps `CGP-E003`.
+- **Fix:** follow the cause. Call the step that sets a field before the step that reads it, drop one
+  of two steps that set a field, or wire the component on the context.
 - **Class:** [extensible data](../cgp/errors/data/extensible-data.md).
 
 ### `CGP-E070`: derived component names no component

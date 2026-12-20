@@ -164,12 +164,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   [`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs),
   [`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs),
   [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs)).
-  A step whose component the record does not wire names `App` as the partial record's provider. A
-  `UseDyn` component called in a step names the trait object's bound, without saying that a dyn
+  A `UseDyn` component called in a step names the trait object's bound, without saying that a dyn
   provider is not supported there. A step that reads a set field as the wrong type writes the
   field's type unnormalized
-  ([`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
-  [`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs),
+  ([`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs),
   [`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs)).
   Chains that end in different partial records, and an initializer whose function needs wiring, keep
   rustc's `E0599`

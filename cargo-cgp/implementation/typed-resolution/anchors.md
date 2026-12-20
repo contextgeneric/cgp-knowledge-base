@@ -175,13 +175,20 @@ failing expression too, read off its binding (`contexts_at_spans`). The expressi
 are tried innermost first, since an expression around the failing value, such as `Holder(app)` for
 `struct Holder<T: CanGreet>`, only passes the requirement on
 ([`consumer_struct_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs)).
-The result takes `[CGP-E003]`.
+The result takes `[CGP-E003]`, or `[CGP-E051]` for a builder step.
 It is gated to `E0277` and tried after the call anchors: a method call belongs to the call-site
 anchor, and a generic consumer whose parameter is unrecoverable must stay declined rather than latch
 onto a transitive trait
 ([`generic_consumer_unwritten_arg`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs)).
 A struct's bound with no expression to read keeps rustc's diagnostic
 ([`cgp_fn_struct_bound_in_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs)).
+
+**A builder step called through its trait path comes first.** Such a call names both the step's
+trait and its source function's trait in its spans, and the step's blanket impl requires the
+source's trait. The anchor therefore tries a builder step's trait before the other traits. A step
+runs on the value the call passes, so its contexts come from the expressions first. The struct
+definitions that rustc's helps point at come after them
+([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
 
 ## Recognizing a blanket trait
 
@@ -202,10 +209,16 @@ reaches it under `[CGP-E050]`
 
 The by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-call anchors take
 their walk's class from one function, `class_for`, which reads the seed's trait and its `Self`. A
-data operation heads the block as `[CGP-E050]`, and a consumer trait as `[CGP-E001]`. Any other
-trait, such as a blanket trait, heads it as `[CGP-E003]`. A data operation's `Self`, or another
-trait's, is named as a context only when it carries wiring. The impl-site and wrapper-chain anchors
-choose a class from the trait of the impl they start at instead.
+data operation heads the block as `[CGP-E050]`, and a consumer trait as `[CGP-E001]`. A builder
+step heads it as `[CGP-E051]`. Its trait carries one of `cgp-field`'s marker supertraits,
+`IsFieldBuilderStep<Tag>`, `IsRecordBuilderStep<Record>`, or `IsCompositeBuilderStep`, which
+`builder_step_marker` finds by `DefId` among the supertraits. A consumer trait called on a builder
+stays `[CGP-E001]`. A program's own trait with a `BuildField` bound carries no marker, so it stays
+`[CGP-E003]`
+([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
+Any other trait, such as a blanket trait, heads it as `[CGP-E003]`. A data operation's `Self`, or
+another trait's, is named as a context only when it carries wiring. The impl-site and
+wrapper-chain anchors choose a class from the trait of the impl they start at instead.
 
 ## The forwarding-entry anchor
 

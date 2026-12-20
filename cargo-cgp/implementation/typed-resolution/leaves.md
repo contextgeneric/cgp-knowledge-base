@@ -62,7 +62,9 @@ showing the same), so a user's namespace is caught and a lookalike is not.
 An extensible-data bound is read off the partial value's presence markers, and names the field or
 variant at fault: `[CGP-E118]` to `[CGP-E122]`, `[CGP-E124]`, and `[CGP-E125]`, with `[CGP-E123]`
 for a missing derive and `[CGP-E126]` for a builder or extractor given where its struct or enum
-belongs. The fixtures are in
+belongs. A builder step's call reaches the same leaves under the `[CGP-E051]` headline, and its
+consumer calls on the builder reach the target's wiring through the
+[re-rooting at a partial value's target](walk.md#re-rooting-at-another-context). The fixtures are in
 [`data/extensible-data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/data/extensible-data).
 
 ## The wiring-without-`IsProviderFor` leaf
