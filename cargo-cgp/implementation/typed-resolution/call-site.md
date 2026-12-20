@@ -9,8 +9,8 @@ reads a call through a consumer or blanket trait on a context. Four siblings rea
 
 The call-site anchor is tried fifth, after the check, impl, and wrapper anchors, which recover a
 more exact obligation from the spans. It runs before the
-[use-site anchors](anchors.md#the-use-site-anchors), which guess the context's failing component
-from the spans. Its siblings are tried eighth to eleventh, after the use-site anchors.
+[use-site anchors](anchors.md#the-use-site-anchors), which take the context from the spans and
+guess the obligation. Its siblings are tried eighth to eleventh, after the use-site anchors.
 
 ## The failure shape
 

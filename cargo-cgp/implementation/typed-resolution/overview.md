@@ -204,8 +204,9 @@ behavior. A blank gate takes any candidate:
 
 The check, impl, and wrapper anchors come first because each recovers a more exact obligation than
 re-reading the call. The call-site anchor comes next, ahead of the two use-site anchors, because a
-call names the obligation its expression needs, while the use-site anchors re-check every component
-the context wires and can name an entry that fails on its own. The by-blanket-trait gate keeps a
+call names the obligation its expression needs, while the use-site anchors take the context from the
+spans and guess the obligation: the by-component anchor re-checks every component the context wires
+and can name an entry that fails on its own. The by-blanket-trait gate keeps a
 method call leading with the trait the programmer invoked, and keeps a declined generic consumer
 from latching onto a transitive trait.
 

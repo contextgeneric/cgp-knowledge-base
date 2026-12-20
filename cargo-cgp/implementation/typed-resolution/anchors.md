@@ -121,9 +121,10 @@ the class sentence names it without the `context` qualifier (`subject_is_context
 
 **The use-site anchors run after the call-site anchor.** A call whose receiver the expression typer
 types names the obligation its expression needs, so the [call-site anchor](call-site.md) reads it
-first. A use-site anchor guesses among the context's components instead. A re-check of an `open`
-entry such as `@ErrorRaiserComponent.ParseIntError: DebugError` can fail on its own, for a `String`
-raiser that the call does not need, while the call needs the missing raiser with a context
+first. A use-site anchor takes the context from the spans and guesses the obligation instead. The
+by-component anchor's re-check of an `open` entry such as
+`@ErrorRaiserComponent.ParseIntError: DebugError` can fail on its own, for a `String` raiser that
+the call does not need, while the call needs the missing raiser with a context
 ([`raiser_with_context_unwired_beside_partial_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs)).
 The use-site anchors keep the failures that the typer cannot read, such as a call on a field access
 ([`field_access_receiver_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs)).
