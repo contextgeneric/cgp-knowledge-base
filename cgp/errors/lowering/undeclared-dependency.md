@@ -178,7 +178,9 @@ Each shape has its own diagnostic:
   instead.
 - **An undeclared composite step:** an `E0599` "no method named `build_database` found for type
   parameter `__Context__`", whose `help:` offers to restrict `__Context__` by `BuildDatabase`,
-  spliced after the `#[cgp_builder]` attribute.
+  spliced after the `#[cgp_builder]` attribute. A call on an intermediate output names that
+  output's parameter instead, such as `WithConfig`. Its help then writes the bound into the
+  `#[use_builder]` chain.
 
 ## Where the root cause is
 
@@ -228,11 +230,17 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   ``the provider trait `Greeter` requires `HasName` of the context, but the provider `GreetHello` does not declare it``,
   and ``help: declare it as a dependency with `#[uses(HasName)]` ``, or
   `#[use_type(HasErrorType.Error)]` for an abstract-type component.
+- **`[CGP-E072]`** for a composite step called too early, with the caret on the call. The header
+  names the step, its input in the chain, and the step that produces that input. The help names the
+  producing step: ``help: call `build_config` first, as the chain declares``. The impl's `where`
+  clauses give both steps, since the `#[use_builder]` chain lowers to them.
 
 A call on a generic parameter other than the context (`value: &Value`) keeps `rustc`'s output on
 purpose, since its fix is a bound on `Value`, which `#[uses]` cannot write. So does a call in a
-hand-written impl, with or without `#[cgp_provider]`, which takes neither `#[uses]` nor `#[use_provider]`. The other shapes the tool
-does not fully reshape are gaps, listed under [Notes for tooling](#notes-for-tooling).
+hand-written impl, with or without `#[cgp_provider]`, which takes neither `#[uses]` nor
+`#[use_provider]`. A hand-written impl in a composite's shape keeps it as well, since a
+`#[use_builder]` chain does not declare its order. The other shapes the tool does not fully
+reshape are gaps, listed under [Notes for tooling](#notes-for-tooling).
 
 ## Resolving it
 
@@ -273,8 +281,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `WidthArea::area(self)`, without declaring what that provider requires of the context, keeps
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so
   `[CGP-E031]` does not claim it, and nothing names the missing `#[uses(…)]`.
-- **An undeclared composite step:** the tool keeps rustc's `E0599` and drops its help, which splices
-  a bound into the `#[cgp_builder]` attribute. The output never names the chain's order.
+- **A composite step that the chains lack:** rustc's `E0599` and its help stay when a body calls
+  such a step. The help writes the bound into the `#[use_builder]` chain. The impl's clauses do not
+  name the step. The output therefore never says that the chain lacks it.
 
 The `[T]: Sized` errors that an unresolved call's result type can trail, notably in an `async` body,
 are also left in place: they can land off the failing expression, where dropping them reliably
@@ -397,8 +406,16 @@ These fixtures pin the class, one group per shape:
   a `#[cgp_impl(UseDefault)]` provider omitting a `#[cgp_getter]` requirement; `[CGP-E036]` names
   `UseDefault`.
 - [`lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs):
-  a composite body that calls `build_database` before the `build_config` its chain starts with; the
-  `E0599` on `__Context__` passed through without its help.
+  a composite body that calls `build_database` before the `build_config` its chain starts with;
+  `[CGP-E072]`.
+- [`lowering/undeclared-dependency/cgp_builder_body_skips_a_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_skips_a_step.rs):
+  a three-step chain whose body calls `build_cache` on the output of `build_config`; `[CGP-E072]`
+  names `build_database`, the step it skips.
+- [`lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs):
+  a body that calls `build_database` outside its chain; rustc's `E0599` and its help stay.
+- [`lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs):
+  a hand-written impl in a composite's shape that calls its steps out of order; rustc's `E0599`
+  stays.
 
 ## Related
 

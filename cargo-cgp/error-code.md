@@ -41,7 +41,7 @@ The headline codes come in family blocks of ten, and the block says how the tool
 | `CGP-E040` to `CGP-E049` | Unresolved wiring names | The name's position in the wiring, read once name resolution is over |
 | `CGP-E050` to `CGP-E059` | Extensible data | The typed resolver |
 | `CGP-E060` to `CGP-E069` | Structural mistakes | The generated items at the caret |
-| `CGP-E070` to `CGP-E079` | More macro input mistakes | The provider header at the caret, read once name resolution is over |
+| `CGP-E070` to `CGP-E079` | More macro input mistakes | The provider header at the caret, read once name resolution is over, or the impl a composite lowers to |
 
 [Diagnostic reshapes](implementation/driver/diagnostic-reshapes.md) explains how each family is
 recognized. Each entry below gives the message, the mistake, what the tool does with rustc's output,
@@ -606,6 +606,24 @@ for `CGP-E060`.
   `` name the component in the attribute: `<attribute>` ``. For a renamed import beside an import of the component, a `note` explains why rustc calls
   that import unused.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
+
+### `CGP-E072`: composite step called out of order
+
+- **Message:**
+
+  ```text
+  [CGP-E072] the builder step `<step>` runs on `<Input>`, the output of `<producer>` in the chain that `#[use_builder]` declares
+  ```
+
+- **Means:** a `#[cgp_builder]` body calls a builder step too early: on the output of an earlier
+  step in its `#[use_builder]` chain, before that step runs. The body may call the step on `self`
+  first, or skip the step before it in the chain.
+- **From:** an `E0599` "no method named `<step>` found for type parameter" in an impl that
+  `#[cgp_builder]` lowered. A clause of the impl bounds a type by the called step's trait, and
+  another makes that type the `Output` of a builder step. rustc names only the type parameter, and
+  its help suggests a bound on it.
+- **Fix:** `` call `<producer>` first, as the chain declares ``.
+- **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
 ## Dependency-tree entry codes (`CGP-E1xx`)
 

@@ -163,10 +163,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   rustc's `E0599`
   ([`builder_chains_diverge`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_chains_diverge.rs),
   [`initializer_step_without_error_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/initializer_step_without_error_type.rs)).
-- **A composite's body that calls a step out of order:** rustc's `E0599` on `__Context__` stays. The
-  tool drops its help, which splices a bound into the `#[cgp_builder]` attribute, and the output
-  never names the chain's order
-  ([`cgp_builder_body_out_of_order`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs)).
+- **A composite's body that calls a step outside its chains:** rustc's `E0599` on the step's input
+  stays, with its help that writes the bound into the `#[use_builder]` chain. The output never says
+  that the chain lacks the step
+  ([`cgp_builder_body_undeclared_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs)).
 
 ## Errors needing new classes or walks
 

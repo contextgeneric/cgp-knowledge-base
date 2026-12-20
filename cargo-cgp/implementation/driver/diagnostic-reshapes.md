@@ -28,7 +28,7 @@ this order, from `transform_with` in
 2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring key: [an unresolved wiring name](#reshaping-an-unresolved-wiring-name).
 3. [A duplicate-key conflict](#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](#reshaping-an-orphan-rule-namespace-registration).
 4. A method two `#[cgp_auto_dispatch]` traits share, then the other [structural mistakes](#reshaping-a-structural-mistake).
-5. An undeclared trait, then an unimported inner provider: [an undeclared dependency](#reshaping-an-undeclared-dependency).
+5. An undeclared trait, then a composite step called out of order, then an unimported inner provider: [an undeclared dependency](#reshaping-an-undeclared-dependency).
 6. [A provider impl written without its macro](#reshaping-a-provider-impl-written-without-its-macro).
 7. An unimported abstract type, then an undeclared requirement: [an undeclared dependency](#reshaping-an-undeclared-dependency).
 8. A [`?`-operator cascade](#dropping-a-question-mark-cascade), then a later report of a provider impl written without its macro.
@@ -302,6 +302,20 @@ yet. A hand-written impl, with or without `#[cgp_provider]`, takes neither `#[us
   named for the reader to replace, and a trait with a lifetime or const parameter gets no help.
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](#dropping-a-question-mark-cascade) gives.
+
+**A composite step called out of order (`[CGP-E072]`)** is an `E0599` in an impl that
+`#[cgp_builder]` lowered. The `#[use_builder]` chain becomes the impl's `where` clauses, such as
+`Self: BuildConfig<Output = WithConfig>` and `WithConfig: BuildDatabase<Output = Built>`. So a call
+of `build_database` on `self` fails. The detector looks for a clause that bounds some type by the
+called method's trait. It pairs that clause with one that makes the type a builder step's `Output`.
+That step is the one to call first
+([`cgp_builder_body_out_of_order`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs),
+[`cgp_builder_body_skips_a_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_skips_a_step.rs)).
+A step that the chains lack leaves the detector without a pair. Its `E0599` keeps rustc's wording
+([`cgp_builder_body_undeclared_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs)).
+The macro is read from the impl's span, so an impl of the same shape written by hand keeps rustc's
+error
+([`hand_written_composite_out_of_order`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs)).
 
 **An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
 no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the consumer trait, the wrong fix for a
