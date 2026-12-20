@@ -29,12 +29,25 @@ first.
 
 ## Finding the impl that satisfies an obligation
 
-Two rules matter past a flat wiring:
+Three rules matter past a flat wiring:
 
 - **A concrete-`Self` impl is preferred over a blanket.** A provider obligation unifies with both
   the provider's own impl and the delegation blanket `impl<P: DelegateComponent> Trait<…> for P`,
   and only the first leads to the cause; the blanket leads to a `DelegateComponent` dead-end. The
   blanket is used only when it is the sole match, as for an obligation whose `Self` is the context.
+- **An impl the type can never use is skipped.** An impl whose unmet clause asks the obligation's
+  `Self` for a data trait that only a derive implements, and that the derive cannot give it, is not
+  the impl that `Self` is meant to use: a struct can never gain `HasExtractorRef`, which only an
+  enum's `#[derive(ExtractField)]` implements. The obligation ends as the leaf instead
+  ([`auto_dispatch_trait_required_of_struct_context`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_trait_required_of_struct_context.rs)).
+  At the walk's root, the seed is that leaf, so the walk finds no cause and rustc's diagnostic stays
+  ([`auto_dispatch_payload_passed_to_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs)).
+  A clause the type can still gain, such as `HasFields` on an enum without `#[derive(CgpData)]`,
+  keeps the impl and its derive help
+  ([`auto_dispatch_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs)).
+  A data operation keeps its own impl, since the data traits it asks for name what the value lacks:
+  `upcast` from `Option<u64>` names the missing `HasExtractor` and `HasFields`
+  ([`derive_help_kinds`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/derive_help_kinds.rs)).
 - **The impl's satisfiable clauses are solved first.** A parameter fixed only by an associated-type
   clause (a record deserializer's `Builder`, pinned by
   `Record: HasOptionalBuilder<Builder = Builder>`) stays a free variable after the trait ref
