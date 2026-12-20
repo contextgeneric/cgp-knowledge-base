@@ -263,11 +263,10 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `ErrorRaiserWithContextComponent`; `[CGP-E003]` names the missing component, with a help that
   names no adapter.
 - [`hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs):
-  the same context with an incomplete plain raiser; the tree blames the missing
-  `@ErrorRaiserComponent.String` through a `CanRaiseError` that nothing requires, and the component
-  with a context is absent (`hidden`).
+  the same context with an incomplete plain raiser; `[CGP-E003]` still names the missing component
+  with a context, which the call needs, and leaves the plain raiser out.
 - [`hidden/unsatisfied-dependency/raiser_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs):
-  per-type raiser entries without `open ErrorRaiserComponent;`; `[CGP-E001]` reports the component
+  per-type raiser entries without `open ErrorRaiserComponent;`; `[CGP-E003]` reports the component
   as unwired, without naming `open` (`usability`).
 - [`hidden/unsatisfied-dependency/logger_without_context_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/logger_without_context_provider.rs):
   a logger that implements only `Logger`, reached through a call with a receiver; `[CGP-E115]` says

@@ -1,12 +1,16 @@
 # Typed resolution: the call-site anchor
 
-Four anchors recover a failure's obligation from the failing call's own HIR, for a failure whose
-spans touch nothing the [span-matching anchors](anchors.md) can read. The call-site
-anchor reads a call through a consumer or blanket trait on a context. Three siblings read
+Five anchors recover a failure's obligation from the failing call's own HIR. The call-site anchor
+reads a call through a consumer or blanket trait on a context. Four siblings read
+[a call through a `#[cgp_auto_dispatch]` trait](#calls-through-a-cgp_auto_dispatch-trait),
 [a call to an extensible-data operation](#calls-to-extensible-data-operations),
 [a provider's own method](#calls-to-a-providers-own-method), and
-[a bound of a called generic function](#bounds-of-a-called-generic-function). They are tried seventh
-to tenth, so a failure a span-matching anchor can recover keeps that more exact recovery.
+[a bound of a called generic function](#bounds-of-a-called-generic-function).
+
+The call-site anchor is tried fifth, after the check, impl, and wrapper anchors, which recover a
+more exact obligation from the spans. It runs before the
+[use-site anchors](anchors.md#the-use-site-anchors), which guess the context's failing component
+from the spans. Its siblings are tried eighth to eleventh, after the use-site anchors.
 
 ## The failure shape
 

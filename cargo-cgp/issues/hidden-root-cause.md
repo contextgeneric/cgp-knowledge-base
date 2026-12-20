@@ -7,19 +7,6 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 
 ## Open cases
 
-A raiser with a context has `hidden` quality, because the tree names a cause that nothing in
-the program requires:
-
-- **No raiser with a context beside an incomplete plain raiser:** a `#[handle_error]` method with a
-  receiver requires `CanRaiseErrorWithContext<ParseIntError>`. The context wires no
-  `ErrorRaiserWithContextComponent`, and it opens `ErrorRaiserComponent` with an entry for
-  `ParseIntError` alone. The tree starts at `CanRaiseError<ParseIntError>` and ends at the missing
-  `@ErrorRaiserComponent.String`. The missing component with a context, which plain rustc names, is
-  absent from the output
-  ([`raiser_with_context_unwired_beside_partial_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs)).
-  Without the `open` statement, or with the plain raiser complete, the tool names the missing
-  component.
-
 One `#[cgp_auto_dispatch]` fixture has `hidden` quality, because the output lacks its cause:
 
 - **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names

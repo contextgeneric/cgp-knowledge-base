@@ -276,8 +276,8 @@ reading of the compiler's state the tool does not have:
   [`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
 - **Per-type entries without `open`:** without the component's `open` statement, no lookup reaches
   raiser or encoder entries keyed under the component. The tool reports the component as unwired,
-  with a help to wire it, and does not name `open`. The raiser's two chains print without the branch
-  that joins them
+  with a help to wire it, and does not name `open`. The raiser's tree runs from the called
+  function through the raiser with a context to the plain raiser it needs
   ([`raiser_entries_without_open`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs),
   [`dispatch_entries_without_open`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs)).
 - **A handler key without its `Code` segment:** `@ComputerComponent.Shape: UseDispatch` keeps

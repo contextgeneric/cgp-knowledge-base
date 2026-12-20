@@ -819,9 +819,10 @@ it stale.
 - [typed-resolution/anchors.md](cargo-cgp/implementation/typed-resolution/anchors.md) — the
   span-matching anchors that recover the obligation the walk starts from.
 - [typed-resolution/call-site.md](cargo-cgp/implementation/typed-resolution/call-site.md) — the
-  HIR re-reads of the failing call expression, the seventh to tenth of the twelve anchors: a call on
-  a context, a call to an extensible-data operation typed through its chain, a provider's own
-  method called through its path, and a bound of a called generic function.
+  HIR re-reads of the failing call expression, the fifth and the eighth to eleventh of the thirteen
+  anchors: a call on a context, a call through a `#[cgp_auto_dispatch]` trait, a call to an
+  extensible-data operation typed through its chain, a provider's own method called through its
+  path, and a bound of a called generic function.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
   terminal unmet bound.
 - [typed-resolution/leaves.md](cargo-cgp/implementation/typed-resolution/leaves.md) — what ends a

@@ -119,14 +119,22 @@ the class sentence names it without the `context` qualifier (`subject_is_context
 
 ## The use-site anchors
 
+**The use-site anchors run after the call-site anchor.** A call whose receiver the expression typer
+types names the obligation its expression needs, so the [call-site anchor](call-site.md) reads it
+first. A use-site anchor guesses among the context's components instead. A re-check of an `open`
+entry such as `@ErrorRaiserComponent.ParseIntError: DebugError` can fail on its own, for a `String`
+raiser that the call does not need, while the call needs the missing raiser with a context
+([`raiser_with_context_unwired_beside_partial_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs)).
+The use-site anchors keep the failures that the typer cannot read, such as a call on a field access
+([`field_access_receiver_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs)).
+
 **By wired component, the context comes from the diagnostic's spans.** CGP wiring is lazy, so a
 broken dependency often surfaces at a call, as an `E0599` with no check impl behind it. rustc's
 "method not found for this struct" span lands on the context's definition, so `resolve_use_site`
 takes each local struct or enum a span lands in, re-checks every component it wires, and keeps those
 that fail. The anchor is not limited to method calls: any failure whose spans land on the definition
-reaches it, which is why a call on a field access still resolves. A span on a generic context's
-definition gives `App<T>`, whose seed declines, so a call on `App<u32>` falls to the call-site
-anchor, which reads the instantiation from the receiver.
+reaches it, which is how a call on a field access resolves. A span on a generic context's definition
+gives `App<T>`, whose seed declines.
 
 Three corners matter here:
 
@@ -218,7 +226,7 @@ needs values the entry does not name
 
 - [Typed root-cause resolution](overview.md): the pipeline overview, the anchor
   order, and the boundaries.
-- [The call-site anchor](call-site.md): the seventh to eleventh anchors.
+- [The call-site anchor](call-site.md): the fifth anchor, and the eighth to eleventh.
 - [Walking to the root cause](walk.md): the descent every seed feeds.
 
 ## Tests
@@ -226,7 +234,7 @@ needs values the entry does not name
 - [The parent document's catalog](overview.md#tests): the fixture groups that pin
   the anchors.
 - [`tests/driver/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/anchors.rs):
-  the list's gates, and the data-call entry's acceptance.
+  the list's order and gates, and the data-call entry's acceptance.
 
 ## Source
 

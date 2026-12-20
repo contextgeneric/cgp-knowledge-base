@@ -192,9 +192,9 @@ behavior. A blank gate takes any candidate:
 | Provider check | A `#[check_providers]` entry at the caret | |
 | Impl site | A hand-written `impl Trait for Context`, or a bound of an impl's own `where` clause | |
 | Wrapper chain | An `impl … for Foreign` whose `where` clauses reach a consumer | |
-| Use site, by component | A consumer call: every component the context in the spans wires | |
+| [Call site](call-site.md) | The call's HIR: a consumer call whose receiver types, a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | |
+| Use site, by component | A consumer call the call-site anchor cannot type: every component the context in the spans wires | |
 | Use site, by consumer | A local non-generic consumer the spans name, reaching a namespace-joined context | |
-| [Call site](call-site.md) | The call's HIR: a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | |
 | Dispatch call | A call through a `#[cgp_auto_dispatch]` trait that the probe did not find | The "no method named" `E0599` only |
 | Data call | A call to an extensible-data operation | Also the data-call shapes |
 | Provider call | A provider trait's method called through the provider's own path | |
@@ -202,9 +202,12 @@ behavior. A blank gate takes any candidate:
 | By blanket trait | A blanket trait required as a bound elsewhere | `E0277` only |
 | Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | `E0277` only |
 
-The span-matching anchors come first because each recovers a more exact obligation than re-reading
-the call. The by-blanket-trait gate keeps a method call leading with the trait the programmer
-invoked, and keeps a declined generic consumer from latching onto a transitive trait.
+The check, impl, and wrapper anchors come first because each recovers a more exact obligation than
+re-reading the call. The call-site anchor comes next, ahead of the two use-site anchors, because a
+call names the obligation its expression needs, while the use-site anchors re-check every component
+the context wires and can name an entry that fails on its own. The by-blanket-trait gate keeps a
+method call leading with the trait the programmer invoked, and keeps a declined generic consumer
+from latching onto a transitive trait.
 
 **[Walking to the root cause](walk.md)** descends the obligation's dependency graph
 to every terminal unmet bound. **[Leaves and labels](leaves.md)** decides what each
