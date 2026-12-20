@@ -161,7 +161,11 @@ component's parameters. It also reaches a supertrait bound in a trait definition
 **By blanket trait, the anchor reads a local blanket trait required as a bound elsewhere,** an
 `E0277` with no method call to read. rustc puts its "not implemented for `App`" span on the
 `#[derive(HasField)]` attribute, outside the struct's item span, so the context comes from the
-failing expression too, read off its binding (`contexts_at_spans`). The result takes `[CGP-E003]`.
+failing expression too, read off its binding (`contexts_at_spans`). The expressions at the spans
+are tried innermost first, since an expression around the failing value, such as `Holder(app)` for
+`struct Holder<T: CanGreet>`, only passes the requirement on
+([`consumer_struct_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs)).
+The result takes `[CGP-E003]`.
 It is gated to `E0277` and tried after the call anchors: a method call belongs to the call-site
 anchor, and a generic consumer whose parameter is unrecoverable must stay declined rather than latch
 onto a transitive trait

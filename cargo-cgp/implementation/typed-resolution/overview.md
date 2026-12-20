@@ -229,18 +229,18 @@ guessing. It declines the consumer-trait walk in these cases:
   The check and the wrapper impl still lead with `[CGP-E002]`, because the failing bound names the
   provider's trait; the overflow keeps rustc's `E0275`. Checking or calling one instantiation resolves as usual
   ([`generic_context_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_context_call.rs)).
-- **A call whose receiver only typeck could type,** such as a method's result or a field access. The
-  call-site anchor reads types syntactically, because the emitter cannot force `tcx.typeck`. A plain
+- **A call whose receiver only typeck could type,** such as a field access. The call-site anchor
+  reads types through the expression typer, because the emitter cannot force `tcx.typeck`. A plain
   consumer still resolves, since rustc's note lands on the context's definition and the use-site
   anchor reads it
   ([`field_access_receiver_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs)).
   A generic consumer does not, since its parameter rides in the call
   ([`generic_consumer_field_access_receiver`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs)).
-  A chain of extensible-data operations is the exception, typed from their signatures.
-- **A parameter only an untyped argument carries,** such as a plain variable or an unsuffixed
-  literal. The by-component anchor skips a generic component's bare marker, the by-consumer anchor
-  needs a consumer whose only generic is `Self`, and the call-site seed's unknown makes every root
-  cause depend on it. The emitter strips the method-probe advice so the unmet bound leads
+- **A parameter only an untyped argument carries,** such as a variable bound to a field access, or
+  an unsuffixed literal. The by-component anchor skips a generic component's bare marker, the
+  by-consumer anchor needs a consumer whose only generic is `Self`, and the call-site seed's unknown
+  makes every root cause depend on it. The emitter strips the method-probe advice so the unmet bound
+  leads
   ([`generic_consumer_unwritten_arg`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs)).
 - **A method's own `where` bound.** The bound-call anchor reads a path call's function, not a
   method's bound. An unmet bound still leads with `[CGP-E002]` from the provider's trait

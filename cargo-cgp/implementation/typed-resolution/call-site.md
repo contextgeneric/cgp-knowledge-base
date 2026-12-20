@@ -83,19 +83,34 @@ checked and emit. On the streaming path that emission
 which panics on one thread and hangs under the parallel front end, so the anchor never forces it,
 for any diagnostic.
 
-The anchors' readers of an expression's type call one expression typer, `ExprTyper`, under a
-reading that the caller picks. The receiver reading reads through a reference or dereference to the
-context beneath it. The written reading keeps the type that an argument's syntax writes, references
-included. Each reading declines its own set of shapes, which the paragraphs below list. The
-data-call anchor reads a data operation's output and a pattern's binding itself, and calls the typer
-for every other expression.
+Every anchor reads an expression's type through one expression typer, `ExprTyper`. The typer gives
+the type that typeck would give the expression, before any coercion. It reads a part it cannot type
+as a fresh inference variable of its caller's context, so the caller folds that part into a
+placeholder or declines. It follows a binding to its annotation, its initializer, its parameter's
+written type, or the tuple-struct or tuple-variant pattern that binds it (`Err(remainder)`). A path
+or struct literal names its type, with each generic argument it leaves out taken from its fields'
+values. A call takes its callee's declared output, with the turbofish and the arguments unified
+into the callee's parameters, so `Err::<u32, _>(ConfigError { line: 3 })` reads as
+`Result<u32, ConfigError>`. The typer also reads references, dereferences, tuples, arrays, repeat
+expressions, blocks, and the `T` of a `Result<T, E>` or `Option<T>` that a `?` unwraps.
 
-**The receiver names the context,** since a consumer is implemented on it. The anchor follows the
-receiver syntactically: a binding to its annotation, initializer, or parameter type, a struct
-literal or unit-struct value, a const or static, and a call to its callee's declared return type,
-peeling references. These receivers decline here:
+**A method call or a type-relative call is read through its candidates,** as the compiler's own
+lookup reads it. The candidates are the inherent impls' functions of the name, then the functions of
+the traits in scope at the call. A method call's receiver is tried by value, then behind `&` and
+`&mut`, at each step of dereferencing it through references. A trait's function applies when its
+`self` input takes the receiver and the trait holds for its `Self`, and its output is normalized in
+a fresh inference context. The first applicable candidates decide, and they must agree: candidates
+whose outputs differ give no type. So `AppFactory.make()` reads as `App` when only `MakeApp` of the
+two traits in scope that declare `make` holds for `AppFactory`
+([`shared_method_name_feeds_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs)).
+The same lookup types a builder chain (`App::builder().build_config()`) and a chain of data
+operations.
 
-- **One only typeck could type,** a method's result or a field access. The
+**The receiver names the context,** since a consumer is implemented on it. The anchor takes the
+typer's type with its references peeled, and only when it is an ADT that the typer reads whole.
+These receivers decline here:
+
+- **One only typeck could type,** such as a field access or a closure's call. The
   [use-site anchor](anchors.md#the-use-site-anchors) may still reach it, as its
   boundary in the [overview](overview.md#boundaries) states.
 - **A context type still holding a type parameter,** such as `App<T>` inside `fn run<T>`, whose walk
@@ -132,11 +147,13 @@ idioms:
 - **A value:** `app.format_pair((1_u32, 2_u64))` against `value: T` binds `T = (u32, u64)`
   ([`generic_consumer_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_consumer_use_site.rs)).
 
-An argument's type counts as **written** when its syntax determines it: a unit value or struct
-literal with its path arguments, a reference to a written expression, a literal of definite type, a
-non-generic const, or a call to a callee with a declared return type. The hand lowering behind this
-declines anything beyond its small set rather than guess
+Each argument takes the type the typer reads, and an argument that the typer does not read leaves
+the parameters it would fix unknown. The typer's hand lowering declines a written type beyond its
+small set rather than guess
 ([`call_site_written_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_written_shapes.rs)).
+An array behind a reference fills a slice-reference input as the slice the call's coercion makes of
+it, so `total(&[Shape::Circle(Circle)])` fills `items: &[T]` with `T = Shape`
+([`auto_dispatch_missing_derive_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs)).
 
 A **tuple literal** is the one shape read partially: its arity is kept and each unwritten element
 becomes an unknown. A provider often destructures its input on a tuple, and its impl matches only a
@@ -191,12 +208,10 @@ holds and rustc's error stands
 ## Calls to extensible-data operations
 
 The data-call anchor, tried ninth, reads a failing call to a builder, extractor, or cast operation.
-Such a call differs in what it is called on: usually a **partial value** another operation produced,
-which no receiver reading can type. So the anchor types the value through the chain that built it.
-Each step's output is read off the operation's declared signature in a fresh inference context, then
-normalized, and a binding is followed to what bound it, including a tuple-struct or tuple-variant
-pattern (`Err(remainder)`). A step whose output does not reduce to a concrete type ends the chain
-with a decline.
+Such a call is usually made on a **partial value** that another operation produced. The typer reads
+that value through the calls that built it, each step's output read off its declared signature in a
+fresh inference context and normalized. A step whose output does not reduce to a concrete type
+leaves the value untyped, and the anchor declines.
 
 ```rust
 let _ = Person::builder()
@@ -326,9 +341,8 @@ It reads no method's own bound, which is a [boundary](overview.md#boundaries).
 
 - [`resolve/call_site/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/call_site):
   one file per step: `find_call.rs`, `receiver.rs`, `unbounded.rs`, and `seed.rs` for the call-site
-  anchor, `data_call.rs` and `chain.rs` for the data-call anchor, and `provider_call.rs` and
-  `bound_call.rs`.
+  anchor, `data_call.rs` for the data-call anchor, and `provider_call.rs` and `bound_call.rs`.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
-  the readers these anchors share with the class detectors: `expr_ty.rs`, the expression typer,
-  `written_ty.rs`, `lower.rs`, `unify_call_inputs.rs`, `binding.rs`, `local_body_exprs.rs`, and
-  `traits_with_method.rs`.
+  the readers these anchors share with the class detectors: `expr_ty/`, the expression typer, with
+  `typer.rs` for its shapes, `binding.rs`, `call.rs`, and `method.rs`; and `lower.rs`,
+  `unify_call_inputs.rs`, `binding.rs`, `local_body_exprs.rs`, and `traits_with_method.rs`.

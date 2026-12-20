@@ -155,34 +155,26 @@ These errors keep the compiler's output because nothing in the tool starts from 
   error keeps rustc's `E0277`, which states the missing field in a `help` under the bound
   ([`cgp_fn_struct_bound_in_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs)).
 
-- **A builder step's method call:** the tool lacks an anchor for a builder trait's method, so a step
-  called out of order, a field built twice, a step whose component the record does not wire, a
-  `UseDyn` component called in a step, a module step that needs another step's field, and chains
-  that end in different partial records each keep rustc's `E0599`. Each names the unmet bound, such
-  as the missing `HasField` on the nightly or a `Mapper = IsNothing`, among the step's other bounds
+- **A builder step's method call:** the call-site anchor types the partial record a chain builds and
+  walks the step on it, but the leaves read the partial record as a context. A field that a step
+  reads before it is built reads as a missing `HasField` derive on the partial record, with a help
+  to derive it there, which names no fix the program can make
   ([`builder_step_before_its_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs),
-  [`builder_step_field_built_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_field_built_twice.rs),
-  [`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
-  [`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs),
+  [`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs),
   [`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs),
-  [`builder_chains_diverge`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_chains_diverge.rs)).
-  A chain of steps finalized early keeps the "no method named `finalize_build`". The data-call
-  anchor types `build_field` chains but not a step's result
-  ([`builder_steps_finalized_early`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_finalized_early.rs)).
-  Other builder mistakes keep rustc's `E0599` the same way: record steps that set a field twice,
-  read an unbuilt field, or return a field missing from the target; an initializer whose function
-  needs wiring; a step that reads a set field as the wrong type; and the program's own blanket trait
-  over `BuildField`
-  ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs),
-  [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs),
-  [`record_step_field_not_in_target`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_not_in_target.rs),
-  [`initializer_step_without_error_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/initializer_step_without_error_type.rs),
-  [`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs),
-  [`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
-- **A method's result as a receiver:** the call-site anchor does not type a method call's result, so
-  `AppFactory.make().next_port()` keeps rustc's `E0599`. Its note names the unmet
-  `App: HasField<Symbol!("port")>` among the bounds
-  ([`shared_method_name_feeds_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs)).
+  [`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs),
+  [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs)).
+  A step whose component the record does not wire names `App` as the partial record's provider, a
+  `UseDyn` component called in a step names the trait object's bound without saying that a dyn
+  provider is not supported there, and a step that reads a set field as the wrong type writes the
+  field's type unnormalized
+  ([`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
+  [`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs),
+  [`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs)).
+  Chains that end in different partial records, and an initializer whose function needs wiring, keep
+  rustc's `E0599`
+  ([`builder_chains_diverge`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_chains_diverge.rs),
+  [`initializer_step_without_error_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/initializer_step_without_error_type.rs)).
 - **A composite's body that calls a step out of order:** rustc's `E0599` on `__Context__` stays. The
   tool drops its help, which splices a bound into the `#[cgp_builder]` attribute, and the output
   never names the chain's order
@@ -270,10 +262,6 @@ reading of the compiler's state the tool does not have:
   [`log_field_std_types`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_std_types.rs),
   [`log_field_abstract_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_abstract_type_unbounded.rs),
   [`log_field_generic_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_generic_type_unbounded.rs)).
-- **A builder step whose source copies a non-`Copy` field:** a bare owned `#[implicit]` read in a
-  step's source keeps rustc's `E0599`. The error lists `Config: Copy` among the step's bounds and
-  suggests deriving `Copy` on a struct with a `String` field
-  ([`builder_step_source_owned_implicit`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs)).
 - **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile, and nothing names `DynGreeter<App>`
@@ -286,11 +274,6 @@ reading of the compiler's state the tool does not have:
   ([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
   [`log_paths_in_namespace_without_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs),
   [`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
-- **An error type raised through a generic source:** a `#[handle_error]` function generic over its
-  source, called with a type that lacks `ErrorImplKind`, gets the `[CGP-E002]` text rewrite. That
-  rewrite blames the raise provider. The failing kind trait shows only in rustc's quoted impl, while
-  the same type checked directly gets it as the headline
-  ([`user_error_raised_through_generic_source`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs)).
 - **Per-type entries without `open`:** without the component's `open` statement, no lookup reaches
   raiser or encoder entries keyed under the component. The tool reports the component as unwired,
   with a help to wire it, and does not name `open`. The raiser's two chains print without the branch
@@ -302,10 +285,10 @@ reading of the compiler's state the tool does not have:
   the short key. Neither error says that the key lacks a segment for `Code`
   ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs)).
 - **A `#[cgp_auto_dispatch]` payload the blanket impl excludes:** a call on a fieldless variant
-  keeps rustc's `E0599` on `Nil: HasArea`. An impl of the trait for `Nil`, for a foreign payload, or
-  for the enum itself keeps rustc's `E0119`. None of these errors says to give the variant a payload
-  struct, to hold the foreign type in a local one, or that the macro implements the trait for the
-  enum
+  leads with ``[CGP-E003] the trait bound `Product![]: HasArea` is not satisfied`` and names no fix.
+  An impl of the trait for `Nil`, for a foreign payload, or for the enum itself keeps rustc's
+  `E0119`. None of these errors says to give the variant a payload struct, to hold the foreign type
+  in a local one, or that the macro implements the trait for the enum
   ([`auto_dispatch_fieldless_variant_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs),
   [`auto_dispatch_impl_for_nil`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs),
   [`auto_dispatch_impl_for_foreign_payload`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs),

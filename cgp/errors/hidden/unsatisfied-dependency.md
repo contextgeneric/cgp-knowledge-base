@@ -197,8 +197,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a fieldless variant, whose `Nil` payload lacks the trait, with the method called on another
   variant; `[CGP-E003]` names `Product![]: HasArea`.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs):
-  the same enum with the method called on the fieldless variant; rustc's `E0599`, which names
-  `Nil: HasArea`, kept (`usability`).
+  the same enum with the method called on the fieldless variant; `[CGP-E003]` names
+  `Product![]: HasArea` behind the variant's step (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs):
   a recursive variant holding `Box<Expr>`; `[CGP-E003]` names `Box<Expr>: CanEval` behind the
   variant's step.
@@ -206,8 +206,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a trait whose supertrait the enum lacks; `[CGP-E003]` names `Shape: HasName`, which the macro does
   not dispatch.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs):
-  a payload without the trait, reached through a generic bound; the tree blames the payload's
-  `HasFields` with a wrong help, and `Square: HasArea` is absent (`hidden`).
+  a payload without the trait, reached through a generic bound; rustc's headline, which names
+  `Square: HasArea`, over the tree through the variant's step (`hidden`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs):
   a payload that gives the associated type differently, reached through a generic bound; rustc's
   `E0271` kept (`usability`).
@@ -291,14 +291,14 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   adapter.
 - [`hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs):
   a `#[handle_error]` function generic over its source, called with an error type that lacks
-  `ErrorImplKind`; the `[CGP-E002]` text rewrite blames the raise provider. The kind trait shows
-  only in rustc's quoted impl (`usability`).
+  `ErrorImplKind`; `[CGP-E003]` names `ConfigError: ErrorImplKind` below the raise provider
+  (`usability`).
 - [`hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs):
   a bare owned `#[implicit]` argument of a `Copy` type whose field the context lacks, reached by a
   method call; `[CGP-E003]` ends at the `[CGP-E110]` missing field through `CopyField`.
 - [`hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs):
-  a call on the result of a method whose name another trait in scope shares; rustc's `E0599` stays,
-  with the missing field's `HasField` bound among the others (`usability`).
+  a call on the result of a method whose name another trait in scope shares; `[CGP-E003]` names the
+  missing field, through the one trait the receiver implements (`usability`).
 - [`hidden/unsatisfied-dependency/call_site_deref_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_deref_receiver.rs):
   a `#[cgp_fn]` method called on a dereferenced reference to the context; `[CGP-E003]` names the
   missing field.

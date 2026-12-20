@@ -322,8 +322,8 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/raise_error_written_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/raise_error_written_source.rs):
   `Self::raise_error(LoadError)` in a provider; the help writes `CanRaiseError<LoadError>`.
 - [`lowering/undeclared-dependency/raise_generic_missing_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/raise_generic_missing_bound.rs):
-  `Self::raise_error("failed".to_owned())` in a provider, an argument whose type the tool does not
-  read, so the help names `SourceError` to replace.
+  `Self::raise_error("failed".to_owned())` in a provider, an argument that types as `String`
+  through `ToOwned`, so the help writes `CanRaiseError<String>`.
 - [`lowering/undeclared-dependency/untyped_raise_without_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_without_source.rs):
   an untyped `.raise_error()` whose source type no `#[handle_error]` list names, in a `#[cgp_fn]`
   function and in a `#[cgp_impl]` provider; the `E0277` stays as `rustc` wrote it, with its caret on

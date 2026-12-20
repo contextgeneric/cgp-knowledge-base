@@ -7,23 +7,7 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 
 ## Open cases
 
-Two fixtures of builder steps have `hidden` quality, because the output lacks their cause:
-
-- **A step out of order, called through its trait path:**
-  `BuildDatabase::build_database(App::builder())` takes `[CGP-E003]`. The call-site anchor types
-  `App::builder()` as `App` rather than as its partial record, so the tree blames an `UpdateField`
-  bound on `App` for `database`. rustc's `HasField` for `config`, the real cause, is missing from
-  the output
-  ([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
-  The fix is in the anchor's typing of `builder()`, whose result is the partial record.
-- **A step whose provider reads an unbuilt field:** the `E0599` names the provider's unmet
-  `IsProviderFor` on the partial record but not the field it reads, under the next-generation solver
-  as well
-  ([`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs)).
-  A walk from the step's method call, as the call-site anchor does for a consumer method, would
-  reach the field.
-
-A raiser with a context has `hidden` quality too, because the tree names a cause that nothing in
+A raiser with a context has `hidden` quality, because the tree names a cause that nothing in
 the program requires:
 
 - **No raiser with a context beside an incomplete plain raiser:** a `#[handle_error]` method with a
@@ -36,16 +20,8 @@ the program requires:
   Without the `open` statement, or with the plain raiser complete, the tool names the missing
   component.
 
-Three `#[cgp_auto_dispatch]` fixtures have `hidden` quality, because the output lacks their cause:
+One `#[cgp_auto_dispatch]` fixture has `hidden` quality, because the output lacks its cause:
 
-- **A payload without the trait, through a generic bound:** the tree follows the trait's blanket
-  impl for the payload rather than the walk. It blames the payload's missing `HasFields`, with a
-  help to derive it, and the cause, the payload's missing impl, is absent
-  ([`auto_dispatch_payload_missing_impl_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs)).
-- **An enum without the derive, through a generic bound:** rustc's `E0277` on `Shape: HasArea`
-  stays, with a help that the trait is implemented for a payload. No line names the missing
-  `#[derive(CgpData)]`
-  ([`auto_dispatch_missing_derive_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs)).
 - **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names
   neither the payload whose future holds an `Rc` nor the `.await`. It also suggests removing the
   call

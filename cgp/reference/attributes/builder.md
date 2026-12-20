@@ -273,8 +273,8 @@ These cases are rejected or worth recognizing:
   The same mistake through the trait path, `BuildDatabase::build_database(App::builder())`, fails
   with `E0277` and names the missing `HasField` for `config`, followed by
   ``required for `__PartialApp<IsNothing, IsNothing, IsNothing>` to implement `ConnectDatabase` ``.
-  `cargo cgp check` rewrites that call with the builder typed as `App` and loses the field, so read
-  it with plain `cargo check`. The
+  `cargo cgp check` names `config` in both forms, but as a missing `HasField` derive on the partial
+  record, whose help to derive it there does not apply: the field only needs its step first. The
   [extensible-data error class](../../errors/data/extensible-data.md#builder-steps-out-of-order)
   shows both.
 - **A step on a `#[cgp_module]` function needs every function of the module**, since the module has
