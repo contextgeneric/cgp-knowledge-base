@@ -307,7 +307,11 @@ provider is its own.
 ``required for `Either<Field<…>, Void>` to implement `__CgpDispatchWalk__HasArea__area<…>` ``. The
 payload lacks an impl of `HasArea`, so the solver tries the blanket impl for it, and the headline
 names the blanket impl's first bound, `HasFields`. The cause is the payload's missing
-`impl HasArea for Rectangle`.
+`impl HasArea for Rectangle`. `cargo cgp check` names it as
+``[CGP-E130] the payload `Rectangle` of the variant `Rectangle` does not implement `HasArea` ``,
+with a help that implements the trait for the payload. For a foreign payload or a fieldless
+variant, its help gives the variant a payload struct instead
+([`auto_dispatch_missing_variant_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs)).
 
 **A mismatched associated type is reported at the call.** A payload that gives an associated type
 other than the first variant's fails where the enum's method is called, and the error's notes name

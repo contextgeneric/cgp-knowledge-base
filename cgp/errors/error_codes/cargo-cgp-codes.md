@@ -62,4 +62,6 @@ lookup that grows. Three lowering classes take the macro-mistake block:
 [unresolved wiring name](../wiring/unresolved-wiring-name.md) takes `[CGP-E038]`, `[CGP-E040]` to
 `[CGP-E044]`, and `[CGP-E070]`. The [extensible-data](../data/extensible-data.md) class takes
 `[CGP-E050]` for a call to a data operation and `[CGP-E051]` for a call to a builder step. Its
-causes `[CGP-E118]` to `[CGP-E126]` come under whichever headline its anchor gives.
+causes `[CGP-E118]` to `[CGP-E126]` come under whichever headline its anchor gives. The
+[hidden unsatisfied dependency](../hidden/unsatisfied-dependency.md) class takes `[CGP-E130]` for a
+`#[cgp_auto_dispatch]` payload without its trait.

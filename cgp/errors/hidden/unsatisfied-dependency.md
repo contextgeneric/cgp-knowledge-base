@@ -107,7 +107,9 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
 
 - **A `#[cgp_auto_dispatch]` call** whose enum has a payload without the trait, recovered through
   the walk's step for the variant:
-  ``[CGP-E003] the trait bound `Square: HasArea` is not satisfied``. A payload with another
+  ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea` ``, the
+  `[CGP-E130]` leaf. Its help implements the trait for a local payload, holds a foreign payload in
+  a payload struct, or gives a fieldless variant a payload struct. A payload with another
   associated type ends at a `[CGP-E116]` leaf behind the same step.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
   `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
@@ -186,28 +188,41 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
 - [`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs):
   a [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md) call where one of an enum's payloads
-  lacks the trait, leading with `[CGP-E003]` over the walk's `[CGP-E105]` step for the variant.
+  lacks the trait, leading with `[CGP-E003]` over the walk's `[CGP-E105]` step for the variant and
+  the `[CGP-E130]` payload, with a help to implement the trait for it.
 - [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs):
   a `#[cgp_auto_dispatch]` call where two payloads give the trait's associated type different types,
   leading with `[CGP-E003]` over the `[CGP-E116]` mismatch for the second payload.
 - [`hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs):
   a `#[cgp_auto_dispatch]` call whose enum has two payloads without the trait; one `[CGP-E003]`
-  headline over both causes, each behind its variant's `[CGP-E105]` step.
+  headline over both `[CGP-E130]` causes, each behind its variant's `[CGP-E105]` step, and one
+  help for both.
+- [`hidden/unsatisfied-dependency/auto_dispatch_payload_missing_two_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_two_methods.rs):
+  a payload without a trait of two methods, called through both; one `[CGP-E130]` cause behind
+  each method's step, and a help that names the payload once.
+- [`hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs):
+  a `String` payload without the trait; `[CGP-E130]`, with the help that holds the string in a
+  payload struct, since an impl for `String` would conflict with the blanket impl.
+- [`hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs):
+  a payload whose own impl of the trait needs a bound its argument lacks; the leaf stays
+  `[CGP-E117]` on the payload, without a help, and loses rustc's `Opaque: Display` (`hidden`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs):
   a fieldless variant, whose `Nil` payload lacks the trait, with the method called on another
-  variant; `[CGP-E003]` names `Product![]: HasArea`.
+  variant; `[CGP-E003]` names the fieldless variant `Empty`, the `[CGP-E130]` leaf, with a help to
+  give it a payload struct.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs):
-  the same enum with the method called on the fieldless variant; `[CGP-E003]` names
-  `Product![]: HasArea` behind the variant's step (`usability`).
+  the same enum with the method called on the fieldless variant; `[CGP-E003]` names the
+  fieldless variant behind its step, with the same help.
 - [`hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs):
-  a recursive variant holding `Box<Expr>`; `[CGP-E003]` names `Box<Expr>: CanEval` behind the
-  variant's step.
+  a recursive variant holding `Box<Expr>`; `[CGP-E003]` names the `[CGP-E130]` payload `Box<Expr>`
+  behind the variant's step, with a help to implement `CanEval` for it, which `Box`, a fundamental
+  type, allows.
 - [`hidden/unsatisfied-dependency/auto_dispatch_supertrait_missing_on_enum.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_supertrait_missing_on_enum.rs):
   a trait whose supertrait the enum lacks; `[CGP-E003]` names `Shape: HasName`, which the macro does
   not dispatch.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs):
-  a payload without the trait, reached through a generic bound; rustc's headline, which names
-  `Square: HasArea`, over the tree through the variant's step.
+  a payload without the trait, reached through a generic bound; `[CGP-E003]` names the
+  `[CGP-E130]` payload over the tree through the variant's step, as the method-call form does.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs):
   the payload itself passed to a generic bound; rustc's diagnostic, which names `Square: HasArea`,
   kept whole.
@@ -221,8 +236,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a payload that gives the associated type differently, reached through a generic bound;
   `[CGP-E005]` over the method-call form's tree.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs):
-  a fieldless variant reached through a generic bound; the tree under rustc's headline, without a
-  code there (`usability`).
+  a fieldless variant reached through a generic bound; `[CGP-E003]` names the fieldless variant,
+  as the method-call form does.
 - [`hidden/unsatisfied-dependency/call_site_annotated_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_annotated_receiver.rs):
   a failing call whose receiver is a `let` with a type annotation.
 - [`hidden/unsatisfied-dependency/call_site_tuple_input.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_tuple_input.rs):

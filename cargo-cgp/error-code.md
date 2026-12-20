@@ -727,7 +727,8 @@ These codes are the root causes:
 - **`CGP-E117`: ordinary trait bound.** `` the trait bound `<S: Trait>` is not satisfied ``: the compiler's
   wording, with an empty CGP list written `Product![]` where the compiler prints `Nil`. When rustc's headline
   already states the bound, the tool keeps it, and the note carries the tree alone. A bare owned
-  `#[implicit]` read of a field that is not `Copy` reads as `CGP-E131` instead.
+  `#[implicit]` read of a field that is not `Copy` reads as `CGP-E131` instead, and a
+  `#[cgp_auto_dispatch]` payload without its trait as `CGP-E130`.
 - **`CGP-E118`: field already set.** `` field `<f>` of `<T>` is already set ``: a builder operation needs the
   field unset, as a second `build_field`, a second merge source, or a second builder step does.
   **Help:** `` remove one of the steps that set `<f>`: `<a>` or `<b>` ``, when at least two builder
@@ -774,6 +775,22 @@ These codes are the root causes:
 - **`CGP-E129`: unbounded type parameter.** `` the type parameter `<T>` of `<f>` is not bounded by `<Trait>` ``:
   a consumer method called on a value of a type parameter without the bound. rustc's advice to use
   associated-function syntax is dropped. **Help:** `` add the bound `<T>: <Trait>` to `<f>` ``.
+- **`CGP-E130`: dispatched payload without its trait.**
+  `` the payload `<P>` of the variant `<V>` does not implement `<Trait>` ``, or
+  `` the fieldless variant `<V>` has no payload that implements `<Trait>` ``: a
+  `#[cgp_auto_dispatch]` trait's walk dispatches a variant to its payload's impl of the trait, which
+  the payload lacks. A fieldless variant's payload is `Nil`. The walk's step for the variant sits
+  directly above the bound, and the payload has no impl of the trait beside the macro's blanket
+  impl. A payload whose own impl fails deeper keeps `CGP-E117`. Several payloads that lack one
+  trait read as `` the payloads `<P>` and `<Q>` do not implement `<Trait>` ``.
+  **Help,** by the payload:
+  - **A payload of the checked crate,** behind any `#[fundamental]` wrapper such as `Box`:
+    `` implement `<Trait>` for `<P>`: `#[cgp_auto_dispatch]` implements it for `<Enum>` by calling each variant's payload ``,
+    one help naming every such payload.
+  - **A foreign payload:**
+    `` hold `<P>` in a payload struct, as `<V>(<V>)` with `pub struct <V>(pub <P>);`, and implement `<Trait>` for `<V>`; an impl for `<P>` conflicts with the macro's blanket impl ``.
+  - **A fieldless variant:**
+    `` give the variant `<V>` a payload, as `<V>(<V>)` with `pub struct <V>;`, and implement `<Trait>` for `<V>`, or dispatch the enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket impl ``.
 - **`CGP-E131`: copied field not `Copy`.** `` the field `<f>` of `<T>` is read by value, and `<F>` is not `Copy` ``:
   a bare owned `#[implicit]` argument reads its field through `CopyField`, whose `ValueGetter` impl
   requires `Copy`. The `ValueGetter` node states the cause when its `Copy` clause alone fails. An

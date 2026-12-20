@@ -118,8 +118,8 @@ Two foreign bounds are followed anyway, because they reach the context only deep
   This also skips the getter's `HasField` clause on the request, which a plain descent would
   misreport as a missing field. A provider step for another context is not followed, nor is a data
   trait on the foreign type: a `#[cgp_auto_dispatch]` payload lacking its own impl stops at
-  `Square: HasArea` rather than descending the trait's blanket impl into extractor bounds a plain
-  struct cannot meet
+  `Square: HasArea`, the [`[CGP-E130]` leaf](leaves.md#the-leaf-shapes), rather than descending
+  the trait's blanket impl into extractor bounds a plain struct cannot meet
   ([`auto_dispatch_missing_variant_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs)).
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the

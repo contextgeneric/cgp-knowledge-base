@@ -34,8 +34,9 @@ class.
   entry use.
 - **Several causes of one kind on one owner** are stated together: fields missing from a struct
   (`` missing fields `first_name` and `last_name` on `Person` ``), wiring missing from a context,
-  entries missing from a table, or data traits a type lacks. A list longer than four names its first
-  three and counts the rest, while the note lists every cause
+  entries missing from a table, data traits a type lacks, or dispatched payloads that lack one
+  trait. A list longer than four names its first three and counts the rest, while the note lists
+  every cause
   ([`many_missing_fields`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/many_missing_fields.rs)).
 - **Mixed causes** keep the class sentence with their count:
   `` [CGP-E001] the consumer trait `CanCalculateVolume` is not implemented for context `Shape`: 2 root causes ``.
@@ -126,6 +127,7 @@ these are the readings a reader meets:
 | Provider for other arguments | `CGP-E127` | `` `GreetPerson` implements `Greeter` only for `Person`, not `Robot` `` |
 | Wiring without `IsProviderFor` | `CGP-E128` | `` the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl `` |
 | Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
+| Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
 | Copied field not `Copy` | `CGP-E131` | `` the field `name` of `App` is read by value, and `String` is not `Copy` `` |
 
 The extensible-data leaves, `CGP-E118` to `CGP-E126`, name the struct or enum rather than the
@@ -210,6 +212,12 @@ field:
   `` remove one of the steps that set `config`: `build_config` or `build_other_config` ``. One step
   beside a program's own trait over `BuildField` would name only one of the two
   ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
+
+A dispatched payload without its trait (`CGP-E130`) gets a `help` by its payload. The payloads of
+the checked crate merge into one, `` implement `HasArea` for `Square` and `Triangle` ``, which also
+says that `#[cgp_auto_dispatch]` calls each variant's payload. A foreign payload gets a payload
+struct named after its variant instead, and so does a fieldless variant, since an impl for the
+foreign type or for `Nil` conflicts with the macro's blanket impl.
 
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
 as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It

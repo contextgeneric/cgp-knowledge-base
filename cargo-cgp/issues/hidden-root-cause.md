@@ -7,12 +7,17 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 
 ## Open cases
 
-One `#[cgp_auto_dispatch]` fixture has `hidden` quality, because the output lacks its cause:
+Two `#[cgp_auto_dispatch]` fixtures have `hidden` quality, because the output lacks their cause:
 
 - **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names
   neither the payload whose future holds an `Rc` nor the `.await`. It also suggests removing the
   call
   ([`auto_dispatch_async_future_not_send`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_async_future_not_send.rs)).
+- **A payload whose own impl fails deeper:** `Labelled<T>` implements the trait only for
+  `T: Display`, and the variant holds `Labelled<Opaque>`. The walk stops at the payload's bound,
+  `[CGP-E117]`, and does not descend the payload's own impl, so the output loses rustc's
+  `Opaque: Display`
+  ([`auto_dispatch_payload_impl_fails_deeper`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs)).
 
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).

@@ -142,6 +142,7 @@ let _ = Shape::Circle(Circle).area();  // E0277: `Rectangle: HasFields` is not s
 This is the [hidden unsatisfied dependency](../../errors/hidden/unsatisfied-dependency.md) class,
 pinned by the `cargo-cgp` fixture
 [`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs).
+`cargo-cgp` reads the walk's step and names the payload and its variant as `[CGP-E130]`.
 
 **A hand-written impl of the trait for an extensible enum conflicts with the blanket impl** with
 `E0119` when every payload implements the trait, since the blanket impl then covers the enum. When a

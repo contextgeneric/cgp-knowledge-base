@@ -127,6 +127,32 @@ Its `help` borrows the field in the form of the field's type. It offers `CloneFi
 solver confirms `Clone`
 ([`implicit_copy_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs)).
 
+An ordinary bound gets one more step before it becomes `[CGP-E117]`. The driver reads facts about
+the bound and the hop above it by `DefId`, and `bound_leaf_shape` in `cargo-cgp-error-processing`
+chooses the leaf from them. Its one fact today is a `#[cgp_auto_dispatch]` walk's step directly
+above the bound. The fact holds under these conditions:
+
+- **The step:** the parent is a dispatch walk's step, and the bound's trait is a
+  `#[cgp_auto_dispatch]` trait.
+- **The payload:** the bound's `Self` is the step's payload, which has no impl of the trait beside
+  the macro's blanket impl.
+
+The leaf is then `[CGP-E130]`, which names the variant and its payload, or the fieldless variant
+whose payload is `Nil`
+([`auto_dispatch_missing_variant_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs),
+[`auto_dispatch_fieldless_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs)).
+A `#[derive_dispatch]` walk puts a provider hop below its step, so its payload's missing wiring
+keeps its own leaf
+([`dispatch_receiver_payload_impl_missing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs)).
+A payload with an impl of its own that fails deeper keeps `[CGP-E117]`, since implementing the trait
+is then not the fix
+([`auto_dispatch_payload_impl_fails_deeper`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs)).
+The leaf names the enum when the walk's context is the enum that declares the variant. Its `help`
+reads whether the payload is a type of the checked crate, behind any `#[fundamental]` wrapper, so
+that an impl of the trait for it cannot conflict with the blanket impl
+([`auto_dispatch_recursive_box_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs),
+[`auto_dispatch_foreign_payload_missing_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs)).
+
 ## The wiring-without-`IsProviderFor` leaf
 
 The one scaffolding bound that can itself be the cause is the context's own `IsProviderFor`. The
@@ -197,6 +223,8 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
 - [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/delegate_leaf_shape.rs):
   the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
   fact read only on a blanket dead-end.
+- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/bound_leaf_shape.rs):
+  an ordinary bound's shape over every combination of its facts.
 
 ## Source
 
@@ -204,7 +232,9 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
   the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the
   compiler reads behind the `DelegateComponent` facts.
 - [`diagnosis/leaf/delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/delegate_leaf_shape.rs)
-  in `cargo-cgp-error-processing`: the facts trait and the shape decision.
+  in `cargo-cgp-error-processing`: the facts trait and the shape decision, and
+  [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs)
+  beside it for an ordinary bound, whose facts `resolve/classify/dispatch_payload.rs` reads.
 - [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):
   the extensible-data traits and `read_partial`.
 - [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
