@@ -273,7 +273,7 @@ Each shape has its own fix, named by the cause:
 - **A builder step out of order**: call the step that builds the field it reads first. Call the step
   through its trait path, as `BuildDatabase::build_database(builder)`, when plain `cargo check`'s
   method-call error does not name the field. `cargo-cgp` names the field in both forms, as a missing
-  `HasField` derive on the partial record, whose help to derive it there does not apply.
+  `HasField` derive on the partial record, and its help to derive it there does not apply.
 - **A component a step needs**: wire it on the record, whose table the partial record uses.
 - **A provider that reads an unbuilt field**: build the field the provider reads before the step.
 - **A `UseDyn` component in a step**: call the component after `finalize_build`, on the record.
@@ -376,7 +376,7 @@ These fixtures pin the class, one group per shape:
   causes, with the derive `help`.
 - [`data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs):
   the same enum reached through a generic bound, with an array argument; `[CGP-E003]` over the two
-  `[CGP-E123]` causes, with the derive `help`; and
+  `[CGP-E123]` causes, with the derive `help`;
   [`auto_dispatch_missing_derive_repeat_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_repeat_generic_bound.rs),
   the same with a repeat expression; and
   [`auto_dispatch_missing_derive_ref_binding_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_ref_binding_generic_bound.rs),

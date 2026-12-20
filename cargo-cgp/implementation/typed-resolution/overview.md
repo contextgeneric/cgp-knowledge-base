@@ -239,8 +239,8 @@ guessing. It declines the consumer-trait walk in these cases:
 - **A parameter only an untyped argument carries,** such as a variable bound to a field access, or
   an unsuffixed literal. The by-component anchor skips a generic component's bare marker, the
   by-consumer anchor needs a consumer whose only generic is `Self`, and the call-site seed's unknown
-  makes every root cause depend on it. The emitter strips the method-probe advice so the unmet bound
-  leads
+  makes every root cause depend on it. The emitter strips the method-probe advice, so the unmet
+  bound leads
   ([`generic_consumer_unwritten_arg`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs)).
 - **A method's own `where` bound.** The bound-call anchor reads a path call's function, not a
   method's bound. An unmet bound still leads with `[CGP-E002]` from the provider's trait

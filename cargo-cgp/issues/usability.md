@@ -156,17 +156,17 @@ These errors keep the compiler's output because nothing in the tool starts from 
   ([`cgp_fn_struct_bound_in_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs)).
 
 - **A builder step's method call:** the call-site anchor types the partial record a chain builds and
-  walks the step on it, but the leaves read the partial record as a context. A field that a step
-  reads before it is built reads as a missing `HasField` derive on the partial record, with a help
-  to derive it there, which names no fix the program can make
+  walks the step on it, but the leaves treat the partial record as a context. An unset field that a
+  step reads appears as a missing `HasField` derive on the partial record. Its help to derive it
+  there names no fix the program can make
   ([`builder_step_before_its_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs),
   [`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs),
   [`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs),
   [`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs),
   [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs)).
-  A step whose component the record does not wire names `App` as the partial record's provider, a
-  `UseDyn` component called in a step names the trait object's bound without saying that a dyn
-  provider is not supported there, and a step that reads a set field as the wrong type writes the
+  A step whose component the record does not wire names `App` as the partial record's provider. A
+  `UseDyn` component called in a step names the trait object's bound, without saying that a dyn
+  provider is not supported there. A step that reads a set field as the wrong type writes the
   field's type unnormalized
   ([`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
   [`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs),

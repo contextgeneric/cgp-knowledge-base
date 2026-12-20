@@ -83,28 +83,31 @@ checked and emit. On the streaming path that emission
 which panics on one thread and hangs under the parallel front end, so the anchor never forces it,
 for any diagnostic.
 
-Every anchor reads an expression's type through one expression typer, `ExprTyper`. The typer gives
-the type that typeck would give the expression, before any coercion. It reads a part it cannot type
-as a fresh inference variable of its caller's context, so the caller folds that part into a
-placeholder or declines. It follows a binding to its annotation, its initializer, its parameter's
-written type, or the tuple-struct or tuple-variant pattern that binds it (`Err(remainder)`), and a
-`ref` binding takes a reference to that type. A path
-or struct literal names its type, with each generic argument it leaves out taken from its fields'
-values. A call takes its callee's declared output, normalized, with the turbofish and the
-arguments unified into the callee's parameters, so `Err::<u32, _>(ConfigError { line: 3 })` reads as
-`Result<u32, ConfigError>`. A value whose path leaves a parameter out takes it from the values,
-never from the parameter's default, as typeck does. The typer also reads references, the
-dereference of a reference or a `Box`, tuples, arrays, repeat expressions, blocks, and the `T` of a
-`Result<T, E>` or `Option<T>` that a `?` unwraps.
+Every anchor that reads an expression's type reads it through one expression typer, `ExprTyper`.
+The typer gives the type that typeck would give the expression, before any coercion. A part it
+cannot type becomes a fresh inference variable of its caller's context, which the caller folds into
+a placeholder or declines on. The typer reads these shapes:
+
+- **A binding:** its `let`'s annotation or initializer, its parameter's written type, or the
+  tuple-struct or tuple-variant pattern that binds it (`Err(remainder)`). A `ref` binding takes a
+  reference to that type.
+- **A path or a struct literal:** its ADT, with the arguments the path writes. An argument the path
+  leaves out comes from the literal's field values, or stays a variable, never the parameter's
+  default, since typeck infers it.
+- **A call by path:** its callee's declared output, normalized, with the turbofish and the arguments
+  unified into the callee's parameters. So `Err::<u32, _>(ConfigError { line: 3 })` reads as
+  `Result<u32, ConfigError>`.
+- **Other shapes:** a reference, the dereference of a reference or a `Box`, a tuple, an array, a
+  repeat expression, a block, and the `T` of a `Result<T, E>` or `Option<T>` that a `?` unwraps.
 
 **A method call or a type-relative call is read through its candidates,** as the compiler's own
 lookup reads it. The candidates are the inherent impls' functions of the name, then the functions of
 the traits in scope at the call. A method call's receiver is tried by value, then behind `&` and
 `&mut`, at each step of dereferencing it through references. A trait's function applies when its
-`self` input takes the receiver and the trait holds for its `Self`, and its output is normalized in
-a fresh inference context. The first applicable candidates decide, and they must agree: candidates
-whose outputs differ give no type. So `AppFactory.make()` reads as `App` when only `MakeApp` of the
-two traits in scope that declare `make` holds for `AppFactory`
+`self` input takes the receiver and the trait holds for its `Self`. Each applicable candidate's
+output is normalized in a fresh inference context. The first applicable candidates decide, and
+they must agree: candidates whose outputs differ give no type. Of two traits in scope that declare
+`make`, only `MakeApp` holds for `AppFactory`, so `AppFactory.make()` reads as `App`
 ([`shared_method_name_feeds_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs)).
 The same lookup types a builder chain (`App::builder().build_config()`) and a chain of data
 operations.
@@ -154,8 +157,8 @@ Each argument takes the type the typer reads, and an argument that the typer doe
 the parameters it would fix unknown. The typer's hand lowering declines a written type beyond its
 small set rather than guess
 ([`call_site_written_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_written_shapes.rs)).
-An array behind a reference fills a slice-reference input as the slice the call's coercion makes of
-it, so `total(&[Shape::Circle(Circle)])` fills `items: &[T]` with `T = Shape`
+A reference to an array fills a slice-reference input as a slice, as the call's coercion makes it.
+So `total(&[Shape::Circle(Circle)])` fills `items: &[T]` with `T = Shape`
 ([`auto_dispatch_missing_derive_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs)).
 
 A **tuple literal** is the one shape read partially: its arity is kept and each unwritten element
@@ -346,6 +349,7 @@ It reads no method's own bound, which is a [boundary](overview.md#boundaries).
   one file per step: `find_call.rs`, `receiver.rs`, `unbounded.rs`, and `seed.rs` for the call-site
   anchor, `data_call.rs` for the data-call anchor, and `provider_call.rs` and `bound_call.rs`.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
-  the readers these anchors share with the class detectors: `expr_ty/`, the expression typer, with
-  `typer.rs` for its shapes, `binding.rs`, `call.rs`, and `method.rs`; and `lower.rs`,
-  `unify_call_inputs.rs`, `binding.rs`, `local_body_exprs.rs`, and `traits_with_method.rs`.
+  the readers these anchors share with the class detectors: `expr_ty/`, the expression typer, whose
+  files `typer.rs`, `binding.rs`, `call.rs`, and `method.rs` split it by shape; and the modules
+  `lower.rs`, `unify_call_inputs.rs`, `binding.rs`, `local_body_exprs.rs`, and
+  `traits_with_method.rs`.
