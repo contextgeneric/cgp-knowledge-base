@@ -83,6 +83,11 @@ checked and emit. On the streaming path that emission
 which panics on one thread and hangs under the parallel front end, so the anchor never forces it,
 for any diagnostic.
 
+One expression typer, `ExprTyper`, reads an expression's type for these anchors, under a reading
+that its caller picks. The receiver reading looks through references to the context beneath them.
+The written reading keeps the type that an argument's syntax writes, references included. Each
+reading declines its own set of shapes, which the paragraphs below list.
+
 **The receiver names the context,** since a consumer is implemented on it. The anchor follows the
 receiver syntactically: a binding to its annotation, initializer, or parameter type, a struct
 literal or unit-struct value, a const or static, and a call to its callee's declared return type,
@@ -322,5 +327,6 @@ It reads no method's own bound, which is a [boundary](overview.md#boundaries).
   anchor, `data_call.rs` and `chain.rs` for the data-call anchor, and `provider_call.rs` and
   `bound_call.rs`.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
-  the readers these anchors share with the class detectors: `written_ty.rs`, `lower.rs`,
-  `unify_call_inputs.rs`, `binding.rs`, `local_body_exprs.rs`, and `traits_with_method.rs`.
+  the readers these anchors share with the class detectors: `expr_ty.rs`, the expression typer,
+  `written_ty.rs`, `lower.rs`, `unify_call_inputs.rs`, `binding.rs`, `local_body_exprs.rs`, and
+  `traits_with_method.rs`.
