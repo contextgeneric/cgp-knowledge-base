@@ -108,6 +108,9 @@ These cases keep the walk going:
 - **A `CopyField` over another getter:** the argument's name may not be the field's, so the
   `Copy` bound stays the leaf
   ([`implicit_copy_field_through_use_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs)).
+- **A `CloneField` read:** its node states no cause, so a field that is not `Clone` keeps the
+  `Clone` bound as the leaf
+  ([`implicit_clone_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_clone_field_not_clone.rs)).
 
 A field of another type fails instead on the `Value` projection of that `ValueGetter`, or of
 `CloneField<UseContext>`'s for `#[implicit(CloneField)]`. The leaf reads it as a `HasField`

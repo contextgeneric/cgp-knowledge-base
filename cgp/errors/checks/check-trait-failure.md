@@ -315,7 +315,9 @@ field that exists but is not `Copy` ends at the `ValueGetter` hop, with the `[CG
 field in the form of its type: `&str` for a `String`, `Option<&str>` for an `Option<String>`, and
 `&T` otherwise. It offers `#[implicit(CloneField)]` with its `use` only when the type is `Clone`. A
 `CopyField` written over another getter, such as `UseField`, keeps the `Copy` bound as its
-`[CGP-E117]` leaf, since the argument's name need not be the field's.
+`[CGP-E117]` leaf, since the argument's name need not be the field's. A field read through
+`#[implicit(CloneField)]` whose type is not `Clone` keeps the `Clone` bound as its `[CGP-E117]`
+leaf.
 
 A field of another type read by value, through `CopyField` or `CloneField`, reads as a `HasField`
 projection's mismatch does: `[CGP-E004]` over `[CGP-E112]`, as
@@ -507,6 +509,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs):
   a bare owned argument of a type that is neither `Copy` nor `Clone`; `[CGP-E131]`, with a help that
   borrows it and leaves `CloneField` out.
+- [`checks/check-trait-failure/fields/implicit_clone_field_not_clone.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_clone_field_not_clone.rs):
+  the same type read through `#[implicit(CloneField)]`; the `Handle: Clone` bound is the
+  `[CGP-E117]` leaf below `CloneField`'s `ValueGetter`.
 - [`checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs):
   `CopyField` over `UseField`, which copies a field the argument does not name; the `String: Copy`
   bound stays the `[CGP-E117]` leaf.

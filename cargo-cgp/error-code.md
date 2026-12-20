@@ -726,7 +726,8 @@ These codes are the root causes:
 - **`CGP-E116`: associated type mismatch.** The leaf face of `CGP-E005`, with the same wording.
 - **`CGP-E117`: ordinary trait bound.** `` the trait bound `<S: Trait>` is not satisfied ``: the compiler's
   wording, with an empty CGP list written `Product![]` where the compiler prints `Nil`. When rustc's headline
-  already states the bound, the tool keeps it, and the note carries the tree alone.
+  already states the bound, the tool keeps it, and the note carries the tree alone. A bare owned
+  `#[implicit]` read of a field that is not `Copy` reads as `CGP-E131` instead.
 - **`CGP-E118`: field already set.** `` field `<f>` of `<T>` is already set ``: a builder operation needs the
   field unset, as a second `build_field`, a second merge source, or a second builder step does.
   **Help:** `` remove one of the steps that set `<f>`: `<a>` or `<b>` ``, when at least two builder
