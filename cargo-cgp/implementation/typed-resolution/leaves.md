@@ -169,7 +169,8 @@ The help facts of three other leaves come from the hop above them, in `resolve/c
   becomes the provider the context wires for the payload. The search follows the impls' clauses of
   the provider trait or its consumer to the first local type in the provider's position with an
   impl of the trait of its own, past an aggregate provider's delegation. Under receiver dispatch,
-  the search ends at the payload's own impl of the consumer trait, which the leaf names. A failed
+  the search ends at the payload's own impl of the consumer trait, which the leaf names. The
+  rustc-free `dispatch_mismatch_shape` and `wiring_hop` decide the case and each hop. A failed
   search keeps `UseContext` without a `help`
   ([`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs),
   [`dispatch_inner_provider_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs),
@@ -258,6 +259,9 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
   fact read only on a blanket dead-end.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/bound_leaf_shape.rs):
   an ordinary bound's shape over every combination of its facts.
+- [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dispatch_owner.rs):
+  the owner of a dispatched variant's associated type, and each hop of its search, over every
+  combination of their facts.
 
 ## Source
 
@@ -267,7 +271,9 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
 - [`diagnosis/leaf/delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/delegate_leaf_shape.rs)
   in `cargo-cgp-error-processing`: the facts trait and the shape decision, and
   [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs)
-  beside it for an ordinary bound, whose facts `resolve/classify/dispatch_payload.rs` reads.
+  beside it for an ordinary bound, whose facts `resolve/classify/dispatch_payload.rs` reads, and
+  [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/dispatch_owner.rs)
+  for a dispatched type's owner, whose facts `resolve/classify/fix/dispatch_mismatch.rs` reads.
 - [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):
   the extensible-data traits and `read_partial`.
 - [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
