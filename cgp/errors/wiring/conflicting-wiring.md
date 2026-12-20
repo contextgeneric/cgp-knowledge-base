@@ -357,8 +357,16 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
   a hand-written `FromVariant` impl beside the derived one.
 - [`wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs):
   an enum input of a computer keyed as `@ComputerComponent.Shape`, without its `Code` segment;
-  rustc's `E0119` against `@ComputerComponent.<Code> Code.Square` is kept, and the check's near-miss
-  help names the short key (`usability`).
+  rustc's `E0119` against `@ComputerComponent.<Code> Code.Square` is kept, and the check's help says
+  that the short key lacks a segment for `Code`, naming the generic key
+  `@ComputerComponent.<Code> Code.Shape`.
+- [`wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs):
+  the same short key beside `@ComputerComponent.Draw.Shape`, which the generic key would overlap;
+  the help names the short key as a near miss instead.
+- [`wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_generic_input.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_generic_input.rs):
+  the same short key beside `@ComputerComponent.Draw.<Input> Input`, which the generic key would
+  overlap where `Code` is `Draw`; the help names the short key as a near miss, and the entry's own
+  overlap reads as `[CGP-E011]`.
 
 ## Related
 

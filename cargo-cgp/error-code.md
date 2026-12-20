@@ -724,7 +724,10 @@ These codes are the root causes:
   cannot state one requirement two ways.
 - **`CGP-E113`: missing delegate entry.** `` missing wiring for `<key>` on `<Ctx>` ``: the context wires
   no provider for a component, or terminates no namespace path. **Helps:** a near miss first,
-  `` a similar key exists in the wiring of `<Ctx>`: `<key>` ``, then
+  `` a similar key exists in the wiring of `<Ctx>`: `<key>` ``, or, for a near miss that lacks the
+  segment of a component's parameter,
+  `` the key `<key>` lacks a segment for the parameter `<P>` of `<Component>`; write it as `<generic key>` ``,
+  unless the context keys the input under a concrete value there; then
   `` wire `<key>` to a provider in the wiring of `<Ctx>` ``. A path holding a reference or an erased
   lifetime gets no entry `help`, since the reader could not paste it. A path that ends in `Nil`
   below a dispatch step to a fieldless variant gets a `help` before the wiring one:

@@ -266,10 +266,6 @@ reading of the compiler's state the tool does not have:
   namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
   the namespace help, since a namespace join would overlap the loop's blanket entry
   ([`log_paths_beside_default_impls_loop`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs)).
-- **A handler key without its `Code` segment:** `@ComputerComponent.Shape: UseDispatch` keeps
-  rustc's `E0119` against `@ComputerComponent.<Code> Code.Square`. The check's near-miss help names
-  the short key. Neither error says that the key lacks a segment for `Code`
-  ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs)).
 - **A borrowing enum under `#[cgp_auto_dispatch]`:** a call on an enum that borrows its payload's
   data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
   implies. Nothing names the fix, a receiver borrowed for a lifetime the trait declares

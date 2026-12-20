@@ -290,6 +290,9 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
   a source error's error-kind fixes over every combination of their facts.
 - [`routing_hint.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/routing_hint.rs):
   a missing component's route over every combination of its facts, and which keys lie on a path.
+- [`key_segment_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/key_segment_fix.rs):
+  a near miss's generic key over every near miss of a one- and two-parameter path and every set of
+  concretely wired positions.
 
 ## Source
 

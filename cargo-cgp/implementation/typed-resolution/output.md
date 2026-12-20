@@ -202,7 +202,15 @@ carries the same fixes. These premises guard them:
   A name is similar when it matches ignoring case, or when its edit distance is at most
   `(len / 3).clamp(1, 2)` for a target of length `len`. A key is similar when
   one symbol segment is, or when it has one prefix segment more or fewer. Two type segments that
-  differ name two types, so they never count.
+  differ name two types, so they never count. A near miss that lacks the segment of one of its
+  component's parameters, as `@ComputerComponent.Shape` for a missing
+  `@ComputerComponent.Area.Shape`, names the parameter and the generic key in place of the near
+  miss:
+  `` the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape` ``.
+  The rustc-free `key_segment_fix` gives it only when the context keys the input under no concrete
+  value at that position, which the generic key would overlap
+  ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs),
+  [`dispatch_handler_key_without_code_segment_beside_concrete_code`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs)).
 
 A field-type mismatch, an ordinary bound, and most extensible-data state causes carry no `help`: the
 headlines already state both types, a state cause names what to handle, and the others have no
