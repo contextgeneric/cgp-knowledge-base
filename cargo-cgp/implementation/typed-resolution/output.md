@@ -208,7 +208,8 @@ carries the same fixes. These premises guard them:
   miss:
   `` the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape` ``.
   The rustc-free `key_segment_fix` gives it only when the context keys the input under no concrete
-  value at that position, which the generic key would overlap
+  value at that position, which the generic key would overlap, as the rustc-free `concrete_position`
+  decides for each wired key
   ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs),
   [`dispatch_handler_key_without_code_segment_beside_concrete_code`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs)).
 
