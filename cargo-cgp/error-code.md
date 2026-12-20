@@ -103,13 +103,16 @@ the fix, and the class.
 - **Message:**
   `` [CGP-E004] field `<field>` on `<Context>` has type `<actual>`, but `<expected>` is required ``.
 - **Means:** the field exists and derives `HasField`, so the trait bound holds, but its type is not the
-  one a provider needs, so the `Value` projection fails.
+  one a provider needs, so the `Value` projection fails. An owned `#[implicit]` read fails on the
+  `Value` of its getter's `ValueGetter`, `CopyField` or `CloneField` over `UseContext`, which reads
+  the same way.
 - **Both forms of the required type:** a requirement written through an
   [abstract type](../cgp/concepts/abstract-types.md) shows the projection, which points at the wiring
   entry, and what it reduces to, which the reader compares with the field:
   `` field `database` on `App` has type `Pool<Sqlite>`, but `Pool<<App as HasDbType>::Db>` (`Pool<Postgres>`) is required ``.
   A concrete requirement reduces to itself and gets no parenthetical.
-- **From:** an `E0271` the resolver traced through the wiring to a `HasField` projection.
+- **From:** an `E0271` the resolver traced through the wiring to a `HasField` projection, or to an
+  owned read's `ValueGetter` projection.
 - **Fix:** change the field's type, or change the provider to accept it. The `note` shows the chain.
 - **Class:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md).
 

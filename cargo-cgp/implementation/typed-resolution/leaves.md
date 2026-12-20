@@ -109,6 +109,15 @@ These cases keep the walk going:
   `Copy` bound stays the leaf
   ([`implicit_copy_field_through_use_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs)).
 
+A field of another type fails instead on the `Value` projection of that `ValueGetter`, or of
+`CloneField<UseContext>`'s for `#[implicit(CloneField)]`. The leaf reads it as a `HasField`
+projection's: the field type mismatch, `[CGP-E112]` under `[CGP-E004]`
+([`field_type_mismatch_1`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_1.rs),
+[`implicit_clone_field_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs)).
+A getter over another getter keeps the `[CGP-E116]` associated-type leaf, since the argument's name
+need not be the field's
+([`implicit_copy_field_through_use_field_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs)).
+
 The leaf names the struct a builder builds when the context is a builder
 ([`builder_step_source_owned_implicit`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs)).
 Its `help` borrows the field in the form of the field's type. It offers `CloneField` only when the

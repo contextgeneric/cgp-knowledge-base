@@ -268,6 +268,34 @@ The fix follows the leaf. Wire the missing payload, or implement the consumer tr
 every variant's provider the same associated type, and wire each payload's abstract type to the
 enum's. An empty enum stays out of `UseDispatch` for a trait with associated types.
 
+## When a field is read by value
+
+A bare owned [`#[implicit]`](../../reference/attributes/implicit.md) argument copies its field, so
+the field's type must be `Copy`. The argument reads the field through `CopyField`, whose
+`ValueGetter` impl requires that bound of the context's field type. A `String` field read as
+`#[implicit] name: String` therefore fails the check, although the field exists:
+
+```rust
+#[cgp_impl(new GreetOwned)]
+impl Greeter {
+    fn greet(&self, #[implicit] name: String) -> String {
+        format!("Hello, {name}!")
+    }
+}
+
+#[derive(HasField)]
+pub struct App {
+    pub name: String, // `String` is not `Copy`
+}
+```
+
+The raw output is an `E0277`, `` the trait bound `String: Copy` is not satisfied ``, with its caret
+on the check entry. Its first note says that the bound is required for `CopyField` to implement
+`ValueGetter<App, Symbol<4, …>>`. The `required for …` chain then runs through `IsProviderFor` to
+`CanUseComponent`. The message names neither the argument nor a fix. The fix is to borrow the
+field, as `name: &str`, or to clone it with `#[implicit(CloneField)]`. The clone requires `Clone`
+and an import of `CloneField` from `cgp::core::field::impls`.
+
 ## How cargo-cgp presents it
 
 `cargo-cgp` keeps the `E0277` code and leads with the cause, `` [CGP-E001] missing field `name` on `Person` ``,
@@ -279,6 +307,20 @@ struct into one cause, and `[CGP-E113]` for the `#[use_type]` foreign import who
 A `help` names the fix: `` add the field `name: String` to `Person` `` when the struct derives
 `HasField` for its other fields, or `` add `#[derive(HasField)]` to `Person` ``. The
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defines each code.
+
+A [field read by value](#when-a-field-is-read-by-value) adds `CopyField`'s `ValueGetter` hop to the
+tree. A missing field adds `UseContext`'s `FieldGetter` hop below it, above the `[CGP-E110]` leaf. A
+field that exists but is not `Copy` ends at the `ValueGetter` hop, with the `[CGP-E131]` leaf
+`` the field `name` of `App` is read by value, and `String` is not `Copy` ``. Its `help` borrows the
+field in the form of its type: `&str` for a `String`, `Option<&str>` for an `Option<String>`, and
+`&T` otherwise. It offers `#[implicit(CloneField)]` with its `use` only when the type is `Clone`. A
+`CopyField` written over another getter, such as `UseField`, keeps the `Copy` bound as its
+`[CGP-E117]` leaf, since the argument's name need not be the field's.
+
+A field of another type read by value, through `CopyField` or `CloneField`, reads as a `HasField`
+projection's mismatch does: `[CGP-E004]` over `[CGP-E112]`, as
+`` field `height` on `Rectangle` has type `i32`, but `f64` is required ``. A getter over another
+getter keeps the `[CGP-E005]` mismatch on its `ValueGetter`'s `Value`, for the same reason.
 
 A check on a generic context, `<T> App<T>`, is classified from the provider's trait rather than the
 consumer's: the consumer-trait walk declines it, because the solver cannot prove a lookup that names
@@ -423,7 +465,13 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/errors/stripped_error_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs):
   an error raiser that pins the abstract error to a concrete type named `Error` from another module.
 - [`checks/check-trait-failure/field-types/field_type_mismatch_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_1.rs):
-  a field whose name matches but whose type does not, read *directly* by a provider, the shorter-chain counterpart of `field_type_mismatch`.
+  a field whose name matches but whose type does not, read by value through `CopyField`, the
+  shorter-chain counterpart of `field_type_mismatch`; `[CGP-E004]` over `[CGP-E112]`.
+- [`checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs):
+  the same through `#[implicit(CloneField)]`; `[CGP-E004]` names the `label` field.
+- [`checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs):
+  `CopyField` over `UseField` reading a field of another type; `[CGP-E005]` names the getter's
+  `Value`, and a field named like the argument stays out of the message.
 - [`checks/check-trait-failure/field-types/field_type_mismatch_modules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_modules.rs):
   two `Rectangle` contexts in different modules, whose `height` fields have different wrong types, each reported against its own struct.
 - [`checks/check-trait-failure/fields/abstract_field_type_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/abstract_field_type_missing.rs):

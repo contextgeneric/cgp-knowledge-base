@@ -18,7 +18,7 @@ naming the trait off its `DefId`, so it stays exact when two components share a 
 | `[CGP-E001]` | A context that cannot implement a consumer trait | `` the consumer trait `C` is not implemented for context `X` `` |
 | `[CGP-E002]` | A `#[check_providers]` entry, or a provider's method called directly | `` the provider trait `P` with context `X` is not implemented for provider `Q` `` |
 | `[CGP-E003]` | A trait that is no consumer: a hand-written wrapper or a blanket trait | `` the trait `W` is not implemented for … `` |
-| `[CGP-E004]` | An `E0271` traced to a `HasField` projection | none: the cause is the headline |
+| `[CGP-E004]` | An `E0271` traced to a `HasField` projection, or to an owned read's `ValueGetter` projection | none: the cause is the headline |
 | `[CGP-E005]` | An `E0271` traced to any other associated type | none: the cause is the headline |
 | `[CGP-E050]` | A call to an extensible-data operation | as `[CGP-E003]` |
 | `[CGP-E051]` | A call to a builder step | `` the builder step `S` cannot run on the builder of `X` with no field set `` |

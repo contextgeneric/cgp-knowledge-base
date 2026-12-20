@@ -181,7 +181,7 @@ Surfaced and cascading errors, in [checks/](checks/):
 
 - [Check-trait failure (surfaced)](checks/check-trait-failure.md): the same unmet dependency forced
   through `check_components!`, where `IsProviderFor` surfaces the concrete missing bound (a
-  `HasField` or a CGP trait) at the wiring site.
+  `HasField` or a CGP trait, or a `Copy` bound on a field read by value) at the wiring site.
 - [Unsatisfied ordinary trait bound (surfaced)](checks/ordinary-trait-bound.md): an impl-side
   dependency that is an *ordinary* Rust trait (`Eq`, `Clone`, …) on an abstract type or impl
   generic, unmet by the concrete type the context supplies; a check surfaces the ordinary bound

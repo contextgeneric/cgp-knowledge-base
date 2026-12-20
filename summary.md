@@ -387,7 +387,8 @@ it stale.
   impl-side dependency reached by a direct consumer-method call, where the compiler hides the cause
   behind `E0599`.
 - [checks/check-trait-failure.md](cgp/errors/checks/check-trait-failure.md) — the same unmet
-  dependency forced through a check, where `IsProviderFor` surfaces the concrete missing bound.
+  dependency forced through a check, where `IsProviderFor` surfaces the concrete missing bound,
+  including a `Copy` bound on a field read by value.
 - [checks/higher-order-provider-layer.md](cgp/errors/checks/higher-order-provider-layer.md) — a
   checked higher-order provider, and how the diagnostic's shape names the failing layer.
 - [checks/ordinary-trait-bound.md](cgp/errors/checks/ordinary-trait-bound.md) — an impl-side
