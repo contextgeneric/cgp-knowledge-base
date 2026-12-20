@@ -207,7 +207,7 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   not dispatch.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs):
   a payload without the trait, reached through a generic bound; rustc's headline, which names
-  `Square: HasArea`, over the tree through the variant's step (`hidden`).
+  `Square: HasArea`, over the tree through the variant's step.
 - [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs):
   a payload that gives the associated type differently, reached through a generic bound; rustc's
   `E0271` kept (`usability`).
@@ -291,14 +291,13 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   adapter.
 - [`hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs):
   a `#[handle_error]` function generic over its source, called with an error type that lacks
-  `ErrorImplKind`; `[CGP-E003]` names `ConfigError: ErrorImplKind` below the raise provider
-  (`usability`).
+  `ErrorImplKind`; `[CGP-E003]` names `ConfigError: ErrorImplKind` below the raise provider.
 - [`hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs):
   a bare owned `#[implicit]` argument of a `Copy` type whose field the context lacks, reached by a
   method call; `[CGP-E003]` ends at the `[CGP-E110]` missing field through `CopyField`.
 - [`hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs):
   a call on the result of a method whose name another trait in scope shares; `[CGP-E003]` names the
-  missing field, through the one trait the receiver implements (`usability`).
+  missing field, through the one trait the receiver implements.
 - [`hidden/unsatisfied-dependency/call_site_deref_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_deref_receiver.rs):
   a `#[cgp_fn]` method called on a dereferenced reference to the context; `[CGP-E003]` names the
   missing field.
@@ -308,7 +307,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   on the result of the context's inherent `new`.
 - [`hidden/unsatisfied-dependency/call_site_generic_struct_literal_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_generic_struct_literal_receiver.rs):
   a literal of a generic context whose path writes no arguments; `[CGP-E003]` names the missing
-  field on `App<u32>`, the argument taken from the field's value.
+  field on `App<u32>`, the argument taken from the field's value; and
+  [`call_site_defaulted_struct_literal_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_defaulted_struct_literal_receiver.rs),
+  whose parameter's default the literal's field overrides, as `App<u64>`.
 - [`hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs):
   a handler call whose tuple input holds a unit variant, signed literals, and a tuple-struct
   constructor's call; `[CGP-E001]` names the missing field behind the branch.

@@ -91,8 +91,10 @@ written type, or the tuple-struct or tuple-variant pattern that binds it (`Err(r
 or struct literal names its type, with each generic argument it leaves out taken from its fields'
 values. A call takes its callee's declared output, with the turbofish and the arguments unified
 into the callee's parameters, so `Err::<u32, _>(ConfigError { line: 3 })` reads as
-`Result<u32, ConfigError>`. The typer also reads references, dereferences, tuples, arrays, repeat
-expressions, blocks, and the `T` of a `Result<T, E>` or `Option<T>` that a `?` unwraps.
+`Result<u32, ConfigError>`. A value whose path leaves a parameter out takes it from the values,
+never from the parameter's default, as typeck does. The typer also reads references, the
+dereference of a reference or a `Box`, tuples, arrays, repeat expressions, blocks, and the `T` of a
+`Result<T, E>` or `Option<T>` that a `?` unwraps.
 
 **A method call or a type-relative call is read through its candidates,** as the compiler's own
 lookup reads it. The candidates are the inherent impls' functions of the name, then the functions of
