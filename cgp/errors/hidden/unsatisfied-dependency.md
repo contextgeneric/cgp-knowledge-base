@@ -211,6 +211,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs):
   the payload itself passed to a generic bound; rustc's diagnostic, which names `Square: HasArea`,
   kept whole.
+- [`hidden/unsatisfied-dependency/auto_dispatch_foreign_enum_passed_to_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_enum_passed_to_generic_bound.rs):
+  a foreign enum passed to a generic bound; rustc's diagnostic, which names `Option<u64>: HasArea`,
+  kept whole.
 - [`hidden/unsatisfied-dependency/auto_dispatch_trait_required_of_struct_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_trait_required_of_struct_context.rs):
   a provider that requires the trait of a struct context; the chain ends at `[CGP-E117]` on
   `App: HasArea`, without the enum impl's data traits.
