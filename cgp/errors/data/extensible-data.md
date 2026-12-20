@@ -418,6 +418,10 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/dispatch_borrowing_enum_by_ref.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/dispatch_borrowing_enum_by_ref.rs):
   an enum with a lifetime parameter dispatched through `&self` and checked for every lifetime; two
   `E0477`s, for `Borrowed<'a>` and `Word<'a>`, passed through.
+- [`data/extensible-data/builder_step_source_owned_implicit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs):
+  a builder step whose source reads
+  a non-`Copy` field through a bare owned `#[implicit]`; rustc's `E0599` lists `Config: Copy` and
+  suggests deriving `Copy` (`usability`).
 
 ## Related
 

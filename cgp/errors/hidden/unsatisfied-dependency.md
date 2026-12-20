@@ -234,6 +234,31 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `DefaultNamespace` and wires `@cgp.core.log.logger` but not `@cgp.core.log.filter`; the call-site anchor walks
   the filter's redirect to
   ``[CGP-E003] missing wiring for `@cgp.core.log.filter.LogFilterComponent.LevelInfo` on `App` ``.
+- [`hidden/unsatisfied-dependency/raiser_with_context_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired.rs):
+  a `#[handle_error]` method on a context with complete plain raisers and no
+  `ErrorRaiserWithContextComponent`; `[CGP-E003]` names the missing component, with a help that
+  names no adapter.
+- [`hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs):
+  the same context with an
+  incomplete plain raiser; the tree blames the missing `@ErrorRaiserComponent.String` through a
+  `CanRaiseError` that nothing requires, and the component with a context is absent (`hidden`).
+- [`hidden/unsatisfied-dependency/raiser_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs):
+  per-type raiser entries without
+  `open ErrorRaiserComponent;`; `[CGP-E001]` reports the component as unwired, without naming `open`
+  (`usability`).
+- [`hidden/unsatisfied-dependency/logger_without_context_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/logger_without_context_provider.rs):
+  a logger that implements only `Logger`,
+  reached through a call with a receiver; `[CGP-E115]` says it is not a provider of
+  `LoggerWithContext`.
+- [`hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs):
+  `@cgp.core.log` entries on a context
+  that joins no namespace; the logging components read as unwired (`usability`).
+- [`hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs):
+  the same entries on a context whose own
+  namespace does not inherit `DefaultNamespace`, with the same output (`usability`).
+- [`hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs):
+  a bare owned `#[implicit]` `String` argument
+  reached by a method call; `[CGP-E003]` names `String: Copy` through `CopyField`'s `ValueGetter`.
 - [`hidden/unsatisfied-dependency/consumer_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs):
   a consumer trait required by a struct's bound, built with a context whose wiring misses the field the provider reads.
 - [`hidden/unsatisfied-dependency/empty_dispatch_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs):

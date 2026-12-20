@@ -23,6 +23,19 @@ Two fixtures of builder steps have `hidden` quality, because the output lacks th
   A walk from the step's method call, as the call-site anchor does for a consumer method, would
   reach the field.
 
+A raiser with a context has `hidden` quality too, because the tree names a cause that nothing in
+the program requires:
+
+- **No raiser with a context beside an incomplete plain raiser:** a `#[handle_error]` method with a
+  receiver requires `CanRaiseErrorWithContext<ParseIntError>`, and the context wires no
+  `ErrorRaiserWithContextComponent` while it opens `ErrorRaiserComponent` with an entry for
+  `ParseIntError` alone. The tree starts at `CanRaiseError<ParseIntError>` and ends at the missing
+  `@ErrorRaiserComponent.String`, and the missing component with a context, which plain rustc
+  names, is absent from the output
+  ([`raiser_with_context_unwired_beside_partial_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs)).
+  Without the `open` statement, or with the plain raiser complete, the tool names the missing
+  component.
+
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).
 
