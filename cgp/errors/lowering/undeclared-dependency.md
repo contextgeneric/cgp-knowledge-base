@@ -413,6 +413,9 @@ These fixtures pin the class, one group per shape:
   names `build_database`, the step it skips.
 - [`lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs):
   a body that calls `build_database` outside its chain; rustc's `E0599` and its help stay.
+- [`lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs):
+  a body that calls on `self` the method of a trait its `where` clause bounds an output by; the
+  trait is not a step, so rustc's `E0599` stays without its help.
 - [`lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs):
   a hand-written impl in a composite's shape that calls its steps out of order; rustc's `E0599`
   stays.

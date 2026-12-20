@@ -313,6 +313,9 @@ That step is the one to call first
 [`cgp_builder_body_skips_a_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_skips_a_step.rs)).
 A step that the chains lack leaves the detector without a pair. Its `E0599` keeps rustc's wording
 ([`cgp_builder_body_undeclared_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs)).
+The called method's trait must carry a builder-step marker. A composite's own `where` clause can
+bound an output by another trait, whose method is not a step
+([`cgp_builder_where_bound_called_on_self`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs)).
 The macro is read from the impl's span, so an impl of the same shape written by hand keeps rustc's
 error
 ([`hand_written_composite_out_of_order`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs)).
