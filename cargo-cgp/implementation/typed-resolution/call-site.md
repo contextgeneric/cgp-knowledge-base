@@ -83,10 +83,11 @@ checked and emit. On the streaming path that emission
 which panics on one thread and hangs under the parallel front end, so the anchor never forces it,
 for any diagnostic.
 
-One expression typer, `ExprTyper`, reads an expression's type for these anchors, under a reading
-that its caller picks. The receiver reading looks through references to the context beneath them.
-The written reading keeps the type that an argument's syntax writes, references included. Each
-reading declines its own set of shapes, which the paragraphs below list.
+The anchors' readers of an expression's type call one expression typer, `ExprTyper`, under a
+reading that the caller picks. The receiver reading reads through a reference or dereference to the
+context beneath it. The written reading keeps the type that an argument's syntax writes, references
+included. Each reading declines its own set of shapes, which the paragraphs below list. The
+data-call anchor's steps through an operation or a pattern read on top of the typer.
 
 **The receiver names the context,** since a consumer is implemented on it. The anchor follows the
 receiver syntactically: a binding to its annotation, initializer, or parameter type, a struct
