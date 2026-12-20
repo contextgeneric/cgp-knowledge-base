@@ -255,12 +255,12 @@ reading of the compiler's state the tool does not have:
   `Result` that holds one, and a `Result<u32, String>` return under `raise_error!` keep rustc's
   `E0277` and `E0308`. These name the generated `__Context__` or the abstract `Error`, and never the
   magic method or the return type that fixes the body
-  A plain `#[cgp_impl]` body's `?` on a foreign error keeps rustc's `E0277` without its help, and
-  nothing names `#[handle_error]`
-  ([`cgp_impl_question_mark_without_handle_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/cgp_impl_question_mark_without_handle_error.rs),
-  [`handle_error_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_on_foreign_error.rs),
+  ([`handle_error_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_on_foreign_error.rs),
   [`handle_error_wrap_error_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_foreign_error.rs),
   [`handle_error_concrete_error_return`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_concrete_error_return.rs)).
+  A plain `#[cgp_impl]` body's `?` on a foreign error keeps rustc's `E0277` without its help, and
+  nothing names `#[handle_error]`
+  ([`cgp_impl_question_mark_without_handle_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/cgp_impl_question_mark_without_handle_error.rs)).
 - **A log field that is not a `LogValue`:** a field of a concrete type, such as a `Debug` struct,
   `Vec<String>`, `Option<String>`, or `PathBuf`, keeps rustc's `E0277` with the trait's implementors
   listed. A field of an abstract or generic type that nothing bounds keeps rustc's `E0277` too.
