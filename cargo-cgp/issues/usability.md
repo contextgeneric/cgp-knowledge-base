@@ -169,9 +169,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   A chain of steps finalized early keeps the "no method named `finalize_build`". The data-call
   anchor types `build_field` chains but not a step's result
   ([`builder_steps_finalized_early`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_finalized_early.rs)).
-  A record step that sets a field twice, reads an unbuilt field, or returns a field the target
-  lacks, an initializer whose function needs wiring, a step that reads a set field of another type,
-  and the program's own blanket trait over `BuildField` keep rustc's `E0599` the same way
+  Other builder mistakes keep rustc's `E0599` the same way: record steps that set a field twice,
+  read an unbuilt field, or return a field missing from the target; an initializer whose function
+  needs wiring; a step that reads a set field as the wrong type; and the program's own blanket trait
+  over `BuildField`
   ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs),
   [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs),
   [`record_step_field_not_in_target`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_not_in_target.rs),
@@ -278,17 +279,17 @@ reading of the compiler's state the tool does not have:
   not compile, and nothing names `DynGreeter<App>`
   ([`use_dyn_field_of_provider_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs)).
 - **Path entries without the namespace they need:** no lookup reaches `@cgp.core.log` or
-  `@cgp.core.error` entries on a context that joins no namespace, or one whose namespace does not
-  inherit `DefaultNamespace`. The tool reports the logging or error components as unwired, though
-  the wiring holds entries for them, and does not name the namespace. The error backend's tree also
-  gives one entry's provider as `_`
+  `@cgp.core.error` entries on a context that joins no namespace. The same holds on a context whose
+  namespace does not inherit `DefaultNamespace`. The tool reports the logging or error components as
+  unwired, though the wiring holds entries for them, and does not name the namespace. The error
+  backend's tree also gives one entry's provider as `_`
   ([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
   [`log_paths_in_namespace_without_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs),
   [`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
 - **An error type raised through a generic source:** a `#[handle_error]` function generic over its
-  source, called with a type that lacks `ErrorImplKind`, gets the `[CGP-E002]` text rewrite, which
-  blames the raise provider. The failing kind trait shows only in rustc's quoted impl, while the
-  same type checked directly gets it as the headline
+  source, called with a type that lacks `ErrorImplKind`, gets the `[CGP-E002]` text rewrite. That
+  rewrite blames the raise provider. The failing kind trait shows only in rustc's quoted impl, while
+  the same type checked directly gets it as the headline
   ([`user_error_raised_through_generic_source`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs)).
 - **Per-type entries without `open`:** without the component's `open` statement, no lookup reaches
   raiser or encoder entries keyed under the component. The tool reports the component as unwired,

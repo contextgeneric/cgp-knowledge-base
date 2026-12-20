@@ -283,7 +283,7 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `String: Copy` through `CopyField`'s `ValueGetter`.
 - [`hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs):
   an error backend's aggregate provider wired at `@cgp.core.error` on a context that joins no
-  namespace; the error components read as unwired, and one tree entry names its provider `_`
+  namespace; the error components read as unwired. One tree entry names its provider `_`
   (`usability`).
 - [`hidden/unsatisfied-dependency/error_backend_wired_by_key_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_wired_by_key_without_context.rs):
   an error backend wired by key in the v0.8.0 form, reached by a `#[handle_error]` method;
@@ -291,7 +291,7 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   adapter.
 - [`hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs):
   a `#[handle_error]` function generic over its source, called with an error type that lacks
-  `ErrorImplKind`; the `[CGP-E002]` text rewrite blames the raise provider, and the kind trait shows
+  `ErrorImplKind`; the `[CGP-E002]` text rewrite blames the raise provider. The kind trait shows
   only in rustc's quoted impl (`usability`).
 - [`hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs):
   a bare owned `#[implicit]` argument of a `Copy` type whose field the context lacks, reached by a
