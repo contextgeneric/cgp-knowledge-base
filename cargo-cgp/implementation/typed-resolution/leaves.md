@@ -108,7 +108,7 @@ These cases keep the walk going:
 - **A `CopyField` over another getter:** the argument's name may not be the field's, so the
   `Copy` bound stays the leaf
   ([`implicit_copy_field_through_use_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs)).
-- **A `CloneField` read:** its node states no cause, so a field that is not `Clone` keeps the
+- **A `CloneField` read:** its node states no cause. A field that is not `Clone` keeps the
   `Clone` bound as the leaf
   ([`implicit_clone_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_clone_field_not_clone.rs)).
 
@@ -121,7 +121,7 @@ A getter over another getter keeps the `[CGP-E116]` associated-type leaf, since 
 need not be the field's
 ([`implicit_copy_field_through_use_field_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs)).
 
-The leaf names the struct a builder builds when the context is a builder
+On a builder, the leaf names the struct that the builder builds
 ([`builder_step_source_owned_implicit`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs)).
 Its `help` borrows the field in the form of the field's type. It offers `CloneField` only when the
 solver confirms `Clone`

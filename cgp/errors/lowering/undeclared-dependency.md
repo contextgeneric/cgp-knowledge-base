@@ -117,8 +117,8 @@ from its own declarations, so `GreetHello` fails even though its body never call
 ### A builder step a composite's chain does not declare
 
 A [`#[cgp_builder]`](../../reference/macros/cgp_builder.md) composite bounds each step's input by
-the steps its [`#[use_builder]`](../../reference/attributes/use_builder.md) chains declare, in their
-order, so its body may call only those steps, in that order:
+the steps of its [`#[use_builder]`](../../reference/attributes/use_builder.md) chains, in their
+order. Its body may therefore call only those steps, in that order:
 
 ```rust
 #[cgp_builder]
@@ -256,8 +256,8 @@ Declare the dependency on the definition that uses it, with the attribute for it
   (`Error`).
 - **A component requirement:** declare the same trait on the provider, `#[uses(HasName)]` for a
   trait or `#[use_type(HasErrorType.Error)]` for an abstract-type component.
-- **A composite step:** call the steps in the order a `#[use_builder]` chain declares them, or
-  declare a chain in the order the body needs.
+- **A composite step:** call the steps in the order that a `#[use_builder]` chain declares. Or
+  declare the chain in the body's order.
 
 A hand-written `where Self: Trait` bound declares a trait as well, but the attributes are the
 idiomatic form, and `#[use_type]` also rewrites the bare type name.
