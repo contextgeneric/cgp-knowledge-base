@@ -281,10 +281,11 @@ says which fix to word
 `#[cgp_auto_dispatch]` implements its trait for every extensible type through one blanket impl. A
 hand-written impl of the trait for `Nil`, for a foreign payload such as `String`, or for the
 extensible enum therefore overlaps it, and rustc reports an `E0119`. Its carets point at the trait's
-name, where the macro spans its blanket impl, and at the program's impl. Its notes say only that an
-upstream crate may implement `HasFields` and `HasExtractorRef` for the type, and nothing names the
-macro or a fix. The reshape `[CGP-E023]` names the macro and the type, keeps both carets, replaces
-the notes with one that says why the impl overlaps, and adds the fix for that type.
+name, where the macro spans its blanket impl, and at the program's impl. For `Nil` or a foreign
+type, its notes say only that an upstream crate may implement `HasFields` and `HasExtractorRef` for
+the type. For the enum, it has no notes. In every case, it names neither the macro nor a fix. The
+reshape `[CGP-E023]` names the macro and the type, keeps both carets, replaces the notes with one
+that says why the impl overlaps, and adds the fix for that type.
 
 **Both impls are named by `DefId`.** The stage runs after the duplicate-key and orphan stages.
 Those stages decline the conflict, since neither impl is a wiring entry or a namespace registration.
