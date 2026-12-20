@@ -90,13 +90,15 @@ would be labeled and classified against `Outer`, which turns its routing hop int
 its getter leaf into an opaque foreign bound. Re-rooting also lets the node share its
 [cache](../cached-dependency-resolution.md) entry with `Inner`'s own walk.
 
-A partial value forwards every component to the struct it builds, so the walk re-roots there too. A
-consumer call on a builder looks its provider up in the target's wiring. The lookup yields a
+A partial value forwards every component to the struct or enum it builds or matches, so the walk
+re-roots there too. A consumer call on a builder or an extractor looks its provider up in the
+target's wiring. The lookup yields a
 provider-trait obligation on the target, with the partial value as its context, which
 `is_forwarded_to_target` recognizes. The walk continues that obligation with the target as its
 context. The target's missing entry then reads as missing wiring on the target, rather than the
 target as "not a provider", and the forwarding hop drops out as routing
-([`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs)).
+([`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
+[`extractor_consumer_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs)).
 
 ## Which obligations the walk follows
 

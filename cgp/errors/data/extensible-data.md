@@ -419,6 +419,9 @@ These fixtures pin the class, one group per shape:
   differ in kind, so the `[CGP-E051]` headline keeps the class sentence, which names the step and
   the builder in words with the count of causes; the unset field reads as a missing `HasField`
   derive (`usability`).
+- [`data/extensible-data/extractor_consumer_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs):
+  a consumer called on an enum's extractor, whose enum does not wire it; the extractor forwards to
+  `Shape`, so ``[CGP-E001] missing wiring for `DescriberComponent` on `Shape` `` names the entry.
 - [`data/extensible-data/cgp_builder_composite_field_set_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/cgp_builder_composite_field_set_twice.rs):
   a `#[cgp_builder]` composite whose chain sets `config`, called on a builder that holds it;
   ``[CGP-E051] field `config` of `App` is already set``, through the composite's chain.
