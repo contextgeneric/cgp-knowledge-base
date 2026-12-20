@@ -527,6 +527,9 @@ but must understand to read generated code.
 - [`HasFields`](traits/has_fields.md): the whole-shape field representation and its conversions.
 - [`HasBuilder`](traits/has_builder.md): the incremental-builder trait family (`BuildField`,
   `UpdateField`, `FinalizeBuild`, …).
+- [The builder-step markers](attributes/builder.md#expansion): `IsFieldBuilderStep`,
+  `IsRecordBuilderStep`, and `IsCompositeBuilderStep`, the supertraits that mark the traits
+  `#[builder]` and `#[cgp_builder]` generate.
 - [`ExtractField`](traits/extract_field.md): the incremental-extractor trait family (`HasExtractor`,
   `FinalizeExtract`, …).
 - [`FromVariant`](traits/from_variant.md): generic construction of an enum from a named variant.
