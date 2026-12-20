@@ -186,8 +186,8 @@ A struct's bound with no expression to read keeps rustc's diagnostic
 **A builder step called through its trait path comes first.** Such a call names both the step's
 trait and its source function's trait in its spans, and the step's blanket impl requires the
 source's trait. The anchor therefore tries a builder step's trait before the other traits. A step
-runs on the value the call passes, so its contexts come from the expressions first. The struct
-definitions that rustc's helps point at come after them
+runs on the value the call passes, so its contexts come from the expressions first. The structs
+whose definitions a note or help points at, such as the builder's target, come after them
 ([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
 
 ## Recognizing a blanket trait
