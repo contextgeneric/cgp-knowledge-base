@@ -197,6 +197,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_auto_dispatch]` call whose enum has two payloads without the trait; one `[CGP-E003]`
   headline over both `[CGP-E130]` causes, each behind its variant's `[CGP-E105]` step, and one
   help for both.
+- [`hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs):
+  two variants that hold one payload type without the trait; two `[CGP-E130]` causes under the
+  class sentence with their count, since a merged headline would name the payload twice.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_missing_two_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_two_methods.rs):
   a payload without a trait of two methods, called through both; one `[CGP-E130]` cause behind
   each method's step, and a help that names the payload once.

@@ -38,6 +38,9 @@ class.
   trait. A list longer than four names its first three and counts the rest, while the note lists
   every cause
   ([`many_missing_fields`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/many_missing_fields.rs)).
+  Causes that would name one item twice, such as two variants that hold one payload type, are
+  not stated together
+  ([`auto_dispatch_shared_payload_missing_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs)).
 - **Mixed causes** keep the class sentence with their count:
   `` [CGP-E001] the consumer trait `CanCalculateVolume` is not implemented for context `Shape`: 2 root causes ``.
 
