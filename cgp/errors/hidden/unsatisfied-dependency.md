@@ -325,7 +325,6 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs):
   an error backend's aggregate provider wired at `@cgp.core.error` on a context that joins no
   namespace; the error components read as unwired, with a help to add `namespace DefaultNamespace;`.
-  One tree entry names its provider `_` (`usability`).
 - [`hidden/unsatisfied-dependency/error_backend_wired_by_key_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_wired_by_key_without_context.rs):
   an error backend wired by key in the v0.8.0 form, reached by a `#[handle_error]` method;
   `[CGP-E003]` names the missing `ErrorRaiserWithContextComponent`, with a help that names no

@@ -259,9 +259,6 @@ reading of the compiler's state the tool does not have:
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile. Only the tool's error names `DynGreeter<App>`, in its help
   ([`use_dyn_field_of_provider_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs)).
-- **A provider named `_`:** the error backend's tree, for an aggregate wired by path on a context
-  that joins no namespace, gives one entry's provider as `_`
-  ([`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
 - **Path entries beside another blanket entry:** `@cgp.core.log` entries on a context that joins no
   namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
   the namespace help, since a namespace join would overlap the loop's blanket entry
