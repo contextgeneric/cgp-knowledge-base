@@ -169,6 +169,15 @@ These errors keep the compiler's output because nothing in the tool starts from 
   A chain of steps finalized early keeps the "no method named `finalize_build`". The data-call
   anchor types `build_field` chains but not a step's result
   ([`builder_steps_finalized_early`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_finalized_early.rs)).
+  A record step that sets a field twice, reads an unbuilt field, or returns a field the target
+  lacks, an initializer whose function needs wiring, a step that reads a set field of another type,
+  and the program's own blanket trait over `BuildField` keep rustc's `E0599` the same way
+  ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs),
+  [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs),
+  [`record_step_field_not_in_target`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_not_in_target.rs),
+  [`initializer_step_without_error_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/initializer_step_without_error_type.rs),
+  [`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs),
+  [`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
 - **A composite's body that calls a step out of order:** rustc's `E0599` on `__Context__` stays. The
   tool drops its help, which splices a bound into the `#[cgp_builder]` attribute, and the output
   never names the chain's order
@@ -242,7 +251,10 @@ reading of the compiler's state the tool does not have:
   `Result` that holds one, and a `Result<u32, String>` return under `raise_error!` keep rustc's
   `E0277` and `E0308`. These name the generated `__Context__` or the abstract `Error`, and never the
   magic method or the return type that fixes the body
-  ([`handle_error_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_on_foreign_error.rs),
+  A plain `#[cgp_impl]` body's `?` on a foreign error keeps rustc's `E0277` without its help, and
+  nothing names `#[handle_error]`
+  ([`cgp_impl_question_mark_without_handle_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/cgp_impl_question_mark_without_handle_error.rs),
+  [`handle_error_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_on_foreign_error.rs),
   [`handle_error_wrap_error_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_foreign_error.rs),
   [`handle_error_concrete_error_return`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_concrete_error_return.rs)).
 - **A log field that is not a `LogValue`:** a field of a concrete type, such as a `Debug` struct,

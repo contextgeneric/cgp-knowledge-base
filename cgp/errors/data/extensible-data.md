@@ -430,6 +430,24 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/builder_step_source_owned_implicit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs):
   a builder step whose source reads a non-`Copy` field through a bare owned `#[implicit]`; rustc's
   `E0599` lists `Config: Copy` and suggests deriving `Copy` (`usability`).
+- [`data/extensible-data/record_step_field_set_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs):
+  a record step that inserts a field a field step already set; rustc's `E0599` gives the unmet
+  `FieldsBuilder` bound on the builder with the field set (`usability`).
+- [`data/extensible-data/record_step_source_reads_unbuilt_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs):
+  a record step whose source reads a field no earlier step built; rustc's `E0599` notes the unmet
+  `HasField` bound at the source (`usability`).
+- [`data/extensible-data/record_step_field_not_in_target.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_not_in_target.rs):
+  a record step whose record holds a field the target lacks; rustc's `E0599` gives the unmet
+  `FieldsBuilder` bound over the fields left (`usability`).
+- [`data/extensible-data/initializer_step_without_error_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/initializer_step_without_error_type.rs):
+  an initializer step whose function raises an error on a context without an error type; rustc's
+  `E0599` names `App: ErrorTypeProvider<App>` (`usability`).
+- [`data/extensible-data/hand_written_build_field_trait_field_set.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs):
+  the program's own blanket trait over `BuildField`, called on a builder whose field is set; rustc's
+  `E0599` names the unmet `Mapper = IsNothing` (`usability`).
+- [`data/extensible-data/builder_step_reads_present_field_of_other_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs):
+  a builder step that reads a set field with another type than the field holds; rustc's `E0599`
+  names the unmet `HasField` value type (`usability`).
 
 ## Related
 

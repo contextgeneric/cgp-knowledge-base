@@ -293,6 +293,12 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[handle_error]` function generic over its source, called with an error type that lacks
   `ErrorImplKind`; the `[CGP-E002]` text rewrite blames the raise provider, and the kind trait shows
   only in rustc's quoted impl (`usability`).
+- [`hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs):
+  a bare owned `#[implicit]` argument of a `Copy` type whose field the context lacks, reached by a
+  method call; `[CGP-E003]` ends at the `[CGP-E110]` missing field through `CopyField`.
+- [`hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs):
+  a call on the result of a method whose name another trait in scope shares; rustc's `E0599` stays,
+  and the missing field is absent (`hidden`).
 - [`hidden/unsatisfied-dependency/consumer_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs):
   a consumer trait required by a struct's bound, built with a context whose wiring misses the field the provider reads.
 - [`hidden/unsatisfied-dependency/empty_dispatch_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs):
