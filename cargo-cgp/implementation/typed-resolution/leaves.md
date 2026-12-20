@@ -111,7 +111,7 @@ These cases keep the walk going:
 
 The leaf names the struct a builder builds when the context is a builder
 ([`builder_step_source_owned_implicit`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs)).
-Its `help` borrows the field in the form its type takes, and offers `CloneField` only when the
+Its `help` borrows the field in the form of the field's type. It offers `CloneField` only when the
 solver confirms `Clone`
 ([`implicit_copy_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs)).
 

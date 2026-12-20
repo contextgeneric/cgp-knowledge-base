@@ -618,8 +618,8 @@ for `CGP-E060`.
   requires `Copy`.
 - **From:** an `E0277` on `<T>: Copy` at the attribute, with a note on `copy_value`'s bound. The
   stage finds the `copy_value` calls that the attribute's expansion wrote, by `DefId`. Each call's
-  method gives a getter, and those whose return types are not `Copy` are named. A program's own
-  `copy_value` call has its own span, so it keeps rustc's error.
+  method gives a getter. The getters with a return type that is not `Copy` are named. A program's
+  own `copy_value` call has its own span, so it keeps rustc's error.
 - **Fix:** `` return a reference, as `fn <name>(&self) -> <&T>` ``, one for each getter, with
   `&str` for a `String` and `Option<&str>` for an `Option<String>`.
 - **Class:** none yet; the fixtures sit under `uncataloged/implicit-arguments/`.
@@ -772,8 +772,8 @@ These codes are the root causes:
   associated-function syntax is dropped. **Help:** `` add the bound `<T>: <Trait>` to `<f>` ``.
 - **`CGP-E131`: copied field not `Copy`.** `` the field `<f>` of `<T>` is read by value, and `<F>` is not `Copy` ``:
   a bare owned `#[implicit]` argument reads its field through `CopyField`, whose `ValueGetter` impl
-  requires `Copy`. The `ValueGetter` node states the cause when its `Copy` clause alone fails, so an
-  `Option<String>` field reads alike, and a missing field keeps `CGP-E110`. **Help:**
+  requires `Copy`. The `ValueGetter` node states the cause when its `Copy` clause alone fails. An
+  `Option<String>` field therefore reads alike, and a missing field keeps `CGP-E110`. **Help:**
   `` borrow the field, as `<f>: &str`, or clone it, as `#[implicit(CloneField)] <f>: <F>` with `use cgp::core::field::impls::CloneField;` ``,
   with `Option<&str>` for an `Option<String>` and `&<F>` otherwise, and the clone only when `<F>`
   is `Clone`.

@@ -354,16 +354,17 @@ satisfies it too. A bare `Error` without such a requirement keeps rustc's sugges
 
 ## Reshaping a getter's owned return
 
-A `#[cgp_auto_getter]` or `#[cgp_getter]` method that returns a field by value copies it through
+A `#[cgp_auto_getter]` or `#[cgp_getter]` method copies a field it returns by value through
 `cgp-field`'s `copy_value`, which requires `Copy`. A `String` return therefore fails with an `E0277`
 on `String: Copy` at the attribute, which names neither the getter nor a fix. The reshape
 `[CGP-E071]` names the getter and the type, with a `help` that returns a reference
 ([`getter_trait_owned_string`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/implicit-arguments/getter_trait_owned_string.rs)).
 
 The macro writes its `copy_value` calls with the attribute's span, so the caret and the calls share
-one expansion. The detector takes each local call of `copy_value`, by `DefId`, whose span comes from
-the caret's expansion. The method that holds the call gives a getter. A getter whose return type is
-`Copy` is left out
+one expansion. The stage runs only for an `E0277` whose message is an unmet `Copy` bound, so other
+errors skip the walk of the crate's bodies. The detector takes each local call of `copy_value`, by
+`DefId`, whose span comes from the caret's expansion. The method that holds the call gives a getter.
+A getter whose return type is `Copy` is left out
 ([`getter_trait_mixed_owned_returns`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/implicit-arguments/getter_trait_mixed_owned_returns.rs)).
 These neighbours bound the detector:
 
