@@ -689,6 +689,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs):
   `UseDispatch<SummarizeItems>`, whose impls give `Summary` differently for two variants; the leaf
   names `SummarizeItems`, with the same help.
+- [`checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs):
+  a payload wired to an aggregate provider whose own entry gives `u32`; the leaf names that entry's
+  `SummarizePen` rather than the aggregate.
 - [`checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs):
   an empty enum wired to `UseDispatch` for a trait with an associated type; the tree ends at the
   helper's bound on `Sum![]` (`usability`).

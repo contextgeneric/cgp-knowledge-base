@@ -167,10 +167,12 @@ The help facts of three other leaves come from the hop above them, in `resolve/c
 - **A dispatched variant's associated type:** a projection mismatch directly below a dispatch walk's
   step names what gives the type. Under `#[derive_dispatch]`, `UseDispatch`'s inner `UseContext`
   becomes the provider the context wires for the payload. The search follows the impls' clauses of
-  the provider trait or its consumer to the first local type in the provider's position, and a
-  failed search keeps `UseContext` without a `help`
+  the provider trait or its consumer to the first local type in the provider's position with an
+  impl of the trait of its own, past an aggregate provider's delegation. A failed search keeps
+  `UseContext` without a `help`
   ([`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs),
-  [`dispatch_inner_provider_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs)).
+  [`dispatch_inner_provider_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs),
+  [`dispatch_aggregate_provider_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs)).
   Under `#[cgp_auto_dispatch]`, the payload's impl of the dispatched trait gives it. Any other
   trait's type comes from the enum, such as a payload's `HasErrorType` under receiver dispatch, so
   it gets no dispatch `help`
