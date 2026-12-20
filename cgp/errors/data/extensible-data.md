@@ -374,6 +374,16 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/auto_dispatch_missing_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs):
   a `#[cgp_auto_dispatch]` call on an enum without the derive; `[CGP-E003]` over two `[CGP-E123]`
   causes, with the derive `help`.
+- [`data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs):
+  the same enum reached through a generic
+  bound; rustc's `E0277` on `Shape: HasArea` kept, without the derive (`hidden`).
+- [`data/extensible-data/auto_dispatch_struct_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs):
+  a `#[cgp_auto_dispatch]` enum with a struct-like variant;
+  `#[derive(CgpData)]` rejects it, naming the variant and a payload struct as the fix, and the
+  call's follow-on `[CGP-E003]` asks for the derives the failed derive would give (`usability`).
+- [`data/extensible-data/auto_dispatch_two_field_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs):
+  the same for a tuple variant of two fields
+  (`usability`).
 - [`data/extensible-data/builder_step_before_its_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs):
   a step whose source reads `config`, called on an empty builder; the `E0599`, whose note on the
   nightly names the missing `HasField` for `config`, passed through.

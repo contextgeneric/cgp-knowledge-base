@@ -36,6 +36,20 @@ the program requires:
   Without the `open` statement, or with the plain raiser complete, the tool names the missing
   component.
 
+Three `#[cgp_auto_dispatch]` fixtures have `hidden` quality, because the output lacks their cause:
+
+- **A payload without the trait, through a generic bound:** the tree follows the trait's blanket
+  impl for the payload rather than the walk, and blames its missing `HasFields`, with a help to
+  derive it; the cause, the payload's missing impl, is absent
+  ([`auto_dispatch_payload_missing_impl_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs)).
+- **An enum without the derive, through a generic bound:** rustc's `E0277` on `Shape: HasArea`
+  stays, with a help that the trait is implemented for a payload, and no line names the missing
+  `#[derive(CgpData)]`
+  ([`auto_dispatch_missing_derive_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs)).
+- **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names
+  neither the payload whose future holds an `Rc` nor the `.await`, and suggests removing the call
+  ([`auto_dispatch_async_future_not_send`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_async_future_not_send.rs)).
+
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).
 

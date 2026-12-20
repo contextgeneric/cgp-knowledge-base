@@ -273,6 +273,29 @@ reading of the compiler's state the tool does not have:
   rustc's `E0119` against `@ComputerComponent.<Code> Code.Square`, and the check's near-miss help
   names the short key; neither says that the key lacks a segment for `Code`
   ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs)).
+- **A `#[cgp_auto_dispatch]` payload the blanket impl excludes:** a call on a fieldless variant
+  keeps rustc's `E0599` on `Nil: HasArea`, and an impl of the trait for `Nil`, for a foreign
+  payload, or for the enum itself keeps rustc's `E0119`; none says to give the variant a payload
+  struct, to hold the foreign type in a local one, or that the macro implements the trait for the
+  enum
+  ([`auto_dispatch_fieldless_variant_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs),
+  [`auto_dispatch_impl_for_nil`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs),
+  [`auto_dispatch_impl_for_foreign_payload`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs),
+  [`auto_dispatch_impl_on_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs)).
+- **A `#[cgp_auto_dispatch]` trait reached through a generic bound:** a payload's mismatched
+  associated type keeps rustc's `E0271`, and a fieldless variant's tree prints under rustc's
+  headline without a code, where the method-call form gets the tool's headline
+  ([`auto_dispatch_associated_type_mismatch_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs),
+  [`auto_dispatch_fieldless_variant_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs)).
+- **A borrowing enum under `#[cgp_auto_dispatch]`:** a call on an enum that borrows its payload's
+  data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
+  implies, without naming a receiver borrowed for a lifetime the trait declares
+  ([`auto_dispatch_borrowing_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_borrowing_enum.rs)).
+- **A follow-on error after a rejected variant:** when `#[derive(CgpData)]` rejects a struct-like or
+  two-field variant, the call on the enum gets a second error, `[CGP-E003]`, whose help asks for the
+  derives the failed derive would have given
+  ([`auto_dispatch_struct_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs),
+  [`auto_dispatch_two_field_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs)).
 
 ## What good presentation looks like
 
