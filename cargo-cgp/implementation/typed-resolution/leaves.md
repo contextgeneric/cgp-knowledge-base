@@ -147,9 +147,10 @@ keeps its own leaf
 A payload with an impl of its own that fails deeper keeps `[CGP-E117]`, since implementing the trait
 is then not the fix
 ([`auto_dispatch_payload_impl_fails_deeper`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs)).
-The leaf names the enum when the walk's context is the enum that declares the variant. Its `help`
-reads whether the payload is a type of the checked crate, behind any `#[fundamental]` wrapper, so
-that an impl of the trait for it cannot conflict with the blanket impl
+The leaf carries the enum when the walk's context is the enum that declares the variant, and the
+local payloads' `help` names it. That `help` needs the payload to be a type of the checked crate,
+behind any `#[fundamental]` wrapper, so that an impl of the trait for it cannot conflict with the
+blanket impl
 ([`auto_dispatch_recursive_box_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs),
 [`auto_dispatch_foreign_payload_missing_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs)).
 
