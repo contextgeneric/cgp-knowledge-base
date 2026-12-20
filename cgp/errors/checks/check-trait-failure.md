@@ -377,18 +377,21 @@ walk's, which end at the same missing entry.
 Under receiver dispatch, the walk's step continues into the payload's own wiring. A payload without
 the consumer trait ends at ``[CGP-E113] missing wiring for `AreaCalculatorComponent` on `Square` ``,
 and a payload context whose provider lacks a field at
-``[CGP-E110] missing field `height` on `Square` ``. A disagreeing type ends at a `[CGP-E116]` leaf
-headed `[CGP-E005]`. Under argument dispatch, the leaf names the provider the context wires for the
+``[CGP-E110] missing field `height` on `Square` ``.
+
+A variant's disagreeing type ends at a `[CGP-E116]` leaf headed `[CGP-E005]`, and the leaf names
+what gives the type. Under argument dispatch, it names the provider the context wires for the
 payload, in place of `UseDispatch`'s inner `UseContext`:
 ``associated type `Summary` of `Summarizer` on `SummarizePen` is `u32`, but `String` is required``.
 Its `help` says that dispatch takes `Summary` from the first variant, so `SummarizePen` must give
 `String`. Under receiver dispatch, the leaf names the payload's own impl, as `Pen`'s impl of
 `CanSummarize`, with the same `help`. An imported type such as `Error` belongs to the enum instead,
 as ``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``, so the
-first-variant `help` does not apply to it. A fieldless variant's payload is `Nil`, which the hops
-below its step name as such. Its missing entry's `help` names the variant and `Nil`'s import,
-before the wiring `help`. The empty enum ends at
-`` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
+first-variant `help` does not apply to it.
+
+A fieldless variant's payload is `Nil`, and the hops below its step write it so. Its missing
+entry's `help` names the variant and `Nil`'s import, before the wiring `help`. The empty enum ends
+at `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
 headline.
 
 A `UseDispatch` or `UseDyn` entry for a component without `#[derive_dispatch]` or `#[derive_dyn]`

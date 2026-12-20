@@ -150,9 +150,9 @@ bound and drop the variant's own requirement:
 
 A fieldless variant's payload is `Nil`. Every hop renders a standalone `Nil` as the `Product![]` a
 program writes, so the walk rewrites that marker as `Nil` in each hop below a step to a fieldless
-variant. It also names the variant on a missing redirect path that ends in `Nil`, for that leaf's
-`help`. The rewrite runs at the step, on the hops' rendered text, so the cache keeps each subtree
-as it rendered
+variant. The walk also names the variant on a missing redirect path that ends in `Nil`, for that
+leaf's `help`. The rewrite runs at the step, on the hops' rendered text, so the cache keeps each
+subtree as it rendered
 ([`dispatch_fieldless_variant_unwired`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs),
 [`dispatch_fieldless_variant_provider_missing_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_provider_missing_entry.rs)).
 

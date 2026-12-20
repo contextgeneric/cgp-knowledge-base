@@ -165,13 +165,13 @@ The help facts of three other leaves come from the hop above them, in `resolve/c
   the field's trait object is over the struct
   ([`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs)).
 - **A dispatched variant's associated type:** a projection mismatch directly below a dispatch walk's
-  step names what gives the type. Under `#[derive_dispatch]`, `UseDispatch`'s inner `UseContext`
-  becomes the provider the context wires for the payload. The search follows the impls' clauses of
-  the provider trait or its consumer to the first local type in the provider's position with an
-  impl of the trait of its own, past an aggregate provider's delegation. Under receiver dispatch,
-  the search ends at the payload's own impl of the consumer trait, which the leaf names. The
-  rustc-free `dispatch_mismatch_shape` and `wiring_hop` decide the case and each hop. A failed
-  search keeps `UseContext` without a `help`
+  step names what gives the type. Under `#[derive_dispatch]`, the leaf names the provider the
+  context wires for the payload, in place of `UseDispatch`'s inner `UseContext`. The search follows
+  the impls' clauses of the provider trait or its consumer to the first local type in the
+  provider's position with an impl of the trait of its own, past an aggregate provider's
+  delegation. Under receiver dispatch, the search ends at the payload's own impl of the consumer
+  trait, which the leaf names. The rustc-free `dispatch_mismatch_shape` and `wiring_hop` decide
+  the case and each hop. A failed search keeps `UseContext` without a `help`
   ([`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs),
   [`dispatch_inner_provider_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs),
   [`dispatch_aggregate_provider_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs),

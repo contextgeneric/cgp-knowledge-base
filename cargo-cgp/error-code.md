@@ -749,8 +749,8 @@ These codes are the root causes:
     ``dispatch with `open AreaCalculatorComponent;` and one `@AreaCalculatorComponent.Shape: <provider>` entry per type, in place of `UseDelegate<AreaTable>` ``.
   - **A provider of other components,** confirmed for the same context:
     ``` `SayBye` provides `Farewell`: wire it under `FarewellComponent`, or wire a provider of `Greeter` here ```.
-  - **`UseDispatch` or `UseDyn` on a component without its attribute:** the attribute that
-    implements the provider trait for that provider, on the component's consumer trait:
+  - **`UseDispatch` or `UseDyn` on a component without its attribute,** named on the component's
+    consumer trait:
     ``add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` ``,
     or ``add `#[derive_dyn]` to `CanGreet` ``.
 - **`CGP-E116`: associated type mismatch.** The leaf face of `CGP-E005`, with the same wording.
