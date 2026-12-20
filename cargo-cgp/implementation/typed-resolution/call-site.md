@@ -327,11 +327,11 @@ and the tree should start at the bound the call requires
 ([`consumer_bound_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_bound_call.rs)).
 It reads no method's own bound, which is a [boundary](overview.md#boundaries).
 
-The bound can also fail on an associated type that its impl constrains, which rustc reports as an
-`E0271`. A `#[cgp_auto_dispatch]` trait's associated type that one payload gives differently is
-the case: `units<T: HasUnit>` called on `Shape` gets the method-call form's tree, through the
-dispatch of `unit` to `Square`, under ``[CGP-E005] associated type `Unit` of `HasUnit` on `Square`
-is `u32`, but `&str` is required``
+The bound can also fail on an associated type that its impl constrains. rustc then reports an
+`E0271`. A `#[cgp_auto_dispatch]` payload whose associated type differs from the first variant's
+fails this way. The call `units(&[Shape::Circle(Circle)])`, with `units<T: HasUnit>`, then leads
+with ``[CGP-E005] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required``.
+Its tree is the method-call form's, through the dispatch of `unit` to `Square`
 ([`auto_dispatch_associated_type_mismatch_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs)).
 
 ## Further reading
