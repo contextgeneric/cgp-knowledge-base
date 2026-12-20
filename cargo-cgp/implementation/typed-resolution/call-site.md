@@ -87,7 +87,8 @@ The anchors' readers of an expression's type call one expression typer, `ExprTyp
 reading that the caller picks. The receiver reading reads through a reference or dereference to the
 context beneath it. The written reading keeps the type that an argument's syntax writes, references
 included. Each reading declines its own set of shapes, which the paragraphs below list. The
-data-call anchor's steps through an operation or a pattern read on top of the typer.
+data-call anchor reads a data operation's output and a pattern's binding itself, and calls the typer
+for every other expression.
 
 **The receiver names the context,** since a consumer is implemented on it. The anchor follows the
 receiver syntactically: a binding to its annotation, initializer, or parameter type, a struct

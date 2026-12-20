@@ -184,11 +184,14 @@ A blanket trait CGP's own crates define, such as `CanUpcast`, is excluded; the d
 reaches it under `[CGP-E050]`
 ([`upcast_missing_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/upcast_missing_variant.rs)).
 
+## The class of a walk
+
 The by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-call anchors take
 their walk's class from one function, `class_for`, which reads the seed's trait and its `Self`. A
 data operation heads the block as `[CGP-E050]`, and a consumer trait as `[CGP-E001]`. Any other
 trait, such as a blanket trait, heads it as `[CGP-E003]`. A data operation's `Self`, or another
-trait's, is named as a context only when it carries wiring.
+trait's, is named as a context only when it carries wiring. The impl-site and wrapper-chain anchors
+choose a class from the trait of the impl they start at instead.
 
 ## The forwarding-entry anchor
 
