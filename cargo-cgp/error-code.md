@@ -42,6 +42,7 @@ The headline codes come in family blocks of ten, and the block says how the tool
 | `CGP-E050` to `CGP-E059` | Extensible data | The typed resolver |
 | `CGP-E060` to `CGP-E069` | Structural mistakes | The generated items at the caret |
 | `CGP-E070` to `CGP-E079` | More macro input mistakes | The provider header at the caret, read once name resolution is over, or the impl a composite lowers to |
+| `CGP-E080` to `CGP-E089` | Bodies that `#[handle_error]` and `#[handle_log]` rewrite | The magic method's or macro's expansion at the caret, in an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered |
 
 [Diagnostic reshapes](implementation/driver/diagnostic-reshapes.md) explains how each family is
 recognized. Each entry below gives the message, the mistake, what the tool does with rustc's output,
@@ -668,6 +669,71 @@ for `CGP-E060`.
   its help suggests a bound on it.
 - **Fix:** `` call `<producer>` first, as the chain declares ``.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
+
+### `CGP-E080`: `?` on a foreign error
+
+- **Message:** `` [CGP-E080] `?` cannot convert a `<Source>` into the context's abstract `Error` ``.
+- **Means:** a body that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered applies `?` to a
+  `Result` whose error is a foreign type, such as `ParseIntError`, while the function returns the
+  context's abstract `Error`, which has no `From` impl for it.
+- **From:** an `E0277` "`?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`",
+  whose caret is the `?`. The function's return type is `cgp-error`'s `HasErrorType::Error` on the
+  impl's context, and the expression typer reads the `?`'s operand as a `Result` of `<Source>`.
+  rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider and a
+  function with a concrete error keep rustc's error.
+- **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``, or
+  `.raise_error::<Source>()?` when the impl declares no raise bound for the source, since an untyped
+  call would fail next. The help names the attribute, so it holds whether or not the body carries
+  it.
+- **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
+
+### `CGP-E081`: untyped raise without a declared source
+
+- **Message:**
+  `` [CGP-E081] `.raise_error()` raises a source error type that `<function>` does not declare ``.
+- **Means:** a `#[handle_error]` body calls the magic `.raise_error()` without a type, and nothing
+  declares the source type: neither the attribute's list nor another dependency.
+- **From:** an `E0277` "the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not
+  satisfied", or `CanRaiseError<_>` without a receiver, whose caret is the magic method's name. The
+  call at the caret names `cgp-error`'s raise trait with its source written as `_`, the call the
+  attribute writes for an untyped `.raise_error()`. A raw provider's call of the same shape keeps
+  rustc's error.
+- **Fix:** list the source in the attribute, as `#[handle_error(<Source>)]`, or name it at the call,
+  as `.raise_error::<Source>()`, with the receiver's error type when the expression typer reads it
+  and `E` otherwise.
+- **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
+
+### `CGP-E082`: `.wrap_error()` on a foreign error
+
+- **Message:**
+  `` [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `<Source>` ``.
+- **Means:** a `#[handle_error]` body calls the magic `.wrap_error()` on a `Result` whose error is a
+  foreign type. `.wrap_error()` wraps an error that is already the context's abstract one.
+- **From:** an `E0308` "expected associated type, found `<Source>`" at the call that the magic
+  method lowers to, which names `cgp-error`'s `CanWrapErrorWithContext` or `CanWrapError`. A
+  `Result` that already holds the abstract `Error` keeps rustc's error, since its `E0308` is another
+  mismatch.
+- **Fix:** raise and wrap the error in one call: replace `.wrap_error(…)` with
+  `.raise_and_wrap_error::<Source>(…)`.
+- **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
+
+### `CGP-E083`: log field that is not a `LogValue`
+
+- **Message:** `` [CGP-E083] the log field `<field>` has the type `<T>`, which is not a `LogValue` ``,
+  or for an abstract or generic type
+  `` [CGP-E083] the log field `<field>` has the abstract type `<T>`, which `<function>` does not bound by `LogValue` ``,
+  with `generic type` for a type parameter.
+- **Means:** a `#[handle_log]` macro's field, such as `user = user` in `log_info!`, has a type that
+  does not implement `cgp-log-extra`'s `LogValue`.
+- **From:** an `E0277` "the trait bound `<T>: LogValue` is not satisfied" at the macro's call. The
+  expansion casts each field's value to `&dyn LogValue`, by `DefId`, and its keys const gives the
+  field's name. One error that stands for several failing fields keeps rustc's output.
+- **Fix:** for a concrete type, log it with `#[handle_log]`'s macros through `Debug`, as
+  `?<field>`, or through `Display`, as `%<field>`, each named only when the type implements it, and
+  no help for a type that implements neither. For an abstract type, a bound in `#[uses(…)]` by
+  `LogValue`, with its `use`, or by `core::fmt::Debug` with `?<field>`. For a type parameter, the
+  same two bounds on the parameter.
+- **Class:** none yet; the fixtures sit under `uncataloged/log-fields/`.
 
 ## Dependency-tree entry codes (`CGP-E1xx`)
 

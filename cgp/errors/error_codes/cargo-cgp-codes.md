@@ -41,6 +41,7 @@ families, so a class document's code can be placed by its number:
 | `CGP-E070` | A component a provider header derives under a name that is not the component's |
 | `CGP-E071` | A getter whose owned return is not `Copy` |
 | `CGP-E072` | A `#[cgp_builder]` body that calls a step before the step that produces its input |
+| `CGP-E080` to `CGP-E083` | A mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites |
 | `CGP-E101` to `CGP-E105` | A step of a dependency chain |
 | `CGP-E110` onward | The root cause a dependency chain ends at |
 
@@ -57,7 +58,7 @@ example, [check-trait-failure](../checks/check-trait-failure.md) is stamped `[CG
 [wiring-cycle](../wiring/wiring-cycle.md) maps to `[CGP-E020]` for a cycle and `[CGP-E021]` for a
 lookup that grows. Three lowering classes take the macro-mistake block:
 [undeclared dependency](../lowering/undeclared-dependency.md) maps to `[CGP-E030]`, `[CGP-E031]`,
-`[CGP-E035]`, `[CGP-E036]`, and `[CGP-E072]`,
+`[CGP-E035]`, `[CGP-E036]`, `[CGP-E072]`, and `[CGP-E081]`,
 [wrong component half](../lowering/wrong-component-half.md) to `[CGP-E032]` to `[CGP-E034]` and
 `[CGP-E037]`, and
 [provider impl without the macro](../lowering/provider-impl-without-macro.md) to `[CGP-E039]`;

@@ -203,12 +203,6 @@ reading of the compiler's state the tool does not have:
   ([`cross_context_cycle_reuse`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse.rs)),
   and on its own the overflow keeps rustc's wording
   ([`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)).
-- **An untyped raise in a `#[handle_error]` body:** an untyped `.raise_error()` whose source type
-  nothing declares keeps rustc's `E0277` on `__Context__: CanRaiseErrorWithContext<_>`, or
-  `CanRaiseError<_>` in a function without a receiver, with the source type as `_`, where an
-  explicit `Self::raise_error(…)` gets `[CGP-E030]` and a `#[uses(CanRaiseError<…>)]` help; nothing
-  names the attribute's list or the type the `Result` holds
-  ([`untyped_raise_without_source`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_without_source.rs)).
 - **A turbofish type declared in a `#[handle_error]` body:** the `E0425` "cannot find type" lands on
   a type the body declares, because the macro copies the turbofish into a bound outside the body, and
   nothing in the output says so
@@ -237,24 +231,14 @@ reading of the compiler's state the tool does not have:
   headline.
   Nothing in the output says that the enum has no variant to take the type from
   ([`dispatch_empty_enum_associated_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs)).
-- **A foreign error in a `#[handle_error]` body:** `?` on a `ParseIntError`, `.wrap_error()` on a
-  `Result` that holds one, and a `Result<u32, String>` return under `raise_error!` keep rustc's
-  `E0277` and `E0308`. These name the generated `__Context__` or the abstract `Error`, and never the
-  magic method or the return type that fixes the body
-  ([`handle_error_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_on_foreign_error.rs),
-  [`handle_error_wrap_error_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_foreign_error.rs),
-  [`handle_error_concrete_error_return`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_concrete_error_return.rs)).
-  A plain `#[cgp_impl]` body's `?` on a foreign error keeps rustc's `E0277` without its help, and
-  nothing names `#[handle_error]`
-  ([`cgp_impl_question_mark_without_handle_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/cgp_impl_question_mark_without_handle_error.rs)).
-- **A log field that is not a `LogValue`:** a field of a concrete type, such as a `Debug` struct,
-  `Vec<String>`, `Option<String>`, or `PathBuf`, keeps rustc's `E0277` with the trait's implementors
-  listed. A field of an abstract or generic type that nothing bounds keeps rustc's `E0277` too.
-  Nothing names the `?` or `%` shorthand or the bound that fixes the field
-  ([`log_field_not_log_value`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_not_log_value.rs),
-  [`log_field_std_types`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_std_types.rs),
-  [`log_field_abstract_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_abstract_type_unbounded.rs),
-  [`log_field_generic_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_generic_type_unbounded.rs)).
+- **A concrete error in a `#[handle_error]` signature:** a `Result<u32, String>` return under
+  `raise_error!` keeps rustc's `E0308`, "expected `String`, found associated type", which names the
+  abstract `Error` and never the return type that fixes the body
+  ([`handle_error_concrete_error_return`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_concrete_error_return.rs)).
+- **Two log fields that are not `LogValue`s in one call:** rustc reports one `E0277` for both, at
+  the call's caret, and the tool keeps it, since the one error does not say which field it stands
+  for
+  ([`log_field_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_shapes.rs)).
 - **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile. Only the tool's error names `DynGreeter<App>`, in its help

@@ -105,13 +105,16 @@ a placeholder or declines on. The typer reads these shapes:
   repeat expression, a block, and the `T` of a `Result<T, E>` or `Option<T>` that a `?` unwraps.
 
 **A method call or a type-relative call is read through its candidates,** as the compiler's own
-lookup reads it. The candidates are the inherent impls' functions of the name, then the functions of
-the traits in scope at the call. A method call's receiver is tried by value, then behind `&` and
-`&mut`, at each step of dereferencing it through references. A trait's function applies when its
-`self` input takes the receiver and the trait holds for its `Self`. Each applicable candidate's
-output is normalized in a fresh inference context. The first applicable candidates decide, and
-they must agree: candidates whose outputs differ give no type. Of two traits in scope that declare
-`make`, only `MakeApp` holds for `AppFactory`, so `AppFactory.make()` reads as `App`
+lookup reads it. The candidates are the inherent impls' functions of the name, a primitive's such as
+`str`'s included, then the functions of the traits in scope at the call. A method call's turbofish
+fixes the candidate's own type parameters, so `raw.parse::<u16>()` reads as
+`Result<u16, ParseIntError>`, and a candidate with another number of them does not apply. A method
+call's receiver is tried by value, then behind `&` and `&mut`, at each step of dereferencing it
+through references. A trait's function applies when its `self` input takes the receiver and the
+trait holds for its `Self`. Each applicable candidate's output is normalized in a fresh inference
+context. The first applicable candidates decide, and they must agree: candidates whose outputs
+differ give no type. Of two traits in scope that declare `make`, only `MakeApp` holds for
+`AppFactory`, so `AppFactory.make()` reads as `App`
 ([`shared_method_name_feeds_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs)).
 The same lookup types a builder chain (`App::builder().build_config()`) and a chain of data
 operations.

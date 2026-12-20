@@ -234,6 +234,11 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   names the step, its input in the chain, and the step that produces that input. The help names the
   producing step: ``help: call `build_config` first, as the chain declares``. The impl's `where`
   clauses give both steps, since the `#[use_builder]` chain lowers to them.
+- **`[CGP-E081]`** for an untyped raise in a `#[handle_error]` body, with the caret on the magic
+  method's name:
+  `` `.raise_error()` raises a source error type that `parse_level` does not declare ``. The help
+  names both fixes with the receiver's error type, or `E` when the tool does not read it:
+  ``help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()` ``.
 
 A call on a generic parameter other than the context (`value: &Value`) keeps `rustc`'s output on
 purpose, since its fix is a bound on `Value`, which `#[uses]` cannot write. So does a call in a
@@ -274,9 +279,6 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   does not guess. A rewording could list the candidate imports instead.
 - **A trait with a lifetime or const parameter:** the `[CGP-E030]` and `[CGP-E031]` helps write only
   type arguments, so the header stands without one.
-- **An untyped raise in a `#[handle_error]` body:** the tool leaves the `E0277` on
-  `__Context__: CanRaiseErrorWithContext<_>`, or `CanRaiseError<_>` without a receiver, as `rustc`
-  wrote it, so nothing names the source type or the attribute's list.
 - **A provider called by its own path:** a provider body calling another provider directly,
   `WidthArea::area(self)`, without declaring what that provider requires of the context, keeps
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so
@@ -335,8 +337,11 @@ These fixtures pin the class, one group per shape:
   through `ToOwned`, so the help writes `CanRaiseError<String>`.
 - [`lowering/undeclared-dependency/untyped_raise_without_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_without_source.rs):
   an untyped `.raise_error()` whose source type no `#[handle_error]` list names, in a `#[cgp_fn]`
-  function and in a `#[cgp_impl]` provider; the `E0277` stays as `rustc` wrote it, with its caret on
-  the magic method's name in each host (`usability`).
+  function and in a `#[cgp_impl]` provider; `[CGP-E081]` in each host, with its caret on the magic
+  method's name and a help that names `ParseIntError`.
+- [`lowering/undeclared-dependency/untyped_raise_unread_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_unread_source.rs):
+  the same on a closure's result, whose type the tool does not read; `[CGP-E081]`, with the source
+  written as `E` in the help.
 - [`lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs):
   a call on a `value: &Value` parameter, left as `rustc` wrote it because `#[uses]` cannot bound
   `Value`.
