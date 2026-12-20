@@ -119,6 +119,14 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
 - **A consumer method on an unbounded type parameter,** which is a missing bound rather than missing wiring:
   ``[CGP-E129] the type parameter `Context` of `run` is not bounded by `CanGreet` ``.
 
+A component that one of `cgp`'s adapters or filters serves reads as missing wiring, with a help to
+wire it and none that names a provider. `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`
+serve the error components with a context through the context's own raisers and wrappers, and an
+error backend's aggregate provider wires both. `LogWithoutContext` serves a logger with a context,
+and `EnableLog` or `IgnoreLog` serves a level's filter. Entries that the context wires under a route
+its wiring lacks get that route's help first: `namespace DefaultNamespace;`, the inheritance of
+`DefaultNamespace` for the namespace the context joins, or the component's `open` statement.
+
 One call shape stays as rustc wrote it, because no anchor reads it: a generic consumer called on a
 field access
 ([`generic_consumer_field_access_receiver`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs)).
@@ -296,23 +304,27 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   context, which the call needs, and leaves the plain raiser out.
 - [`hidden/unsatisfied-dependency/raiser_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs):
   per-type raiser entries without `open ErrorRaiserComponent;`; `[CGP-E003]` reports the component
-  as unwired, without naming `open` (`usability`).
+  as unwired, with a help to add the `open` statement before its entries.
 - [`hidden/unsatisfied-dependency/logger_without_context_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/logger_without_context_provider.rs):
   a logger that implements only `Logger`, reached through a call with a receiver; `[CGP-E115]` says
   it is not a provider of `LoggerWithContext`.
 - [`hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs):
   `@cgp.core.log` entries on a context that joins no namespace; the logging components read as
-  unwired (`usability`).
+  unwired, with a help to add `namespace DefaultNamespace;`.
 - [`hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs):
-  the same entries on a context whose own namespace does not inherit `DefaultNamespace`, with the
-  same output (`usability`).
+  the same entries on a context whose own namespace does not inherit `DefaultNamespace`; the help
+  says to make that namespace inherit it, since a context joins one namespace.
+- [`hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs):
+  the same entries beside a bare-key `for` loop over `DefaultImpls1<GreeterComponent>`, whose
+  blanket entry a namespace join would overlap; the components read as unwired, without a namespace
+  help (`usability`).
 - [`hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs):
   a bare owned `#[implicit]` `String` argument reached by a method call; `[CGP-E003]` leads with
   the `[CGP-E131]` copied field, with a help to borrow it as `&str` or clone it.
 - [`hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs):
   an error backend's aggregate provider wired at `@cgp.core.error` on a context that joins no
-  namespace; the error components read as unwired. One tree entry names its provider `_`
-  (`usability`).
+  namespace; the error components read as unwired, with a help to add `namespace DefaultNamespace;`.
+  One tree entry names its provider `_` (`usability`).
 - [`hidden/unsatisfied-dependency/error_backend_wired_by_key_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_wired_by_key_without_context.rs):
   an error backend wired by key in the v0.8.0 form, reached by a `#[handle_error]` method;
   `[CGP-E003]` names the missing `ErrorRaiserWithContextComponent`, with a help that names no

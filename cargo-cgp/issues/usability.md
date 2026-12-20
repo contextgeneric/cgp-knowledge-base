@@ -259,20 +259,13 @@ reading of the compiler's state the tool does not have:
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile. Only the tool's error names `DynGreeter<App>`, in its help
   ([`use_dyn_field_of_provider_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs)).
-- **Path entries without the namespace they need:** no lookup reaches `@cgp.core.log` or
-  `@cgp.core.error` entries on a context that joins no namespace. The same holds on a context whose
-  namespace does not inherit `DefaultNamespace`. The tool reports the logging or error components as
-  unwired, though the wiring holds entries for them, and does not name the namespace. The error
-  backend's tree also gives one entry's provider as `_`
-  ([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
-  [`log_paths_in_namespace_without_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs),
-  [`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
-- **Per-type entries without `open`:** without the component's `open` statement, no lookup reaches
-  raiser or encoder entries keyed under the component. The tool reports the component as unwired,
-  with a help to wire it, and does not name `open`. The raiser's tree runs from the called
-  function through the raiser with a context to the plain raiser it needs
-  ([`raiser_entries_without_open`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs),
-  [`dispatch_entries_without_open`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs)).
+- **A provider named `_`:** the error backend's tree, for an aggregate wired by path on a context
+  that joins no namespace, gives one entry's provider as `_`
+  ([`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
+- **Path entries beside another blanket entry:** `@cgp.core.log` entries on a context that joins no
+  namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
+  the namespace help, since a namespace join would overlap the loop's blanket entry
+  ([`log_paths_beside_default_impls_loop`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs)).
 - **A handler key without its `Code` segment:** `@ComputerComponent.Shape: UseDispatch` keeps
   rustc's `E0119` against `@ComputerComponent.<Code> Code.Square`. The check's near-miss help names
   the short key. Neither error says that the key lacks a segment for `Code`

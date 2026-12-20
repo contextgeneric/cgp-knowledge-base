@@ -726,7 +726,7 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   hops below the step write `Nil`, and the help names only the missing entry.
 - [`checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs):
   encoder entries and a `UseDispatch` entry without `open EncoderComponent;`; `[CGP-E113]` reports
-  the component as unwired (`usability`).
+  the component as unwired, with a help to add the `open` statement before its entries.
 
 ## Related
 

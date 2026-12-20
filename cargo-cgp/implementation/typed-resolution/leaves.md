@@ -55,6 +55,15 @@ The corner cases behind that table are the ones a change is likely to break:
   would blame the wrong type
   ([`cascade_after_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs)).
 
+A missing-wiring leaf also carries the route its context's wiring lacks, for its `help`, when the
+context wires the component's entries under another route. The driver reads the context's path
+entries, the namespace it joins, and the path the component registers in `DefaultNamespace`, and
+the rustc-free `routing_hint` chooses the join, the inheritance, or the `open` statement. A join
+counts only as a blanket entry bounded by a namespace over the context alone, since a bare-key `for`
+loop over `DefaultImpls1<Component>` also writes one, which a join would overlap
+([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
+[`log_paths_beside_default_impls_loop`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs)).
+
 A namespace-lookup bound follows the same split by its table. It is recognized by a lone `Delegate`
 associated type plus CGP evidence (CGP's own trait, an impl keyed by a marker or path, or a parent
 showing the same), so a user's namespace is caught and a lookalike is not.
@@ -279,6 +288,8 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
   combination of their facts.
 - [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/error_kind_fix.rs):
   a source error's error-kind fixes over every combination of their facts.
+- [`routing_hint.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/routing_hint.rs):
+  a missing component's route over every combination of its facts, and which keys lie on a path.
 
 ## Source
 

@@ -729,6 +729,26 @@ These codes are the root causes:
   lifetime gets no entry `help`, since the reader could not paste it. A path that ends in `Nil`
   below a dispatch step to a fieldless variant gets a `help` before the wiring one:
   ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``.
+  A component whose entries the context wires under a route its wiring lacks gets that route's
+  `help` before the wiring one, as the rustc-free `routing_hint` decides:
+  - **Paths without the namespace:** entries under the path the component registers in
+    `DefaultNamespace`, on a context that joins no namespace, get
+    `` add `namespace DefaultNamespace;` to the wiring of `<Ctx>` ``.
+  - **A namespace without the inheritance:** the same entries on a context whose namespace does not
+    route the component get
+    `` make `<N>` inherit `DefaultNamespace`, as `cgp_namespace! { new <N>: DefaultNamespace { … } }` ``.
+  - **Per-type entries without `open`:** entries under the component's own key, as
+    `@ErrorRaiserComponent.String`, on a context that joins no namespace, get
+    `` add `open <Component>;` to the wiring of `<Ctx>`, before its entries ``.
+
+  A context whose wiring holds another blanket entry, such as a bare-key `for` loop over
+  `DefaultImpls1<Component>`, gets none of these, since a namespace join would overlap it. No
+  `help` names a provider. These `cgp` providers serve the components that its own calls need:
+  `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` serve
+  `ErrorRaiserWithContextComponent` and `ErrorWrapperWithContextComponent` through the context's
+  own raisers and wrappers, and an error backend's aggregate provider wires both.
+  `LogWithoutContext` serves `LoggerWithContextComponent` through the context's own logger.
+  `EnableLog` and `IgnoreLog` serve `LogFilterComponent`, which keeps or removes a level's calls.
 - **`CGP-E114`: missing dispatch entry.** `` missing entry for `<key>` in provider `<T>` ``: the sibling of
   `CGP-E113` for a table that is not the context: an
   [aggregate provider](../cgp/concepts/aggregate-providers.md), including a table a `Key -> Table` entry

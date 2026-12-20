@@ -243,6 +243,12 @@ describe:
 
 Each of these facts stays only when every route to the cause names the same one.
 
+A missing component whose entries the context wires under a route its wiring lacks (`CGP-E113`)
+gets that route's `help` before the wiring one: `` add `namespace DefaultNamespace;` to the wiring of `App` ``,
+`` make `AppNamespace` inherit `DefaultNamespace`, as `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }` ``,
+or `` add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries ``. It too stays
+only when every route names the same one.
+
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
 as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It
 also offers `#[implicit(CloneField)]`, with its `use`, when the solver confirms `Clone`.
