@@ -197,10 +197,22 @@ carries the same fixes. These premises guard them:
   one symbol segment is, or when it has one prefix segment more or fewer. Two type segments that
   differ name two types, so they never count.
 
-A field-type mismatch, an ordinary bound, and the extensible-data state causes carry no `help`: the
+A field-type mismatch, an ordinary bound, and most extensible-data state causes carry no `help`: the
 headlines already state both types, a state cause names what to handle, and the others have no
-single entry to name. A field a builder names that its struct lacks gets none either, since a merge
-can still leave another field unset.
+single entry to name. A builder's state causes are the exception, since a builder step can set the
+field:
+
+- **An unset field** (`CGP-E119`) gets `` set `config` first, with `build_config` ``, or
+  `` set `database` before `finalize_build`, with `build_database` `` under a finalize, for each
+  field a step sets. The step whose own call fails is left out.
+- **A field set twice** (`CGP-E118`) gets a `help` only when at least two steps set it:
+  `` remove one of the steps that set `config`: `build_config` or `build_other_config` ``. One step
+  beside a program's own trait over `BuildField` would name only one of the two
+  ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
+
+[The leaves](leaves.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
+name different steps keep no step `help`. A field a builder names that its struct lacks gets none
+either, since a merge can still leave another field unset.
 
 ## Emitting the transformed diagnostic
 

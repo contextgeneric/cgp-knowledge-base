@@ -625,11 +625,16 @@ These codes are the steps of the chain:
 
 - **`CGP-E101`: consumer trait impl.** `` consumer trait impl `<Trait>` for context `<Ctx>` ``. A type
   without wiring of its own is not a context, so it is named plainly:
-  `` consumer trait impl `HasScalarType` for `NoScalar` ``.
+  `` consumer trait impl `HasScalarType` for `NoScalar` ``. A partial value of extensible data is
+  named in words, as
+  `` consumer trait impl `CanAudit` for the builder of `App` with no field set ``.
 - **`CGP-E102`: provider trait impl.**
   `` provider trait impl `<Trait>` with context `<Ctx>` for provider `<Provider>` ``. Directly above a
   `CGP-E115` leaf for the same provider, which has no such impl, it reads
-  `` provider trait `<Trait>` required of provider `<Provider>` with context `<Ctx>` ``.
+  `` provider trait `<Trait>` required of provider `<Provider>` with context `<Ctx>` ``. A context
+  that is a partial value is named in words, after the provider:
+  `` provider trait impl `<Trait>` for provider `<Provider>` on <value> ``, where the value reads
+  as the builder of `Page` with no field set.
 - **`CGP-E103`: redirect lookup.** `` redirect lookup to `@…` in `<Table>` ``, naming the table the path
   is looked up in: the context, or an aggregate provider that `open`s a component in its own table. Two
   lookups along one route for different dispatch keys read alike but keep separate branches and leaves.
@@ -685,10 +690,14 @@ These codes are the root causes:
   wording, with an empty CGP list written `Product![]` where the compiler prints `Nil`. When rustc's headline
   already states the bound, the tool keeps it, and the note carries the tree alone.
 - **`CGP-E118`: field already set.** `` field `<f>` of `<T>` is already set ``: a builder operation needs the
-  field unset, as a second `build_field` or a second merge source does.
+  field unset, as a second `build_field`, a second merge source, or a second builder step does.
+  **Help:** `` remove one of the steps that set `<f>`: `<a>` or `<b>` ``, when at least two builder
+  steps set it.
 - **`CGP-E119`: fields not set.** `` field `<f>` of `<T>` is not set ``, or
-  `` fields `<f>` and `<g>` of `<T>` are not set ``: an operation such as a finalize or `take_field` needs
-  them set.
+  `` fields `<f>` and `<g>` of `<T>` are not set ``: an operation needs them set, such as a
+  finalize, a `take_field`, or a builder step's source that reads them. **Help:**
+  `` set `<f>` first, with `<step>` ``, or `` set `<f>` before `finalize_build`, with `<step>` ``,
+  for each field that a builder step sets, other than the step whose call fails.
 - **`CGP-E120`: missing variant.** `` missing variant `<V>` on `<T>` ``: a cast between enums whose variants
   do not match, or a construction by a tag the enum lacks. **Help:** `` a similar variant exists on `<T>`: `<W>` ``.
 - **`CGP-E121`: variants not extracted.** `` variant `<V>` of `<T>` is not extracted ``, or

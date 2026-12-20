@@ -235,7 +235,8 @@ needs, since the data traits are not in the prelude
 (`` call `downcast_fields` in place of `downcast` on an extractor, with `use cgp::core::field::impls::CanDowncastFields;` in scope ``).
 The tree names a builder or an extractor in words, as in
 ``trait impl `BuildField<Symbol!("host")>` for the builder of `Config` with `host` and `port` set``,
-though a provider step whose input is a partial value still shows its generated type, and the
+and so do a consumer hop and a provider hop whose context is one. A provider step whose input is a
+partial value still shows its generated type, and the
 defaulted finalize's chain names the internal `TransformMapDefault` transform. A matcher's provider
 method called directly through its path takes the provider class, as
 ``[CGP-E002] variant `Rectangle` of `Shape` is not extracted``. The lifetime shape passes through as
@@ -246,9 +247,21 @@ that `#[builder]` and `#[cgp_builder]` give its trait. It types the builder a ch
 walks the step on it. A call through the step's trait path, as
 `BuildDatabase::build_database(App::builder())`, gets the same walk. A step's source may call a
 consumer on the builder, which reaches the target's own wiring. A component the target lacks then
-reads as missing wiring on the target. A chain finalized early keeps `[CGP-E050]` on
+reads as missing wiring on the target. A field that a step's source reads too early reads as
+``[CGP-E119] field `config` of `App` is not set``. A field that the builder holds with another type
+names the target's field type. A chain finalized early keeps `[CGP-E050]` on
 `finalize_build`, which names the unset field. Two chains ending in different builders, and an
 initializer whose function needs wiring, keep rustc's `E0599`.
+
+An unset field gets a `help` naming each builder step that sets it, as
+``set `config` first, with `build_config` `` or, before a finalize,
+``set `database` before `finalize_build`, with `build_database` ``. A field set twice gets a `help`
+only when at least two steps set it:
+``remove one of the steps that set `config`: `build_config` or `build_other_config` ``. A field
+step sets the field that its marker names, with the type of its value. A record step sets each
+field of its record. The `help` for an unset field leaves out the step whose own call fails, since
+that step cannot run first. It also leaves out an initializer, which starts a build, and a
+program's own trait over `BuildField`, which carries no marker.
 
 ## Resolving it
 
@@ -271,8 +284,8 @@ Each shape has its own fix, named by the cause:
   defaulted finalize.
 - **A builder step out of order**: call the step that builds the field it reads first. Call the step
   through its trait path, as `BuildDatabase::build_database(builder)`, when plain `cargo check`'s
-  method-call error does not name the field. `cargo-cgp` names the field in both forms, as a missing
-  `HasField` derive on the partial record, and its help to derive it there does not apply.
+  method-call error does not name the field. `cargo-cgp` names the unset field in both forms, with
+  the step that sets it.
 - **A component a step needs**: wire it on the record, whose table the partial record uses.
 - **A provider that reads an unbuilt field**: build the field the provider reads before the step.
 - **A `UseDyn` component in a step**: call the component after `finalize_build`, on the record.
@@ -387,37 +400,39 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/auto_dispatch_two_field_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs):
   the same for a tuple variant of two fields (`usability`).
 - [`data/extensible-data/builder_step_before_its_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs):
-  a step whose source reads `config`, called on an empty builder; `[CGP-E051]` reads the unset
-  field as a missing `HasField` derive on the partial record, with a help that names no fix
-  (`usability`).
+  a step whose source reads `config`, called on an empty builder;
+  ``[CGP-E051] field `config` of `App` is not set``, with the help to run `build_config` first.
 - [`data/extensible-data/builder_step_before_its_field_qualified.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs):
-  the same step called through its trait path; the same `[CGP-E051]` over the unset field, read as
-  a missing derive (`usability`).
+  the same step called through its trait path; the same `[CGP-E051]` over the unset field, with the
+  same help.
 - [`data/extensible-data/builder_step_field_built_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_field_built_twice.rs):
-  two steps that build `config`; ``[CGP-E051] field `config` of `App` is already set``.
+  two steps that build `config`; ``[CGP-E051] field `config` of `App` is already set``, with the
+  help that names both steps.
 - [`data/extensible-data/builder_steps_finalized_early.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_finalized_early.rs):
-  a chain of steps finalized with `database` unset; ``[CGP-E050] field `database` of `App` is not
-  set``; and
+  a chain of steps finalized with `database` unset;
+  ``[CGP-E050] field `database` of `App` is not set``, with the help to run `build_database` before
+  `finalize_build`; and
   [`builder_steps_finalized_early_after_try.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_finalized_early_after_try.rs),
   the same after a `?` on a fallible step.
 - [`data/extensible-data/builder_module_step_reads_own_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs):
-  a module step whose module also reads the field it builds; `[CGP-E051]` reads the unset `config`
-  as a missing `HasField` derive on the partial record, with a help that names no fix
-  (`usability`).
+  a module step whose module also reads the field it builds;
+  ``[CGP-E051] field `config` of `App` is not set``, without a step help, since the only step that
+  sets `config` is the one whose call fails.
 - [`data/extensible-data/builder_step_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs):
   a step whose source needs a component the record does not wire. The partial record's lookup
   forwards to `App`, and ``[CGP-E051] missing wiring for `AuditorComponent` on `App` `` names the
   entry to add, with the help to wire it.
 - [`data/extensible-data/builder_step_provider_reads_unbuilt_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs):
-  a step whose provider reads a field not yet built; `[CGP-E051]` reads the unbuilt `name` as a
-  missing `HasField` derive on the partial record, with a help that names no fix (`usability`).
+  a step whose provider reads a field not yet built;
+  ``[CGP-E051] field `name` of `Page` is not set``, through consumer and provider hops that name the
+  builder in words, without a step help.
 - [`data/extensible-data/builder_step_use_dyn_on_partial.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs):
   a step that calls a `UseDyn` component after building its field; `[CGP-E051]` names the trait
   object's unmet `DynGreeter` bound over the partial record (`usability`).
 - [`data/extensible-data/builder_step_mixed_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_mixed_causes.rs):
   a step whose source reads an unset field and needs a component the target lacks. The causes
   differ in kind, so the `[CGP-E051]` headline keeps the class sentence with its count of causes.
-  The unset field reads as a missing `HasField` derive (`usability`).
+  The unset field reads as `[CGP-E119]`, without a step help, since no step sets it.
 - [`data/extensible-data/extractor_consumer_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs):
   a consumer called on an enum's extractor, whose enum does not wire it. The extractor forwards to
   `Shape`, and ``[CGP-E001] missing wiring for `DescriberComponent` on `Shape` `` names the entry.
@@ -450,10 +465,11 @@ These fixtures pin the class, one group per shape:
   ``[CGP-E051] the trait bound `Config: Copy` is not satisfied``, without a help.
 - [`data/extensible-data/record_step_field_set_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs):
   a record step that inserts a field already set by a field step;
-  ``[CGP-E051] field `database` of `App` is already set``, through `CanBuildFrom`.
+  ``[CGP-E051] field `database` of `App` is already set``, through `CanBuildFrom`, with the help
+  that names the field step and the record step.
 - [`data/extensible-data/record_step_source_reads_unbuilt_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs):
-  a record step whose source reads an unbuilt field; `[CGP-E051]` reads it as a missing `HasField`
-  derive on the partial record, with a help that names no fix (`usability`).
+  a record step whose source reads an unbuilt field;
+  ``[CGP-E051] field `config` of `App` is not set``, with the help to run `build_config` first.
 - [`data/extensible-data/record_step_field_not_in_target.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_not_in_target.rs):
   a record step whose record holds a field missing from the target;
   ``[CGP-E051] missing field `logger` on `App` ``, through `CanBuildFrom`.
@@ -465,7 +481,11 @@ These fixtures pin the class, one group per shape:
   ``[CGP-E003] field `config` of `App` is already set``, without a step help.
 - [`data/extensible-data/builder_step_reads_present_field_of_other_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs):
   a builder step that reads a set field as the wrong type; `[CGP-E051]` over the `[CGP-E112]` type
-  mismatch, which writes the field's type unnormalized (`usability`).
+  mismatch, which names `App`'s field type `Settings`.
+- [`data/extensible-data/builder_step_hint_other_field_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_hint_other_field_type.rs):
+  a step called before its field is set, beside a step that sets a field of that name with another
+  type, a step that sets another field of the same type, and an initializer; the help names
+  `build_config` alone.
 - [`data/extensible-data/downcast_on_let_else_remainder.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/downcast_on_let_else_remainder.rs):
   a downcast on the remainder of an earlier downcast, taken by `let … else`; `[CGP-E050]` says that
   the extractor does not implement `HasExtractor`.

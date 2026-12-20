@@ -64,7 +64,34 @@ variant at fault: `[CGP-E118]` to `[CGP-E122]`, `[CGP-E124]`, and `[CGP-E125]`, 
 for a missing derive and `[CGP-E126]` for a builder or extractor given where its struct or enum
 belongs. A builder step's call reaches the same leaves under the `[CGP-E051]` headline, and its
 consumer calls on the builder reach the target's wiring through the
-[re-rooting at a partial value's target](walk.md#re-rooting-at-another-context). The fixtures are in
+[re-rooting at a partial value's target](walk.md#re-rooting-at-another-context).
+
+A `HasField` on a builder reads its marker for the field before the field leaf. A builder that does
+not hold the field gives `[CGP-E119]` on the target struct. The partial record carries a field of
+that name, so the struct inspection would otherwise claim it present without the derive
+([`builder_step_before_its_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs)).
+A builder that holds it with another type gives the `[CGP-E112]` mismatch on the target, with the
+struct's own field type rather than the partial record's `Map` of it
+([`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs)).
+
+`[CGP-E118]` and `[CGP-E119]` carry the builder steps that set each field, for their `help`s. The
+list holds each local trait with a builder-step marker that sets the field:
+
+- **A field step:** its marker's tag names the field, and its blanket impl's `BuildField` value is
+  the field's type
+  ([`builder_step_hint_other_field_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_hint_other_field_type.rs)).
+- **A record step:** its record holds a field of that name and type
+  ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs)).
+- **Left out:** an initializer, whose method takes no receiver since it starts a build; a
+  composite, which names no field; and a program's own trait over `BuildField`, which carries no
+  marker
+  ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
+
+A step is listed when its value or record field holds a type parameter, whose type cannot be
+compared. A walk whose seed is itself a builder step leaves that step out of each unset field's
+list in `compute_leaves`, because the step's own call is the one that fails
+([`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs)).
+The fixtures are in
 [`data/extensible-data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/data/extensible-data).
 
 ## The wiring-without-`IsProviderFor` leaf
@@ -115,7 +142,9 @@ things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, bec
   ([the lock hazards](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
 - **A redirect hop names its own table,** not the walk's context, so a hop inside an aggregate
   provider names the aggregate.
-- **"Context" is used only for a type with wiring of its own.**
+- **"Context" is used only for a type with wiring of its own.** A builder or an extractor in a
+  consumer or provider hop is named in words, as in any other hop
+  ([`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs)).
 - **Every hop spells its types in full,** deliberately, since a pipeline's program-sized `Code` is
   the type a reader is tracing
   ([`deep_dispatch_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/verbosity/deep_dispatch_chain.rs)).

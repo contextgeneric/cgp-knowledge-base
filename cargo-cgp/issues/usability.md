@@ -156,20 +156,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
   ([`cgp_fn_struct_bound_in_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs)).
 
 - **A builder step's method call:** the call-site anchor types the partial record a chain builds and
-  walks the step on it, but the leaves treat the partial record as a context. An unset field that a
-  step reads appears as a missing `HasField` derive on the partial record. Its help to derive it
-  there names no fix the program can make
-  ([`builder_step_before_its_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs),
-  [`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs),
-  [`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs),
-  [`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs),
-  [`record_step_source_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs),
-  [`builder_step_mixed_causes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_mixed_causes.rs)).
-  A `UseDyn` component called in a step names the trait object's bound, without saying that a dyn
-  provider is not supported there. A step that reads a set field as the wrong type writes the
-  field's type unnormalized
-  ([`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs),
-  [`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs)).
+  walks the step on it. A `UseDyn` component called in a step names the trait object's bound over
+  the partial record's generated type, without saying that a dyn provider is not supported there
+  ([`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs)).
   Chains that end in different partial records, and an initializer whose function needs wiring, keep
   rustc's `E0599`
   ([`builder_chains_diverge`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_chains_diverge.rs),
