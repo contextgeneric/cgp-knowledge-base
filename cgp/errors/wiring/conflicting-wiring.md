@@ -182,7 +182,7 @@ A hand-written impl of a `#[cgp_auto_dispatch]` trait beside the macro's blanket
 Both carets stay, and a `note:` says why the impl overlaps. For `Nil` or a foreign type such as
 `String`, the note says that the type's own crate may make it extensible later. For the enum, it
 says that the macro already implements the trait by calling each variant's payload. A `help:`
-names the fix for that type, as [Resolving it](#resolving-it) lists. The tool takes the conflict
+names the fix for that type, as [Resolving it](#resolving-it) lists. The tool rewrites the conflict
 only when one of the two impls at the carets is bounded by a dispatch walk, so two impls the program
 wrote keep rustc's `E0119`
 ([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs)).

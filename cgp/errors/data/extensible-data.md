@@ -226,11 +226,11 @@ The headline states the cause after the code its anchor gives:
   extracted twice.
 - **A `#[cgp_auto_dispatch]` call** on an enum without the derive keeps the blanket-trait class:
   ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractor` ``.
-- **A call on an enum whose `#[derive(CgpData)]` rejected a variant** is dropped. The derive's error
-  names the variant and the fix, and the call's failure only restates it. The derive's error
-  therefore shows alone. The drop needs each of the failure's causes to be a data trait missing
-  from an enum that holds the variant the derive's error covers. A second enum without the derive
-  keeps its `[CGP-E003]` beside the derive's error.
+- **The failure of a call on an enum whose `#[derive(CgpData)]` rejected a variant** is dropped.
+  The derive's error names the variant and the fix, and the call's failure only restates it. The
+  derive's error therefore shows alone. The drop needs each of the failure's causes to be a data
+  trait missing from an enum that holds the variant the derive's error covers. A second enum without
+  the derive keeps its `[CGP-E003]` beside the derive's error.
 
 A missing derive gets a `help` naming it, the traits one type lacks merged into one attribute
 (`` add `#[derive(HasFields, ExtractField)]` to `Shape` ``), and a missing variant gets a near miss
