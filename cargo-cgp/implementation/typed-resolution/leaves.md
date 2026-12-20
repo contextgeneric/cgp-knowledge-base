@@ -81,7 +81,8 @@ list holds each local trait with a builder-step marker that sets the field:
   the field's type
   ([`builder_step_hint_other_field_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_hint_other_field_type.rs)).
 - **A record step:** its record holds a field of that name and type
-  ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs)).
+  ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs),
+  [`builder_steps_set_an_unset_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_set_an_unset_field.rs)).
 - **Left out:** an initializer, whose method takes no receiver since it starts a build; a
   composite, which names no field; and a program's own trait over `BuildField`, which carries no
   marker

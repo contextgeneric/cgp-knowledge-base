@@ -486,6 +486,9 @@ These fixtures pin the class, one group per shape:
   a step called before its field is set, beside a step that sets a field of that name with another
   type, a step that sets another field of the same type, and an initializer; the help names
   `build_config` alone.
+- [`data/extensible-data/builder_steps_set_an_unset_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_set_an_unset_field.rs):
+  a step and a `take_field` that read `config` before a field step or a record step sets it; one
+  coalesced ``[CGP-E051] field `config` of `App` is not set``, whose help names both steps.
 - [`data/extensible-data/downcast_on_let_else_remainder.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/downcast_on_let_else_remainder.rs):
   a downcast on the remainder of an earlier downcast, taken by `let … else`; `[CGP-E050]` says that
   the extractor does not implement `HasExtractor`.
