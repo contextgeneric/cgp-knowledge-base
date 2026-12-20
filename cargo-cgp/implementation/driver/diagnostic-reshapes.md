@@ -32,7 +32,7 @@ this order, from `transform_with` in
 6. [A provider impl written without its macro](#reshaping-a-provider-impl-written-without-its-macro).
 7. An unimported abstract type, then an undeclared requirement: [an undeclared dependency](#reshaping-an-undeclared-dependency).
 8. A [`?`-operator cascade](#dropping-a-question-mark-cascade), then a later report of a provider impl written without its macro.
-9. The [typed resolver](../typed-resolution/overview.md), then the [text rewrite](#naming-the-traits-behind-a-component-marker).
+9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops [the follow-on of a rejected derive](#dropping-the-follow-on-of-a-rejected-derive), then the [text rewrite](#naming-the-traits-behind-a-component-marker).
 
 Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:
@@ -119,6 +119,31 @@ evaluation overflowed, which no root cause states truly
 An overflow can also follow from an unresolved name, whose `{type error}` makes a lookup overflow
 with no cycle. When the name is a wiring entry's, the emitter drops the overflow as
 [that entry's consequence](#reshaping-an-unresolved-wiring-name).
+
+## Dropping the follow-on of a rejected derive
+
+`#[derive(CgpData)]` rejects a variant with named fields or several unnamed fields, and its error
+names the variant and the fix, a payload struct. The enum then lacks `HasFields` and the extractor
+traits, so a `#[cgp_auto_dispatch]` call on it fails too. Its `[CGP-E003]` has a `help` that asks
+for the derives that already failed. That failure only restates the derive's error, so the emitter
+drops it. The derive's error then shows alone
+([`auto_dispatch_struct_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs),
+[`auto_dispatch_two_field_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs)).
+
+**The derive's error carries no trace of the derive.** It is a `compile_error!` spanned on the
+variant's own tokens, so its span names no expansion. Its text routes it: the emitter records the
+primary span of each code-less error that `is_rejected_variant_text` matches. The text is
+`cgp`'s own message, so a change to that message changes this signal. The derive's error arrives
+during expansion, before any failure it causes.
+
+**The drop is confirmed structurally.** `rejected_derive_enums` names each local enum with a variant
+whose name a recorded span covers. A resolved failure is dropped when `follows_rejected_derive`
+finds that each of its causes is a data trait missing from one of those enums. A cause of any other
+kind keeps the whole failure. So does a missing derive on another enum, whose variants no recorded
+span covers
+([`auto_dispatch_rejected_derive_beside_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs)).
+An enum matches by its name, so a failure on a second enum of the same name in another module
+would be dropped too.
 
 ## Dropping a question-mark cascade
 
@@ -636,6 +661,8 @@ user's code
 
 ## Tests
 
+- [`tests/error_processing/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/rejected_derive.rs):
+  which causes make a failure the follow-on of a rejected derive.
 - [`tests/driver/unresolved_overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unresolved_overflow.rs):
   which overflows count as a wiring entry's consequence.
 - [`tests/driver/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/generated_names.rs):

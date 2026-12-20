@@ -280,11 +280,6 @@ reading of the compiler's state the tool does not have:
   data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
   implies. Nothing names the fix, a receiver borrowed for a lifetime the trait declares
   ([`auto_dispatch_borrowing_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_borrowing_enum.rs)).
-- **A follow-on error after a rejected variant:** when `#[derive(CgpData)]` rejects a struct-like or
-  two-field variant, the call on the enum gets a second error, `[CGP-E003]`. Its help asks for the
-  derives that the failed derive would have given
-  ([`auto_dispatch_struct_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs),
-  [`auto_dispatch_two_field_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs)).
 
 ## What good presentation looks like
 

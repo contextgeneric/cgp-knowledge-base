@@ -226,6 +226,11 @@ The headline states the cause after the code its anchor gives:
   extracted twice.
 - **A `#[cgp_auto_dispatch]` call** on an enum without the derive keeps the blanket-trait class:
   ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractor` ``.
+- **A call on an enum whose `#[derive(CgpData)]` rejected a variant** is dropped. The derive's error
+  names the variant and the fix, and the call's failure only restates it. The derive's error
+  therefore shows alone. The drop needs each of the failure's causes to be a data trait missing
+  from an enum that holds the variant the derive's error covers. A second enum without the derive
+  keeps its `[CGP-E003]` beside the derive's error.
 
 A missing derive gets a `help` naming it, the traits one type lacks merged into one attribute
 (`` add `#[derive(HasFields, ExtractField)]` to `Shape` ``), and a missing variant gets a near miss
@@ -395,10 +400,13 @@ These fixtures pin the class, one group per shape:
   with a `ref` binding.
 - [`data/extensible-data/auto_dispatch_struct_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs):
   a `#[cgp_auto_dispatch]` enum with a struct-like variant; `#[derive(CgpData)]` rejects it, naming
-  the variant and a payload struct as the fix, and the call's follow-on `[CGP-E003]` asks for the
-  derives the failed derive would give (`usability`).
+  the variant and a payload struct as the fix, and the derive's error shows alone, without the
+  call's follow-on.
 - [`data/extensible-data/auto_dispatch_two_field_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs):
-  the same for a tuple variant of two fields (`usability`).
+  the same for a tuple variant of two fields.
+- [`data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs):
+  a rejected derive on `Shape` beside an enum `Tile` without the derive; the derive's error and
+  `Tile`'s `[CGP-E003]` both stay.
 - [`data/extensible-data/builder_step_before_its_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs):
   a step whose source reads `config`, called on an empty builder;
   ``[CGP-E051] field `config` of `App` is not set``, with the help to run `build_config` first.
