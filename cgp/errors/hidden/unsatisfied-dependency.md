@@ -302,6 +302,13 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/call_site_deref_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_deref_receiver.rs):
   a `#[cgp_fn]` method called on a dereferenced reference to the context; `[CGP-E003]` names the
   missing field.
+- [`hidden/unsatisfied-dependency/call_site_boxed_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_boxed_receiver.rs):
+  the same on a dereferenced `Box` of the context; and
+  [`call_site_inherent_constructor_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_inherent_constructor_receiver.rs),
+  on the result of the context's inherent `new`.
+- [`hidden/unsatisfied-dependency/call_site_generic_struct_literal_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_generic_struct_literal_receiver.rs):
+  a literal of a generic context whose path writes no arguments; `[CGP-E003]` names the missing
+  field on `App<u32>`, the argument taken from the field's value.
 - [`hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs):
   a handler call whose tuple input holds a unit variant, signed literals, and a tuple-struct
   constructor's call; `[CGP-E001]` names the missing field behind the branch.
