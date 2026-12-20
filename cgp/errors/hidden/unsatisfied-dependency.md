@@ -287,8 +287,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   the same entries on a context whose own namespace does not inherit `DefaultNamespace`, with the
   same output (`usability`).
 - [`hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs):
-  a bare owned `#[implicit]` `String` argument reached by a method call; `[CGP-E003]` names
-  `String: Copy` through `CopyField`'s `ValueGetter`.
+  a bare owned `#[implicit]` `String` argument reached by a method call; `[CGP-E003]` leads with
+  the `[CGP-E131]` copied field, with a help to borrow it as `&str` or clone it.
 - [`hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs):
   an error backend's aggregate provider wired at `@cgp.core.error` on a context that joins no
   namespace; the error components read as unwired. One tree entry names its provider `_`

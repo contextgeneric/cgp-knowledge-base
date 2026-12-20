@@ -607,6 +607,23 @@ for `CGP-E060`.
   that import unused.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 
+### `CGP-E071`: getter returns a non-`Copy` field by value
+
+- **Message:**
+  `` [CGP-E071] the getter `<name>` returns `<T>` by value, and `<T>` is not `Copy` ``, or for
+  several getters of one trait
+  `` [CGP-E071] the getters `<a>` and `<b>` return fields by value whose types are not `Copy` ``.
+- **Means:** a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value, and its
+  type is not `Copy`. The macro copies an owned return through `cgp-field`'s `copy_value`, which
+  requires `Copy`.
+- **From:** an `E0277` on `<T>: Copy` at the attribute, with a note on `copy_value`'s bound. The
+  stage finds the `copy_value` calls that the attribute's expansion wrote, by `DefId`. Each call's
+  method gives a getter, and those whose return types are not `Copy` are named. A program's own
+  `copy_value` call has its own span, so it keeps rustc's error.
+- **Fix:** `` return a reference, as `fn <name>(&self) -> <&T>` ``, one for each getter, with
+  `&str` for a `String` and `Option<&str>` for an `Option<String>`.
+- **Class:** none yet; the fixtures sit under `uncataloged/implicit-arguments/`.
+
 ### `CGP-E072`: composite step called out of order
 
 - **Message:**
@@ -753,6 +770,13 @@ These codes are the root causes:
 - **`CGP-E129`: unbounded type parameter.** `` the type parameter `<T>` of `<f>` is not bounded by `<Trait>` ``:
   a consumer method called on a value of a type parameter without the bound. rustc's advice to use
   associated-function syntax is dropped. **Help:** `` add the bound `<T>: <Trait>` to `<f>` ``.
+- **`CGP-E131`: copied field not `Copy`.** `` the field `<f>` of `<T>` is read by value, and `<F>` is not `Copy` ``:
+  a bare owned `#[implicit]` argument reads its field through `CopyField`, whose `ValueGetter` impl
+  requires `Copy`. The `ValueGetter` node states the cause when its `Copy` clause alone fails, so an
+  `Option<String>` field reads alike, and a missing field keeps `CGP-E110`. **Help:**
+  `` borrow the field, as `<f>: &str`, or clone it, as `#[implicit(CloneField)] <f>: <F>` with `use cgp::core::field::impls::CloneField;` ``,
+  with `Option<&str>` for an `Option<String>` and `&<F>` otherwise, and the clone only when `<F>`
+  is `Clone`.
 
 ## Uncoded rewrites
 

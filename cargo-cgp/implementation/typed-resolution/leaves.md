@@ -95,6 +95,26 @@ each unset field's list. The step's own call fails, so the step cannot set the f
 The fixtures are in
 [`data/extensible-data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/data/extensible-data).
 
+A bare owned `#[implicit]` argument reads its field through `CopyField<UseContext>`, whose
+`ValueGetter` impl requires the field's type to be `Copy`. When that `Copy` clause is the impl's
+only failing clause, the `ValueGetter` node states the cause itself, `[CGP-E131]`, rather than the
+`Copy` bound below it. That bound can sit below another `Copy` impl, as `String: Copy` below
+`Option<String>: Copy`
+([`implicit_copy_field_option_string`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_option_string.rs)).
+These cases keep the walk going:
+
+- **A missing field:** the `FieldGetter` clause fails too, and the walk reaches `[CGP-E110]`
+  ([`implicit_copy_field_missing_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs)).
+- **A `CopyField` over another getter:** the argument's name may not be the field's, so the
+  `Copy` bound stays the leaf
+  ([`implicit_copy_field_through_use_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs)).
+
+The leaf names the struct a builder builds when the context is a builder
+([`builder_step_source_owned_implicit`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs)).
+Its `help` borrows the field in the form its type takes, and offers `CloneField` only when the
+solver confirms `Clone`
+([`implicit_copy_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs)).
+
 ## The wiring-without-`IsProviderFor` leaf
 
 The one scaffolding bound that can itself be the cause is the context's own `IsProviderFor`. The

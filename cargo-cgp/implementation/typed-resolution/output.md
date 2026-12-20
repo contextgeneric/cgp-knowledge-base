@@ -126,6 +126,7 @@ these are the readings a reader meets:
 | Provider for other arguments | `CGP-E127` | `` `GreetPerson` implements `Greeter` only for `Person`, not `Robot` `` |
 | Wiring without `IsProviderFor` | `CGP-E128` | `` the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl `` |
 | Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
+| Copied field not `Copy` | `CGP-E131` | `` the field `name` of `App` is read by value, and `String` is not `Copy` `` |
 
 The extensible-data leaves, `CGP-E118` to `CGP-E126`, name the struct or enum rather than the
 generated type: `` field `port` of `Config` is not set ``.
@@ -209,6 +210,10 @@ field:
   `` remove one of the steps that set `config`: `build_config` or `build_other_config` ``. One step
   beside a program's own trait over `BuildField` would name only one of the two
   ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
+
+A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
+as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It
+also offers `#[implicit(CloneField)]`, with its `use`, when the solver confirms `Clone`.
 
 [The leaves](leaves.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
 name different steps keep none of the step `help`s. A field a builder names that its struct lacks

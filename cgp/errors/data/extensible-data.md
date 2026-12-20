@@ -462,7 +462,8 @@ These fixtures pin the class, one group per shape:
   `E0477`s, for `Borrowed<'a>` and `Word<'a>`, passed through.
 - [`data/extensible-data/builder_step_source_owned_implicit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs):
   a builder step whose source reads a non-`Copy` field through a bare owned `#[implicit]`;
-  ``[CGP-E051] the trait bound `Config: Copy` is not satisfied``, without a help.
+  `[CGP-E051]` leads with the `[CGP-E131]` field `config` of `App`, with a help to borrow it as
+  `&Config` or clone it.
 - [`data/extensible-data/record_step_field_set_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs):
   a record step that inserts a field already set by a field step;
   ``[CGP-E051] field `database` of `App` is already set``, through `CanBuildFrom`, with the help

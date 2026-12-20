@@ -450,9 +450,18 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a provider that requires a tuple field by `Symbol!("0")`, checked on a tuple struct.
 - [`checks/check-trait-failure/fields/tuple_struct_named_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs):
   a tuple-struct context reached through an implicit argument that reads a named field.
+- [`checks/check-trait-failure/fields/implicit_copy_field_string.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_string.rs):
+  a bare owned `#[implicit]` `String` argument; `[CGP-E131]` at `CopyField`'s `ValueGetter`, with a
+  help to borrow it as `&str` or clone it with `CloneField`.
 - [`checks/check-trait-failure/fields/implicit_copy_field_option_string.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_option_string.rs):
-  a bare owned `#[implicit]` `Option<String>` argument; the provider check fails on `String: Copy`
-  through `Option<String>`'s `Copy`.
+  a bare owned `#[implicit]` `Option<String>` argument; `[CGP-E131]` names `Option<String>`, with a
+  help to borrow it as `Option<&str>`.
+- [`checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs):
+  a bare owned argument of a type that is neither `Copy` nor `Clone`; `[CGP-E131]`, with a help that
+  borrows it and leaves `CloneField` out.
+- [`checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs):
+  `CopyField` over `UseField`, which copies a field the argument does not name; the `String: Copy`
+  bound stays the `[CGP-E117]` leaf.
 - [`checks/check-trait-failure/generic/generic_area.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_area.rs):
   the wiring-note and header rewrites over a component that carries a generic parameter, so `CanUseComponent`/`IsProviderFor` gain an extra type argument.
 - [`checks/check-trait-failure/generic/generic_area_multi.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_area_multi.rs):

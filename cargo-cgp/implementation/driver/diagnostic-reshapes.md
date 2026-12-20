@@ -28,7 +28,7 @@ this order, from `transform_with` in
 2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring key: [an unresolved wiring name](#reshaping-an-unresolved-wiring-name).
 3. [A duplicate-key conflict](#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](#reshaping-an-orphan-rule-namespace-registration).
 4. A method two `#[cgp_auto_dispatch]` traits share, then the other [structural mistakes](#reshaping-a-structural-mistake).
-5. An undeclared trait, then a composite step called out of order, then an unimported inner provider: [an undeclared dependency](#reshaping-an-undeclared-dependency).
+5. An undeclared trait, then a composite step called out of order, then an unimported inner provider: [an undeclared dependency](#reshaping-an-undeclared-dependency). Then [a getter's owned return](#reshaping-a-getters-owned-return).
 6. [A provider impl written without its macro](#reshaping-a-provider-impl-written-without-its-macro).
 7. An unimported abstract type, then an undeclared requirement: [an undeclared dependency](#reshaping-an-undeclared-dependency).
 8. A [`?`-operator cascade](#dropping-a-question-mark-cascade), then a later report of a provider impl written without its macro.
@@ -351,6 +351,33 @@ satisfies it too. A bare `Error` without such a requirement keeps rustc's sugges
 `std::error::Error`, a known gap
 ([`error_alias_in_cgp_fn`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs),
 [`error_alias_in_provider_body`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs)).
+
+## Reshaping a getter's owned return
+
+A `#[cgp_auto_getter]` or `#[cgp_getter]` method that returns a field by value copies it through
+`cgp-field`'s `copy_value`, which requires `Copy`. A `String` return therefore fails with an `E0277`
+on `String: Copy` at the attribute, which names neither the getter nor a fix. The reshape
+`[CGP-E071]` names the getter and the type, with a `help` that returns a reference
+([`getter_trait_owned_string`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/implicit-arguments/getter_trait_owned_string.rs)).
+
+The macro writes its `copy_value` calls with the attribute's span, so the caret and the calls share
+one expansion. The detector takes each local call of `copy_value`, by `DefId`, whose span comes from
+the caret's expansion. The method that holds the call gives a getter. A getter whose return type is
+`Copy` is left out
+([`getter_trait_mixed_owned_returns`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/implicit-arguments/getter_trait_mixed_owned_returns.rs)).
+These neighbours bound the detector:
+
+- **Two getter traits:** each error names the getters of the trait at its caret alone
+  ([`getter_traits_two_owned_returns`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/implicit-arguments/getter_traits_two_owned_returns.rs)).
+- **A getter component:** `#[cgp_getter]` writes its call in a `UseFields` impl, whose provider
+  trait's method names the getter
+  ([`getter_component_owned_string`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/implicit-arguments/getter_component_owned_string.rs)).
+- **A program's own call:** the call keeps the program's span, so rustc's error stays
+  ([`copy_value_called_by_hand`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/copy_value_called_by_hand.rs)).
+
+An `Option<String>` return reports `String: Copy` too, so the type in rustc's message does not pick
+the getter. The return type is read from the trait's method
+([`getter_trait_owned_option_string`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/implicit-arguments/getter_trait_owned_option_string.rs)).
 
 ## Reshaping a wrong component half
 
