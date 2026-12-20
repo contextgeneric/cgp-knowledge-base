@@ -58,9 +58,10 @@ The corner cases behind that table are the ones a change is likely to break:
 A missing-wiring leaf also carries the route its context's wiring lacks, for its `help`, when the
 context wires the component's entries under another route. The driver reads the context's path
 entries, the namespace it joins, and the path the component registers in `DefaultNamespace`, and
-the rustc-free `routing_hint` chooses the join, the inheritance, or the `open` statement. A join
-counts only as a blanket entry bounded by a namespace over the context alone, since a bare-key `for`
-loop over `DefaultImpls1<Component>` also writes one, which a join would overlap
+the rustc-free `routing_hint` chooses the join, the inheritance, or the `open` statement. A join is
+a blanket entry bounded by a namespace over the context alone. Any other blanket entry, such as a
+bare-key `for` loop over `DefaultImpls1<Component>`, leaves out every routing hint, since a join
+beside it would overlap it
 ([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
 [`log_paths_beside_default_impls_loop`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs)).
 
