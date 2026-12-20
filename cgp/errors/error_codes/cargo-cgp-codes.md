@@ -66,4 +66,5 @@ lookup that grows. Three lowering classes take the macro-mistake block:
 `[CGP-E050]` for a call to a data operation and `[CGP-E051]` for a call to a builder step. Its
 causes `[CGP-E118]` to `[CGP-E126]` come under whichever headline its anchor gives. The
 [hidden unsatisfied dependency](../hidden/unsatisfied-dependency.md) class takes `[CGP-E130]` for a
-`#[cgp_auto_dispatch]` payload without its trait.
+`#[cgp_auto_dispatch]` payload without its trait. That class and check-trait failure take
+`[CGP-E132]` for a source error that an error raiser dispatches on a kind it lacks.

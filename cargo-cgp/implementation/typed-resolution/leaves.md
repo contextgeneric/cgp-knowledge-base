@@ -129,8 +129,8 @@ solver confirms `Clone`
 
 An ordinary bound gets one more step before it becomes `[CGP-E117]`. The driver reads facts about
 the bound and the hop above it by `DefId`, and `bound_leaf_shape` in `cargo-cgp-error-processing`
-chooses the leaf from them. Its one fact today is a `#[cgp_auto_dispatch]` walk's step directly
-above the bound. The fact holds under these conditions:
+chooses the leaf from them. Its first fact is a `#[cgp_auto_dispatch]` walk's step directly above
+the bound, which holds under these conditions:
 
 - **The step:** the parent is a dispatch walk's step, and the bound's trait is a
   `#[cgp_auto_dispatch]` trait.
@@ -153,6 +153,18 @@ behind any `#[fundamental]` wrapper, so that an impl of the trait for it cannot 
 blanket impl
 ([`auto_dispatch_recursive_box_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs),
 [`auto_dispatch_foreign_payload_missing_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs)).
+
+The second fact is an `ErrorImplKind` bound directly below an `ErrorRaiser` obligation: a source
+error that an error raiser dispatches on its kind, which the type lacks. The leaf is then
+`[CGP-E132]`, which names the source. Its fix facts say whether the program owns the type, which
+of `Display` and `Debug` the solver confirms for it, and how the context's own
+`ErrorRaiserComponent` entry routes the raiser: a redirect from `open`, or the bare key wired to
+that raiser. A namespace's blanket join, or an entry that names another provider, gives no route
+([`user_error_routed_to_raise_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs),
+[`user_error_routed_through_open_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_through_open_entry.rs),
+[`user_error_raised_under_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs)).
+A program's own `ErrorImplKind` bound below another provider keeps `[CGP-E117]`
+([`error_kind_bound_outside_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs)).
 
 The help facts of three other leaves come from the hop above them, in `resolve/classify/fix/`:
 
@@ -271,7 +283,8 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
 - [`diagnosis/leaf/delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/delegate_leaf_shape.rs)
   in `cargo-cgp-error-processing`: the facts trait and the shape decision, and
   [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs)
-  beside it for an ordinary bound, whose facts `resolve/classify/dispatch_payload.rs` reads, and
+  beside it for an ordinary bound, whose facts `resolve/classify/dispatch_payload.rs` and
+  `error_kind.rs` read and `bound_leaf.rs` names, and
   [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/dispatch_owner.rs)
   for a dispatched type's owner, whose facts `resolve/classify/fix/dispatch_mismatch.rs` reads.
 - [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):

@@ -472,15 +472,23 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/errors/raiser_without_error_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/raiser_without_error_type.rs):
   an error raiser wired on a context with no error type, checked for `io::Error`.
 - [`checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs):
-  a `String` routed to `cgp-error-std`'s raise provider and checked, whose `[CGP-E001]` names the
-  provider's unmet `String: ErrorImplKind` bound, a
-  [kind trait](../../reference/traits/impl_kind.md) the user never wrote; the
+  a `String` routed to `cgp-error-std`'s raise provider and checked, whose `[CGP-E001]` leads with
+  the `[CGP-E132]` cause that `String` has no error kind, the
+  [kind trait](../../reference/traits/impl_kind.md) the provider dispatches on; its help replaces
+  the bare key with `open` and an entry that formats `String` through `Display`, as the
   [backend debugging guide](../../../projects/error/guides/debugging.md#a-plain-message-routed-to-the-raise-provider)
-  gives the fix.
+  does.
 - [`checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs):
   a user's error type that derives only `Debug`, routed to the same raise provider and checked;
-  `[CGP-E001]` names `ConfigError: ErrorImplKind`, without naming an impl of `core::error::Error` or
-  a route to a formatting raiser.
+  `[CGP-E001]` leads with the `[CGP-E132]` cause, with a help to implement `core::error::Error` for
+  the type, then one to route it through `Debug` under `open` in place of the bare key.
+- [`checks/check-trait-failure/errors/user_error_routed_through_open_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_through_open_entry.rs):
+  the same type with its own entry under `open`; the route help names that entry.
+- [`checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs):
+  the same type raised through `UseBoxedStdError` in `DefaultNamespace`; the impl help alone.
+- [`checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs):
+  an `ErrorImplKind` bound that a program's own provider writes; `[CGP-E117]` names the bound,
+  without the error-kind helps.
 - [`checks/check-trait-failure/errors/stripped_error_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs):
   an error raiser that pins the abstract error to a concrete type named `Error` from another module.
 - [`checks/check-trait-failure/field-types/field_type_mismatch_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_1.rs):

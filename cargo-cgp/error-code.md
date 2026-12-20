@@ -762,8 +762,9 @@ These codes are the root causes:
 - **`CGP-E117`: ordinary trait bound.** `` the trait bound `<S: Trait>` is not satisfied ``: the compiler's
   wording, with an empty CGP list written `Product![]` where the compiler prints `Nil`. When rustc's headline
   already states the bound, the tool keeps it, and the note carries the tree alone. A bare owned
-  `#[implicit]` read of a field that is not `Copy` reads as `CGP-E131` instead, and a
-  `#[cgp_auto_dispatch]` payload without its trait as `CGP-E130`. **Help,** for the bound of a
+  `#[implicit]` read of a field that is not `Copy` reads as `CGP-E131` instead, a
+  `#[cgp_auto_dispatch]` payload without its trait as `CGP-E130`, and a source error without an
+  error kind below an error raiser as `CGP-E132`. **Help,** for the bound of a
   `UseDyn` component on its field's value, when the bound's trait is the one `#[derive_dyn]`
   generates:
   ``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``.
@@ -838,6 +839,20 @@ These codes are the root causes:
   `` borrow the field, as `<f>: &str`, or clone it, as `#[implicit(CloneField)] <f>: <F>` with `use cgp::core::field::impls::CloneField;` ``,
   with `Option<&str>` for an `Option<String>` and `&<F>` otherwise, and the clone only when `<F>`
   is `Clone`.
+- **`CGP-E132`: source error without an error kind.**
+  `` `<E>` has no error kind: it does not implement `core::error::Error` ``: an error raiser such as
+  a backend's `RaiseAnyhowError` dispatches its source on `ErrorImplKind`, which every
+  `core::error::Error` type has. The cause applies only below an `ErrorRaiser` impl, so a
+  program's own `ErrorImplKind` bound stays `CGP-E117`. **Helps:**
+  - **A type the program owns:** `` implement `core::error::Error` for `<E>` ``.
+  - **A raiser wired by its bare key,** which an entry beside `open` would conflict with:
+    `` replace `ErrorRaiserComponent: <P>` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `<E>`'s routed to a raiser that formats it through `<Display or Debug>` ``.
+  - **A raiser under `open`:**
+    `` route `<E>` to a raiser that formats it through `<Display or Debug>`, with its entry `@ErrorRaiserComponent.<E>` ``.
+
+  A route help opens with "or" after the impl help, names no provider, and takes `Display` before
+  `Debug`. It is left out for a type with neither trait, for a namespace's wiring, and for a source
+  that holds a reference.
 
 ## Uncoded rewrites
 

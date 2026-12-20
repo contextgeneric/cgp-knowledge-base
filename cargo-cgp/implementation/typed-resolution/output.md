@@ -132,6 +132,7 @@ these are the readings a reader meets:
 | Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
 | Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
 | Copied field not `Copy` | `CGP-E131` | `` the field `name` of `App` is read by value, and `String` is not `Copy` `` |
+| Source error without an error kind | `CGP-E132` | `` `ConfigError` has no error kind: it does not implement `core::error::Error` `` |
 
 The extensible-data leaves, `CGP-E118` to `CGP-E126`, name the struct or enum rather than the
 generated type: `` field `port` of `Config` is not set ``.
@@ -245,6 +246,13 @@ Each of these facts stays only when every route to the cause names the same one.
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
 as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It
 also offers `#[implicit(CloneField)]`, with its `use`, when the solver confirms `Clone`.
+
+A source error without an error kind (`CGP-E132`) gets
+`` implement `core::error::Error` for `ConfigError` `` for a type of the checked crate. A route
+`help` follows in the form of the context's wiring. A bare key gets
+`` or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug` ``,
+and `open` an entry for the source. The route names no provider, and it needs a formatting trait
+that the solver confirms.
 
 [The leaves](leaves.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
 name different steps keep none of the step `help`s. A field a builder names that its struct lacks

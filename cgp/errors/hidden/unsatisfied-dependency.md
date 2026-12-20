@@ -319,7 +319,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   adapter.
 - [`hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs):
   a `#[handle_error]` function generic over its source, called with an error type that lacks
-  `ErrorImplKind`; `[CGP-E003]` names `ConfigError: ErrorImplKind` below the raise provider.
+  `ErrorImplKind`; `[CGP-E003]` leads with the `[CGP-E132]` cause below the raise provider, with
+  the helps of its checked counterpart.
 - [`hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs):
   a bare owned `#[implicit]` argument of a `Copy` type whose field the context lacks, reached by a
   method call; `[CGP-E003]` ends at the `[CGP-E110]` missing field through `CopyField`.

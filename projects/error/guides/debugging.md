@@ -30,10 +30,12 @@ check_components! {
 }
 ```
 
-`cargo cgp check` reports `E0277` tagged `[CGP-E001]`, "the trait bound `String: ErrorImplKind` is
-not satisfied", on the check entry, with the root cause `[CGP-E117]` and the chain running from
-`CanRaiseError<String>` for `App` through `ErrorRaiser<String>` for `RaiseAnyhowError`. The root
-cause is the provider's `E: ErrorImplKind` bound: `String` lacks a kind, since the [kind
+`cargo cgp check` reports `E0277` tagged `[CGP-E001]`, "`String` has no error kind: it does not
+implement `core::error::Error`", on the check entry, with the root cause `[CGP-E132]` and the chain
+running from `CanRaiseError<String>` for `App` through `ErrorRaiser<String>` for
+`RaiseAnyhowError`. Its help replaces the bare key with `open ErrorRaiserComponent;` and an entry
+that routes `String` to a raiser that formats it through `Display`. The root cause is the
+provider's `E: ErrorImplKind` bound: `String` lacks a kind, since the [kind
 trait](../../../cgp/reference/traits/impl_kind.md)'s blanket impl covers only standard errors and
 nothing declares `String` `IsUnimplemented`. Plain `cargo check` names that blanket impl's unmet
 bound, "the trait bound `String: std::error::Error` is not satisfied". Route `String` to the
