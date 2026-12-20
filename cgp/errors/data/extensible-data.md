@@ -448,6 +448,9 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/builder_step_reads_present_field_of_other_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs):
   a builder step that reads a set field with another type than the field holds; rustc's `E0599`
   names the unmet `HasField` value type (`usability`).
+- [`data/extensible-data/downcast_on_let_else_remainder.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/downcast_on_let_else_remainder.rs):
+  a downcast on the remainder that a `let … else` takes out of an earlier downcast; `[CGP-E050]`
+  says the extractor does not implement `HasExtractor`.
 
 ## Related
 

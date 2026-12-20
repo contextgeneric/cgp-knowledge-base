@@ -298,7 +298,13 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   method call; `[CGP-E003]` ends at the `[CGP-E110]` missing field through `CopyField`.
 - [`hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs):
   a call on the result of a method whose name another trait in scope shares; rustc's `E0599` stays,
-  and the missing field is absent (`hidden`).
+  with the missing field's `HasField` bound among the others (`usability`).
+- [`hidden/unsatisfied-dependency/call_site_deref_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_deref_receiver.rs):
+  a `#[cgp_fn]` method called on a dereferenced reference to the context; `[CGP-E003]` names the
+  missing field.
+- [`hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_written_variant_and_ctor_shapes.rs):
+  a handler call whose tuple input holds a unit variant, signed literals, and a tuple-struct
+  constructor's call; `[CGP-E001]` names the missing field behind the branch.
 - [`hidden/unsatisfied-dependency/consumer_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs):
   a consumer trait required by a struct's bound, built with a context whose wiring misses the field the provider reads.
 - [`hidden/unsatisfied-dependency/empty_dispatch_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs):

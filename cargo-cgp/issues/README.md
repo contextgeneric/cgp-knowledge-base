@@ -17,7 +17,7 @@ the tool must do, because recovering absent information needs the compiler's sta
 re-presenting present information is post-processing. Each fixture records it in its `//@quality:`
 header.
 
-- [Hidden root cause](hidden-root-cause.md): cases where the output lacks the cause. Ten are open,
+- [Hidden root cause](hidden-root-cause.md): cases where the output lacks the cause. Nine are open,
   among them builder steps, a raiser with a context, and `#[cgp_auto_dispatch]` calls. The page also
   describes the two kinds that the driver's flags defeat, so they are recognized again.
 - [Usability issues](usability.md): output that carries the cause but buries it. The harness lists these

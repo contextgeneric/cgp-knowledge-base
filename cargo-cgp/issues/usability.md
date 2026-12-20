@@ -178,6 +178,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   [`initializer_step_without_error_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/initializer_step_without_error_type.rs),
   [`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs),
   [`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
+- **A method's result as a receiver:** the call-site anchor does not type a method call's result, so
+  `AppFactory.make().next_port()` keeps rustc's `E0599`. Its note names the unmet
+  `App: HasField<Symbol!("port")>` among the bounds
+  ([`shared_method_name_feeds_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs)).
 - **A composite's body that calls a step out of order:** rustc's `E0599` on `__Context__` stays. The
   tool drops its help, which splices a bound into the `#[cgp_builder]` attribute, and the output
   never names the chain's order

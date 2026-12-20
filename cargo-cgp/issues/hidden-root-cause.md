@@ -51,14 +51,6 @@ Three `#[cgp_auto_dispatch]` fixtures have `hidden` quality, because the output 
   call
   ([`auto_dispatch_async_future_not_send`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_async_future_not_send.rs)).
 
-A method call that feeds a CGP call has `hidden` quality, because the call-site anchor does not
-type the method's result:
-
-- **A method whose name two traits share:** `AppFactory.make().greet()` keeps rustc's `E0599`,
-  "no method named `greet` found", and the field `greet` reads is absent. Another trait in scope has
-  a `make` that returns a type with the field
-  ([`shared_method_name_feeds_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/shared_method_name_feeds_call.rs)).
-
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).
 
