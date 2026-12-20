@@ -323,6 +323,9 @@ headline. The conflicts `cargo-cgp` rewrites:
   [`wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs):
   a hand-written impl of the trait on the enum, which the macro already implements, after the trait
   and before it in source order; `[CGP-E023]` with the help to remove the impl.
+- [`wiring/conflicting-wiring/auto_dispatch_impl_for_nil_two_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil_two_methods.rs):
+  the impl for `Nil` of a trait with two methods, whose walks do not add impls at the carets;
+  `[CGP-E023]` as for one method.
 
 The two namespace collisions that are *not* duplicate declarations live with their own classes:
 `override_registered_path.rs`, `inherited_override_conflict.rs`, and `for_loop_prefixed_key.rs`

@@ -142,8 +142,13 @@ finds that each of its causes is a data trait missing from one of those enums. A
 kind keeps the whole failure. So does a missing derive on another enum, whose variants no recorded
 span covers
 ([`auto_dispatch_rejected_derive_beside_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs)).
-An enum matches by its name, so a failure on a second enum of the same name in another module
-would be dropped too.
+An enum matches by its name without its module path, since rustc prints the leaf's owner with its
+path when two types share its name
+([`auto_dispatch_struct_variant_shared_name`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_shared_name.rs)).
+A failure on a second enum of that name, without the derive, would therefore be dropped too. The
+follow-on arrives as an `E0599` on a method call or an `E0277` on a generic bound, and the drop
+reads its causes in either form
+([`auto_dispatch_struct_variant_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs)).
 
 ## Dropping a question-mark cascade
 

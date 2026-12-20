@@ -407,6 +407,14 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs):
   a rejected derive on `Shape` beside an enum `Tile` without the derive; the derive's error and
   `Tile`'s `[CGP-E003]` both stay.
+- [`data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs):
+  the rejected derive's enum reached through a generic bound, whose follow-on `E0277` is dropped
+  too.
+- [`data/extensible-data/auto_dispatch_struct_variant_question_mark.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_question_mark.rs):
+  a fallible method called with `?`; the call has an error type, so no `?` error follows it.
+- [`data/extensible-data/auto_dispatch_struct_variant_shared_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_shared_name.rs):
+  a rejected derive on `shapes::Shape` beside `tiles::Shape`; the follow-on names the enum with its
+  path, and the drop still matches it.
 - [`data/extensible-data/builder_step_before_its_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs):
   a step whose source reads `config`, called on an empty builder;
   ``[CGP-E051] field `config` of `App` is not set``, with the help to run `build_config` first.
