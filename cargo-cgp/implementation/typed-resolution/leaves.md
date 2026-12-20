@@ -55,10 +55,10 @@ The corner cases behind that table are the ones a change is likely to break:
   would blame the wrong type
   ([`cascade_after_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs)).
 
-A missing-wiring leaf also carries the route its context's wiring lacks, for its `help`, when the
-context wires the component's entries under another route. The driver reads the context's path
-entries, the namespace it joins, and the path the component registers in `DefaultNamespace`, and
-the rustc-free `routing_hint` chooses the join, the inheritance, or the `open` statement. A join is
+A missing-wiring leaf also carries, for its `help`, the statement its context's wiring lacks when no
+lookup reaches the entries the context wires for the component. The driver reads the context's path
+entries, the namespace it joins, and the path the component registers in `DefaultNamespace`. The
+rustc-free `routing_hint` then chooses the join, the inheritance, or the `open` statement. A join is
 a blanket entry bounded by a namespace over the context alone. Any other blanket entry, such as a
 bare-key `for` loop over `DefaultImpls1<Component>`, leaves out every routing hint, since a join
 beside it would overlap it
@@ -293,8 +293,8 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
   a missing component's route over every combination of its facts, and which keys lie on a path.
 - [`key_segment_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/key_segment_fix.rs):
   a near miss's generic key over every near miss of a one- and two-parameter path and every set of
-  concretely wired positions, and which position a wired key keys under a concrete type of its own,
-  over every sequence of up to three compared segments.
+  concretely wired positions, and the position at which a wired key holds a concrete type of its
+  own, over every sequence of up to three compared segments.
 
 ## Source
 

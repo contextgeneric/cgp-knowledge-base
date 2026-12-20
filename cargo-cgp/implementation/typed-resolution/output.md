@@ -207,9 +207,9 @@ carries the same fixes. These premises guard them:
   `@ComputerComponent.Area.Shape`, names the parameter and the generic key in place of the near
   miss:
   `` the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape` ``.
-  The rustc-free `key_segment_fix` gives it only when the context keys the input under no concrete
-  value at that position, which the generic key would overlap, as the rustc-free `concrete_position`
-  decides for each wired key
+  The rustc-free `key_segment_fix` leaves it out when the context keys the input under a concrete
+  value at that position, which the generic key would overlap. The rustc-free `concrete_position`
+  finds such a position for each wired key
   ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs),
   [`dispatch_handler_key_without_code_segment_beside_concrete_code`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs)).
 
@@ -252,8 +252,8 @@ describe:
 
 Each of these facts stays only when every route to the cause names the same one.
 
-A missing component whose entries the context wires under a route its wiring lacks (`CGP-E113`)
-gets that route's `help` before the wiring one: `` add `namespace DefaultNamespace;` to the wiring of `App` ``,
+A missing component whose entries the context wires where no lookup reaches them (`CGP-E113`) gets
+a `help` that adds the missing statement, before the wiring one: `` add `namespace DefaultNamespace;` to the wiring of `App` ``,
 `` make `AppNamespace` inherit `DefaultNamespace`, as `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }` ``,
 or `` add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries ``. It too stays
 only when every route names the same one.
