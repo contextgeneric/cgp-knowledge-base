@@ -92,11 +92,10 @@ its getter leaf into an opaque foreign bound. Re-rooting also lets the node shar
 
 A partial value forwards every component to the struct or enum it builds or matches, so the walk
 re-roots there too. A consumer call on a builder or an extractor looks its provider up in the
-target's wiring. The lookup yields a
-provider-trait obligation on the target, with the partial value as its context, which
-`is_forwarded_to_target` recognizes. The walk continues that obligation with the target as its
-context. The target's missing entry then reads as missing wiring on the target, rather than the
-target as "not a provider", and the forwarding hop drops out as routing
+target's wiring. The lookup yields a provider-trait obligation on the target, with the partial value
+as its context, and `is_forwarded_to_target` recognizes it. The walk continues that obligation with
+the target as its context. The target's missing entry then reads as missing wiring on the target,
+rather than the target as "not a provider". The forwarding hop drops out as routing
 ([`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
 [`extractor_consumer_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs)).
 

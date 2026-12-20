@@ -186,7 +186,7 @@ A struct's bound with no expression to read keeps rustc's diagnostic
 **A builder step called through its trait path comes first.** Such a call names both the step's
 trait and its source function's trait in its spans, and the step's blanket impl requires the
 source's trait. The anchor therefore tries a builder step's trait before the other traits. A step
-runs on the value the call passes, so its contexts come from the expressions first. The structs
+runs on its call's value, so its contexts come from the expressions first. The structs
 whose definitions a note or help points at, such as the builder's target, come after them
 ([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
 
@@ -213,7 +213,7 @@ data operation heads the block as `[CGP-E050]`, and a consumer trait as `[CGP-E0
 step heads it as `[CGP-E051]`. Its trait carries one of `cgp-field`'s marker supertraits,
 `IsFieldBuilderStep<Tag>`, `IsRecordBuilderStep<Record>`, or `IsCompositeBuilderStep`, which
 `builder_step_marker` finds by `DefId` among the supertraits. A consumer trait called on a builder
-stays `[CGP-E001]`. A program's own trait with a `BuildField` bound carries no marker, so it stays
+stays `[CGP-E001]`. A program's own trait with a `BuildField` bound lacks a marker, so it stays
 `[CGP-E003]`
 ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
 Any other trait, such as a blanket trait, heads it as `[CGP-E003]`. A data operation's `Self`, or

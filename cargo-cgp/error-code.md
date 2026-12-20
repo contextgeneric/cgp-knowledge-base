@@ -574,7 +574,7 @@ for `CGP-E060`.
 - **From:** a call to a trait whose supertraits include one of `cgp-field`'s builder-step markers,
   `IsFieldBuilderStep<Tag>`, `IsRecordBuilderStep<Record>`, or `IsCompositeBuilderStep`, found by
   `DefId`. The call may be a method call or a call through the step's trait path. A program's own
-  trait with a `BuildField` bound carries no marker, so its call keeps `CGP-E003`.
+  trait with a `BuildField` bound lacks a marker, so its call keeps `CGP-E003`.
 - **Fix:** follow the cause. Call the step that sets a field before the step that reads it, drop one
   of two steps that set a field, or wire the component on the context.
 - **Class:** [extensible data](../cgp/errors/data/extensible-data.md).

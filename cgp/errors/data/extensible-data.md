@@ -247,7 +247,7 @@ walks the step on it. A call through the step's trait path, as
 `BuildDatabase::build_database(App::builder())`, gets the same walk. A step's source may call a
 consumer on the builder, which reaches the target's own wiring. A component the target lacks then
 reads as missing wiring on the target. A chain finalized early keeps `[CGP-E050]` on
-`finalize_build`, which names the unset field. Two chains that end in different builders, and an
+`finalize_build`, which names the unset field. Two chains ending in different builders, and an
 initializer whose function needs wiring, keep rustc's `E0599`.
 
 ## Resolving it
@@ -405,8 +405,8 @@ These fixtures pin the class, one group per shape:
   as a missing `HasField` derive on the partial record, with a help that names no fix
   (`usability`).
 - [`data/extensible-data/builder_step_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs):
-  a step whose source needs a component the record does not wire; the partial record's lookup
-  forwards to `App`, so ``[CGP-E051] missing wiring for `AuditorComponent` on `App` `` names the
+  a step whose source needs a component the record does not wire. The partial record's lookup
+  forwards to `App`, and ``[CGP-E051] missing wiring for `AuditorComponent` on `App` `` names the
   entry to add, with the help to wire it.
 - [`data/extensible-data/builder_step_provider_reads_unbuilt_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs):
   a step whose provider reads a field not yet built; `[CGP-E051]` reads the unbuilt `name` as a
@@ -415,13 +415,12 @@ These fixtures pin the class, one group per shape:
   a step that calls a `UseDyn` component after building its field; `[CGP-E051]` names the trait
   object's unmet `DynGreeter` bound over the partial record (`usability`).
 - [`data/extensible-data/builder_step_mixed_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_mixed_causes.rs):
-  a step whose source reads an unset field and needs a component the target lacks; the causes
-  differ in kind, so the `[CGP-E051]` headline keeps the class sentence, which names the step and
-  the builder in words with the count of causes; the unset field reads as a missing `HasField`
-  derive (`usability`).
+  a step whose source reads an unset field and needs a component the target lacks. The causes
+  differ in kind, so the `[CGP-E051]` headline keeps the class sentence with its count of causes.
+  The unset field reads as a missing `HasField` derive (`usability`).
 - [`data/extensible-data/extractor_consumer_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs):
-  a consumer called on an enum's extractor, whose enum does not wire it; the extractor forwards to
-  `Shape`, so ``[CGP-E001] missing wiring for `DescriberComponent` on `Shape` `` names the entry.
+  a consumer called on an enum's extractor, whose enum does not wire it. The extractor forwards to
+  `Shape`, and ``[CGP-E001] missing wiring for `DescriberComponent` on `Shape` `` names the entry.
 - [`data/extensible-data/cgp_builder_composite_field_set_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/cgp_builder_composite_field_set_twice.rs):
   a `#[cgp_builder]` composite whose chain sets `config`, called on a builder that holds it;
   ``[CGP-E051] field `config` of `App` is already set``, through the composite's chain.
