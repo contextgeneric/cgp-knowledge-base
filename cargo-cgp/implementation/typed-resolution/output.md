@@ -217,10 +217,10 @@ field:
   ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
 
 A dispatched payload without its trait (`CGP-E130`) gets a `help` by its payload. The payloads of
-the checked crate merge into one, `` implement `HasArea` for `Square` and `Triangle` ``, which also
-says that `#[cgp_auto_dispatch]` calls each variant's payload. A foreign payload gets a payload
-struct named after its variant instead, and so does a fieldless variant, since an impl for the
-foreign type or for `Nil` conflicts with the macro's blanket impl.
+the checked crate share one, `` implement `HasArea` for `Square` and `Triangle` ``, which also says
+that `#[cgp_auto_dispatch]` calls each variant's payload. A foreign payload and a fieldless variant
+each get a payload struct named after the variant instead. An impl for the foreign type or for
+`Nil` would conflict with the macro's blanket impl.
 
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
 as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It

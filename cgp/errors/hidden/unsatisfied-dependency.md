@@ -107,9 +107,9 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
 
 - **A `#[cgp_auto_dispatch]` call** whose enum has a payload without the trait, recovered through
   the walk's step for the variant:
-  ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea` ``, the
-  `[CGP-E130]` leaf. Its help implements the trait for a local payload, holds a foreign payload in
-  a payload struct, or gives a fieldless variant a payload struct. A payload with another
+  ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea` ``, which
+  the `[CGP-E130]` leaf states. Its help implements the trait for a local payload, holds a foreign
+  payload in a payload struct, or gives a fieldless variant a payload struct. A payload with another
   associated type ends at a `[CGP-E116]` leaf behind the same step.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
   `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
@@ -211,7 +211,7 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `[CGP-E117]` on the payload, without a help, and loses rustc's `Opaque: Display` (`hidden`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs):
   a fieldless variant, whose `Nil` payload lacks the trait, with the method called on another
-  variant; `[CGP-E003]` names the fieldless variant `Empty`, the `[CGP-E130]` leaf, with a help to
+  variant; `[CGP-E003]` names the fieldless variant `Empty` as the `[CGP-E130]` leaf, with a help to
   give it a payload struct.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs):
   the same enum with the method called on the fieldless variant; `[CGP-E003]` names the
