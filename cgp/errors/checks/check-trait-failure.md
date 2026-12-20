@@ -416,6 +416,10 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   [kind trait](../../reference/traits/impl_kind.md) the user never wrote; the
   [backend debugging guide](../../../projects/error/guides/debugging.md#a-plain-message-routed-to-the-raise-provider)
   gives the fix.
+- [`checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs):
+  a user's error type that derives only `Debug`, routed to the same raise provider and checked;
+  `[CGP-E001]` names `ConfigError: ErrorImplKind`, without naming an impl of `core::error::Error` or
+  a route to a formatting raiser.
 - [`checks/check-trait-failure/errors/stripped_error_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs):
   an error raiser that pins the abstract error to a concrete type named `Error` from another module.
 - [`checks/check-trait-failure/field-types/field_type_mismatch_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_1.rs):

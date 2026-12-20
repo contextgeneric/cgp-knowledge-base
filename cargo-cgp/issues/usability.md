@@ -261,12 +261,19 @@ reading of the compiler's state the tool does not have:
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile, and nothing names `DynGreeter<App>`
   ([`use_dyn_field_of_provider_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs)).
-- **Path entries without the namespace they need:** no lookup reaches `@cgp.core.log` entries on a
-  context that joins no namespace, or one whose namespace does not inherit `DefaultNamespace`. The
-  tool reports the logging components as unwired, though the wiring holds entries for both, and does
-  not name the namespace
+- **Path entries without the namespace they need:** no lookup reaches `@cgp.core.log` or
+  `@cgp.core.error` entries on a context that joins no namespace, or one whose namespace does not
+  inherit `DefaultNamespace`. The tool reports the logging or error components as unwired, though
+  the wiring holds entries for them, and does not name the namespace. The error backend's tree also
+  gives one entry's provider as `_`
   ([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
-  [`log_paths_in_namespace_without_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs)).
+  [`log_paths_in_namespace_without_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs),
+  [`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
+- **An error type raised through a generic source:** a `#[handle_error]` function generic over its
+  source, called with a type that lacks `ErrorImplKind`, gets the `[CGP-E002]` text rewrite, which
+  blames the raise provider. The failing kind trait shows only in rustc's quoted impl, while the
+  same type checked directly gets it as the headline
+  ([`user_error_raised_through_generic_source`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/user_error_raised_through_generic_source.rs)).
 - **Per-type entries without `open`:** without the component's `open` statement, no lookup reaches
   raiser or encoder entries keyed under the component. The tool reports the component as unwired,
   with a help to wire it, and does not name `open`. The raiser's two chains print without the branch
