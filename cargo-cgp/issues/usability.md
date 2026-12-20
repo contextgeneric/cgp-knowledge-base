@@ -167,6 +167,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   stays, with its help that writes the bound into the `#[use_builder]` chain. The output never says
   that the chain lacks the step
   ([`cgp_builder_body_undeclared_step`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs)).
+- **A composite's body that calls on `self` a method its `where` clause bounds an output by:**
+  rustc's `E0599` on `__Context__` stays, without its help. The output never says that the method
+  belongs to the chain's output, such as `WithConfig`
+  ([`cgp_builder_where_bound_called_on_self`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs)).
 
 ## Errors needing new classes or walks
 
