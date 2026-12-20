@@ -191,32 +191,29 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_auto_dispatch]` call where two payloads give the trait's associated type different types,
   leading with `[CGP-E003]` over the `[CGP-E116]` mismatch for the second payload.
 - [`hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs):
-  a `#[cgp_auto_dispatch]` call whose enum
-  has two payloads without the trait; one `[CGP-E003]` headline over both causes, each behind its
-  variant's `[CGP-E105]` step.
+  a `#[cgp_auto_dispatch]` call whose enum has two payloads without the trait; one `[CGP-E003]`
+  headline over both causes, each behind its variant's `[CGP-E105]` step.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs):
-  a fieldless variant, whose `Nil` payload lacks the
-  trait, with the method called on another variant; `[CGP-E003]` names `Product![]: HasArea`.
+  a fieldless variant, whose `Nil` payload lacks the trait, with the method called on another
+  variant; `[CGP-E003]` names `Product![]: HasArea`.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs):
-  the same enum with the method called on
-  the fieldless variant; rustc's `E0599`, which names `Nil: HasArea`, kept (`usability`).
+  the same enum with the method called on the fieldless variant; rustc's `E0599`, which names
+  `Nil: HasArea`, kept (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs):
-  a recursive variant holding `Box<Expr>`;
-  `[CGP-E003]` names `Box<Expr>: CanEval` behind the variant's step.
+  a recursive variant holding `Box<Expr>`; `[CGP-E003]` names `Box<Expr>: CanEval` behind the
+  variant's step.
 - [`hidden/unsatisfied-dependency/auto_dispatch_supertrait_missing_on_enum.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_supertrait_missing_on_enum.rs):
-  a trait whose supertrait the enum
-  lacks; `[CGP-E003]` names `Shape: HasName`, which the macro does not dispatch.
+  a trait whose supertrait the enum lacks; `[CGP-E003]` names `Shape: HasName`, which the macro does
+  not dispatch.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_impl_generic_bound.rs):
-  a payload without the trait,
-  reached through a generic bound; the tree blames the payload's `HasFields` with a wrong help, and
-  `Square: HasArea` is absent (`hidden`).
+  a payload without the trait, reached through a generic bound; the tree blames the payload's
+  `HasFields` with a wrong help, and `Square: HasArea` is absent (`hidden`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs):
-  a payload that gives the
-  associated type differently, reached through a generic bound; rustc's `E0271` kept
-  (`usability`).
+  a payload that gives the associated type differently, reached through a generic bound; rustc's
+  `E0271` kept (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs):
-  a fieldless variant reached through
-  a generic bound; the tree under rustc's headline, without a code there (`usability`).
+  a fieldless variant reached through a generic bound; the tree under rustc's headline, without a
+  code there (`usability`).
 - [`hidden/unsatisfied-dependency/call_site_annotated_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_annotated_receiver.rs):
   a failing call whose receiver is a `let` with a type annotation.
 - [`hidden/unsatisfied-dependency/call_site_tuple_input.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_site_tuple_input.rs):
@@ -266,26 +263,24 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `ErrorRaiserWithContextComponent`; `[CGP-E003]` names the missing component, with a help that
   names no adapter.
 - [`hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs):
-  the same context with an
-  incomplete plain raiser; the tree blames the missing `@ErrorRaiserComponent.String` through a
-  `CanRaiseError` that nothing requires, and the component with a context is absent (`hidden`).
+  the same context with an incomplete plain raiser; the tree blames the missing
+  `@ErrorRaiserComponent.String` through a `CanRaiseError` that nothing requires, and the component
+  with a context is absent (`hidden`).
 - [`hidden/unsatisfied-dependency/raiser_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs):
-  per-type raiser entries without
-  `open ErrorRaiserComponent;`; `[CGP-E001]` reports the component as unwired, without naming `open`
-  (`usability`).
+  per-type raiser entries without `open ErrorRaiserComponent;`; `[CGP-E001]` reports the component
+  as unwired, without naming `open` (`usability`).
 - [`hidden/unsatisfied-dependency/logger_without_context_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/logger_without_context_provider.rs):
-  a logger that implements only `Logger`,
-  reached through a call with a receiver; `[CGP-E115]` says it is not a provider of
-  `LoggerWithContext`.
+  a logger that implements only `Logger`, reached through a call with a receiver; `[CGP-E115]` says
+  it is not a provider of `LoggerWithContext`.
 - [`hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs):
-  `@cgp.core.log` entries on a context
-  that joins no namespace; the logging components read as unwired (`usability`).
+  `@cgp.core.log` entries on a context that joins no namespace; the logging components read as
+  unwired (`usability`).
 - [`hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs):
-  the same entries on a context whose own
-  namespace does not inherit `DefaultNamespace`, with the same output (`usability`).
+  the same entries on a context whose own namespace does not inherit `DefaultNamespace`, with the
+  same output (`usability`).
 - [`hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs):
-  a bare owned `#[implicit]` `String` argument
-  reached by a method call; `[CGP-E003]` names `String: Copy` through `CopyField`'s `ValueGetter`.
+  a bare owned `#[implicit]` `String` argument reached by a method call; `[CGP-E003]` names
+  `String: Copy` through `CopyField`'s `ValueGetter`.
 - [`hidden/unsatisfied-dependency/consumer_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs):
   a consumer trait required by a struct's bound, built with a context whose wiring misses the field the provider reads.
 - [`hidden/unsatisfied-dependency/empty_dispatch_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs):

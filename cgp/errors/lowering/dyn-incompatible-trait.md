@@ -66,9 +66,8 @@ context reaches through `UseDyn`, and drop `#[derive_dyn]` from it.
   a field of `Box<dyn DynFetcher<App>>` on a context with `#[derive(HasField)]`; two `E0038`,
   without a `[CGP-Exxx]` code. Its `.rust.stderr` prints three on the nightly, as stable does.
 - [`lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs):
-  a `UseDyn` field of the
-  provider trait, `Arc<dyn Greeter<App>>`; two `E0038`s, each suggesting a `&self` argument that
-  does not compile, before `[CGP-E001]` for the `UseDyn` bound (`usability`).
+  a `UseDyn` field of the provider trait, `Arc<dyn Greeter<App>>`; two `E0038`s, each suggesting a
+  `&self` argument that does not compile, before `[CGP-E001]` for the `UseDyn` bound (`usability`).
 
 ## Related
 

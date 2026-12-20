@@ -240,42 +240,46 @@ reading of the compiler's state the tool does not have:
   ([`dispatch_empty_enum_associated_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs)).
 - **A foreign error in a `#[handle_error]` body:** `?` on a `ParseIntError`, `.wrap_error()` on a
   `Result` that holds one, and a `Result<u32, String>` return under `raise_error!` keep rustc's
-  `E0277` and `E0308`, which name the generated `__Context__` or the abstract `Error` and never the
+  `E0277` and `E0308`. These name the generated `__Context__` or the abstract `Error`, and never the
   magic method or the return type that fixes the body
   ([`handle_error_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_on_foreign_error.rs),
   [`handle_error_wrap_error_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_foreign_error.rs),
   [`handle_error_concrete_error_return`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_concrete_error_return.rs)).
-- **A log field that is not a `LogValue`:** a field of a concrete type such as a `Debug` struct,
-  `Vec<String>`, `Option<String>`, or `PathBuf`, or of an abstract or generic type that nothing
-  bounds, keeps rustc's `E0277`, with the trait's implementors listed for a concrete type; nothing
-  names the `?` or `%` shorthand or the bound that fixes it
-  ([`log_field_not_log_value`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_not_log_value.rs), [`log_field_std_types`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_std_types.rs),
-  [`log_field_abstract_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_abstract_type_unbounded.rs), [`log_field_generic_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_generic_type_unbounded.rs)).
+- **A log field that is not a `LogValue`:** a field of a concrete type, such as a `Debug` struct,
+  `Vec<String>`, `Option<String>`, or `PathBuf`, keeps rustc's `E0277` with the trait's implementors
+  listed. A field of an abstract or generic type that nothing bounds keeps rustc's `E0277` too.
+  Nothing names the `?` or `%` shorthand or the bound that fixes the field
+  ([`log_field_not_log_value`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_not_log_value.rs),
+  [`log_field_std_types`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_std_types.rs),
+  [`log_field_abstract_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_abstract_type_unbounded.rs),
+  [`log_field_generic_type_unbounded`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_generic_type_unbounded.rs)).
 - **A builder step whose source copies a non-`Copy` field:** a bare owned `#[implicit]` read in a
-  step's source keeps rustc's `E0599`, which lists `Config: Copy` among the step's bounds and
+  step's source keeps rustc's `E0599`. The error lists `Config: Copy` among the step's bounds and
   suggests deriving `Copy` on a struct with a `String` field
   ([`builder_step_source_owned_implicit`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs)).
-- **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s,
-  each suggesting a `&self` argument that does not compile, before the tool's error for the
-  `UseDyn` bound; nothing names `DynGreeter<App>`
+- **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
+  before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
+  not compile, and nothing names `DynGreeter<App>`
   ([`use_dyn_field_of_provider_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs)).
-- **Path entries without the namespace they need:** `@cgp.core.log` entries on a context that joins
-  no namespace, or one that does not inherit `DefaultNamespace`, route nothing, and the tool reports
-  the logging components as unwired beside the entries for both, without naming the namespace
+- **Path entries without the namespace they need:** no lookup reaches `@cgp.core.log` entries on a
+  context that joins no namespace, or one whose namespace does not inherit `DefaultNamespace`. The
+  tool reports the logging components as unwired, though the wiring holds entries for both, and does
+  not name the namespace
   ([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
   [`log_paths_in_namespace_without_default`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs)).
-- **Per-type entries without `open`:** raiser or encoder entries keyed under the component route
-  nothing without its `open` statement, and the tool reports the component as unwired, with a help
-  to wire it, without naming `open`; the raiser's two chains print without the branch that joins
-  them ([`raiser_entries_without_open`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs),
+- **Per-type entries without `open`:** without the component's `open` statement, no lookup reaches
+  raiser or encoder entries keyed under the component. The tool reports the component as unwired,
+  with a help to wire it, and does not name `open`. The raiser's two chains print without the branch
+  that joins them
+  ([`raiser_entries_without_open`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_entries_without_open.rs),
   [`dispatch_entries_without_open`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs)).
 - **A handler key without its `Code` segment:** `@ComputerComponent.Shape: UseDispatch` keeps
-  rustc's `E0119` against `@ComputerComponent.<Code> Code.Square`, and the check's near-miss help
-  names the short key; neither says that the key lacks a segment for `Code`
+  rustc's `E0119` against `@ComputerComponent.<Code> Code.Square`. The check's near-miss help names
+  the short key. Neither error says that the key lacks a segment for `Code`
   ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs)).
 - **A `#[cgp_auto_dispatch]` payload the blanket impl excludes:** a call on a fieldless variant
-  keeps rustc's `E0599` on `Nil: HasArea`, and an impl of the trait for `Nil`, for a foreign
-  payload, or for the enum itself keeps rustc's `E0119`; none says to give the variant a payload
+  keeps rustc's `E0599` on `Nil: HasArea`. An impl of the trait for `Nil`, for a foreign payload, or
+  for the enum itself keeps rustc's `E0119`. None of these errors says to give the variant a payload
   struct, to hold the foreign type in a local one, or that the macro implements the trait for the
   enum
   ([`auto_dispatch_fieldless_variant_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_call.rs),
@@ -283,17 +287,17 @@ reading of the compiler's state the tool does not have:
   [`auto_dispatch_impl_for_foreign_payload`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs),
   [`auto_dispatch_impl_on_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs)).
 - **A `#[cgp_auto_dispatch]` trait reached through a generic bound:** a payload's mismatched
-  associated type keeps rustc's `E0271`, and a fieldless variant's tree prints under rustc's
-  headline without a code, where the method-call form gets the tool's headline
+  associated type keeps rustc's `E0271`. A fieldless variant's tree prints under rustc's headline
+  without a code, where the method-call form gets the tool's headline
   ([`auto_dispatch_associated_type_mismatch_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs),
   [`auto_dispatch_fieldless_variant_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant_generic_bound.rs)).
 - **A borrowing enum under `#[cgp_auto_dispatch]`:** a call on an enum that borrows its payload's
   data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
-  implies, without naming a receiver borrowed for a lifetime the trait declares
+  implies. Nothing names the fix, a receiver borrowed for a lifetime the trait declares
   ([`auto_dispatch_borrowing_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_borrowing_enum.rs)).
 - **A follow-on error after a rejected variant:** when `#[derive(CgpData)]` rejects a struct-like or
-  two-field variant, the call on the enum gets a second error, `[CGP-E003]`, whose help asks for the
-  derives the failed derive would have given
+  two-field variant, the call on the enum gets a second error, `[CGP-E003]`. Its help asks for the
+  derives that the failed derive would have given
   ([`auto_dispatch_struct_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs),
   [`auto_dispatch_two_field_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs)).
 

@@ -447,9 +447,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/fields/tuple_struct_named_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs):
   a tuple-struct context reached through an implicit argument that reads a named field.
 - [`checks/check-trait-failure/fields/implicit_copy_field_option_string.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_option_string.rs):
-  a bare owned `#[implicit]`
-  `Option<String>` argument; the provider check fails on `String: Copy` through `Option<String>`'s
-  `Copy`.
+  a bare owned `#[implicit]` `Option<String>` argument; the provider check fails on `String: Copy`
+  through `Option<String>`'s `Copy`.
 - [`checks/check-trait-failure/generic/generic_area.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_area.rs):
   the wiring-note and header rewrites over a component that carries a generic parameter, so `CanUseComponent`/`IsProviderFor` gain an extra type argument.
 - [`checks/check-trait-failure/generic/generic_area_multi.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_area_multi.rs):
@@ -574,14 +573,14 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a `UseDyn` field holding another component's dyn value; `[CGP-E117]` names the unmet
   `dyn DynGreeter<App>: DynNotifier<App>`.
 - [`checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs):
-  a `UseDyn` field that holds the
-  consumer trait, `Arc<dyn CanGreet>`; the `[CGP-E117]` leaf names `dyn CanGreet: DynGreeter<App>`.
+  a `UseDyn` field that holds the consumer trait, `Arc<dyn CanGreet>`; the `[CGP-E117]` leaf names
+  `dyn CanGreet: DynGreeter<App>`.
 - [`checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs):
   `#[check_providers]` over the providers a `UseDyn` field may hold, one of which reads a field the
   context lacks; `[CGP-E002]` with the field as its root cause.
 - [`checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs):
-  `UseDyn` wired for a component without
-  `#[derive_dyn]`; `[CGP-E115]` says it is not a provider of `Greeter`.
+  `UseDyn` wired for a component without `#[derive_dyn]`; `[CGP-E115]` says it is not a provider of
+  `Greeter`.
 - [`checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs):
   the same provider without the check, failing where `AsDyn::<P>::new()` converts to the field's dyn
   type; the tool keeps rustc's `E0277` on `P: Notifier<App>` without a `[CGP-Exxx]` code, rewriting
@@ -608,15 +607,15 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   an empty enum wired to `UseDispatch` for a trait with an associated type; the tree ends at the
   helper's bound on `Sum![]` (`usability`).
 - [`checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs):
-  `UseDispatch` wired for a component
-  without `#[derive_dispatch]`; `[CGP-E115]` says it is not a provider of `Encoder`.
+  `UseDispatch` wired for a component without `#[derive_dispatch]`; `[CGP-E115]` says it is not a
+  provider of `Encoder`.
 - [`checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs):
-  a fieldless variant whose `Nil`
-  payload the context does not wire; `[CGP-E113]` names `@EncoderComponent.Nil` behind the variant's
-  `[CGP-E105]` step, whose hops write the payload as `Product![]`.
+  a fieldless variant whose `Nil` payload the context does not wire; `[CGP-E113]` names
+  `@EncoderComponent.Nil` behind the variant's `[CGP-E105]` step, whose hops write the payload as
+  `Product![]`.
 - [`checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs):
-  encoder entries and a `UseDispatch` entry
-  without `open EncoderComponent;`; `[CGP-E113]` reports the component as unwired (`usability`).
+  encoder entries and a `UseDispatch` entry without `open EncoderComponent;`; `[CGP-E113]` reports
+  the component as unwired (`usability`).
 
 ## Related
 

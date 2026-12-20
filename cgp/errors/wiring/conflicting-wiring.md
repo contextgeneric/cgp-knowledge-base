@@ -321,20 +321,17 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
 - [`wiring/conflicting-wiring/from_variant_conflicting_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/from_variant_conflicting_impl.rs):
   a hand-written `FromVariant` impl beside the derived one.
 - [`wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs):
-  an enum input of a computer
-  keyed as `@ComputerComponent.Shape`, without its `Code` segment; rustc's `E0119` against
-  `@ComputerComponent.<Code> Code.Square` is kept, and the check's near-miss help names the short
-  key (`usability`).
+  an enum input of a computer keyed as `@ComputerComponent.Shape`, without its `Code` segment;
+  rustc's `E0119` against `@ComputerComponent.<Code> Code.Square` is kept, and the check's near-miss
+  help names the short key (`usability`).
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs):
-  a `#[cgp_auto_dispatch]` trait implemented for `Nil`, which
-  conflicts with the macro's blanket impl; rustc's `E0119` with its upstream notes kept
-  (`usability`).
+  a `#[cgp_auto_dispatch]` trait implemented for `Nil`, which conflicts with the macro's blanket
+  impl; rustc's `E0119` with its upstream notes kept (`usability`).
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs):
-  the same conflict for a foreign payload,
-  `String` (`usability`).
+  the same conflict for a foreign payload, `String` (`usability`).
 - [`wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs):
-  a hand-written impl of the trait on the enum, which the
-  macro already implements; rustc's `E0119` without a note kept (`usability`).
+  a hand-written impl of the trait on the enum, which the macro already implements; rustc's `E0119`
+  without a note kept (`usability`).
 
 ## Related
 
