@@ -447,14 +447,14 @@ These fixtures pin the class, one group per shape:
   a builder step whose source reads a non-`Copy` field through a bare owned `#[implicit]`;
   ``[CGP-E051] the trait bound `Config: Copy` is not satisfied``, without a help.
 - [`data/extensible-data/record_step_field_set_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs):
-  a record step that inserts a field already set by a field step; ``[CGP-E051] field `database` of
-  `App` is already set``, through `CanBuildFrom`.
+  a record step that inserts a field already set by a field step;
+  ``[CGP-E051] field `database` of `App` is already set``, through `CanBuildFrom`.
 - [`data/extensible-data/record_step_source_reads_unbuilt_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_source_reads_unbuilt_field.rs):
   a record step whose source reads an unbuilt field; `[CGP-E051]` reads it as a missing `HasField`
   derive on the partial record, with a help that names no fix (`usability`).
 - [`data/extensible-data/record_step_field_not_in_target.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_not_in_target.rs):
-  a record step whose record holds a field missing from the target; ``[CGP-E051] missing field
-  `logger` on `App` ``, through `CanBuildFrom`.
+  a record step whose record holds a field missing from the target;
+  ``[CGP-E051] missing field `logger` on `App` ``, through `CanBuildFrom`.
 - [`data/extensible-data/initializer_step_without_error_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/initializer_step_without_error_type.rs):
   an initializer step whose function raises an error on a context without an error type; rustc's
   `E0599` names `App: ErrorTypeProvider<App>` (`usability`).
