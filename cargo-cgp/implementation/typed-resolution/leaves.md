@@ -156,8 +156,8 @@ blanket impl
 
 The second fact is an `ErrorImplKind` bound directly below an `ErrorRaiser` obligation: a source
 error that an error raiser dispatches on its kind, which the type lacks. The leaf is then
-`[CGP-E132]`, which names the source. Its fix facts say whether the program owns the type, which
-of `Display` and `Debug` the solver confirms for it, and how the context's own
+`[CGP-E132]`, which names the source. Its fix facts say whether the program owns the type and which
+of `Display` and `Debug` the solver confirms for it. They also say how the context's own
 `ErrorRaiserComponent` entry routes the raiser: a redirect, from `open` or a `=> @path` entry, with
 the path it reads, or the bare key wired to that raiser. The rustc-free `error_kind_fix` decides the
 format and the route from those facts. A namespace's blanket join, or an entry that names another

@@ -474,8 +474,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs):
   a `String` routed to `cgp-error-std`'s raise provider and checked, whose `[CGP-E001]` leads with
   the `[CGP-E132]` cause that `String` has no error kind, which the provider reads through the
-  [kind trait](../../reference/traits/impl_kind.md); its help replaces
-  the bare key with `open` and an entry that formats `String` through `Display`, as the
+  [kind trait](../../reference/traits/impl_kind.md); its help replaces the bare key with `open` and
+  an entry that formats `String` through `Display`, as the
   [backend debugging guide](../../../projects/error/guides/debugging.md#a-plain-message-routed-to-the-raise-provider)
   does.
 - [`checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs):
