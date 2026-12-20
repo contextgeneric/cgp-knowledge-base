@@ -42,8 +42,9 @@ let items = ItemCgpBuilder { ident, item_fn }.to_items()?;
    `Self::Target` into `<Self as PartialData>::Target` with `Self: PartialData`, the last output
    gets `FinalizeBuild<Target = ...>`, and `finalize_block` wraps the body.
 6. **Items:** the signature's success type becomes `Self::Output` through
-   `ReturnShape::with_success`, and a `BlanketTraitBuilder` emits the trait with `type Output` and
-   the method, and the impl with the names as impl generics and the predicates as extra predicates.
+   `ReturnShape::with_success`, and a `BlanketTraitBuilder` emits the trait with the supertrait
+   `IsCompositeBuilderStep`, `type Output`, and the method, and the impl with the names as impl
+   generics and the predicates as extra predicates.
 
 ## Generated items
 

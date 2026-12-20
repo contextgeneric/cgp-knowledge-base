@@ -42,7 +42,8 @@ payload type becomes the constructor's value type. A variant carries either one 
 `Circle(Circle)` does, or no fields at all, written `Closed`, `Closed()`, or `Closed {}`, whose
 payload is [`Nil`](../types/cons.md), the empty product
 [`#[derive(HasFields)]`](derive_has_fields.md) gives it. A variant with several fields or with named
-fields is a compile error, `Expected variant to contain exactly one unnamed field, or no fields`.
+fields is a compile error, which names the variant and the payload struct that fixes it, as
+``the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)` ``.
 Generic parameters on the enum are carried onto the generated impls. The derive emits exactly the
 `FromVariant` impls that the variant path of [`#[derive(CgpData)]`](derive_cgp_data.md) emits: that
 slice in isolation.
@@ -153,9 +154,10 @@ of the enum's [`sum`](../macros/sum.md) representation ([`Either`/`Void`](../typ
 
 The derive accepts only variants with one unnamed field or no fields. A multi-field variant like
 `Pair(A, B)` or a struct-style variant with fields like `Named { x: A }` causes the macro to fail
-with `Expected variant to contain exactly one unnamed field, or no fields`. There is no way to opt a
-variant out of the requirement, so an enum with such a variant cannot derive the constructor at all;
-wrap its fields in a struct to make it a newtype variant.
+with a message that names the variant and the fix, as
+``the variant `Pair` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Pair(Pair)` ``.
+There is no way to opt a variant out of the requirement, so an enum with such a variant cannot
+derive the constructor at all; wrap its fields in a struct to make it a newtype variant.
 
 ## Source
 

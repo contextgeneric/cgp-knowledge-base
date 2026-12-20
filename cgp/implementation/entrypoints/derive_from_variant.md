@@ -82,7 +82,8 @@ only the `impl`/`{ … }` boundary, the mechanism the
 
 Like the extractor derive, `#[derive(FromVariant)]` requires every variant to have one unnamed
 field or no fields. A multi-field or struct-style variant with fields makes the macro fail with
-"Expected variant to contain exactly one unnamed field, or no fields", with no per-variant opt-out.
+`variant_shape_message`'s message, which names the variant, its fields, and the payload struct that
+fixes it, with no per-variant opt-out.
 The requirement is described alongside the extractor's in
 [`derive_extract_field`](derive_extract_field.md#known-issues), and the reference document records
 its user-visible form.

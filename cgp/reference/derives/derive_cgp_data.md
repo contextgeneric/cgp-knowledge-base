@@ -70,9 +70,10 @@ the type are carried through onto the generated impls.
 **On an enum, every variant must carry one unnamed payload or no fields.** A variant with no fields,
 written `Closed`, `Closed()`, or `Closed {}`, carries the payload `Nil`. The requirement comes from
 the extractor and `FromVariant` slices, which each have to name one payload type per variant, and a
-variant with several fields or with named fields fails with
-`Expected variant to contain exactly one unnamed field, or no fields`. Wrap a richer payload in its
-own struct so the variant's value stays a single nameable type.
+variant with several fields or with named fields fails with a message that names the variant and
+the payload struct that fixes it, as
+``the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)` ``.
+Wrap a richer payload in its own struct so the variant's value stays a single nameable type.
 [`#[derive(HasFields)]`](derive_has_fields.md) is the exception in the family and accepts all four
 variant shapes, so an enum that cannot take this derive can still have a structural representation.
 

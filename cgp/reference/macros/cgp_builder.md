@@ -93,7 +93,7 @@ The companion attributes have their own grammars, on their own pages.
 
 ```rust
 /// The composite builder `build_config_and_database`, which chains builder steps.
-pub trait BuildConfigAndDatabase: HasErrorType {
+pub trait BuildConfigAndDatabase: IsCompositeBuilderStep + HasErrorType {
     /// The record after the composite's steps.
     type Output;
     /// The `build_config_and_database` composite builder step.
@@ -123,7 +123,10 @@ where
 }
 ```
 
-The impl's parts come from these rules:
+The trait's first supertrait is the marker `IsCompositeBuilderStep`, from
+`cgp::core::field::traits`, the composite's counterpart of
+[`#[builder]`'s step markers](../attributes/builder.md#expansion). Its blanket impl holds for every
+type, so it adds no requirement. The impl's parts come from these rules:
 
 - **Parameters:** each name in the chains, each hidden name, and the last output become impl type
   parameters, each once, after the function's own generics. A step that chains share takes one

@@ -153,7 +153,8 @@ original enum is derived, and cannot be compared or printed whole.
 The extractor codegen requires every variant to have one unnamed field or no fields (enforced by
 `get_variant_payload` in the `derive_extractor/utils.rs` helper). A multi-field variant like
 `Pair(A, B)` or a struct-style variant with fields like `Named { x: A }` makes the macro fail with
-"Expected variant to contain exactly one unnamed field, or no fields". There is no per-variant
+the message of `variant_shape_message`, in the same file, which names the variant, its fields, and
+the payload struct that fixes it, as `Pair(Pair)`. There is no per-variant
 opt-out, so an enum with such a variant cannot derive the extractor at all; the same requirement
 applies to [`#[derive(FromVariant)]`](derive_from_variant.md) and therefore to
 `#[derive(CgpVariant)]`/`#[derive(CgpData)]` on such an enum. The reference document records the

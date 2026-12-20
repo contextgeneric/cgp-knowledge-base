@@ -175,7 +175,10 @@ second one. `ItemCgpFn::preprocess` rejects `#[use_builder]` and `#[finalize]` t
 
 `to_builder_items` then fills a `BlanketTraitBuilder`. The trait takes the method's name in
 PascalCase, the source's generics and visibility, its `#[use_type]` imports, and its pass-through
-attributes without its doc, and declares `type Output`. The impl adds `__Output__` and requires the
+attributes without its doc, and declares `type Output`. Its supertraits are the ones the caller
+passes, then the step's marker: `IsFieldBuilderStep<field>` for a field step and
+`IsRecordBuilderStep<success>` for a record step, initializers included, through the `exports`
+entries of the same names. The impl adds `__Output__` and requires the
 source trait and the insertion, `BuildField` or `CanBuildFrom`, on `__Context__` or, for an
 initializer, on `<__Context__ as HasBuilder>::Builder` beside `__Context__: HasBuilder`. The body
 names each trait by its path in `cgp::macro_prelude`, through the `BuildField` and `CanBuildFrom`

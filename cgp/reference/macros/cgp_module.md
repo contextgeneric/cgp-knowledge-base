@@ -218,7 +218,9 @@ attributes the module copies onto its traits, such as `#[async_trait]`, and the 
 A module type in the step's signature names the module trait, since the step's trait lacks the
 module's associated types. A value of `Report` is inserted as `<Self as Reports>::Report`. An
 argument of a module type reads `<Self as Reports>::Report` too, and the step's trait then takes the
-module trait as a supertrait. Two limits follow from the module's one blanket impl:
+module trait as a supertrait. So does a record step whose record is a module type, since its marker
+names the record, as `IsRecordBuilderStep<<Self as Reports>::Report>`. Two limits follow from the
+module's one blanket impl:
 
 - **Shared requirements:** a context gets the module trait only when it meets the requirements of
   every function in the module. A step therefore runs only on a partial record that holds every

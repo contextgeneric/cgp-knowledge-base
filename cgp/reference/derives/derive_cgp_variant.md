@@ -43,8 +43,9 @@ pub enum Shape {
 Each variant carries either one unnamed payload, as `Circle(Circle)` does, or no fields at all, as
 `Closed`, `Closed()`, or `Closed {}`, whose payload is [`Nil`](../types/cons.md), the empty product
 [`#[derive(HasFields)]`](derive_has_fields.md) gives it. A variant with several fields or with named
-fields fails with `Expected variant to contain exactly one unnamed field, or no fields`, because the
-constructor and extractor slices must name one payload type. A variant's name becomes a
+fields fails with a message that names the variant and the payload struct that fixes it, as
+``the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)` ``,
+because the constructor and extractor slices must name one payload type. A variant's name becomes a
 type-level string `Symbol!` used as its `Tag`, and its payload type becomes its value type. Generic
 parameters on the enum are carried onto the generated impls. The derive accepts the same enums that
 [`#[derive(CgpData)]`](derive_cgp_data.md) accepts for the variant path; the only difference is that

@@ -104,7 +104,7 @@ pins it, to this trait and impl after `LoadConfig` and its impl:
 
 ```rust
 /// The builder step `build_config`, which inserts the value of `load_config`.
-pub trait BuildConfig: HasErrorType {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> + HasErrorType {
     /// The partial record after this step.
     type Output;
     /// Runs `load_config` and inserts its value into the record.
@@ -138,6 +138,13 @@ where
     }
 }
 ```
+
+The trait's supertraits include the step's **marker**, from `cgp::core::field::traits`:
+`IsFieldBuilderStep<Tag>` for a field step, with the field's tag, and `IsRecordBuilderStep<Record>`
+for a record step, with the returned record, as `IsRecordBuilderStep<Storage>`. An initializer
+takes the marker of its target in the same way. Each marker has a blanket impl for every type, so
+the bound always holds and adds no requirement. The marker lets a tool recognize a builder step, and
+the field or record it builds, from the trait's supertraits.
 
 The other forms change one part each:
 
@@ -240,7 +247,7 @@ These rules follow from the partial record, and the compiler enforces each:
   [`#[use_builder]`](use_builder.md) declares and [`#[finalize]`](finalize.md) can finish.
 - [`HasBuilder`](../traits/has_builder.md) and its family hold the insertion, `BuildField`, and the
   finish, `FinalizeBuild`; `CanBuildFrom` from the [casts](../traits/cast.md) holds a record
-  step's merge.
+  step's merge. The builder-step markers sit beside the family in `cgp::core::field::traits`.
 - [`#[derive(CgpData)]`](../derives/derive_cgp_data.md) generates the partial records and their
   forwarded wiring.
 - `BuildAndMergeOutputs` among the [dispatch combinators](../providers/dispatch_combinators.md)
@@ -282,6 +289,8 @@ These cases are rejected or worth recognizing:
   [crates/macros/cgp-macro-core/src/types/builder/return_shape.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/builder/return_shape.rs).
 - The step's items: `to_builder_items` and `builder_signature_and_call` in
   [crates/macros/cgp-macro-core/src/types/cgp_fn/builder_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/builder_items.rs).
+- The markers: `IsFieldBuilderStep`, `IsRecordBuilderStep`, and `IsCompositeBuilderStep` in
+  [crates/core/cgp-field/src/traits/builder_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/builder_step.rs).
 - Implementation documents:
   [implementation/entrypoints/cgp_fn.md](../../implementation/entrypoints/cgp_fn.md#builder-steps)
   and [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md#builder-steps).

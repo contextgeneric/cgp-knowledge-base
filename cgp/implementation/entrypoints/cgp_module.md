@@ -103,8 +103,9 @@ module trait:
 - **Signature:** `QualifyModuleProjections` in `rewrite.rs` turns each `Self::Amount` of a `pub`
   module type in the step's signature into `<Self as Module>::Amount`, since the step's trait lacks
   the module's associated types. When an argument names a module type, the step's trait takes the
-  module trait as a supertrait; the return type alone does not need it, since the trait declares
-  `Self::Output` in its place.
+  module trait as a supertrait. The return type needs it only in a record step, whose
+  `IsRecordBuilderStep` marker names the record; a field step's trait declares `Self::Output` in
+  the return type's place, and its marker names only the field's tag.
 - **Items:** `to_builder_step_items` in `preprocessed.rs` calls `#[cgp_fn]`'s `to_builder_items`
   with the module trait and its generics, the module's `#[use_type]` imports, its shared attributes
   with the function's `#[cfg]`, and `pub` visibility. The steps' items follow the traits inside the

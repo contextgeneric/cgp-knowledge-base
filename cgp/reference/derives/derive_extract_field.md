@@ -246,9 +246,10 @@ whole. This mirrors the record side's companion struct.
 
 The derive accepts only variants with one unnamed field or no fields. A multi-field variant like
 `Pair(A, B)` or a struct-style variant with fields like `Named { x: A }` causes the macro to fail
-with `Expected variant to contain exactly one unnamed field, or no fields`. There is no way to opt a
-variant out of the requirement, so an enum with such a variant cannot derive the extractor at all;
-wrap its fields in a struct to make it a newtype variant.
+with a message that names the variant and the fix, as
+``the variant `Pair` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Pair(Pair)` ``.
+There is no way to opt a variant out of the requirement, so an enum with such a variant cannot
+derive the extractor at all; wrap its fields in a struct to make it a newtype variant.
 
 **A `no_std` crate needs `Box` in scope to derive over a variant with no fields.** The mutable
 extractor builds such a variant's `&mut Nil` with `Box::leak(Box::new(Nil))`, writing `Box` bare so

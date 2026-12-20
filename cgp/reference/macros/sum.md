@@ -151,10 +151,11 @@ These corner cases concern the sum shape and the derives that produce it:
 - **Only `#[derive(HasFields)]` accepts every variant shape.** The variant derives,
   [`#[derive(CgpData)]`](../derives/derive_cgp_data.md), `CgpVariant`, `ExtractField`, and
   `FromVariant`, accept a variant with one unnamed field or with no fields, whose payload is `Nil`.
-  They reject a multi-field or struct-like variant with fields with
-  `Expected variant to contain exactly one unnamed field, or no fields`, because constructing or
-  extracting a variant hands over its payload as one value. A richer payload is wrapped in its own
-  struct, as `Rectangle(Rectangle)`.
+  They reject a multi-field or struct-like variant with fields with a message that names the
+  variant and the fix, as
+  ``the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)` ``,
+  because constructing or extracting a variant hands over its payload as one value. A richer
+  payload is wrapped in its own struct, as `Rectangle(Rectangle)`.
 
 ## Source
 
