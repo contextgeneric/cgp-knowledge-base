@@ -159,8 +159,9 @@ error that an error raiser dispatches on its kind, which the type lacks. The lea
 `[CGP-E132]`, which names the source. Its fix facts say whether the program owns the type, which
 of `Display` and `Debug` the solver confirms for it, and how the context's own
 `ErrorRaiserComponent` entry routes the raiser: a redirect, from `open` or a `=> @path` entry, with
-the path it reads, or the bare key wired to that raiser. A namespace's blanket join, or an entry
-that names another provider, gives no route
+the path it reads, or the bare key wired to that raiser. The rustc-free `error_kind_fix` decides the
+format and the route from those facts. A namespace's blanket join, or an entry that names another
+provider, gives no route
 ([`user_error_routed_to_raise_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs),
 [`user_error_routed_through_open_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_through_open_entry.rs),
 [`user_error_routed_through_redirect_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_through_redirect_path.rs),
@@ -276,6 +277,8 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
 - [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dispatch_owner.rs):
   the owner of a dispatched variant's associated type, and each hop of its search, over every
   combination of their facts.
+- [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/error_kind_fix.rs):
+  a source error's error-kind fixes over every combination of their facts.
 
 ## Source
 
