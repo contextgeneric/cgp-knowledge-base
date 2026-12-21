@@ -90,7 +90,7 @@ reader sees:
 - **A leaf is drawn in full every time,** since it hides no subtree, so the cause reads the same
   wherever a chain ends on it
   ([`parallel_consumers`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/verbose-cascade/parallel_consumers.rs)).
-- **Several roots hang from one root branch,** as `├─` and `└─` branches under a root that has no
+- **Several roots become the branches of one root,** drawn as `├─` and `└─` under a root without a
   label, so the reader sees where each chain starts. A single root renders without the branch
   ([`parallel_consumers`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/verbose-cascade/parallel_consumers.rs)).
 - **Every CGP construct is rendered in full,** even a hop repeating its parent's program-sized
@@ -198,7 +198,7 @@ one tree inside another, which is simpler. The
 - [`diagnosis/wording/note.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/wording/note.rs):
   `cause_notes`.
 - [`tree.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs):
-  the `DependencyTree` renderer the graph expands into, and `render_dependency_forest`, which hangs
-  several roots from one root branch.
+  the `DependencyTree` renderer the graph expands into, and `render_dependency_forest`, which draws
+  several roots as the branches of one root without a label.
 - [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):
   the flush that renders each note against one shared `seen`, and the coalesced block.

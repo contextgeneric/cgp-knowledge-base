@@ -154,11 +154,12 @@ reads its causes in either form
 
 ## Reshaping a mistake in a rewritten body
 
-A `#[handle_error]` or `#[handle_log]` body is lowered by its host, `#[cgp_fn]`, `#[cgp_impl]`, or
-`#[cgp_module]`, into an impl over the generated `__Context__`, so rustc's error for a mistake there
-names that parameter or the abstract `Error`, never the magic method or macro that fixes it. The
-`magic_body` stage rewords four such mistakes, `[CGP-E080]` to `[CGP-E083]`. It runs before the `?`
-cascade stage, so a `?` in such a body is reworded rather than dropped.
+The `magic_body` stage rewords four mistakes in a body that `#[handle_error]` or `#[handle_log]`
+rewrites, `[CGP-E080]` to `[CGP-E083]`. Such a body is lowered by its host, `#[cgp_fn]`,
+`#[cgp_impl]`, or `#[cgp_module]`, into an impl over the generated `__Context__`. rustc's error for
+a mistake there therefore names that parameter or the abstract `Error`, never the magic method or
+macro that fixes it. The stage runs before the `?` cascade stage, so a `?` in such a body is
+reworded rather than dropped.
 
 Each signal is routed by its code and message, and its detector confirms it structurally. The
 rustc-free `body_mistake` then chooses the code from the signal, whether the caret sits in a host's
@@ -171,13 +172,13 @@ impl, and whether the signal's confirmation holds:
 | `.wrap_error()` on a foreign error | an `E0308` at the call | the call names `cgp-error`'s wrap trait, and its receiver's error is not the abstract `Error` | `CGP-E082` |
 | a log field that is not a `LogValue` | an `E0277` on `LogValue` | the expansion casts exactly one field that fails to `cgp-log-extra`'s `LogValue`, by `DefId` | `CGP-E083` |
 
-A host's impl is the one [`is_cgp_definition_impl`](#reshaping-an-undeclared-dependency) recognizes,
-which reads a `#[cgp_module]` impl as well, so a raw `#[cgp_provider]` or `#[cgp_new_provider]` impl
-keeps rustc's error
+A host's impl is one that [`is_cgp_definition_impl`](#reshaping-an-undeclared-dependency)
+recognizes, a `#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl
+therefore keeps rustc's error
 ([`raw_provider_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/raw_provider_question_mark_on_foreign_error.rs),
 [`raw_provider_untyped_raise`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/raw_provider_untyped_raise.rs)).
-The helps are worded to hold whether or not the body carries the attribute, since the stage cannot
-tell which companion attribute rewrote an impl: the `[CGP-E080]` help names `.raise_error()?` as a
+The stage cannot tell which companion attribute rewrote an impl, so the helps are worded to hold
+whether or not the body carries the attribute. The `[CGP-E080]` help names `.raise_error()?` as a
 magic method of `#[handle_error]`, and the `[CGP-E083]` help names `#[handle_log]`'s macros.
 
 These points need care:
@@ -200,7 +201,7 @@ These points need care:
   mismatch
   ([`handle_error_wrap_error_result_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/handle_error_wrap_error_result_mismatch.rs)).
 - **A closure in the body is read through its function.** A mistake inside a closure has the
-  closure as its body owner, which has no name and whose signature only typeck gives. A `?` there
+  closure as its body owner. A closure has no name, and only typeck gives its signature. A `?` there
   returns from the closure, so it keeps rustc's `E0277`
   ([`handle_error_question_mark_in_closure`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/handle_error_question_mark_in_closure.rs)).
   An untyped `.raise_error()` there names the function that holds the closure, whose attribute lists

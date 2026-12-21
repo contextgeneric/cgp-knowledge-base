@@ -674,17 +674,17 @@ for `CGP-E060`.
 
 - **Message:** `` [CGP-E080] `?` cannot convert a `<Source>` into the context's abstract `Error` ``.
 - **Means:** a body that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered applies `?` to a
-  `Result` whose error is a foreign type, such as `ParseIntError`, while the function returns the
-  context's abstract `Error`, which has no `From` impl for it.
+  `Result` whose error is a foreign type, such as `ParseIntError`. The function returns the
+  context's abstract `Error`, which has no `From` impl for that type.
 - **From:** an `E0277` "`?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`",
   whose caret is the `?`. The function's return type is `cgp-error`'s `HasErrorType::Error` on the
   impl's context, and the expression typer reads the `?`'s operand as a `Result` of `<Source>`.
   rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider, a
   function with a concrete error, and a `?` inside a closure keep rustc's error.
-- **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``, or
-  `.raise_error::<Source>()?` when the impl declares no raise bound for the source, since an untyped
-  call would fail next. The help names the attribute, so it holds whether or not the body carries
-  it.
+- **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``. When the impl
+  declares no raise bound for the source, the help writes `.raise_error::<Source>()?`, since an
+  untyped call would fail next. The help names the attribute, so it holds whether or not the body
+  carries it.
 - **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
 
 ### `CGP-E081`: untyped raise without a declared source
@@ -710,8 +710,8 @@ for `CGP-E060`.
 - **Means:** a `#[handle_error]` body calls the magic `.wrap_error()` on a `Result` whose error is a
   foreign type. `.wrap_error()` wraps an error that is already the context's abstract one.
 - **From:** an `E0308` "expected associated type, found `<Source>`" at the call that the magic
-  method lowers to, which names `cgp-error`'s `CanWrapErrorWithContext` or `CanWrapError`. A
-  `Result` that already holds the abstract `Error` keeps rustc's error, since its `E0308` is another
+  method lowers to. That call names `cgp-error`'s `CanWrapErrorWithContext` or `CanWrapError`. A
+  `Result` already holding the abstract `Error` keeps rustc's error, since its `E0308` is another
   mismatch.
 - **Fix:** raise and wrap the error in one call: replace `.wrap_error(…)` with
   `.raise_and_wrap_error::<Source>(…)`.
@@ -726,13 +726,14 @@ for `CGP-E060`.
 - **Means:** a `#[handle_log]` macro's field, such as `user = user` in `log_info!`, has a type that
   does not implement `cgp-log-extra`'s `LogValue`.
 - **From:** an `E0277` "the trait bound `<T>: LogValue` is not satisfied" at the macro's call. The
-  expansion casts each field's value to `&dyn LogValue`, by `DefId`, and its keys const gives the
-  field's name. One error that stands for several failing fields keeps rustc's output.
-- **Fix:** for a concrete type, log it with `#[handle_log]`'s macros through `Debug`, as
-  `?<field>`, or through `Display`, as `%<field>`, each named only when the type implements it, and
-  no help for a type that implements neither. For an abstract type, a bound in `#[uses(…)]` by
-  `LogValue`, with its `use`, or by `core::fmt::Debug` with `?<field>`. For a type parameter, the
-  same two bounds on the parameter.
+  tool finds the expansion's cast of each field's value to `&dyn LogValue` by the trait's `DefId`,
+  and the field's name in the expansion's keys const. One error that stands for several failing
+  fields keeps rustc's output.
+- **Fix:** for a concrete type, the help logs the field with `#[handle_log]`'s macros through
+  `Debug`, as `?<field>`, or through `Display`, as `%<field>`. It names each form only when the type
+  implements that trait, and a type that implements neither gets no help. For an abstract type, the
+  help bounds the type in `#[uses(…)]` by `LogValue`, with its `use`, or by `core::fmt::Debug` with
+  `?<field>`. For a type parameter, it gives the same two bounds on the parameter.
 - **Class:** none yet; the fixtures sit under `uncataloged/log-fields/`.
 
 ## Dependency-tree entry codes (`CGP-E1xx`)

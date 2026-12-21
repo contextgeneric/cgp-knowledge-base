@@ -299,8 +299,9 @@ This rules out an enum with a variant that has no fields, whose payload is CGP's
 which the same error's notes name `Nil`. A local payload struct serves either case: the fieldless
 variant takes one of its own, as `Empty(Empty)` with `pub struct Empty;`, and a foreign type is held
 in one, as `Named(Named)` with `pub struct Named(pub String);`, each with an impl of the trait. Such
-an enum can also be dispatched with `#[derive_dispatch]` and `UseDispatch`, which a crate can serve
-for `Nil` because the provider is its own. `cargo cgp check` reports each of these conflicts as
+an enum can also be dispatched with `#[derive_dispatch]` and `UseDispatch`. A crate can serve that
+provider for `Nil`, because the provider is its own. `cargo cgp check` reports each of these
+conflicts as
 [`[CGP-E023]`](../../../cargo-cgp/error-code.md#cgp-e023-an-impl-beside-a-cgp_auto_dispatch-blanket-impl),
 with the fix for the impl's type.
 

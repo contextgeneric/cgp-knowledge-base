@@ -11,8 +11,8 @@ These fixtures have `hidden` quality, because the output lacks their cause. Thre
 error:
 
 - **A `#[cgp_fn]` trait required by a struct's bound:** building `Holder(app)` for a
-  `Holder<T: GetName>`, or one whose `where` clause bounds `T`, keeps rustc's `E0277`, which says
-  that `App` does not implement `GetName` and never names the missing `name` field
+  `Holder<T: GetName>`, or one whose `where` clause bounds `T`, keeps rustc's `E0277`. That error
+  says that `App` does not implement `GetName`, and it never names the missing `name` field
   ([`cgp_fn_struct_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs),
   [`cgp_fn_struct_where_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs)).
 - **A `#[cgp_fn]` method on a tuple struct that lacks the named field:**

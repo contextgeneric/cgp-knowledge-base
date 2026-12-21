@@ -252,8 +252,8 @@ things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, bec
 **Labels are read off the obligation,** with no marker or name map. These points need care:
 
 - **Plumbing is dropped:** routing for the context itself, table and namespace lookups, a data
-  trait's list recursion, and residual scaffolding. A provider hop whose provider the walk holds as
-  a placeholder is dropped too, since it would print as `_`, and its children stay
+  trait's list recursion, and residual scaffolding. A provider hop with a placeholder for its
+  provider is dropped too, since that provider would print as `_`. The hop's children stay
   ([`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
 - **The context is found by type position,** here and in every reader of a provider trait's
   arguments, the fix finders and the detectors included. A component's lifetime parameters sort

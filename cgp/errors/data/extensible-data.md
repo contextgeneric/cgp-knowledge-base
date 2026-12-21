@@ -300,13 +300,14 @@ Each shape has its own fix, named by the cause:
 
 ## Notes for tooling
 
-The tool types a data operation's value with its expression typer, which reads the value through
-the calls that built it, since the emitter cannot read typeck results (see
+The tool types a data operation's value with its expression typer, since the emitter cannot read
+typeck results (see
 [Typed resolution: the call-site anchor](../../../cargo-cgp/implementation/typed-resolution/call-site.md#calls-to-extensible-data-operations)).
-A value of a shape the typer does not read, such as a field access, stays untyped, and so does a tag
-written with a computed const argument (`Index<{ 0 + 0 }>`), so such a call passes through as rustc
-wrote it. A call by a name a data operation shares (`builder`, `set`) is read as one only when the
-data trait is in scope at the call, as the compiler's own method lookup requires.
+The typer reads the value through the calls that built it. A value of a shape the typer does not
+read, such as a field access, stays untyped, and so does a tag written with a computed const
+argument (`Index<{ 0 + 0 }>`). Such a call passes through as rustc wrote it. A call by a name a data
+operation shares (`builder`, `set`) is read as one only when the data trait is in scope at the call,
+as the compiler's own method lookup requires.
 
 ## Backing fixtures
 
