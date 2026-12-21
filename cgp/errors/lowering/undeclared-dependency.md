@@ -342,6 +342,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/untyped_raise_unread_source.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_unread_source.rs):
   the same on a closure's result, whose type the tool does not read; `[CGP-E081]`, with the source
   written as `E` in the help.
+- [`lowering/undeclared-dependency/untyped_raise_chained_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_chained_calls.rs):
+  two untyped raises chained in one body; `[CGP-E081]` at each, whose help names its own call's
+  source, `ParseFloatError` for the inner call and `E` for the outer one.
 - [`lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs):
   a call on a `value: &Value` parameter, left as `rustc` wrote it because `#[uses]` cannot bound
   `Value`.
