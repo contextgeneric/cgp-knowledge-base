@@ -60,7 +60,8 @@ Colour alone does not separate a link from body text, because the red and the te
 less than 3:1. Links in Markdown content are therefore underlined with a softened underline that
 darkens on hover, while navigation links, heading anchors, and generated category cards keep their
 own styles. The footer's links share its text colour, so the links inside its licence line are
-underlined too. Every link, button, and control shows a focus ring in the brand family.
+underlined too. Every link, button, and control shows a focus ring in the brand family, white in
+the footer.
 
 ## Code themes
 
@@ -151,7 +152,15 @@ The shell carries the palette in both themes:
   default.
 - **Announcement bar:** its colours point at the tokens, a pale warm neutral in the light theme and a
   dark warm grey in the dark theme, so it never reads as a red banner.
-- **Footer:** a deep red in both themes, with near-white text and links.
+- **Footer:** a deep red in both themes, with near-white text and links, and a white focus ring,
+  since the site's red ring reaches only about 2.6:1 on it in the light theme. Its Newsletter
+  column's subscribe form is a white control: a white field with the footer's dark red text, and
+  the posts' red button.
+- **Subscribe panel:** each blog post's panel sits on `--cgp-surface` with a `--cgp-border` frame.
+  Its form joins the email field, on `--cgp-surface-raised`, and the button, on `--cgp-red` with
+  `--cgp-on-red`, inside one `--cgp-red` border, and the focus ring surrounds the whole control. The
+  dark theme outlines the field in `--ifm-color-emphasis-500` instead, because the red reaches only
+  about 2:1 against the dark field.
 - **Blog:** the archive's header takes the warm surface, and the blog list's post titles take the
   heading colour and turn red on hover, so a page of posts does not read as a wall of red.
 

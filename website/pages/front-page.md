@@ -20,10 +20,10 @@ The page is the site's only substantial React, written as its own markup on the 
 inside the Docusaurus layout. Its first screen holds the hero and the code band:
 
 - **The hero:** the name, Context-Generic Programming, then the tag line and the reassurance line
-  verbatim from [messaging.md](../../communication-strategy/messaging.md); an install line whose button
-  copies `cargo add cgp`; the links Quickstart and "Costs and maturity", which jumps to the cost
-  section; the GitHub star widget; and the hero illustration, `static/img/cgp-hero.webp`, which the
-  dark theme sets on a circle of its own background colour.
+  verbatim from [messaging.md](../../communication-strategy/messaging.md); an install line whose
+  button copies `cargo add cgp`; the links Quickstart and Newsletter, which opens the Substack
+  publication in a new tab; the GitHub star widget; and the hero illustration,
+  `static/img/cgp-hero.webp`, which the dark theme sets on a circle of its own background colour.
 - **The code band:** the encoder pair Rust rejects and the same pair under CGP, as two editor windows
   that state their verdict with a mark and a colour; the CGP window opens with `use cgp::prelude::*;`,
   marked as an added line, and neither window shows the `Display` import; the rejected window quotes rustc's `E0119`

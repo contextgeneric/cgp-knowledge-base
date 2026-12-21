@@ -27,9 +27,9 @@ Three standing rules bind it, and a recommendation that breaks one is a defect h
 - **Honesty is the strategy.** The techniques make real content findable. Keyword-stuffed copy, pages
   written to catch a query, and claims about search performance beyond the data are excluded.
 - **The site stays a stock Docusaurus installation.** Every recommendation is front matter, Markdown,
-  static files, or configuration already present; the one accepted addition,
-  [Algolia DocSearch](#decisions), is the author's decision, as
-  [site.md](site.md#how-the-site-is-built) requires.
+  static files, or configuration already present; the accepted additions,
+  [Algolia DocSearch](#decisions) and the [newsletter's subscription](site.md#the-newsletter), are
+  the author's decisions, as [site.md](site.md#how-the-site-is-built) requires.
 - **The site never links into this knowledge base outside its two sanctioned surfaces**, under the
   [one-way link rule](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links),
   including from a machine-read file such as `llms.txt`.
@@ -426,7 +426,7 @@ Five techniques are excluded, each by a rule the project already holds:
 - **No bulk-generated pages.** The site discloses its AI assistance; generating pages to occupy
   queries is the line between documentation and spam.
 - **No site machinery added quietly.** A plugin or third-party service is the author's decision, as
-  [Algolia DocSearch](#decisions) was.
+  [Algolia DocSearch](#decisions) and the Substack newsletter were.
 
 ## Measurement
 

@@ -64,10 +64,12 @@ the code element.
   framework. `cargo add cgp` sits beside it, because the evaluator scans for the toolchain gamble.
 - **The before/after code block**, the hook: the implementations Rust rejects, then the same
   implementations under CGP. [The example](#the-example) specifies it.
-- **Two links, no more:** the **Quickstart** for the reader ready to try, and the page's own **cost
-  section** for the reader deciding on risk, since that section states the project's maturity. A third
-  link dilutes both; the enthusiast finds the blog. The GitHub star widget may stay, since it is
-  social proof rather than a call to action.
+- **Two links, no more:** the **Quickstart** for the reader ready to try, and **Newsletter**, which
+  opens the Substack publication in a new tab for the reader who wants to follow the project, by the
+  author's decision of 2026-12-21. The cost section, which states the project's maturity, stays
+  below the fold for the reader deciding on risk, and the Introduction links it. A third link
+  dilutes both; the enthusiast finds the blog. The GitHub star widget may stay, since it is social
+  proof rather than a call to action.
 
 **The layout puts the code in the first screen.** The hero copy sits on the left and the hero
 illustration on the right at about 280 px, with modest vertical padding. Between the phone layout and

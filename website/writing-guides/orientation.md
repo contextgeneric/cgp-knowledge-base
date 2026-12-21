@@ -162,7 +162,8 @@ on what the talk covers, and its transcript post where one exists.
 
 **The Community page is the one page that lists every channel.** It gives the discussion channels
 (the Discord server, GitHub Discussions, and the subreddit), each with the kind of conversation it
-suits, then the project's social accounts, today Bluesky alone, beside the blog and its feed.
+suits, then the project's social accounts, today Bluesky alone, beside the blog, its newsletter on
+Substack, and its feed.
 Contribute's discussion and writing routes and the Introduction link the page rather than list the
 channels, so a new channel joins this page and the footer only. Like Contribute, the page makes no
 claim about the community's size.

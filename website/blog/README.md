@@ -129,7 +129,12 @@ adds a release post's own.
   [blog/tags.yml](https://github.com/contextgeneric/contextgeneric.dev/blob/main/blog/tags.yml)
   (`release`, `deepdive`, `walkthrough`); an explicit `slug`; and a written `description`.
 - **Excerpt:** a `<!--truncate-->` marker separates it from the body; Docusaurus warns on a post
-  without one.
+  without one. On the post's page, the newsletter's subscribe panel takes the marker's place.
+- **Substack copy:** once a post's copy is on Substack, a `substack` field with the copy's URL,
+  which the subscribe panel links. Adding it to a published post changes none of its text, as the
+  website's
+  [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts)
+  allows.
 
 **Always set the `slug` on a new post, and never change a published one.** Without a slug, Docusaurus
 publishes under a dated path: the [new-website post](new-website.md) is the one post in that state, at
