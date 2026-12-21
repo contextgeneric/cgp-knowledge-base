@@ -77,7 +77,10 @@ recognized forms are these:
 
 An owned return is `Copy`-only: the body copies the field through `copy_value`, so a getter trait
 that declares an owned non-`Copy` return fails at the trait definition with an `E0277` naming
-`Copy`. Return `&T` instead when the value is only borrowed. A getter has no `CloneField` opt-in.
+`Copy`. `cargo cgp check` names the getter, as
+``[CGP-E071] the getter `name` returns `String` by value, and `String` is not `Copy` ``, with a
+help that returns a reference. Return `&T` instead when the value is only borrowed. A getter has no
+`CloneField` opt-in.
 
 A `&mut self` getter reads the field through `get_field_mut`, so its bound is on
 [`HasFieldMut`](../traits/has_field.md) rather than `HasField`, and each reference form has a

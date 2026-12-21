@@ -296,9 +296,11 @@ impl HasArea for u64 {
 ```
 
 This rules out an enum with a variant that has no fields, whose payload is CGP's own `Nil`, for
-which the same error's notes name `Nil`. Such an enum is dispatched with
-`#[derive_dispatch]` and `UseDispatch` instead, which a crate can serve for `Nil` because the
-provider is its own. `cargo cgp check` reports each of these conflicts as
+which the same error's notes name `Nil`. A local payload struct serves either case: the fieldless
+variant takes one of its own, as `Empty(Empty)` with `pub struct Empty;`, and a foreign type is held
+in one, as `Named(Named)` with `pub struct Named(pub String);`, each with an impl of the trait. Such
+an enum can also be dispatched with `#[derive_dispatch]` and `UseDispatch`, which a crate can serve
+for `Nil` because the provider is its own. `cargo cgp check` reports each of these conflicts as
 [`[CGP-E023]`](../../../cargo-cgp/error-code.md#cgp-e023-an-impl-beside-a-cgp_auto_dispatch-blanket-impl),
 with the fix for the impl's type.
 
@@ -332,6 +334,11 @@ impl HasUnit for Square { type Unit = u32; fn unit(&self) -> u32 { 1 } }
 let _ = Shape::Circle(Circle).unit();
 // E0599: the method `unit` exists for enum `Shape`, but its trait bounds were not satisfied
 ```
+
+`cargo cgp check` names the payload's impl as the type's owner, as
+``[CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required ``,
+with a help that dispatch takes the type from the first variant
+([`auto_dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs)).
 
 **An enum without the derive is reported at the call.** Omitting `#[derive(CgpData)]` fails with
 ``E0599: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied``, with

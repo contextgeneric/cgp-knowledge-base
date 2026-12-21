@@ -50,7 +50,10 @@ A bare owned `#[implicit] x: T` argument uses `CopyField` automatically and gene
 
 The `Copy` requirement is reported at the use rather than at the function's definition. A call to a
 `#[cgp_fn]` reading a non-`Copy` field fails with `E0599` listing the unmet `ValueGetter` bound. A
-checked provider's check reports the chain ending at `Copy`, with rustc's suggestion to derive it. A
+checked provider's check reports the chain ending at `Copy`, with rustc's suggestion to derive it.
+`cargo cgp check` states the cause at the read, as
+``[CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy` ``, with a help
+that borrows the field or, for a `Clone` type, clones it through `CloneField`. A
 bare owned argument under `&mut self` works, since `get_value(self, ...)` coerces `&mut Self` to
 `&Self`.
 
