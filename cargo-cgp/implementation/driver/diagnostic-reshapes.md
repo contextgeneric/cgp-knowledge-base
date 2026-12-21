@@ -27,7 +27,7 @@ this order, from `transform_with` in
 1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a provider trait named in `#[uses]`: [a wrong component half](#reshaping-a-wrong-component-half) and [an unresolved wiring name](#reshaping-an-unresolved-wiring-name).
 2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring key: [an unresolved wiring name](#reshaping-an-unresolved-wiring-name).
 3. [A duplicate-key conflict](#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](#reshaping-an-orphan-rule-namespace-registration), then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](#reshaping-an-impl-beside-a-cgp_auto_dispatch-blanket-impl).
-4. A method two `#[cgp_auto_dispatch]` traits share, then the other [structural mistakes](#reshaping-a-structural-mistake).
+4. The [structural mistakes](#reshaping-a-structural-mistake).
 5. An undeclared trait, then a composite step called out of order, then an unimported inner provider: [an undeclared dependency](#reshaping-an-undeclared-dependency). Then [a getter's owned return](#reshaping-a-getters-owned-return).
 6. [A provider impl written without its macro](#reshaping-a-provider-impl-written-without-its-macro).
 7. An unimported abstract type, then an undeclared requirement: [an undeclared dependency](#reshaping-an-undeclared-dependency).

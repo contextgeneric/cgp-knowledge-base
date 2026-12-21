@@ -7,7 +7,20 @@ downstream processing could recover it. The test is *sufficiency*, not readabili
 
 ## Open cases
 
-Two `#[cgp_auto_dispatch]` fixtures have `hidden` quality, because the output lacks their cause:
+These fixtures have `hidden` quality, because the output lacks their cause. Three keep rustc's
+error:
+
+- **A `#[cgp_fn]` trait required by a struct's bound:** building `Holder(app)` for a
+  `Holder<T: GetName>`, or one whose `where` clause bounds `T`, keeps rustc's `E0277`, which says
+  that `App` does not implement `GetName` and never names the missing `name` field
+  ([`cgp_fn_struct_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs),
+  [`cgp_fn_struct_where_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs)).
+- **A `#[cgp_fn]` method on a tuple struct that lacks the named field:**
+  `Person(String::new()).greet()` keeps rustc's "no method named `greet`" `E0599`, which names
+  neither the field nor the trait's bound
+  ([`tuple_struct_named_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs)).
+
+Two are `#[cgp_auto_dispatch]` calls:
 
 - **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names
   neither the payload whose future holds an `Rc` nor the `.await`. It also suggests removing the
