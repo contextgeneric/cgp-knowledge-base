@@ -199,6 +199,16 @@ These points need care:
   and an `E0308` at `.wrap_error()` on a `Result` that holds the abstract `Error` is another
   mismatch
   ([`handle_error_wrap_error_result_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/handle_error_wrap_error_result_mismatch.rs)).
+- **A closure in the body is read through its function.** A mistake inside a closure has the
+  closure as its body owner, which has no name and whose signature only typeck gives. A `?` there
+  returns from the closure, so it keeps rustc's `E0277`
+  ([`handle_error_question_mark_in_closure`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/handle_error_question_mark_in_closure.rs)).
+  An untyped `.raise_error()` there names the function that holds the closure, whose attribute lists
+  the sources. It writes `E` when the closure's parameter has no written type, and a `.wrap_error()`
+  on such a receiver keeps rustc's `E0308`
+  ([`handle_error_magic_calls_in_closures`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs)).
+  A log field that a closure takes as a parameter is read through the typer
+  ([`log_field_in_closure`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/log-fields/log_field_in_closure.rs)).
 - **A log field is read from the expansion.** `#[handle_log]` binds each field's value as
   `__cgp_log_value_N`, casts it to `&dyn LogValue`, and lists the keys in a `__CGP_LOG_KEYS` const,
   all spanned on the macro's `!`. A parameter's type comes from the method's signature, which keeps

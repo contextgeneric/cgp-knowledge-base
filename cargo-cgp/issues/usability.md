@@ -235,6 +235,10 @@ reading of the compiler's state the tool does not have:
   `raise_error!` keeps rustc's `E0308`, "expected `String`, found associated type", which names the
   abstract `Error` and never the return type that fixes the body
   ([`handle_error_concrete_error_return`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_concrete_error_return.rs)).
+- **`.wrap_error()` in a closure whose parameter has no written type:** the tool does not read the
+  receiver, so the `E0308` "expected associated type, found `ParseIntError`" stays as rustc wrote
+  it, and nothing names `.raise_and_wrap_error`
+  ([`handle_error_magic_calls_in_closures`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs)).
 - **Two log fields that are not `LogValue`s in one call:** rustc reports one `E0277` for both, at
   the call's caret, and the tool keeps it, since the one error does not say which field it stands
   for

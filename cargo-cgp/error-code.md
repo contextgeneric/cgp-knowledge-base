@@ -679,8 +679,8 @@ for `CGP-E060`.
 - **From:** an `E0277` "`?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`",
   whose caret is the `?`. The function's return type is `cgp-error`'s `HasErrorType::Error` on the
   impl's context, and the expression typer reads the `?`'s operand as a `Result` of `<Source>`.
-  rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider and a
-  function with a concrete error keep rustc's error.
+  rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider, a
+  function with a concrete error, and a `?` inside a closure keep rustc's error.
 - **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``, or
   `.raise_error::<Source>()?` when the impl declares no raise bound for the source, since an untyped
   call would fail next. The help names the attribute, so it holds whether or not the body carries
