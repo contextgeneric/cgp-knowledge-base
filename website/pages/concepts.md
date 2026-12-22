@@ -27,6 +27,10 @@ with the entry below for the page you change.
   where the page says more.
 - **A page that moves between context shapes marks the change where it happens,** in prose beside
   the code.
+- **The headings keep their anchors,** which other pages link. A reworded heading keeps its explicit
+  id, such as `{#two-things-called-usetype}`, or gains one.
+- **A cost section names a cost of its own idea.** A trim targets it first, and a page whose idea
+  has no such cost leaves the section out.
 - **The pages share three diagrams** in `static/img/`: coherence scoped to each provider on
   *Bypassing coherence*, and the split and the wiring table on *Consumer and provider traits*.
 
@@ -99,17 +103,20 @@ A revision keeps these properties:
 
 ### Type-level tables
 
-Type-level lookup in plain Rust, with no CGP outside its opening and each section's closing
-sentence. Each lookup returns a `&'static str` asserted against `type_name::<…>()`, never a literal,
-since `type_name` returns a full path, and each has a value-level `HashMap` counterpart, a global
-`static`, compiled beside it. The cross-crate `E0210` is stated in prose, from a two-crate probe,
-because `example-code` is one crate; the `E0275` cycle is shown and has a compile-fail fixture. The
-keyed trait is `HasStaticStringFor<Key>`, and *Prototype chains* implements it over every table for
-the fixed key `FooKey`, with compile-fail fixtures for a generic key and for an own impl beside an
-entry. Each section closes by naming the CGP construct built on its operation (`DelegateComponent`,
-its common mistakes, `UseDelegate` after *A lookup as a type* and *Nested tables*, the provider
-blanket impl and aggregate providers after *Prototype chains*, `RedirectLookup`, and the namespace
-entry) and linking its page.
+- **The page is plain Rust.** CGP appears only in its opening and in each section's closing
+  sentence, which names the CGP construct built on that section's operation and links its page:
+  `DelegateComponent`, its common mistakes, `UseDelegate` after *A lookup as a type* and *Nested
+  tables*, the provider blanket impl and aggregate providers after *Prototype chains*,
+  `RedirectLookup`, and the namespace entry.
+- **Each lookup returns a `&'static str` asserted against `type_name::<…>()`,** never a literal,
+  since `type_name` returns a full path. Each has a value-level `HashMap` counterpart, a global
+  `static`, compiled beside it.
+- **Two keyed traits have different roles:** `HasEntry<Key>` is the table, and
+  `HasStaticStringFor<Key>` answers from one. *Prototype chains* implements the second over every
+  table for the fixed key `FooKey`, with compile-fail fixtures for a generic key and for an own impl
+  beside an entry.
+- **The cross-crate `E0210` is stated in prose,** from a two-crate probe, because `example-code` is
+  one crate. The `E0275` cycle is shown, and has a compile-fail fixture.
 
 ### Modularity Hierarchy
 
@@ -139,100 +146,136 @@ decision guide that uses tables.
 
 ### Abstract types
 
-Shared type selection against provider compatibility, and when a type dependency must appear in the
-interface.
+- **Sharing a type choice does not make every provider accept it.** A provider restricted to one
+  concrete type cannot serve a context that chooses another.
+- **A type in a public signature stays in the interface.** Only a type used inside the
+  implementation can stay out of it.
 
 ### Aggregate providers
 
-Bundles checked against actual contexts; namespace customization needs unbound paths.
+- **A bundle is checked through a context that uses it,** never as a context itself.
+- **A context customizes a shared namespace only through the paths it leaves unbound,** which the
+  page's comparison with namespaces says.
 
 ### Checking your wiring
 
-Ordinary trait assertions, component checks, and diagnostic rewriting kept distinct; the
-`IsProviderFor` section, the site's one explanation of the marker, from the provider macros' bounds
-through the provider trait's supertrait to the entry `delegate_components!` writes; one broken
-context followed unchecked, checked, and checked through the toolchain; its quoted output is
-abbreviated.
+- **Three things stay distinct:** an ordinary trait assertion, a component check, and the rewriting
+  of a diagnostic.
+- **The `IsProviderFor` section is the site's one explanation of the marker.** It runs from the
+  provider macros' bounds, through the provider trait's supertrait, to the entry that
+  `delegate_components!` writes.
+- **One broken context runs through the page:** unchecked, checked, and checked through the
+  toolchain. Its quoted output is abbreviated.
 
 ### Implicit arguments
 
-Matching `HasField` implementations; cloning against borrowing, named getters, and wireable field
-selection.
+- **The requirement is a matching `HasField` implementation,** by the field's name and type.
+- **An owned argument and a borrowed one are read differently,** and the page prefers a borrow where
+  the body only reads the value.
+- **Two getters keep cases of their own:** a named getter trait, for access that must be an
+  interface, and a wireable getter, for a field that differs per context.
 
 ### Modular error handling
 
-Reusable failure reporting against context-selected error representation; configurable construction
-and wrapping against propagation through `Result` and `?`; a `#[cgp_fn(CanParsePort)]` blanket trait
-through a string context with per-source dispatch and a domain-error enum whose `From` conversions
-keep the parse error; `CanParseConfigPort` showing wrapping and transitive dependencies without
-wrapper wiring; formatting losing source structure; and an application-specific raiser for unrelated
-domain failures. Keep the conversion requirements and the separate raising and wrapping checks when
-changing types or backends.
+- **Reusable code reports a failure, and the context selects its representation.** Construction and
+  wrapping are configurable, while propagation stays ordinary `Result` and `?`.
+- **The parser is a `#[cgp_fn(CanParsePort)]` blanket trait.** It runs on a string context with a
+  provider per source type, then on a domain-error enum whose `From` conversions keep the parse
+  error.
+- **`CanParseConfigPort` shows wrapping and transitive dependencies,** and the page says that
+  neither context wires a wrapper yet.
+- **Formatting an error loses its source structure.**
+- **An application-specific raiser serves unrelated domain failures,** which a source type alone
+  cannot tell apart.
+- **The conversion requirements, and the separate checks of raising and wrapping, stay** when the
+  types or backends change.
 
 ### Namespaces
 
-Inherited routes against bound destinations; inherited components need explicit checks. Joining a
-namespace generates a forwarding impl for every key it answers, so a direct entry for a bound key
-overlaps it with `E0119`, the
-[override-conflict](../../cgp/errors/wiring/namespace-override-conflict.md) class; only an unbound
-path is open to a context, which is why the page teaches namespace design as *what varies?*. Its
-prefix examples are `#[prefix(@app in AppNamespace)]`, whose route the macro completes with the
-marker; *Registering from the component's side* shows a namespace as a table written from the key's
-side, checked with `cargo cgp expand`; and *Presets and per-type dispatch* shows a shorter path key
-overlapping a longer one with `E0119`.
+- **An inherited route differs from a bound destination.** Joining a namespace generates a
+  forwarding impl for every key it answers, so a direct entry for a bound key overlaps it with
+  `E0119`, the [override-conflict](../../cgp/errors/wiring/namespace-override-conflict.md) class.
+  Only an unbound path is open to a context, which is why the page teaches namespace design as *what
+  varies?*.
+- **Inherited components need explicit checks.**
+- **The prefix examples use `#[prefix(@app in AppNamespace)]`,** whose route the macro completes
+  with the marker.
+- ***Registering from the component's side*** shows a namespace as a table written from the key's
+  side, checked with `cargo cgp expand`.
+- ***Presets and per-type dispatch*** shows a shorter path key overlapping a longer one with
+  `E0119`.
 
 ### Monadic handlers
 
-The direct-composition mismatch limited to `Computer`; the outer error propagation fallible handlers
-already supply; the continuation cases for a nested result transformer.
+- **The direct-composition mismatch is limited to `Computer`.** The fallible interfaces already
+  propagate their outer error.
+- **The nested transformer states which case continues:** under `OkMonadicTrans<ErrMonadic>`, only
+  `Ok(Err(E))`.
 
 ### Type-level DSLs
 
-`#[cgp_impl]` for the addition provider, in the page and its counterpart; trait resolution selects
-operations without evaluating function bodies.
+- **The addition provider uses `#[cgp_impl]`,** in the page and in its compiled counterpart.
+- **Trait resolution selects the operations** without evaluating any function body.
 
 ### Recovering Send bounds
 
-An absent signature guarantee rather than a removed auto-trait implementation; the response bound
-repeated at generic use sites; `Send` distinct from executor lifetime and output requirements.
+- **The signature lacks a guarantee.** CGP does not remove an auto-trait implementation.
+- **The response bound is repeated at each generic use site.**
+- **`Send` is distinct from an executor's other requirements,** on the task's lifetime and output.
 
 ### Dispatching
 
-Handler selection and coverage checked statically while variant tests and calls run at runtime;
-dependencies between record-building steps; the wrapper recursive matchers need.
+- **Handler selection and coverage are checked statically,** while the variant tests and the calls
+  run at runtime.
+- **A record-building step can depend on an earlier one,** so the handler order respects it.
+- **A recursive matcher needs a wrapper provider.**
 
 ### Extensible records
 
-Generic assembly beside ordinary constructors; every source field must match a target field; the
-strict builder against optional-field extensions.
+- **Generic assembly sits beside ordinary constructors,** which the page recommends where the
+  assembly code can name the target.
+- **Every source field must match a target field.**
+- **The strict builder needs every field,** an `Option` included, and the optional-field extensions
+  are separate from it.
 
 ### Extensible variants
 
-Handlers reused across closed enums; structural casts need matching payload types; the
-single-payload derive restriction.
+- **Handlers are reused across closed enums.** A downstream crate defines a new enum and cannot add
+  a variant to an upstream one.
+- **A structural cast needs matching payload types,** besides matching names.
+- **The full derives accept one unnamed payload or none.**
 
 ### Handlers
 
-The interfaces compared in a table; promotion's error and borrowing requirements; sequential
-pipelines; the separate need for `Send` futures.
+- **A table compares the interfaces.**
+- **Promotion keeps its requirements** on the context's error type and on borrowing.
+- **A pipeline runs its stages in sequence.**
+- **A `Send` future needs a guarantee of its own.**
 
 ### Higher-order providers
 
-A provider carried by a value's type and bound by a `#[cgp_fn]` through `#[use_provider]`, whose
-generated trait is not a provider; static provider selection against runtime computation; aliases do
-not verify a composition's requirements; `UseContext` traced from a collection trait to its element
-trait; the switch from shape contexts to an application context marked; an inner request must not
-route back to the same wrapper.
+- **A value's type can carry a provider,** which a `#[cgp_fn]` binds through `#[use_provider]`. The
+  trait that the function generates is not a provider.
+- **Provider selection is static,** while the calculation runs at runtime.
+- **An alias does not verify the composition's requirements.**
+- **`UseContext` is traced from a collection trait to its element trait,** and an inner request must
+  not route back to the same wrapper.
+- **The switch from shape contexts to an application context is marked.**
 
 ### Impl-side dependencies
 
-Stable generic caller bounds against what concrete contexts satisfy; ordinary functions and blanket
-implementations first, then storage providers and a greeting with implicit field access; `CanGreet`
-does not imply `HasName`; the shared error stays in the public interface while `CanRunJob` remains a
-dependency of the generated `RunJobs`; `run_batch` requires only `RunJobs` and names its result
-through the implied `HasErrorType`; one error choice per context against a generic function's
-per-call choice; runtime and storage requirements may stay on a provider whose signatures do not
-expose their types. The traits/values/types and type-choice sections keep their original anchors.
+- **A generic caller's bounds stay stable,** while each concrete context must satisfy a new
+  requirement.
+- **Its order:** ordinary functions and blanket implementations, then the storage providers, then a
+  greeting with implicit field access.
+- **`CanGreet` does not imply `HasName`.**
+- **The shared error stays in the public interface,** while `CanRunJob` remains a dependency of the
+  generated `RunJobs`. `run_batch` requires only `RunJobs`, and names its result through the implied
+  `HasErrorType`.
+- **A context makes one error choice,** where a generic function leaves the choice to each call.
+- **Runtime and storage requirements may stay on a provider** whose signatures do not expose their
+  types.
+- **The traits/values/types and type-choice sections keep their original anchors.**
 
 ## Checks
 
@@ -242,9 +285,6 @@ expose their types. The traits/values/types and type-choice sections keep their 
 - **Compare the page with its internal document,** which wins a disagreement. A page and its
   document change together, under the [synchronization
   rule](../../AGENTS.md#the-synchronization-rule).
-- **Keep the heading anchors,** which other pages link.
-- **Keep an explicit heading id,** such as `{#two-things-called-usetype}`, when rewording its
-  heading. It holds the anchor that older links use.
 
 ## What is owed
 
