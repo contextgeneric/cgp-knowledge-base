@@ -160,8 +160,6 @@ shape](../writing-guides/related-work.md#the-page-shape):
 
 ## What is owed
 
-- *Rust's own proposals* says that the encoder pair comes from the Introduction, which shows no
-  code. The front page and *Bypassing coherence* show it.
 - *ML modules* and *Policy-based design* describe `cargo cgp check` in words of their own, where the
   [vocabulary](../../communication-strategy/vocabulary.md#terms-to-use) asks for the full
   qualification unchanged.
