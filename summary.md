@@ -909,18 +909,17 @@ it stale.
 
 - [README.md](website/pages/README.md) — the index of page records, and where blog, tutorial, and
   Projects pages are recorded instead.
-- [front-page.md](website/pages/front-page.md) — the front page: hero, code band, five-section essay,
-  its own `<title>`, and its compiled code.
-- [introduction.md](website/pages/introduction.md) — the docs root: the short definition, the glossed
-  terms, and the routes by question.
-- [quickstart.md](website/pages/quickstart.md) — the install, one program, its output, and the
-  boundary against Hello World.
-- [overview.md](website/pages/overview.md) — the feature tour, the breadth list, and the problems
-  table.
-- [resources.md](website/pages/resources.md) — the Resources section's index, its Videos page, and
-  its Community page, and how the live page differs.
-- [contribute.md](website/pages/contribute.md) — the contribution paths, the acknowledgement, and the
-  author's voice in the sponsorship section.
+- [front-page.md](website/pages/front-page.md) — the front page's specification: its first screen,
+  essay, code pair, copy, layout, and checks.
+- [introduction.md](website/pages/introduction.md) — the docs root, which defines CGP and routes by
+  question.
+- [quickstart.md](website/pages/quickstart.md) — the install, one program, and the ten-minute
+  target.
+- [overview.md](website/pages/overview.md) — the feature tour, its scenario, and the problems table.
+- [resources.md](website/pages/resources.md) — the Resources index, its Videos page, and its
+  Community page.
+- [contribute.md](website/pages/contribute.md) — the contribution routes and the author's two
+  sections.
 - [concepts.md](website/pages/concepts.md) — the explanation tier: its nineteen pages, what each must
   preserve, the page shape, and each page's context shape.
 - [comparisons.md](website/pages/comparisons.md) — the twelve comparison pages, what each must
@@ -955,10 +954,6 @@ it stale.
   layering the depth, the blog post conventions, the catalog, the reading map that names
   the communication-strategy and SEO sections each kind of page draws on, and where a guide's
   authority stops.
-- [homepage.md](website/writing-guides/homepage.md) — the landing page: its two-tier structure, the
-  settled before/after example with the copy that sells it and the six properties a replacement must
-  keep, the five-section bounded essay and its layout, the offload rule and the four pages it
-  offloads to, the images, and what must never appear on the page.
 - [explanation.md](website/writing-guides/explanation.md) — the understanding-oriented `Concepts`
   tier, one page per idea: what every explanation page owes, what Diátaxis gives the tier and where CGP
   diverges, how a concept document is rewritten into one, the fixed page shape, specs for the three
@@ -988,12 +983,7 @@ it stale.
   rather than a construct they write: why a tool's page fails differently, the nine-page section shape
   with its reading, editor, and lookup pages, quoting real output from the program shown, writing against the
   release the site ships with, the Linux-only rule, and the version-free concession.
-- [orientation.md](website/writing-guides/orientation.md) — the routing pages: what separates
-  orientation from persuading, teaching, arguing and specifying; the Introduction's three parts; the
-  Overview's feature tour; the Quickstart's ten-minute target, its one-context program, and the
-  boundary against Hello World; the Resources section, its Videos page, and its Community page; the
-  Contribute page's routes and the two sections that stay in the author's hands; and what must never
-  appear on any of them.
+- [orientation.md](website/writing-guides/orientation.md) — the rules that the routing pages share.
 - [reference.md](website/writing-guides/reference.md) — the canonical per-construct reference ported
   from the internal one: why the site rather than docs.rs is canonical, the six-section layered descent
   serving beginner to advanced on one page, the obligation to cover every form the parser accepts and

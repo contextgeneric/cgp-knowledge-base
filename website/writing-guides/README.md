@@ -72,8 +72,6 @@ Every blog post follows the site's file and front-matter conventions:
 
 Register a new guide here in the same change that adds it, and in [../../summary.md](../../summary.md).
 
-- [homepage.md](homepage.md): the landing page: its two tiers, the settled before-and-after example
-  and what a replacement must keep, the bounded essay, the pages it offloads to, and the checks.
 - [explanation.md](explanation.md): the Concepts pages: what each owes its reader, how a concept
   document becomes one, and the three pages the homepage offloads to.
 - [tutorial.md](tutorial.md): the tutorials: the two registers, what each owes its reader, the
@@ -91,8 +89,7 @@ Register a new guide here in the same change that adds it, and in [../../summary
 - [reference.md](reference.md): the construct reference: the layered page, the granularity and
   consolidations, re-pointed links, the conventions the port follows, and the error catalog and
   glossary pages.
-- [orientation.md](orientation.md): the routing pages: the Introduction, the Overview, the
-  Quickstart and its ten-minute target, Resources, and the Contribute page.
+- [orientation.md](orientation.md): the rules that the routing pages share.
 - [knowledge-base.md](knowledge-base.md): the pages explaining the public knowledge base: their
   exception to the one-way link rule, the four-page shape, the how-to pages, and why prompt templates
   wait until tested.
@@ -135,8 +132,8 @@ the naming rule exempts them.
 
 ### The front page and the Overview
 
-- **Guide:** [homepage.md](homepage.md) for the front page, and
-  [orientation.md](orientation.md#the-overview) for the Overview.
+- **Specification:** [front-page.md](../pages/front-page.md) and
+  [overview.md](../pages/overview.md), with [orientation.md](orientation.md) for the Overview.
 - **Style:** natural style for both, as for every page.
 - **Strategy:** [claims.md](../../communication-strategy/claims.md)'s
   [openings](../../communication-strategy/claims.md#openings),
@@ -238,8 +235,7 @@ the naming rule exempts them.
 
 ### The Contribute page
 
-- **Guide:** [orientation.md](orientation.md#the-contribute-page), whose sponsorship section stays
-  in the author's voice, per [What every guide here assumes](#what-every-guide-here-assumes).
+- **Specification:** [contribute.md](../pages/contribute.md), with [orientation.md](orientation.md).
 - **Strategy:**
   [contributions from outside the project](../../communication-strategy/ai-disclosure.md#contributions-from-outside-the-project)
   and [the contributor directing an agent](../../communication-strategy/readers.md#the-contributor-directing-an-agent);

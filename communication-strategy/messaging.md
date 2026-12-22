@@ -268,9 +268,9 @@ Keep each feature's scope beside it:
 - **Dependency Injection** stays out of the general panel. Explain its benefits through checked wiring and
   abstract dependencies, and use the DI comparison where the reader's background makes it helpful.
 
-Domain-specific benefits, such as error handling, runtime choice, trait decomposition, and alternatives to dynamic
-dispatch, belong in the material the panel links. The [homepage guide](../website/writing-guides/homepage.md)
-places the panel on the page.
+Domain-specific benefits, such as error handling, runtime choice, trait decomposition, and
+alternatives to dynamic dispatch, belong in the material the panel links. The [front page's
+record](../website/pages/front-page.md#the-essay) places the panel on the page.
 
 ## Rules for every piece
 
@@ -304,7 +304,8 @@ Then run the checks of point-first-writing's natural style, which every public p
 
 ## Keeping it in sync
 
-This document owns the settled wording. Change it here and in the pages and guides that quote it in the same edit:
-the [homepage guide](../website/writing-guides/homepage.md), the
-[SEO strategy](../website/seo.md#the-tag-line-and-the-features), and the [site records](../website/pages/README.md).
-Check technical claims against the source under the [synchronization rule](../AGENTS.md#the-synchronization-rule).
+This document owns the settled wording. Change it here and in the pages and guides that quote it in
+the same edit: the [front page's record](../website/pages/front-page.md), the [SEO
+strategy](../website/seo.md#the-tag-line-and-the-features), and the [site
+records](../website/pages/README.md). Check technical claims against the source under the
+[synchronization rule](../AGENTS.md#the-synchronization-rule).

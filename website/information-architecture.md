@@ -50,7 +50,7 @@ never. Three consequences follow:
 Each surface has one job, and a page that does two jobs is usually two pages:
 
 - **Front page:** makes the idea click, carries the selling points, and routes; it teaches and
-  specifies nothing. Spec: [writing-guides/homepage.md](writing-guides/homepage.md).
+  specifies nothing. Spec: [its record](pages/front-page.md).
 - **Concepts:** answers *why* for a reader who is not writing code, one page per idea, mirroring
   [cgp/concepts/](../cgp/concepts/README.md). Spec: [writing-guides/explanation.md](writing-guides/explanation.md).
 - **Comparisons:** maps CGP into the vocabulary of a paradigm the reader already holds, states what
@@ -69,8 +69,9 @@ Each surface has one job, and a page that does two jobs is usually two pages:
 - **Reference:** explains one construct completely, for a reader who knows its name; the largest
   surface, derived from the internal reference, and canonical rather than a supplement to rustdoc.
   Spec: [writing-guides/reference.md](writing-guides/reference.md).
-- **Orientation pages** (the Introduction, the Overview, the Quickstart, and Resources): route, or on
-  the Overview tour the features, rather than teach, for readers already interested. Spec:
+- **Orientation pages** (the Introduction, the Overview, the Quickstart, and Resources): route, or
+  on the Overview tour the features, rather than teach, for readers already interested. Spec: each
+  page's record, with the rules they share in
   [writing-guides/orientation.md](writing-guides/orientation.md).
 - **Release notes:** lists what one official release changed that a user can see, and how to
   upgrade, with one page per release of `cgp`, `cargo-cgp`, `cgp-serde`, and Hypershell. It is the
@@ -121,11 +122,10 @@ Every page below is published unless marked **new**, and each section's record u
   backends **new**. It replaces three deep dives planned earlier, as
   [projects/README.md](projects/README.md#what-the-section-replaces) records.
 - **Orientation:** the *Quickstart*, which only proves CGP runs and stays smaller than Hello World,
-  with its boundary in [writing-guides/orientation.md](writing-guides/orientation.md); the
-  *Introduction*, narrowed to the definition and the routing, with no maturity section, since the
-  front page's cost section states the maturity; and *Resources*, material about CGP beyond the
-  documentation and the places where people discuss it, one subpage per kind: *Videos* and
-  *Community*.
+  with its boundary in [its record](pages/quickstart.md); the *Introduction*, narrowed to the
+  definition and the routing, with no maturity section, since the front page's cost section states
+  the maturity; and *Resources*, material about CGP beyond the documentation and the places where
+  people discuss it, one subpage per kind: *Videos* and *Community*.
 - **Release notes**, at `docs/release-notes/`: an index stating how CGP numbers its 0.x releases,
   then `cgp/` with a page for every official release from v0.1.0, and `cargo-cgp/`, `cgp-serde/`,
   and `hypershell/` with one from v0.1.0 each, newest first. It replaces `cgp`'s `CHANGELOG.md`,

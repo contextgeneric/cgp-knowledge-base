@@ -158,8 +158,8 @@ and 2026-12-21:
   front matter sets `substack` also gets a line linking its copy on Substack.
 - **Footer:** a Newsletter column repeats the panel's form as a white control on the red band, in an
   `html` item in `docusaurus.config.ts`, above an "RSS/Atom" link to `/blog/atom.xml`.
-- **Front page:** the hero's second button, *Newsletter*, opens the publication in a new tab, as the
-  [homepage guide](writing-guides/homepage.md#above-the-fold) records.
+- **Front page:** the hero's second button, *Newsletter*, opens the publication in a new tab, as
+  [the page's record](pages/front-page.md#the-first-screen) gives.
 - **Community page:** *Follow CGP's news* links the newsletter and the Atom feed.
 
 **The form is the site's own, not Substack's embed**, whose logo and name make it about 26rem tall.

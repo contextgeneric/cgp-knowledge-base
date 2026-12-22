@@ -5,10 +5,10 @@ looking up a construct would not give them. Its reader has no editor open, so th
 to leave them holding an idea they did not have, and able to repeat it.
 
 This is the site's **Concepts** tier: one page per idea, mirroring the internal
-[cgp/concepts/](../../cgp/concepts/README.md) catalog one to one, so every cross-cutting CGP idea has
-a public page a reader can be sent to. Three of its pages are the
-[homepage](homepage.md#the-offload-rule)'s offload destinations,
-specified [below](#the-three-pages-the-homepage-offloads-to).
+[cgp/concepts/](../../cgp/concepts/README.md) catalog one to one, so every cross-cutting CGP idea
+has a public page a reader can be sent to. Three of its pages are the [front
+page](../pages/front-page.md#the-essay)'s offload destinations, specified
+[below](#the-three-pages-the-homepage-offloads-to).
 
 - **Where they live**: `docs/concepts/`, recorded in [pages/concepts.md](../pages/concepts.md)
 - **Voice**: project voice, per

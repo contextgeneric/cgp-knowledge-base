@@ -59,7 +59,7 @@ The author's stated preferences govern recurring choices in public writing:
 - **Name the project on every page, and echo the line rather than repeat it,** under
   [the naming rule](messaging.md#the-naming-rule). The skill pages and published posts are exempt.
 - **Give the homepage a clear purpose.** Help readers understand CGP and its benefits, then direct them to teaching
-  material, following the [homepage guide](../website/writing-guides/homepage.md).
+  material, following [the page's record](../website/pages/front-page.md).
 - **Preserve the background when revising a draft.** Retain his account of earlier challenges, attempted solutions,
   and personal time constraints where they explain why a change matters. A reorganized release post keeps that
   account rather than becoming a list of new features.

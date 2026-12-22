@@ -186,12 +186,12 @@ pool and some are an empty `struct App;`. The vocabulary is in
 [vocabulary.md](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target), and the
 underlying account in the [modularity hierarchy](../../cgp/concepts/modularity-hierarchy.md).
 
-**This is why the applied tutorial comes second in the section rather than last.** A reader's first two
-contacts with CGP, the front page's hero block and Hello World, both wire a value context, so placing
-the naturally environmental applied tutorial directly after Hello World shows the common shape before
-the reader's habits form. The order is fixed in
-[information-architecture.md](../information-architecture.md#the-target-page-inventory), and the trade it
-pays for is in the [homepage guide](homepage.md#the-examples-shape).
+**This is why the applied tutorial comes second in the section rather than last.** A reader's first
+two contacts with CGP, the front page's hero block and Hello World, both wire a value context, so
+placing the naturally environmental applied tutorial directly after Hello World shows the common
+shape before the reader's habits form. The order is fixed in
+[information-architecture.md](../information-architecture.md#the-target-page-inventory), and the
+trade it pays for is in the [front page's record](../pages/front-page.md#the-example).
 
 ## Errors, checking, and the tooling
 

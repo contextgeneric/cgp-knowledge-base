@@ -4,57 +4,49 @@ The Quickstart gets a reader to a running CGP program without teaching anything.
 
 - **URL:** <https://contextgeneric.dev/docs/quickstart>
 - **Source:** [docs/quickstart.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docs/quickstart.md)
+- **Written from:** the [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md) and
+  [`#[implicit]`](../../cgp/reference/attributes/implicit.md) references
 - **Status:** Current
 - **How it was made:** written by an agent from this base, level one of the four in
-  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md); its program is verified by
-  compiling and running it, and its install path by walking it with the published `cgp` 0.8.0
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md)
 
-## What it covers
+## The page's job
 
-The page has four parts: the install, one complete program for `src/main.rs`, the exact output of
-`cargo run`, and one link to the Hello World tutorial. It opens by naming Context-Generic Programming
-with a short form of the tag line, because it may be a reader's first contact, and says the reader
-can follow it without learning the concepts.
+**A reader who has Rust installed reaches a working result in under ten minutes, using only this
+page.** The target is the site's [activation
+signal](../../communication-strategy/evidence.md#what-we-watch). A draft that takes longer loses a
+step rather than explaining it faster. The page follows the [orientation
+guide](../writing-guides/orientation.md), and has four parts:
 
-The install names Rust 1.89, the floor `cgp` declares, because on Rust 1.88 `cargo add cgp` selects
-`cgp` 0.4.2 and the program fails with "cannot find attribute `cgp_fn`". It creates the project with
-`cargo new` before `cargo add cgp`, and shows the version that writes.
+- **Install:** the minimum Rust version, the commands that create a project and add the crate, and
+  the version they write.
+- **One program,** complete and copyable into `src/main.rs`: one context, one operation, and one
+  printed line. It is a `#[cgp_fn]` function whose `#[implicit]` argument reads a field, so it needs
+  no wiring, generics, or trait.
+- **What to expect:** the exact output.
+- **One link onward,** to the [Hello World tutorial](../tutorials/hello-world.md).
 
-The program is a `#[cgp_fn]` function with an `#[implicit]` argument reading a field of a
-`#[derive(HasField)]` struct, the gentlest entry CGP has, per the
-[comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers): a
-function and a struct, with no wiring, generics, or trait to understand. It is a **value context,
-self-targeted**: `Person` is the thing being greeted.
+## What to keep
 
-**It stops before the second context, which is the whole boundary against
-[Hello World](../tutorials/hello-world.md).** The tutorial's payoff is running `greet` unchanged on a
-second context; the Quickstart only proves the program runs. The two show similar code on purpose,
-so a reader arriving at the tutorial sees at once what is new.
+- **Stop before the second context.** Hello World's payoff is the same function working unchanged on
+  a second context. The two pages show similar code on purpose, so a reader sees at once what the
+  tutorial adds.
+- **Do not let the page grow.** A second example, an explanation of `#[implicit]`, or a note on the
+  expansion turns it into a worse copy of the tutorial.
+- **Name the minimum Rust version.** On an older toolchain, `cargo add cgp` selects an old release,
+  and the program fails with "cannot find attribute `cgp_fn`" rather than naming the toolchain.
 
-## How it relates to the knowledge base
+## Checks
 
-[writing-guides/orientation.md](../writing-guides/orientation.md) specifies the page type and owns the
-ten-minute activation target that [evidence.md](../../communication-strategy/evidence.md) records as
-the site's activation signal. The construct choices come from
-[readers.md](../../communication-strategy/readers.md#the-comprehension-barriers), the opening
-descriptor from [messaging.md](../../communication-strategy/messaging.md#the-tag-line), and the program's
-shape from the [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md) and
-[`#[implicit]`](../../cgp/reference/attributes/implicit.md) references.
+- **Compile the program.** The [`example-code` crate](../site.md#the-example-code-crate) holds it as
+  `tests/quickstart.rs`, and a second test compares the page's block with the compiled program.
+- **Walk the page at each release,** when the [release
+  checklist](../writing-guides/release-announcement.md#publishing) re-pins the version: create the
+  project, add the crate, paste the program, and compare the output. A page published ahead of its
+  release gives the git dependency in a one-line note, because the pin would not resolve.
 
-The program is compiled in the [`example-code` crate](../site.md#the-example-code-crate) as the
-standalone binary `tests/quickstart.rs`, where the page's `fn main` is a `#[test]`; a second test
-compares the page's `src/main.rs` block with the compiled program.
+## What is owed
 
-## Maintaining it
-
-- **Do not let it grow.** A second example, an explanation of `#[implicit]`, or a note on the
-  expansion turns it into a worse copy of the tutorial. The guide's check is to run it on a clean
-  machine and time it; over ten minutes means a step comes out.
-- **Re-pin it with the release.** The install names a version, and re-pinning is on the
-  [release checklist](../writing-guides/release-announcement.md#publishing)
-  beside the tutorials.
-- **Walk the install at each release.** The version it names does not resolve on crates.io until the
-  release is published, so the page does not publish before it. Create the project, add the crate,
-  paste the program, and compare the output. The ten-minute target is unmeasured: an agent's walk
-  against the published `cgp` 0.8.0 printed the page's output, but no cold reader has walked it with
-  a friction log.
+- **The ten-minute target is unmeasured.** An agent's walk against the published `cgp` 0.8.0 printed
+  the page's output, but no cold reader has walked it with a [friction
+  log](../../communication-strategy/readers.md#keeping-the-model-observed).

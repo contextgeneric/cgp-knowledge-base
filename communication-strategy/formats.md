@@ -3,10 +3,10 @@
 Shape each piece for its format: its row of the tone table, its opening, its depth, and one next step.
 
 This document covers launch posts, blog deep dives, release announcements, READMEs, talks, social
-posts, and comparisons. The [homepage](../website/writing-guides/homepage.md),
-[tutorial](../website/writing-guides/tutorial.md), and [comparison
-page](../website/writing-guides/related-work.md) guides own those website formats and govern where
-they overlap with this document. The knowledge base leaves the choice of channels to the author.
+posts, and comparisons. The [front page's record](../website/pages/front-page.md), the [tutorial
+guide](../website/writing-guides/tutorial.md), and the [comparison
+guide](../website/writing-guides/related-work.md) own those website formats and govern where they
+overlap with this document. The knowledge base leaves the choice of channels to the author.
 
 ## Deciding in order
 

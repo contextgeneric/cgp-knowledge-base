@@ -323,7 +323,7 @@ it. [evidence.md](evidence.md#cgps-reception) records which objections have come
 | What happens to compile times? | Macros, type checking, and monomorphization add compile-time work; give a magnitude only with measurements, never claim that each compile-time cost replaces a runtime cost, and separate observations from rough experiments, as the [Hypershell account](../website/blog/hypershell-release.md) does. |
 | The errors are a wall of generated types | Show the tool on the actual failure, with the [canonical qualification](vocabulary.md#terms-to-use), and the check that forces it. Grant that the raw compiler output is long. |
 | Why not traits, generics, or an enum? | Compare them fairly and recommend the lowest useful level, using the [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md). |
-| Is it mature enough for my codebase? | Point to the front page's cost section, which states the maturity, as the [homepage guide](../website/writing-guides/homepage.md#below-the-fold) specifies, and suggest trying one component in a small part of the project. Do not claim production readiness. |
+| Is it mature enough for my codebase? | Point to the front page's cost section, which states the maturity, as [the page's record](../website/pages/front-page.md#the-essay) specifies, and suggest trying one component in a small part of the project. Do not claim production readiness. |
 | There is a learning curve | Make the first task small: a function-style operation introduces context-generic code before components and wiring, and the later machinery comes when the reader needs it. Agree that the full model takes time. |
 
 ## The agent skill
