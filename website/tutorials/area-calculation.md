@@ -13,11 +13,12 @@ running example the whole way.
 
 ## What it teaches
 
-**The index teaches no CGP, deliberately.** It writes `rectangle_area(width, height)` as a plain
+The index teaches no CGP, deliberately. It writes `rectangle_area(width, height)` as a plain
 function and `scaled_rectangle_area` forwarding parameters it does not use (the first problem:
-parameter threading grows with the call chain), then groups the fields into a `Rectangle` struct with
-methods (the second: the methods are coupled to one type, so a third party wanting another field must
-ask upstream or fork). It closes by stating what would fix both, without naming a construct.
+parameter threading grows with the call chain), then groups the fields into a `Rectangle` struct
+with methods (the second: the methods are coupled to one type, so a third party wanting another
+field must ask upstream or fork). It closes by stating what would fix both, without naming a
+construct.
 
 **Context-Generic Functions** delivers the fix: `#[cgp_fn]` with `#[implicit]` arguments on any context
 with `width` and `height` fields, `#[derive(HasField)]` to opt a struct in, `#[uses(RectangleArea)]` so
@@ -29,15 +30,15 @@ coexist without knowing about each other. An optional **"How it works"** section
 the generalization to `HasField`, and a comparison with **Scala implicit parameters** that separates
 CGP's name-and-type field resolution from Scala's scope-based type resolution.
 
-**Static Dispatch is where the series earns its length.** A second shape duplicates the scaled
-function, a unified `CanCalculateArea` trait is proposed, and two blanket impls fail: the tutorial
-**shows the compiler error** and explains it with a struct that has `width`, `height`, and `radius`.
+Static Dispatch is where the series earns its length. A second shape duplicates the scaled function,
+a unified `CanCalculateArea` trait is proposed, and two blanket impls fail: the tutorial **shows the
+compiler error** and explains it with a struct that has `width`, `height`, and `radius`.
 `#[cgp_component]` then introduces the provider trait and `#[cgp_impl]` names implementations, which
 are **called explicitly**, as `RectangleAreaCalculator::area(&rectangle)`, before any wiring exists,
 including both on the ambiguous struct. A hand-written consumer impl binds a provider to a context
 before `delegate_components!` replaces it, presented as a lookup table with a table in the prose.
-`#[use_provider]` and `ScaledAreaCalculator<Inner>` close the page, with a note that composed providers
-are generic types that can be aliased.
+`#[use_provider]` and `ScaledAreaCalculator<Inner>` close the page, with a note that composed
+providers are generic types that can be aliased.
 
 **Checking and Debugging** asks what happens when the wiring is wrong. It mis-wires `PlainCircle` to
 `RectangleAreaCalculator`, shows the program still compiles because wiring is lazy, and carries that
@@ -63,7 +64,7 @@ coherence when it hits it. It does not assume [Hello World](hello-world.md), tho
 **Register and shape.** First-principles, on a **value context** whose component targets `Self`:
 `Rectangle` is the thing whose area is computed.
 
-**Payoffs, one per part, from basic to advanced.** Each stays after the steps that motivate it, and a
+Payoffs, one per part, from basic to advanced. Each stays after the steps that motivate it, and a
 part added later records its own:
 
 - **Index**: the closing statement of what would fix both problems, parameter threading and methods
@@ -83,9 +84,8 @@ error → `#[cgp_component]` → `#[cgp_impl]` → explicit provider calls → h
 `delegate_components!` → `#[use_provider]` → higher-order providers → lazy wiring → the call-site
 failure → `check_components!` → `cargo cgp check` → *(optional desugaring)*.
 
-**The two orderings of the
-[tutorial guide](../writing-guides/tutorial.md#the-two-orderings) carry the
-series and must not be disturbed**: every step opens with code that is unsatisfactory for a stated
+The two orderings of the [tutorial guide](../writing-guides/tutorial.md#the-two-orderings) carry the
+series and must not be disturbed: every step opens with code that is unsatisfactory for a stated
 reason, and providers are called by name and the consumer trait implemented by hand before
 `delegate_components!` replaces it.
 
@@ -98,7 +98,7 @@ perform is described as a table built and consulted at compile time.
 name", each introduced when it becomes necessary, matching
 [vocabulary.md](../../communication-strategy/vocabulary.md).
 
-**Checking and Debugging extends the contract in one way, deliberately.** `CanUseComponent` and
+Checking and Debugging extends the contract in one way, deliberately. `CanUseComponent` and
 `IsProviderFor` appear there because the diagnostics it quotes name them, and a page about reading
 errors cannot hide the errors' words. They arrive last, in the optional desugaring, framed as
 machinery that lets a failure explain itself. `DelegateComponent` is still never named.
@@ -119,11 +119,12 @@ series meets them, are [implicit arguments](../../cgp/concepts/implicit-argument
 [consumer and provider traits](../../cgp/concepts/consumer-and-provider-traits.md), and
 [higher-order providers](../../cgp/concepts/higher-order-providers.md).
 
-**The [area calculation example](../../examples/area-calculation.md) is the series' verified
-counterpart**, following the same progression; draw code from it when revising, and keep the two in
-step. The Scala comparison rests on [implicit-parameters](../../related-work/implicit-parameters.md).
-The series follows the tutorial playbook in [formats.md](../../communication-strategy/formats.md) for
-the working developer in [readers.md](../../communication-strategy/readers.md).
+The [area calculation example](../../examples/area-calculation.md) is the series' verified
+counterpart, following the same progression; draw code from it when revising, and keep the two in
+step. The Scala comparison rests on
+[implicit-parameters](../../related-work/implicit-parameters.md). The series follows the tutorial
+playbook in [formats.md](../../communication-strategy/formats.md) for the working developer in
+[readers.md](../../communication-strategy/readers.md).
 
 ## Where it diverges from CGP v0.8.0
 
@@ -142,29 +143,29 @@ Checking and `cargo-cgp` are covered by `checking.md`. Two smaller points:
 
 ## Maintaining it
 
-**The author wrote the index, Context-Generic Functions, and Static Dispatch, so their content and
-examples stay as written.** A revision to them is minor: front matter, the name in the opening, a
-short note such as Static Dispatch's on the idiomatic provider form, or a correction of a typo, link,
-or stale fact. Each carries a written `title` and `description`, with a `sidebar_label` keeping the
-heading's text, and names Context-Generic Programming where it first mentions the project. An agent
-wrote Checking and Debugging, which takes ordinary revisions.
+The author wrote the index, Context-Generic Functions, and Static Dispatch, so their content and
+examples stay as written. A revision to them is minor: front matter, the name in the opening, a
+short note such as Static Dispatch's on the idiomatic provider form, or a correction of a typo,
+link, or stale fact. Each carries a written `title` and `description`, with a `sidebar_label`
+keeping the heading's text, and names Context-Generic Programming where it first mentions the
+project. An agent wrote Checking and Debugging, which takes ordinary revisions.
 
-**Preserve the two orderings above all**; they make the series work, and they are what an unwary
+Preserve the two orderings above all; they make the series work, and they are what an unwary
 addition breaks.
 
-**The series is sequential, and Checking and Debugging depends on it.** Its code blocks are fragments
-of the program Static Dispatch ends with, and the line numbers in its quoted errors refer to that file,
-which the page says in its opening. The [tutorial guide](../writing-guides/tutorial.md) asks tutorials
-to stand alone; this series does not. The index describes all three tutorials, and Static Dispatch
-routes forward to Checking and Debugging, whose summary routes on to the
-[storage-backend tutorial](storage-backend.md) for the same constructs on an application context.
+The series is sequential, and Checking and Debugging depends on it. Its code blocks are fragments of
+the program Static Dispatch ends with, and the line numbers in its quoted errors refer to that file,
+which the page says in its opening. The [tutorial guide](../writing-guides/tutorial.md) asks
+tutorials to stand alone; this series does not. The index describes all three tutorials, and Static
+Dispatch routes forward to Checking and Debugging, whose summary routes on to the [storage-backend
+tutorial](storage-backend.md) for the same constructs on an application context.
 
-**Checking and Debugging's diagnostics are quoted output.** A revision that changes its program re-runs
-all three rather than editing the text: `cargo check` at the call site, `cargo check` with the assertion,
-and `cargo cgp check`. The program and the mis-wired fixture are in the website's `example-code` crate,
-at `tests/tutorials/` and `tests/compile_fail/tutorials/`, so the checked error is pinned by a blessed
-`.stderr`; rustc abbreviates the `Chars` list differently by invocation, so the quote matches the pinned
-fixture rather than any one local run.
+Checking and Debugging's diagnostics are quoted output. A revision that changes its program re-runs
+all three rather than editing the text: `cargo check` at the call site, `cargo check` with the
+assertion, and `cargo cgp check`. The program and the mis-wired fixture are in the website's
+`example-code` crate, at `tests/tutorials/` and `tests/compile_fail/tutorials/`, so the checked
+error is pinned by a blessed `.stderr`; rustc abbreviates the `Chars` list differently by
+invocation, so the quote matches the pinned fixture rather than any one local run.
 
 **A further tutorial on namespaces**, drawn from the
 [social media app example](../../examples/social-media-app.md), is the natural next step. Namespaces

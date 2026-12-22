@@ -2,8 +2,7 @@
 
 A CGP tutorial gets a reader to a working program and one durable idea, in a single sitting, without
 asking them to hold anything they have not been shown. The tutorials are the site's only maintained,
-sequenced teaching material, so they are the highest-value pages to keep current and the first place
-to route a newcomer.
+sequenced teaching material, so newcomers are routed to them first.
 
 - **URL**: <https://contextgeneric.dev/docs/tutorials/>
 - **Source**: [docs/tutorials/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/tutorials)
@@ -24,13 +23,13 @@ another is finished. It restates the little it needs, such as the prelude import
 context struct, so every tutorial is an entry point for a reader arriving from a search, a forum
 reply, or an agent's suggestion.
 
-**Title a tutorial for what the reader will have done, not for the construct it introduces**: "Swap
-an implementation per context" over "Using `#[cgp_component]`". Naming by construct turns the
-section into a reference index.
+Title a tutorial for what the reader will have done, not for the construct it introduces: "Swap an
+implementation per context" over "Using `#[cgp_component]`". Naming by construct turns the section
+into a reference index.
 
-**Its opening paragraph names Context-Generic Programming** once, beside a plain description and
-linked to the Introduction, and where the outcome is a choice of implementation, relates a short
-form of the tag line to it, per the [naming
+Its opening paragraph names Context-Generic Programming once, beside a plain description and linked
+to the Introduction, and where the outcome is a choice of implementation, relates a short form of
+the tag line to it, per the [naming
 rule](../../communication-strategy/messaging.md#the-naming-rule). Its front matter carries a written
 `description`, and `docs/tutorials/_category_.json`'s `description` carries the name for the
 generated index.
@@ -65,13 +64,13 @@ Three rules keep the registers apart:
   balance-and-transfer API, and link out to the details as we go".
 - **Make the two discoverable from each other.**
 
-**A Projects example page is the applied register's narrower use outside this section**, per
+A Projects example page is the applied register's narrower use outside this section, per
 [project.md](project.md#the-example-page): it walks through a program a project already ships and
 links here for the construction, while a tutorial is independent, named for an outcome, and builds
 its program step by step. An applied tutorial whose scenario a project also ships ends by linking
 that project's example page.
 
-**Applied tutorials draw their scenarios from [examples/](../../examples/README.md)**, the verified
+Applied tutorials draw their scenarios from [examples/](../../examples/README.md), the verified
 end-to-end programs, such as the [money-transfer API](../../examples/money-transfer-api.md), the
 [social media app](../../examples/social-media-app.md), the [shell-scripting
 DSL](../../examples/shell-scripting-dsl.md), and the [configured
@@ -102,29 +101,29 @@ Six obligations hold in both registers:
 
 ## Showing the mechanism
 
-**A first-principles tutorial shows the plain Rust that each construct stands for,** in a clearly
-marked section that is optional to read and not optional to write. A Rust programmer's first
-question about a macro is what it generated and what it costs, and the first compile error asks the
-same question without a guide, as
-[evidence.md](../../communication-strategy/evidence.md#cgps-reception) records. An applied tutorial
-has no such section, and links the tutorial or the Concepts page that does.
+A first-principles tutorial shows the plain Rust that each construct stands for, in a clearly marked
+section that is optional to read and not optional to write. A Rust programmer's first question about
+a macro is what it generated and what it costs, and the first compile error asks the same question
+without a guide, as [evidence.md](../../communication-strategy/evidence.md#cgps-reception) records.
+The section stops at the plain Rust, without `IsProviderFor`, the generated blanket impls, or a
+`Symbol<…>` list. An applied tutorial has no such section, and links the tutorial or the Concepts
+page that does.
 
-**Abstraction is allowed where it is the subject,** as in "this is what lets two contexts choose
+Abstraction is allowed where it is the subject, as in "this is what lets two contexts choose
 differently". A construct's motivation is never optional, because a construct shown without its
 problem reads as ceremony.
 
 ## The two orderings
 
-Two orderings do most of the teaching, and an unwary addition breaks them more easily than anything
-else; the [area-calculation teaching contract](../tutorials/area-calculation.md) exists to protect
-them.
+Two orderings do most of the teaching, and an addition can break them without looking wrong. The
+[area-calculation teaching contract](../tutorials/area-calculation.md) protects both.
 
-**The problem always precedes the construct.** Every step opens with code that is unsatisfactory for
-a stated reason, and the construct arrives as the fix, including a compiler error shown before the
+The problem always precedes the construct. Every step opens with code that is unsatisfactory for a
+stated reason, and the construct arrives as the fix, including a compiler error shown before the
 construct that resolves it. A reader who has felt each problem forgives the machinery.
 
-**The explicit form always precedes the sugar.** Providers are called by name before any wiring
-exists, the consumer trait is implemented by hand before `delegate_components!` replaces it, and the
+The explicit form always precedes the sugar. Providers are called by name before any wiring exists,
+the consumer trait is implemented by hand before `delegate_components!` replaces it, and the
 plain-Rust blanket impl is shown before `#[cgp_fn]` is trusted, so the sugar reads as an
 abbreviation of something the reader has written.
 
@@ -133,8 +132,8 @@ form, because that is what the reader would write, and links the tutorial that d
 
 ## Constructs and their order
 
-**Introduce constructs in the order the [prerequisite
-ladder](../../communication-strategy/readers.md#the-comprehension-barriers) allows.** Lead with the
+Introduce constructs in the order the [prerequisite
+ladder](../../communication-strategy/readers.md#the-comprehension-barriers) allows. Lead with the
 forms that show no generics and no traits: [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md) with
 [`#[implicit]`](../../cgp/reference/attributes/implicit.md) arguments and
 [`#[derive(HasField)]`](../../cgp/reference/derives/derive_has_field.md), which give a working
@@ -145,7 +144,7 @@ a trait. Then, when a second implementation is genuinely needed,
 [`delegate_components!`](../../cgp/reference/macros/delegate_components.md), and only after that the
 higher-order and abstract-type constructs.
 
-**Three constructs never appear in introductory material**: the inside-out
+Three constructs never appear in introductory material: the inside-out
 [`#[cgp_provider]`](../../cgp/reference/macros/cgp_provider.md) shape, which forces the reader to
 hold an inversion of `self`, and
 [`DelegateComponent`](../../cgp/reference/traits/delegate_component.md) and
@@ -153,8 +152,8 @@ hold an inversion of `self`, and
 model. Describe the wiring table with a plain analogy, such as a lookup table, and say it is
 resolved at compile time and compiles away, which doubles as the zero-cost reassurance.
 
-**Every tutorial writes the modern idioms the [guides](../../cgp/guides/README.md) teach**, because
-a tutorial is where a reader forms habits: `#[cgp_impl]` with the header `impl Trait` and no
+Every tutorial writes the modern idioms the [guides](../../cgp/guides/README.md) teach, because a
+tutorial is where a reader forms habits: `#[cgp_impl]` with the header `impl Trait` and no
 `for Context`, an `#[implicit]` argument rather than a getter trait declared only to read a field,
 `#[uses]` rather than a hand-written `where Self:` bound, `#[use_type]` rather than a supertrait
 plus `Self::Type`, the `open` statement rather than a `UseDelegate` table, and `#[handle_error]` and
@@ -169,11 +168,11 @@ form the explanation.
 
 ### Say which shape the tutorial's example is in
 
-**Every tutorial states, in its own internal document, which of CGP's three shapes its running
-example uses**, and a tutorial that crosses from one to another says so in the prose. A **value
-context**, the thing being greeted or measured, suits a first tutorial because the reader can see
-and hold it, but most CGP code wires an **environmental context**: a type standing for the
-application, with operations about the application rather than about data.
+Every tutorial states, in its own internal document, which of CGP's three shapes its running example
+uses, and a tutorial that crosses from one to another says so in the prose. A **value context**, the
+thing being greeted or measured, suits a first tutorial because the reader can see and hold it, but
+most CGP code wires an **environmental context**: a type standing for the application, with
+operations about the application rather than about data.
 
 **The obligation is narrow.** An introductory tutorial need not teach the qualifiers or use the
 words, but must not let a reader generalize from a value context and then meet an application
@@ -184,17 +183,17 @@ a database pool and some are an empty `struct App;`. The vocabulary is in
 [vocabulary.md](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target), and
 the underlying account in the [modularity hierarchy](../../cgp/concepts/modularity-hierarchy.md).
 
-**This is why the applied tutorial comes second in the section rather than last.** A reader's first
-two contacts with CGP, the front page's hero block and Hello World, both wire a value context, so
+This is why the applied tutorial comes second in the section rather than last. A reader's first two
+contacts with CGP, the front page's hero block and Hello World, both wire a value context, so
 placing the naturally environmental applied tutorial directly after Hello World shows the common
 shape before the reader's habits form. The order is fixed in
-[information-architecture.md](../information-architecture.md#the-sections), and the
-trade it pays for is in the [front page's record](../pages/front-page.md#the-example).
+[information-architecture.md](../information-architecture.md#the-sections), and the trade it pays
+for is in the [front page's record](../pages/front-page.md#the-example).
 
 ## Errors, checking, and the tooling
 
-**Every tutorial that wires a context teaches that wiring is lazy, and shows a failure before the
-reader causes one.** A reader who mis-wires unwarned meets a wall of generated types at a call site,
+Every tutorial that wires a context teaches that wiring is lazy, and shows a failure before the
+reader causes one. A reader who mis-wires unwarned meets a wall of generated types at a call site,
 with no idea that [`check_components!`](../../cgp/reference/macros/check_components.md) or
 [`cargo-cgp`](../../cgp/reference/cargo-cgp.md) exists. The obligation has three parts:
 

@@ -59,7 +59,7 @@ provider traits*, and *Modularity Hierarchy*.
 
 ## Turning a concept document into an explanation page
 
-**A concept document is a rewrite source, not a copy source.** It is written for an agent that has
+A concept document is a rewrite source, not a copy source. It is written for an agent that has
 loaded the `/cgp` skill, so it uses "provider trait", "impl-side dependency", and `IsProviderFor` as
 known vocabulary. Three transformations make it public:
 
@@ -78,9 +78,9 @@ the project.
 
 ## The page shape
 
-**Open with the concept, its purpose, and the page's scope**, any example supporting that purpose.
-The opening paragraph names **Context-Generic Programming** once beside a plain description and
-links the Introduction. Where the concept concerns choosing an implementation, as coherence, the
+Open with the concept, its purpose, and the page's scope, any example supporting that purpose. The
+opening paragraph names **Context-Generic Programming** once beside a plain description and links
+the Introduction. Where the concept concerns choosing an implementation, as coherence, the
 consumer/provider split, and wiring do, it relates a short form of the tag line, as in "CGP extends
 Rust with pluggable trait implementations, and Rust's coherence rules are why that needs more than
 an ordinary impl"; otherwise, as with the `Send`-bound workaround, it leaves the line out, per the
@@ -89,12 +89,12 @@ written `description` and a problem-oriented `title` in the reader's words, per
 [formats.md](../../communication-strategy/formats.md#titles-first-lines-and-search), written in the
 same edit as the opening.
 
-**Develop the idea in as many sections as it takes**, under the argument's own headings.
+Develop the idea in as many sections as it takes, under the argument's own headings.
 
-**Close with *What it costs*, where the idea has a specific cost or limit, then *Where to go
-next*.** *What it costs* names that cost or where the idea stops applying, without restating CGP's
-general costs, and a page whose idea has none leaves the section out. *Where to go next* routes to
-the neighbouring concept, the tutorial that puts the idea to work, and the reference pages for its
+Close with *What it costs*, where the idea has a specific cost or limit, then *Where to go next*.
+*What it costs* names that cost or where the idea stops applying, without restating CGP's general
+costs, and a page whose idea has none leaves the section out. *Where to go next* routes to the
+neighbouring concept, the tutorial that puts the idea to work, and the reference pages for its
 constructs; where a [Projects](project.md) example page shows the idea in a running program, the
 list ends with it, labelled *In practice:*, as a comparison is labelled *Comparison:*, once that
 page is published. A blog post that develops the page's argument is labelled *Blog post:*.

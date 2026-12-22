@@ -14,8 +14,8 @@ readers by question to the maintained pages.
 
 ## The page's job
 
-**The page decides where most readers of the documentation go.** Its reader clicked *Docs* and wants
-to know what CGP is and which page answers their question. It follows the [orientation
+The page decides where most readers of the documentation go. Its reader clicked *Docs* and wants to
+know what CGP is and which page answers their question. It follows the [orientation
 guide](../writing-guides/orientation.md), and has these parts:
 
 - **The definition:** the tag line whole, what it lets a reader do, and the reassurance that CGP is

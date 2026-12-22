@@ -9,8 +9,8 @@ rank.
 
 ## What was measured
 
-**The data is a Google Search Console performance export for 2025-09-19 to 2026-09-18**, Web search,
-for a domain property that includes `patterns.contextgeneric.dev` and the `www` host. The raw export
+The data is a Google Search Console performance export for 2025-09-19 to 2026-09-18, Web search, for
+a domain property that includes `patterns.contextgeneric.dev` and the `www` host. The raw export
 stays out of this repository under the rule in
 [readers.md](../communication-strategy/readers.md#keeping-the-model-observed). Two limits apply:
 
@@ -30,8 +30,8 @@ contradicts all three.
 
 ## Impressions and clicks
 
-**The property drew 121,685 impressions and 970 clicks over twelve months, a click-through rate of
-0.80%.** May 2026 alone contributed 40,568 impressions at 0.21% and position 17.1, Google briefly
+The property drew 121,685 impressions and 970 clicks over twelve months, a click-through rate of
+0.80%. May 2026 alone contributed 40,568 impressions at 0.21% and position 17.1, Google briefly
 showing the site for queries it does not answer. **Excluding May, the year runs at 1.09%** (886
 clicks against 81,117 impressions), and 1.09% is the baseline the work is measured against. Average
 position was 13.07 on desktop, which carries 110,290 impressions, and 8.22 on mobile.
@@ -54,10 +54,10 @@ blanket-implementations chapter (237) are 55% of the Pages table's 980.
 
 ## Stale pages that rank
 
-**The blog is 61 of the 110 pages with impressions, 90,978 of the impressions, and 336 of the
-clicks; the whole `docs/` tree is 19 pages, 2,624 impressions, and 18 clicks.** The four
-extensible-datatypes posts alone carry 41,746 impressions, and every one predates `#[cgp_impl]`,
-`#[implicit]`, and the `open` statement, so here search success does harm;
+The blog is 61 of the 110 pages with impressions, 90,978 of the impressions, and 336 of the clicks;
+the whole `docs/` tree is 19 pages, 2,624 impressions, and 18 clicks. The four extensible-datatypes
+posts alone carry 41,746 impressions, and every one predates `#[cgp_impl]`, `#[implicit]`, and the
+`open` statement, so here search success does harm;
 [blog/README.md](blog/README.md#reading-the-drift-at-a-glance) records the drift. The
 [Introduction](pages/introduction.md) warns that older posts describe earlier releases, but a reader
 from a search result may never pass through the Introduction, since [most readers do not arrive at
@@ -65,24 +65,24 @@ the homepage](information-architecture.md#where-readers-arrive).
 
 ## The name and the acronym
 
-**The site ranks first for its own name, which has almost no volume**: *context generic programming*
-at position 1.1 and 46.6%, *cgp rust* at 1.3 and 37.5%, 112 impressions together in a year against
-805 for *rust blanket implementation* alone. **The acronym is a different product's**: *cgp* drew
-736 impressions and no clicks at position 12.0, and queries containing it total 1,698 impressions at
+The site ranks first for its own name, which has almost no volume: *context generic programming* at
+position 1.1 and 46.6%, *cgp rust* at 1.3 and 37.5%, 112 impressions together in a year against 805
+for *rust blanket implementation* alone. **The acronym is a different product's**: *cgp* drew 736
+impressions and no clicks at position 12.0, and queries containing it total 1,698 impressions at
 1.4%, against 16.7% for the full term, because *cgp zero* and similar queries look for another CGP.
 
-**The site title is `CGP — Context-Generic Programming`, at the author's decision**, so every page
+The site title is `CGP — Context-Generic Programming`, at the author's decision, so every page
 renders as `{Page} | CGP — Context-Generic Programming`, with the acronym where truncation leaves
 it. It lets a reader who searched *cgp rust* see the term they typed.
 
-**Roughly 2,900 impressions a year go to queries the site cannot serve**, such as *generic
-programming* (970 impressions, one click), *v0*, *implicit*, *serde*, and *rust context*, so the
-impression total overstates the site's reach.
+Roughly 2,900 impressions a year go to queries the site cannot serve, such as *generic programming*
+(970 impressions, one click), *v0*, *implicit*, *serde*, and *rust context*, so the impression total
+overstates the site's reach.
 
 ## High-intent queries
 
-**The site appears for the vocabulary the strategy targets, at good positions, and converts none of
-it**: *rust coherence* drew 24 impressions and no clicks at position 8.0, and *rust conflicting
+The site appears for the vocabulary the strategy targets, at good positions, and converts none of
+it: *rust coherence* drew 24 impressions and no clicks at position 8.0, and *rust conflicting
 implementations of trait*, *rust trait orphan rule*, and *rust dependency injection* are the same. A
 small count means the query is rare or the site ranks too low to be seen; the export cannot say
 which. The pages that answer them, `/docs/concepts/coherence/` and `/docs/reference/`, went live on
@@ -96,8 +96,8 @@ The features' query families, with the volume the export shows.
 - **Blanket implementation and extension trait:** 1,781 impressions a year at positions 4 to 5.
 - **The other four families:** not ranking when the export was taken.
 
-**The blanket-implementation family is the proven one**: six variants total 1,781 impressions and
-106 clicks at positions 4.0 to 5.1. The Concepts page and the glossary entry inherit it rather than
+The blanket-implementation family is the proven one: six variants total 1,781 impressions and 106
+clicks at positions 4.0 to 5.1. The Concepts page and the glossary entry inherit it rather than
 compete with the book for it. Three more families have owners: **the orphan rule and the newtype
 dance** belong to `docs/concepts/coherence`; **the comparison vocabulary** (type classes, ML
 modules, implicit parameters, algebraic effects, policy-based design) to the comparison pages; and
@@ -115,30 +115,37 @@ index of the [Hypershell project section](projects/hypershell.md).
   2,019. A standalone "what is a blanket implementation" page would re-teach Rust, which the
   [reference guide](writing-guides/reference.md#linking) rules out, and break the [Concepts
   section's one-to-one mirroring](pages/concepts.md).
-- **Domain-specific languages (20 queries, 1,432 impressions, 36 clicks, position 7.7) have a page
-  planned, and it should come sooner.** The Hypershell post wins *rust dsl* and converts at 3.2%,
-  but *shell scripting vs rust* and its variants, 293 impressions, earn no clicks. That is the
-  strongest evidence for writing the [Hypershell section](projects/hypershell.md) first among the
+- **Domain-specific languages (20 queries, 1,432 impressions, 36 clicks, position 7.7) have a
+  published index and a comparison still to write.** The Hypershell post wins *rust dsl* and
+  converts at 3.2%, but *shell scripting vs rust* and its variants, 293 impressions, earn no clicks.
+  That supports writing the rest of the [Hypershell section](projects/hypershell.md) first among the
   libraries, with its comparison with shell scripts.
 - **The context cluster is a watch item, not a page.** *rust context* draws 453 impressions at
   position 7.1 and 0.44%, for readers the export cannot identify; only *rust context pattern* (11
   impressions, 3 clicks, position 4.0) suggests CGP is relevant. Decide at the next export.
 
-**Nothing else in the data supports a page**: the serde, comparison-vocabulary, provider-pattern,
-and macro clusters sit at positions 24 to 36 with no clicks, partly because the pages that answer
-them were unpublished when the export was taken.
+Nothing else in the data supports a page: the serde, comparison-vocabulary, provider-pattern, and
+macro clusters sit at positions 24 to 36 with no clicks, partly because the pages that answer them
+were unpublished when the export was taken.
 
 ## The patterns book
 
-**The book earns 308 clicks from 19 pages; the main site earns 672 from 91.** Its
-blanket-implementations chapter, at 12,232 impressions, 237 clicks, and position 6.8, is the most
-successful page in the property. [patterns-book.md](patterns-book.md) holds its record and plan.
-Three consequences follow:
+The book earns 308 clicks from 19 pages, and the main site earns 672 from 91. One chapter earns 77%
+of the book's clicks:
+
+| Chapter | Impressions | Clicks | CTR | Position |
+|---|---|---|---|---|
+| `blanket-implementations.html` | 12,232 | 237 | 1.94% | 6.8 |
+| `(index)`, the introduction | 1,809 | 27 | 1.49% | 7.2 |
+| `provider-traits.html` | 2,351 | 20 | 0.85% | 12.4 |
+| `provider.html` | 330 | 6 | 1.82% | 12.3 |
+| every other chapter | 9,000 approx. | 18 total | — | 9–21 |
+
+[patterns-book.md](patterns-book.md) holds the book's record and plan. Three consequences follow:
 
 - **Do not redirect it or fold it into the site.** It works, and no page would inherit its readers.
 - **Link it forward.** Its blanket-implementations chapter offers the current page for the same
-  idea, B-1 in [patterns-book.md](patterns-book.md#changes-left), the cheapest high-value link
-  available.
+  idea, B-1 in [patterns-book.md](patterns-book.md#changes-left).
 - **Read it as evidence about titles.** A chapter called *Blanket Implementations* wins *rust
   blanket implementation*.
 
@@ -149,12 +156,12 @@ older site, appears for the full term; what happens to it is
 
 ## What good would look like
 
-**The name and the blanket-implementation family already rank, so the targets are about being
-chosen.** Each is an outcome a later export can confirm:
+The name and the blanket-implementation family already rank, so the targets are about being chosen.
+Each is an outcome a later export can confirm:
 
-- **Click-through rate rises from 1.09% toward the front page's 3.9%** at unchanged position. This
-  is the single measurable target, and it needs no ranking change.
-- **The `docs/` tree stops being a rounding error**, from eighteen clicks a year against the blog's
+- **Click-through rate rises from 1.09% toward the front page's 3.9%** at unchanged position. It
+  needs no ranking change.
+- **The `docs/` tree earns a visible share of the clicks**, from eighteen a year against the blog's
   336.
 - **A reader searching the problem rather than the project** (conflicting implementations, `E0119`,
   compile-time dependency injection, a foreign trait for a foreign type) **finds a page that answers
@@ -168,11 +175,11 @@ unmeasured search claims binds the rest.
 
 ## Measurement
 
-**Search Console is in place, and it is not analytics**: it places no script on the site, sees no
+Search Console is in place, and it is not analytics: it places no script on the site, sees no
 visitor, and reports only what Google knows about its own index, so the stock-Docusaurus policy is
-untouched. [evidence.md](../communication-strategy/evidence.md#search-demand) summarizes the export
-for the communication strategy. Bing Webmaster Tools works the same way, is not set up, and would be
-the only view of Bing and the engines built on its index.
+untouched. [evidence.md](../communication-strategy/evidence.md#search-demand) takes the vocabulary
+findings from here for the communication strategy. Bing Webmaster Tools works the same way, is not
+set up, and would be the only view of Bing and the engines built on its index.
 
 Four signals are worth watching, each tied to a target in
 [What good would look like](#what-good-would-look-like):
@@ -184,20 +191,19 @@ Four signals are worth watching, each tied to a target in
   injection), at zero against 41 impressions.
 - **Whether the dead URLs stop appearing**, now that the stubs are live.
 
-**The baseline is a period that ends on 2026-11-17, the day before the relaunch merged**, because a
-before-and-after taken across the merge cannot be attributed. Search Console exports a past date
+The baseline is a period that ends on 2026-11-17, the day before the documentation went live,
+because a comparison taken across that day cannot be attributed. Search Console exports a past date
 range, as the [twelve-month export](#what-was-measured) shows, so the baseline can be taken after
 the merge: keep the raw files outside this repository, and summarize the change here. **Every
-declared URL took the trailing-slash form on 2026-11-18**, the relaunch's day, so a comparison
-splits there too.
+declared URL took the trailing-slash form on 2026-11-18** as well.
 
-**IndexNow tells Bing and the engines sharing its index which pages changed**, through a key file at
-the site root and the website's `scripts/indexnow/submit.py`, as
-[site.md](site.md#how-the-site-is-built) records. That matters because
-[Kagi builds its results](https://help.kagi.com/kagi/search-details/search-sources.html) from its own
-crawler plus the major providers. The relaunch sent every sitemap URL and redirect stub once, on
-2026-11-18; after that, a release sends only the pages it changed. An accepted submission means the
-engines received the URLs, not that they indexed them.
+IndexNow tells Bing and the engines sharing its index which pages changed, through a key file at the
+site root and the website's `scripts/indexnow/submit.py`, as
+[site.md](site.md#how-the-site-is-built) records. That matters because [Kagi builds its
+results](https://help.kagi.com/kagi/search-details/search-sources.html) from its own crawler plus
+the major providers. Every sitemap URL and redirect stub was sent once, on 2026-11-18, so a release
+sends only the pages it changed. An accepted submission means the engines received the URLs, not
+that they indexed them.
 
 ### Repeating the hand check
 
@@ -217,9 +223,9 @@ bots. Google's
 [guidance on generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 states that Google Search does not use it, and no major model provider has committed to reading it.
 
-**So the case for one is agent convenience, not visibility**: a cheap map of the site's sections for
-an agent already there. If it is published, it is generated from the sidebar, links only public
-pages, is advertised nowhere, and is never presented as a ranking technique.
+So the case for one is agent convenience, not visibility: a cheap map of the site's sections for an
+agent already there. If it is published, it is generated from the sidebar, links only public pages,
+is advertised nowhere, and is never presented as a ranking technique.
 
 ## Checks not worth acting on
 
@@ -235,8 +241,8 @@ Three things were examined and deliberately left alone:
 
 ## The projects' metadata on GitHub
 
-**The repository settings name the project, read on GitHub on 2026-11-18.** The eight repositories
-the release announces each describe themselves with the full name, Context-Generic Programming:
+The repository settings name the project, read on GitHub on 2026-11-18. The eight repositories the
+release announces each describe themselves with the full name, Context-Generic Programming:
 
 - **The `cgp` repository's description is the settled tag line**, after the name. Neither the
   description nor the topics use "modular", which

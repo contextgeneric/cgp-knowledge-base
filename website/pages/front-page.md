@@ -18,20 +18,20 @@ that routes each reader onward.
 
 ## The page's job
 
-**A reader leaves able to say what CGP does and why it might matter to them.** A reader who can tell
-a colleague that "it lets one trait have several implementations and each type picks one, resolved
-at compile time" has been served even without a click. The page therefore explains with prose and
-code, and it stops before teaching: it never tells the reader what to type. Each selling point
-answers a question that the reader has just met.
+A reader leaves able to say what CGP does and why it might matter to them. A reader who can tell a
+colleague that "it lets one trait have several implementations and each type picks one, resolved at
+compile time" has been served even without a click. The page therefore explains with prose and code,
+and it stops before teaching: it never tells the reader what to type. Each selling point answers a
+question that the reader has just met.
 
-**The page has two tiers, because its two readers differ in patience.** The first screen stands
-alone, since [most viewing time](https://www.nngroup.com/articles/scrolling-and-attention/) goes to
-it, and nothing in it depends on the text below. Below it, a bounded essay runs from the constraint
-to the payoff to the cost, for a reader who wants the argument.
+The page has two tiers, because its two readers differ in patience. The first screen stands alone,
+since [most viewing time](https://www.nngroup.com/articles/scrolling-and-attention/) goes to it, and
+nothing in it depends on the text below. Below it, a bounded essay runs from the constraint to the
+payoff to the cost, for a reader who wants the argument.
 
-**Downsides follow the page's two rows of the
-[tone table](../../communication-strategy/messaging.md#tone-and-costs-by-surface).** The hero states
-none. The cost section gives the full account, and it is the only place on the site that states the
+Downsides follow the page's two rows of the [tone
+table](../../communication-strategy/messaging.md#tone-and-costs-by-surface). The hero states none.
+The cost section gives the full account, and it is the only place on the site that states the
 project's maturity.
 
 ### The first screen
@@ -87,17 +87,17 @@ and stops:
    helping build it. It is the only section with more than two links, and each card gives its reason
    as a complete sentence.
 
-**A section that wants a second code block, a second example, or a paragraph of mechanism has
-outgrown the page.** Move that material to the page that owns it, and keep a paragraph and a link.
-The maturity statement alone never moves. The pages that take the rest are [*Bypassing
+A section that wants a second code block, a second example, or a paragraph of mechanism has outgrown
+the page. Move that material to the page that owns it, and keep a paragraph and a link. The maturity
+statement alone never moves. The pages that take the rest are [*Bypassing
 coherence*](concepts.md#bypassing-coherence), [*Consumer and provider
 traits*](concepts.md#consumer-and-provider-traits) with *Impl-side dependencies*, [*Modularity
 Hierarchy*](concepts.md#modularity-hierarchy), and the [Overview](overview.md).
 
 ## The example
 
-**The example is a trait that the snippet defines, implemented twice over two ordinary Rust bounds
-that overlap, then wired per type.** It is `CanEncode` over `Display` and `AsRef<[u8]>`, with the
+The example is a trait that the snippet defines, implemented twice over two ordinary Rust bounds
+that overlap, then wired per type. It is `CanEncode` over `Display` and `AsRef<[u8]>`, with the
 providers `EncodeAsText` and `EncodeAsBytes`, and wiring for `u64`, `String`, and `Vec<u8>`.
 
 The example is a value context whose component targets `Self`, since `u64`, `String`, and `Vec<u8>`

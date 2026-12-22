@@ -82,24 +82,24 @@ type's encoding, and two applications encode the same value differently by a few
 Serde would need a wrapper or a fork. It also shows a type serialized with no serialization derive,
 and a deserializer drawing a service, an arena, from its context.
 
-**The section serves the evaluator first**, so the index opens on the two-application result, and the
-comparison and the limitations page are as prominent as the examples. The section answers no measured
-search demand, per [seo.md](../seo.md), so the index is written for a reader arriving from the section
-index or a link. Every context is environmental and every component parameter-targeted, which the
-first example page says beside the code, since a reader arriving from Serde expects the value to be
-`Self`.
+The section serves the evaluator first, so the index opens on the two-application result, and the
+comparison and the limitations page are as prominent as the examples. The section answers no
+measured search demand, per [seo.md](../seo.md), so the index is written for a reader arriving from
+the section index or a link. Every context is environmental and every component parameter-targeted,
+which the first example page says beside the code, since a reader arriving from Serde expects the
+value to be `Self`.
 
-**The index says on its first screen that cgp-serde is a proof of concept**, and states its scope in a
-Serde user's terms: it replaces Serde's per-type implementations while keeping Serde's data model and
-formats, and its generic providers cover structs with named fields, enums whose variants each hold one
-value, and types that already implement Serde's traits. It does not list the features it lacks, and
-it works for a reader who reads nothing else.
+The index says on its first screen that cgp-serde is a proof of concept, and states its scope in a
+Serde user's terms: it replaces Serde's per-type implementations while keeping Serde's data model
+and formats, and its generic providers cover structs with named fields, enums whose variants each
+hold one value, and types that already implement Serde's traits. It does not list the features it
+lacks, and it works for a reader who reads nothing else.
 
-**The examples are the `cgp-serde-examples` crate's Cargo example targets**, the repository's only
+The examples are the `cgp-serde-examples` crate's Cargo example targets, the repository's only
 runnable programs; the tests in `cgp-serde-tests` get no pages.
 
-**`serde-comparison.md` must keep its *When plain Serde is the better choice* section**, since the
-page is the evaluator's destination from the index.
+`serde-comparison.md` must keep its *When plain Serde is the better choice* section, since the page
+is the evaluator's destination from the index.
 
 ## The pages still to write
 
@@ -115,9 +115,9 @@ page is the evaluator's destination from the index.
 
 ### Code prerequisites
 
-**The repository needs these changes, each recorded in the project's
-[missing features](../../projects/cgp-serde/issues.md#missing-features) and
-[housekeeping](../../projects/cgp-serde/issues.md#housekeeping):**
+The repository needs these changes, each recorded in the project's [missing
+features](../../projects/cgp-serde/issues.md#missing-features) and
+[housekeeping](../../projects/cgp-serde/issues.md#housekeeping):
 
 - **Drop the three `#[derive_delegate(UseDelegate<…>)]` attributes** on the two serialization
   components and on `HasArena`, since their pages show each definition. Every context on the branch
@@ -134,7 +134,7 @@ page is the evaluator's destination from the index.
 
 ### Release conditions
 
-**cgp-serde 0.3.0, built on `cgp` 0.8.0, is the release the pages install.** The pages' source links
+cgp-serde 0.3.0, built on `cgp` 0.8.0, is the release the pages install. The pages' source links
 read the repository's `main`, which holds the code the pages describe.
 
 ## The source post

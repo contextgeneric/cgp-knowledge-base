@@ -15,8 +15,8 @@ of the thing they need.
 
 ## The canonical reference
 
-**The site reference is the canonical place to look a construct up, complete enough that a reader
-never needs docs.rs.** CGP's constructs are procedural macros, and rustdoc cannot show what a reader
+The site reference is the canonical place to look a construct up, complete enough that a reader
+never needs docs.rs. CGP's constructs are procedural macros, and rustdoc cannot show what a reader
 needs: the trait pair a macro generates, the wiring it joins, and the code it desugars to. The
 crate's [docs.rs](https://docs.rs/cgp) entry has also never been filled in. So only the Resources
 index links it; a page never defers to rustdoc for anything a reader needs; and a construct that
@@ -25,11 +25,10 @@ records the surface.
 
 ## Adding or updating a page
 
-**The internal document under `cgp/reference/` is the source of truth.** A change to a macro updates
-the code, the internal document, and the public page, in that order and in the same change. A page
-may simplify or reorder its document but never knows more, so check a detail that only the page
-carries against the source and add it to the document. A page differs from its document in four
-ways:
+The internal document under `cgp/reference/` is the source of truth. A change to a macro updates the
+code, the internal document, and the public page, in that order and in the same change. A page may
+simplify or reorder its document but never knows more, so check a detail that only the page carries
+against the source and add it to the document. A page differs from its document in four ways:
 
 - **Its links** go to public pages, as [the replacement
   table](README.md#replacing-internal-links) gives.
@@ -40,14 +39,13 @@ ways:
 
 ## Granularity
 
-**Every publicly nameable macro, attribute, derive, trait, component, provider, and type gets its
-own page, and no page's title is a list of names.** A reader arrives knowing a name and wanting a
-URL, and one page per construct is what makes deep links from tutorials, project pages, and compiler
-errors possible. The rule covers a trait that only mirrors another (mutable, borrowed, or
-provider-side) and each member of a family: the seven builder traits get seven pages. The
-subdirectories mirror what a construct *is* (`macros/`, `attributes/`, `derives/`, `components/`,
-`providers/`, `traits/`, `types/`), as the internal [reference index](../../cgp/reference/README.md)
-explains.
+Every publicly nameable macro, attribute, derive, trait, component, provider, and type gets its own
+page, and no page's title is a list of names. A reader arrives knowing a name and wanting a URL, and
+one page per construct is what makes deep links from tutorials, project pages, and compiler errors
+possible. The rule covers a trait that only mirrors another (mutable, borrowed, or provider-side)
+and each member of a family: the seven builder traits get seven pages. The subdirectories mirror
+what a construct *is* (`macros/`, `attributes/`, `derives/`, `components/`, `providers/`, `traits/`,
+`types/`), as the internal [reference index](../../cgp/reference/README.md) explains.
 
 Two consequences follow:
 
@@ -83,14 +81,14 @@ The rule's edges:
 - **A construct documented inside another page moves to its own page** in the directory its kind
   belongs to.
 
-**Enumerate each group against the source when you port it,** rather than trusting a stub's title,
+Enumerate each group against the source when its pages change, rather than trusting a stub's title,
 and update the counts in [pages/reference.md](../pages/reference.md) and
 [information-architecture.md](../information-architecture.md) in the same change.
 
-**When a written page is split, change every link into it,** in `docs/reference/` and in the
-Concepts, which use another link form, and split its `example-code` file with it.
+When a written page is split, change every link into it, in `docs/reference/` and in the Concepts,
+which use another link form, and split its `example-code` file with it.
 
-**Two pages in the section document no construct:** the [compile-errors
+Two pages in the section document no construct: the [compile-errors
 page](../pages/compile-errors.md) and the [glossary](../pages/glossary.md). A reader looks each one
 up by a name they have, so both sit inside the reference, and each has its specification in its
 record. Every *Common mistakes* section links a class on the compile-errors page instead of
@@ -98,9 +96,9 @@ explaining it again.
 
 ## The layered page
 
-**Every reference page descends through the same six sections, in the same order, by reader level.**
-A beginner stops after *Overview* and *Usage*, a working developer reads to *When to use it*, and
-only an advanced reader continues into the machinery.
+Every reference page descends through the same six sections, in the same order, by reader level. A
+beginner stops after *Overview* and *Usage*, a working developer reads to *When to use it*, and only
+an advanced reader continues into the machinery.
 
 - **Overview:** one or two paragraphs readable after the first tutorial. State the problem before
   naming any mechanism, and gloss or link every term a newcomer lacks. The first paragraph names
@@ -110,7 +108,7 @@ only an advanced reader continues into the machinery.
   enables pluggable trait implementations in Rust, and `delegate_components!` is where a context
   picks them"; a type-level building block leaves it out, per the [naming
   rule](../../communication-strategy/messaging.md#the-naming-rule). This is the internal Purpose
-  section rewritten for a reader without the skill, and the section most often ported badly.
+  section rewritten for a reader without the skill.
 - **Usage:** every accepted form, each argument and option, and the defaults, from the internal
   Syntax section. The [coverage rule](README.md#layering-the-depth) makes it exhaustive: every form
   the parser accepts is here, rare, advanced, and legacy ones included. **Enumerate against the
@@ -159,13 +157,14 @@ Two groups vary the descent:
 
 The macro, attribute, and derive groups have no *Definition* section.
 
-## Conventions the port must follow
+## Page conventions
 
-These mechanics are settled; copy them rather than rediscover them.
+These mechanics are settled.
 
 **Front matter:** [seo.md](../seo.md#titles-and-descriptions) holds the rules for the `title` and
 the `description`. A page whose heading is a construct's name carries a `title` with the name first,
-then its job, under about 45 characters. Sidebar labels are plain text, so they carry no backticks.
+then its job, under about 45 characters. A page that covers two constructs names both and leaves the
+job out. Sidebar labels are plain text, so they carry no backticks.
 
 **Headings and admonitions:**
 
@@ -179,9 +178,8 @@ then its job, under about 45 characters. Sidebar labels are plain text, so they 
 
 **Glossing "context":** every page that uses the word above *Under the hood* glosses it on first
 use, because a reference page is read on its own. Use a gloss that
-[vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use) gives. This is the
-convention most easily dropped. `Product!`, `Sum!`, `Struct!`, `Enum!`, `Path!`, and
-`#[async_trait]` never use the word, so they need no gloss.
+[vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use) gives. `Product!`, `Sum!`,
+`Struct!`, `Enum!`, `Path!`, and `#[async_trait]` never use the word, so they need no gloss.
 
 **The provenance line** takes the wording for reference pages in
 [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#the-wording-by-page-kind), on a
@@ -202,7 +200,7 @@ written index as well.
 
 ## Generated machinery
 
-**A page for a construct a user never writes opens with a *Generated machinery* notice.** The macros
+A page for a construct a user never writes opens with a *Generated machinery* notice. The macros
 generate such a construct's impls and the library's recursions consume it, so a reader meets the
 name in an expansion or an error, and a page written like `#[cgp_impl]`'s reads as an instruction.
 
@@ -218,7 +216,7 @@ write*. The block says three things:
   Name the narrow case where a reader does write it (their own monad, a hand-written getter
   provider).
 
-**Do not let the notice contradict the page:** if *Usage* gives an import path and a bound, say the
+Do not let the notice contradict the page: if *Usage* gives an import path and a bound, say the
 construct is rarely reached, and why. **Do not apply it to a construct whose methods a reader
 calls**: `HasBuilder` and `ExtractField` are generated, but a reader calls `builder()` and
 `extract_field`. **A section that is entirely machinery says so once, in its overview:** the
@@ -257,10 +255,10 @@ explanation the [Hello World tutorial](../tutorials/hello-world.md) uses.
 
 ## The index and completeness
 
-**The category needs a written index page, not a generated list.** It opens with the handful of
-constructs a newcomer needs, then groups the rest by job, in the shape of the internal
-[reference index](../../cgp/reference/README.md), so a reader who does not yet know the construct's
-name can find it.
+The category needs a written index page, not a generated list. It opens with the handful of
+constructs a newcomer needs, then groups the rest by job, in the shape of the internal [reference
+index](../../cgp/reference/README.md), so a reader who does not yet know the construct's name can
+find it.
 
 **Completeness is an obligation:** every construct the `cgp` crate exports has a page or a named
 place in a consolidated one, and a construct added to the library gets its page and its entry in the
@@ -269,9 +267,8 @@ reference index in the same change as its internal document.
 ## Checking a draft
 
 - **Read only *Overview* and *Usage*** and ask whether a reader who has finished one tutorial knows
-  what the construct is and how to write it; porting breaks this most reliably.
+  what the construct is and how to write it.
 - **Count the forms against the parser** in `cgp-macro-core`: every branch has a place on the page.
-  A page covering most of a grammar is the normal, invisible failure.
 - **Ask whether a reader would ever type the construct's name;** if not, the page needs the
   *Generated machinery* notice (outside `types/`), and nothing below may contradict it.
 - **Search for links into the knowledge base,** and for a page that sends the reader to docs.rs for

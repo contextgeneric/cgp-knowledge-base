@@ -13,7 +13,7 @@ least, and who is responsible.
 
 ## The page's job
 
-**The page helps a reader assess each part of the project.** It has these parts, in this order:
+The page helps a reader assess each part of the project. It has these parts, in this order:
 
 - **The opening:** the linked full name with a plain description, AI's roles, and the author's
   ownership of the design. It leaves out the tag line, since the page is about how the project is

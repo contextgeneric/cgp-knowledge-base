@@ -38,9 +38,9 @@ smaller improvements, and the migration from v0.7.0 follow.
 
 ## Maintaining it
 
-**The post is published, so it changes only at the author's request,** under the [rule on published
-posts](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts). A requested
-revision keeps these:
+The post is published, so it changes only at the author's request, under the [rule on published
+posts](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts). A
+requested revision keeps these:
 
 - **The order the author asked for:** cargo-cgp and the documentation stay ahead of the namespace
   walkthrough.

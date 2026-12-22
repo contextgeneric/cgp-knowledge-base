@@ -15,34 +15,34 @@ the project's, which changes more about how it is written than the subject does.
 
 ## The two readers
 
-**A release post serves two readers with opposite needs**, in the author's warm, excited voice,
-under the release post's row of [the tone-and-costs
+A release post serves two readers with opposite needs, in the author's warm, excited voice, under
+the release post's row of [the tone-and-costs
 table](../../communication-strategy/messaging.md#tone-and-costs-by-surface). The **existing user**
 scans for a construct name and a migration path: what changed, what broke, and what to do about it.
 The **first-contact reader** arrives from a link to the post and has never heard of CGP.
 
-**The resolution is structural, not an average of the two.** The title and the excerpt lead with
-what the release delivers, and the body opens on the *problem* the release addresses, which gives
-the newcomer a concrete Rust pain and tells the existing user what the release is about. Orientation
-for the newcomer is **one paragraph and a link**: it names **Context-Generic Programming** in full
+The resolution is structural, not an average of the two. The title and the excerpt lead with what
+the release delivers, and the body opens on the *problem* the release addresses, which gives the
+newcomer a concrete Rust pain and tells the existing user what the release is about. Orientation for
+the newcomer is **one paragraph and a link**: it names **Context-Generic Programming** in full
 beside a plain description, links the Introduction, and uses or echoes the tag line, as [the naming
 rule](../../communication-strategy/messaging.md#the-naming-rule) asks of a post before it publishes.
 Migration detail is a clearly marked section the existing user can jump to.
 
 ## Give the release a clear lead
 
-**A release post needs a clear argument, with a concrete problem that makes its main feature worth
-reading about.** That does not require the longest explanation first: short announcements about
+A release post needs a clear argument, with a concrete problem that makes its main feature worth
+reading about. That does not require the longest explanation first: short announcements about
 tooling and documentation can come before a technical walkthrough readers may skip, as the v0.8.0
 post does at the author's request, with namespaces still its main worked example. Connect several
 announcements through the release's purpose, focused on what readers gain and where they can try it,
 rather than giving every entry of the release notes an equal explanation.
 
-**Length follows the depth the main explanation needs, not the number of release entries.**
+Length follows the depth the main explanation needs, not the number of release entries.
 
-**The title names the news in plain words**: `CGP vX.Y.Z - <the main improvement>`, or a short set
-of independent improvements when those form the opening, matching what readers meet first. "CGP
-v0.8.0 released" wastes the pitch. A search result shows roughly the first sixty characters, so the
+The title names the news in plain words: `CGP vX.Y.Z - <the main improvement>`, or a short set of
+independent improvements when those form the opening, matching what readers meet first. "CGP v0.8.0
+released" names no improvement. A search result shows roughly the first sixty characters, so the
 improvement must fit inside them, per [seo.md](../seo.md#titles-and-descriptions).
 
 ## The shape
@@ -112,7 +112,7 @@ these points matter most here:
 
 ## Publishing
 
-**Publication has mechanical steps; check each explicitly:**
+Publication has mechanical steps; check each explicitly:
 
 - **Set the real date in the filename**, which fixes the URL and the post's place in the index.
 - **Set the `slug`.**
@@ -121,7 +121,7 @@ these points matter most here:
 - **Register the post's internal document** under [blog/](../blog/README.md) in the same change, per
   [the rules for records](../README.md#rules-for-records).
 
-**Two items belong to the release rather than the post:**
+Two items belong to the release rather than the post:
 
 - **Re-pin the `cgp` version wherever the site names it**: every tutorial's `Cargo.toml` snippet,
   and the `example-code` crate, which takes `cgp` from the repository's `main` until the release is
@@ -131,14 +131,13 @@ these points matter most here:
   `scripts/indexnow/submit.py`, per [seo.md](../seo.md#at-each-release), the search tasks that
   cannot be done early.
 
-**A release is the project's largest attention event**, so whatever the announcement links to is
-ready before it publishes, which is why the v0.8.0 announcement and the site relaunch are one event.
-And **nothing substantial publishes beside it**: two pieces released together compete for the same
-readers in channels ranked by recency, and neither result says how its framing landed. Space other
-writing out after the release.
+A release is the project's largest attention event, so whatever the announcement links to is ready
+before it publishes. And **nothing substantial publishes beside it**: two pieces released together
+compete for the same readers in channels ranked by recency, and neither result says how its framing
+landed. Space other writing out after the release.
 
-**Then the post becomes a dated artifact, not edited into agreement with later releases**: rewriting
-its snippets would make it claim the release shipped features it did not. Drift is recorded in the
+Then the post becomes a dated artifact, not edited into agreement with later releases: rewriting its
+snippets would make it claim the release shipped features it did not. Drift is recorded in the
 post's internal document, and the [blog catalog](../blog/README.md) summarizes the breaking changes
 behind most of it. Two exceptions belong to the user, not an agent: a heavily read, actively
 misleading post may be **annotated** with a short dated note pointing at current material, and a
@@ -150,7 +149,8 @@ post may be **superseded** by a later one with a pointer added. Neither licenses
   post, so they name the release's practical improvements in plain words, intelligible without CGP.
 - **Find the problem section**, and check it comes before the construct.
 - **Find the breaking-changes section** and check it against the removal ledger in
-  [releases/](../../releases/README.md); a missing removal is the most damaging omission here.
+  [releases/](../../releases/README.md); a missing removal leaves a reader to learn of it from a
+  compiler error.
 - **Check that a newcomer is oriented in one paragraph**, not zero and not five.
 - **Check the voice is the author's**, and that the closing invites the reader to what comes next.
 - **Verify every snippet** against the source and the `/cgp` skill, in the modern idioms, since many

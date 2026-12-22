@@ -15,14 +15,14 @@ agent changing a colour, a font, or an image's treatment starts here.
 
 ## The palette
 
-**The one fixed colour is the CGP logo's red, `#8f1f1d`**, with a tint scale of the same hue, warm
+The one fixed colour is the CGP logo's red, `#8f1f1d`, with a tint scale of the same hue, warm
 neutrals, and admonition and status colours that stay clear of it. The tokens are CSS custom
 properties named `--cgp-*`, defined for each theme, and they feed Infima's own variables, so every
 stock component follows the palette without restyling.
 
-**The red cannot carry text in the dark theme**, where it reaches about 2:1, so dark-theme links and
-red text use the lighter tint `#ef8f86`, and `--cgp-red` stays for filled elements with white text,
-at 8.8:1. In the light theme the red is the link colour, at 8.5:1.
+The red cannot carry text in the dark theme, where it reaches about 2:1, so dark-theme links and red
+text use the lighter tint `#ef8f86`, and `--cgp-red` stays for filled elements with white text, at
+8.8:1. In the light theme the red is the link colour, at 8.5:1.
 
 The tokens fall into four groups:
 
@@ -81,8 +81,8 @@ theme introduces.
 
 ## Two self-hosted fonts
 
-**Body text, headings, and the navbar's title use Inter, with headings at weight 600, and code uses
-JetBrains Mono**, a pair the author chose on the built site; a system body font would differ by
+Body text, headings, and the navbar's title use Inter, with headings at weight 600, and code uses
+JetBrains Mono, a pair the author chose on the built site; a system body font would differ by
 operating system. Both are under the SIL Open Font License and are committed under `static/fonts/`
 with their licences, as WOFF2 subsets of about 80 KB together:
 
@@ -168,17 +168,17 @@ The shell carries the palette in both themes:
 A page written as its own markup, such as the front page, meets behaviours of Docusaurus that its
 styles and links must work around.
 
-**A `data-theme` attribute recolours nothing below `<html>`.** The theme's tokens are defined on
-`:root` and `html[data-theme=…]` selectors, so a `data-theme="light"` on a section matches none of
-them, and the section keeps the page's theme. A section that must look the same in both themes sets
-its own colours from the tokens, under `html[data-theme='dark']` rules where they differ.
+A `data-theme` attribute recolours nothing below `<html>`. The theme's tokens are defined on `:root`
+and `html[data-theme=…]` selectors, so a `data-theme="light"` on a section matches none of them, and
+the section keeps the page's theme. A section that must look the same in both themes sets its own
+colours from the tokens, under `html[data-theme='dark']` rules where they differ.
 
-**The broken-anchor check counts only the ids of a few components.** The build sets
-`onBrokenAnchors` to `throw`, and Docusaurus records an anchor only from an `id` on the theme's
-`Heading` component (not on an `h1`, whose `id` it drops), a `Link`, a Markdown list item, which is
-how footnotes get theirs, or a `Details` block. An in-page link to an `id` on a plain element such as
-a `<section>` or `<div>` therefore fails the build, so the target goes on the section's heading, as
-the front page's `#costs` link does.
+The broken-anchor check counts only the ids of a few components. The build sets `onBrokenAnchors` to
+`throw`, and Docusaurus records an anchor only from an `id` on the theme's `Heading` component (not
+on an `h1`, whose `id` it drops), a `Link`, a Markdown list item, which is how footnotes get theirs,
+or a `Details` block. An in-page link to an `id` on a plain element such as a `<section>` or `<div>`
+therefore fails the build, so the target goes on the section's heading, as the front page's `#costs`
+link does.
 
 ## Checking a change
 
@@ -204,7 +204,7 @@ admonitions, a generated category page, a blog post with images, the blog index 
 
 ## How this relates to the stock-site policy
 
-**The theme stays inside the [stated policy](blog/new-website.md) of a stock Docusaurus
-installation**: it is CSS, a Prism theme file, configuration options, and static assets, and it adds
-no plugin and swizzles no component, so it remains a set of tokens to adjust rather than a design
-system to maintain.
+The theme stays inside the [stated policy](blog/new-website.md) of a stock Docusaurus installation:
+it is CSS, a Prism theme file, configuration options, and static assets, and it adds no plugin and
+swizzles no component, so it remains a set of tokens to adjust rather than a design system to
+maintain.

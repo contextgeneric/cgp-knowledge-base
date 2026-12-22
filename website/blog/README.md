@@ -6,9 +6,9 @@ website's
 [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts)
 holds the rules for posts, the ban on rewriting a published one included.
 
-**The blog is the site's most-read writing and its least current.** The posts' ideas last longer
-than their code, and several are the only prose on the questions they work through. Read a post's
-record before quoting it.
+The blog is the site's most-read writing and its least current. The posts' ideas last longer than
+their code, and several are the only prose on the questions they work through. Read a post's record
+before quoting it.
 
 ## The catalog
 
@@ -35,9 +35,9 @@ In publication order, oldest first, which is roughly the order of increasing rel
 
 ## Drafts that live on branches
 
-**A draft substantial enough to finish gets a record here as soon as it exists, with its branch
-named**, so the catalog inventories all of CGP's writing; a draft on a feature branch is invisible
-to anyone reading `main`.
+A draft substantial enough to finish gets a record here as soon as it exists, with its branch named,
+so the catalog inventories all of CGP's writing; a draft on a feature branch is invisible to anyone
+reading `main`.
 
 None of the website's branches holds a draft at present.
 
@@ -93,21 +93,20 @@ guide](../writing-guides/release-announcement.md) adds a release post's own.
   [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts)
   allows.
 
-**Always set the `slug` on a new post, and never change a published one.** Without a slug,
-Docusaurus publishes under a dated path: the [new-website post](new-website.md) is the one post in
-that state, at `/blog/2026/02/21/new-website`. Leave it, because moving a live URL breaks every
-inbound link.
+Always set the `slug` on a new post, and never change a published one. Without a slug, Docusaurus
+publishes under a dated path: the [new-website post](new-website.md) is the one post in that state,
+at `/blog/2026/02/21/new-website`. Leave it, because moving a live URL breaks every inbound link.
 
-**Match a new release slug to its neighbours.** Posts through v0.6.1 use dashed versions
+Match a new release slug to its neighbours. Posts through v0.6.1 use dashed versions
 (`v0-6-1-release`); v0.7.0 and v0.8.0 use dotted ones (`v0.7.0-release`). The announcement bar in
 `docusaurus.config.ts` hardcodes one of these URLs.
 
-**Every post carries a `description`, and adding one to a published post is not rewriting it**: it
+Every post carries a `description`, and adding one to a published post is not rewriting it: it
 changes no sentence, URL, or snippet, so the dated-artifact rule does not reach it. Add one
 deliberately, because Docusaurus puts it in `rss.xml` and `atom.xml` in place of the excerpt, so a
 subscriber's reader may show the new summary for a post it already holds; the rendered index still
 shows the excerpt. Without one, Docusaurus derives a description from the opening paragraph, which a
-search result cuts mid-clause and which loses the backticks around identifiers. 
+search result cuts mid-clause and which loses the backticks around identifiers.
 - **Self-dating:** name the version or the moment, so a description of a removed construct reads as
   a record: *"CGP v0.4.0, the release that made CGP debuggable"*, not *"how to debug CGP"*.
 - **No backticks:** the meta tag is plain text, and a stripped backtick runs identifiers together.

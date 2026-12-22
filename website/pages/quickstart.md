@@ -12,8 +12,8 @@ The Quickstart gets a reader to a running CGP program without teaching anything.
 
 ## The page's job
 
-**A reader who has Rust installed reaches a working result in under ten minutes, using only this
-page.** The target is the site's [activation
+A reader who has Rust installed reaches a working result in under ten minutes, using only this page.
+The target is the site's [activation
 signal](../../communication-strategy/evidence.md#what-we-watch). A draft that takes longer loses a
 step rather than explaining it faster. The page follows the [orientation
 guide](../writing-guides/orientation.md), and has four parts:

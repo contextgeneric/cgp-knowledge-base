@@ -57,15 +57,15 @@ A revision must respect these facts:
 
 ## What it covers
 
-**The crates are demonstrations, so they get no reference and no limitations pages**: each item is
+The crates are demonstrations, so they get no reference and no limitations pages: each item is
 explained where an example page first shows it, and each crate's status is a short section on its
 index. They show more CGP patterns than the two libraries together, all in current idioms, and serve
 the reader
 [information-architecture.md](../information-architecture.md#how-each-reader-moves-through-the-site)
-names as least served: the framework and library author who wants code generic over a struct's fields
-or an enum's variants.
+names as least served: the framework and library author who wants code generic over a struct's
+fields or an enum's variants.
 
-**Every crate but `greet` wires an environmental context**, so every example page outside `greet`
+Every crate but `greet` wires an environmental context, so every example page outside `greet`
 introduces its context as a type that stands for the application. `greet` is the one value context,
 and its pages say so and link the Hello World tutorial, which teaches the same program.
 
@@ -142,8 +142,8 @@ type; the repository's only **value context**.
 
 ### Knowledge-base prerequisites
 
-**Three crates need per-example records before their pages**, per
-[the guide](../writing-guides/project.md#the-page-kinds):
+Three crates need per-example records before their pages, per [the
+guide](../writing-guides/project.md#the-page-kinds):
 
 - **`builder`** — an `examples/` directory with one document per builder context, drawn from
   [builder-contexts.md](../../projects/cgp-examples/builder/reference/builder-contexts.md), each with a
@@ -156,7 +156,7 @@ type; the repository's only **value context**.
 
 ### Code prerequisites
 
-**These pages need changes in the repository first**, each recorded in the crate's `issues.md`:
+These pages need changes in the repository first, each recorded in the crate's `issues.md`:
 
 - **Give `builder` an entry point**, a binary per builder or a test that builds each SQLite target
   against `sqlite::memory:`, so its pages show a run a reader can reproduce; see [builder's missing

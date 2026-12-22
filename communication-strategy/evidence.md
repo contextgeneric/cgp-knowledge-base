@@ -32,8 +32,8 @@ Answer the diagnostic concern with [`cargo-cgp`](../cgp/reference/cargo-cgp.md) 
 prints, in the pieces about errors. Other pieces do not open on that cost.
 
 Show why the added abstraction is useful before introducing it. The concern about complexity
-supports the [enhances-not-replaces framing](messaging.md#the-frame): explain CGP through ordinary Rust,
-gradual adoption, and a concrete problem. This is a strategic inference from the survey, not a
+supports the [enhances-not-replaces framing](messaging.md#the-frame): explain CGP through ordinary
+Rust, gradual adoption, and a concrete problem. This is a strategic inference from the survey, not a
 measured preference for that wording.
 
 Keep the runtime claim to dispatch overhead, as
@@ -92,25 +92,20 @@ support, not as a measurement of CGP users or evidence that the skill solves the
 
 ## Search demand
 
-Google Search Console gives the project one measured view of what readers look for, and the finding
-worth carrying into public writing is which vocabulary they use. Over the twelve months to
-2026-09-18 the domain property drew 121,685 impressions and 970 clicks, and its largest non-branded
-term by far was the **blanket-implementation family**: six query variants totalling 1,781
-impressions and 106 clicks at average positions between 4.0 and 5.1. The page earning most of them
-is a chapter of the [CGP Patterns book](https://patterns.contextgeneric.dev/).
+Google Search Console shows which words readers search with, and two findings bear on public
+writing. [The search findings](../website/seo-findings.md) hold the figures, their dates, and their
+limits:
 
-Two conclusions follow for this section, and both are narrow. **Blanket implementations are the
-entry point readers actually search for**, which supports leading with that idea for a general Rust
-audience and is independent evidence for the hand-rolled-workaround finding below. And **the
-project's own name has almost no search demand**: *context generic programming* and *cgp rust*
-together drew 112 impressions in a year, at average positions of 1.1 and 1.3. That is measured
-support for [messaging.md](messaging.md#the-naming-rule)'s rule that the
-name always travels with a plain description. The bare acronym drew 736 impressions and no clicks
-at all.
+- **Blanket implementations are the entry point readers search for.** The term and its variants are
+  the site's largest query family that does not name the project. This supports leading with the
+  idea for a general Rust audience, and it is evidence independent of [the workaround
+  below](#existing-workarounds).
+- **The project's own name has almost no search demand,** and the bare acronym mostly finds other
+  products. This supports [the naming rule](messaging.md#the-naming-rule), under which the name
+  always travels with a plain description.
 
-These are Google figures for one property over one year. They describe what reached this site, not
-what the Rust community wants, and the query table is capped at 1,000 rows, so roughly nine
-impressions in ten are long-tail queries nobody can inspect.
+The data covers one search engine and one property. It describes what reached this site rather than
+what the Rust community wants.
 
 ## Existing workarounds
 
@@ -220,15 +215,14 @@ Track these signals where they are available:
   do not by themselves establish widespread adoption.
 - **Search: available through Google Search Console, for Google only.** The site has no analytics
   and needs none for this: Search Console places no script on the site and reports what Google
-  already knows about its own index. A twelve-month export to 2026-09-18 is summarized
-  [above](#search-demand) and analyzed in the website section's
-  [SEO strategy](../website/seo.md). Nothing equivalent exists for Bing, Kagi, or Brave, so claims
-  about those engines still rest on hand checks. Keep raw exports outside this repository.
+  already knows about its own index. The latest export is analyzed in [the search
+  findings](../website/seo-findings.md). Nothing equivalent exists for Bing, Kagi, or Brave, so
+  claims about those engines still rest on hand checks. Keep raw exports outside this repository.
 
 Check the tone that [messaging.md](messaging.md#tone-and-costs-by-surface) sets with the awareness
 signal: compare the first replies to posts written under it, how-questions against dismissals, and
-record the pattern here without linking threads or quoting readers. One post is too small a sample to
-change the rule, but a pattern across several posts is the signal to revise it.
+record the pattern here without linking threads or quoting readers. One post is too small a sample
+to change the rule, but a pattern across several posts is the signal to revise it.
 
 Establish a baseline before attributing a change to a piece. Collect a signal only when it can
 inform a decision. Update the standing guidance when findings change it; repeated confirmation
@@ -289,27 +283,28 @@ verification against the full original work.
 
 ### Sources for the reader simulation
 
-These references inform [the reader simulation](voice.md#simulating-the-reader); they do not validate it as a
-predictive model of CGP's readers, and reader feedback judges the resulting prose:
+These references inform [the reader simulation](voice.md#simulating-the-reader); they do not
+validate it as a predictive model of CGP's readers, and reader feedback judges the resulting prose:
 
-- **The reader-expectation approach**, which supplies the placement rules: George D. Gopen and Judith A. Swan, The
-  Science of Scientific Writing, *American Scientist* (1990)
-  ([PDF](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf)), and George
-  D. Gopen, [reader-expectation research](https://georgegopen.com/reader-expectation-research/).
+- **The reader-expectation approach**, which supplies the placement rules: George D. Gopen and
+  Judith A. Swan, The Science of Scientific Writing, *American Scientist* (1990)
+  ([PDF](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf)),
+  and George D. Gopen, [reader-expectation
+  research](https://georgegopen.com/reader-expectation-research/).
 - **The given-new contract**, which supplies old-before-new: Herbert H. Clark and Susan E. Haviland,
   [Comprehension and the Given-New Contract](http://www.web.stanford.edu/~clark/1970s/Clark,%20H.H.%20_%20Haviland,%20S.E.%20_Comprehension%20and%20the%20given-new%20contract_%201977.pdf)
   (1977).
 - **Audience design and common ground**: Herbert H. Clark and colleagues, summarized at
   [Audience design](https://en.wikipedia.org/wiki/Audience_design).
-- **Cognitive load theory**, behind the working-memory check: John Sweller and colleagues, overview at
-  [Cognitive load](https://en.wikipedia.org/wiki/Cognitive_load).
+- **Cognitive load theory**, behind the working-memory check: John Sweller and colleagues, overview
+  at [Cognitive load](https://en.wikipedia.org/wiki/Cognitive_load).
 - **The construction-integration model and the situation model**: Walter Kintsch, summarized in
   [Kintsch and Rawson, Comprehension](https://sites.pitt.edu/~perfetti/PDF/Kintsch%20&%20Rawson.pdf).
 - **Surprisal and expectation-based comprehension**: Roger Levy,
   [Expectation-based syntactic comprehension](https://www.mit.edu/~rplevy/papers/levy-2008-cognition.pdf) (2008),
   building on John Hale (2001).
-- **The reverse cohesion effect**, on how prior knowledge changes how much cohesion a text should carry: Danielle S.
-  McNamara and colleagues
+- **The reverse cohesion effect**, on how prior knowledge changes how much cohesion a text should
+  carry: Danielle S. McNamara and colleagues
   ([overview](https://www.researchgate.net/publication/233347242_Reversing_the_Reverse_Cohesion_Effect_Good_Texts_Can_Be_Better_for_Strategic_High-Knowledge_Readers)).
 - **The concreteness effect and dual coding**: Allan Paivio's dual-coding work onward
   ([overview](https://en.wikipedia.org/wiki/Dual-coding_theory)).

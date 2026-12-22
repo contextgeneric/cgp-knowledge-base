@@ -10,8 +10,8 @@ whether the compiler hides or surfaces a mistake's cause.
 
 ## The page's job
 
-**The page turns the class documents under [cgp/errors/](../../cgp/errors/README.md) into one
-page,** because one public page per class would be a category no reader scans. It has these parts:
+The page turns the class documents under [cgp/errors/](../../cgp/errors/README.md) into one page,
+because one public page per class would be a category no reader scans. It has these parts:
 
 - **A lookup table** keyed on what a reader has in front of them: a `rustc` code and a message
   shape.

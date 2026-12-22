@@ -48,7 +48,7 @@ counts below change when a page is added or split.
 
 ## The map from internal documents
 
-**The mapping is one internal document to one or more pages, depending on the group.** In `macros/`,
+The mapping is one internal document to one or more pages, depending on the group. In `macros/`,
 `attributes/`, `components/`, and `providers/` the file names match and most relative links port
 unchanged. In `derives/`, `traits/`, and `types/` the site's [one page per named
 construct](../writing-guides/reference.md#granularity) splits a family document across pages:

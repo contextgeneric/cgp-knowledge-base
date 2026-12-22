@@ -23,18 +23,18 @@ published with it, and not edited afterwards into agreement with later releases.
 
 ## Layers and readers
 
-**The page serves the upgrader; the release document serves an agent reading old code.** The page
-holds the user-visible changes and the steps to upgrade. The release document holds the rest:
-internal changes, names used and discarded during development, where the old changelog or an earlier
-post was wrong, why the release took its shape, and how much of it still stands today.
+The page serves the upgrader; the release document serves an agent reading old code. The page holds
+the user-visible changes and the steps to upgrade. The release document holds the rest: internal
+changes, names used and discarded during development, where the old changelog or an earlier post was
+wrong, why the release took its shape, and how much of it still stands today.
 
-**Every finding of the diff review lands in one of the two.** A change too fine or too internal for
-the page goes into the release document's section for the changes the notes leave out, rather than
-being dropped.
+Every finding of the diff review lands in one of the two. A change too fine or too internal for the
+page goes into the release document's section for the changes the notes leave out, rather than being
+dropped.
 
-**The page is not the announcement.** The release post tells the release's story in the author's
-voice and teaches its main feature; the notes give every change in the project voice and teach
-nothing. Each links the other, and neither is trimmed to remove the overlap.
+The page is not the announcement. The release post tells the release's story in the author's voice
+and teaches its main feature; the notes give every change in the project voice and teach nothing.
+Each links the other, and neither is trimmed to remove the overlap.
 
 ## Sources
 
@@ -47,10 +47,10 @@ A page is written from these inputs, read together:
   ledger.
 - **The release post,** where one exists.
 
-**The diff decides a disagreement, then the release document.** A release document that the diff
+The diff decides a disagreement, then the release document. A release document that the diff
 contradicts is corrected in the same change as the page.
 
-**Three facts come from one source each:**
+Three facts come from one source each:
 
 - **The date** is the version's publish date on crates.io, in ISO 8601 form, even where the tag is a
   day apart; the release document records both.
@@ -60,14 +60,14 @@ contradicts is corrected in the same change as the page.
 
 ## A dated page
 
-**A page states what its release did, as of that release.** It is written on the website's release
+A page states what its release did, as of that release. It is written on the website's release
 branch before the tag, as though the release had shipped. Its date and its tag, compare, and
 crates.io links are set on release day, when they first resolve, and it publishes with the website,
 before the release's GitHub Release, which holds one sentence and a link to the page. A page for a
 release that predates the category is written afterwards from the same sources and states the same
 facts as of its release.
 
-**After publication, only a factual error against the tag is corrected.** A page is never updated to
+After publication, only a factual error against the tag is corrected. A page is never updated to
 describe later behavior, never annotated with what a later release changed, and never given an
 *Unreleased* section: a change appears only on the page of the release that ships it. This exempts
 the category from the rule that a page under `docs/` describes the present.
@@ -78,8 +78,8 @@ the category from the rule that a page under `docs/` describes the present.
 Context-Generic Programming beside a plain description, says what the notes are and that each
 release has its own page, and links each artifact's sub-category and newest page.
 
-**The index also states how CGP numbers its 0.x releases**, written only from the checked diffs of
-the releases it describes, such as whether a patch release ever broke code.
+The index also states how CGP numbers its 0.x releases, written only from the checked diffs of the
+releases it describes, such as whether a patch release ever broke code.
 
 **Each sub-category** has a `_category_.json` with its label, the artifact's name (`cgp`,
 `cargo-cgp`, `cgp-serde`, or `hypershell`), its position in that order, a generated index, and a
@@ -100,7 +100,7 @@ Every page has the parts below, in this order, and leaves out a section with not
   - `sidebar_label`: the bare version, and `sidebar_position` as above.
   - `description`: the release's two or three main changes, within about 155 characters, with
     apostrophes escaped as the reference guide's
-    [conventions](reference.md#conventions-the-port-must-follow) give.
+    [conventions](reference.md#page-conventions) give.
   - `slug`: the version with its dots, such as `v0.8.0`.
 - **The heading and the opening**: the `#` heading names the artifact and version. The first
   sentence names Context-Generic Programming, linked to the Introduction, beside a plain
@@ -127,7 +127,7 @@ Every page has the parts below, in this order, and leaves out a section with not
 
 ### Writing an entry
 
-**An entry opens with the change, stated as what a user now meets**, in the present tense, with the
+An entry opens with the change, stated as what a user now meets, in the present tense, with the
 construct as the subject: "`#[use_type]` separates the trait from its type with `.`". The reason,
 the condition, or the consequence follows in the next sentence.
 
@@ -140,10 +140,10 @@ the condition, or the consequence follows in the next sentence.
 - **Every entry links** the construct's reference page where the site has one, and the pull request
   that introduced the change where one did.
 
-**Code is inline unless one line cannot show a migration.** From v0.8.0, a page may show a block of
-old and new code for such a migration; the new form compiles in the `example-code` crate, and the
-old form is checked against the previous release's tag. A page for an earlier release writes both
-forms inline only, because `example-code` builds against the current `cgp`.
+Code is inline unless one line cannot show a migration. From v0.8.0, a page may show a block of old
+and new code for such a migration; the new form compiles in the `example-code` crate, and the old
+form is checked against the previous release's tag. A page for an earlier release writes both forms
+inline only, because `example-code` builds against the current `cgp`.
 
 ## What every page owes its reader
 

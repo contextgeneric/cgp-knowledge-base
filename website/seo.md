@@ -34,11 +34,11 @@ A post's description has [rules of its own](blog/README.md#publication-conventio
 
 ## The tag line and the features
 
-**Never rewrite the tag line for search or repeat it for density.** It answers what CGP is, and
-almost nobody types it. The [naming rule](../communication-strategy/messaging.md#the-naming-rule)
-places the name for the reader, and asks for one mention.
+Never rewrite the tag line for search or repeat it for density. It answers what CGP is, and almost
+nobody types it. The [naming rule](../communication-strategy/messaging.md#the-naming-rule) places
+the name for the reader, and asks for one mention.
 
-**The headline features carry the searchable language,** because each names a problem that someone
+The headline features carry the searchable language, because each names a problem that someone
 types. This map gives the page that owns each feature's questions, and the front page and the
 Overview link the features by it:
 
@@ -56,10 +56,10 @@ Other questions have owners too. *Bypassing coherence* owns the orphan rule and 
 
 ## One page per question
 
-**Where two pages could answer a question, one answers it and the other links.** A new page is
-justified when a reader with a question that the site answers finds no page that owns it, and never
-by query volume alone. [The findings](seo-findings.md#clusters-that-could-justify-a-page) weigh the
-clusters with real traffic.
+Where two pages could answer a question, one answers it and the other links. A new page is justified
+when a reader with a question that the site answers finds no page that owns it, and never by query
+volume alone. [The findings](seo-findings.md#clusters-that-could-justify-a-page) weigh the clusters
+with real traffic.
 
 ## Internal linking
 

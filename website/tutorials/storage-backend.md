@@ -21,7 +21,7 @@ not touch the disk. It sets up a binary project with `cgp`, `anyhow`, and `tokio
 `App` as a type that stands for the application, with a `HashMap` standing in for the database and a
 `local_dir` field naming the picture folder.
 
-**Read the application's data with functions** writes `get_user` and `fetch_storage_object` as async
+Read the application's data with functions writes `get_user` and `fetch_storage_object` as async
 `#[cgp_fn]` functions whose `#[implicit]` arguments read `App`'s fields, and a `main` that writes a
 picture and prints `Alice has a 16-byte picture`. **Combine the steps** adds
 `get_user_profile_picture`, which declares both with `#[uses]`, and notes that a context lacking

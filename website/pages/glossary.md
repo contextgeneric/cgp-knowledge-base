@@ -12,14 +12,14 @@ routes the reader to the page that explains it.
 
 ## The page's job
 
-**The glossary looks up a word, where the reference index looks up a construct.** The index's
-*Looking for a name you don't see?* table answers `IsPresent`, and the glossary answers
-*environmental context*. The site glosses its vocabulary wherever it uses it, and the glossary gives
-each term one definition that those pages link.
+The glossary looks up a word, where the reference index looks up a construct. The index's *Looking
+for a name you don't see?* table answers `IsPresent`, and the glossary answers *environmental
+context*. The site glosses its vocabulary wherever it uses it, and the glossary gives each term one
+definition that those pages link.
 
-**Each entry is a definition and a route, never an explanation:** a heading, one or two sentences,
-then a line of two or three links. An entry that explains *why* becomes a worse copy of a Concepts
-page. The three sections differ in what an entry owes:
+Each entry is a definition and a route, never an explanation: a heading, one or two sentences, then
+a line of two or three links. An entry that explains *why* becomes a worse copy of a Concepts page.
+The three sections differ in what an entry owes:
 
 - **CGP terms** copy the gloss that vocabulary.md gives. They link the Concepts page that argues the
   idea, and the reference page of the construct that expresses it.

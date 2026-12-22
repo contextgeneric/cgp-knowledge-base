@@ -10,7 +10,7 @@ Where the two disagree, the guide is the intent and the gap belongs in the serie
 
 ## What a teaching contract fixes
 
-**A tutorial is judged by its pedagogy more than its correctness**: progressive disclosure, per
+A tutorial is judged by its pedagogy more than its correctness: progressive disclosure, per
 [readers.md](../../communication-strategy/readers.md#the-comprehension-barriers), is what a
 well-meaning edit such as "add namespaces to the tutorial" destroys first. Each document fixes what
 a revision preserves unless the user says otherwise:
@@ -25,8 +25,8 @@ a revision preserves unless the user says otherwise:
   payoff per part, rising from basic to advanced. Moving a payoff earlier removes its motivation,
   and moving it later loses the reader.
 
-**Adding to a tutorial means finding the right rung, not appending to the end.** A concept that does
-not fit the ramp belongs in a new part or a new series, and the document says which.
+Adding to a tutorial means finding the right rung, not appending to the end. A concept that does not
+fit the ramp belongs in a new part or a new series, and the document says which.
 
 ## The catalog
 

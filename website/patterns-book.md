@@ -26,25 +26,16 @@ maintained property, it graduates to its own section with a document per chapter
 
 ## Search traffic
 
-**The book earns 308 clicks a year from 19 pages; the main site earns 672 from 91**, in the export
-[seo.md](seo-findings.md#what-was-measured) is written against. Its traffic is concentrated:
-
-| Chapter | Impressions | Clicks | CTR | Position |
-|---|---|---|---|---|
-| `blanket-implementations.html` | 12,232 | **237** | 1.94% | 6.8 |
-| `(index)`, the introduction | 1,809 | 27 | 1.49% | 7.2 |
-| `provider-traits.html` | 2,351 | 20 | 0.85% | 12.4 |
-| `provider.html` | 330 | 6 | 1.82% | 12.3 |
-| every other chapter | 9,000 approx. | 18 total | — | 9–21 |
-
-**One chapter is 77% of the book**, and it earns most of the blanket-implementation query family,
-the project's best term: 2,019 impressions and 110 clicks a year at position 5.8.
+*Blanket Implementations* earns most of the book's clicks, and most of the clicks of the
+blanket-implementation query family, the project's best term. The introduction, *Provider Traits*,
+and *Provider* are the only other chapters with readers. [The
+findings](seo-findings.md#the-patterns-book) hold the figures.
 
 ## Current and stale chapters
 
-**Seven chapters use no CGP macros and are current; twelve show wiring the library has since removed
-or replaced.** No modern idiom (`#[cgp_impl]`, `#[cgp_fn]`, `#[implicit]`, `#[uses]`) appears
-anywhere in the book.
+Seven chapters use no CGP macros and are current; twelve show wiring the library has since removed
+or replaced. No modern idiom (`#[cgp_impl]`, `#[cgp_fn]`, `#[implicit]`, `#[uses]`) appears anywhere
+in the book.
 
 - **Current (7 chapters, about 1,300 lines):** `introduction`, `context`, `consumer`, `provider`,
   `blanket-implementations`, `impl-side-dependencies`, `provider-traits`. They include both
@@ -64,14 +55,14 @@ anywhere in the book.
   files in `content/`, such as `monad.md`, are referenced by nothing.
 
 **Only the introduction links out**, three times to the site; the other eighteen chapters send their
-readers nowhere, including the 237 a year who finish *Blanket Implementations* one sentence from
-CGP's central argument.
+readers nowhere, including those who finish *Blanket Implementations* one sentence from CGP's
+central argument.
 
-**CI compiles every snippet against one pinned `cgp` version**, with `cargo test` and `mdbook test`.
-The modern idioms do not exist in 0.4.0, so bumping the pin breaks all twelve stale chapters at
-once, and rewriting one chapter fails CI until the pin moves. **There is no gradual path**: the
-choice is a single rewrite of about 5,300 lines, or keeping the pin and telling readers the truth.
-This plan chooses the second.
+CI compiles every snippet against one pinned `cgp` version, with `cargo test` and `mdbook test`. The
+modern idioms do not exist in 0.4.0, so bumping the pin breaks all twelve stale chapters at once,
+and rewriting one chapter fails CI until the pin moves. **There is no gradual path**: the choice is
+a single rewrite of about 5,300 lines, or keeping the pin and saying which chapters are stale. This
+plan chooses the second.
 
 ## The four decisions
 
@@ -127,20 +118,19 @@ These changes remain, all in the `cgp-patterns` repository, ordered by value per
 introduction already states which chapters are current, so the published book no longer calls itself
 a work in progress. **B-1 and B-3 can be made now**, since the website pages they link are live.
 
-**B-1: link forward from the four chapters that have readers.** *Blanket Implementations* (237
-clicks), the introduction (27), *Provider Traits* (20), and *Provider* (6) carry 290 of the book's
-308 annual clicks. Add a short "where this goes next" line to each, pointing at its page in the map,
-with no banner or apology, since these chapters are current. It is the forward link
-[seo.md](seo-findings.md#the-patterns-book) asks for.
+**B-1:** link forward from the four chapters that have readers. *Blanket Implementations*, the
+introduction, *Provider Traits*, and *Provider* carry nearly all of the book's clicks. Add a short
+"where this goes next" line to each, pointing at its page in the map, with no banner or apology,
+since these chapters are current.
 
-**B-3: add the dated note to the twelve stale chapters**, naming the constructs each predates and
+**B-3:** add the dated note to the twelve stale chapters, naming the constructs each predates and
 linking its row in the map. Write each by hand: mdBook has no banner mechanism, and a preprocessor
 would be site machinery for a one-off.
 
-**B-4: fix `HasCgpProvider` in the three lightly stale chapters.** First check that the replacement
+**B-4:** fix `HasCgpProvider` in the three lightly stale chapters. First check that the replacement
 compiles against the 0.4.0 pin; if it does not, the three keep the B-3 note instead.
 
-**B-5: retire the unwritten table of contents.** Delete the 28 destinationless entries from
+**B-5:** retire the unwritten table of contents. Delete the 28 destinationless entries from
 `SUMMARY.md` and the 22 unreferenced stub files, and replace the affected sections with a short note
 pointing at the site; a table of contents advertising chapters that will never be written
 misrepresents the book. `create-missing = false` means mdBook will not generate the stubs, not that

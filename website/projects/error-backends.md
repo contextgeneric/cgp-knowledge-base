@@ -12,8 +12,8 @@ smallest of the four sections, and the one a reader of the error-handling pages 
 
 ## What it covers
 
-**The section answers what to wire for `anyhow::Error`, `eyre::Report`, or a boxed standard error as
-the context's error**, which the site does not: the *Modular error handling* Concepts page makes the
+The section answers what to wire for `anyhow::Error`, `eyre::Report`, or a boxed standard error as
+the context's error, which the site does not: the *Modular error handling* Concepts page makes the
 error type a wiring decision, and the reference documents `HasErrorType`, `CanRaiseError`,
 `CanWrapError`, and the generic error providers. So it is reached from those pages, not from the
 sidebar alone.
@@ -70,17 +70,16 @@ index.
 **Nothing in the code.** The crates use current idioms, and the `cgp` test suite compiles and runs
 each crate README's example, which the walkthroughs quote.
 
-**The eyre and std records need their own verified wiring first.** Only
-[cgp-error-anyhow/README.md](../../projects/error/cgp-error-anyhow/README.md#what-it-provides) quotes a
-wiring and its printed error. The [eyre](../../projects/error/cgp-error-eyre/README.md) and
-[std](../../projects/error/cgp-error-std/README.md) records say only that the wiring is the same with
-their names, so each needs its README's example quoted with the output its doctest produced: for
-eyre, the report with its `Location:` section, and for std, the chain printed with `{}` and with
+The eyre and std records need their own verified wiring first. Only
+[cgp-error-anyhow/README.md](../../projects/error/cgp-error-anyhow/README.md#what-it-provides)
+quotes a wiring and its printed error. The [eyre](../../projects/error/cgp-error-eyre/README.md) and
+[std](../../projects/error/cgp-error-std/README.md) records say only that the wiring is the same
+with their names, so each needs its README's example quoted with the output its doctest produced:
+for eyre, the report with its `Location:` section, and for std, the chain printed with `{}` and with
 `{:#}`. Those outputs distinguish the three walkthroughs.
 
-**The release condition is the crates' own release.** The crates ship from the `cgp-crates`
-repository, so the pages are written against its source and published once the release is on
-crates.io.
+The release condition is the crates' own release. The crates ship from the `cgp-crates` repository,
+so the pages are written against its source and published once the release is on crates.io.
 
 ## Links into the section
 

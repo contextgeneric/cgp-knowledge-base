@@ -17,8 +17,8 @@ so its own record holds its specification:
 
 ## What belongs on the page
 
-**Every sentence routes the reader, orients them in one line, gets a program to run, or, on the
-Overview, shows a feature.** Anything else belongs on another page:
+Every sentence routes the reader, orients them in one line, gets a program to run, or, on the
+Overview, shows a feature. Anything else belongs on another page:
 
 - **An argument for CGP** belongs on the [front page](../pages/front-page.md), which this reader has
   already seen or skipped.

@@ -16,10 +16,10 @@ page that explains it.
 
 ## The page's job
 
-**The page expands what the front page states in a card or a tile.** Each section leads from a
-problem the reader may have to an example, so a reader who followed a card reads one connected
-explanation. It follows the [orientation guide](../writing-guides/orientation.md), and has these
-parts, in this order:
+The page expands what the front page states in a card or a tile. Each section leads from a problem
+the reader may have to an example, so a reader who followed a card reads one connected explanation.
+It follows the [orientation guide](../writing-guides/orientation.md), and has these parts, in this
+order:
 
 - **The opening:** the problem the tour answers, the name and the tag line, what the tour covers, a
   pointer for a newcomer to *Still Ordinary Rust*, and a link to the Quickstart. It says once that

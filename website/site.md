@@ -6,7 +6,7 @@ code, and the navigation. Each page's own record is under [pages/](pages/README.
 
 ## How the site is built
 
-**The site is a stock [Docusaurus](https://docusaurus.io/) v3 installation, kept stock on purpose.**
+The site is a stock [Docusaurus](https://docusaurus.io/) v3 installation, kept stock on purpose.
 [docusaurus.config.ts](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docusaurus.config.ts)
 sets the production URL `https://contextgeneric.dev`; the classic preset supplies the docs, blog,
 pages, sitemap, and SVGR plugins, and both docs and blog show last-updated times and "edit this
@@ -19,7 +19,7 @@ post](blog/new-website.md) records; raise any new site machinery with the user. 
 subscription is the one exception the author approved, as [The newsletter](#the-newsletter)
 describes.
 
-**Three settings depart from stock to publish the agent skill from its own repository:**
+Three settings depart from stock to publish the agent skill from its own repository:
 
 - **`markdown.format: 'detect'`:** a `.md` file is parsed as CommonMark and only `.mdx` as MDX,
   because MDX reads an autolink such as `<https://example.com>` in the skill as JSX and fails the
@@ -33,19 +33,19 @@ describes.
 Both deploy workflows check out with `submodules: recursive`; without it the build fails on missing
 files.
 
-**A fourth setting, `trailingSlash: true`, matches how GitHub Pages serves the site.** Pages serves
-each page from a directory and answers a URL without the trailing slash with a 301, so the setting
-makes the sitemap, every canonical tag, and every internal link name the slash form that answers
-directly. The redirect stubs under `static/` name the same form by hand. Absolute links to the site
-written in Markdown, such as in a published post or the skill pages, keep the form their author
-wrote and still redirect.
+A fourth setting, `trailingSlash: true`, matches how GitHub Pages serves the site. Pages serves each
+page from a directory and answers a URL without the trailing slash with a 301, so the setting makes
+the sitemap, every canonical tag, and every internal link name the slash form that answers directly.
+The redirect stubs under `static/` name the same form by hand. Absolute links to the site written in
+Markdown, such as in a published post or the skill pages, keep the form their author wrote and still
+redirect.
 
-**Static stubs redirect the addresses that moved.** `static/` holds one for each documentation path
-from before the move to Docusaurus, the dead feed paths `/feed/` and `/atom`, and the skill
-reference page's old address. Each has a canonical link and a meta refresh, because GitHub Pages
-cannot redirect to another path.
+Static stubs redirect the addresses that moved. `static/` holds one for each documentation path from
+before the move to Docusaurus, the dead feed paths `/feed/` and `/atom`, and the skill reference
+page's old address. Each has a canonical link and a meta refresh, because GitHub Pages cannot
+redirect to another path.
 
-**IndexNow is a key file and a script, not a plugin.** `static/<key>.txt`, named after the key and
+IndexNow is a key file and a script, not a plugin. `static/<key>.txt`, named after the key and
 holding only it, proves to the engines that a submission comes from the site, so it stays deployed.
 `scripts/indexnow/submit.py` sends changed URLs to IndexNow, which shares them with Bing and the
 engines that use its index. It refuses a URL on another host and refuses to send until the live key
@@ -53,7 +53,7 @@ file matches; the website's
 [README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/README.md#search-engines)
 gives its use.
 
-**The theme departs from stock too, within the policy.** Colours, fonts, and code colours come from
+The theme departs from stock too, within the policy. Colours, fonts, and code colours come from
 tokens in `src/css/custom.css`, two Prism themes in `src/prism/themes.ts`, and configuration
 options: `headTags` for the SVG favicon, the `@font-face` rules and the body font's preload, the
 `theme-color` tags, the logo's `srcDark`, the announcement bar's colours, and
@@ -68,17 +68,17 @@ with `npm ci`; `npm start` runs the dev server and `npm run build` the static ou
 repository's [README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/README.md)
 records.
 
-**`onBrokenLinks` and `onBrokenAnchors` are both `throw`.** A dangling link or heading anchor fails
-the build, so a change that renames or moves a page or heading fixes every reference in the same
-change. The MDX setup rejects `{#custom-id}`, so anchors always come from heading text.
+`onBrokenLinks` and `onBrokenAnchors` are both `throw`. A dangling link or heading anchor fails the
+build, so a change that renames or moves a page or heading fixes every reference in the same change.
+The MDX setup rejects `{#custom-id}`, so anchors always come from heading text.
 
 ## Branches
 
-**Every push to `main` deploys, so unpublished work lives on a branch named after the release it
-accompanies.** Such a branch merges only once every release it describes is published, and every
-page on it treats those releases as out. 
-Two branches hold content that is not on `main`: `v0.9.0`, for the pages of the next release, and
-`rustlab-presentation`, for the slide assets of the RustLab talk transcript.
+Every push to `main` deploys, so unpublished work lives on a branch named after the release it
+accompanies. Such a branch merges only once every release it describes is published, and every page
+on it treats those releases as out. Two branches hold content that is not on `main`: `v0.9.0`, for
+the pages of the next release, and `rustlab-presentation`, for the slide assets of the RustLab talk
+transcript.
 
 The `notes/` tree on `main` is working notes on applying Diátaxis to the site and on
 implicit parameters. Nothing under it is routed or built; its conclusions belong in the
@@ -86,11 +86,10 @@ implicit parameters. Nothing under it is routed or built; its conclusions belong
 
 ## The example-code crate
 
-**`example-code/` is a test-only Rust crate that compiles the code the site shows; it is not part of
-the site.** Docusaurus never sees it and no page links it. Its code lives under `tests/` as one
+`example-code/` is a test-only Rust crate that compiles the code the site shows; it is not part of
+the site. Docusaurus never sees it and no page links it. Its code lives under `tests/` as one
 integration-test binary per `docs/` section (`tests/concepts_tests.rs` pulls in the module tree
-`tests/concepts/`), one file per page in `snake_case`
-(`docs/concepts/coherence.md` against
+`tests/concepts/`), one file per page in `snake_case` (`docs/concepts/coherence.md` against
 [`tests/concepts/coherence.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/concepts/coherence.rs)),
 and one module per page heading in the page's order. A page that shows no code gets no file.
 `cargo test` in that directory is the check; `cargo test --no-run` is the fast half, since
@@ -116,18 +115,18 @@ capture harness with cargo-cgp's pinned nightly:
 
 Other Projects examples are checked in their project checkouts.
 
-**`example-code-nightly/` compiles the snippets that need an unstable Rust feature,** on the nightly
-its `rust-toolchain.toml` pins, and runs in a CI job of its own in `test-deploy.yaml`. It takes the
-same `cgp` release as `example-code` and follows every convention of that crate, as its
+`example-code-nightly/` compiles the snippets that need an unstable Rust feature, on the nightly its
+`rust-toolchain.toml` pins, and runs in a CI job of its own in `test-deploy.yaml`. It takes the same
+`cgp` release as `example-code` and follows every convention of that crate, as its
 [README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-nightly/README.md)
 says. So far it holds only the incoherent-Rust post's snippets: the `Name` examples, which need
 `const_type_name`, and the rejected struct-binding snippet as a compile-fail fixture.
 
 ## The newsletter
 
-**The site offers the Context-Generic Programming newsletter on Substack, at
-<https://contextgeneric.substack.com/>, in four places**, by the author's decisions of 2026-12-05
-and 2026-12-21:
+The site offers the Context-Generic Programming newsletter on Substack, at
+<https://contextgeneric.substack.com/>, in four places, by the author's decisions of 2026-12-05 and
+2026-12-21:
 
 - **Blog posts:** the rehype plugin `plugins/rehype-subscribe-box.mjs` replaces each post's
   `<!--truncate-->` marker with a subscribe panel. The panel holds the heading "Get new CGP posts by
@@ -141,12 +140,12 @@ and 2026-12-21:
   [the page's record](pages/front-page.md#the-first-screen) gives.
 - **Community page:** *Follow CGP's news* links the newsletter and the Atom feed.
 
-**The form is the site's own, not Substack's embed**, whose logo and name make it about 26rem tall.
-It opens Substack's subscribe page in a new tab, with the address filled in from `?email=`, so no
-page requests anything from Substack before a reader submits.
+The form is the site's own, not Substack's embed, whose logo and name make it about 26rem tall. It
+opens Substack's subscribe page in a new tab, with the address filled in from `?email=`, so no page
+requests anything from Substack before a reader submits.
 
-**The panel appears only on post pages.** The plugin skips the list views' excerpts, whose source
-files hold the marker that the excerpts lack, and `feedOptions.createFeedItems` removes the panel's
+The panel appears only on post pages. The plugin skips the list views' excerpts, whose source files
+hold the marker that the excerpts lack, and `feedOptions.createFeedItems` removes the panel's
 `<aside class="cgp-subscribe" …>` from each feed item. The excerpt check relies on Docusaurus 3.10.0
 compiling the excerpt through the same rehype plugins with the same file path, so an upgrade needs
 the checks again: a panel on each post page, and none on the list pages or in `atom.xml` and
@@ -154,11 +153,11 @@ the checks again: a panel on each post page, and none on the list pages or in `a
 
 ## Navigation, sidebar order, and the announcement bar
 
-**The navigation bar carries Tutorials, Docs, Blog, and AI, plus a GitHub link.** The footer repeats
-the docs entry points (the Introduction, the Quickstart, the Overview, and the Tutorials) beside
-GitHub Discussions, [Discord](https://discord.gg/Hgk3rCw6pQ), the
-[r/cgp subreddit](https://www.reddit.com/r/cgp/), and the
-[Bluesky account](https://bsky.app/profile/contextgeneric.dev), the channels the Resources section's
+The navigation bar carries Tutorials, Docs, Blog, and AI, plus a GitHub link. The footer repeats the
+docs entry points (the Introduction, the Quickstart, the Overview, and the Tutorials) beside GitHub
+Discussions, [Discord](https://discord.gg/Hgk3rCw6pQ), the [r/cgp
+subreddit](https://www.reddit.com/r/cgp/), and the [Bluesky
+account](https://bsky.app/profile/contextgeneric.dev), the channels the Resources section's
 Community page describes. A Newsletter column holds the newsletter's subscribe form and an
 "RSS/Atom" link to the Atom feed, as [The newsletter](#the-newsletter) describes. The site is
 licensed CC BY-SA 4.0.
@@ -166,10 +165,10 @@ licensed CC BY-SA 4.0.
 [information-architecture.md](information-architecture.md#navigation-and-sidebar-order) sets the
 sidebar's order.
 
-**The announcement bar is hardcoded in `docusaurus.config.ts`,** so it is updated by hand with every
-release announcement. It promotes the [incoherent-Rust post](blog/incoherent-rust-today.md).
-Its one-line pitch is governed by [messaging.md](../communication-strategy/messaging.md).
+The announcement bar is hardcoded in `docusaurus.config.ts`, so it is updated by hand with every
+release announcement. It promotes the [incoherent-Rust post](blog/incoherent-rust-today.md). Its
+one-line pitch is governed by [messaging.md](../communication-strategy/messaging.md).
 
-**The configured tagline is the current line from
-[messaging.md](../communication-strategy/messaging.md)**, *"a language extension for Rust, with
+The configured tagline is the current line from
+[messaging.md](../communication-strategy/messaging.md), *"a language extension for Rust, with
 pluggable trait implementations at compile-time."*

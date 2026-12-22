@@ -67,14 +67,13 @@ cluster in
 with a page planned: the index is written to be the page *rust dsl* lands on, and the comparison with
 shell scripts for the *shell scripting vs rust* queries.
 
-**The index says on its first screen that Hypershell is an experimental proof of concept, not a shell
-replacement**, as the project says of itself, and that its largest programs need nightly Rust with
-the new trait solver, while the library and small programs build on stable. It shows the one-line
+The index says on its first screen that Hypershell is an experimental proof of concept, not a shell
+replacement, as the project says of itself, and that its largest programs need nightly Rust with the
+new trait solver, while the library and small programs build on stable. It shows the one-line
 context, `namespace HypershellNamespace;` inside the wiring of `HypershellCli`, near the top, as the
 section's strongest single demonstration. Every context in the project is environmental; the
 interpreting component is parameter-targeted, with the program as a `Code` selector and the stage's
-input as the target, and the example pages say so where the first
-input dispatch appears.
+input as the target, and the example pages say so where the first input dispatch appears.
 
 ## The pages still to write
 
@@ -83,7 +82,7 @@ architecture pages, 3 guides, roughly 75 reference pages, a comparison, and the 
 
 ### Examples, architecture, and guides
 
-**These quote providers in the explicit form, so they wait on the code prerequisites:**
+These quote providers in the explicit form, so they wait on the code prerequisites:
 
 - `examples/parallel-compare` — two sub-pipelines run concurrently and compared. The pattern: control
   syntax whose provider calls back into the context to run its operands.
@@ -143,9 +142,10 @@ announcement post's disadvantages section made. It has no internal document yet;
 
 ### Code prerequisites
 
-**These changes must land before the pages that quote providers**: the reference,
-`architecture/interpretation`, `guides/extending-the-language`, and the examples that show a provider.
-Each is recorded in the project's [housekeeping](../../projects/hypershell/issues.md#housekeeping):
+These changes must land before the pages that quote providers: the reference,
+`architecture/interpretation`, `guides/extending-the-language`, and the examples that show a
+provider. Each is recorded in the project's
+[housekeeping](../../projects/hypershell/issues.md#housekeeping):
 
 - **Adopt `#[uses(...)]`** for the hand-written `where` bounds that almost every provider carries.
 - **Decide whether `HasReqwestClient` becomes an `#[implicit]` argument**, the only field read that
@@ -170,9 +170,8 @@ Each is recorded in the project's [housekeeping](../../projects/hypershell/issue
 
 ### Release conditions
 
-**Hypershell 0.2.0, built on `cgp` 0.8.0 and `HypershellNamespace`, is the release the pages
-install.** The pages' source links read the repository's `main`, which holds the code the pages
-describe.
+Hypershell 0.2.0, built on `cgp` 0.8.0 and `HypershellNamespace`, is the release the pages install.
+The pages' source links read the repository's `main`, which holds the code the pages describe.
 
 ## The source post
 

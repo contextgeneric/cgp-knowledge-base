@@ -45,9 +45,9 @@ The size of the change decides what to read. Each level adds to the one above it
 | **Revision:** part of a page, without a new claim | The guide for the page's kind, where it has one, and the strategy section behind the passage |
 | **New page, rewrite, or new claim** | [messaging.md](../../communication-strategy/messaging.md), [voice.md](../../communication-strategy/voice.md), and the page kind's row of [the reading map](#the-reading-map) |
 
-**An edit that adds a claim always takes the third level.** A page whose specification is in its
-record has no guide to read. The levels cover this base's documents, so the skills that the
-website's AGENTS.md asks for still apply, such as `/cgp` before a snippet.
+An edit that adds a claim always takes the third level. A page whose specification is in its record
+has no guide to read. The levels cover this base's documents, so the skills that the website's
+AGENTS.md asks for still apply, such as `/cgp` before a snippet.
 
 Two rules apply before a page is added:
 
@@ -91,9 +91,9 @@ page is written from an internal document, each kind of link in it has a fixed r
 
 ## The reading map
 
-**Each row names what a new page, a rewrite, or a new claim needs beside the guide, messaging.md,
-and voice.md.** A page that makes a claim its row does not cover needs the document that owns the
-claim, which is [claims.md](../../communication-strategy/claims.md) for what CGP is good for.
+Each row names what a new page, a rewrite, or a new claim needs beside the guide, messaging.md, and
+voice.md. A page that makes a claim its row does not cover needs the document that owns the claim,
+which is [claims.md](../../communication-strategy/claims.md) for what CGP is good for.
 
 Reference, tooling, and release-notes pages make few claims about CGP, so even a new one reads a
 shorter set in place of messaging.md and voice.md: [the tone

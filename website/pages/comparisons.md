@@ -113,8 +113,8 @@ and the algebraic-effects page states its coeffect reading the same way. *Rust's
 *Traits without coherence* also cite the post's sections and list it under *Where to go next*, in
 citations that reached `main` with the post.
 
-**The pages' CGP code differs from the internal documents' in two places,** so a later
-synchronization should not "fix" it:
+The pages' CGP code differs from the internal documents' in two places, so a later synchronization
+should not "fix" it:
 
 - **The encoder pair replaces `cgp-serde`'s providers.** Where the type-classes,
   implicit-parameters, and Rust-proposals documents show `UseSerde` and `SerializeBytes` on

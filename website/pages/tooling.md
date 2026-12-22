@@ -16,12 +16,12 @@ category per tool, today the nine pages of `cargo-cgp`.
 
 ## The pages' job
 
-**A tooling page helps a reader run a program on their own machine.** Its behavior depends on the
+A tooling page helps a reader run a program on their own machine. Its behavior depends on the
 reader's toolchain, installer, and version, so the same command can give different results, and the
 interesting failures happen before the tool does anything. Its claims also go stale on their own,
 when the tool ships.
 
-**The pages state the tool's limits in full,** as their row of the [tone
+The pages state the tool's limits in full, as their row of the [tone
 table](../../communication-strategy/messaging.md#tone-and-costs-by-surface) asks, because they say
 what the tool does.
 

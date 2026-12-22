@@ -17,11 +17,11 @@ closes with the author's sponsorship section and the acknowledgement.
 
 ## The page's job
 
-**The page serves the enthusiast, at the top of the [conversion
-ladder](../../communication-strategy/formats.md#the-conversion-ladder).** It follows the
-[orientation guide](../writing-guides/orientation.md). The opening names Context-Generic Programming
-beside a plain description, without the tag line, and says that each route helps on its own. One
-section per route follows, so a reader stops at the first that fits:
+The page serves the enthusiast, at the top of the [conversion
+ladder](../../communication-strategy/formats.md#the-conversion-ladder). It follows the [orientation
+guide](../writing-guides/orientation.md). The opening names Context-Generic Programming beside a
+plain description, without the tag line, and says that each route helps on its own. One section per
+route follows, so a reader stops at the first that fits:
 
 - **Discussion:** asking questions and suggesting what the documentation should cover, with a link
   to the [Community page](resources.md) for the channels.

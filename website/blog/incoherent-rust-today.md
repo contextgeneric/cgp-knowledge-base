@@ -22,14 +22,14 @@ trait proofs would implement them directly.
 
 ## Why this post is different
 
-**It is the only CGP writing aimed at the [language-design
-reader](../../communication-strategy/readers.md#the-language-design-and-compiler-team-reader)**:
+It is the only CGP writing aimed at the [language-design
+reader](../../communication-strategy/readers.md#the-language-design-and-compiler-team-reader):
 compiler-team members and the authors of Rust's design posts on traits and coherence, for whom
 nothing needs simplifying and any imprecision shows. Every other post argues CGP is *useful*; this
 one argues it is *evidence*.
 
-**It is also the only post whose value decays.** The discussion it answers is dated, so its
-usefulness depends on whether that conversation is live, which makes its timing a real decision.
+It is also the only post whose value decays. The discussion it answers is dated, so its usefulness
+depends on whether that conversation is live, which makes its timing a real decision.
 
 ## What it covers
 
