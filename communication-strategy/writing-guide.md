@@ -61,7 +61,7 @@ Related passages change together, and each decision has one home:
 
 - Give each decision one owner, as the [catalog](README.md#the-catalog) assigns, and link it from
   other documents rather than restating it. [messaging.md](messaging.md) holds the settled wording
-  every page reads.
+  for every piece.
 - Revisit the guidance when CGP features, related-work sentiment, the audience model, or the author's
   preferences change.
 - Check closely related passages in the same edit. A changed strength requires checking its pain,

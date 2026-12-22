@@ -58,9 +58,9 @@ on type-level DSLs, namespaces that assemble a library, dispatch on a handler's 
 a language without touching its crates.
 
 The section serves the type-system reader and the evaluator most. It also answers the one query
-cluster in [seo.md](../seo.md#one-page-per-question) with a page planned: the index is written to be
-the page *rust dsl* lands on, and the comparison with shell scripts for the *shell scripting vs
-rust* queries.
+cluster in [the search findings](../seo-findings.md#clusters-that-could-justify-a-page) with a page
+planned: the index is written to be the page *rust dsl* lands on, and the comparison with shell
+scripts for the *shell scripting vs rust* queries.
 
 The index says on its first screen that Hypershell is an experimental proof of concept, not a shell
 replacement, as the project says of itself, and that its largest programs need nightly Rust with the

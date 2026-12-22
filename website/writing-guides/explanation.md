@@ -44,8 +44,8 @@ provider traits*, and *Modularity Hierarchy*.
   covers and how far it goes.
 - **Show code as illustration, not as steps.** Snippets make an argument concrete and are read
   rather than typed; they may elide bodies with `/* ... */` and are never numbered as instructions.
-- **State the idea's own limits**: what the idea costs or where it stops applying, where it has a
-  specific cost or limit, leaving CGP's general costs to the evaluation pages.
+- **State the idea's own limits, where it has any**: what the idea costs, or where it stops
+  applying. Leave CGP's general costs to the evaluation pages.
 - **End by routing, not by concluding.**
 
 ## Judgement and mechanism

@@ -90,12 +90,11 @@ Six obligations hold in both registers:
 - **Narrate what will happen, and point out what to notice**: "notice that `greet` works unchanged
   on both", "the compiler will reject this, and the error is worth reading".
 - **Carry one running example the whole way**, so understanding compounds.
-- **Aim for perfect reliability.** Pin the `cgp` version in the `Cargo.toml` snippet to the version
-  the code is written against, `"0.8.0"` on the release branch. A pin to an unpublished release
-  resolves only when it ships, so re-pinning every tutorial belongs to the
-  [release](release-announcement.md#publishing), and a tutorial going live ahead of its release
-  gives the git dependency in a one-line note. Where a step intentionally fails to compile, say so
-  before it happens.
+- **Aim for perfect reliability.** Pin the `cgp` version in the `Cargo.toml` snippet to the release
+  the code is written against. A pin to an unpublished release resolves only when it ships, so
+  re-pinning every tutorial belongs to the [release](release-announcement.md#publishing), and a
+  tutorial going live ahead of its release gives the git dependency in a one-line note. Where a step
+  intentionally fails to compile, say so before it happens.
 - **Give one path**: no options or "you could also"; the [guides](../../cgp/guides/README.md) hold
   the decisions, and the tutorial can link them.
 

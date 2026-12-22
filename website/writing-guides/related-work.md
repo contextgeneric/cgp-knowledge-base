@@ -134,10 +134,11 @@ rule](../../communication-strategy/evidence.md).
 ## Code and verification
 
 CGP code goes in the website's `example-code` crate, at `tests/comparisons/<page>.rs`, under the
-crate's [conventions](../site.md#the-example-code-crate). A snippet shown as rejected by Rust, such
-as overlapping impls failing with `E0119`, is a `trybuild` compile-fail fixture under
-`tests/compile_fail/comparisons/`. Every wired context carries a `check_components!` assertion. Draw
-CGP snippets from the internal document, which takes them from
+conventions in [its
+README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/README.md). A
+snippet shown as rejected by Rust, such as overlapping impls failing with `E0119`, is a `trybuild`
+compile-fail fixture under `tests/compile_fail/comparisons/`. Every wired context carries a
+`check_components!` assertion. Draw CGP snippets from the internal document, which takes them from
 [examples/](../../examples/README.md), in the modern idioms the [guides](../../cgp/guides/README.md)
 teach.
 

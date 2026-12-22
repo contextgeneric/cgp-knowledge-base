@@ -39,7 +39,8 @@ route follows, so a reader stops at the first that fits:
 
 - **The sponsorship section and the acknowledgement belong to the author.** A revision fixes a
   broken link and changes anything else only at the author's request. The sponsorship section is in
-  the first person, and nothing before it says "I". GitHub Sponsors is its one link.
+  the first person, and nothing before it says "I". GitHub Sponsors is its one link. Both sections
+  sit under a `##` heading, so the page has one `h1`.
 - **The acknowledgement names the Hermes SDK without a link,** as the author chose for that [legacy
   resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
 - **The rest is in the project voice:** never "we", "our", "passionate", or "invaluable", and no

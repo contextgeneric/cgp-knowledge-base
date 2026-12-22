@@ -43,7 +43,7 @@ The size of the change decides what to read. Each level adds to the one above it
 | --- | --- |
 | **Correction:** a typo, a link, a stale fact, a snippet, or quoted output | The website's [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md), the page's [record](../README.md#the-catalog), and the source that settles the fact; the base's [AGENTS.md](../../AGENTS.md) when the record changes too |
 | **Revision:** part of a page, without a new claim | The guide for the page's kind, where it has one, and the strategy section behind the passage |
-| **New page, rewrite, or new claim** | [messaging.md](../../communication-strategy/messaging.md), [voice.md](../../communication-strategy/voice.md), and the page kind's row of [the reading map](#the-reading-map) |
+| **New page, rewrite, or new claim** | [messaging.md](../../communication-strategy/messaging.md), [voice.md](../../communication-strategy/voice.md), and the page kind's row of [the reading map](#the-reading-map), which gives reference, tooling, and release-notes pages a shorter set |
 
 An edit that adds a claim always takes the third level. A page whose specification is in its record
 has no guide to read. The levels cover this base's documents, so the skills that the website's

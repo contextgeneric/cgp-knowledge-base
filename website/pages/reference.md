@@ -15,8 +15,8 @@ The [reference guide](../writing-guides/reference.md) holds the rules for these 
 
 ## The groups
 
-The completeness obligation is against the index, so no construct is missing from the site. The
-counts below change when a page is added or split.
+Every construct of `cgp` v0.8.0 has a page or a named place in one. The counts below change when a
+page is added or split.
 
 - **`macros/`:** twenty-two pages; the three argument-free macros have no grammar section.
 - **`attributes/`:** ten pages, including `#[default_impl(...)]`, `#[impl_generics(...)]`, and
@@ -79,3 +79,11 @@ special cases:
   [`example-code` crate](../site.md#the-example-code-crate), with a `check_components!` assertion
   per wired context. `UseFieldRef` has none, since its wireable example is on `with_field_ref`, and
   `use_delegated_type`'s covers only the direct form.
+
+## What is owed
+
+- **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules, dyn
+  providers, builder functions, `#[derive_dispatch]`, `#[handle_error]`, the logging constructs, and
+  the field providers among them.
+- **The pages for what v0.9.0 changes describe v0.8.0.** They say that an owned implicit argument or
+  getter clones its field, use the monads' old names, and show the earlier `#[cgp_auto_dispatch]`.

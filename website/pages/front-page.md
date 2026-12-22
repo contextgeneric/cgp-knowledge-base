@@ -61,7 +61,8 @@ and stops:
    as a guarantee that a bound such as `T: Display` relies on, before it improves on it. It names
    one workaround, the newtype, then says that each implementation gets a type of its own and that
    each wired type names one provider. It ends by moving the choice from the data type to a type
-   that stands for an application, which is the page's first use of the word *context*. It stays at
+   that stands for an application, which is the page's first use of the word *context*. The section
+   shows no application in code, because a second example would add a domain to learn. It stays at
    three short paragraphs, for the guarantee, the move, and the context, by the author's request of
    2026-11-18, and links *Bypassing coherence* and *Consumer and provider traits* for the rest.
 2. **What the choice buys.** The first four [headline
@@ -84,8 +85,7 @@ and stops:
    *Modularity Hierarchy*.
 5. **Where to start.** One card per reader follows the [conversion
    ladder](../../communication-strategy/formats.md#the-conversion-ladder), from trying CGP to
-   helping build it. It is the only section with more than two links, and each card gives its reason
-   as a complete sentence.
+   helping build it. Each card gives its reason as a complete sentence.
 
 A section that wants a second code block, a second example, or a paragraph of mechanism has outgrown
 the page. Move that material to the page that owns it, and keep a paragraph and a link. The maturity

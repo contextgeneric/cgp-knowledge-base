@@ -57,3 +57,7 @@ leaves out:
 - **Add a page and a row above for each new release,** as [Adding a release
   document](../../releases/README.md#adding-a-release-document) describes, and name the newest
   release on the index.
+
+## What is owed
+
+- **The `cgp` v0.9.0 page,** from [releases/v0-9-0.md](../../releases/v0-9-0.md).

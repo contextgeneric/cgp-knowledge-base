@@ -738,7 +738,7 @@ it stale.
 - [writing-guide.md](communication-strategy/writing-guide.md) — the rules for the strategy documents:
   honest framing, the author's voice and the marketing role, what every document does, structure and
   links, and one owner per decision.
-- [messaging.md](communication-strategy/messaging.md) — the settled message every page reads: tone
+- [messaging.md](communication-strategy/messaging.md) — the settled message for public writing: tone
   by surface, when a downside belongs, the confident claims, the tag line and its positioning, the
   frame, the overlap and application pitches at three lengths, the naming rule, the headline
   features, the rules for every piece, and the checks before publishing.
@@ -1008,7 +1008,7 @@ it stale.
   the removal of `HasCgpProvider`.
 - [v0-6-1.md](releases/v0-6-1.md) — 2026-02-01, implicit context types, `#[check_providers]`, and
   associated types in getter traits; all three still current.
-- [v0-7-0.md](releases/v0-7-0.md) — 2026-02-28, the most recent shipped release: the attribute suite
+- [v0-7-0.md](releases/v0-7-0.md) — 2026-02-28, the ergonomics release: the attribute suite
   and the removal of `#[cgp_context]`; its changelog entry is mislabelled v0.6.2.
 - [v0-8-0.md](releases/v0-8-0.md) — released 18 November 2026: namespaces and
   paths, the `open` statement, the removal of presets, the `no_std` build and its `alloc` feature,

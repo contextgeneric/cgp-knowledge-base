@@ -107,6 +107,9 @@ deliberately, because Docusaurus puts it in `rss.xml` and `atom.xml` in place of
 subscriber's reader may show the new summary for a post it already holds; the rendered index still
 shows the excerpt. Without one, Docusaurus derives a description from the opening paragraph, which a
 search result cuts mid-clause and which loses the backticks around identifiers.
+
+A description follows these rules:
+
 - **Self-dating:** name the version or the moment, so a description of a removed construct reads as
   a record: *"CGP v0.4.0, the release that made CGP debuggable"*, not *"how to debug CGP"*.
 - **No backticks:** the meta tag is plain text, and a stripped backtick runs identifiers together.
