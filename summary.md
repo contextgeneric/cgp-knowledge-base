@@ -930,10 +930,7 @@ it stale.
   the `[CGP-Exxx]` code tables.
 - [glossary.md](website/pages/glossary.md) — the reference's term lookup and the rules for linking
   its terms.
-- [tooling.md](website/pages/tooling.md) — the Tooling section's index, which introduces the tools
-  beside the library and holds `cargo-cgp`'s pages.
-- [cargo-cgp.md](website/pages/cargo-cgp.md) — the tool's nine pages and the facts behind their
-  quoted output.
+- [tooling.md](website/pages/tooling.md) — the Tooling index and `cargo-cgp`'s nine pages.
 - [ai-overview.md](website/pages/ai-overview.md) — the AI section's landing page and its two
   directions.
 - [ai-skills.md](website/pages/ai-skills.md) — the skill index and the skill served from the
@@ -941,8 +938,9 @@ it stale.
 - [skill-installation.md](website/pages/skill-installation.md) — how to install the `/cgp` skill in
   each agent.
 - [knowledge-base.md](website/pages/knowledge-base.md) — the four pages that explain this base to a
-  person.
-- [ai-disclaimer.md](website/pages/ai-disclaimer.md) — how the project uses AI, part by part.
+  person, and the rules for how-to pages.
+- [ai-disclaimer.md](website/pages/ai-disclaimer.md) — the page on how the project uses AI, part by
+  part.
 - [release-notes.md](website/pages/release-notes.md) — the Release notes category: one dated page per
   official release of `cgp`, `cargo-cgp`, `cgp-serde`, and Hypershell, how each is made, and the
   document behind each.
@@ -979,10 +977,6 @@ it stale.
   project construct and what folds onto another's page, a limitations page with no bugs or missing
   features on any public page, the link map and the rule against placeholder pages, and project code
   verified against its own repository with diagnostics from the source-built `cargo-cgp`.
-- [tooling.md](website/writing-guides/tooling.md) — the pages documenting a program the reader runs
-  rather than a construct they write: why a tool's page fails differently, the nine-page section shape
-  with its reading, editor, and lookup pages, quoting real output from the program shown, writing against the
-  release the site ships with, the Linux-only rule, and the version-free concession.
 - [orientation.md](website/writing-guides/orientation.md) — the rules that the routing pages share.
 - [reference.md](website/writing-guides/reference.md) — the canonical per-construct reference ported
   from the internal one: why the site rather than docs.rs is canonical, the six-section layered descent
@@ -990,11 +984,6 @@ it stale.
   to enumerate against it, near-one-page-per-construct with four consolidations, the replacement for
   every internal link target, the external Rust documentation table, and the glossary page with its
   three sections, the definition-and-route entry, and the heading level every term needs to be linkable.
-- [knowledge-base.md](website/writing-guides/knowledge-base.md) — the four pages explaining the
-  public knowledge base: why they are the second, bounded exception to the one-way link rule, the
-  shape that keeps the process page apart from the two how-to pages, what a how-to page owes its
-  reader as the site's first of the kind, what must not appear on them, and why prompt templates
-  wait until they have been tested.
 - [related-work.md](website/writing-guides/related-work.md) — the comparison pages ported from the
   internal related-work documents: the four transformations of the port (retire the positioning section
   and apply it as structure, compress the refresher, re-point every link, keep Sources), the page shape

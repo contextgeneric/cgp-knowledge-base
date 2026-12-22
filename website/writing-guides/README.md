@@ -40,7 +40,8 @@ A page starts from its guide and its record:
 
 - Read the page's guide and the page's own record, and read
   [information-architecture.md](../information-architecture.md) before adding or moving a page.
-- Add a writing guide before adding a page of a kind the site has not published.
+- Write the specification before adding a page of a kind the site has not published: in the page's
+  own record when it will stay the only one of its kind, and otherwise in a new guide.
 - Name each section with a short topic label, following the headings rule of the optional
   `/point-first-writing` skill.
 
@@ -84,21 +85,16 @@ Register a new guide here in the same change that adds it, and in [../../summary
 - [project.md](project.md): the Projects section: the page kinds, the example page as a short
   tutorial, the reference and limitations pages, the link map, and verification against the
   project's repository.
-- [tooling.md](tooling.md): the pages for a program the reader runs: the section shape, quoting real
-  output from the release the site ships with, the Linux-only rule, and the concession on errors.
 - [reference.md](reference.md): the construct reference: the layered page, the granularity and
   consolidations, re-pointed links, the conventions the port follows, and the error catalog and
   glossary pages.
 - [orientation.md](orientation.md): the rules that the routing pages share.
-- [knowledge-base.md](knowledge-base.md): the pages explaining the public knowledge base: their
-  exception to the one-way link rule, the four-page shape, the how-to pages, and why prompt templates
-  wait until tested.
 - [related-work.md](related-work.md): the comparison pages: the port from the related-work documents,
   the page shape and its form for a page that compares several systems, writing about another
   community's tool, and verifying code in two languages.
 
-The AI disclosure page has no guide here: it is specified with the policy it publishes, in
-[ai-disclosure.md](../../communication-strategy/ai-disclosure.md#the-page-on-the-website).
+A page that is the only one of its kind, and a section that one guide would serve alone, has no
+guide here. Its record under [pages/](../pages/README.md) holds its specification.
 
 ## The reading map
 
@@ -190,7 +186,7 @@ the naming rule exempts them.
 
 ### `cargo-cgp` pages
 
-- **Guide:** [tooling.md](tooling.md), in natural style.
+- **Specification:** [tooling.md](../pages/tooling.md).
 - **Strategy:** [reading the error
   messages](../../communication-strategy/readers.md#reading-the-error-messages); [the compile-error
   problem](../../communication-strategy/claims.md#long-compiler-errors) and [the agent skill's
@@ -246,8 +242,8 @@ the naming rule exempts them.
 
 ### The knowledge-base pages and the AI disclosure page
 
-- **Guide:** [knowledge-base.md](knowledge-base.md), and for the disclosure page
-  [its specification](../../communication-strategy/ai-disclosure.md#the-page-on-the-website).
+- **Specification:** [knowledge-base.md](../pages/knowledge-base.md) and
+  [ai-disclaimer.md](../pages/ai-disclaimer.md).
 - **Strategy:** [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), whole;
   [the reader who doubts agent-written documentation](../../communication-strategy/readers.md#the-reader-who-doubts-agent-written-documentation)
   and [the contributor directing an agent](../../communication-strategy/readers.md#the-contributor-directing-an-agent).

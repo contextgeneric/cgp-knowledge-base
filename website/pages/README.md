@@ -32,8 +32,7 @@ Pages recorded elsewhere:
 - [reference.md](reference.md): the construct reference, its groups, mapping, and port conventions.
 - [compile-errors.md](compile-errors.md): the reference's consolidated error page and code tables.
 - [glossary.md](glossary.md): the reference's term lookup and its linking rules.
-- [tooling.md](tooling.md): the Tooling section's index, which introduces the tools beside the library.
-- [cargo-cgp.md](cargo-cgp.md): the tool's nine pages and the facts behind their quoted output.
+- [tooling.md](tooling.md): the Tooling section, with `cargo-cgp`'s nine pages.
 - [ai-overview.md](ai-overview.md): the AI section's landing page and its two directions.
 - [ai-skills.md](ai-skills.md): the skill index and the skill served from the submodule.
 - [skill-installation.md](skill-installation.md): how to install the `/cgp` skill in each agent.

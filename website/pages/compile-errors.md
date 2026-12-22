@@ -28,7 +28,7 @@ consumer-versus-provider-trait confusions are
 [wrong component half](../../cgp/errors/lowering/wrong-component-half.md).
 
 The internal catalog that defines the `[CGP-Exxx]` codes cannot be linked from a public page, so the
-[`cargo-cgp` error-codes page](cargo-cgp.md) holds the per-code entries. Near its end, this page's
+[`cargo-cgp` error-codes page](tooling.md) holds the per-code entries. Near its end, this page's
 *The `[CGP-Exxx]` codes* section says what a headline code and a root-cause-tree code mark, and links
 that page.
 
@@ -57,5 +57,5 @@ Two classes in the internal catalog are missing from the page: a module type's
 ## Maintaining it
 
 - Rerun the program to change a quote; never edit quoted output.
-- A new error class or code reaches this page and the [`cargo-cgp` pages](cargo-cgp.md) in the same
+- A new error class or code reaches this page and the [`cargo-cgp` pages](tooling.md) in the same
   change as the catalog.

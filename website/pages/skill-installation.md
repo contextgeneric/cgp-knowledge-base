@@ -10,12 +10,12 @@ repository's `main` branch, and how to update it.
 
 ## How the page was made
 
-An agent wrote the page in natural style, following the how-to rules of
-[the knowledge-base pages' guide](../writing-guides/knowledge-base.md#what-a-how-to-page-owes-its-reader),
-since no guide covers the skill section; its foot carries the provenance line for documentation
-pages: level one of the four in [ai-disclosure.md](../../communication-strategy/ai-disclosure.md).
-The author asked for the page and for it to open with the general route: give the agent the
-repository's URL and ask it to install the skill.
+An agent wrote the page in natural style, following the [how-to
+rules](knowledge-base.md#the-how-to-pages) of the knowledge-base pages; its foot carries the
+provenance line for documentation pages: level one of the four in
+[ai-disclosure.md](../../communication-strategy/ai-disclosure.md). The author asked for the page and
+for it to open with the general route: give the agent the repository's URL and ask it to install the
+skill.
 
 ## What it covers
 

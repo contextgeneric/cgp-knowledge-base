@@ -125,15 +125,14 @@ The claims the project can make, and their limits, are these:
   follows, each section's writing guide records how its documents are written, and the outputs (the
   skill and the website's ported pages) are derived from the base rather than written fresh.
 - **A person directs the work, and agents ask rather than guess.** The author designs CGP, writes
-  and revises the rules, and chooses what gets documented, per
-  [the first level](#agent-written-documentation-and-articles).
-  Every `AGENTS.md` tells an agent to stop and ask when a choice has more than one defensible
-  answer. A review of a document checks its claims against the source in one pass before improving
-  its prose in another, per
-  [the `cgp` writing guide](../cgp/writing-guide.md#reviewing-and-updating-a-document), and a new
-  kind of website page gets its writing guide before the page, per
-  [the website writing guides](../website/writing-guides/README.md#before-writing-a-page). Do not
-  turn this into a claim that the author reads every page; the review arrangement is stated below.
+  and revises the rules, and chooses what gets documented, per [the first
+  level](#agent-written-documentation-and-articles). Every `AGENTS.md` tells an agent to stop and
+  ask when a choice has more than one defensible answer. A review of a document checks its claims
+  against the source in one pass before improving its prose in another, per [the `cgp` writing
+  guide](../cgp/writing-guide.md#reviewing-and-updating-a-document), and a new kind of website page
+  gets its writing guide or its specification before the page, per [the website writing
+  guides](../website/writing-guides/README.md#before-writing-a-page). Do not turn this into a claim
+  that the author reads every page; the review arrangement is stated below.
 - **The checks are partly mechanical and mostly not.** Expansion snapshots and `cargo-cgp` UI
   fixtures fail a build when generated code or a diagnostic changes. Agreement between prose and
   code is enforced by agents following the rules and by the author's review, which can miss a stale
@@ -224,26 +223,9 @@ as it applies to claims about a macro's expansion.
 
 ## The page on the website
 
-Use one dedicated disclosure page to explain the levels and help readers assess each part of the
-project. This document specifies that page because it is a single project-information page rather
-than a recurring page type needing a separate writing guide.
-
-Open with the organizing principle, then present the levels in this document's order. Begin with
-agent-written documentation and end with the core library, so the page explains substantial AI use
-before describing its limits. Each level covers its scope, the division of work, the reason for that
-division, and the limits of review. Give the knowledge-base process enough space for readers to
-understand how it can be checked, and link the
-[methodology page](../website/pages/knowledge-base.md) for the full account rather than
-reproducing it.
-
-Write in the project voice, with a visible personal statement where accountability requires it. For
-example, the author may say "every error is mine." The
-[Contribute page's sponsorship section](../website/pages/contribute.md) provides a precedent for
-switching visibly to his voice.
-
-Keep the page focused on CGP's actual practice. Omit defensiveness, arguments about AI's general
-legitimacy, comparisons with other projects' practices, and claims that the process produces better
-work than a human would.
+One disclosure page explains the levels and helps readers assess each part of the project. Its
+specification is in [its record](../website/pages/ai-disclaimer.md), and it takes its claims from
+this document.
 
 ## Linking to it from a page
 

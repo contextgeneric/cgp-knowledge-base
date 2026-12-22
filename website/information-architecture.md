@@ -143,8 +143,8 @@ Every page below is published unless marked **new**, and each section's record u
     project**; *Using the Knowledge Base with Your Agent* and *Contributing to CGP with an Agent* are
     **features**. They and the disclaimer are the only hand-written pages that link into this base,
     apart from the Contribute page's link to its issue tracker.
-  - *AI disclaimer*: the four levels of AI involvement, and the destination of every provenance note,
-    so it closes the section. Specified in [ai-disclosure.md](../communication-strategy/ai-disclosure.md).
+  - *AI disclaimer*: the four levels of AI involvement, and the destination of every provenance
+    note, so it closes the section.
 
 **The AI section keeps its two directions apart**: what CGP offers a reader working with an assistant
 is a feature, and how CGP is built is a fact about the project, and a page that blends them reads as a
