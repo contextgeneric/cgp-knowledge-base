@@ -13,8 +13,8 @@ changes in the port.
   [voice.md](../../communication-strategy/voice.md)
 - **Derived from**: [related-work/](../../related-work/README.md), one internal document per page,
   which stays the source of truth
-- **Records**: one record, [pages/comparisons.md](../pages/comparisons.md), for the whole section, per
-  the [ported-catalog exception](../../AGENTS.md#registering-documents-and-sections)
+- **Records**: one record, [pages/comparisons.md](../pages/comparisons.md), for the whole section,
+  per the [rules for records](../README.md#rules-for-records)
 - **Reading**: the shared set and [the comparison pages' row](README.md#comparison-pages) of the
   reading map
 
@@ -228,9 +228,8 @@ and the [disclosure page](../pages/ai-disclaimer.md) says so.
 - **No re-teaching of CGP fundamentals**: one orientation paragraph and a link; the Concepts tier
   carries the argument.
 - **No mention of agent support.** The cost section names the diagnostics and the wiring and links
-  *Modularity Hierarchy*, one of the three places
-  [claims.md](../../communication-strategy/claims.md#the-agent-skill)
-  states the agent skill beside the costs; a dozen pages each mentioning AI would read together as the
+  *Modularity Hierarchy*, where [claims.md](../../communication-strategy/claims.md#the-agent-skill)
+  puts the agent skill beside the costs; a dozen pages each mentioning AI would read together as the
   AI-led pitch the strategy rules out.
 - **No first-person narration.** Ground a judgement that rests on the author's choice, and link the
   [transcript](../blog/rustlab-2025-coherence.md) or post where he makes it.

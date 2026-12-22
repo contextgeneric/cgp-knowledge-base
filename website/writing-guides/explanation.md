@@ -137,12 +137,11 @@ organized around *why can't Rust do this already?* It runs in five movements:
    are satisfied, and coherence is **restored locally**, because each type names one provider. The page
    exists to earn the claim that coherence is scoped rather than repealed.
 
-It is built from [coherence](../../cgp/concepts/coherence.md) and
-[consumer and provider traits](../../cgp/concepts/consumer-and-provider-traits.md), with the
-[RustLab transcript](../blog/rustlab-2025-coherence.md) as the model for pacing and the
-[modular serialization example](../../examples/modular-serialization.md) for verified code, and it
-names the [modularity hierarchy](../../cgp/concepts/modularity-hierarchy.md) at the end, because a
-reader just told coherence can be escaped needs to hear that most code should not.
+It is built from [coherence](../../cgp/concepts/coherence.md) and [consumer and provider
+traits](../../cgp/concepts/consumer-and-provider-traits.md), with the [RustLab
+transcript](../blog/rustlab-2025-coherence.md) as the model for pacing and the [modular
+serialization example](../../examples/modular-serialization.md) for verified code, and it routes to
+*Modularity Hierarchy* at the end, for a reader who now asks how far to take the idea.
 
 **It stays at the basic tier.** The five movements end the page: no parameter-targeted component, no
 per-value dispatch, no type standing for an application, and none of the context-shape vocabulary.
@@ -166,8 +165,9 @@ in order:
 - the **wiring table** as a compile-time lookup, described with the settings-map analogy, then traced
   once end to end through `DelegateComponent` and the generated blanket impls, with a link to
   *Type-level tables* for how a trait works as a table;
-- **why none of it costs anything at runtime**: no vtable, no container, nothing in the binary for an
-  unused provider;
+- **why static wiring costs nothing at runtime**: no vtable, no container, nothing in the binary for
+  an unused provider, with a component wired to `UseDyn`, whose calls go through a vtable, as the
+  exception;
 - briefly, that **wiring is lazy**, which is why a check exists.
 
 It is built from [consumer and provider traits](../../cgp/concepts/consumer-and-provider-traits.md),
@@ -196,7 +196,7 @@ that draws CGP's boundary.
   alternative, and if a table is used, every row concedes a case where the other tool wins.
 - **The agent-support mitigation belongs here**, one of its two places, beside the learning curve,
   the diagnostics, and the wiring volume, as a smaller cost rather than a disappearing one; it never
-  softens a boundary, since a codebase with one application still belongs on `#[cgp_fn]` alone.
+  softens a boundary, since a plain trait or function still serves a case with one implementation.
 - **It decides which of the three shapes to reach for**, as two questions rather than a taxonomy: *is
   the operation about the data, or about the application?* (a value context and the retrofit shape,
   or an environmental context), and *does it concern a type you don't own that different applications

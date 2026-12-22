@@ -58,10 +58,9 @@ Demonstration first, mechanism second:
 - **Strategy assets:** the project's best answer to "what problem does this solve" for a reader
   indifferent to paradigms, because Serde and its orphan-rule pain are universally known, as
   [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) asks of a lead. The
-  "no `#[derive(Serialize)]` needed" result is a
-  [selling point](../../communication-strategy/claims.md#the-strengths-worth-advertising) no
-  competing Rust approach matches, and the future-work section is the honesty
-  [claims.md](../../communication-strategy/claims.md#the-objections-readers-bring) pairs with it.
+  "no `#[derive(Serialize)]` needed" result is a [selling
+  point](../../communication-strategy/claims.md#the-strengths-worth-advertising) no competing Rust
+  approach matches.
 
 ## Where it diverges from CGP v0.8.0
 

@@ -5,10 +5,11 @@ how the documentation is written, and two how-to pages.
 
 - **URL:** <https://contextgeneric.dev/docs/ai/knowledge-base/>
 - **Source:** [docs/ai/knowledge-base/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/ai/knowledge-base)
-- **Status:** Current; awaiting the author's read of the process page
+- **Status:** Current
 - **How it was made:** all four written by an agent (level one) from
-  [writing-guides/knowledge-base.md](../writing-guides/knowledge-base.md); none read by the author
-  yet, and each footer records agent authorship without claiming review
+  [writing-guides/knowledge-base.md](../writing-guides/knowledge-base.md); the author has read the
+  process page and none of the other three, and each footer records agent authorship without
+  claiming review
 
 ## What it covers
 

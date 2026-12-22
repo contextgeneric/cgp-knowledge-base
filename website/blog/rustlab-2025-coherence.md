@@ -55,11 +55,12 @@ present the answer.
   [type-classes](../../related-work/type-classes.md), the capability-passing proposal to
   [implicit-parameters](../../related-work/implicit-parameters.md), and the Kmett talk to the
   type-class lineage.
-- **Strategy:** evidence that the conference-talk channel works, structured almost exactly as
-  [formats.md](../../communication-strategy/formats.md)'s playbook prescribes (motivation first, one
-  central insight, theory deferred, honest limits at the close); its reception is in
-  [evidence.md](../../communication-strategy/evidence.md). Publishing a transcript with slides inline
-  and the video embedded turns a talk into indexable, quotable material.
+- **Strategy:** evidence that the conference-talk channel works, structured as
+  [formats.md](../../communication-strategy/formats.md#the-conference-talk-or-video) prescribes,
+  with the motivation first and one central insight. It closes on CGP's challenges, which a new talk
+  leaves to the questions; its reception is in
+  [evidence.md](../../communication-strategy/evidence.md). Publishing a transcript with slides
+  inline and the video embedded turns a talk into indexable, quotable material.
 
 ## Where it diverges from CGP v0.8.0
 

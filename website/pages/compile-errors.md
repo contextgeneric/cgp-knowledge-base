@@ -11,11 +11,11 @@ whether the compiler hides or surfaces a mistake's cause, and ends with a short 
 
 ## What it covers
 
-The page documents no construct. It turns the twenty-one class documents under
-[cgp/errors/](../../cgp/errors/README.md) into one page, because twenty-one public pages would be a
-category no reader scans. It states the catalog's **hidden-versus-surfaced** axis once near the top,
-under "Checked and hidden errors", and opens with a lookup table keyed on what a reader has in front
-of them: a `rustc` code and a message shape.
+The page documents no construct. It turns the class documents under
+[cgp/errors/](../../cgp/errors/README.md) into one page, because one public page per class would be
+a category no reader scans. It states the catalog's **hidden-versus-surfaced** axis once near the
+top, under "Checked and hidden errors", and opens with a lookup table keyed on what a reader has in
+front of them: a `rustc` code and a message shape.
 
 **Every quoted diagnostic is real output from a run of the tool** on a small program with the page's
 names. The checked and method-call routes to one mistake produce the same headline, chain, and
@@ -47,6 +47,12 @@ the checked failure and the hidden one. The merged failure the page quotes, thre
 needing one missing field, is the capture-only program
 `example-code/diagnostics/reference/shared_missing_name.rs`, described in
 [site.md](../site.md#the-example-code-crate).
+
+## Where it diverges
+
+Two classes in the internal catalog are missing from the page: a module type's
+[parameter mismatch](../../cgp/errors/lowering/module-type-parameters.md) and a
+[dyn-incompatible generated trait](../../cgp/errors/lowering/dyn-incompatible-trait.md).
 
 ## Maintaining it
 

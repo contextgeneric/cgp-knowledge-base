@@ -1,21 +1,20 @@
 # Release notes
 
 The Release notes category lists what each official release of `cgp`, `cargo-cgp`, `cgp-serde`, and
-Hypershell changed, in one dated page per release; each page is drafted before its release and
+Hypershell changed, in one dated page per release; a new page is drafted before its release and
 publishes with it.
 
 - **URL:** <https://contextgeneric.dev/docs/release-notes/>
 - **Source:** [docs/release-notes/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/release-notes)
-- **Status:** Draft
+- **Status:** Historical: each page is correct about its own release and does not track the library
 
 ## How the pages are made
 
 An agent writes each page from its release's source diff, read beside the release document, the old
 changelog entry, the GitHub Release body, and the release post, as
-[writing-guides/release-notes.md](../writing-guides/release-notes.md#sources)
-sets out. Each page's foot carries the provenance line for documentation pages: level one of the four
-in [ai-disclosure.md](../../communication-strategy/ai-disclosure.md). The author reads the v0.8.0
-notes in full before publication.
+[writing-guides/release-notes.md](../writing-guides/release-notes.md#sources) sets out. Each page's
+foot carries the provenance line for documentation pages: level one of the four in
+[ai-disclosure.md](../../communication-strategy/ai-disclosure.md).
 
 ## What it covers
 
@@ -82,5 +81,3 @@ sources, and what still stands. The category sits after Resources, per
   a later change goes on the later release's page.
 - Keep the newest-first order with each page's `sidebar_position`, as the guide's
   [section shape](../writing-guides/release-notes.md#the-section-shape) gives it.
-- Change the status to Historical once the pages publish: each is correct about its own release and
-  does not track the library.

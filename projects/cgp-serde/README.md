@@ -186,12 +186,12 @@ These documents are the source for the project's public writing, and each one na
 They feed four artifacts:
 
 - **The cgp-serde section of the website's Projects pages**, recorded in
-  [website/projects/cgp-serde.md](../../website/projects/cgp-serde.md), with 48 of its 53 pages
+  [website/projects/cgp-serde.md](../../website/projects/cgp-serde.md), with 49 of its 54 pages
   written. Each document here feeds the public page of the same name: the examples become short
   tutorials, the architecture documents, guides, and comparison are ported one to one, and each
   reference family document is split into one page per construct. The limitations page is written
-  from this README and the architecture, with one sentence from the testing document, and the
-  issues document feeds no page.
+  from this README and the architecture, with one sentence from the testing document, and the issues
+  document feeds no page.
 - **The repository README**, which presents the library to a first-time reader: an example of two
   applications encoding one struct differently, the installation, the two components, the crates,
   and the costs.

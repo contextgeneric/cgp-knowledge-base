@@ -126,8 +126,6 @@ context environmental, saying so where it happens; the `Name`, `Clone`, arena, a
 - **The nightly crate merged with it.** `example-code-nightly` and its CI job in `test-deploy.yaml` reached
   `main` in the same merge, and [site.md](../site.md#the-example-code-crate) describes the crate beside
   `example-code`.
-- **A last currency check** of the discussion before publication, since the project goal and the
-  authors' blogs may move again.
 
 The post's CGP snippets compile in the website's
 [`example-code/tests/blog/incoherent_rust_today.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/blog/incoherent_rust_today.rs).
@@ -178,8 +176,8 @@ Later that day, at the author's request, the opening's first paragraph gained th
 post now asks what Rust would look like with *incoherent traits*, which can opt out of coherence. Before, the term
 first appeared in the Background section, below the excerpt.
 
-Until it publishes, revise it freely, argument included. Once published, it is a dated artifact under
-the [prohibition on rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts), which matters more here because a
-post about a live discussion dates fast; record the drift here instead. Record here too if the upstream
-design work adopts, rejects, or supersedes any of its arguments, since that changes what the project
-should say next.
+It is a dated artifact under the [prohibition on
+rewriting](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts),
+which matters more here because a post about a live discussion dates fast; record the drift here
+instead. Record here too if the upstream design work adopts, rejects, or supersedes any of its
+arguments, since that changes what the project should say next.

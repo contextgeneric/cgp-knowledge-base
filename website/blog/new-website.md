@@ -42,13 +42,12 @@ how the website is built.
 
 ## Where it diverges
 
-Nothing in it is stale; its forward-looking parts were overtaken. v0.7.0 shipped a week later with the
-implicit arguments it previews. Only the Hello World tutorial existed then; the area-calculation series
-and the AI skills section came later on the live site, and the Concepts, Reference, Comparisons,
-Projects, and `cargo-cgp` sections on the `v0.8.0` branch. The live site keeps the stock installation
-and front page the post describes; the `v0.8.0` branch rebuilds the front page and the theme, per
-[visual-design.md](../visual-design.md), and departs from stock in three settings, all to publish the
-agent skill, per [site.md](../site.md#how-the-site-is-built).
+Nothing in it is stale; its forward-looking parts were overtaken. v0.7.0 shipped a week later with
+the implicit arguments it previews. Only the Hello World tutorial existed then; the area-calculation
+series and the AI skills section came later, and the Concepts, Reference, Comparisons, Projects, and
+`cargo-cgp` sections with v0.8.0. The site has since rebuilt the front page and the theme, per
+[visual-design.md](../visual-design.md), and departs from the stock installation the post describes
+in the ways [site.md](../site.md#how-the-site-is-built) lists.
 
 ## Maintaining it
 

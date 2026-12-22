@@ -58,13 +58,14 @@ Five parts, estimated by the post at one to two hours of reading:
   [`PipeHandlers`](../../cgp/reference/providers/handler_combinators.md); and
   [`Symbol!`](../../cgp/reference/macros/symbol.md) and
   [`Product!`](../../cgp/reference/macros/product.md).
-- **Strategy assets:** the prototypal-inheritance comparison is a bridge for the OOP-background reader
-  in [readers.md](../../communication-strategy/readers.md#the-comprehension-barriers), with the
-  caveat the post states, that the lookup is compile-time and zero-cost, which
+- **Strategy assets:** the prototypal-inheritance comparison is a bridge for the OOP-background
+  reader in [readers.md](../../communication-strategy/readers.md#the-comprehension-barriers), with
+  the caveat the post states, that the lookup is compile-time and zero-cost, which
   [vocabulary.md](../../communication-strategy/vocabulary.md) requires beside any runtime-flavored
-  analogy. The disadvantages section models the concede-the-costs discipline of
-  [claims.md](../../communication-strategy/claims.md#the-objections-readers-bring), and its
-  compile-time observations are among the project's few concrete statements on that topic.
+  analogy. The disadvantages section's compile-time observations are among the project's few
+  concrete statements on that topic. A new post does not repeat the section, since the
+  [strategy](../../communication-strategy/messaging.md#when-a-downside-is-directly-related) keeps
+  CGP's general costs on the evaluation pages.
 
 ## Where it diverges from CGP v0.8.0
 
@@ -114,6 +115,6 @@ predates four breaking releases, v0.5.0 through v0.8.0, each removing something 
 
 Leave it alone, and do not attempt a syntax refresh: the preset architecture it traces does not
 translate line by line into namespaces, so a partial update would be worse than none. A current
-Hypershell article would be a new post, under the
-[conference talk and deep-dive playbooks](../../communication-strategy/formats.md), carrying forward
-the prototypal-inheritance bridge and the disadvantages section, the reason readers trust the rest.
+Hypershell article would be a new post, under the [conference talk and deep-dive
+playbooks](../../communication-strategy/formats.md), carrying forward the prototypal-inheritance
+bridge.

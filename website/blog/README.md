@@ -67,11 +67,10 @@ status is one of the section's [status words](../README.md#status-words).
 - [RustLab 2025: how to stop fighting with coherence](rustlab-2025-coherence.md): 2026-03-07,
   *historical*. A slide-by-slide transcript of CGP's first conference talk, and the clearest narrative
   anywhere of why coherence exists and how provider traits work around it.
-- [CGP v0.8.0: cargo-cgp, new documentation, and namespaces](v0-8-0-release.md): published
-  2026-11-18.
-  The social-media wiring progression, fixed defaults and their limits, verified cargo-cgp
-  diagnostics, expanded documentation and optional agent support, other improvements, migration, and
-  a practical closing.
+- [CGP v0.8.0: cargo-cgp, new documentation, and namespaces](v0-8-0-release.md): 2026-11-18,
+  *historical*. The social-media wiring progression, fixed defaults and their limits, verified
+  cargo-cgp diagnostics, expanded documentation and optional agent support, other improvements,
+  migration, and a practical closing.
 - [Try incoherent traits on stable Rust today with CGP](incoherent-rust-today.md): 2026-11-29,
   *current*. A reading of CGP against the dictionary-passing, incoherent-traits, and
   context-and-capabilities discussion, arguing that CGP lets a fragment of it be tried on stable Rust
@@ -141,8 +140,8 @@ publishes under a dated path: the [new-website post](new-website.md) is the one 
 `/blog/2026/02/21/new-website`. Leave it, because moving a live URL breaks every inbound link.
 
 **Match a new release slug to its neighbours.** Posts through v0.6.1 use dashed versions
-(`v0-6-1-release`); v0.7.0 and the v0.8.0 draft use dotted ones (`v0.7.0-release`). The announcement
-bar in `docusaurus.config.ts` hardcodes one of these URLs.
+(`v0-6-1-release`); v0.7.0 and v0.8.0 use dotted ones (`v0.7.0-release`). The announcement bar in
+`docusaurus.config.ts` hardcodes one of these URLs.
 
 **Every post carries a `description`, and adding one to a published post is not rewriting it**: it
 changes no sentence, URL, or snippet, so the dated-artifact rule does not reach it. Add one

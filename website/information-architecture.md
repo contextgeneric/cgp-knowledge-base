@@ -10,9 +10,10 @@ disagreement is the redesign, and each page's record states the work it implies.
 
 ## The site's job
 
-**The site takes a reader from never having heard of CGP to being able to use it, making the honest
-case at each step.** Four public properties carry CGP's documentation, and each owns what the others
-must not duplicate:
+**The site takes a reader from never having heard of CGP to being able to use it.** Each step shows
+what CGP does, and the [evaluation
+pages](../communication-strategy/messaging.md#tone-and-costs-by-surface) weigh its costs in full.
+Four public properties carry CGP's documentation, and each owns what the others must not duplicate:
 
 - **contextgeneric.dev:** the front door, orientation, teaching, the project's public argument, and
   the **canonical construct reference**.
@@ -94,11 +95,10 @@ Every page below is published unless marked **new**, and each section's record u
   a first-time reader meets too many constructs otherwise; a table maps the problems readers bring to
   the pages that answer them. It is what the front page's feature cards offload to.
 - **Concepts:** one page per idea, with a hand-written index that restores a short reading path. The
-  three essays once planned are now pages: *Why CGP exists* is *Bypassing coherence*, *How CGP works*
-  is *Consumer and provider traits* with *Impl-side dependencies*, and *When to use CGP* is *Modularity
-  Hierarchy*.
-  *Type-level tables*, **new**, sits after *Consumer and provider traits* as the plain-Rust account of
-  type-level lookup, the mechanism behind the wiring table.
+  three essays once planned are now pages: *Why CGP exists* is *Bypassing coherence*, *How CGP
+  works* is *Consumer and provider traits* with *Impl-side dependencies*, and *When to use CGP* is
+  *Modularity Hierarchy*. *Type-level tables* sits after *Consumer and provider traits* as the
+  plain-Rust account of type-level lookup, the mechanism behind the wiring table.
 - **Tutorials**, in the order a reader meets them:
   - *Hello World*: first contact, one durable idea.
   - *Swap a Storage Backend per Application*: the applied tutorial, second on purpose. It builds a
@@ -117,8 +117,8 @@ Every page below is published unless marked **new**, and each section's record u
   index that introduces the programs a reader runs beside the library and says more will join, then
   `cargo-cgp`'s pages under `/docs/tooling/cargo-cgp/`. The tool's error-codes page is where
   the error catalog sends a reader holding a `[CGP-Exxx]` code.
-- **Projects**, after the release: the index, cgp-examples, Hypershell, and cgp-serde partly written,
-  and the error backends **new**. It replaces three deep dives planned earlier, as
+- **Projects:** the index, with cgp-examples, Hypershell, and cgp-serde partly written and the error
+  backends **new**. It replaces three deep dives planned earlier, as
   [projects/README.md](projects/README.md#what-the-section-replaces) records.
 - **Orientation:** the *Quickstart*, which only proves CGP runs and stays smaller than Hello World,
   with its boundary in [writing-guides/orientation.md](writing-guides/orientation.md); the
@@ -196,9 +196,11 @@ where each should end up. A page that fits no path probably should not exist.
 
 - **First-contact skimmer:** a post or the front page → *Quickstart* → *Hello World*. The only ask is
   the Quickstart, because this reader spends two minutes, not twenty.
-- **Working developer:** front page → *Bypassing coherence* → *Hello World* → *Area calculation* →
-  *Checking and debugging* → the reference, where they live once writing code. The checking tutorial
-  is where this reader learns to read a CGP error or gives up.
+- **Working developer:** front page → *Quickstart* → *Hello World* → *Swap a Storage Backend per
+  Application* → *Area calculation*, which ends with *Checking and debugging* → the reference, where
+  they live once writing code. The order is the Introduction's *Start here* list, and it leaves
+  *Bypassing coherence* to a reader who has met an overlapping impl. The checking tutorial is where
+  this reader learns to read a CGP error or gives up.
 - **Evaluator:** the front page's cost section → *Modularity Hierarchy* → the Projects index and the
   libraries' limitations pages. Candour and the Projects section, real systems the
   site hosts, persuade them; the [Hermes SDK](https://github.com/informalsystems/hermes-sdk/) is a
@@ -210,12 +212,12 @@ where each should end up. A page that fits no path probably should not exist.
 - **Language-design reader:** the *Rust's own proposals* comparison → *Traits without coherence* →
   the RustLab transcript → the [incoherent-Rust post](blog/incoherent-rust-today.md). The two
   comparisons are this reader's only orientation surfaces.
-- **Dependency-injection, dynamic-language, or C++ reader:** the matching comparison first, instead of
-  *Bypassing coherence*, then the working developer's path from *Hello World*.
-- **Framework and library author:** the Overview's problems → the applied tutorial → the *Extensible
-  records* and *Extensible variants* Concepts pages → the `builder` and `expression` example pages.
-  The tutorial gives this reader an application context and routes onward to the two Concepts pages,
-  which carry the reader until the example pages land after the release.
+- **Dependency-injection, dynamic-language, or C++ reader:** the matching comparison, then the
+  working developer's path from *Hello World*.
+- **Framework and library author:** *Bypassing coherence* → the Overview's problems → the applied
+  tutorial → the *Extensible records* and *Extensible variants* Concepts pages → the `builder` and
+  `expression` example pages. The tutorial gives this reader an application context and routes
+  onward to the two Concepts pages, which carry the reader until the `builder` pages are written.
 - **Enthusiast:** the blog → Concepts → Contribute, whose top rung is publishing components of their
   own; one who wants to change CGP continues to *Contributing to CGP with an Agent*, the site's only
   guide to contributing code.

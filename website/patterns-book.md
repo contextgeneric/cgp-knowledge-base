@@ -99,7 +99,7 @@ Each chapter's note points at the page that now owns its material. Every destina
 | Blanket Implementations | `docs/concepts/coherence`, `docs/reference/glossary#blanket-implementation`, `docs/reference/macros/blanket_trait` |
 | Impl-side Dependencies | `docs/concepts/impl-side-dependencies` |
 | Provider Delegation | `docs/reference/macros/delegate_components`, `docs/concepts/aggregate-providers` |
-| Debugging Support | `docs/concepts/check-traits`, `docs/cargo-cgp/`, `docs/reference/errors` |
+| Debugging Support | `docs/concepts/check-traits`, `docs/tooling/cargo-cgp/`, `docs/reference/errors` |
 | Component Macros | `docs/reference/macros/cgp_component`, `docs/reference/macros/cgp_impl` |
 | Associated Types | `docs/concepts/abstract-types`, `docs/reference/macros/cgp_type` |
 | Error Handling and its three sub-chapters | `docs/concepts/modular-error-handling`, `docs/reference/components/has_error_type`, `can_raise_error`, `can_wrap_error` |
@@ -145,10 +145,10 @@ introduction already states which chapters are current, so the published book no
 a work in progress. **B-1 and B-3 can be made now**, since the website pages they link are live.
 
 **B-1: link forward from the four chapters that have readers.** *Blanket Implementations* (237
-clicks), the introduction (27), *Provider Traits* (20), and *Provider* (6) carry 290 of the book's 308
-annual clicks. Add a short "where this goes next" line to each, pointing at its page in the map, with
-no banner or apology, since these chapters are current. **This is the cheapest high-value change
-available to the project**, and it is the forward link [seo.md](seo.md#off-site-metadata)
+clicks), the introduction (27), *Provider Traits* (20), and *Provider* (6) carry 290 of the book's
+308 annual clicks. Add a short "where this goes next" line to each, pointing at its page in the map,
+with no banner or apology, since these chapters are current. **This is the cheapest high-value
+change available to the project**, and it is the forward link [seo.md](seo.md#the-patterns-book)
 asks for.
 
 **B-3: add the dated note to the twelve stale chapters**, naming the constructs each predates and

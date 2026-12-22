@@ -8,7 +8,7 @@ smallest of the four sections, and the one a reader of the error-handling pages 
 - **Planned URL** — `https://contextgeneric.dev/docs/projects/error-backends/`
 - **Ports** — [projects/error/](../../projects/error/README.md)
 - **Repository** — [`cgp-crates`](https://github.com/contextgeneric/cgp-crates), under `crates/error/` on `main`
-- **Status** — planned; no page written
+- **Status** — Draft: no page written
 
 ## What it covers
 

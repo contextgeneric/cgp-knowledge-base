@@ -61,11 +61,11 @@ The post announces the [area-calculation tutorials](../tutorials/area-calculatio
 - **Breaking changes:** [`HasType` / `TypeProvider`](../../cgp/reference/components/has_type.md),
   [`check_components!`](../../cgp/reference/macros/check_components.md), and
   [`delegate_and_check_components!`](../../cgp/reference/macros/delegate_and_check_components.md).
-- **The Scala section:** a model of the concede-then-distinguish move
-  [claims.md](../../communication-strategy/claims.md#the-objections-readers-bring) prescribes,
-  grounded in [implicit-parameters](../../related-work/implicit-parameters.md); public writing about
-  `#[implicit]` should reuse its structure. The post's reception is in
-  [evidence.md](../../communication-strategy/evidence.md).
+- **The Scala section:** its distinction between Scala's scope-based resolution and CGP's named
+  fields is reusable, grounded in [implicit-parameters](../../related-work/implicit-parameters.md).
+  An answer to this question now starts with what CGP does, as
+  [claims.md](../../communication-strategy/claims.md#the-objections-readers-bring) asks. The post's
+  reception is in [evidence.md](../../communication-strategy/evidence.md).
 
 ## Where it diverges from CGP v0.8.0
 

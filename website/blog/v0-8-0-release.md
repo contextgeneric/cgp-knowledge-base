@@ -8,7 +8,7 @@ and optional agent support, then develops namespace wiring and migration from v0
   [blog/2026-11-18-v0.8.0-release.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/blog/2026-11-18-v0.8.0-release.md)
 - **Dated**: 18 November 2026, the release day, in the filename
 - **Tags**: `release`, `deepdive`
-- **Status**: **Published** on 18 November 2026, read by the author before publication; by the
+- **Status**: Historical. It was published on 18 November 2026, after the author read it; by the
   author's choice, it has no discussion-links section
 - **Revised after publication**: on 18 November 2026, at the author's request:
   - **Plainer points:** the opening introduces cargo-cgp as new; the cargo-cgp, human-review,
@@ -166,15 +166,14 @@ bodies, with explicit checks on concrete contexts. The local SQLite variant is h
 omitted providers are supplied as stubs for compilation. These checks verify wiring, not a database
 implementation or a complete web service.
 
-The missing-height program is a
-[compile-fail fixture](https://github.com/contextgeneric/contextgeneric.dev/blob/v0.8.0/example-code/tests/compile_fail/blog/v0_8_0_missing_height.rs).
+The missing-height program is a [compile-fail
+fixture](https://github.com/contextgeneric/contextgeneric.dev/blob/v0.8.0/example-code/tests/compile_fail/blog/v0_8_0_missing_height.rs).
 Both quoted diagnostic bodies match a capture from the post's own listing as `src/lib.rs` in a
 temporary library target, taken on 2026-11-15 against the local `cgp` checkout: the `cargo check`
 body with stable Rust 1.99, its `cgp::macro_prelude::Chars` path included, and the `cargo cgp check`
-body with the local source-built driver. Both still need a capture against the released crates and
-tool before publication. The repaired program passes cargo-cgp, and a runtime test asserts that a
-three-by-four rectangle has area twelve. The historical preset, attribute-separator, and
-`derive_delegate:` listings are explicitly v0.7.0 input, not current examples to compile against
+body with the local source-built driver. The repaired program passes cargo-cgp, and a runtime test
+asserts that a three-by-four rectangle has area twelve. The historical preset, attribute-separator,
+and `derive_delegate:` listings are explicitly v0.7.0 input, not current examples to compile against
 v0.8.0. The proposed `???` keys and nested helper-macro form are labeled pseudocode in text fences,
 not presented as accepted Rust syntax.
 
@@ -253,8 +252,7 @@ next step or restating the syntax.
   `introducing-cgp-namespaces-and-paths`, and `default-implementations`. Keep them, or update every
   incoming link in the same change.
 
-**Publication is separate from revision.** The author reads the post before publication; the filename
-gets the actual release date, the fixed slug stays, and the site branch publishes only with both
-official releases. Re-run the quoted diagnostics against the released tool, and verify the
-announcement bar and version pins. Release wording already describes the official versions as
-shipped, as the branch rules require.
+**The post is published, so it changes only at the author's request**, as the revisions above did,
+under the [rule on published
+posts](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts). Its
+slug stays.

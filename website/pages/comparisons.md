@@ -9,10 +9,9 @@ related-work document, plus an index that routes by background.
   mirror, and revised against the naming rule and the
   [comparison guide](../writing-guides/related-work.md)
 - **How it was made:** ported by an agent from [related-work/](../../related-work/README.md); level
-  one of the four in [ai-disclosure.md](../../communication-strategy/ai-disclosure.md). The author's
-  read of each page's two judging sections, per the
-  [authorship rule](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims),
-  is outstanding.
+  one of the four in [ai-disclosure.md](../../communication-strategy/ai-disclosure.md). The author
+  has read each page's two judging sections, per the [authorship
+  rule](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims).
 
 ## What it covers
 
@@ -21,9 +20,9 @@ Every page follows the shape [writing-guides/related-work.md](../writing-guides/
 specifies: an orientation paragraph that names Context-Generic Programming, links the Introduction,
 and relates a short form of the tag line; an *In your terms* table that glosses "context" on first
 use; a compressed refresher of the compared idea; the CGP side beside it; what each approach costs,
-with the canonical `cargo cgp check` sentence; where the other tool is the better choice; what to
-expect that differs; onward routing; Sources, opening with the toolchain sentence; and the comparison
-variant of the provenance note.
+with the canonical `cargo cgp check` sentence on every page but *ML modules* and *Policy-based
+design*; where the other tool is the better choice; what to expect that differs; onward routing;
+Sources, opening with the toolchain sentence; and the comparison variant of the provenance note.
 
 The sidebar follows the internal catalog's order: *Rust's own proposals*, then *Type classes*, *ML
 modules*, *Implicit parameters*, *Algebraic effects*, and *Row polymorphism*, then *Dependency
@@ -105,15 +104,15 @@ synchronization should not "fix" it:
   without `serde`.
 - **The reflection page's example is a local field writer,** `WriteFields` over a `FieldsWriter`
   recursion producing a JSON-like string, modeled on `cgp-serde`'s `SerializeRecordFields` and
-  linking it. The published `cgp-serde` and its `main` depend on `cgp` 0.7.0, so the verification
-  crate cannot use it beside `cgp` 0.8.0.
+  linking it.
 
 The foreign-language snippets come from the internal documents, whose Sources sections record their
 verification toolchains; a prose revision does not imply a snippet was recompiled.
 
 ## Where it diverges
 
-Nothing is stale, and two things decay on their own:
+Nothing is stale. *ML modules* and *Policy-based design* describe `cargo cgp check` in words of
+their own, where the guide asks for the canonical sentence unchanged. Two things decay on their own:
 
 - The reflection page describes Rust's nightly `type_info` API, marked unstable; a revision re-reads
   [tracking issue #146922](https://github.com/rust-lang/rust/issues/146922) and the project goal.

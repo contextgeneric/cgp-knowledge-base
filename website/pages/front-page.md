@@ -9,10 +9,9 @@ ends on routes into the rest of the site.
   [src/components/HomepageFeatures/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/src/components/HomepageFeatures)
 - **Status:** Current
 - **How it was made:** written by an agent from this base, level one of the four in
-  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), and revised with the author over
-  several reviews, including one pass of the copy by another assistant that the agent reviewed. It
-  carries no provenance line by the author's decision.
-  The author's read before publication is outstanding.
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), and revised with the author
+  over several reviews, including one pass of the copy by another assistant that the agent reviewed.
+  It carries no provenance line by the author's decision. The author has read the page in full.
 
 ## What it covers
 

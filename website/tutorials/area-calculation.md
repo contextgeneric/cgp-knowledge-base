@@ -8,8 +8,7 @@ running example the whole way.
 - **URL**: <https://contextgeneric.dev/docs/tutorials/area-calculation/>
 - **Source**: [docs/tutorials/area-calculation/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/tutorials/area-calculation)
 - **Pages**: an unnumbered `index.md` framing the problem, then `context-generic-functions.md`
-  (position 1), `static-dispatch.md` (position 2), and `checking.md` (position 3, on the `v0.8.0`
-  branch only)
+  (position 1), `static-dispatch.md` (position 2), and `checking.md` (position 3)
 - **Status**: Current
 
 ## What it teaches
@@ -129,10 +128,12 @@ the working developer in [readers.md](../../communication-strategy/readers.md).
 ## Where it diverges from CGP v0.8.0
 
 The code is current: the series was written for v0.7.0, and nothing it uses changed in v0.8.0.
-Checking and `cargo-cgp` are covered by `checking.md`, and Context-Generic Functions gives `Clone`
-as an owned implicit argument's requirement, since the expansion calls `.clone()`. One smaller
-point:
+Checking and `cargo-cgp` are covered by `checking.md`. Two smaller points:
 
+- **Owned implicit arguments are described for v0.8.0.** Context-Generic Functions says that CGP
+  calls `.clone()` on the field, whose type must be `Clone`. Since `cgp` v0.9.0, a bare owned
+  argument [copies its field](../../cgp/reference/attributes/implicit.md), whose type must be
+  `Copy`.
 - **`#[cgp_impl]` appears in both forms.** Static Dispatch shows
   `impl<Context> AreaCalculator for Context where Self: RectangleArea` before simplifying to
   `impl AreaCalculator`, which is deliberate, and says after the simplification that the short form

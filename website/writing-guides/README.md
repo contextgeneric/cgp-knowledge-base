@@ -14,12 +14,14 @@ wrong:
 
 - **Voice:** pages under `docs/` and the front page speak in the plain project voice, addressed to
   the reader, without first-person narration or an opinion attributed to a person; blog posts, the
-  [release announcement](release-announcement.md) included, are first-person and candid in the
-  author's voice. The Contribute page's sponsorship section and the AI disclosure page's
-  responsibility sentence are the two docs exceptions and stay in the author's voice. See [voice.md](../../communication-strategy/voice.md).
-- **Frame:** CGP enhances Rust's trait system rather than replacing it, so "a superset of ordinary
-  traits", "a library on stable Rust", and a sympathetic account of the trait system are essential
-  on every page. See [messaging.md](../../communication-strategy/messaging.md).
+  [release announcement](release-announcement.md) included, are first-person, in the author's warm,
+  excited voice. The Contribute page's sponsorship section and the AI disclosure page's
+  responsibility sentence are the two docs exceptions and stay in the author's voice. See
+  [voice.md](../../communication-strategy/voice.md).
+- **Frame:** CGP enhances Rust's trait system rather than replacing it. A page that presents CGP
+  says so, with a sympathetic account of the trait system and the points that CGP is a superset of
+  ordinary traits and a library on stable Rust. No page contradicts it. See
+  [messaging.md](../../communication-strategy/messaging.md).
 - **Name:** every page names Context-Generic Programming in full once, in its opening paragraph, and
   relates a short form of the tag line to its content or leaves the line out; only a page that
   presents the project states the line whole, and a generated category index carries the name in its
@@ -151,15 +153,13 @@ the naming rule exempts them.
 ### Concept pages
 
 - **Guide:** [explanation.md](explanation.md), in natural style.
-- **Strategy:**
-  [openings](../../communication-strategy/claims.md#openings),
-  [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes), and
-  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring);
-  [readers by Rust experience](../../communication-strategy/readers.md#readers-by-rust-experience) and
-  [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers);
+- **Strategy:** [openings](../../communication-strategy/claims.md#openings) and [the
+  problems](../../communication-strategy/claims.md#the-problems-cgp-removes); [readers by Rust
+  experience](../../communication-strategy/readers.md#readers-by-rust-experience) and [the
+  comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers);
   [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and
-  [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer);
-  and [voice.md](../../communication-strategy/voice.md#simulating-the-reader), whole.
+  [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer); and
+  [voice.md](../../communication-strategy/voice.md#simulating-the-reader), whole.
 - **SEO:** [adding a page](../seo.md#adding-a-page),
   for the coherence page's title, and
   [the internal linking](../seo.md#internal-linking).
@@ -194,10 +194,10 @@ the naming rule exempts them.
 ### `cargo-cgp` pages
 
 - **Guide:** [tooling.md](tooling.md), in natural style.
-- **Strategy:** [reading the error messages](../../communication-strategy/readers.md#reading-the-error-messages);
-  [the compile-error problem](../../communication-strategy/claims.md#long-compiler-errors),
-  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
-  [the agent skill's placement](../../communication-strategy/claims.md#the-agent-skill).
+- **Strategy:** [reading the error
+  messages](../../communication-strategy/readers.md#reading-the-error-messages); [the compile-error
+  problem](../../communication-strategy/claims.md#long-compiler-errors) and [the agent skill's
+  placement](../../communication-strategy/claims.md#the-agent-skill).
 - **SEO:** [coding agents](../seo.md#coding-agents).
 
 ### Comparison pages

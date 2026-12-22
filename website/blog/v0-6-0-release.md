@@ -45,9 +45,8 @@ new to CGP.
   base; the context-versus-aggregate distinction it sharpened is
   [aggregate providers](../../cgp/concepts/aggregate-providers.md), and the blanket impls are in
   [consumer and provider traits](../../cgp/concepts/consumer-and-provider-traits.md).
-- **The `Hash` example:** the live site's [Introduction](../pages/introduction.md) opens with it, and
-  the `v0.8.0` branch's Introduction has no code example. Adding CGP to an existing trait without
-  breaking an impl answers the incremental-adoption question, per
+- **The `Hash` example:** adding CGP to an existing trait without breaking an impl answers the
+  incremental-adoption question, per
   [claims.md](../../communication-strategy/claims.md#the-strengths-worth-advertising) and
   [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp).
 

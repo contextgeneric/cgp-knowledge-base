@@ -73,9 +73,11 @@ accompanies.** Such a branch merges only once every release it describes is publ
 page on it treats those releases as out. The redesign that accompanied `cgp` v0.8.0 and `cargo-cgp`
 v0.1.0 is on `main`, and its `v0.8.0` branch holds nothing `main` lacks.
 
-The `incoherent-rust` branch, which carried the [incoherent-Rust post](blog/incoherent-rust-today.md),
-merged into `main` through PR #5 and holds nothing that merge lacks. Only `rustlab-presentation` holds
-content that is not on `main`: the slide assets for the RustLab talk transcript.
+The `incoherent-rust` branch, which carried the [incoherent-Rust
+post](blog/incoherent-rust-today.md), merged into `main` through PR #5, and the
+`newsletter-subscriptions` branch through PR #7. Two branches hold content that is not on `main`:
+`v0.9.0`, for the pages of the next release, and `rustlab-presentation`, for the slide assets of the
+RustLab talk transcript.
 
 The `notes/` tree on `main` is working notes on applying Diátaxis to the site and on
 implicit parameters. Nothing under it is routed or built; its conclusions belong in the

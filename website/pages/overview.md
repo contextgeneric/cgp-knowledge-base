@@ -1,8 +1,8 @@
 # Overview
 
-The Overview is the feature tour: each headline feature with a compiled example, its limit, and the
-page that explains it, then the breadth features in a linked list and the problems the features
-answer.
+The Overview is the feature tour: each headline feature with the problem it answers, a compiled
+example, and the page that explains it, then the breadth features in a linked list and the problems
+the features answer.
 
 - **URL:** <https://contextgeneric.dev/docs/overview>
 - **Source:** [docs/overview.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docs/overview.md)

@@ -1050,9 +1050,8 @@ it stale.
 - [rustlab-2025-coherence.md](website/blog/rustlab-2025-coherence.md) — the conference talk
   transcript, and the clearest published account of why coherence exists and why specialization
   cannot replace it.
-- [v0-8-0-release.md](website/blog/v0-8-0-release.md) — the release-branch draft: namespace wiring,
-  defaults, verified cargo-cgp diagnostics, documentation and optional agent support, migration,
-  code-verification coverage, and the remaining publication steps.
+- [v0-8-0-release.md](website/blog/v0-8-0-release.md) — the v0.8.0 release post: cargo-cgp
+  diagnostics, the documentation and agent support, namespace wiring, defaults, and migration.
 - [incoherent-rust-today.md](website/blog/incoherent-rust-today.md) — the published post reading CGP
   against the dictionary-passing and incoherent-traits discussion as a place to try those designs today,
   and what it needed before publication.

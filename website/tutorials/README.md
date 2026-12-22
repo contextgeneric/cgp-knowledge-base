@@ -39,9 +39,9 @@ context, in the Overview's scenario.
 - [Storage backend](storage-backend.md): the applied-register tutorial, second in the section, a
   profile-picture lookup on an application context whose tests get their own storage backend through
   a component and two providers; the section's first environmental context.
-- [Area calculation](area-calculation.md): the series from plain Rust functions to configurable static
-  dispatch with higher-order providers, an index and two tutorials on the live site, and on to catching
-  a mis-wiring in a third tutorial; where a reader goes after Hello World.
+- [Area calculation](area-calculation.md): the series from plain Rust functions to configurable
+  static dispatch with higher-order providers, and on to catching a mis-wiring, in an index and
+  three tutorials.
 
 ## The document shape
 

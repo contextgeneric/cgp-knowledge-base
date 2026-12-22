@@ -7,7 +7,7 @@ The Quickstart gets a reader to a running CGP program without teaching anything.
 - **Status:** Current
 - **How it was made:** written by an agent from this base, level one of the four in
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md); its program is verified by
-  compiling and running it, and its install path cannot be walked until the release (see below)
+  compiling and running it, and its install path by walking it with the published `cgp` 0.8.0
 
 ## What it covers
 
@@ -53,9 +53,8 @@ compares the page's `src/main.rs` block with the compiled program.
 - **Re-pin it with the release.** The install names a version, and re-pinning is on the
   [release checklist](../writing-guides/release-announcement.md#publishing)
   beside the tutorials.
-- **Walk the install at the release.** `cgp = "0.8.0"` does not resolve on crates.io until the
-  release is published, so the page must not publish before it, and the guide's real check, pasting
-  the program into a fresh project on a clean machine and timing the walk, runs then, before the
-  branch merges if the crate is published first. The ten-minute target is unmeasured: an agent's walk
-  from a fresh project with a path dependency built and ran the program in a few seconds, but no cold
-  reader has walked it with a friction log.
+- **Walk the install at each release.** The version it names does not resolve on crates.io until the
+  release is published, so the page does not publish before it. Create the project, add the crate,
+  paste the program, and compare the output. The ten-minute target is unmeasured: an agent's walk
+  against the published `cgp` 0.8.0 printed the page's output, but no cold reader has walked it with
+  a friction log.

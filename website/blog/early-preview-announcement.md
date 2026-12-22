@@ -34,9 +34,9 @@ It closes with links to its launch discussions on Reddit, Lobsters, and Hacker N
 
 - **The origin story:** the monolithic-trait pain in
   [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) is the concrete
-  problem CGP was built for, and Hermes SDK is the adopter
-  [evidence.md](../../communication-strategy/evidence.md) calls the strongest social proof. The
-  dependency injection through blanket impls is [impl-side
+  problem CGP was built for. The Hermes SDK is a [legacy
+  resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources)
+  that new writing leaves out. The dependency injection through blanket impls is [impl-side
   dependencies](../../cgp/concepts/impl-side-dependencies.md).
 - **The launch discussions:** part of the reception
   [evidence.md](../../communication-strategy/evidence.md) summarizes without linking or quoting, per the
@@ -70,9 +70,9 @@ The post has no code, so nothing is syntactically stale; every item of the plan 
   v0.4.0; const *generic parameters* on a component trait remain rejected, for the structural reason in
   [`#[cgp_component]`](../../cgp/reference/macros/cgp_component.md).
 - **The book.** [CGP Patterns](https://patterns.contextgeneric.dev/) was not finished;
-  [patterns-book.md](../patterns-book.md) records which chapters are still current. The live
-  Introduction says the book has not been updated for a while; the `v0.8.0` branch leaves it out as a
-  legacy resource.
+  [patterns-book.md](../patterns-book.md) records which chapters are still current. The site leaves
+  it out as a [legacy
+  resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
 
 ## Maintaining it
 

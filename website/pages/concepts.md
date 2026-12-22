@@ -191,5 +191,6 @@ Each page records which of CGP's three context shapes its code is in, since no s
   disagrees with its document is the defect.
 - **Do not turn a concept page into a reference page:** naming a construct and showing one use is
   explanation, listing its forms is reference.
-- **Do not drop the cost section;** the least credulous readers come for it, and a trim targets it
-  first.
+- **Keep a cost section that names a cost specific to its idea;** a trim targets it first. CGP's
+  general costs stay on the evaluation pages, so a page whose idea has no cost of its own leaves the
+  section out.

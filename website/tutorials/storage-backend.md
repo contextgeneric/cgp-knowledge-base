@@ -101,8 +101,7 @@ The constructs are [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md),
 
 ## Where it diverges from CGP v0.8.0
 
-**Nothing.** The code compiles against `cgp` 0.8.0, and the `Cargo.toml` pins `cgp = "0.8.0"`,
-which resolves once the release is published.
+**Nothing.** The code compiles against `cgp` 0.8.0, which the `Cargo.toml` pins.
 
 ## Maintaining it
 

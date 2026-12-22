@@ -63,9 +63,9 @@ notes that CGP has no subtyping, so inheritance exists on the provider side only
   [namespaces](../../cgp/concepts/namespaces.md) via
   [`cgp_namespace!`](../../cgp/reference/macros/cgp_namespace.md), the `#[prefix(...)]` registration
   attribute, and the `namespace` statement in
-  [`delegate_components!`](../../cgp/reference/macros/delegate_components.md). The
-  [v0.8.0 draft](v0-8-0-release.md) explains why: presets supported only single inheritance into a
-  context, and the macro-based multiple inheritance was fragile because macros cannot see types.
+  [`delegate_components!`](../../cgp/reference/macros/delegate_components.md). The [v0.8.0
+  post](v0-8-0-release.md) explains why: presets supported only single inheritance into a context,
+  and the macro-based multiple inheritance was fragile because macros cannot see types.
 - **`#[cgp_context]` and `HasCgpProvider` are gone.** `HasCgpProvider` was removed in v0.6.0, and
   `#[cgp_context]` deprecated in v0.6.0 and removed in v0.7.0. A context implements
   [`DelegateComponent`](../../cgp/reference/traits/delegate_component.md) directly, so the

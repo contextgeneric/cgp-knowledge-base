@@ -75,11 +75,12 @@ verified code is the opening of the [area calculation example](../../examples/ar
 [v0.8.0](../../releases/v0-8-0.md). `#[cgp_fn]`, `#[implicit]`, and `#[derive(HasField)]` are
 unchanged, and the appendix remains an accurate simplification.
 
-**One caveat**: the appendix's `HasName` returns `&str` from a `String` field, as `#[cgp_auto_getter]`
-supports, but presents it as hand-written code. Before adding any claim about how values are fetched,
-check the access rules in [`#[implicit]`](../../cgp/reference/attributes/implicit.md): an owned
-argument is read by reference and cloned, a `&str` is read from a `String` field through
-`AsRef::as_ref`, and a plain `&T` is borrowed with no conversion.
+**One caveat**: the appendix's `HasName` returns `&str` from a `String` field, as
+`#[cgp_auto_getter]` supports, but presents it as hand-written code. Before adding any claim about
+how values are fetched, check the access rules in
+[`#[implicit]`](../../cgp/reference/attributes/implicit.md): an owned argument copies its field,
+which must be `Copy`, a `&str` is read from a `String` field through `AsRef::as_ref`, and a plain
+`&T` is borrowed with no conversion.
 
 ## Maintaining it
 

@@ -98,7 +98,7 @@ The page has these parts, in this order:
   [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes), in the reader's
   words, to the Concepts page that answers it; the framework author's path in
   [information-architecture.md](../information-architecture.md#how-each-reader-moves-through-the-site)
-  starts here.
+  runs through it.
 - **Costs:** one sentence linking the front page's cost section and *Modularity Hierarchy*, which
   state the costs and the maturity in full.
 - **Where to go next:** the Quickstart and Hello World, the Concepts pages, the comparisons, and the
@@ -241,7 +241,7 @@ never "passionate", "invaluable", or a claim about the community's size. It keep
 - **For the Quickstart, run it on a clean machine and time it**: paste the program as given, run the
   command given, and compare the output; over ten minutes, a step comes out.
 - **For the Overview**, read it through with natural-writing's checks, then check each feature title
-  against messaging.md, each feature section for its problem, example, limit, and link, the breadth list
+  against messaging.md, each feature section for its problem, example, and link, the breadth list
   for code, the table against every problem in claims.md, every snippet against `tests/overview.rs`,
   and the naming check; view it at phone width in both themes, where long signatures scroll inside
   their block.

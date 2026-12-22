@@ -34,13 +34,14 @@ The groups and their layout:
 - **`providers/`:** fifty pages: sixteen singletons, including the five `With…` aliases
   (`WithContext`, `WithType`, `WithField`, `WithFieldRef`, `WithDelegatedType`), and the subsections
   `error/` (7), `handler/` (13), `dispatch/` (11), and `monad/` (3), each with an overview.
-- **`traits/`:** fifty-seven construct pages in eleven importance-ordered subdirectories mirroring the
-  internal trait families: `wiring` (3), `field-access` (6), `shape` (5), `builder` (7), `optional`
-  (8), `variant` (7), `casting` (4), `type-level` (7), `namespace` (3), `formatting` (3), and `monad`
-  (4). A top-level overview and one per subdirectory make twelve overviews; the group's
-  `_category_.json` links the top-level one, and `sidebar_position` carries the ordering. Every trait
-  page carries the guide's [Definition section](../writing-guides/reference.md#the-layered-page) and
-  states where its traits are imported from.
+- **`traits/`:** fifty-eight construct pages in eleven importance-ordered subdirectories mirroring
+  the internal trait families: `wiring` (3), `field-access` (7), `shape` (5), `builder` (7),
+  `optional` (8), `variant` (7), `casting` (4), `type-level` (7), `namespace` (3), `formatting` (3),
+  and `monad` (4). A top-level overview and one per subdirectory make twelve overviews; the group's
+  `_category_.json` links the top-level one, and `sidebar_position` carries the ordering. Every
+  trait page carries the guide's [Definition
+  section](../writing-guides/reference.md#the-layered-page) and states where its traits are imported
+  from.
 - **`types/`:** eleven construct pages and an overview, flat with no subdirectory, in importance
   order: `phantom_data`, `field`, `index_type` (the `Index` type, renamed because `index.md` is the
   overview), `life`, the lists `cons`, `nil`, `either`, `void`, `chars`, and `path_cons`, and `mref`

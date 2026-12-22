@@ -5,8 +5,7 @@ reading its output, and fixing what it reports.
 
 - **URL:** <https://contextgeneric.dev/docs/tooling/cargo-cgp/>
 - **Source:** [docs/tooling/cargo-cgp/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/tooling/cargo-cgp)
-- **Status:** Current, written against `cargo-cgp` v0.1.0 ahead of its release, in
-  natural-writing style
+- **Status:** Current, written against `cargo-cgp` v0.1.0, in natural-writing style
 - **How it was made:** written by an agent from [cargo-cgp/reference/](../../cargo-cgp/reference/README.md)
   and [cargo-cgp/error-code.md](../../cargo-cgp/error-code.md), with every quoted output produced by
   running the tool built from `cargo-cgp`'s `main`; level one of the four in
@@ -95,10 +94,10 @@ programs the pages say compile under `tests/cargo_cgp/`.
 
 - **The quoted output comes from `cargo-cgp`'s `main`, the v0.1.0 release the pages document,**
   captured with the source-built tool on Linux against the sibling `cgp` checkout on the release
-  branch; output naming the version is quoted as `0.1.0`, per the base's
-  [rule on versions](../../AGENTS.md#document-official-versions). Once
-  v0.1.0 is tagged, every quoted command is re-run against the tagged build, together with every
-  `cargo cgp check` output the site quotes on other pages.
+  branch; output naming the version is quoted as `0.1.0`, per the base's [rule on
+  versions](../../AGENTS.md#document-official-versions). The section's quoted output passed again
+  with the published v0.1.0. At a later release, every quoted command is re-run against the tagged
+  build, together with every `cargo cgp check` output the site quotes on other pages.
 - **Four front-end behaviors are the pages' newest facts:** `cargo cgp --version` (quoted as
   `cargo-cgp 0.1.0`), `cargo cgp update` installing only official releases, `setup` and `update`
   answering `--help` and refusing other arguments, and `target/cgp` sitting in the project's own
