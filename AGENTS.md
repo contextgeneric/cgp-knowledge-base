@@ -14,8 +14,10 @@ Learn CGP from the skill and this base, then read what a task touches before cha
 - Apply point-first writing to internal prose and natural writing to public-facing documents, such
   as a repository or crate README and a website page. Load the optional `/point-first-writing`
   skill, which defines both styles, before writing or revising prose when it is available.
-- Read [README.md](README.md), [summary.md](summary.md), the section `README.md`, and the
-  [task guide](#task-guides) for the documents you are about to touch.
+- Read [README.md](README.md), [summary.md](summary.md), the section `README.md`, and the [task
+  guide](#task-guides) for the documents you are about to touch. A website task skips `README.md`
+  and `summary.md`, and reads what [its
+  level](website/writing-guides/README.md#before-writing-a-page) names.
 - Read the documents a task touches before changing them, and the documents they link to when a change
   crosses a boundary.
 
@@ -37,8 +39,9 @@ or revising such a document:
 - **A communication-strategy document:**
   [communication-strategy/writing-guide.md](communication-strategy/writing-guide.md).
 - **A project section:** [projects/writing-guide.md](projects/writing-guide.md).
-- **A website record or writing guide:** [website/README.md](website/README.md#rules-for-records)
-  and [website/writing-guides/README.md](website/writing-guides/README.md).
+- **A website page:** [the reading levels](website/writing-guides/README.md#before-writing-a-page),
+  by the size of the change.
+- **A website record or writing guide:** [website/README.md](website/README.md#rules-for-records).
 
 ## The synchronization rule
 

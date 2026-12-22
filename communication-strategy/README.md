@@ -50,8 +50,10 @@ fairly, and weigh the full costs on the few pages whose readers are deciding.
 
 ## The catalog
 
-Read [messaging.md](messaging.md) and [voice.md](voice.md) before drafting any piece, then the sections of the
-others that the piece needs. Each subject has one owning document:
+Read [messaging.md](messaging.md) and [voice.md](voice.md) before drafting a new piece, a rewrite,
+or a new claim, then the sections of the others that the piece needs. A smaller change to a website
+page reads less, as [the reading levels](../website/writing-guides/README.md#before-writing-a-page)
+give. Each subject has one owning document:
 
 - [Messaging](messaging.md): the tone for each surface, when a downside belongs, the confident
   claims, the tag line and frame, the pitch in two versions at three lengths, the naming rule, the

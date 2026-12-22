@@ -36,6 +36,10 @@ The section holds two kinds of document:
   [visual-design.md](visual-design.md), and the [writing guides](writing-guides/README.md), one for
   each kind of page that has several.
 
+What to read before a change depends on its size, as [Before writing a
+page](writing-guides/README.md#before-writing-a-page) gives. Read the document that owns the fact
+you are changing, rather than every document that a record links.
+
 A page that is the only one of its kind has no guide. Its record holds its specification, so one
 document says what the page must do and what the built page still owes.
 

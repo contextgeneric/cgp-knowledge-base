@@ -3,10 +3,12 @@
 Present CGP with one tag line, one feature set, and the pitch that suits the reader. The surface a
 piece appears on sets its tone and decides whether it mentions a downside.
 
-Every piece of public writing reads this document and [voice.md](voice.md) before drafting. The other documents
-own the reasoning behind a decision: [claims.md](claims.md) the problems, strengths, objections, and boundary,
-[readers.md](readers.md) the audiences, [formats.md](formats.md) each format's shape, and
-[vocabulary.md](vocabulary.md) the terms.
+Read this document and [voice.md](voice.md) before drafting a new piece, a rewrite, or a new claim.
+[The reading levels](../website/writing-guides/README.md#before-writing-a-page) give less for a
+smaller change to a website page. The other documents own the reasoning behind a decision:
+[claims.md](claims.md) the problems, strengths, objections, and boundary, [readers.md](readers.md)
+the audiences, [formats.md](formats.md) each format's shape, and [vocabulary.md](vocabulary.md) the
+terms.
 
 ## Tone and costs by surface
 

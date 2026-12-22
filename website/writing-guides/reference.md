@@ -12,9 +12,6 @@ of the thing they need.
 - **Downsides**: only the construct's own conditions, as the [tone
   table](../../communication-strategy/messaging.md#tone-and-costs-by-surface) sets; the page for
   `UseDyn` says that its calls go through a vtable
-- **Reading**: the shared set and
-  [the reference pages' row](README.md#reference-pages-the-glossary-and-the-error-catalog) of the
-  reading map
 
 ## The canonical reference
 

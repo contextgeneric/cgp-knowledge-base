@@ -1,10 +1,11 @@
 # Website writing guides
 
-This directory holds one guide per kind of page on the CGP website: what the page is for, what goes on
-it and in what order, and what must not. The guides are prescriptive: they say how a page should be
-written, while each page's record says what the page is now, as
-[the section README](../README.md#records-and-specifications) describes. Read the guide for the page's
-kind first, then the page's record.
+This directory holds one guide per kind of page on the CGP website: what the page is for, what goes
+on it and in what order, and what must not. The guides are prescriptive: they say how a page should
+be written, while each page's record says what the page is now, as [the section
+README](../README.md#records-and-specifications) describes. [Before writing a
+page](#before-writing-a-page) says which of them a change needs, and [the reading
+map](#the-reading-map) lists every guide.
 
 ## What every guide here assumes
 
@@ -29,21 +30,30 @@ wrong:
   [messaging.md](../../communication-strategy/messaging.md#the-naming-rule)
   owns the rule and its short forms; each guide says where its kind carries them.
 - **Style:** every public page is written in natural-writing's natural style, unless its guide names
-  another, which only [release-notes.md](release-notes.md) does, for pages a reader scans; the guides
-  themselves stay in point-first style.
-- **Offloading:** when a section outgrows its page, the explanation becomes a dedicated page that the
-  shorter surface links, so each guide names the pages its subject offloads to.
+  another, which only [release-notes.md](release-notes.md) does, for pages a reader scans; the
+  guides themselves stay in point-first style.
+- **Offloading:** when a section outgrows its page, the explanation becomes a dedicated page that
+  the shorter surface links, so each guide names the pages its subject offloads to.
 
 ## Before writing a page
 
-A page starts from its guide and its record:
+The size of the change decides what to read. Each level adds to the one above it:
 
-- Read the page's guide and the page's own record, and read
-  [information-architecture.md](../information-architecture.md) before adding or moving a page.
+| Change | Read |
+| --- | --- |
+| **Correction:** a typo, a link, a stale fact, a snippet, or quoted output | The website's [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md), the page's [record](../README.md#the-catalog), and the source that settles the fact; the base's [AGENTS.md](../../AGENTS.md) when the record changes too |
+| **Revision:** part of a page, without a new claim | The guide for the page's kind, where it has one, and the strategy section behind the passage |
+| **New page, rewrite, or new claim** | [messaging.md](../../communication-strategy/messaging.md), [voice.md](../../communication-strategy/voice.md), and the page kind's row of [the reading map](#the-reading-map) |
+
+**An edit that adds a claim always takes the third level.** A page whose specification is in its
+record has no guide to read. The levels cover this base's documents, so the skills that the
+website's AGENTS.md asks for still apply, such as `/cgp` before a snippet.
+
+Two rules apply before a page is added:
+
+- Read [information-architecture.md](../information-architecture.md) before adding or moving a page.
 - Write the specification before adding a page of a kind the site has not published: in the page's
   own record when it will stay the only one of its kind, and otherwise in a new guide.
-- Name each section with a short topic label, following the headings rule of the optional
-  `/point-first-writing` skill.
 
 ## Layering the depth
 
@@ -79,219 +89,43 @@ page is written from an internal document, each kind of link in it has a fixed r
 | `cargo-cgp/…` | The page under `/docs/tooling/cargo-cgp/`; `cargo cgp check` links `/docs/tooling/cargo-cgp/check` |
 | `communication-strategy/…` | Dropped |
 
-## The catalog
-
-Register a new guide here in the same change that adds it, and in [../../summary.md](../../summary.md).
-
-- [explanation.md](explanation.md): the Concepts pages: what each owes its reader, and how a concept
-  document becomes one.
-- [tutorial.md](tutorial.md): the tutorials: the two registers, what each owes its reader, the
-  Diátaxis rules kept and rejected, and the teaching contract a record states.
-- [release-announcement.md](release-announcement.md): the release posts, in the author's voice: the
-  two readers, the clear lead, the parts, the breaking-changes obligation, and what publication fixes.
-- [release-notes.md](release-notes.md): the dated release-notes pages, in point-first style: the two
-  layers with the release documents, the sources and which one decides, the page's parts in order,
-  the entry form, and the checks against the diff.
-- [project.md](project.md): the Projects section: the page kinds, the example page as a short
-  tutorial, the reference and limitations pages, the link map, and verification against the
-  project's repository.
-- [reference.md](reference.md): the construct reference: the layered page, the granularity and
-  consolidations, re-pointed links, and the conventions the pages follow.
-- [orientation.md](orientation.md): the rules that the routing pages share.
-- [related-work.md](related-work.md): the comparison pages: the port from the related-work
-  documents, the page shape, writing about another community's tool, and verifying code in two
-  languages.
-
-A page that is the only one of its kind, and a section that one guide would serve alone, has no
-guide here. Its record under [pages/](../pages/README.md) holds its specification.
-
 ## The reading map
 
-**Before revising a page, read the shared set below and the row for the page's kind.** Each row names
-the sections of the communication strategy and of [seo.md](../seo.md) its kind of page draws on, so a
-writer reads those rather than every document. A row is the minimum: when a page makes a claim the
-row's sections do not cover, such as a new argument for what CGP is good for, read the document that
-owns the claim in full.
+**Each row names what a new page, a rewrite, or a new claim needs beside the guide, messaging.md,
+and voice.md.** A page that makes a claim its row does not cover needs the document that owns the
+claim, which is [claims.md](../../communication-strategy/claims.md) for what CGP is good for.
 
-### Every page kind
+Reference, tooling, and release-notes pages make few claims about CGP, so even a new one reads a
+shorter set in place of messaging.md and voice.md: [the tone
+table](../../communication-strategy/messaging.md#tone-and-costs-by-surface), [the naming
+rule](../../communication-strategy/messaging.md#the-naming-rule), [the
+terms](../../communication-strategy/vocabulary.md#terms-to-use), [the words to
+avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid), and [the
+register](../../communication-strategy/voice.md#the-register).
 
-Every row starts from the same reading:
+| Page kind | Guide or specification | Strategy sections |
+| --- | --- | --- |
+| Front page | [front-page.md](../pages/front-page.md) | [claims.md](../../communication-strategy/claims.md), whole; [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact); [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder) |
+| Introduction, Quickstart, Resources, AI overview | [orientation.md](orientation.md) and the page's record | [Readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact); [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder) |
+| Overview | [overview.md](../pages/overview.md) and [orientation.md](orientation.md) | [The problems](../../communication-strategy/claims.md#the-problems-cgp-removes); [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising) |
+| Contribute | [contribute.md](../pages/contribute.md) and [orientation.md](orientation.md) | [The contribution policy](../../communication-strategy/ai-disclosure.md#contributions-from-outside-the-project); [the contributor's profile](../../communication-strategy/readers.md#the-contributor-directing-an-agent) |
+| Concepts | [explanation.md](explanation.md) and the page's entry in [concepts.md](../pages/concepts.md) | [Openings](../../communication-strategy/claims.md#openings); [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers); [the qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer) |
+| *Modularity Hierarchy* | [Its entry](../pages/concepts.md#modularity-hierarchy) and [explanation.md](explanation.md) | The Concepts row, with [when not to use CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) and [the objections](../../communication-strategy/claims.md#the-objections-readers-bring) |
+| Tutorials | [tutorial.md](tutorial.md) and the series' [contract](../tutorials/README.md) | The Concepts row, with [the canonical examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs) |
+| Reference | [reference.md](reference.md) | The shorter set, with [the qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) |
+| Glossary, compile errors | [glossary.md](../pages/glossary.md), [compile-errors.md](../pages/compile-errors.md) | The shorter set |
+| `cargo-cgp` | [tooling.md](../pages/tooling.md) | The shorter set, with [the compile-error problem](../../communication-strategy/claims.md#long-compiler-errors) |
+| Release notes | [release-notes.md](release-notes.md) | The shorter set |
+| Comparisons | [related-work.md](related-work.md) | [The comparison piece](../../communication-strategy/formats.md#the-comparison-or-positioning-piece); [readers by prior model](../../communication-strategy/readers.md#readers-by-prior-mental-model); [when not to use CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) and [the objections](../../communication-strategy/claims.md#the-objections-readers-bring) |
+| Projects | [project.md](project.md) and the project's [plan](../projects/README.md) | [The strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising); [the qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) |
+| Knowledge-base pages, AI disclosure | [knowledge-base.md](../pages/knowledge-base.md), [ai-disclaimer.md](../pages/ai-disclaimer.md) | [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), whole |
+| Release posts | [release-announcement.md](release-announcement.md) | [The release announcement](../../communication-strategy/formats.md#the-release-announcement); [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising); [revising a human draft](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts) |
+| Other posts | The [publication conventions](../blog/README.md#publication-conventions) | [The blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive); the profile in [readers.md](../../communication-strategy/readers.md) that the post addresses; [revising a human draft](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts) |
 
-- **The message:** [messaging.md](../../communication-strategy/messaging.md), whole, which sets the
-  page's tone and costs by its surface and holds the tag line, the naming rule, and the features.
-- **The reader:** [naming the reader](../../communication-strategy/readers.md#naming-the-reader),
-  the first decision for any page.
-- **The words:** [the terms](../../communication-strategy/vocabulary.md#terms-to-use), including the
-  two `cargo-cgp` sentences and the names of the knowledge base and the agent skill, and [the words
-  to avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
-- **The voice:** [voice.md](../../communication-strategy/voice.md), whole.
-- **The name and the tag line in search:** [Own the name](../seo.md#the-tag-line-and-the-features) and
-  [The tag line orients the reader](../seo.md#the-tag-line-and-the-features).
-- **The front matter:**
-  [the title and description levers](../seo.md#titles-and-descriptions)
-  and [the titles and openings rules](../../communication-strategy/formats.md#titles-first-lines-and-search).
-- **Provenance:** [the provenance note](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page).
-
-The skill pages have no row: they are published from the agent skill, nobody revises them here, and
-the naming rule exempts them.
-
-### The front page and the Overview
-
-- **Specification:** [front-page.md](../pages/front-page.md) and
-  [overview.md](../pages/overview.md), with [orientation.md](orientation.md) for the Overview.
-- **Style:** natural style for both, as for every page.
-- **Strategy:** [claims.md](../../communication-strategy/claims.md)'s
-  [openings](../../communication-strategy/claims.md#openings),
-  [the problems](../../communication-strategy/claims.md#the-problems-cgp-removes),
-  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
-  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
-  [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
-  [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact);
-  [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
-  [CGP's reception](../../communication-strategy/evidence.md#cgps-reception).
-- **SEO:** [the off-site metadata](../seo.md#titles-and-descriptions), for the front page's
-  own title, and [raise the click-through rate](../seo-findings.md#impressions-and-clicks).
-
-### Concept pages
-
-- **Guide:** [explanation.md](explanation.md), in natural style.
-- **Strategy:** [openings](../../communication-strategy/claims.md#openings) and [the
-  problems](../../communication-strategy/claims.md#the-problems-cgp-removes); [readers by Rust
-  experience](../../communication-strategy/readers.md#readers-by-rust-experience) and [the
-  comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers);
-  [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and
-  [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer); and
-  [voice.md](../../communication-strategy/voice.md#simulating-the-reader), whole.
-- **SEO:** [adding a page](../seo.md#one-page-per-question),
-  for the coherence page's title, and
-  [the internal linking](../seo.md#internal-linking).
-
-### Tutorials
-
-- **Guide:** [tutorial.md](tutorial.md).
-- **Strategy:**
-  [readers by Rust experience](../../communication-strategy/readers.md#readers-by-rust-experience),
-  [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers),
-  and [the teaching discipline](../../communication-strategy/readers.md#the-teaching-discipline);
-  [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and
-  [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer);
-  [openings](../../communication-strategy/claims.md#openings);
-  [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder);
-  [what we watch](../../communication-strategy/evidence.md#what-we-watch),
-  for the activation measure; and
-  [voice.md](../../communication-strategy/voice.md#simulating-the-reader), whole.
-- **SEO:** the shared set.
-
-### Reference pages, the glossary, and the error catalog
-
-- **Guide:** [reference.md](reference.md).
-- **Strategy:** [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target),
-  [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer),
-  and, for the glossary, [the public page it feeds](../../communication-strategy/vocabulary.md#the-public-glossary);
-  and [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers).
-- **SEO:** [adding a page](../seo.md#one-page-per-question),
-  for one page per question, and
-  [the internal linking](../seo.md#internal-linking).
-
-### `cargo-cgp` pages
-
-- **Specification:** [tooling.md](../pages/tooling.md).
-- **Strategy:** [reading the error
-  messages](../../communication-strategy/readers.md#reading-the-error-messages); [the compile-error
-  problem](../../communication-strategy/claims.md#long-compiler-errors) and [the agent skill's
-  placement](../../communication-strategy/claims.md#the-agent-skill).
-- **SEO:** [coding agents](../seo.md#coding-agents).
-
-### Comparison pages
-
-- **Guide:** [related-work.md](related-work.md).
-- **Strategy:**
-  [the comparison piece](../../communication-strategy/formats.md#the-comparison-or-positioning-piece);
-  [audience-tuned one-liners](../../communication-strategy/readers.md#audience-tuned-one-liners),
-  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
-  [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
-  [readers by prior mental model](../../communication-strategy/readers.md#readers-by-prior-mental-model);
-  [the bridge terms](../../communication-strategy/vocabulary.md#the-name-and-the-bridge-terms);
-  and [CGP's reception](../../communication-strategy/evidence.md#cgps-reception).
-- **SEO:** [the comparisons](../seo.md#the-tag-line-and-the-features).
-
-### Projects pages
-
-- **Guide:** [project.md](project.md).
-- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising);
-  [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact), for
-  the evaluator; [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target);
-  and [the canonical examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs),
-  for the exception Projects pages hold.
-- **SEO:** [adding a page](../seo.md#one-page-per-question),
-  for the Hypershell section's measured demand.
-
-### Orientation pages
-
-- **Guide:** [orientation.md](orientation.md), which the AI section's overview also follows.
-- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising);
-  [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact);
-  [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
-  [what we watch](../../communication-strategy/evidence.md#what-we-watch),
-  for the Quickstart's activation target.
-- **SEO:** [the stale pages that rank](../seo-findings.md#stale-pages-that-rank),
-  for the Introduction's routing, and
-  [the derived descriptions](../seo.md#titles-and-descriptions).
-
-### The Contribute page
-
-- **Specification:** [contribute.md](../pages/contribute.md), with [orientation.md](orientation.md).
-- **Strategy:**
-  [contributions from outside the project](../../communication-strategy/ai-disclosure.md#contributions-from-outside-the-project)
-  and [the contributor directing an agent](../../communication-strategy/readers.md#the-contributor-directing-an-agent);
-  [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder), for the
-  enthusiast; and [the stated preferences](../../communication-strategy/voice.md#stated-preferences),
-  for the sponsorship section.
-- **SEO:** [the derived descriptions](../seo.md#titles-and-descriptions).
-
-### The knowledge-base pages and the AI disclosure page
-
-- **Specification:** [knowledge-base.md](../pages/knowledge-base.md) and
-  [ai-disclaimer.md](../pages/ai-disclaimer.md).
-- **Strategy:** [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), whole;
-  [the reader who doubts agent-written documentation](../../communication-strategy/readers.md#the-reader-who-doubts-agent-written-documentation)
-  and [the contributor directing an agent](../../communication-strategy/readers.md#the-contributor-directing-an-agent).
-- **SEO:** [coding agents](../seo.md#coding-agents).
-
-### The release post
-
-- **Guide:** [release-announcement.md](release-announcement.md), in the author's voice.
-- **Strategy:** [the
-  strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising) and [the agent
-  skill's placement](../../communication-strategy/claims.md#the-agent-skill); [the release
-  announcement](../../communication-strategy/formats.md#the-release-announcement), [the blog
-  deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive), and [the launch
-  post](../../communication-strategy/formats.md#the-link-aggregator-launch-post); and [revision of
-  human-written
-  drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
-- **SEO:** [the truncated titles](../seo.md#titles-and-descriptions)
-  and [the work, in order](../seo.md#at-each-release), for the relaunch-day submission.
-
-### Deep-dive posts
-
-- **Guide:** none; the [publication conventions](../blog/README.md#publication-conventions), in the
-  author's voice.
-- **Strategy:** [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive) and
-  [the comparison piece](../../communication-strategy/formats.md#the-comparison-or-positioning-piece),
-  for representing other designs;
-  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising);
-  the reader profile the post addresses, such as
-  [the language-design reader](../../communication-strategy/readers.md#the-language-design-and-compiler-team-reader);
-  and
-  [revision of human-written drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
-- **SEO:** [the truncated titles](../seo.md#titles-and-descriptions).
-
-### Release-notes pages
-
-- **Guide:** [release-notes.md](release-notes.md), in point-first style.
-- **Strategy:** the shared set.
-- **SEO:** [the truncated titles](../seo.md#titles-and-descriptions)
-  and [the derived descriptions](../seo.md#titles-and-descriptions).
+A new title or description also follows [seo.md](../seo.md#titles-and-descriptions), and a new
+footer [the wording by page
+kind](../../communication-strategy/ai-disclosure.md#the-wording-by-page-kind). The skill pages have
+no row, because nobody revises them here.
 
 ## Where a guide's authority stops
 
