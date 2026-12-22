@@ -20,12 +20,15 @@ Choose the row for the surface before drafting:
 | Blog posts, release posts, talks, and other developer advocacy | The author's warm, excited voice, with the depth the subject needs | A limit only when it is [directly related](#when-a-downside-is-directly-related); "what's next" as an invitation. |
 | Front page below the fold | Confident explanation | Its cost section: the complete, objective account, and the only statement of maturity on the site. |
 | Repository and crate READMEs, and other public documents that present a project | As the front page: an enthusiastic opening, a confident body | Nothing. The website carries the costs and the maturity. |
-| Overview, Introduction, tutorials | Encouraging and clear | One sentence linking the cost section, or limits specific to the step, such as the need for `check_components!`. |
+| Overview, Introduction, Quickstart, tutorials | Encouraging and clear | One sentence linking the cost section, or limits specific to the step, such as the need for `check_components!`. |
 | Concepts pages | Explanatory and fair | A limit only where the idea has a specific one. |
 | Reference pages | Precise | Only the construct's own conditions and limits. |
 | `cargo-cgp` pages | Precise | The [canonical qualification](vocabulary.md#terms-to-use), since it states what the tool does. |
 | *Modularity Hierarchy* and the comparisons | Measured and objective | The full decision guide, both sides' costs, and where another tool wins, from [claims.md](claims.md#when-not-to-reach-for-cgp). |
 | Projects pages, language-design posts | Measured | The project's or the argument's own limits, without CGP's general costs. |
+| Resources and Contribute | Plain and welcoming | Nothing. They route the reader. |
+| The AI section | Factual | The limits of AI's role, of the knowledge base, and of the skill, without CGP's general costs. |
+| Release notes | Precise | The release's breaking changes, each with its replacement. |
 | Discussion replies | Friendly and direct | The answer to the objection the reader raised, from [claims.md](claims.md#the-objections-readers-bring), without volunteering others. |
 
 The honesty rules hold on every surface: never overclaim, never invent evidence, never disparage another tool, and

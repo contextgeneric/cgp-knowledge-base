@@ -1,8 +1,8 @@
 # Writing release notes
 
 A release-notes page lists everything one official release changed that a user can see, and tells an
-upgrader what to do about it. It is the site's one dated docs page: written for its release, published
-with it, and not edited afterwards into agreement with later releases.
+upgrader what to do about it. It is the site's one dated docs page: written for its release,
+published with it, and not edited afterwards into agreement with later releases.
 
 - **Where they live**: `docs/release-notes/`, the Release notes category after Resources, with one
   sub-category per artifact, `cgp/`, `cargo-cgp/`, `cgp-serde/`, and `hypershell/`, and one page
@@ -18,8 +18,8 @@ with it, and not edited afterwards into agreement with later releases.
   [projects/cgp-serde/releases.md](../../projects/cgp-serde/releases.md)
 - **Status once published**: a dated record, *Historical* in the records'
   [status words](../README.md#status-words); see [A dated page](#a-dated-page)
-- **Reading**: the shared set and [the release-notes row](README.md#release-notes-pages) of the
-  reading map
+- **Downsides**: the release's breaking changes, each with its replacement, as the [tone
+  table](../../communication-strategy/messaging.md#tone-and-costs-by-surface) sets
 
 ## Layers and readers
 
@@ -38,24 +38,17 @@ nothing. Each links the other, and neither is trimmed to remove the overlap.
 
 ## Sources
 
-A page is written from four inputs, read together:
+A page is written from these inputs, read together:
 
 - **The source diff** between the previous release's tag and this one, read one pull request at a
-  time when the release is large. Tests, their snapshots, `Cargo.lock`, and the CI workflows are left
-  out; a test is read only when the source leaves an item's user-visible effect unclear, such as the
-  text of a new compile error.
+  time when the release is large. Tests, snapshots, `Cargo.lock`, and the CI workflows are left out.
+  A test is read only when the source leaves an item's user-visible effect unclear.
 - **The release document** in [releases/](../../releases/README.md), with its rows in the removal
   ledger.
-- **The old changelog entry**, from `cgp`'s `CHANGELOG.md` at the release's tag, for the releases
-  it covered.
-- **The old release notes**: the GitHub Release body and the release post, where they exist.
+- **The release post,** where one exists.
 
-**The diff decides a disagreement, then the release document, then the other three.** A release
-document that the diff contradicts is corrected in the same change as the page. The changelog and the
-old notes catch items the others leave implicit, but they never outrank the code: the changelog alone
-carried errors that the
-[release history](../../releases/README.md#release-scope-and-sources)
-records.
+**The diff decides a disagreement, then the release document.** A release document that the diff
+contradicts is corrected in the same change as the page.
 
 **Three facts come from one source each:**
 
@@ -76,8 +69,8 @@ facts as of its release.
 
 **After publication, only a factual error against the tag is corrected.** A page is never updated to
 describe later behavior, never annotated with what a later release changed, and never given an
-*Unreleased* section: a change appears only on the page of the release that ships it. This exempts the
-category from the rule that a page under `docs/` describes the present.
+*Unreleased* section: a change appears only on the page of the release that ships it. This exempts
+the category from the rule that a page under `docs/` describes the present.
 
 ## The section shape
 
@@ -93,8 +86,8 @@ the releases it describes, such as whether a patch release ever broke code.
 `description` that names Context-Generic Programming.
 
 **Pages sort newest first.** Docusaurus sorts by `sidebar_position`, ascending, so each page sets it
-to 100000 minus its version read as `major × 10000 + minor × 100 + patch`: v0.8.0 is 99200 and v0.7.0
-is 99300. A later release never renumbers an earlier page.
+to 100000 minus its version read as `major × 10000 + minor × 100 + patch`: v0.8.0 is 99200 and
+v0.7.0 is 99300. A later release never renumbers an earlier page.
 
 ## The page's parts
 
@@ -102,23 +95,24 @@ Every page has the parts below, in this order, and leaves out a section with not
 
 - **Front matter**:
   - `title`: `<artifact> v<version> release notes`, such as `cgp v0.8.0 release notes`. It names the
-    artifact, which for `cgp` is the crate, so the rule against naming CGP in a title does not apply.
+    artifact, which for `cgp` is the crate, so the rule against naming CGP in a title does not
+    apply.
   - `sidebar_label`: the bare version, and `sidebar_position` as above.
   - `description`: the release's two or three main changes, within about 155 characters, with
     apostrophes escaped as the reference guide's
     [conventions](reference.md#conventions-the-port-must-follow) give.
   - `slug`: the version with its dots, such as `v0.8.0`.
-- **The heading and the opening**: the `#` heading names the artifact and version. The first sentence
-  names Context-Generic Programming, linked to the Introduction, beside a plain description, and says
-  what the release is for. A short form of the tag line appears only where the release's main change
-  is about choosing an implementation.
-- **The date and the links**: `Released on <YYYY-MM-DD>`, then the release post where one exists, the
-  crate on crates.io, and the compare view from the previous tag, or the tag itself for an artifact's
-  first release.
+- **The heading and the opening**: the `#` heading names the artifact and version. The first
+  sentence names Context-Generic Programming, linked to the Introduction, beside a plain
+  description, and says what the release is for. A short form of the tag line appears only where the
+  release's main change is about choosing an implementation.
+- **The date and the links**: `Released on <YYYY-MM-DD>`, then the release post where one exists,
+  the crate on crates.io, and the compare view from the previous tag, or the tag itself for an
+  artifact's first release.
 - **The summary**: two to four sentences on the release's main changes, each named once.
-- **Compatibility**: the minimum Rust version; the versions released with it, such as the workspace's
-  other crates and any `cargo-cgp` release made beside it; renamed or added crates; and changed Cargo
-  features.
+- **Compatibility**: the minimum Rust version; the versions released with it, such as the
+  workspace's other crates and any `cargo-cgp` release made beside it; renamed or added crates; and
+  changed Cargo features.
 - **Upgrading**: the ordered steps for a project moving from the previous release, each linking the
   breaking change it carries out. A release without a breaking change says in one sentence that
   changing the version is enough, and only when the diff check supports it.
@@ -127,28 +121,29 @@ Every page has the parts below, in this order, and leaves out a section with not
 - **Deprecated**, **New features**, **Improvements**, **Fixes**, and **Security**: one item per
   change. A long section is grouped under `###` headings by area, in the order the
   [reference](reference.md) groups its constructs.
-- **The provenance line**, where the page ends. The previous and next links that Docusaurus generates
-  take a reader to the neighbouring releases, and the opening's links lead to the post and the crate.
+- **The provenance line**, where the page ends. The previous and next links that Docusaurus
+  generates take a reader to the neighbouring releases, and the opening's links lead to the post and
+  the crate.
 
 ### Writing an entry
 
 **An entry opens with the change, stated as what a user now meets**, in the present tense, with the
-construct as the subject: "`#[use_type]` separates the trait from its type with `.`". The reason, the
-condition, or the consequence follows in the next sentence.
+construct as the subject: "`#[use_type]` separates the trait from its type with `.`". The reason,
+the condition, or the consequence follows in the next sentence.
 
 - **A breaking change** gives the old form, the new form, and what a project does to move, in that
   order.
-- **A deprecation** names its replacement and its planned removal, and lists only what the code marks
-  with `#[deprecated]`. A form the documentation calls legacy, such as `UseDelegate` dispatch, stays
-  out until the code marks it.
+- **A deprecation** names its replacement and its planned removal, and lists only what the code
+  marks with `#[deprecated]`. A form the documentation calls legacy, such as `UseDelegate` dispatch,
+  stays out until the code marks it.
 - **A removal** names what replaces it, or says that nothing does.
 - **Every entry links** the construct's reference page where the site has one, and the pull request
   that introduced the change where one did.
 
 **Code is inline unless one line cannot show a migration.** From v0.8.0, a page may show a block of
-old and new code for such a migration; the new form compiles in the `example-code` crate, and the old
-form is checked against the previous release's tag. A page for an earlier release writes both forms
-inline only, because `example-code` builds against the current `cgp`.
+old and new code for such a migration; the new form compiles in the `example-code` crate, and the
+old form is checked against the previous release's tag. A page for an earlier release writes both
+forms inline only, because `example-code` builds against the current `cgp`.
 
 ## What every page owes its reader
 
@@ -161,14 +156,8 @@ inline only, because `example-code` builds against the current `cgp`.
 - **Every breaking change**: each removal-ledger row in which this release removes or renames
   something an earlier release shipped appears under *Breaking changes*. A reader who learns of a
   removal from a compiler error has been let down at the highest cost in trust.
-- **A provenance line**, per
-  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page), in
-  italics after a `---` rule, as the other docs pages set it. It reads "This page was written by an
-  AI agent from the release's source changes and the CGP knowledge base. Its content was verified
-  against the library's source at the release's tag. See How AI is used in this project.", with the
-  last phrase linking the disclosure page's documentation section; a `cargo-cgp` page says "the
-  tool's source", and a Hypershell page "the project's source". The category's record holds the
-  level.
+- **The provenance line for release notes**, in the wording that
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#the-wording-by-page-kind) gives.
 
 ## What must not be on one
 
@@ -189,10 +178,10 @@ inline only, because `example-code` builds against the current `cgp`.
 
 - **Trace every item to the diff**, and every user-visible change in the diff to an item on the page
   or in the release document.
-- **Compare the page with the changelog entry, the GitHub Release body, and the post**, item by item;
-  each item they hold that the page lacks has a reason recorded in the release document.
-- **Check the removal ledger's rows for the release** against *Breaking changes*; a rename within the
-  release's own development, or a name never released, stays off the page.
+- **Compare the page with the release post**, item by item; each item the page lacks has a reason
+  recorded in the release document.
+- **Check the removal ledger's rows for the release** against *Breaking changes*; a rename within
+  the release's own development, or a name never released, stays off the page.
 - **Check the facts at their sources**: the date on crates.io, the minimum Rust version in the tag's
   `Cargo.toml`, and each pull-request number in the Git log.
 - **Read the first sentence of each entry in order**; together they state the changes.

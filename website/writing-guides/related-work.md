@@ -1,11 +1,11 @@
 # Writing a comparison page
 
 A comparison page explains CGP to a reader who already knows a related idea from another language or
-paradigm, such as type classes, dependency injection, ML modules, C++ policies, algebraic effects, or
-reflection. It maps CGP into that reader's vocabulary, shows the two side by side in code, states what
-each costs, and says plainly where the reader's own tool is the better choice. The pages are ported
-from the internal [related-work](../../related-work/README.md) comparisons, and this guide fixes what
-changes in the port.
+paradigm, such as type classes, dependency injection, ML modules, C++ policies, algebraic effects,
+or reflection. It maps CGP into that reader's vocabulary, shows the two side by side in code, states
+what each costs, and says plainly where the reader's own tool is the better choice. The pages are
+ported from the internal [related-work](../../related-work/README.md) comparisons, and this guide
+fixes what changes in the port.
 
 - **Where they live**: `docs/comparisons/`, a top-level category labelled **Comparisons**, after
   Tooling in the sidebar
@@ -15,20 +15,20 @@ changes in the port.
   which stays the source of truth
 - **Records**: one record, [pages/comparisons.md](../pages/comparisons.md), for the whole section,
   per the [rules for records](../README.md#rules-for-records)
-- **Reading**: the shared set and [the comparison pages' row](README.md#comparison-pages) of the
-  reading map
+- **Downsides**: the full decision guide with both sides' costs, as an evaluation page of the [tone
+  table](../../communication-strategy/messaging.md#tone-and-costs-by-surface)
 
 ## What the page is for
 
-**A comparison page serves a reader who arrives with a working mental model**, one of the profiles in
-[readers.md](../../communication-strategy/readers.md#readers-by-prior-mental-model), and already holds
-most of CGP's structure under other names. The fastest way to teach that reader is to name the
+**A comparison page serves a reader who arrives with a working mental model**, one of the profiles
+in [readers.md](../../communication-strategy/readers.md#readers-by-prior-mental-model), and already
+holds most of CGP's structure under other names. The fastest way to teach that reader is to name the
 correspondence, then mark where it breaks.
 
 **It succeeds when the reader can state, in their own vocabulary, what CGP does, what it does not do
-that their tool does, and where their tool remains the better choice.** A reader left believing CGP is
-their tool with a feature switched off will read the first difference as a defect; one left believing
-CGP replaces their tool has been started on an argument the project does not want.
+that their tool does, and where their tool remains the better choice.** A reader left believing CGP
+is their tool with a feature switched off will read the first difference as a defect; one left
+believing CGP replaces their tool has been started on an argument the project does not want.
 
 ## How it differs from an explanation page
 
@@ -36,44 +36,33 @@ A comparison page is understanding-oriented, so the [explanation guide](explanat
 base rules: name the question and the page's extent, show code as illustration, state the cost, and
 end by routing. Four things set it apart:
 
-- **The organizing question looks outward**: how CGP relates to the idea the reader knows. Most of the
-  page explains another system, faithfully enough that its own community would recognize the account.
+- **The organizing question looks outward**: how CGP relates to the idea the reader knows. Most of
+  the page explains another system, faithfully enough that its own community would recognize the
+  account.
 - **It cites sources.** A claim about how Scala resolves a `given` is a claim about someone else's
   system, credible only when traceable to its documentation and literature.
-- **It shows code in another language**, compiled against a named toolchain before publication, which
-  the website's Rust-only verification crate cannot do.
-- **Two communities read it**: the Rust reader evaluating CGP, and the compared tool's practitioners,
-  who find the page through their own vocabulary. Write every sentence about their tool as if its
-  maintainers are reading.
+- **It shows code in another language**, compiled against a named toolchain before publication,
+  which the website's Rust-only verification crate cannot do.
+- **Two communities read it**: the Rust reader evaluating CGP, and the compared tool's
+  practitioners, who find the page through their own vocabulary. Write every sentence about their
+  tool as if its maintainers are reading.
 
-## Porting from the internal comparison
+## Adding or updating a page
 
-**A comparison page is ported rather than written fresh**, because the internal document already
-carries the faithful account, the compiled snippets, the cited sentiment, and the honest boundary. Four
-transformations make the port, and the first decides whether it is publishable:
+**The internal document is the source of truth,** and a change to a CGP construct or to the compared
+tool updates it and the page together. A page differs from its document in four ways:
 
-- **Retire the positioning section, and apply it instead.** The internal *Presenting CGP to someone
-  who knows this* section is the project's playbook for persuading the reader, and is never published
-  as prose. Its vocabulary map becomes the *In your terms* table; the expectations it says to correct
-  become *What to expect that differs*, written as facts about CGP; and the framings it says to avoid
-  become checks under [Checking a draft](#checking-a-draft).
-- **Compress the concept refresher.** The internal *The concept in depth* section teaches an agent the
-  compared idea; the public reader already knows it. Keep the terms the comparison needs, one cited
-  snippet per sub-concept, and a link to the primary source. The test, and the port's one judgement
-  call: a practitioner skims it without irritation, and a curious Rust reader can still follow.
-- **Re-point every link**, per the [one-way
-  rule](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links): a concept
-  to its Concepts page, a reference link to its reference page, an example to the tutorial or
-  Projects example page with the same scenario or inlined code, a blog record to the live post, and
-  a communication-strategy link dropped. A point drawn from the [incoherent-Rust
-  post](../blog/incoherent-rust-today.md) links the post's section that makes the point, and a point
-  from the [RustLab transcript](../blog/rustlab-2025-coherence.md) links the talk.
-- **Keep the Sources section**, including the sentence recording which toolchain compiled each family
-  of snippets, since it says what was verified and what was transcribed.
-
-The [synchronization rule](../../AGENTS.md#the-synchronization-rule) binds the page to its internal
-document: a change to a CGP construct or to the compared tool updates both in the same change, and a
-public page that disagrees with its internal document is the one in error.
+- **Its positioning is applied, not published.** The internal *Presenting CGP to someone who knows
+  this* section is the project's advice on persuading the reader. Its vocabulary map becomes *In
+  your terms*, and the expectations it says to correct become *What to expect that differs*, as
+  facts about CGP.
+- **Its refresher is short.** The reader already knows the compared idea. Keep the terms the
+  comparison needs, one cited snippet per sub-concept, and a link to the primary source. A
+  practitioner skims it without irritation, and a curious Rust reader can still follow.
+- **Its links** go to public pages, as [the replacement table](README.md#replacing-internal-links)
+  gives.
+- **Its Sources section stays,** with the sentence that records which toolchain compiled each family
+  of snippets.
 
 ## The page shape
 
@@ -82,38 +71,37 @@ The titles below are jobs; a page's headings may name the compared tool. *Traits
 the one page that compares several systems, adjusts them as [its entry in the
 record](../pages/comparisons.md#traits-without-coherence) specifies.
 
-- **Orientation**, two or three sentences: CGP in one sentence, naming Context-Generic Programming in
-  full beside a short form of the tag line and linking the Introduction, related to the compared idea
-  where it meets it, per the
-  [naming rule](../../communication-strategy/messaging.md#the-naming-rule); who
-  the page is for, what it covers, and how far it goes, because the pages are long.
+- **Orientation**, two or three sentences: CGP in one sentence, naming Context-Generic Programming
+  in full beside a short form of the tag line and linking the Introduction, related to the compared
+  idea where it meets it, per the [naming
+  rule](../../communication-strategy/messaging.md#the-naming-rule); who the page is for, what it
+  covers, and how far it goes, because the pages are long.
 - **In your terms**, a short table mapping the reader's interface, implementation, resolution step,
   constraint, and environment onto component, provider, wiring, impl-side dependency, and context.
   "Context" is glossed here on first use, with the canonical gloss from
   [vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use).
-- **The idea**: the compressed refresher, each sub-concept with one cited snippet in the
-  tool's own language, and what its users value, stated as they would. Name the version where behavior
-  is version-specific.
-- **How CGP expresses it**: the same problems in CGP beside those snippets, saying where the two align
-  and part. State which of CGP's three shapes each snippet wires, per
+- **The idea**: the compressed refresher, each sub-concept with one cited snippet in the tool's own
+  language, and what its users value, stated as they would. Name the version where behavior is
+  version-specific.
+- **How CGP expresses it**: the same problems in CGP beside those snippets, saying where the two
+  align and part. State which of CGP's three shapes each snippet wires, per
   [vocabulary.md](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target).
-- **What each approach costs**, both sides in one section. The compared tool's costs as its community
-  states them, cited; CGP's ordinary costs (the wiring, the declarations, the compile-time work, and the
-  raw diagnostics), with the canonical sentence copied unchanged: `cargo cgp check` leads with the root
-  cause for the classes it recognizes, and the tool does not yet reshape every class.
+- **What each approach costs**, both sides in one section. The compared tool's costs as its
+  community states them, cited; CGP's ordinary costs (the wiring, the declarations, the compile-time
+  work, and the raw diagnostics), with the canonical sentence copied unchanged: `cargo cgp check`
+  leads with the root cause for the classes it recognizes, and the tool does not yet reshape every
+  class.
 - **Where the other tool is the better choice**, its own section, never folded into the costs.
-- **What to expect that differs**: the expectations the positioning section says to correct, as plain
-  facts about CGP (it does not infer a provider from scope, a provider receives the context rather than
-  a continuation, the structure is a type rather than a descriptor, the container is the type system),
-  each followed by why CGP is arranged that way.
-- **Where to go next**: the Concepts page behind the comparison, the tutorial or Projects example page
-  that puts it to work, and the neighbouring comparison a reader of this one likely knows.
+- **What to expect that differs**: the expectations the positioning section says to correct, as
+  plain facts about CGP (it does not infer a provider from scope, a provider receives the context
+  rather than a continuation, the structure is a type rather than a descriptor, the container is the
+  type system), each followed by why CGP is arranged that way.
+- **Where to go next**: the Concepts page behind the comparison, the tutorial or Projects example
+  page that puts it to work, and the neighbouring comparison a reader of this one likely knows.
 - **Sources**: the internal document's framed list, re-pointed, opening with the toolchain sentence.
 
-The page closes with the provenance note in the wording the reference and Concepts pages share,
-adding that its CGP code was verified against the library's source and its other snippets against
-the toolchains named in Sources, per
-[ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page).
+The page closes with the [provenance line for
+comparisons](../../communication-strategy/ai-disclosure.md#the-wording-by-page-kind).
 
 ## Writing about another community's tool
 
@@ -122,25 +110,25 @@ the toolchains named in Sources, per
 documents faithfully record what users dislike about their tools, so three habits keep the port
 honest:
 
-- **Attribute opinion as opinion**: a cited report of why a community steers away from a practice, not
-  a jab at the tool.
+- **Attribute opinion as opinion**: a cited report of why a community steers away from a practice,
+  not a jab at the tool.
 - **Prefer the tool's own documentation for its own limits**: quoting GHC's manual on overlapping
   instances is fairer than paraphrasing a complaint.
 - **Cut the sentence that reads as mockery**, even when it is true.
 
 **The enhances-not-replaces frame survives the comparison.** Internal shorthand such as "dependency
 injection without a container" can read on the site as CGP replacing the reader's tool or Rust's
-traits, so every page's orientation states that CGP is a library on stable Rust, that a consumer trait
-is an ordinary trait, and that the comparison is about where the ideas meet, per
+traits, so every page's orientation states that CGP is a library on stable Rust, that a consumer
+trait is an ordinary trait, and that the comparison is about where the ideas meet, per
 [messaging.md](../../communication-strategy/messaging.md).
 
 **Qualify bridge terms** in the sentence that uses them, per
-[vocabulary.md](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid): compile-time
-structural reflection, the resume-in-place fragment of effect handlers, compile-time and
-reflection-free dependency injection.
+[vocabulary.md](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid):
+compile-time structural reflection, the resume-in-place fragment of effect handlers, compile-time
+and reflection-free dependency injection.
 
-**Hold the vocabulary line.** Introduce the compared tool's term once, in the refresher, then let the
-CGP side speak CGP. Never call a CGP construct a capability, even on the capabilities page.
+**Hold the vocabulary line.** Introduce the compared tool's term once, in the refresher, then let
+the CGP side speak CGP. Never call a CGP construct a capability, even on the capabilities page.
 
 **Distil reactions to CGP; never link or quote them.** Sentiment about the compared tool is cited;
 sentiment about CGP is summarized without a thread or a name, per the
@@ -148,13 +136,14 @@ sentiment about CGP is summarized without a thread or a name, per the
 
 ## Code and verification
 
-**CGP code goes in the website's `example-code` crate**, at `tests/comparisons/<page>.rs`, one file per
-page and one module per heading, per the crate's [conventions](../site.md#the-example-code-crate),
-with `tests/comparisons_tests.rs` as the section's entry point. A snippet shown as rejected by Rust,
-such as overlapping impls failing with `E0119`, is a `trybuild` compile-fail fixture under
-`tests/compile_fail/comparisons/`. Every wired context carries a `check_components!` assertion. Draw
-CGP snippets from the internal document, which takes them from [examples/](../../examples/README.md),
-in the modern idioms the [guides](../../cgp/guides/README.md) teach.
+**CGP code goes in the website's `example-code` crate**, at `tests/comparisons/<page>.rs`, one file
+per page and one module per heading, per the crate's
+[conventions](../site.md#the-example-code-crate), with `tests/comparisons_tests.rs` as the section's
+entry point. A snippet shown as rejected by Rust, such as overlapping impls failing with `E0119`, is
+a `trybuild` compile-fail fixture under `tests/compile_fail/comparisons/`. Every wired context
+carries a `check_components!` assertion. Draw CGP snippets from the internal document, which takes
+them from [examples/](../../examples/README.md), in the modern idioms the
+[guides](../../cgp/guides/README.md) teach.
 
 **Foreign snippets are compiled against a named toolchain before publication**, recorded in the
 page's Sources sentence, per the
@@ -162,69 +151,50 @@ page's Sources sentence, per the
 A snippet that cannot be run, because the feature is a proposal or a research fork, says so beside
 the code.
 
-**Say when a syntax is version-specific**, naming the older form, as the internal documents do: OCaml's
-`match ... with effect` from 5.3, Scala's colon-form `given` from 3.6, Zig's lowercase type tags from
-0.14.
+**Say when a syntax is version-specific**, naming the older form, as the internal documents do:
+OCaml's `match ... with effect` from 5.3, Scala's colon-form `given` from 3.6, Zig's lowercase type
+tags from 0.14.
 
 ## The index page
 
-**The category has a hand-written index, because a reader holding one background needs routing to one
-page.** It says what the section is for in two sentences, naming Context-Generic Programming, then
-routes by background with a short table from *what you know* to *the page to read*, grouped as the
-internal [catalog](../../related-work/README.md) groups them, with Rust's own proposals first and
-C++ policy-based design and *Traits without coherence* last. It closes with what every page shares: a mapping into the reader's terms,
-code side by side, costs on both sides, and where their tool wins.
+**The category has a hand-written index, because a reader holding one background needs routing to
+one page.** It says what the section is for in two sentences, naming Context-Generic Programming,
+then routes by background with a short table from *what you know* to *the page to read*, grouped as
+the internal [catalog](../../related-work/README.md) groups them, with Rust's own proposals first
+and C++ policy-based design and *Traits without coherence* last. It closes with what every page
+shares: a mapping into the reader's terms, code side by side, costs on both sides, and where their
+tool wins.
 
-## Placement, navigation, and bookkeeping
+## Titles and the author's read
 
-**The section is `docs/comparisons/`, labelled *Comparisons***, linked to its index page, at the
-position [site.md](../site.md) records. The label and the URL use the reader's word, matching
-`concepts` and `tutorials`; "related work" names the internal directory and stays there.
+**A page's title is the compared concept's name,** because that is what the reader searches for,
+with a `description` that names the reader. The section's label and URL use the reader's word,
+*Comparisons*, while "related work" stays the internal directory's name.
 
-**Page titles use the compared concept's name**, because that is what the reader searches for, with
-a `description` naming the reader the page serves. The problem-oriented titles
-[formats.md](../../communication-strategy/formats.md#titles-first-lines-and-search) prescribes for
-explanations do not fit, since this reader arrives with a vocabulary rather than a problem.
-
-**Publishing the section adds a public claim**: the author reads every page's *What each approach
-costs* and *Where the other tool is the better choice* in full before publication, per the
-[authorship rule](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims),
-and the [disclosure page](../pages/ai-disclaimer.md) says so.
-
-## What must not be on a comparison page
-
-- **No positioning prose**: nothing telling the reader which intuitions to build on, which analogy to
-  accept, or which expectation to drop.
-- **No knowledge-base links**, and no citation of an unpublished draft.
-- **No disparagement of the compared tool, its language, or its community.**
-- **No claim that CGP is the compared tool**: not "an effect system", "a reflection system", "a DI
-  framework", "specialization for stable Rust", "templates done right", or "gives Rust capabilities"
-  without the qualifier. Each makes the reader look for a feature CGP lacks.
-- **No re-teaching of CGP fundamentals**: one orientation paragraph and a link; the Concepts tier
-  carries the argument.
-- **No mention of agent support.** The cost section names the diagnostics and the wiring and links
-  *Modularity Hierarchy*, where [claims.md](../../communication-strategy/claims.md#the-agent-skill)
-  puts the agent skill beside the costs; a dozen pages each mentioning AI would read together as the
-  AI-led pitch the strategy rules out.
-- **No first-person narration.** Ground a judgement that rests on the author's choice, and link the
-  [transcript](../blog/rustlab-2025-coherence.md) or post where he makes it.
-- **No unverified snippet in either language.**
+**The author reads two sections of every page in full before publication:** *What each approach
+costs* and *Where the other tool is the better choice*, per the [authorship
+rule](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims).
 
 ## Checking a draft
 
-- **Read the page as a maintainer of the compared tool.** Every sentence about their tool is one they
-  would accept as fair, with its source visible; cut or attribute any other.
+- **Read the page as a maintainer of the compared tool.** Every sentence about their tool is one
+  they would accept as fair, with its source visible; cut or attribute any other.
 - **Find the positioning that leaked**: any sentence telling the reader what to think of their own
   tool belongs to the internal document.
-- **Check the four framings**: grep for "effect system", "reflection system", "DI framework",
-  "specialization", "templates", and "capabilit", and confirm each occurrence is qualified or about the
-  compared tool.
-- **Find the section where the other tool wins**; if it is missing or folded into the costs, the page
-  oversells to the audience least tolerant of it.
+- **Check the qualified framings.** A page never says that CGP is the compared tool, such as "a DI
+  framework", without the qualifier, because the reader would look for a feature CGP lacks. Search
+  for "effect system", "reflection system", "DI framework", "specialization", "templates", and
+  "capabilit", and confirm each occurrence is qualified or about the compared tool.
+- **Find the section where the other tool wins**; if it is missing or folded into the costs, the
+  page oversells to the audience least tolerant of it.
 - **Check the frame**: the orientation says CGP is a library on stable Rust and consumer traits are
   ordinary traits, and nothing later implies the reader should abandon their tool.
-- **Grep for links into the knowledge base and for the incoherent-Rust draft.**
+- **Search for links into the knowledge base, and for the agent skill.** The cost section links
+  *Modularity Hierarchy* instead, where [the skill's
+  placement](../../communication-strategy/claims.md#the-agent-skill) puts it.
+- **Look for CGP taught again:** one paragraph of orientation and a link are enough.
 - **Verify every snippet**: CGP code compiles in the `example-code` mirror with a check per wired
-  context; foreign code compiles against the toolchain named in Sources, and that sentence is present.
+  context; foreign code compiles against the toolchain named in Sources, and that sentence is
+  present.
 - **Check the shape statements and the gloss**: every CGP snippet names its context shape, and
   "context" is glossed on first use in *In your terms*.

@@ -5,11 +5,11 @@ review covers.
 
 ## Why disclosure needs a policy
 
-CGP must disclose its substantial use of AI. Agent-written documentation, the
-[public knowledge base](https://github.com/contextgeneric/cgp-knowledge-base), and the model marker
-that opens each agent-written commit message make that use visible. A disclosure should give readers an accurate account without
-making them reconstruct it from repository history. The
-[honesty rule](../AGENTS.md#a-public-repository) applies to process as well as technical claims.
+CGP must disclose its substantial use of AI. Agent-written documentation, the [public knowledge
+base](https://github.com/contextgeneric/cgp-knowledge-base), and the model marker that opens each
+agent-written commit message make that use visible. A disclosure should give readers an accurate
+account without making them reconstruct it from repository history. The [honesty
+rule](../AGENTS.md#a-public-repository) applies to process as well as technical claims.
 
 The author's own writing provides the model for disclosure. The
 [new-website post](../website/blog/new-website.md) describes LLM assistance with the site's design,
@@ -94,10 +94,10 @@ the design and directs and reviews the implementation work. Say both: he decides
 constructs mean, and agents sometimes help implement them.
 
 Avoid the unqualified claim that the library is entirely hand-written. The `cgp` history records AI
-co-authorship on proc-macro work, in `Co-Authored-By` trailers on older commits and a model marker on
-newer ones. Those records are useful disclosure, but a trailer or marker
-alone does not distinguish design from implementation or establish how much review occurred.
-Describe those responsibilities directly.
+co-authorship on proc-macro work, in `Co-Authored-By` trailers on older commits and a model marker
+on newer ones. Those records are useful disclosure, but a trailer or marker alone does not
+distinguish design from implementation or establish how much review occurred. Describe those
+responsibilities directly.
 
 ## The knowledge base behind the first level
 
@@ -140,12 +140,12 @@ The claims the project can make, and their limits, are these:
 - **Some documents still contain errors.** The checks above can miss a stale sentence or an
   inconsistency, so some documents contain errors that no review has found yet, and reports of them
   move the base toward full accuracy, meaning agreement with the author's intent as well as with the
-  source. Say this wherever a page sends a reader to the base or describes its process, so the reader
-  weighs a document accordingly and knows where to report a problem. The knowledge-base overview's
-  *Its current state* section states it in full; a page that mentions the base in passing uses a
-  one-clause form and links that section rather than repeating it. Do not call the base early or say
-  that it awaits review; the claim is about the errors the checks miss, not about how far the work
-  has come.
+  source. Say this wherever a page sends a reader to the base or describes its process, so the
+  reader weighs a document accordingly and knows where to report a problem. The knowledge-base
+  overview's *Its current state* section states it in full; a page that mentions the base in passing
+  uses a one-clause form and links that section rather than repeating it. Do not call the base early
+  or say that it awaits review; the claim is about the errors the checks miss, not about how far the
+  work has come.
 
 Draw the contrast with one-shot prompting as a mechanism, as in the first claim. Do not characterize
 other projects' AI use or the public's view of it, which [evidence.md](evidence.md) does not record.
@@ -245,6 +245,24 @@ requirements:
 - **Limit provenance notes to the website.** The other repositories' READMEs and documentation,
   including `cargo-cgp`'s, carry no provenance notes; the website's disclosure page and the AI
   co-authorship records in their commit history describe AI's role there (author, 2026-11-29).
+
+### The wording by page kind
+
+Each kind of page has one wording, set in italics after a `---` rule at the foot. Every line ends
+with "See How AI is used in this project.", whose last phrase links the section of the disclosure
+page for that arrangement:
+
+| Page kind | Wording before the link |
+| --- | --- |
+| Reference and Concepts | "This page was written by an AI agent from the CGP knowledge base. Its content was verified against the library's source." |
+| Projects | The same, with "the project's source" |
+| Comparisons | "This page was written by an AI agent from the CGP knowledge base. Its CGP code was verified against the library's source, and its other snippets were verified against the toolchains named in its Sources section." |
+| Release notes | "This page was written by an AI agent from the release's source changes and the CGP knowledge base. Its content was verified against the library's source at the release's tag." A `cargo-cgp` page says "the tool's source", and a Hypershell page "the project's source". |
+| Tooling | "This page was written by an AI agent from the CGP knowledge base.", then a sentence for each check made against the tool |
+| Orientation and AI pages | "This page was written by an AI agent from the CGP knowledge base.", then the check that was made, if any |
+
+Write "revised" for a revision alone, and "written and revised" for both. A line never credits a
+check to a person or an agent that the page's record does not name.
 
 The [new-website post](../website/blog/new-website.md) supplies only partial disclosure for older
 pages. It describes LLM refinement of text that existed when it was published. It does not establish

@@ -74,9 +74,9 @@ shape](../writing-guides/related-work.md#the-page-shape):
 
 - **Its scope is the question alone.** Each system gets one short snippet in its own language and
   links its own comparison page where the site has one, so each keeps one full account.
-- **The families of answer organize it, not the systems:** inference from scope, and naming at each
-  call or in the file, beside CGP's choice fixed on the context. *The idea* has one subsection per
-  system, and *How CGP expresses it* is one section.
+- **The families of answer organize it, not the systems:** one answer for the whole program, and a
+  search of what is in scope at the call, beside CGP's choice fixed on a type. *The idea* has one
+  subsection per system, and *How CGP expresses it* is one section.
 - **The opening names the question and the systems,** and says that CGP keeps Rust's coherence rules
   while each context chooses its providers.
 - ***In your terms* has one row per system:** how it resolves the choice, where the choice lives,

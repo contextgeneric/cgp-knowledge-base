@@ -1,10 +1,10 @@
 # Writing the Projects section
 
 The Projects section documents the libraries and demonstration programs built with CGP, one section
-per project, and its job is to **teach CGP's design patterns through code that runs**. Each section is
-ported from the project's section under [projects/](../../projects/README.md), as the reference is
-ported from [cgp/reference/](../../cgp/reference/README.md), and its example pages are expanded into
-short tutorials.
+per project, and its job is to **teach CGP's design patterns through code that runs**. Each section
+is ported from the project's section under [projects/](../../projects/README.md), as the reference
+is ported from [cgp/reference/](../../cgp/reference/README.md), and its example pages are expanded
+into short tutorials.
 
 - **Where they live** — `docs/projects/<project>/`, under a `Projects` category with a hand-written
   index
@@ -14,44 +14,44 @@ short tutorials.
   the source of truth
 - **Plans and records** — [../projects/README.md](../projects/README.md) for the section, and one
   document per project beside it
-- **Reading** — the shared set and [the Projects pages' row](README.md#projects-pages) of the
-  reading map
+- **Downsides** — the project's own limits, without CGP's general costs, as the [tone
+  table](../../communication-strategy/messaging.md#tone-and-costs-by-surface) sets
 
 ## What the section is for
 
 **The section serves two readers.** The pattern learner wants a CGP idea working in a program that
-does something real, which neither the Concepts pages' small code nor the tutorials show; the example
-pages are for that reader. The evaluator wants evidence that CGP holds up beyond a toy; for that
-reader the section is social proof, per [evidence.md](../../communication-strategy/evidence.md), and
-it is only as credible as the pages are candid about what each project is.
+does something real, which neither the Concepts pages' small code nor the tutorials show; the
+example pages are for that reader. The evaluator wants evidence that CGP holds up beyond a toy; for
+that reader the section is social proof, per
+[evidence.md](../../communication-strategy/evidence.md), and it is only as credible as the pages are
+candid about what each project is.
 
 **The examples carry the section.** The reference, architecture, and guide pages exist so an example
 page can link a construct's full account, and so a reader who adopts the project can look things up.
 Write and publish a project's example pages first, with the most care.
 
-## Porting the pages
+## Writing from the internal section
 
-**Every page except an example page is a port**, with the four transformations of
-[reference.md](reference.md#porting-from-the-internal-reference):
+**Every page except an example page follows its internal document,** which stays the source of
+truth. A page differs from its document in four ways:
 
-- **Re-point every link**, per [Linking](#linking).
-- **Drop the internal records**: the header fields recording the branch and checkout, everything in
-  `issues.md` and `testing.md`, the probes, the "Public material derived from this" line, and every
-  sentence addressed to an agent maintaining the project.
-- **Orient a reader who does not know CGP**: gloss "context", "provider", and "wiring" on first use,
-  and link the page that explains each.
-- **Convert source links** to the project's repository on its default branch.
+- **Its links** go to public pages, as [Linking](#linking) gives.
+- **It leaves out the internal records:** the header fields on the branch and checkout, everything
+  in `issues.md` and `testing.md`, the probes, and each sentence addressed to an agent.
+- **It orients a reader who does not know CGP,** with a gloss of "context", "provider", and "wiring"
+  on first use and a link to the page that explains each.
+- **Its source links** go to the project's repository on its default branch.
 
-**An example page is an expansion.** It keeps the internal record's program and what running it
-produced, leaves the defects in the record, and adds an introduction for a reader new to CGP, the
-reason each part is written as it is, the pattern's name, and a route onward.
+**An example page is an expansion.** It keeps the internal record's program and its output, leaves
+the defects in the record, and adds an introduction for a reader new to CGP, the reason each part is
+written as it is, the pattern's name, and a route onward.
 
 ## The page kinds
 
-A project section has seven kinds of page. File paths mirror the internal section, so a public page's
-source is visible from its path, and within a project the sidebar runs examples, architecture, guides,
-reference, and the limitations page last. Example pages are named in kebab case after the program,
-reference pages in snake case after the construct.
+A project section has seven kinds of page. File paths mirror the internal section, so a public
+page's source is visible from its path, and within a project the sidebar runs examples,
+architecture, guides, reference, and the limitations page last. Example pages are named in kebab
+case after the program, reference pages in snake case after the construct.
 
 | Page kind | Public path | Internal source |
 |---|---|---|
@@ -73,8 +73,8 @@ walkthrough, which is that crate's `index.md`.
 saying the project is lightly tested is as far as the test record reaches.
 
 **A demonstration project omits the reference and the limitations page.** Nobody depends on
-[cgp-examples](../../projects/cgp-examples/README.md)'s crates, so their items are explained where an
-example page uses them, and each crate's status is a short section on its index.
+[cgp-examples](../../projects/cgp-examples/README.md)'s crates, so their items are explained where
+an example page uses them, and each crate's status is a short section on its index.
 
 The section's own index, `docs/projects/index.md`, is specified in the
 [blueprint](../projects/README.md#the-section-index).
@@ -99,14 +99,14 @@ construction to the tutorials.
 so the first screen does three things before any code:
 
 - **Say what the program does**, in one or two sentences, as the destination.
-- **Place it**: one sentence on what the project is, linking the project index, and one clause naming
-  Context-Generic Programming in full and linking the Introduction; where the program's point is a
-  choice of implementation, relate a short form of the tag line to it, per the
-  [naming rule](../../communication-strategy/messaging.md#the-naming-rule).
-- **Offer the prerequisites** in a `:::tip` admonition titled `### New to CGP?`, per the
-  [admonition convention](reference.md#conventions-the-port-must-follow): the two or three pages to
-  know first, usually Hello World and the Concepts page for the pattern, and that the page can be read
-  without them.
+- **Place it**: one sentence on what the project is, linking the project index, and one clause
+  naming Context-Generic Programming in full and linking the Introduction; where the program's point
+  is a choice of implementation, relate a short form of the tag line to it, per the [naming
+  rule](../../communication-strategy/messaging.md#the-naming-rule).
+- **Offer the prerequisites** in a `:::tip` admonition titled `### New to CGP?`, per the [admonition
+  convention](reference.md#conventions-the-port-must-follow): the two or three pages to know first,
+  usually Hello World and the Concepts page for the pattern, and that the page can be read without
+  them.
 
 ### The problem
 
@@ -115,10 +115,10 @@ of machinery. In a few short paragraphs it answers:
 
 - **What is the task?** The program's job in the reader's terms.
 - **What makes it hard?** The requirement that turns an easy task into an interesting one.
-- **What does it take without CGP?** How a reader would solve it otherwise, and what that costs. Quote
-  the plain version where the project keeps one, as `expression` keeps `classic`; otherwise describe
-  it in prose, since a sketch shown as code must compile. Omit this part only where no plain
-  alternative is worth naming.
+- **What does it take without CGP?** How a reader would solve it otherwise, and what that costs.
+  Quote the plain version where the project keeps one, as `expression` keeps `classic`; otherwise
+  describe it in prose, since a sketch shown as code must compile. Omit this part only where no
+  plain alternative is worth naming.
 
 **The section is fair to the alternative.** Where plain Rust, a shell script, or Serde's derive is
 the right choice for the task as stated, it says so, then names the requirement that tips the
@@ -152,8 +152,8 @@ headings in order outline how the program works. In each part:
   a demonstration crate, explained in place. Leave the grammar to the reference.
 - **Say why the code is written this way**, not only what it does.
 - **State the context's shape when the program introduces it.** A project context is almost always
-  environmental, which a reader who learned from Hello World has not seen, so introduce it as "a type
-  that stands for this application, which is where its choices live", per
+  environmental, which a reader who learned from Hello World has not seen, so introduce it as "a
+  type that stands for this application, which is where its choices live", per
   [vocabulary.md](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target), and
   say whether a component is self-targeted or parameter-targeted where it matters.
 
@@ -167,9 +167,9 @@ program uses a pattern past what a smaller program would need, say so.
 
 ### Trying a change
 
-**Where a small edit shows the pattern working, give it as a *Try a change* section**: swap one wiring
-entry and see the output change, or remove one and read the error `cargo cgp check` reports. It also
-shows a wiring failure before the reader causes one, per
+**Where a small edit shows the pattern working, give it as a *Try a change* section**: swap one
+wiring entry and see the output change, or remove one and read the error `cargo cgp check` reports.
+It also shows a wiring failure before the reader causes one, per
 [tutorial.md](tutorial.md#errors-checking-and-the-tooling).
 
 **Where two pages show neighbouring designs, make the same change on both** and quote both results,
@@ -185,10 +185,10 @@ unchanged.
 **An example page lists no defects or missing features**, even where its record has a *Known issues*
 section. A limit of the design the program shows belongs in *The pattern*, as its cost.
 
-**A *Where to go next* section ends every example page** with the next example in teaching order, the
-architecture page or guide that develops what the program touched, and the Concepts or tutorial page
-for the CGP idea behind it; where a blog post presented the program, a fourth link goes to the post's
-section for it, per [Voice, costs, and the source posts](#voice-costs-and-the-source-posts).
+**A *Where to go next* section ends every example page** with the next example in teaching order,
+the architecture page or guide that develops what the program touched, and the Concepts or tutorial
+page for the CGP idea behind it; where a blog post presented the program, a fourth link goes to the
+post's section for it, per [Voice, costs, and the source posts](#voice-costs-and-the-source-posts).
 
 ### What an example page does not do
 
@@ -225,11 +225,12 @@ program belongs to the Concepts tier, which the page links instead, per
 project, so apply the transformations of
 [explanation.md](explanation.md#turning-a-concept-document-into-an-explanation-page) in full:
 
-- **Open with the question an outside reader would ask**, rather than with how the mechanism is built.
+- **Open with the question an outside reader would ask**, rather than with how the mechanism is
+  built.
 - **Introduce one new term at a time**, in plain words, starting from what the reader knows.
 - **Leave the machinery out** unless the page is about it: registration paths, lookup internals,
-  diagnostic codes, and item inventories belong to the reference and the knowledge base. A table earns
-  its place when a user consults it.
+  diagnostic codes, and item inventories belong to the reference and the knowledge base. A table
+  earns its place when a user consults it.
 
 **The cost section states trade-offs, not defects**: what the design costs a reader, in their terms,
 and when it is worth paying. It never lists open issues or missing features.
@@ -238,26 +239,26 @@ and when it is worth paying. It never lists open issues or missing features.
 
 **A guide does one job, in order, and names the mistakes that job invites.** The internal guides are
 already written this way, so the port is mostly re-pointing. A debugging guide keeps each failure's
-program, error, and root cause, per the base's
-[error-message rule](../../AGENTS.md#show-the-example-behind-an-error-message), with `cargo cgp check`
-output quoted as produced. Each failure keeps a symptom heading, such as "A syntax has no route",
-because a reader searches for the symptom they see.
+program, error, and root cause, per the base's [error-message
+rule](../../AGENTS.md#show-the-example-behind-an-error-message), with `cargo cgp check` output
+quoted as produced. Each failure keeps a symptom heading, such as "A syntax has no route", because a
+reader searches for the symptom they see.
 
 ## Reference pages
 
 **A project reference page documents one construct, completely**, as
-[reference.md](reference.md#granularity) requires; the port splits each
-internal family document, and the project's plan records which pages it feeds. A **construct** is
-anything a reader writes, wires, implements, joins, or calls by name: a syntax type, a component (its
-consumer trait, provider trait, and key as one), a provider, a namespace, a bundle, a context, a
-macro, a public trait, or an adapter type.
+[reference.md](reference.md#granularity) requires; the port splits each internal family document,
+and the project's plan records which pages it feeds. A **construct** is anything a reader writes,
+wires, implements, joins, or calls by name: a syntax type, a component (its consumer trait, provider
+trait, and key as one), a provider, a namespace, a bundle, a context, a macro, a public trait, or an
+adapter type.
 
-**Three kinds of item fold onto another's page**, and each project's reference index routes them in a
-*Looking for a name you don't see?* table:
+**Three kinds of item fold onto another's page**, and each project's reference index routes them in
+a *Looking for a name you don't see?* table:
 
 - **Two items that only mean something together** share the page of the one a reader writes: a
-  Hypershell syntax type and its interpreting provider, under the syntax type; a `Code` marker and the
-  provider wired for it, under the provider.
+  Hypershell syntax type and its interpreting provider, under the syntax type; a `Code` marker and
+  the provider wired for it, under the provider.
 - **A marker type consumed by one construct** is documented on that construct's page.
 - **An error or detail type produced by one provider** is documented on that provider's page.
 
@@ -269,25 +270,27 @@ in [projects/writing-guide.md](../../projects/writing-guide.md#reference-entries
 2. **Overview**: the problem the construct solves in the project, with the gloss a newcomer needs.
 3. **Definition**: the declaration as the source writes it, bodies elided, each attribute and bound
    explained.
-4. **Usage**: the construct in a program or wiring table, and where the project's namespace or bundle
-   already wires it.
+4. **Usage**: the construct in a program or wiring table, and where the project's namespace or
+   bundle already wires it.
 5. **Behavior**: what it does and how it fails.
 6. **Context dependencies**: what a context must supply or wire.
 7. **Pairing**: the construct for the other direction of an operation, or that there is none.
-8. **When to use it**: the neighbouring construct a reader may have wanted, from the project's guides.
-9. **Related constructs**, **The ideas behind it**, linking the CGP reference and Concepts pages, and
-   **Source**.
+8. **When to use it**: the neighbouring construct a reader may have wanted, from the project's
+   guides.
+9. **Related constructs**, **The ideas behind it**, linking the CGP reference and Concepts pages,
+   and **Source**.
 
 There is no *Under the hood*, since the CGP reference explains a project construct's machinery. A
-project's own macro, such as `hypershell!`, follows the macro variant instead: its rewriting rules are
-its *Usage*, and the desugared type its *Under the hood*. The front matter follows the reference's
-conventions: the construct name as the `h1`, a search-facing `title`, and a `description`.
+project's own macro, such as `hypershell!`, follows the macro variant instead: its rewriting rules
+are its *Usage*, and the desugared type its *Under the hood*. The front matter follows the
+reference's conventions: the construct name as the `h1`, a search-facing `title`, and a
+`description`.
 
 **Where a defect shapes how a construct is used, state the behavior and route the reader.** A
-behavior a reader will meet, including what the construct rejects, goes in *Behavior* as a plain fact,
-and *When to use it* sends the reader to the construct that fits: a byte provider whose JSON output it
-cannot read back sends JSON users to a text encoding. The page never calls it a bug, lists it as a
-known issue, or predicts a fix.
+behavior a reader will meet, including what the construct rejects, goes in *Behavior* as a plain
+fact, and *When to use it* sends the reader to the construct that fits: a byte provider whose JSON
+output it cannot read back sends JSON users to a text encoding. The page never calls it a bug, lists
+it as a known issue, or predicts a fix.
 
 **Enumerate against the source, not the internal tables**; an item a reader can name and cannot find
 is a hole.
@@ -295,8 +298,8 @@ is a hole.
 ## The limitations page
 
 **The limitations page states the high-level limits a reader learning the project should know, not
-its defects**: that it is a proof of concept, what its design rules out, what it needs to build, what
-its errors are like, and what extending it can and cannot do. Write it from the README and the
+its defects**: that it is a proof of concept, what its design rules out, what it needs to build,
+what its errors are like, and what extending it can and cannot do. Write it from the README and the
 architecture, each limit in a short section whose heading names the limit as a short label, such as
 "Compile-time programs". Close with where a simpler tool is the better choice, from the comparison
 document where there is one.
@@ -313,47 +316,31 @@ Every Projects page carries a `description` written from its own summary and nam
 Programming once in its opening paragraph; a directory with a generated index, such as `guides/`,
 carries the name in its `_category_.json` description. The `h1` depends on the page kind:
 
-- **An example page** is titled for what the program does, such as *Checksum a web page with a native
-  pipeline*, with the program's name, `http_checksum_native`, as its `sidebar_label`.
+- **An example page** is titled for what the program does, such as *Checksum a web page with a
+  native pipeline*, with the program's name, `http_checksum_native`, as its `sidebar_label`.
 - **A reference page** is titled with the construct's name, with a search-facing `title`.
 - **Every other page** is titled with the words a reader would search: *Hypershell*, *Limitations*.
 
-Sidebar labels carry no backticks, and an apostrophe inside a single-quoted YAML value is doubled, per
-[the reference's conventions](reference.md#conventions-the-port-must-follow).
+Sidebar labels carry no backticks, and an apostrophe inside a single-quoted YAML value is doubled,
+per [the reference's conventions](reference.md#conventions-the-port-must-follow).
 
-**Every written page closes with the provenance note.** Projects pages are agent-written from this
-base, the first level in [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), so they
-use the reference's shared sentence. A scaffolded stub carries none, per
-[ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page). Each
+**Every written page closes with the [provenance line for
+Projects](../../communication-strategy/ai-disclosure.md#the-wording-by-page-kind),** and each
 project's plan records the level.
 
 ## Linking
 
-**A Projects page never links into the knowledge base**, per the
-[one-way rule](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links). Each
-kind of internal link has a fixed replacement:
-
-| Internal link target | Public replacement |
-|---|---|
-| `cgp/reference/…` | the construct's page under `/docs/reference/` |
-| `cgp/concepts/…` | the Concepts page of the same name under `/docs/concepts/` |
-| `cgp/guides/…` | no page; fold the recommendation into the sentence that needed it |
-| `cgp/errors/…` | the matching section of `/docs/reference/errors` |
-| `examples/…` (a worked example) | the tutorial carrying the scenario, or the Projects example page that shows it |
-| `related-work/…` | the comparison page under `/docs/comparisons/` |
-| another document in the project's section | its page in the project section, or nothing if it has no public page |
-| another project's section | that project's page in the Projects section |
-| `website/blog/…` (a post's record) | the live post |
-| `communication-strategy/…` | dropped |
+Each internal link takes its public replacement from [the shared
+table](README.md#replacing-internal-links).
 
 **A page that is not written is neither linked nor scaffolded as a stub.** A written page describes
 the idea in place, or names the page as still being written without linking it, and gains the link
 when the page exists, so the sidebar shows only usable pages. This differs from the site reference,
 whose completeness obligation made a stub for every construct.
 
-Links out of the site go to the project's repository on its default branch, the crate on crates.io or
-docs.rs, and the documentation of the external libraries it builds on. A mention of `cargo cgp check`
-links `/docs/tooling/cargo-cgp/check`, not the tool's repository.
+Links out of the site go to the project's repository on its default branch, the crate on crates.io
+or docs.rs, and the documentation of the external libraries it builds on. A mention of
+`cargo cgp check` links `/docs/tooling/cargo-cgp/check`, not the tool's repository.
 
 ## Code on a Projects page
 
@@ -366,16 +353,16 @@ repository already compiles its code, and the projects need what the crate lacks
 Hypershell's nightly toolchain and network-bound backends; the rule is in
 [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#code).
 
-**Quote `cargo-cgp` output from the tool built at its current source**, which is the release the site
-documents, so a pre-release on crates.io is neither quoted nor compared against, per the base's
-[rule on versions](../../AGENTS.md#document-official-versions). Re-check the quoted
-output when the tool releases.
+**Quote `cargo-cgp` output from the tool built at its current source**, which is the release the
+site documents, so a pre-release on crates.io is neither quoted nor compared against, per the base's
+[rule on versions](../../AGENTS.md#document-official-versions). Re-check the quoted output when the
+tool releases.
 
 **The code uses current idioms.** Where the project's source uses a form the
-[guides](../../cgp/guides/README.md) tell readers to replace, the change is made in the project first
-and the plan records it as a prerequisite. Until then, a page can describe a construct whose
-declaration carries such a form by showing the method signature a reader calls or implements, without
-quoting the declaration.
+[guides](../../cgp/guides/README.md) tell readers to replace, the change is made in the project
+first and the plan records it as a prerequisite. Until then, a page can describe a construct whose
+declaration carries such a form by showing the method signature a reader calls or implements,
+without quoting the declaration.
 
 **Install instructions name a published version** built against the `cgp` version the site
 describes. Where none exists, the page gives the git dependency and says why, or waits; the plan
@@ -408,17 +395,6 @@ matter, or under the post's title where it has one, so the blog's excerpt shows 
 project voice, say where the code predates the current design, and link the project section and its
 Concepts page.
 
-## What must not be on a Projects page
-
-- **No link into the knowledge base**, and no internal vocabulary without a gloss.
-- **No CGP primer**: one sentence of orientation and a link.
-- **No bugs, missing features, or housekeeping**: defects, unimplemented features, stale metadata,
-  unused items, and missing rustdoc stay in `issues.md`.
-- **No dated framing**: no "this release", "recently", or version number attached to a behavior.
-- **No speculation**; future work is left out.
-- **No invented numbers**, per
-  [voice.md](../../communication-strategy/voice.md).
-
 ## Checking a draft
 
 - **Open an example page cold.** Within the first screen, a reader who has never heard of CGP knows
@@ -433,7 +409,9 @@ Concepts page.
 - **Run what the page runs**: every command, output, and *Try a change* result matches a run against
   the revision the plan names.
 - **Search for knowledge-base links and unglossed terms**, including "context" on first use.
-- **Check the front matter and the foot**: a `description`, the right kind of `h1`, and the provenance
-  note.
+- **Search for what stays internal:** a bug, a missing feature, stale metadata, a prediction, a
+  dated framing such as "recently", a CGP primer, and a number that nobody measured.
+- **Check the front matter and the foot**: a `description`, the right kind of `h1`, and the
+  provenance note.
 - **Check the reference against the source**, one page per construct, with every folded name in the
   lookup table.

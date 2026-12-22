@@ -867,43 +867,20 @@ it stale.
 
 ## `website/`
 
-- [website/README.md](website/README.md) — what this section records and why a public site needs an
-  internal record, records against specifications, the document template, the status words, the
-  rules for records, and the catalog.
-- [website/information-architecture.md](website/information-architecture.md) — the site as intended:
-  the four public properties, why most readers never see the homepage and what that requires of every
-  page, what each surface is for, the target page inventory and the AI section's two directions, the
-  sidebar order and its reasons, each reader profile's path, and where a new page goes.
-- [website/patterns-book.md](website/patterns-book.md) — the CGP Patterns book, a legacy resource the site's pages leave out: its measured search
-  performance and the single chapter carrying 77% of it, the split between seven current chapters and
-  twelve stale ones, the one outbound link in nineteen chapters, the 28 unwritten entries the website
-  has since written instead, why CI's single `cgp` pin rules out a gradual update, the chapter-to-page
-  routing map and its knowledge-base mirror, and the changes left, starting with the status section
-  that publishes with the release.
-- [website/seo.md](website/seo.md) — the site's search and agent discoverability strategy, written
-  against a twelve-month Google Search Console export: the 1.09% click-through rate that reframes
-  the problem as presentation rather than rank, the derived descriptions behind it and the
-  written ones every docs page carries, the dead pre-migration URLs the redirect stubs repair, the
-  trailing-slash URLs and IndexNow submissions that keep the site's addresses canonical, the branded
-  terms that already rank first and have no volume, the blanket-implementation family that is the
-  project's one proven term, why the tag line orients rather than ranks, the map from the headline
-  features to query families, the per-page title and description levers, why adding a page is almost
-  never the answer and which three query clusters to consider, the agent surfaces (the knowledge
-  base among them) including the evidence on `llms.txt`, what was checked and left alone, and what
-  to watch in later exports.
-- [website/visual-design.md](website/visual-design.md) — the site's theme: the palette built around
-  the logo's `#8f1f1d` with warm neutrals and a lighter tint for text in the dark theme, the tokens
-  and the literal Infima colours they replace, underlined prose links, two Prism themes and the
-  seven added languages, the server-rendered light code as a known limitation, Inter and JetBrains
-  Mono with their subsets and fallbacks, framed images in the dark theme, the logo, favicon,
-  announcement bar, footer, and blog colours, Docusaurus's constraints on page layout (`data-theme`
-  below `<html>`, and the ids the anchor check counts), and the contrast check with the screenshot
-  practice.
-- [website/site.md](website/site.md) — the facts every website task shares: the stock Docusaurus
-  build and its departures (three for the skill, the trailing slash, the theme, and the newsletter's
-  subscription), the IndexNow
-  key file and script, deployment, broken-link checks, the branches that hold unpublished work, the
-  `example-code/` crate, the sidebar order, and the announcement bar.
+- [website/README.md](website/README.md) — how the section records the public site, the record
+  template, and the rules for records.
+- [website/information-architecture.md](website/information-architecture.md) — each section's job,
+  the sidebar order, and each reader's path.
+- [website/patterns-book.md](website/patterns-book.md) — the CGP Patterns book, a legacy resource,
+  and the changes left in it.
+- [website/seo.md](website/seo.md) — the rules for titles, descriptions, and links, and the page
+  that owns each question.
+- [website/seo-findings.md](website/seo-findings.md) — the search data behind those rules, and the
+  open decisions.
+- [website/visual-design.md](website/visual-design.md) — the theme, its tokens and fonts, and the
+  contrast check.
+- [website/site.md](website/site.md) — the site's build and departures from stock, the newsletter,
+  the branches, and the example code.
 
 ### `website/pages/`
 
@@ -920,14 +897,13 @@ it stale.
   Community page.
 - [contribute.md](website/pages/contribute.md) — the contribution routes and the author's two
   sections.
-- [concepts.md](website/pages/concepts.md) — the explanation tier: its nineteen pages, what each must
-  preserve, the page shape, and each page's context shape.
+- [concepts.md](website/pages/concepts.md) — the nineteen Concepts pages, with an entry for each and
+  the specifications of three.
 - [comparisons.md](website/pages/comparisons.md) — the twelve comparison pages, what each must
   preserve, and where their code differs from the internal documents.
-- [reference.md](website/pages/reference.md) — the construct reference: its groups, the mapping from
-  internal documents, and the port's conventions.
-- [compile-errors.md](website/pages/compile-errors.md) — the reference's consolidated error page and
-  the `[CGP-Exxx]` code tables.
+- [reference.md](website/pages/reference.md) — the construct reference: its groups and the map from
+  each internal document to its pages.
+- [compile-errors.md](website/pages/compile-errors.md) — the reference's consolidated error page.
 - [glossary.md](website/pages/glossary.md) — the reference's term lookup and the rules for linking
   its terms.
 - [tooling.md](website/pages/tooling.md) — the Tooling index and `cargo-cgp`'s nine pages.
@@ -941,89 +917,60 @@ it stale.
   person, and the rules for how-to pages.
 - [ai-disclaimer.md](website/pages/ai-disclaimer.md) — the page on how the project uses AI, part by
   part.
-- [release-notes.md](website/pages/release-notes.md) — the Release notes category: one dated page per
-  official release of `cgp`, `cargo-cgp`, `cgp-serde`, and Hypershell, how each is made, and the
-  document behind each.
+- [release-notes.md](website/pages/release-notes.md) — the dated release-notes pages and the source
+  document of each.
 
 ### `website/writing-guides/`
 
-- [README.md](website/writing-guides/README.md) — what a writing guide is, the five decisions every
-  guide assumes (voice, frame, name, style, and offloading), what to read before writing a page,
-  layering the depth, the blog post conventions, the catalog, the reading map that names
-  the communication-strategy and SEO sections each kind of page draws on, and where a guide's
-  authority stops.
-- [explanation.md](website/writing-guides/explanation.md) — the understanding-oriented `Concepts`
-  tier, one page per idea: what every explanation page owes, what Diátaxis gives the tier and where CGP
-  diverges, how a concept document is rewritten into one, the fixed page shape, specs for the three
-  pages the homepage offloads to, and where the section sits in the docs tree.
-- [tutorial.md](website/writing-guides/tutorial.md) — the tutorials: independent outcome-named pages,
-  the first-principles and applied registers, the six obligations taken from Diátaxis and the two rules
-  rejected, the problem-before-construct and explicit-before-sugar orderings, and the checking and
-  tooling every tutorial owes.
-- [release-announcement.md](website/writing-guides/release-announcement.md) — the blog's most repeated
-  artifact and the only page type specified in the author's voice: the two readers it serves, the
-  clear lead, the placement of short announcements before a long walkthrough, the announcement's
-  parts, the breaking-changes obligation from the removal ledger, and the publication mechanics.
-- [release-notes.md](website/writing-guides/release-notes.md) — the dated release-notes pages under
-  `docs/release-notes/`, one per official release of `cgp`, `cargo-cgp`, `cgp-serde`, and
-  Hypershell, in point-first style: the page as the upgrader's layer and the release document as the
-  finer-detail one, the four sources with the diff deciding, the page's parts from Compatibility and
-  Upgrading to Security, the entry form for breaking changes and deprecations, the newest-first
-  ordering, and the checks against the diff.
-- [project.md](website/writing-guides/project.md) — the Projects section ported from the internal
-  project sections: the seven page kinds and the internal document behind each, the example page as a
-  short applied-register tutorial (*New to CGP?*, the problem and its cost without CGP, a run, a
-  walkthrough by idea, the named pattern, and a verified change to try), one reference page per
-  project construct and what folds onto another's page, a limitations page with no bugs or missing
-  features on any public page, the link map and the rule against placeholder pages, and project code
-  verified against its own repository with diagnostics from the source-built `cargo-cgp`.
+- [README.md](website/writing-guides/README.md) — what every guide assumes, the replacement table
+  for internal links, and the reading map.
+- [explanation.md](website/writing-guides/explanation.md) — the rules for the Concepts pages.
+- [tutorial.md](website/writing-guides/tutorial.md) — the rules for the tutorials, in two registers.
+- [release-announcement.md](website/writing-guides/release-announcement.md) — the rules for the
+  release posts, in the author's voice.
+- [release-notes.md](website/writing-guides/release-notes.md) — the rules for the dated
+  release-notes pages.
+- [project.md](website/writing-guides/project.md) — the rules for the Projects pages, with the
+  example page as a short tutorial.
 - [orientation.md](website/writing-guides/orientation.md) — the rules that the routing pages share.
-- [reference.md](website/writing-guides/reference.md) — the canonical per-construct reference ported
-  from the internal one: why the site rather than docs.rs is canonical, the six-section layered descent
-  serving beginner to advanced on one page, the obligation to cover every form the parser accepts and
-  to enumerate against it, near-one-page-per-construct with four consolidations, the replacement for
-  every internal link target, the external Rust documentation table, and the glossary page with its
-  three sections, the definition-and-route entry, and the heading level every term needs to be linkable.
-- [related-work.md](website/writing-guides/related-work.md) — the comparison pages ported from the
-  internal related-work documents: the four transformations of the port (retire the positioning section
-  and apply it as structure, compress the refresher, re-point every link, keep Sources), the page shape
-  from the *In your terms* table to the section where the other tool wins and its form for a page
-  that compares several systems, the rules for writing about
-  another community's tool, code verification in two languages, the index, and the placement after
-  Concepts under the label *Comparisons*.
+- [reference.md](website/writing-guides/reference.md) — the rules for the construct reference and
+  its layered page.
+- [related-work.md](website/writing-guides/related-work.md) — the rules for the comparison pages and
+  for writing about another community's tool.
 
 ### `website/blog/`
 
-- [README.md](website/blog/README.md) — how stale the posts are, the chronological catalog, the drafts
-  on branches, the five breaking changes that account for the drift, and the publication conventions.
-- [early-preview-announcement.md](website/blog/early-preview-announcement.md) — the launch post, CGP's
-  origin in the Hermes relayer, and a 2025 plan since resolved by other means.
+- [README.md](website/blog/README.md) — the catalog of post records, the breaking changes behind
+  their drift, and the publication conventions.
+- [early-preview-announcement.md](website/blog/early-preview-announcement.md) — the launch post,
+  CGP's origin in the Hermes relayer, and a 2025 plan since resolved by other means.
 - [v0-3-0-release.md](website/blog/v0-3-0-release.md) — abstract types via the removed `cgp_type!`,
   the first getter macros, `CanWrapError`, and the error and runtime crates.
 - [v0-4-0-release.md](website/blog/v0-4-0-release.md) — the release that made CGP debuggable:
   `IsProviderFor`, `check_components!`, plus `#[cgp_context]` and the preset system.
 - [v0-4-1-release.md](website/blog/v0-4-1-release.md) — the `cgp-handler` crate introducing
   `Handler`, `Computer`, and `Producer`.
-- [hypershell-release.md](website/blog/hypershell-release.md) — the site's longest post: building a
-  type-level DSL, with a self-contained CGP primer and a candid disadvantages section.
-- [extensible-datatypes-part-1.md](website/blog/extensible-datatypes-part-1.md) — extensible records,
-  enum casts, and modular application construction from independent builder providers.
-- [extensible-datatypes-part-2.md](website/blog/extensible-datatypes-part-2.md) — extensible variants
-  applied to the expression problem, with the `serde::Visitor` motivation.
+- [hypershell-release.md](website/blog/hypershell-release.md) — the site's longest post, on building
+  a type-level DSL, with a CGP primer.
+- [extensible-datatypes-part-1.md](website/blog/extensible-datatypes-part-1.md) — extensible
+  records, enum casts, and modular application construction from independent builder providers.
+- [extensible-datatypes-part-2.md](website/blog/extensible-datatypes-part-2.md) — extensible
+  variants applied to the expression problem, with the `serde::Visitor` motivation.
 - [extensible-datatypes-part-3.md](website/blog/extensible-datatypes-part-3.md) — the record
   internals: constraint propagation, partial records, and the builder dispatchers.
 - [extensible-datatypes-part-4.md](website/blog/extensible-datatypes-part-4.md) — the variant
   internals: `Void`, exhaustive extraction, the casts, and the monadic visitor dispatchers.
-- [v0-5-0-release.md](website/blog/v0-5-0-release.md) — `#[derive(CgpData)]`, `#[cgp_auto_dispatch]`,
-  monadic computation, and the removal of `Async` for the `Send`-recovery pattern.
+- [v0-5-0-release.md](website/blog/v0-5-0-release.md) — `#[derive(CgpData)]`,
+  `#[cgp_auto_dispatch]`, monadic computation, and the removal of `Async` for the `Send`-recovery
+  pattern.
 - [v0-6-0-release.md](website/blog/v0-6-0-release.md) — `#[cgp_impl]`, direct delegation on the
   context, and the removal of `HasCgpProvider`.
 - [cgp-serde-release.md](website/blog/cgp-serde-release.md) — Serde as CGP components, two apps
   encoding the same data differently, and arena-allocating deserialization.
-- [v0-6-1-release.md](website/blog/v0-6-1-release.md) — implicit context types, `#[check_providers]`,
-  and associated types in getter traits.
-- [new-website.md](website/blog/new-website.md) — the Zola-to-Docusaurus migration, the stock-install
-  policy, and the project's disclosed use of LLM assistance.
+- [v0-6-1-release.md](website/blog/v0-6-1-release.md) — implicit context types,
+  `#[check_providers]`, and associated types in getter traits.
+- [new-website.md](website/blog/new-website.md) — the Zola-to-Docusaurus migration, the
+  stock-install policy, and the project's disclosed use of LLM assistance.
 - [v0-7-0-release.md](website/blog/v0-7-0-release.md) — the attribute suite (`#[cgp_fn]`,
   `#[implicit]`, `#[uses]`, `#[use_provider]`, `#[use_type]`) and the removal of `#[cgp_context]`.
 - [rustlab-2025-coherence.md](website/blog/rustlab-2025-coherence.md) — the conference talk
@@ -1031,30 +978,18 @@ it stale.
   cannot replace it.
 - [v0-8-0-release.md](website/blog/v0-8-0-release.md) — the v0.8.0 release post: cargo-cgp
   diagnostics, the documentation and agent support, namespace wiring, defaults, and migration.
-- [incoherent-rust-today.md](website/blog/incoherent-rust-today.md) — the published post reading CGP
-  against the dictionary-passing and incoherent-traits discussion as a place to try those designs today,
-  and what it needed before publication.
+- [incoherent-rust-today.md](website/blog/incoherent-rust-today.md) — the post reading CGP against
+  the incoherent-traits discussion, for the language-design reader.
 
 ### `website/projects/`
 
 - [README.md](website/projects/README.md) — the blueprint for the Projects section, partly
-  published: the deep dives it replaces, the section index, the four gating conditions, the order of
-  the remaining work, the inbound links, and the shape of a plan.
+  published.
 - [cgp-examples.md](website/projects/cgp-examples.md) — the plan and record of the cgp-examples
-  section: the 14 pages written for the crate index, `expression`, and `web-app` and the revisions
-  they were verified against, the `builder`, `transfer`, and `greet` pages still to write, the
-  per-example records they need first, and the code changes the repository needs first.
-- [hypershell.md](website/projects/hypershell.md) — the plan and record of the Hypershell section: the
-  21 pages written and the revisions they were verified against, the provider-quoting pages and the
-  reference of about 75 construct pages that wait on code changes, the comparison with shell scripts,
-  and the release the install instructions need.
-- [cgp-serde.md](website/projects/cgp-serde.md) — the plan and record of the cgp-serde section: the
-  49 pages written and the revisions they were verified against, the two arena examples and three
-  component pages that wait on the repository's code changes (attribute removals, arena-test
-  cleanups, and a recommended namespace).
-- [error-backends.md](website/projects/error-backends.md) — one walkthrough per crate, the shared design
-  and guides, 15 construct pages, no limitations page, the verified wiring the eyre and std records
-  still need, and publication gated on the `cgp` release.
+  section.
+- [hypershell.md](website/projects/hypershell.md) — the plan and record of the Hypershell section.
+- [cgp-serde.md](website/projects/cgp-serde.md) — the plan and record of the cgp-serde section.
+- [error-backends.md](website/projects/error-backends.md) — the plan for the error backends section.
 
 ### `website/tutorials/`
 
@@ -1062,12 +997,10 @@ it stale.
   and the document shape.
 - [hello-world.md](website/tutorials/hello-world.md) — the single-page first contact: one CGP
   function, two contexts, and an optional desugaring appendix.
-- [storage-backend.md](website/tutorials/storage-backend.md) — the applied-register tutorial: a
-  profile-picture lookup on an application context, a test backend through a component and two
-  providers, a checked wiring, and how its code and quoted output are verified.
+- [storage-backend.md](website/tutorials/storage-backend.md) — the applied-register tutorial.
 - [area-calculation.md](website/tutorials/area-calculation.md) — the four-page series from plain
-  functions to higher-order providers and on to catching a mis-wiring, its two load-bearing orderings,
-  and the vocabulary extension its Checking and Debugging page makes.
+  functions to higher-order providers and on to catching a mis-wiring, its two load-bearing
+  orderings, and the vocabulary extension its Checking and Debugging page makes.
 
 ## `releases/`
 

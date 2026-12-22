@@ -340,7 +340,7 @@ attention.
 Keep agent support separate from AI authorship: help using CGP belongs here, and claims about how CGP is built follow
 [ai-disclosure.md](ai-disclosure.md). The website's "AI" navigation entry labels the section that holds the skill,
 the knowledge-base pages, and the disclosure page, under
-[information-architecture.md](../website/information-architecture.md#the-target-page-inventory). The label permits
+[information-architecture.md](../website/information-architecture.md#the-sections). The label permits
 navigation, not an AI-led pitch.
 
 ## When not to reach for CGP

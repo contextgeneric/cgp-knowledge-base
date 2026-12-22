@@ -8,9 +8,10 @@ of the thing they need.
 - **Voice**: project voice, per
   [voice.md](../../communication-strategy/voice.md)
 - **Derived from**: the internal reference at `cgp/reference/`, which stays the source of truth
-- **Scale**: about 200 pages, ported rather than written from scratch
-- **Record**: [pages/reference.md](../pages/reference.md), with
-  [compile-errors.md](../pages/compile-errors.md) and [glossary.md](../pages/glossary.md)
+- **Record**: [pages/reference.md](../pages/reference.md)
+- **Downsides**: only the construct's own conditions, as the [tone
+  table](../../communication-strategy/messaging.md#tone-and-costs-by-surface) sets; the page for
+  `UseDyn` says that its calls go through a vtable
 - **Reading**: the shared set and
   [the reference pages' row](README.md#reference-pages-the-glossary-and-the-error-catalog) of the
   reading map
@@ -25,29 +26,20 @@ index links it; a page never defers to rustdoc for anything a reader needs; and 
 exists without a page is a defect. [information-architecture.md](../information-architecture.md)
 records the surface.
 
-## Porting from the internal reference
+## Adding or updating a page
 
-**A reference page is ported, not rewritten.** The 90 documents under `cgp/reference/` hold almost
-all the information, and differ from a public page in four ways, which the port changes:
+**The internal document under `cgp/reference/` is the source of truth.** A change to a macro updates
+the code, the internal document, and the public page, in that order and in the same change. A page
+may simplify or reorder its document but never knows more, so check a detail that only the page
+carries against the source and add it to the document. A page differs from its document in four
+ways:
 
-- **Re-point every link,** because the site
-  [never links into the knowledge base](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links);
-  [Where the internal links go](#where-the-internal-links-go) gives each replacement. This is the
-  largest edit.
-- **Restructure into the [layered descent](#the-layered-page),** so a beginner and an expert can use
-  the same page.
-- **Add *When to use it*,** and a plain gloss of every word a newcomer lacks; internal documents
-  assume the `/cgp` skill and use "provider trait" and "impl-side dependency" as known words.
-- **Convert the Source section** from pointers into `cgp-macro-core` and the implementation
-  documents into links to the construct's source on GitHub.
-
-**The internal document stays the source of truth, and the sync runs both ways.** A change to a
-macro updates the code, the internal document, and the public page, in that order and in the same
-change, per the [synchronization rule](../../AGENTS.md#the-synchronization-rule); a page that
-disagrees with its document is the defect. A detail only the page carries (a form, a default, an
-error message, a corner case, an expansion rule, a *When to use it* judgement from a guide) is
-checked against the source and added to the internal document in the same change. A page may
-simplify or reorder its document but never knows more.
+- **Its links** go to public pages, as [the replacement
+  table](README.md#replacing-internal-links) gives.
+- **Its shape** is [the layered page](#the-layered-page), so a beginner and an expert can use it.
+- **It has *When to use it*,** and glosses each word a newcomer lacks. The internal document assumes
+  the `/cgp` skill.
+- **Its Source list** links the construct's code on GitHub in place of the implementation documents.
 
 ## Granularity
 
@@ -98,16 +90,8 @@ The rule's edges:
 and update the counts in [pages/reference.md](../pages/reference.md) and
 [information-architecture.md](../information-architecture.md) in the same change.
 
-**Splitting a written page means re-pointing every link into it, the step most easily half-done:**
-
-- Search for the old file name across all of `docs/`, since the Concepts tier links the reference
-  too.
-- Search for both link forms: the relative one ending in `.md`, used between reference pages, and
-  the absolute one rooted at `/docs/reference/` without an extension, used by a Concepts page.
-- Decide per link which new page it meant: a link labelled `CanUpcast` and one labelled `build_from`
-  came from one page and belong on two.
-- Split the `example-code` mirror with the page, since a mirror file naming a page that no longer
-  exists is worse than none.
+**When a written page is split, change every link into it,** in `docs/reference/` and in the
+Concepts, which use another link form, and split its `example-code` file with it.
 
 **Two pages in the section document no construct:** the [compile-errors
 page](../pages/compile-errors.md) and the [glossary](../pages/glossary.md). A reader looks each one
@@ -182,25 +166,9 @@ The macro, attribute, and derive groups have no *Definition* section.
 
 These mechanics are settled; copy them rather than rediscover them.
 
-**Front matter:**
-
-- **Every page carries a written `description`;** without one, Docusaurus takes the first line,
-  which on a construct page is mostly punctuation. Write it from the page's own summary line, within
-  about 155 characters.
-- **A page whose heading is a construct name also carries a search-facing `title`,** while its `h1`
-  stays the name, such as `` # `#[cgp_component]` ``, and the `sidebar_label` is untouched. Put the
-  construct name first, then its job, under about 45 characters, so the site name truncates first. A
-  page covering two constructs names both and drops the job phrase. A Concepts page carries a
-  problem-oriented `title` beside its heading. A Comparisons page, whose heading is already what a
-  reader searches, carries only a `description`, unless its heading runs past about 60 characters.
-- **Do not name CGP in a page's own title,** because every page renders as
-  `{Page} | CGP — Context-Generic Programming`; the exception is a page whose subject is CGP, such
-  as the disclosure page or the skill. [seo.md](../seo.md#titles-and-descriptions) holds the
-  reasoning.
-- **Escape apostrophes in single-quoted YAML** (`'a context''s wiring table'`); an unescaped one
-  fails the build with an error naming the wrong line.
-- **Sidebar labels carry no backticks,** because a `sidebar_label` is plain text; keep them in the
-  `#` heading.
+**Front matter:** [seo.md](../seo.md#titles-and-descriptions) holds the rules for the `title` and
+the `description`. A page whose heading is a construct's name carries a `title` with the name first,
+then its job, under about 45 characters. Sidebar labels are plain text, so they carry no backticks.
 
 **Headings and admonitions:**
 
@@ -212,28 +180,15 @@ These mechanics are settled; copy them rather than rediscover them.
   `:::info[Still being written]` also renders, but the heading form was chosen because it makes the
   title a link target and a table-of-contents entry.
 
-**Glossing "context":** introduce the word with a gloss on first use, on every page, above the
-advanced line, because a reference page is read on its own. Use the canonical clause from
-[vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use), "the type the method runs
-on, which supplies the values it needs as its fields", or a variant it permits: "the type the
-implementation runs against", "the type the code runs against", "the type it runs against", or, on
-abstract-type pages, "the type that implements the trait". Add a new variant to vocabulary.md first,
-and never say "capability", per
-[vocabulary.md](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid). The full
-account is on the Concepts page, reached through the sidebar. This is the convention most easily
-dropped. `Product!`, `Sum!`, `Struct!`, `Enum!`, `Path!`, and `#[async_trait]` are exempt, because
-they never use the word above the advanced line; `Symbol!` is not.
+**Glossing "context":** every page that uses the word above *Under the hood* glosses it on first
+use, because a reference page is read on its own. Use a gloss that
+[vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use) gives. This is the
+convention most easily dropped. `Product!`, `Sum!`, `Struct!`, `Enum!`, `Path!`, and
+`#[async_trait]` never use the word, so they need no gloss.
 
-**Provenance note:** every reference page, a written index included, closes with "This page was
-written by an AI agent from the CGP knowledge base. Its content was verified against the library's
-source. See How AI is used in this project.", the last phrase linking the disclosure's documentation
-section, per
-[ai-disclosure.md](../../communication-strategy/ai-disclosure.md#linking-to-it-from-a-page). Other
-footers follow its structure, with the page as the subject: "revised" for a revision alone, and
-"written and revised" for both. Tooling pages keep their claims about verification against the tool,
-each in a sentence of its own, and a check the agent made reads "The agent also checked". A footer
-never attributes verification to a person or agent the record does not name. Pages without a note
-and the skill snapshot are outside this convention.
+**The provenance line** takes the wording for reference pages in
+[ai-disclosure.md](../../communication-strategy/ai-disclosure.md#the-wording-by-page-kind), on a
+written index as well.
 
 **Verification:**
 
@@ -275,9 +230,7 @@ uses the per-page notice.
 
 ## Linking
 
-**A reference page never links into the knowledge base,** per the
-[one-way rule](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links); it
-is the easiest thing to get wrong in a port. Links go to three places instead:
+A reference page links these places, and never the knowledge base:
 
 - **Elsewhere on the site:** the [tutorial](tutorial.md) that teaches the construct, the
   [Projects example page](project.md#the-example-page) that shows it in a program, the
@@ -305,24 +258,7 @@ is the easiest thing to get wrong in a port. Links go to three places instead:
 For a blanket implementation, which the Rust Book covers only in passing, link the external
 explanation the [Hello World tutorial](../tutorials/hello-world.md) uses.
 
-### Where the internal links go
-
-Each internal link target has a fixed replacement:
-
-- **A concept** becomes the [explanation tier](explanation.md) page that covers it, usually the
-  Concepts page of the same name, or a sentence on the page where none does.
-- **A guide** has no public counterpart; fold its recommendation into *When to use it*.
-- **An example** becomes the tutorial or Projects example page with the same scenario, or the code
-  is inlined.
-- **An error class** becomes the section of the error catalog page covering that class.
-- **An implementation document** is dropped; the GitHub source link replaces it.
-
-## Placement, navigation, and completeness
-
-**The reference is a top-level category under `docs/`, after Tutorials and Concepts and before
-Tooling,** because a reader reaches for it once they write code. Each group needs a
-`_category_.json`, and the sidebar is autogenerated, per
-[site.md](../site.md#how-the-site-is-built).
+## The index and completeness
 
 **The category needs a written index page, not a generated list.** It opens with the handful of
 constructs a newcomer needs, then groups the rest by job, in the shape of the internal
@@ -333,20 +269,6 @@ name can find it.
 place in a consolidated one, and a construct added to the library gets its page and its entry in the
 reference index in the same change as its internal document.
 
-## What must not be on a reference page
-
-- **Knowledge-base links,** per the one-way rule.
-- **A teaching sequence;** a walk through building something belongs in a [tutorial](tutorial.md).
-- **Unmarked machinery above *Under the hood*,** such as `DelegateComponent`, `IsProviderFor`, or
-  the `Symbol<…>` list.
-- **Internal vocabulary without a gloss:** "impl-side dependency", "provider trait", and "context"
-  get a plain definition on first use, per
-  [vocabulary.md](../../communication-strategy/vocabulary.md).
-- **Deferral to docs.rs.**
-- **A legacy form presented as current:** where a construct is superseded (`#[derive_delegate]` and
-  `UseDelegate` by the `open` statement), *When to use it* says so and that the old form appears in
-  existing code.
-
 ## Checking a draft
 
 - **Read only *Overview* and *Usage*** and ask whether a reader who has finished one tutorial knows
@@ -355,7 +277,12 @@ reference index in the same change as its internal document.
   A page covering most of a grammar is the normal, invisible failure.
 - **Ask whether a reader would ever type the construct's name;** if not, the page needs the
   *Generated machinery* notice (outside `types/`), and nothing below may contradict it.
-- **Grep for links into the knowledge base;** one surviving `../../cgp/` link breaks a public page.
+- **Search for links into the knowledge base,** and for a page that sends the reader to docs.rs for
+  something it should explain.
+- **Look for a walk through building something,** which belongs in a [tutorial](tutorial.md), and
+  for `DelegateComponent`, `IsProviderFor`, or a `Symbol<…>` list above *Under the hood*.
+- **Check each legacy form:** *When to use it* names its replacement and says that the old form
+  appears in existing code.
 - **Check the expansion with `cargo cgp expand`,** not the internal document.
 - **Check the descent:** nothing from *Under the hood* above it, nothing a beginner needs below the
   examples.

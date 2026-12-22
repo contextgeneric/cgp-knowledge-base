@@ -91,28 +91,18 @@ documents; the rules for the published pages are in the website repository's
 
 ## The catalog
 
-- [site.md](site.md): the facts every page shares: the build and deployment, the branches that hold
-  unpublished work, the `example-code` crate, and the navigation.
-- [information-architecture.md](information-architecture.md): the site as intended: what each
-  surface is for, the target page inventory, the sidebar and navigation, and each reader profile's
-  path.
-- [seo.md](seo.md): the search and agent-discoverability strategy, from a twelve-month Search
-  Console export: the low click-through rate as the measured problem, the terms the site can win,
-  the tag line's job, and how the material reaches coding agents.
-- [visual-design.md](visual-design.md): the theme: the palette, the tokens, the code themes, the
-  fonts, images in both themes, the frame of the site, Docusaurus's layout constraints, and the
-  contrast check and screenshots.
-- [patterns-book.md](patterns-book.md): the CGP Patterns book, a legacy resource the site's pages
-  leave out: which chapters are current, why its CI pin rules out a gradual update, the map from
-  each chapter to the page that now owns its material, and the changes left in its repository.
-- [writing-guides/](writing-guides/README.md): one guide per kind of page, with the
-  [reading map](writing-guides/README.md#the-reading-map) of the strategy and SEO sections each kind
-  draws on.
-- [pages/](pages/README.md): one record per standalone page and per docs section, from the front
-  page to the AI disclaimer.
-- [blog/](blog/README.md): one record per blog post, including drafts on branches, with the catalog
-  and a drift summary.
+- [site.md](site.md): the build and its departures from stock, the newsletter, the branches, and the
+  example code.
+- [information-architecture.md](information-architecture.md): each section's job, the sidebar order,
+  each reader's path, and where a new page goes.
+- [seo.md](seo.md): the rules for titles, descriptions, and links, and the page that owns each
+  question.
+- [seo-findings.md](seo-findings.md): the search data behind those rules, and the open decisions.
+- [visual-design.md](visual-design.md): the theme, its tokens and fonts, and the contrast check.
+- [patterns-book.md](patterns-book.md): the CGP Patterns book, a legacy resource, and the changes left
+  in its repository.
+- [writing-guides/](writing-guides/README.md): one guide per kind of page.
+- [pages/](pages/README.md): one record per standalone page and per docs section.
+- [blog/](blog/README.md): the blog posts' records.
 - [tutorials/](tutorials/README.md): one record per tutorial series, with its teaching contract.
-- [projects/](projects/README.md): the blueprint for the Projects section and one plan per project;
-  the Hypershell, cgp-serde, and cgp-examples sections are partly written, and the error-backend
-  pages are planned.
+- [projects/](projects/README.md): the blueprint for the Projects section and one plan per project.

@@ -59,15 +59,25 @@ omission. These rules govern public pages, not the knowledge base's documents:
 - Let a tutorial select its material, deferring what it leaves out to a linked page.
 - Enumerate forms against the parser, not the previous draft, and say when forms combine.
 
-## Blog post conventions
+## Replacing internal links
 
-Every blog post follows the site's file and front-matter conventions:
+A published page never links into the knowledge base, outside [the
+exceptions](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links). When a
+page is written from an internal document, each kind of link in it has a fixed replacement:
 
-- Name a blog post `blog/<YYYY-MM-DD>-<name>.md`, or a directory with an `index.md` when it carries
-  images.
-- Set `authors`, `tags` from the fixed set, and usually an explicit `slug`; separate the excerpt with
-  `<!--truncate-->`.
-- Match a new release slug to its neighbours rather than assuming one rule.
+| Internal link target | Public replacement |
+| --- | --- |
+| `cgp/reference/…` | The construct's page under `/docs/reference/` |
+| `cgp/concepts/…` | The Concepts page of the same name, or a sentence where none exists |
+| `cgp/guides/…` | None. Fold the recommendation into the sentence or the *When to use it* section that needs it. |
+| `cgp/errors/…` | The class's section of `/docs/reference/errors` |
+| `cgp/implementation/…` | None. A reference page links the source on GitHub. |
+| `examples/…` | The tutorial or the Projects example page with the same scenario, or the code inline |
+| `related-work/…` | The comparison page under `/docs/comparisons/` |
+| `projects/…` | The page in the Projects section, or nothing where it has no public page |
+| `website/blog/…` | The live post, at the section that makes the point |
+| `cargo-cgp/…` | The page under `/docs/tooling/cargo-cgp/`; `cargo cgp check` links `/docs/tooling/cargo-cgp/check` |
+| `communication-strategy/…` | Dropped |
 
 ## The catalog
 
@@ -115,7 +125,7 @@ Every row starts from the same reading:
   two `cargo-cgp` sentences and the names of the knowledge base and the agent skill, and [the words
   to avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
 - **The voice:** [voice.md](../../communication-strategy/voice.md), whole.
-- **The name and the tag line in search:** [Own the name](../seo.md#owning-the-name) and
+- **The name and the tag line in search:** [Own the name](../seo.md#the-tag-line-and-the-features) and
   [The tag line orients the reader](../seo.md#the-tag-line-and-the-features).
 - **The front matter:**
   [the title and description levers](../seo.md#titles-and-descriptions)
@@ -139,8 +149,8 @@ the naming rule exempts them.
   [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
   [CGP's reception](../../communication-strategy/evidence.md#cgps-reception).
-- **SEO:** [the off-site metadata](../seo.md#off-site-metadata), for the front page's
-  own title, and [raise the click-through rate](../seo.md#click-through-rate-first).
+- **SEO:** [the off-site metadata](../seo.md#titles-and-descriptions), for the front page's
+  own title, and [raise the click-through rate](../seo-findings.md#impressions-and-clicks).
 
 ### Concept pages
 
@@ -152,7 +162,7 @@ the naming rule exempts them.
   [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and
   [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer); and
   [voice.md](../../communication-strategy/voice.md#simulating-the-reader), whole.
-- **SEO:** [adding a page](../seo.md#adding-a-page),
+- **SEO:** [adding a page](../seo.md#one-page-per-question),
   for the coherence page's title, and
   [the internal linking](../seo.md#internal-linking).
 
@@ -179,7 +189,7 @@ the naming rule exempts them.
   [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer),
   and, for the glossary, [the public page it feeds](../../communication-strategy/vocabulary.md#the-public-glossary);
   and [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers).
-- **SEO:** [adding a page](../seo.md#adding-a-page),
+- **SEO:** [adding a page](../seo.md#one-page-per-question),
   for one page per question, and
   [the internal linking](../seo.md#internal-linking).
 
@@ -203,7 +213,7 @@ the naming rule exempts them.
   [readers by prior mental model](../../communication-strategy/readers.md#readers-by-prior-mental-model);
   [the bridge terms](../../communication-strategy/vocabulary.md#the-name-and-the-bridge-terms);
   and [CGP's reception](../../communication-strategy/evidence.md#cgps-reception).
-- **SEO:** [the comparisons](../seo.md#comparison-pages).
+- **SEO:** [the comparisons](../seo.md#the-tag-line-and-the-features).
 
 ### Projects pages
 
@@ -213,7 +223,7 @@ the naming rule exempts them.
   the evaluator; [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target);
   and [the canonical examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs),
   for the exception Projects pages hold.
-- **SEO:** [adding a page](../seo.md#adding-a-page),
+- **SEO:** [adding a page](../seo.md#one-page-per-question),
   for the Hypershell section's measured demand.
 
 ### Orientation pages
@@ -224,9 +234,9 @@ the naming rule exempts them.
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
   [what we watch](../../communication-strategy/evidence.md#what-we-watch),
   for the Quickstart's activation target.
-- **SEO:** [the stale pages that rank](../seo.md#stale-pages-that-rank),
+- **SEO:** [the stale pages that rank](../seo-findings.md#stale-pages-that-rank),
   for the Introduction's routing, and
-  [the derived descriptions](../seo.md#derived-descriptions).
+  [the derived descriptions](../seo.md#titles-and-descriptions).
 
 ### The Contribute page
 
@@ -237,7 +247,7 @@ the naming rule exempts them.
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder), for the
   enthusiast; and [the stated preferences](../../communication-strategy/voice.md#stated-preferences),
   for the sponsorship section.
-- **SEO:** [the derived descriptions](../seo.md#derived-descriptions).
+- **SEO:** [the derived descriptions](../seo.md#titles-and-descriptions).
 
 ### The knowledge-base pages and the AI disclosure page
 
@@ -259,12 +269,13 @@ the naming rule exempts them.
   post](../../communication-strategy/formats.md#the-link-aggregator-launch-post); and [revision of
   human-written
   drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
-- **SEO:** [the truncated titles](../seo.md#truncated-titles)
-  and [the work, in order](../seo.md#the-order-of-work), for the relaunch-day submission.
+- **SEO:** [the truncated titles](../seo.md#titles-and-descriptions)
+  and [the work, in order](../seo.md#at-each-release), for the relaunch-day submission.
 
 ### Deep-dive posts
 
-- **Guide:** none; the [blog post conventions](#blog-post-conventions), in the author's voice.
+- **Guide:** none; the [publication conventions](../blog/README.md#publication-conventions), in the
+  author's voice.
 - **Strategy:** [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive) and
   [the comparison piece](../../communication-strategy/formats.md#the-comparison-or-positioning-piece),
   for representing other designs;
@@ -273,14 +284,14 @@ the naming rule exempts them.
   [the language-design reader](../../communication-strategy/readers.md#the-language-design-and-compiler-team-reader);
   and
   [revision of human-written drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
-- **SEO:** [the truncated titles](../seo.md#truncated-titles).
+- **SEO:** [the truncated titles](../seo.md#titles-and-descriptions).
 
 ### Release-notes pages
 
 - **Guide:** [release-notes.md](release-notes.md), in point-first style.
 - **Strategy:** the shared set.
-- **SEO:** [the truncated titles](../seo.md#truncated-titles)
-  and [the derived descriptions](../seo.md#derived-descriptions).
+- **SEO:** [the truncated titles](../seo.md#titles-and-descriptions)
+  and [the derived descriptions](../seo.md#titles-and-descriptions).
 
 ## Where a guide's authority stops
 

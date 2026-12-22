@@ -20,14 +20,14 @@ so no public page links or recommends it; this record stays for the book's repos
 - **Written**: 19 chapters of a 47-entry table of contents; the other 28 entries link nowhere
 
 The record sits in `website/` because
-[information-architecture.md](information-architecture.md#the-sites-job)
-decides what each public property owns, and the plan is a routing decision between two of them. If the
-book is revived as a maintained property, it graduates to its own section with a document per chapter.
+[information-architecture.md](information-architecture.md#the-sites-job) decides what each public
+property owns, and the plan is a routing decision between two of them. If the book is revived as a
+maintained property, it graduates to its own section with a document per chapter.
 
 ## Search traffic
 
 **The book earns 308 clicks a year from 19 pages; the main site earns 672 from 91**, in the export
-[seo.md](seo.md#what-was-measured) is written against. Its traffic is concentrated:
+[seo.md](seo-findings.md#what-was-measured) is written against. Its traffic is concentrated:
 
 | Chapter | Impressions | Clicks | CTR | Position |
 |---|---|---|---|---|
@@ -37,56 +37,59 @@ book is revived as a maintained property, it graduates to its own section with a
 | `provider.html` | 330 | 6 | 1.82% | 12.3 |
 | every other chapter | 9,000 approx. | 18 total | — | 9–21 |
 
-**One chapter is 77% of the book**, and it earns most of the blanket-implementation query family, the
-project's best term: 2,019 impressions and 110 clicks a year at position 5.8.
+**One chapter is 77% of the book**, and it earns most of the blanket-implementation query family,
+the project's best term: 2,019 impressions and 110 clicks a year at position 5.8.
 
 ## Current and stale chapters
 
 **Seven chapters use no CGP macros and are current; twelve show wiring the library has since removed
-or replaced.** No modern idiom (`#[cgp_impl]`, `#[cgp_fn]`, `#[implicit]`, `#[uses]`) appears anywhere
-in the book.
+or replaced.** No modern idiom (`#[cgp_impl]`, `#[cgp_fn]`, `#[implicit]`, `#[uses]`) appears
+anywhere in the book.
 
 - **Current (7 chapters, about 1,300 lines):** `introduction`, `context`, `consumer`, `provider`,
   `blanket-implementations`, `impl-side-dependencies`, `provider-traits`. They include both
   best-performing pages and need only a forward link.
-- **Lightly stale (3 chapters, about 1,760 lines):** `consumer-provider-link`, `provider-delegation`,
-  and `debugging-support` use `HasCgpProvider`, removed in v0.6.0; their arguments stand.
+- **Lightly stale (3 chapters, about 1,760 lines):** `consumer-provider-link`,
+  `provider-delegation`, and `debugging-support` use `HasCgpProvider`, removed in v0.6.0; their
+  arguments stand.
 - **Fully stale (9 chapters, about 5,300 lines):** `component-macros`, `associated-types`,
-  `error-handling`, `delegated-error-raiser`, `error-reporting`, `error-wrapping`, `field-accessors`,
-  `generic-accessor-providers`, and `use-field-pattern` show `#[cgp_context]` (removed in v0.7.0), the
-  inside-out `#[cgp_provider]` and `#[cgp_new_provider]` form (superseded by `#[cgp_impl]` in v0.6.0),
-  and in two cases `symbol!` (now `Symbol!`).
+  `error-handling`, `delegated-error-raiser`, `error-reporting`, `error-wrapping`,
+  `field-accessors`, `generic-accessor-providers`, and `use-field-pattern` show `#[cgp_context]`
+  (removed in v0.7.0), the inside-out `#[cgp_provider]` and `#[cgp_new_provider]` form (superseded
+  by `#[cgp_impl]` in v0.6.0), and in two cases `symbol!` (now `Symbol!`).
 - **Unwritten (28 entries):** Component Presets; Trait-Generic Providers and its four sub-chapters;
   Provider Composition and its two; Inner; Builder; Dispatcher; Generic Data Types; Async Generic;
-  Fully Abstract Programs; the five Domain-Specific Patterns; and the eight Related Concepts. Each is
-  written `[Title]()`, so mdBook renders it as an unlinked line. Separately, 22 title-only stub files
-  in `content/`, such as `monad.md`, are referenced by nothing.
+  Fully Abstract Programs; the five Domain-Specific Patterns; and the eight Related Concepts. Each
+  is written `[Title]()`, so mdBook renders it as an unlinked line. Separately, 22 title-only stub
+  files in `content/`, such as `monad.md`, are referenced by nothing.
 
 **Only the introduction links out**, three times to the site; the other eighteen chapters send their
-readers nowhere, including the 237 a year who finish *Blanket Implementations* one sentence from CGP's
-central argument.
+readers nowhere, including the 237 a year who finish *Blanket Implementations* one sentence from
+CGP's central argument.
 
 **CI compiles every snippet against one pinned `cgp` version**, with `cargo test` and `mdbook test`.
-The modern idioms do not exist in 0.4.0, so bumping the pin breaks all twelve stale chapters at once,
-and rewriting one chapter fails CI until the pin moves. **There is no gradual path**: the choice is a
-single rewrite of about 5,300 lines, or keeping the pin and telling readers the truth. This plan
-chooses the second.
+The modern idioms do not exist in 0.4.0, so bumping the pin breaks all twelve stale chapters at
+once, and rewriting one chapter fails CI until the pin moves. **There is no gradual path**: the
+choice is a single rewrite of about 5,300 lines, or keeping the pin and telling readers the truth.
+This plan chooses the second.
 
 ## The four decisions
 
-- **Keep the book.** Retiring or redirecting it discards the project's best-performing page, and its
-  seven current chapters derive CGP from plain Rust at a pace the site's
-  [explanation tier](writing-guides/explanation.md) deliberately does not attempt.
-- **Do not finish it.** The site has written nearly all the unwritten material: *Related Concepts* is
-  the [Comparisons](pages/comparisons.md) section, *Trait-Generic Providers* the
-  [Reference](pages/reference.md)'s `providers/` group, and *Builder*, *Dispatcher*, and *Generic Data
-  Types* are [Concepts](pages/concepts.md) pages. A second version would split the effort and compete
-  with the site in search.
+- **Keep the book, and never redirect it.** That would discard the project's best-performing page.
+  Its seven current chapters derive CGP from plain Rust at a pace the site's [explanation
+  tier](writing-guides/explanation.md) deliberately does not attempt.
+- **Do not finish it.** The site has written nearly all the unwritten material: *Related Concepts*
+  is the [Comparisons](pages/comparisons.md) section, *Trait-Generic Providers* the
+  [Reference](pages/reference.md)'s `providers/` group, and *Builder*, *Dispatcher*, and *Generic
+  Data Types* are [Concepts](pages/concepts.md) pages. A second version would split the effort and
+  compete with the site in search.
 - **Annotate and route rather than rewrite.** Each stale chapter gets a short dated note naming the
   constructs it predates and where the current account lives, the remedy
   [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts)
-  sanctions for a misleading post.
-- **Route forward from the current half too**, where the readers are.
+  sanctions for a misleading post. Do not delete a stale chapter, since several are the fullest
+  treatment the project has of their subject, and do not raise the `cgp` pin without rewriting the
+  twelve in the same change.
+- **Route forward from the current half too**, where the readers are, and never into this base.
 
 ## The routing map
 
@@ -113,30 +116,10 @@ Each chapter's note points at the page that now owns its material. Every destina
 | Runtime *(unwritten)* | `docs/reference/components/has_runtime` |
 | Related Concepts, all eight *(unwritten)* | `docs/comparisons/`: dependency injection, ML modules, algebraic effects, dynamic dispatch, type classes, and the rest |
 
-## How it relates to the knowledge base
-
-An agent revising a chapter reads the internal document that owns its material:
-
-- **The first two sections:** [consumer-and-provider-traits](../cgp/concepts/consumer-and-provider-traits.md)
-  and [coherence](../cgp/concepts/coherence.md).
-- **Blanket Implementations and Impl-side Dependencies:**
-  [impl-side-dependencies](../cgp/concepts/impl-side-dependencies.md) and the
-  [`#[blanket_trait]`](../cgp/reference/macros/blanket_trait.md) reference.
-- **Provider Delegation:** [`delegate_components!`](../cgp/reference/macros/delegate_components.md) and
-  [aggregate-providers](../cgp/concepts/aggregate-providers.md).
-- **Debugging Support:** [check-traits](../cgp/concepts/check-traits.md), the
-  [debugging guide](../cgp/guides/debugging.md), and [cargo-cgp/](../cargo-cgp/README.md).
-- **Component Macros:** [`#[cgp_component]`](../cgp/reference/macros/cgp_component.md) and
-  [`#[cgp_impl]`](../cgp/reference/macros/cgp_impl.md).
-- **Associated Types:** [abstract-types](../cgp/concepts/abstract-types.md).
-- **The error chapters:** [modular-error-handling](../cgp/concepts/modular-error-handling.md).
-- **The accessor chapters:** [implicit-arguments](../cgp/concepts/implicit-arguments.md) and
-  [`#[implicit]`](../cgp/reference/attributes/implicit.md).
-- **Unwritten entries:** *Component Presets* is [namespaces](../cgp/concepts/namespaces.md), and
-  *Related Concepts* is [related-work/](../related-work/README.md).
-
-A B-3 note dates each construct from the [removal ledger](../releases/README.md) rather than from
-memory, and [seo.md](seo.md) holds the traffic figures the plan rests on.
+An agent revising a chapter also reads the internal document of the same subject under
+[cgp/concepts/](../cgp/concepts/README.md) or [cgp/reference/](../cgp/reference/README.md), whose
+file names match the pages above, and dates each construct from the [removal
+ledger](../releases/README.md).
 
 ## Changes left
 
@@ -147,9 +130,8 @@ a work in progress. **B-1 and B-3 can be made now**, since the website pages the
 **B-1: link forward from the four chapters that have readers.** *Blanket Implementations* (237
 clicks), the introduction (27), *Provider Traits* (20), and *Provider* (6) carry 290 of the book's
 308 annual clicks. Add a short "where this goes next" line to each, pointing at its page in the map,
-with no banner or apology, since these chapters are current. **This is the cheapest high-value
-change available to the project**, and it is the forward link [seo.md](seo.md#the-patterns-book)
-asks for.
+with no banner or apology, since these chapters are current. It is the forward link
+[seo.md](seo-findings.md#the-patterns-book) asks for.
 
 **B-3: add the dated note to the twelve stale chapters**, naming the constructs each predates and
 linking its row in the map. Write each by hand: mdBook has no banner mechanism, and a preprocessor
@@ -161,22 +143,8 @@ compiles against the 0.4.0 pin; if it does not, the three keep the B-3 note inst
 **B-5: retire the unwritten table of contents.** Delete the 28 destinationless entries from
 `SUMMARY.md` and the 22 unreferenced stub files, and replace the affected sections with a short note
 pointing at the site; a table of contents advertising chapters that will never be written
-misrepresents the book. `create-missing = false` means mdBook will not generate the stubs, not that it
-needs them.
-
-## What must not happen
-
-- **Do not redirect the book to the site.** It would discard 308 clicks a year and the project's
-  strongest position on its best term for pages with no search history.
-- **Do not bump the `cgp` pin without rewriting the twelve chapters in the same change**, because CI
-  compiles every snippet.
-- **Do not fix a stale chapter by deleting it.** The error-handling and field-accessor chapters are
-  the fullest treatment the project has written of those subjects; a dated note keeps the explanation
-  while disowning the syntax.
-- **Do not write the unwritten chapters.** They belong to the site.
-- **Do not link the book into this knowledge base.** The
-  [one-way link rule](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#links)
-  covers every public property.
+misrepresents the book. `create-missing = false` means mdBook will not generate the stubs, not that
+it needs them.
 
 ## Maintaining it
 
