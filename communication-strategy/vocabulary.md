@@ -51,8 +51,8 @@ stops:
 
 > `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet reshape every class.
 
-The short sentence is already true as written, since “it recognizes” sets its scope, so a tutorial
-or a post does not need the second half. Neither sentence carries a version number, which would go
+The short sentence is true as written, since “it recognizes” sets its scope. A tutorial or a post
+therefore does not need the second half. Neither sentence carries a version number, which would go
 stale on every page that copies it. A page that must name the version, such as the tool's
 installation page, states it once in its own words.
 
@@ -167,7 +167,7 @@ misunderstandings:
 | “An effect system” without scope | State the fragment being compared and its limits, following [algebraic effects](../related-work/algebraic-effects.md). CGP does not capture continuations. |
 | “Zero-cost” as an unexplained performance claim | Provider selection resolves at compile time without a runtime table lookup. The selected code still performs its own work. |
 | “Blazingly fast” or an unmeasured “faster than” | Describe static dispatch. Use measurements for claims about execution speed, compilation, or binary size. |
-| “No boilerplate” | Wiring records provider choices in a table. Show the code and let it speak for its size. |
+| “No boilerplate” | Wiring records provider choices in a table. Show the code, so the reader sees its size. |
 | “Replaces traits” or “a new language” | A language extension implemented as a library on stable Rust, using ordinary traits and impls. |
 | “Just” in a description of another tool | Describe what that tool does and where it is useful. |
 | “Production-proven at scale” without evidence | State the verified use, supported toolchain, and known limits. |

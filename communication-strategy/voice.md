@@ -27,8 +27,8 @@ readers to help direct his effort without promising coverage he cannot provide.
 
 ## How he writes
 
-The author sets the voice of each post he writes, so this section holds only what does not depend on
-when a post was written:
+These points hold for every post, whenever it was written. The author sets the rest of each post's
+voice:
 
 - **Credit and fair comparisons.** He acknowledges the work CGP draws on, and describes an
   alternative accurately before the difference.

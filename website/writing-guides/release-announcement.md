@@ -84,8 +84,8 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
 these points matter most here:
 
 - **First person, in the voice of the author's draft.** An agent that revises the post keeps that
-  voice, takes no earlier post as a model for it, and asks the author for a story or a motive rather
-  than writing one.
+  voice and does not take an earlier post as a model. It asks the author for a story or a motive
+  rather than writing one.
 - **State a limit only where it is directly related**, by the [strategy's
   test](../../communication-strategy/messaging.md#when-a-downside-is-directly-related): a breaking
   change with its replacement, or a shape a new feature rejects that the post's example would lead a

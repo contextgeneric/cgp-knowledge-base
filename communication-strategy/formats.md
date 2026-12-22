@@ -48,10 +48,10 @@ example whose length carries explanation rather than repetition.
 
 ## The release announcement
 
-Lead with what the reader can now do, shown in code, and give the features that remove a common
-complaint the most room. A release is news, so state each result in the present tense and leave out
-what CGP in general does not do. Breaking changes are directly related: name each one with its
-replacement, in a section of its own. The [release-announcement
+Lead with what the reader can now do, shown in code, and give the most room to the features that
+remove a common complaint. State each result in the present tense, and leave out what CGP in general
+does not do. Breaking changes are directly related, so name each one with its replacement in a
+section of its own. The [release-announcement
 guide](../website/writing-guides/release-announcement.md) owns the post's parts.
 
 ## The README and project front matter
@@ -281,7 +281,7 @@ supplies the rejected ordinary-Rust code when the format has room for a full bef
 > Try the Quickstart: [insert quickstart link].
 
 The opening names a choice the reader has had to make, and the function's body reads like code they
-already write. The wiring arrives second, as the answer to "who picks the library?", and the quoted
+already write. The wiring comes second, as the answer to "who picks the library?". The quoted
 message shows the result. The draft leaves out coherence, providers, and components, which the
 Quickstart introduces. [claims.md](claims.md#swappable-error-and-runtime-types) gives the scope for
 the writer.

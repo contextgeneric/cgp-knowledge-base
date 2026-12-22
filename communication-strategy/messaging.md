@@ -1,7 +1,7 @@
 # Messaging: the settled message
 
-Present CGP with one tag line, one feature set, and the pitch that suits the reader, and let the
-surface a piece appears on decide its tone and whether it mentions a downside.
+Present CGP with one tag line, one feature set, and the pitch that suits the reader. The surface a
+piece appears on sets its tone and decides whether it mentions a downside.
 
 Every piece of public writing reads this document and [voice.md](voice.md) before drafting. The other documents
 own the reasoning behind a decision: [claims.md](claims.md) the problems, strengths, objections, and boundary,
@@ -10,9 +10,9 @@ own the reasoning behind a decision: [claims.md](claims.md) the problems, streng
 
 ## Tone and costs by surface
 
-Most public writing advocates for CGP: it shows what CGP does well and leaves CGP's general
-downsides out. Only the evaluation pages weigh every pro and con, because their readers came to
-decide. Choose the row for the surface before drafting:
+Most public writing advocates for CGP. It shows what CGP does well and leaves out CGP's general
+downsides. Only the evaluation pages weigh every pro and con, because their readers came to decide.
+Choose the row for the surface before drafting:
 
 | Surface | Tone | What it says about downsides |
 | --- | --- | --- |
@@ -47,8 +47,8 @@ State a downside in an advocacy piece only when it passes one of these tests:
 - **The reader asked.** A reply answers the objection raised, and only that one.
 
 Every other downside stays out, however true it is. The sentences below describe CGP as a whole
-rather than the passage they follow, so repeating them argues against the piece they appear in. Each
-has something better to say in its place:
+rather than the passage they follow. Repeating them argues against the piece they appear in. Write
+the second column instead:
 
 | Leave out | Write instead |
 | --- | --- |
@@ -56,20 +56,20 @@ has something better to say in its place:
 | "CGP is at an early stage", "the community is small" | Nothing, or an invitation, such as asking readers what they would build with it. |
 | "CGP takes time to learn" | The first step: one function, one trait, or the Quickstart. |
 | "The compiler errors are verbose" | In a piece about errors, the `cargo cgp check` output for the mistake shown. Elsewhere, nothing. |
-| "CGP adds declarations and wiring" | The code, which shows the reader how much there is. |
+| "CGP adds declarations and wiring" | The code, which shows the reader its size. |
 
 ## The confident claims
 
-A writer states these claims plainly on any surface, social posts included. Each carries a limit,
-which tells the writer how far the wording may go and stays out of the copy. The first group covers
-choosing an implementation:
+A writer states these claims plainly on any surface, social posts included. Each carries a limit
+that tells the writer how far the wording may go. The limit stays out of the copy. The first group
+covers choosing an implementation:
 
 - **"Two implementations Rust would reject as overlapping can both exist, and each type picks the one it uses."**
   Limit: Rust's coherence still applies to the generated impls, so never write "CGP disables coherence".
 - **"The choice is made at compile time, with no runtime lookup: the call is a direct call."**
   Limit: the claim covers provider selection through static wiring, so never write "CGP code is
-  faster", and leave it off a passage that wires a component to `UseDyn`, whose calls go through a
-  vtable.
+  faster". Leave the claim off a passage that wires a component to `UseDyn`, whose calls go through
+  a vtable.
 - **"CGP is a library on stable Rust, and you can start with one trait in an existing project."** Limit:
   `cargo-cgp` provisions its own pinned nightly, so the claim names the library.
 - **"Hypershell and cgp-serde are real programs built with CGP."** Limit: both are proofs of
@@ -87,19 +87,18 @@ impl:
 
 - **"Write `raise_error!` and `log_info!` in generic code, and let each application pick `anyhow` or
   `eyre`, `tracing` or `log`."** Limit: each application wires a backend for errors and one for
-  logs, and a source error that is neither a standard error nor a message needs a wiring entry of
-  its own. `tracing` and `log` already let an application choose where its logs go, so claim the
-  choice between the libraries, not the choice of output.
+  logs. A source error that is neither a standard error nor a message needs a wiring entry of its
+  own. Claim the choice between the libraries rather than the choice of output, because `tracing`
+  and `log` already let an application choose where its logs go.
 - **"One application can pick its provider at runtime, from a config file or in a test."** Limit:
-  the choice is among providers compiled into the program, the application must satisfy each of
-  them, and each call makes one indirect call, so never write that CGP loads plugins.
+  the choice is among providers compiled into the program, so never write that CGP loads plugins.
+  The application must satisfy each of those providers, and each call makes one indirect call.
 - **"Build your application from one small function per field, and the compiler still checks that
   none is missing."** Limit: the claim covers contexts built with builder functions. A plain
-  constructor gives the same check, so the benefit is the split into independent functions, and the
-  check is what the split keeps.
+  constructor gives the same check, so present the split into independent functions as the benefit.
 - **"Give each enum variant its own handler, and let each application choose which."** Limit: the
-  component carries `#[derive_dispatch]`, and each variant holds one payload or none. A plain
-  `match` already catches a missing variant, so do not present that check as the benefit.
+  component carries `#[derive_dispatch]`, and each variant holds one payload or none. Do not present
+  the check for a missing variant as the benefit, because a plain `match` already gives it.
 
 Other claims follow [claims.md](claims.md#the-strengths-worth-advertising), with the scope each
 strength states.
@@ -182,11 +181,12 @@ explain the rest of the breadth claim.
 
 ### The pitch at three lengths
 
-First-contact writing needs the pitch at three lengths, whatever the channel, and in two versions,
-because readers arrive with different problems. These forms use only the confident claims. Adapt
-them rather than paste them.
+First-contact writing needs the pitch at three lengths, whatever the channel. It comes in two
+versions, because readers arrive with different problems. These forms use only the confident claims.
+Adapt them rather than paste them.
 
-**The overlap pitch** suits a reader who has fought Rust's trait rules, such as a library author:
+**The overlap pitch** suits a reader who has met Rust's limits on trait implementations, such as a
+library author:
 
 - **One line:** "With CGP, two trait implementations that Rust rejects as overlapping both compile, and each type
   picks the one it uses, at compile time, on stable Rust."
@@ -197,8 +197,7 @@ them rather than paste them.
   trait, so a test build and a production build wire different providers behind one interface. Hypershell and
   cgp-serde are real programs built this way."
 
-**The application pitch** suits a working developer who has never hit `E0119` and wants a reason to
-care:
+**The application pitch** suits a working developer who has never met `E0119`:
 
 - **One line:** "With CGP, you write a Rust function once, and each application picks its error
   type, its logger, and its backends, checked at compile time."
@@ -210,9 +209,8 @@ care:
   stores files in S3 and a test build in a folder, behind one method. And when the choice belongs in
   a config file, one application can pick its implementation at startup."
 
-Where a post allows an image, use the front page's two code windows for the overlap pitch, which
-show the payoff visually, and the function beside the two applications' wiring for the application
-pitch.
+Where a post allows an image, show the payoff visually. Use the front page's two code windows for
+the overlap pitch. Use the function beside the two applications' wiring for the application pitch.
 
 ## The naming rule
 
@@ -262,7 +260,7 @@ Keep each feature's scope beside it:
 - **Type-Safe Wiring** pairs with `check_components!` or a use of the component, because a delegation entry alone
   does not check its provider's dependencies. See [check traits](../cgp/concepts/check-traits.md).
 - **Zero-Cost Abstraction** describes static wiring. A component the context wires to `UseDyn` makes
-  one indirect call through a vtable, so a page that shows one says so beside it.
+  one indirect call through a vtable. A page that shows such a component says so beside it.
 - **Portability** belongs in *Abstract Over Every Dependency*, for the systems programmer choosing a runtime, and
   signature simplification in the breadth line, for the maintainer whose layers repeat type parameters.
 - **Feature titles** name the concrete strength. Avoid leading with "modular", "macros", or "magic", and use

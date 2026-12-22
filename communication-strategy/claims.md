@@ -1,7 +1,7 @@
 # Claims: problems, strengths, objections, and the boundary
 
-Lead with a result the reader wants, back each strength with its mechanism, answer an objection only
-when a reader raises it, and keep the decision guide for the evaluation pages.
+Lead with a result the reader wants, and back each strength with its mechanism. Answer an objection
+only when a reader raises it, and keep the decision guide for the evaluation pages.
 
 This document owns CGP's claims and their conditions. Read it when a page makes a claim about what CGP is good
 for, and in full for the evaluation pages that [messaging.md](messaging.md#tone-and-costs-by-surface) names.
@@ -92,18 +92,18 @@ rather than another example. A choice made while the program runs takes the next
 ### Choosing a provider at runtime
 
 One application can pick its implementation from a configuration file, without an application type
-per choice. A component marked `#[derive_dyn]` takes its provider from a trait object in a field,
-and the wiring says so in one entry: `NotifierComponent: UseDyn<Symbol!("notifier")>`. The providers
-stay as they were written, and the compiler checks each one against the application, so a provider
-whose setting is missing fails the build rather than the deployment. The field can also hold a value
-with state, such as a test's notifier that records what it was asked to send.
+per choice. A component marked `#[derive_dyn]` takes its provider from a trait object in a field.
+One entry wires it: `NotifierComponent: UseDyn<Symbol!("notifier")>`. The providers stay as they
+were written, and the compiler checks each one against the application. A provider whose setting is
+missing therefore fails the build. The field can also hold a value with state, such as a test's
+notifier that records what it was asked to send.
 
-Use this opening for a service developer whose operators choose email or Slack, one storage backend
-or another. The [configured notifier](../examples/configured-notifier.md) carries it, and its second
-check, `#[check_providers(...)]`, belongs in the example, because the check on the field alone does
+Use this opening for a service developer whose operators choose between email and Slack, or between
+storage backends. The [configured notifier](../examples/configured-notifier.md) carries it. Include
+that example's second check, `#[check_providers(...)]`, because the check on the field alone does
 not cover the providers it may hold. The scope is a choice among providers compiled into the
-program, at the price of one indirect call. Loading code the program was not built with stays with
-`dyn Trait` and a loading mechanism.
+program, and each call makes one indirect call. Loading code that the program was not built with
+still needs `dyn Trait` and a loading mechanism.
 
 ### Swappable error and runtime types
 
@@ -113,10 +113,10 @@ Generic code can fail and log without choosing a library for everyone who calls 
 [draft for application developers](formats.md#a-post-for-application-developers) shows `parse_port`,
 a function that does both, under two applications.
 
-Lead with it for a working developer, since the body reads like code written against `anyhow` and
-`tracing`. A backend's entry covers standard errors and formatted messages, and a source error of
-another kind needs an entry of its own. A log call whose level the application filters out evaluates
-neither its fields nor its message.
+Lead with that function for a working developer, since its body reads like code written against
+`anyhow` and `tracing`. A backend's entry covers standard errors and formatted messages. A source
+error of another kind needs an entry of its own. A log call whose level the application filters out
+evaluates neither its fields nor its message.
 
 Abstract types extend the idea to a runtime or any other type the logic names but does not choose.
 Use that opening for systems and ML-module readers, link [modular error
@@ -155,19 +155,20 @@ let app = App::builder()
 ```
 
 The compiler rejects a chain that builds a field twice, calls a step before the fields it reads, or
-finishes with a field missing. A plain constructor has the same guarantees, so lead with the split
-into independent functions. Use this opening for a reader who knows dependency injection, since
-builder functions cover the construction that provider wiring alone leaves to hand-written code.
+finishes with a field missing. Lead with the split into independent functions, because a plain
+constructor already has those guarantees. Use this opening for a reader who knows dependency
+injection. Provider wiring alone leaves construction to hand-written code, and builder functions
+cover it.
 
 ### Enum variants with their own handlers
 
-An operation over an enum usually needs a `match` that every new variant and every new operation
-extends. With [`#[derive_dispatch]`](../cgp/reference/attributes/derive_dispatch.md) on the
-component, each variant's payload keeps its own provider, and one entry,
-`@EncoderComponent.FooBar: UseDispatch`, sends the enum to the right one. The benefit over a `match`
-is that handlers are reused and chosen per application. The check is what it keeps: a checked
-context that leaves a variant unwired fails to compile, with an error that names the payload. Say
-that each variant holds one payload or none, since that is the shape the derives accept.
+An operation over an enum usually needs a `match` that every new variant extends. With
+[`#[derive_dispatch]`](../cgp/reference/attributes/derive_dispatch.md) on the component, each
+variant's payload keeps its own provider. One entry, `@EncoderComponent.FooBar: UseDispatch`, sends
+the enum to the right one. Unlike the arms of a `match`, the handlers are reused and chosen per
+application. A checked context that leaves a variant unwired still fails to compile, with an error
+that names the payload. Say that each variant holds one payload or none, since the derives accept
+only that shape.
 
 ### Threaded generic parameters
 
@@ -242,11 +243,11 @@ Recheck the fixture before publishing its output, and word the tool claim as
 
 ## The strengths worth advertising
 
-Advertise a strength with its mechanism, which is what makes the claim believable. The scope beside
-each one sets how far the wording may go. It guides the writer and stays out of the copy, unless the
-piece passes [the test for a related downside](messaging.md#when-a-downside-is-directly-related).
-The [confident claims](messaging.md#the-confident-claims) are the short forms a writer states
-anywhere.
+Advertise a strength with its mechanism, because the mechanism makes the claim believable. The scope
+beside each strength sets how far the wording may go. It guides the writer and stays out of the
+copy, unless the piece passes [the test for a related
+downside](messaging.md#when-a-downside-is-directly-related). The [confident
+claims](messaging.md#the-confident-claims) are the short forms a writer states anywhere.
 
 - **Static provider selection:** wiring resolves at compile time and uses statically dispatched
   calls, without a runtime container or vtable lookup, and providers are type-level markers that
@@ -276,10 +277,10 @@ anywhere.
   field of a concrete application, which helps even in one application. It is not a sandbox: ordinary functions can
   still reach other in-scope APIs.
 - **Dedicated tooling:** `cargo cgp check` leads with the root cause for the classes it recognizes,
-  common mistakes in builder chains, enum dispatch, runtime wiring, and error handling included, and
-  adds a `help` where the fix is known. `cargo cgp expand` shows the generated code. Demonstrate
-  either on a real fixture. In an editor, hover and go-to-definition work on the names written in
-  wiring entries and magic methods.
+  and adds a `help` where the fix is known. Those classes include common mistakes in builder chains,
+  enum dispatch, runtime wiring, and error handling. `cargo cgp expand` shows the generated code.
+  Demonstrate either on a real fixture. In an editor, hover and go-to-definition work on the names
+  written in wiring entries and magic methods.
 - **Gradual adoption:** consumer traits support direct impls, providers use familiar impl syntax,
   and implicit arguments resemble parameters, so adoption starts with one operation. Let the code
   show how much CGP asks for, and never write "no boilerplate".
@@ -299,9 +300,9 @@ provider is checked or used. See [higher-order providers](../cgp/concepts/higher
 
 ## The objections readers bring
 
-Answer an objection the reader raised, starting with what CGP does about it, and grant a real cost
-in one clause rather than opening on it. Volunteer none the reader did not raise. This table serves
-replies and the evaluation pages, so a writer drafting a post, a thread, or an announcement can skip
+Answer an objection the reader raised, starting with what CGP does about it. Grant a real cost in
+one clause rather than opening on it, and volunteer none the reader did not raise. This table serves
+replies and the evaluation pages. A writer drafting a post, a thread, or an announcement can skip
 it. [evidence.md](evidence.md#cgps-reception) records which objections have come up.
 
 | Objection | Answer |
@@ -320,7 +321,7 @@ it. [evidence.md](evidence.md#cgps-reception) records which objections have come
 | I cannot tell which code runs | Trace the consumer call through the wiring to the provider, including any namespace, forwarding, or wrapper, and show go-to-definition on the wiring entry. Static selection makes the route inspectable, not one step long. |
 | `tracing` already lets the application choose | It chooses where the events go, and the code still depends on `tracing`. Under `#[handle_log]` the function names no logging library, an application can send its calls to `tracing`, `log`, or `slog`, and wiring a level to `IgnoreLog` removes it at compile time for that application alone. |
 | What happens to compile times? | Macros, type checking, and monomorphization add compile-time work; give a magnitude only with measurements, never claim that each compile-time cost replaces a runtime cost, and separate observations from rough experiments, as the [Hypershell account](../website/blog/hypershell-release.md) does. |
-| The errors are a wall of generated types | Show the tool on the actual failure, with the [canonical qualification](vocabulary.md#terms-to-use), and the check that forces it. The raw compiler output is long, which is why the tool exists. |
+| The errors are a wall of generated types | Show the tool on the actual failure, with the [canonical qualification](vocabulary.md#terms-to-use), and the check that forces it. Grant that the raw compiler output is long. |
 | Why not traits, generics, or an enum? | Compare them fairly and recommend the lowest useful level, using the [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md). |
 | Is it mature enough for my codebase? | Point to the front page's cost section, which states the maturity, as the [homepage guide](../website/writing-guides/homepage.md#below-the-fold) specifies, and suggest trying one component in a small part of the project. Do not claim production readiness. |
 | There is a learning curve | Make the first task small: a function-style operation introduces context-generic code before components and wiring, and the later machinery comes when the reader needs it. Agree that the full model takes time. |

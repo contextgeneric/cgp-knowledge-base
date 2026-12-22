@@ -29,8 +29,7 @@ correct software. This supports discussing runtime cost, without establishing ho
 message will perform.
 
 Answer the diagnostic concern with [`cargo-cgp`](../cgp/reference/cargo-cgp.md) and the output it
-prints, in the pieces where errors are the subject. The survey is a reason to improve those answers,
-not to open every piece with the cost.
+prints, in the pieces about errors. Other pieces do not open on that cost.
 
 Show why the added abstraction is useful before introducing it. The concern about complexity
 supports the [enhances-not-replaces framing](messaging.md#the-frame): explain CGP through ordinary Rust,
@@ -237,11 +236,10 @@ belongs in the external measurement record, if needed, rather than adding detail
 
 ## Reading the reaction
 
-Questions about how CGP achieves a result show that the opening did its job, because the reader
-understood enough to investigate. Dismissals about verbosity, unclear control flow, prior art, or
-the name show where to improve it. Some express a poor fit instead, so do not treat every objection
-as a wording failure. Summarize changed conclusions in the patterns above without reproducing
-threads or identifying commenters.
+Questions about how CGP achieves a result show that the opening worked. Dismissals about verbosity,
+unclear control flow, prior art, or the name show where to improve it. Some dismissals express a
+poor fit instead, so do not treat every objection as a wording failure. Summarize changed
+conclusions in the patterns above without reproducing threads or identifying commenters.
 
 ## Sources
 
