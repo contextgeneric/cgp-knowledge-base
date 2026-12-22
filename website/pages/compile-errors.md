@@ -1,61 +1,53 @@
 # The compile-errors page
 
 The compile-errors page consolidates the internal error catalog into one public page, organized by
-whether the compiler hides or surfaces a mistake's cause, and ends with a short section on the
-`[CGP-Exxx]` codes that links their list.
+whether the compiler hides or surfaces a mistake's cause.
 
 - **URL:** <https://contextgeneric.dev/docs/reference/errors>
 - **Source:** [docs/reference/errors.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docs/reference/errors.md)
 - **Status:** Current
 - **How it was made:** as for the [Reference](reference.md)
 
-## What it covers
+## The page's job
 
-The page documents no construct. It turns the class documents under
-[cgp/errors/](../../cgp/errors/README.md) into one page, because one public page per class would be
-a category no reader scans. It states the catalog's **hidden-versus-surfaced** axis once near the
-top, under "Checked and hidden errors", and opens with a lookup table keyed on what a reader has in
-front of them: a `rustc` code and a message shape.
+**The page turns the class documents under [cgp/errors/](../../cgp/errors/README.md) into one
+page,** because one public page per class would be a category no reader scans. It has these parts:
 
-**Every quoted diagnostic is real output from a run of the tool** on a small program with the page's
-names. The checked and method-call routes to one mistake produce the same headline, chain, and
-`help` under different compiler codes, which is the page's central demonstration.
+- **A lookup table** keyed on what a reader has in front of them: a `rustc` code and a message
+  shape.
+- **The catalog's hidden-versus-surfaced axis,** stated once near the top, under "Checked and hidden
+  errors". It organizes the page.
+- **One section per class:** the program, what the compiler reports, and what `cargo cgp check`
+  makes of it.
+- ***The `[CGP-Exxx]` codes*,** near the end: what a code in a headline and one in the root-cause
+  tree mark. The per-code entries are on [`cargo-cgp`'s error-codes page](tooling.md), because the
+  internal catalog that defines them cannot be linked.
 
-*Using something you did not declare* collects common first-week mistakes: a trait used without
-`#[uses]` and an inner provider used without `#[use_provider]` are the
-[undeclared dependency](../../cgp/errors/lowering/undeclared-dependency.md) class, and the
-consumer-versus-provider-trait confusions are
-[wrong component half](../../cgp/errors/lowering/wrong-component-half.md).
+## What to keep
 
-The internal catalog that defines the `[CGP-Exxx]` codes cannot be linked from a public page, so the
-[`cargo-cgp` error-codes page](tooling.md) holds the per-code entries. Near its end, this page's
-*The `[CGP-Exxx]` codes* section says what a headline code and a root-cause-tree code mark, and links
-that page.
+- **The checked route and the method-call route to one mistake appear together.** They give the same
+  headline, chain, and `help` under different compiler codes, which is the page's main
+  demonstration.
+- ***Using something you did not declare*** collects the mistakes of a first week: the [undeclared
+  dependency](../../cgp/errors/lowering/undeclared-dependency.md) and [wrong component
+  half](../../cgp/errors/lowering/wrong-component-half.md) classes.
+- **The page's wiring block compiles without a check,** as the page says in bold, because leaving
+  the check out moves the error.
 
-## How it relates to the knowledge base
+## Checks
 
-The page draws on the classes under [cgp/errors/](../../cgp/errors/README.md) and on the tool's code
-catalog, [cargo-cgp/error-code.md](../../cargo-cgp/error-code.md).
+- **Rerun the program to change a quote,** and never edit quoted output.
+- **Compile the page's program.** It is in
+  [`tests/reference/errors.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/reference/errors.rs),
+  whose live module omits the `check_components!` that the crate adds elsewhere. Two fixtures under
+  `tests/compile_fail/reference/`, `errors_the_fix_1.rs` and `errors_the_fix_2.rs`, pin the checked
+  failure and the hidden one. The merged failure is the [capture-only
+  program](../site.md#the-example-code-crate) `shared_missing_name.rs`.
+- **Change the page and [`cargo-cgp`'s pages](tooling.md) with the catalog,** when a class or a code
+  is added.
 
-Its code is backed by
-[`tests/reference/errors.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/reference/errors.rs),
-which pins the page's one program in both directions. A live module proves the wiring block
-compiles, as the page asserts in bold, and deliberately omits the `check_components!` the crate adds
-everywhere else, because the page withholds the check and that omission moves the error. Two
-fixtures under `tests/compile_fail/reference/`, `errors_the_fix_1.rs` and `errors_the_fix_2.rs`, pin
-the checked failure and the hidden one. The merged failure the page quotes, three checked components
-needing one missing field, is the capture-only program
-`example-code/diagnostics/reference/shared_missing_name.rs`, described in
-[site.md](../site.md#the-example-code-crate).
+## What is owed
 
-## Where it diverges
-
-Two classes in the internal catalog are missing from the page: a module type's
-[parameter mismatch](../../cgp/errors/lowering/module-type-parameters.md) and a
-[dyn-incompatible generated trait](../../cgp/errors/lowering/dyn-incompatible-trait.md).
-
-## Maintaining it
-
-- Rerun the program to change a quote; never edit quoted output.
-- A new error class or code reaches this page and the [`cargo-cgp` pages](tooling.md) in the same
-  change as the catalog.
+- Two classes are missing: a module type's [parameter
+  mismatch](../../cgp/errors/lowering/module-type-parameters.md) and a [dyn-incompatible generated
+  trait](../../cgp/errors/lowering/dyn-incompatible-trait.md).

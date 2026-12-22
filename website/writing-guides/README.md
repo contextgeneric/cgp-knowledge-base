@@ -73,8 +73,8 @@ Every blog post follows the site's file and front-matter conventions:
 
 Register a new guide here in the same change that adds it, and in [../../summary.md](../../summary.md).
 
-- [explanation.md](explanation.md): the Concepts pages: what each owes its reader, how a concept
-  document becomes one, and the three pages the homepage offloads to.
+- [explanation.md](explanation.md): the Concepts pages: what each owes its reader, and how a concept
+  document becomes one.
 - [tutorial.md](tutorial.md): the tutorials: the two registers, what each owes its reader, the
   Diátaxis rules kept and rejected, and the teaching contract a record states.
 - [release-announcement.md](release-announcement.md): the release posts, in the author's voice: the
@@ -86,12 +86,11 @@ Register a new guide here in the same change that adds it, and in [../../summary
   tutorial, the reference and limitations pages, the link map, and verification against the
   project's repository.
 - [reference.md](reference.md): the construct reference: the layered page, the granularity and
-  consolidations, re-pointed links, the conventions the port follows, and the error catalog and
-  glossary pages.
+  consolidations, re-pointed links, and the conventions the pages follow.
 - [orientation.md](orientation.md): the rules that the routing pages share.
-- [related-work.md](related-work.md): the comparison pages: the port from the related-work documents,
-  the page shape and its form for a page that compares several systems, writing about another
-  community's tool, and verifying code in two languages.
+- [related-work.md](related-work.md): the comparison pages: the port from the related-work
+  documents, the page shape, writing about another community's tool, and verifying code in two
+  languages.
 
 A page that is the only one of its kind, and a section that one guide would serve alone, has no
 guide here. Its record under [pages/](../pages/README.md) holds its specification.

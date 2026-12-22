@@ -1,36 +1,64 @@
 # The glossary page
 
 The glossary defines the vocabulary the documentation uses, in one or two sentences per term, and
-routes onward; it is the reference's term lookup where the index is its construct lookup.
+routes the reader to the page that explains it.
 
 - **URL:** <https://contextgeneric.dev/docs/reference/glossary>
 - **Source:** [docs/reference/glossary.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docs/reference/glossary.md)
+- **Written from:** [vocabulary.md](../../communication-strategy/vocabulary.md) for CGP's terms, and
+  the pages that use each term
 - **Status:** Current
 - **How it was made:** as for the [Reference](reference.md)
 
-## What it covers
+## The page's job
 
-The page sits at `sidebar_position: 91` beside the compile-errors page and covers CGP's own terms,
-the Rust concepts the site assumes, and the borrowed terms the comparison pages use. It does not
-overlap the index: the index's *Looking for a name you don't see?* table answers `IsPresent`, and the
-glossary answers *environmental context*. It exists because the vocabulary is used far more than it
-is defined: *environmental context* appears on some twenty-six pages and *blanket implementation* on
-some fifty-three, so each gets one definition those pages link to.
+**The glossary looks up a word, where the reference index looks up a construct.** The index's
+*Looking for a name you don't see?* table answers `IsPresent`, and the glossary answers
+*environmental context*. The site glosses its vocabulary wherever it uses it, and the glossary gives
+each term one definition that those pages link.
 
-The page has 72 terms in three alphabetical sections, CGP terms, Rust terms, and related concepts,
-each term an `###` with `toc_max_heading_level: 2`. The terms are linked from the pages that use them,
-first use per page in the body: some 440 links across 176 pages. *Extensible variant* and *impl-side
-dependency* have few glossary links because their uses already link their Concepts pages.
+**Each entry is a definition and a route, never an explanation:** a heading, one or two sentences,
+then a line of two or three links. An entry that explains *why* becomes a worse copy of a Concepts
+page. The three sections differ in what an entry owes:
 
-## How it relates to the knowledge base
+- **CGP terms** copy the gloss that vocabulary.md gives. They link the Concepts page that argues the
+  idea, and the reference page of the construct that expresses it.
+- **Rust terms** take one sentence and link the destination in the [external documentation
+  table](../writing-guides/reference.md#linking). A consequence for CGP is a clause and a link.
+- **Related concepts** use the words of the term's own community, and link the [comparison
+  page](comparisons.md) and the term's canonical page from that page's Sources. A term has an entry
+  only where a comparison page's *In your terms* table covers it. `capability` has an ordinary
+  entry, since the rule against calling CGP's constructs capabilities covers the site's prose.
 
-[writing-guides/reference.md](../writing-guides/reference.md#the-glossary-page) specifies the page,
-its entries, and the rules for linking a term; the definitions follow
-[vocabulary.md](../../communication-strategy/vocabulary.md). The page shows no code, so it has no
-`example-code` mirror.
+## What to keep
 
-## Maintaining it
+- **Every term is an `###` directly under its section,** in alphabetical order and without thematic
+  groups, because Docusaurus anchors only `h2` and `h3`. `toc_max_heading_level: 2` keeps the table
+  of contents to the three sections.
+- **The page keeps position 91,** beside the compile-errors page at 90. The reference index, the
+  Concepts and Comparisons indexes, and the Introduction link it, because a newcomer who meets an
+  unfamiliar word is not browsing the reference.
+- **The page shows no code and lists no constructs,** and the inline glosses on other pages stay.
 
-- Four pages route to it, and a move updates all four: the reference index beside the compile-errors
-  link, the Concepts and Comparisons indexes, and the Introduction's routing list.
-- Link a new term from the pages that use it under the guide's linking rules.
+### Linking a term
+
+- **Link the first use on a page, in the body,** beside its inline gloss. Later uses stay unlinked,
+  and so do closing lists such as *Related constructs* and *Where to go next*.
+- **Leave a term unlinked** on the page that owns it, inside a compound such as *consumer blanket
+  impl*, or where it already links its Concepts page.
+- **Leave the basic vocabulary unlinked:** context, component, provider, wiring, and the two trait
+  names.
+- **Add a new term and the links to it in one change,** because the build fails on a broken link.
+
+## Checks
+
+- **Read each entry for length and purpose.** Move one that answers "why" to the page it links.
+- **Read the related concepts as a practitioner of each tool.** Cut or re-source an entry its
+  community would not accept, and move a claim of CGP's advantage to the comparison page.
+- **Build the inventory by reading the pages,** so every term the site uses without defining it is
+  covered.
+
+## What is owed
+
+- The *Provider* entry does not mention a provider's value form, `AsDyn`, and the page has no entry
+  for *magic method*, both of which vocabulary.md defines.

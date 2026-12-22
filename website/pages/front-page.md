@@ -90,8 +90,9 @@ and stops:
 **A section that wants a second code block, a second example, or a paragraph of mechanism has
 outgrown the page.** Move that material to the page that owns it, and keep a paragraph and a link.
 The maturity statement alone never moves. The pages that take the rest are [*Bypassing
-coherence*](concepts.md), [*Consumer and provider traits*](concepts.md) with *Impl-side
-dependencies*, [*Modularity Hierarchy*](concepts.md), and the [Overview](overview.md).
+coherence*](concepts.md#bypassing-coherence), [*Consumer and provider
+traits*](concepts.md#consumer-and-provider-traits) with *Impl-side dependencies*, [*Modularity
+Hierarchy*](concepts.md#modularity-hierarchy), and the [Overview](overview.md).
 
 ## The example
 

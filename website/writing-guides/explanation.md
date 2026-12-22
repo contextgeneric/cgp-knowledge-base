@@ -6,9 +6,10 @@ to leave them holding an idea they did not have, and able to repeat it.
 
 This is the site's **Concepts** tier: one page per idea, mirroring the internal
 [cgp/concepts/](../../cgp/concepts/README.md) catalog one to one, so every cross-cutting CGP idea
-has a public page a reader can be sent to. Three of its pages are the [front
-page](../pages/front-page.md#the-essay)'s offload destinations, specified
-[below](#the-three-pages-the-homepage-offloads-to).
+has a public page a reader can be sent to. Three of its pages take what the [front
+page](../pages/front-page.md#the-essay) leaves out, and their entries in [the Concepts
+record](../pages/concepts.md) are their specifications: *Bypassing coherence*, *Consumer and
+provider traits*, and *Modularity Hierarchy*.
 
 - **Where they live**: `docs/concepts/`, recorded in [pages/concepts.md](../pages/concepts.md)
 - **Voice**: project voice, per
@@ -65,10 +66,10 @@ follow from decisions made elsewhere:
   judgement rather than attribute it: "this is more machinery than a plain trait needs", not "I think".
   Where an argument depends on the author's reasons, state them impersonally and link the blog post or
   transcript where he makes them.
-- **Mechanism is allowed.** A Rust programmer will not adopt what they cannot see through, so *How CGP
-  works* is about mechanism and any page may show generated code where showing it is the argument. The
-  line that holds is enumeration: showing what a macro produces is explanation, listing every form it
-  accepts is reference.
+- **Mechanism is allowed.** A Rust programmer will not adopt what they cannot see through, so
+  *Consumer and provider traits* is about mechanism and any page may show generated code where
+  showing it is the argument. The line that holds is enumeration: showing what a macro produces is
+  explanation, listing every form it accepts is reference.
 
 ## Turning a concept document into an explanation page
 
@@ -114,97 +115,6 @@ blog post that develops the page's argument is labelled *Blog post:*.
 The written [Consumer and provider traits](https://contextgeneric.dev/docs/concepts/consumer-and-provider-traits)
 page is the model.
 
-## The three pages the homepage offloads to
-
-The homepage's three explanation destinations are Concepts pages: *Why CGP exists* is **Bypassing
-coherence**, *How CGP works* is **Consumer and provider traits** with **Impl-side dependencies** beside
-it, and *When to use CGP* is **Modularity Hierarchy**. Each specification below is that page's.
-
-### Why CGP exists
-
-**Bypassing coherence is the page the homepage links most**, the long form of its first essay section,
-organized around *why can't Rust do this already?* It runs in five movements:
-
-1. **The trait system doubles as dependency injection**: a generic impl requires `where T: Display`
-   without any caller naming it, and the compiler resolves that bound and every one beneath it.
-2. **This works only if every lookup finds the same implementation**, which the overlap and orphan
-   rules buy, so coherence is a guarantee rather than a restriction.
-3. **What the guarantee costs**: two blanket impls that could both match one type are rejected even
-   when the author knows which applies, and a foreign trait cannot be implemented for a foreign type.
-4. **The workarounds**, the newtype and the marker-struct-plus-helper-trait pattern developers
-   [reinvent independently](../../communication-strategy/evidence.md), named rather than taught.
-5. **The move**: the implementation's `Self` becomes a type the implementing crate owns, so both rules
-   are satisfied, and coherence is **restored locally**, because each type names one provider. The page
-   exists to earn the claim that coherence is scoped rather than repealed.
-
-It is built from [coherence](../../cgp/concepts/coherence.md) and [consumer and provider
-traits](../../cgp/concepts/consumer-and-provider-traits.md), with the [RustLab
-transcript](../blog/rustlab-2025-coherence.md) as the model for pacing and the [modular
-serialization example](../../examples/modular-serialization.md) for verified code, and it routes to
-*Modularity Hierarchy* at the end, for a reader who now asks how far to take the idea.
-
-**It stays at the basic tier.** The five movements end the page: no parameter-targeted component, no
-per-value dispatch, no type standing for an application, and none of the context-shape vocabulary.
-Its examples are tier-3 retrofits, a self-targeted trait such as `CanEncode` wired onto the types that
-use it (`String`, `Vec<u8>`). How far the idea scales, and the application shape with its transitions
-and qualifiers, belong to *Modularity Hierarchy*, taught as the
-[comprehension barrier](../../communication-strategy/readers.md) and
-[vocabulary.md](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target)
-prescribe; this page hands off in a sentence.
-
-### How CGP works
-
-**The page for a reader who believes the pitch and wants to see through the macros**, organized
-around *what is actually generated, and what does it cost?*, and the site's answer to
-["macros are magic"](../../communication-strategy/claims.md#the-objections-readers-bring). It covers,
-in order:
-
-- the **two traits** one definition produces, and why the split makes the overlap legal;
-- the **plain Rust** of that trait pair, ideally from
-  [`cargo cgp expand`](../../cgp/reference/cargo-cgp.md) so the reader can reproduce it;
-- the **wiring table** as a compile-time lookup, described with the settings-map analogy, then traced
-  once end to end through `DelegateComponent` and the generated blanket impls, with a link to
-  *Type-level tables* for how a trait works as a table;
-- **why static wiring costs nothing at runtime**: no vtable, no container, nothing in the binary for
-  an unused provider, with a component wired to `UseDyn`, whose calls go through a vtable, as the
-  exception;
-- briefly, that **wiring is lazy**, which is why a check exists.
-
-It is built from [consumer and provider traits](../../cgp/concepts/consumer-and-provider-traits.md),
-[impl-side dependencies](../../cgp/concepts/impl-side-dependencies.md), and
-[check traits](../../cgp/concepts/check-traits.md).
-
-**Each layer of the lookup has one page.** *Type-level tables* explains type-level lookup in plain
-Rust, with a `HasEntry<Key>` table and the value-level code each step mirrors, and names CGP's constructs
-only in each section's closing link; its source is
-[type-level tables](../../cgp/concepts/type-level-tables.md). *Consumer and provider traits* traces a
-call through `DelegateComponent` and the generated blanket impls. *Checking your wiring* is the one
-page that explains `IsProviderFor`, where it shows how a check reaches a missing dependency; the trace
-names that bound once and links it.
-
-### When to use CGP
-
-**Modularity Hierarchy is a hybrid**: an explanation walking the five tiers of the hierarchy, a section
-each with illustrative code built from the [modularity hierarchy](../../cgp/concepts/modularity-hierarchy.md)
-concept, which stays their source of truth, then a decision-guide tail that is shorter, scannable,
-and uses tables. It is where the homepage's cost section hands a skeptic, and the only public page
-that draws CGP's boundary.
-
-- **The tail** renders [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp)
-  for a public reader: the rule of thumb, the alternative-by-alternative guide with each alternative's
-  home ground conceded first, and the cases where CGP is the wrong tool. Never disparage an
-  alternative, and if a table is used, every row concedes a case where the other tool wins.
-- **The agent-support mitigation belongs here**, one of its two places, beside the learning curve,
-  the diagnostics, and the wiring volume, as a smaller cost rather than a disappearing one; it never
-  softens a boundary, since a plain trait or function still serves a case with one implementation.
-- **It decides which of the three shapes to reach for**, as two questions rather than a taxonomy: *is
-  the operation about the data, or about the application?* (a value context and the retrofit shape,
-  or an environmental context), and *does it concern a type you don't own that different applications
-  must treat differently?* (if so, the target moves into a parameter). State that the application
-  shape is where most CGP code lives. Since the coherence page stops before the shapes, this page
-  introduces the application context, building it from code as the
-  [comprehension barrier](../../communication-strategy/readers.md) describes.
-
 ## Placing them in the docs tree
 
 The section sits at `docs/concepts/` with a `_category_.json` and `sidebar_position` front matter,
@@ -223,7 +133,7 @@ sidebar orders the pages as a reader meets the ideas rather than as the catalog 
   post where the argument wants a person behind it.
 - **No unmotivated mechanism**: each piece of machinery answers a question the page has already made
   the reader ask, so `DelegateComponent` is earned in the trace on *Consumer and provider traits*,
-  `IsProviderFor` on *Checking your wiring*, and neither on *Why CGP exists*.
+  `IsProviderFor` on *Checking your wiring*, and neither on *Bypassing coherence*.
 - **No claim beyond its scope**: each claim keeps the conditions that make it true.
 
 ## Checking a draft

@@ -30,8 +30,8 @@ injection*, *Dynamic dispatch*, *Reflection*, and *Capabilities*, and last *Poli
 *Without coherence* (*Traits without coherence*).
 
 Fourteen concept pages end *Where to go next* with one entry per relevant comparison, labelled
-*Comparison:*; *Dispatching*, *Monadic handlers*, *Namespaces*, *Type-level DSLs*, and *Recovering `Send`
-bounds* carry none.
+*Comparison:*; *Dispatching*, *Monadic handlers*, *Namespaces*, *Type-level DSLs*, and *Recovering
+`Send` bounds* carry none.
 
 ### What each page must preserve
 
@@ -39,17 +39,17 @@ Every page explains its analogy point first, with explicit limits:
 
 - **Algebraic effects:** dependency checking against effect typing; normal return against a
   termination guarantee.
-- **Capabilities:** fixed wiring against runtime authority; confinement stays with the value type and
-  the enforcement environment.
+- **Capabilities:** fixed wiring against runtime authority; confinement stays with the value type
+  and the enforcement environment.
 - **Dependency injection:** provider selection against object construction and lifecycle management.
 - **Dynamic dispatch:** dynamic typing against runtime polymorphism; coexistence with trait objects.
   It follows one greeting through the families of dispatch: names looked up in JavaScript and Python
-  objects, with one level of JavaScript prototype; method tables in Java, Rust `dyn`, and Go, leaving C++ and
-  multiple dispatch to the knowledge-base document; and method reuse across fields, which method tables reach only through
-  other features. CGP answers each piece with a consumer trait, providers reading `#[implicit]` fields,
-  a table on the context, checks that reject the wrong greeter and the missing entry, and an aggregate
-  provider as the prototype; it chooses methods only, and supports the front page's zero-cost feature,
-  which links it.
+  objects, with one level of JavaScript prototype; method tables in Java, Rust `dyn`, and Go,
+  leaving C++ and multiple dispatch to the knowledge-base document; and method reuse across fields,
+  which method tables reach only through other features. CGP answers each piece with a consumer
+  trait, providers reading `#[implicit]` fields, a table on the context, checks that reject the
+  wrong greeter and the missing entry, and an aggregate provider as the prototype; it chooses
+  methods only, and supports the front page's zero-cost feature, which links it.
 - **Implicit parameters:** Scala's scoped givens, Haskell's named implicit parameters, and global
   type-class instances kept apart; CGP keeps Rust's coherence checks.
 - **ML modules:** associated-type selection against sealing; scoped selection in modular implicits;
@@ -61,14 +61,34 @@ Every page explains its analogy point first, with explicit limits:
   examples were compiled and run with GCC 15.2.0 in C++23 mode.
 - **Reflection:** role correspondences rather than language-feature equivalence.
 - **Row polymorphism:** predicate-based rows against a row kind and against row inference.
-- **Rust's own proposals:** proposal syntax against runnable Rust; what CGP cannot infer or nest; the
-  `E0275` limit on a provider that needs its own instance, beside the cycles work.
-- **Traits without coherence:** four systems compared on how each chooses among several impls, in
-  two families of answer beside CGP's choice fixed on the context; CGP keeps Rust's coherence checks; the Cairo snippet and its `E2313`
-  errors as Cairo 2.21.0 runs them. It is the one page that compares several systems, in the
-  guide's [shape for that](../writing-guides/related-work.md#pages-that-compare-several-systems).
+- **Rust's own proposals:** proposal syntax against runnable Rust; what CGP cannot infer or nest;
+  the `E0275` limit on a provider that needs its own instance, beside the cycles work.
 - **Type classes:** scoped coherence against global uniqueness; where a canonical instance is the
   simpler choice.
+
+### Traits without coherence
+
+This is the one page that compares several systems on one question: how each chooses among several
+impls of one trait. This entry is its specification, which adjusts the [comparison guide's
+shape](../writing-guides/related-work.md#the-page-shape):
+
+- **Its scope is the question alone.** Each system gets one short snippet in its own language and
+  links its own comparison page where the site has one, so each keeps one full account.
+- **The families of answer organize it, not the systems:** inference from scope, and naming at each
+  call or in the file, beside CGP's choice fixed on the context. *The idea* has one subsection per
+  system, and *How CGP expresses it* is one section.
+- **The opening names the question and the systems,** and says that CGP keeps Rust's coherence rules
+  while each context chooses its providers.
+- ***In your terms* has one row per system:** how it resolves the choice, where the choice lives,
+  and the CGP construct that plays the same part.
+- **The costs and the other systems' wins have one entry per system,** each as its community states
+  it.
+- **Sources has one toolchain sentence per language,** and a sentence for a snippet that cannot run.
+  The Cairo snippet and its `E2313` errors are quoted as Cairo 2.21.0 runs them.
+- **The title names the question,** with a `description` that names the reader and a short sidebar
+  label.
+
+### Examples and context shapes
 
 The overview distinguishes compiled examples from documentation-checked and proposal examples. The
 context shape is stated in prose beside the code on every page: the encoder pair wires
@@ -117,19 +137,19 @@ their own, where the guide asks for the canonical sentence unchanged. Two things
 - The reflection page describes Rust's nightly `type_info` API, marked unstable; a revision re-reads
   [tracking issue #146922](https://github.com/rust-lang/rust/issues/146922) and the project goal.
 - Every page pins the toolchains that compiled its foreign snippets (GHC 9.10, Scala 3.8.4, OCaml
-  5.5.0, Cairo 2.21.0, Koka 3.2.3, Flix 0.76.0, Zig 0.16, PureScript 0.15.15, Agda 2.8.0, Lean 4.34.0,
-  GCC 15.2.0, `cap-std` 3, and for *Dynamic dispatch* Node 25.4.0, Python 3.14.10, OpenJDK 25.0.5, and
-  Go 1.27.4), which the internal documents own.
+  5.5.0, Cairo 2.21.0, Koka 3.2.3, Flix 0.76.0, Zig 0.16, PureScript 0.15.15, Agda 2.8.0, Lean
+  4.34.0, GCC 15.2.0, `cap-std` 3, and for *Dynamic dispatch* Node 25.4.0, Python 3.14.10, OpenJDK
+  25.0.5, and Go 1.27.4), which the internal documents own.
 
 ## Maintaining it
 
 - The pages are bound to their internal documents, and to the compared tools, by the
   [synchronization rule](../../AGENTS.md#the-synchronization-rule): a change to how Scala resolves a
   `given` updates the document and the page together.
-- The CGP code has a mirror in `example-code/tests/comparisons/`, one file per page, with the RFC 1210
-  specialization snippet as a compile-fail fixture confirming it is rejected on stable.
-- **Do not reintroduce positioning prose;** a sentence telling the reader which intuitions to build on
-  belongs to the internal document.
+- The CGP code has a mirror in `example-code/tests/comparisons/`, one file per page, with the RFC
+  1210 specialization snippet as a compile-fail fixture confirming it is rejected on stable.
+- **Do not reintroduce positioning prose;** a sentence telling the reader which intuitions to build
+  on belongs to the internal document.
 - **Do not soften or fold away the section where the other tool wins.**
 - **Do not let a sentence about another community's tool read as mockery;** attribute the opinion
   with its citation or cut it.

@@ -226,9 +226,8 @@ This document is the source of truth for the website's
 public reader: the CGP terms and the context and target qualifiers above, alongside the Rust
 concepts the site assumes and the borrowed terms the comparison pages use. The glossary defines and
 routes rather than explaining, so a change to a definition here belongs on that page in the same
-change, per the [synchronization rule](../AGENTS.md#the-synchronization-rule). Its shape is
-specified in
-[writing-guides/reference.md](../website/writing-guides/reference.md#the-glossary-page).
+change, per the [synchronization rule](../AGENTS.md#the-synchronization-rule). [Its
+record](../website/pages/glossary.md) specifies its shape.
 
 ## Keeping the list in sync
 

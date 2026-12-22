@@ -95,11 +95,9 @@ Every page below is published unless marked **new**, and each section's record u
   compiled example; the breadth features get a list linking their Concepts pages and no code, because
   a first-time reader meets too many constructs otherwise; a table maps the problems readers bring to
   the pages that answer them. It is what the front page's feature cards offload to.
-- **Concepts:** one page per idea, with a hand-written index that restores a short reading path. The
-  three essays once planned are now pages: *Why CGP exists* is *Bypassing coherence*, *How CGP
-  works* is *Consumer and provider traits* with *Impl-side dependencies*, and *When to use CGP* is
-  *Modularity Hierarchy*. *Type-level tables* sits after *Consumer and provider traits* as the
-  plain-Rust account of type-level lookup, the mechanism behind the wiring table.
+- **Concepts:** one page per idea, with a hand-written index that restores a short reading path.
+  *Type-level tables* sits after *Consumer and provider traits* as the plain-Rust account of
+  type-level lookup, the mechanism behind the wiring table.
 - **Tutorials**, in the order a reader meets them:
   - *Hello World*: first contact, one durable idea.
   - *Swap a Storage Backend per Application*: the applied tutorial, second on purpose. It builds a
