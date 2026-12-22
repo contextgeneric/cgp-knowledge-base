@@ -210,7 +210,8 @@ let app = App::builder()
 ```
 
 The compiler rejects a chain that builds a field twice, calls a step before the fields it reads, or
-finishes with a field missing. Use this opening for a reader who knows dependency injection, since
+finishes with a field missing. A plain constructor has the same guarantees, so lead with the split
+into independent functions. Use this opening for a reader who knows dependency injection, since
 builder functions cover the construction that provider wiring alone leaves to hand-written code.
 
 ### Enum variants with their own handlers
@@ -218,9 +219,10 @@ builder functions cover the construction that provider wiring alone leaves to ha
 An operation over an enum usually needs a `match` that every new variant and every new operation
 extends. With [`#[derive_dispatch]`](../cgp/reference/attributes/derive_dispatch.md) on the
 component, each variant's payload keeps its own provider, and one entry,
-`@EncoderComponent.FooBar: UseDispatch`, sends the enum to the right one. A checked context that
-leaves a variant unwired fails to compile, with an error that names the payload. Say that each
-variant holds one payload or none, since that is the shape the derives accept.
+`@EncoderComponent.FooBar: UseDispatch`, sends the enum to the right one. The benefit over a `match`
+is that handlers are reused and chosen per application. The check is what it keeps: a checked
+context that leaves a variant unwired fails to compile, with an error that names the payload. Say
+that each variant holds one payload or none, since that is the shape the derives accept.
 
 ### Threaded generic parameters
 
@@ -317,8 +319,8 @@ anywhere.
 - **Checked dependencies:** a provider declares its requirements through bounds and attributes, and
   a component use or a `check_components!` assertion verifies them at compile time. Show the check
   in the example, because the delegation entry alone does not verify them.
-- **Checked construction:** builder functions assemble a context field by field, and the compiler
-  verifies that every field is built once and after the fields it reads.
+- **Construction in parts:** builder functions assemble a context from one function per field, and
+  the compiler still verifies that every field is built once and after the fields it reads.
 - **Familiar function bodies:** `raise_error!`, `.wrap_error(...)`, and `log_info!` read like the
   libraries Rust developers already use, and an `#[implicit]` argument reads like a parameter. The
   attribute adds the bounds, so the signature stays short.
@@ -371,6 +373,7 @@ it. [evidence.md](evidence.md#cgps-reception) records which objections have come
 | Will every configuration need its own context? | One context can serve every configuration: a component wired to `UseDyn` takes its provider from a field, generics share a context definition across backends, and enums hold runtime choices. Separate types only where the program benefits. Reusable logic on context traits also lets a downstream crate bring its own context and backend. |
 | I cannot see what the macros generate | Show the ordinary Rust expansion and point to `cargo cgp expand`, after checking the installed tool has it, per the [tool reference](../cgp/reference/cargo-cgp.md). |
 | I cannot tell which code runs | Trace the consumer call through the wiring to the provider, including any namespace, forwarding, or wrapper, and show go-to-definition on the wiring entry. Static selection makes the route inspectable, not one step long. |
+| `tracing` already lets the application choose | It chooses where the events go, and the code still depends on `tracing`. Under `#[handle_log]` the function names no logging library, an application can send its calls to `tracing`, `log`, or `slog`, and wiring a level to `IgnoreLog` removes it at compile time for that application alone. |
 | What happens to compile times? | Macros, type checking, and monomorphization add compile-time work; give a magnitude only with measurements, never claim that each compile-time cost replaces a runtime cost, and separate observations from rough experiments, as the [Hypershell account](../website/blog/hypershell-release.md) does. |
 | The errors are a wall of generated types | Show the tool on the actual failure, with the [canonical qualification](vocabulary.md#terms-to-use), and the check that forces it. The raw compiler output is long, which is why the tool exists. |
 | Why not traits, generics, or an enum? | Compare them fairly and recommend the lowest useful level, using the [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md). |

@@ -70,13 +70,12 @@ names as a record of releases and talks whose older posts describe the library a
 
 ## The Overview
 
-**The feature tour: it shows each feature working, states where it stops, and sends the reader to the
-page that explains it.** It is the front page's
-[offload destination](homepage.md#the-offload-rule) for essay sections 2
-and 3, and it settles the site's feature lists: the front page carries the five from
-[messaging.md](../../communication-strategy/messaging.md#the-headline-feature-set), four as cards and the
-fifth in its reassurance line, and the Overview expands each with an example. Each section leads from
-a problem the reader may have to its example and limit, so a reader who followed a front-page card
+**The feature tour: it shows each feature working and sends the reader to the page that explains
+it.** It is the front page's [offload destination](homepage.md#the-offload-rule) for essay sections
+2 and 3, and it settles the site's feature lists: the front page carries the five from
+[messaging.md](../../communication-strategy/messaging.md#the-headline-feature-set), four as cards
+and the fifth in its reassurance line, and the Overview expands each with an example. Each section
+leads from a problem the reader may have to its example, so a reader who followed a front-page card
 reads one connected explanation.
 
 The page has these parts, in this order:
@@ -85,13 +84,11 @@ The page has these parts, in this order:
   examples are fragments of compiled programs, a pointer for a newcomer to *Still Ordinary Rust*, and
   a link to the Quickstart for a reader who wants to run one.
 - **Key features:** the five headline features under messaging.md's titles, word for word and in its
-  order, each opening with the problem, stated fairly (where plain Rust already handles a case, say so
-  first), then one compiled example of about fifteen lines, the limit the strategy pairs with the
-  strength, and a link to the page
-  [seo.md](../seo.md#the-tag-line-and-the-features) names as
-  the feature's owner. The opening says once that examples leave out the imports, unneeded
-  definitions, and each context's check, and Type-Safe Wiring names `delegate_and_check_components!`
-  as the one-step form.
+  order, each opening with the problem, stated fairly (where plain Rust already handles a case, say
+  so first), then one compiled example of about fifteen lines, and a link to the page
+  [seo.md](../seo.md#the-tag-line-and-the-features) names as the feature's owner. The opening says
+  once that examples leave out the imports, unneeded definitions, and each context's check, and
+  Type-Safe Wiring names `delegate_and_check_components!` as the one-step form.
 - **Beyond choosing implementations:** abstract types, extensible records and variants, composable
   handlers, namespaces, and higher-order providers, one or two sentences each with its Concepts page
   and no code, since a first-time reader shown them in code meets more constructs than the tour can

@@ -203,9 +203,8 @@ with no idea that [`check_components!`](../../cgp/reference/macros/check_compone
 - **Say that wiring is lazy**, and that a check turns a latent gap into an error at the wiring site.
 - **Show one deliberate failure**: remove a field a provider needs, show the raw error's shape without
   pasting a screenful, then the same failure through `cargo cgp check` naming the missing field.
-- **Set the expectation honestly**: raw CGP diagnostics can be verbose, a check localizes them,
-  `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet
-  reshape every class.
+- **Say what each tool gives the reader**: a check localizes the error, and `cargo cgp check` leads
+  with the root cause for the classes it recognizes.
 
 The checking-and-debugging part of the [area-calculation series](../tutorials/area-calculation.md)
 carries one mis-wiring through all three diagnostics. Every other tutorial that reaches

@@ -88,17 +88,18 @@ impl:
 - **"Write `raise_error!` and `log_info!` in generic code, and let each application pick `anyhow` or
   `eyre`, `tracing` or `log`."** Limit: each application wires a backend for errors and one for
   logs, and a source error that is neither a standard error nor a message needs a wiring entry of
-  its own.
+  its own. `tracing` and `log` already let an application choose where its logs go, so claim the
+  choice between the libraries, not the choice of output.
 - **"One application can pick its provider at runtime, from a config file or in a test."** Limit:
   the choice is among providers compiled into the program, the application must satisfy each of
   them, and each call makes one indirect call, so never write that CGP loads plugins.
-- **"The compiler checks that every field of your application gets built, and that nothing reads a
-  field before it exists."** Limit: the claim covers contexts built with builder functions.
-- **"Add a variant to an enum, and the compiler names the one you still have to wire."** Limit: the
-  component carries `#[derive_dispatch]`, each variant holds one payload or none, and the context's
-  wiring is checked.
-- **"CGP never clones a field unless you write the clone."** Limit: the claim covers the reads that
-  `#[implicit]` arguments and getter traits generate, not what a provider's own body does.
+- **"Build your application from one small function per field, and the compiler still checks that
+  none is missing."** Limit: the claim covers contexts built with builder functions. A plain
+  constructor gives the same check, so the benefit is the split into independent functions, and the
+  check is what the split keeps.
+- **"Give each enum variant its own handler, and let each application choose which."** Limit: the
+  component carries `#[derive_dispatch]`, and each variant holds one payload or none. A plain
+  `match` already catches a missing variant, so do not present that check as the benefit.
 
 Other claims follow [claims.md](claims.md#the-strengths-worth-advertising), with the scope each
 strength states.

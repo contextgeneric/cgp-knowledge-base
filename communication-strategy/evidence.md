@@ -47,10 +47,10 @@ Connect CGP to a relevant technical discussion only where the connection can be 
 accurately. These topics provide candidate openings, not a ranking backed by comparable engagement
 measurements:
 
-- **Orphan rules and overlapping implementations:** The
-  [rust-orphan-rules repository](https://github.com/Ixrec/rust-orphan-rules) documents design
-  problems and trade-offs. This is the preferred general opening because it lets a before-and-after
-  show a concrete limitation and CGP's provider-based solution.
+- **Orphan rules and overlapping implementations:** The [rust-orphan-rules
+  repository](https://github.com/Ixrec/rust-orphan-rules) documents design problems and trade-offs.
+  This is the preferred opening for readers who know Rust's trait rules, because it lets a
+  before-and-after show a concrete limitation and CGP's provider-based solution.
 - **Async and function coloring:** The
   [function-coloring discussion](https://www.thecodedmessage.com/posts/async-colors/) and
   [async-trait issue](https://github.com/rust-lang/rust/issues/103854) offer context for

@@ -429,7 +429,7 @@ Concepts page.
   idea, and a Concepts or tutorial page.
 - **Find the problem**: a *The problem* section before the code, fair to the alternative.
 - **Read only the headings of an example page**; they outline how the program works.
-- **Find the pattern and its cost**, with a link to the page that explains it.
+- **Find the pattern**, with a link to the page that explains it, and any cost of its own.
 - **Run what the page runs**: every command, output, and *Try a change* result matches a run against
   the revision the plan names.
 - **Search for knowledge-base links and unglossed terms**, including "context" on first use.
