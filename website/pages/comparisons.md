@@ -25,11 +25,12 @@ with the entry below for the page you change.
 - **The section where the other tool wins stands on its own,** and no sentence tells the reader what
   to think of their own tool. Those two properties are the first that a trim loses.
 - **The context shape is stated beside the code.** The encoder contexts (`ApiServer`, `Firmware`,
-  `AppA`, `AppB`) and the reflection page's `App` are environmental and parameter-targeted. The
-  error and storage examples, and the greeters on `App`, are environmental and self-targeted. The
-  area, rectangle, person, and cast examples wire value contexts.
-- **The index separates examples that were compiled** from those checked against documentation or
-  taken from a proposal.
+  `AppA`, `AppB`), the reflection page's `App`, and the serializer's `App` on *Traits without
+  coherence* are environmental and parameter-targeted. The error and storage examples, and the
+  greeters on `App`, are environmental and self-targeted. The area, rectangle, person, and cast
+  examples wire value contexts.
+- **Each page's Sources separates examples that were compiled** from those checked against
+  documentation or taken from a proposal, as the index promises.
 - **The Concepts pages link the relevant comparison** at the end of *Where to go next*, labelled
   *Comparison:*. *Dispatching*, *Monadic handlers*, *Namespaces*, *Type-level DSLs*, and *Recovering
   `Send` bounds* have none.
@@ -159,6 +160,8 @@ shape](../writing-guides/related-work.md#the-page-shape):
 
 ## What is owed
 
+- *Rust's own proposals* says that the encoder pair comes from the Introduction, which shows no
+  code. The front page and *Bypassing coherence* show it.
 - *ML modules* and *Policy-based design* describe `cargo cgp check` in words of their own, where the
   [vocabulary](../../communication-strategy/vocabulary.md#terms-to-use) asks for the full
   qualification unchanged.

@@ -87,8 +87,10 @@ Serde expects the value to be `Self`.
 The index says on its first screen that cgp-serde is a proof of concept, and states its scope in a
 Serde user's terms: it replaces Serde's per-type implementations while keeping Serde's data model
 and formats, and its generic providers cover structs with named fields, enums whose variants each
-hold one value, and types that already implement Serde's traits. It does not list the features it
-lacks, and it works for a reader who reads nothing else.
+hold one value, and types that already implement Serde's traits. The index leaves out variants
+without a value, which the limitations page and `SerializeUnit`'s page cover, so its sentence is
+owed a correction. It does not list the features it lacks, and it works for a reader who reads
+nothing else.
 
 The examples are the `cgp-serde-examples` crate's Cargo example targets, the repository's only
 runnable programs; the tests in `cgp-serde-tests` get no pages.
