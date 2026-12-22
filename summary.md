@@ -900,7 +900,8 @@ it stale.
   below `<html>`, and the ids the anchor check counts), and the contrast check with the screenshot
   practice.
 - [website/site.md](website/site.md) — the facts every website task shares: the stock Docusaurus
-  build and its departures (three for the skill, the trailing slash, and the theme), the IndexNow
+  build and its departures (three for the skill, the trailing slash, the theme, and the newsletter's
+  subscription), the IndexNow
   key file and script, deployment, broken-link checks, the branches that hold unpublished work, the
   `example-code/` crate, the sidebar order, and the announcement bar.
 

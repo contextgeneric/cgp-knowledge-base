@@ -41,8 +41,9 @@ two sections and a closing route. *Ask a question or start a discussion* lists t
 for quick and beginner questions, GitHub Discussions for threads others find later, and the r/cgp
 subreddit for public discussion, then sends a reader with a confusing or wrong page to Contribute's
 *Report a problem*. *Follow CGP's news* links the Bluesky account `@contextgeneric.dev`, the blog,
-and its RSS feed. *Help with CGP* routes to Contribute. It is the one page that lists every channel;
-Contribute and the Introduction link it.
+the Context-Generic Programming newsletter on Substack, and the blog's Atom feed as "RSS/Atom".
+*Help with CGP* routes to Contribute. It is the one page that lists every channel; Contribute and
+the Introduction link it.
 
 The section lists no crates, tools, or projects, which the Tooling, AI, and Projects sections cover,
 and leaves out the CGP Patterns book and the Hermes SDK, which are
