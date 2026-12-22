@@ -6,21 +6,14 @@ publishes with it.
 
 - **URL:** <https://contextgeneric.dev/docs/release-notes/>
 - **Source:** [docs/release-notes/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/release-notes)
+- **Written from:** the source document of each release, below
 - **Status:** Historical: each page is correct about its own release and does not track the library
+- **How they were made:** written by an agent, level one of the four in
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), to [the release-notes
+  guide](../writing-guides/release-notes.md)
 
-## How the pages are made
+## The pages
 
-An agent writes each page from its release's source diff, read beside the release document, the old
-changelog entry, the GitHub Release body, and the release post, as
-[writing-guides/release-notes.md](../writing-guides/release-notes.md#sources) sets out. Each page's
-foot carries the provenance line for documentation pages: level one of the four in
-[ai-disclosure.md](../../communication-strategy/ai-disclosure.md).
-
-## What it covers
-
-The index names Context-Generic Programming, says what the notes are, states how CGP numbers its 0.x
-releases, and links each artifact's sub-category; the `cgp-serde` and Hypershell entries also link
-their Projects pages, and each project's Projects index links its notes under *Where to go next*.
 Each page restates one source document, which holds the facts the page gives and the finer detail it
 leaves out:
 
@@ -45,39 +38,22 @@ leaves out:
 | `hypershell/` v0.2.0 | [projects/hypershell/releases.md](../../projects/hypershell/releases.md#v020) |
 | `hypershell/` v0.1.0 | [projects/hypershell/releases.md](../../projects/hypershell/releases.md#v010) |
 
-## How it relates to the knowledge base
+## What to keep
 
-The pages and the release documents are two layers of one history, as
-[releases/README.md](../../releases/README.md) describes: a page holds the user-visible changes and
-the upgrade steps, and its release document keeps the internal changes, the errors in the old
-sources, and what still stands. The category sits after Resources, per
-[information-architecture.md](../information-architecture.md#navigation-and-sidebar-order).
+- **Correct a page only where it misstates its own release.** A later change goes on the later
+  release's page.
+- **The dates are crates.io's publish dates.** They differ from the tag's by a day for `cgp` v0.1.0
+  and v0.4.1.
+- **Some links are missing on purpose.** The v0.1.0 page links its tag, since no earlier tag exists.
+  The `cgp` v0.2.0 and v0.3.1 and `cgp-serde` v0.2.0 pages link no post, since none exists, and the
+  v0.4.2 page links the first post of its series.
+- **The index's versioning statement rests on checked diffs:** the patch releases v0.3.1, v0.4.1,
+  v0.4.2, and v0.6.1, and every minor release from v0.2.0. Its paragraph on `cgp-serde` and
+  Hypershell rests on each release's `cgp` requirement, and on a probe in which `cgp-serde` 0.2.0
+  fails to compile when wired through `cgp` 0.6.
 
-## Where it diverges from the guide
+## Checks
 
-- **Release day:** the `cgp` v0.8.0, `cargo-cgp` v0.1.0, `cgp-serde` v0.3.0, and Hypershell v0.2.0
-  pages carry the release date, 2026-11-18, which is crates.io's publish date for all four, and
-  their tag and crates.io links resolve. The other `cgp` pages carry crates.io's publish dates,
-  which differ from the tag's by a day for v0.1.0 and v0.4.1.
-- **Sources:** the pages from v0.1.0 to v0.7.0 were written after their releases, from the source diff
-  and the release document, with the changelog entry, GitHub Release, and post where they exist.
-  The v0.1.0 page links the tag in place of a compare view, since the release has no earlier tag,
-  changelog entry, or post. The v0.2.0 and v0.3.1 pages link no post, since none exists, and the v0.4.2
-  page links the first post of its four-part series. The `cgp-serde` v0.1.0 and v0.2.0 and Hypershell
-  v0.1.0 pages were written the same way; the `cgp-serde` v0.2.0 page links no post, since none
-  exists, and none of the three has a changelog entry.
-- **The index:** its versioning statement rests on the checked diffs of the patch releases v0.3.1,
-  v0.4.1, v0.4.2, and v0.6.1, and on the breaking changes of every minor release from v0.2.0; its
-  paragraph on `cgp-serde` and Hypershell rests on each release's `cgp` requirement and on a probe in
-  which `cgp-serde` 0.2.0 wired through `cgp` 0.6 fails to compile.
-
-## Maintaining it
-
-- Add a page for each new release as
-  [Adding a release document](../../releases/README.md#adding-a-release-document) describes, and a
-  row to the table above.
-- Correct a published page only where it misstates its own release, per the website's
-  [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts);
-  a later change goes on the later release's page.
-- Keep the newest-first order with each page's `sidebar_position`, as the guide's
-  [section shape](../writing-guides/release-notes.md#the-section-shape) gives it.
+- **Add a page and a row above for each new release,** as [Adding a release
+  document](../../releases/README.md#adding-a-release-document) describes, and name the newest
+  release on the index.
