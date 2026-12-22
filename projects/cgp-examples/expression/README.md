@@ -13,7 +13,7 @@ language with subtraction and negation.
   `test_add_mult_neg`
 - **Worked example**: [expression interpreter](../../../examples/expression-interpreter.md)
 - **Cited by**:
-  [extensible data types, part 2](../../../website/blog/extensible-datatypes-part-2.md), which links
+  [extensible data types, part 2](../../../website/blog/extensible-datatypes.md#part-2-interpreters), which links
   the crate
 
 ## What it is
@@ -64,7 +64,7 @@ full in [issues.md](issues.md):
 
 ## Where the blog post's code lives
 
-The [part 2 post](../../../website/blog/extensible-datatypes-part-2.md) develops this interpreter
+The [part 2 post](../../../website/blog/extensible-datatypes.md#part-2-interpreters) develops this interpreter
 section by section, and its code survives in the crate in current syntax. How the post's code
 diverges from current CGP is recorded in the post's own document; the table below says only where
 each section's code now lives:

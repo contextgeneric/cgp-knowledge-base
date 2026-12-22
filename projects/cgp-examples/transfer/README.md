@@ -13,7 +13,7 @@ cross-cutting concern expressed as a swappable CGP component.
   `{"balance":200}` for Bob, and an empty `200` for the transfer; every error path returned its
   status and message, as recorded in [request-lifecycle.md](architecture/request-lifecycle.md)
 - **Worked example**: [money-transfer API](../../../examples/money-transfer-api.md)
-- **Cited by**: the [v0.5.0 release post](../../../website/blog/v0-5-0-release.md)
+- **Cited by**: the [v0.5.0 release post](../../../website/blog/cgp-release-posts.md#v050)
 
 ## What it is
 
@@ -97,7 +97,7 @@ Read the architecture first for how the pieces fit, then use the reference to lo
 These documents are the source the crate's own README should be checked against, and the fixes it
 needs are listed in [issues.md](issues.md#the-crates-readme). They are also the verified record
 behind the `Send`-recovery snippets that the
-[v0.5.0 release post](../../../website/blog/v0-5-0-release.md) links to in an older commit of
+[v0.5.0 release post](../../../website/blog/cgp-release-posts.md#v050) links to in an older commit of
 `contexts/app.rs`; the two `CanHandleApiSend` impls it points at are unchanged in the current code.
 It also feeds the `transfer` index of the
 [cgp-examples project section](../../../website/projects/cgp-examples.md), not yet written.

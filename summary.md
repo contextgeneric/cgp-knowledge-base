@@ -944,35 +944,15 @@ it stale.
   their drift, and the publication conventions.
 - [early-preview-announcement.md](website/blog/early-preview-announcement.md) — the launch post,
   CGP's origin in the Hermes relayer, and a 2025 plan since resolved by other means.
-- [v0-3-0-release.md](website/blog/v0-3-0-release.md) — abstract types via the removed `cgp_type!`,
-  the first getter macros, `CanWrapError`, and the error and runtime crates.
-- [v0-4-0-release.md](website/blog/v0-4-0-release.md) — the release that made CGP debuggable:
-  `IsProviderFor`, `check_components!`, plus `#[cgp_context]` and the preset system.
-- [v0-4-1-release.md](website/blog/v0-4-1-release.md) — the `cgp-handler` crate introducing
-  `Handler`, `Computer`, and `Producer`.
+- [cgp-release-posts.md](website/blog/cgp-release-posts.md) — the release posts from v0.3.0 to v0.7.0.
+- [extensible-datatypes.md](website/blog/extensible-datatypes.md) — the four-part series on extensible
+  records and variants.
 - [hypershell-release.md](website/blog/hypershell-release.md) — the site's longest post, on building
   a type-level DSL, with a CGP primer.
-- [extensible-datatypes-part-1.md](website/blog/extensible-datatypes-part-1.md) — extensible
-  records, enum casts, and modular application construction from independent builder providers.
-- [extensible-datatypes-part-2.md](website/blog/extensible-datatypes-part-2.md) — extensible
-  variants applied to the expression problem, with the `serde::Visitor` motivation.
-- [extensible-datatypes-part-3.md](website/blog/extensible-datatypes-part-3.md) — the record
-  internals: constraint propagation, partial records, and the builder dispatchers.
-- [extensible-datatypes-part-4.md](website/blog/extensible-datatypes-part-4.md) — the variant
-  internals: `Void`, exhaustive extraction, the casts, and the monadic visitor dispatchers.
-- [v0-5-0-release.md](website/blog/v0-5-0-release.md) — `#[derive(CgpData)]`,
-  `#[cgp_auto_dispatch]`, monadic computation, and the removal of `Async` for the `Send`-recovery
-  pattern.
-- [v0-6-0-release.md](website/blog/v0-6-0-release.md) — `#[cgp_impl]`, direct delegation on the
-  context, and the removal of `HasCgpProvider`.
 - [cgp-serde-release.md](website/blog/cgp-serde-release.md) — Serde as CGP components, two apps
   encoding the same data differently, and arena-allocating deserialization.
-- [v0-6-1-release.md](website/blog/v0-6-1-release.md) — implicit context types,
-  `#[check_providers]`, and associated types in getter traits.
 - [new-website.md](website/blog/new-website.md) — the Zola-to-Docusaurus migration, the
   stock-install policy, and the project's disclosed use of LLM assistance.
-- [v0-7-0-release.md](website/blog/v0-7-0-release.md) — the attribute suite (`#[cgp_fn]`,
-  `#[implicit]`, `#[uses]`, `#[use_provider]`, `#[use_type]`) and the removal of `#[cgp_context]`.
 - [rustlab-2025-coherence.md](website/blog/rustlab-2025-coherence.md) — the conference talk
   transcript, and the clearest published account of why coherence exists and why specialization
   cannot replace it.

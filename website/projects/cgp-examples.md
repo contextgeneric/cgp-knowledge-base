@@ -177,11 +177,11 @@ pages describe.
 ## The source posts
 
 Every part of the extensible data types series carries a notice at its top.
-[Part 2](../blog/extensible-datatypes-part-2.md) links the `expression` pages, and each `expression`
+[Part 2](../blog/extensible-datatypes.md#part-2-interpreters) links the `expression` pages, and each `expression`
 example page links the post back at the section that develops it.
-[Part 1](../blog/extensible-datatypes-part-1.md) links the *Extensible records* Concepts page and this
+[Part 1](../blog/extensible-datatypes.md#part-1-builders) links the *Extensible records* Concepts page and this
 section, and gains a link to the `builder` index when those pages are written. Parts
-[3](../blog/extensible-datatypes-part-3.md) and [4](../blog/extensible-datatypes-part-4.md) link the
+[3](../blog/extensible-datatypes.md#part-3-implementing-records) and [4](../blog/extensible-datatypes.md#part-4-implementing-variants) link the
 Concepts pages and the reference, and part 4 the `expression` pages too. The
 [v0.8.0 release post](../blog/v0-8-0-release.md) gets no notice, since it describes the current
 design; the `web-app` pages link it at each stage's section, and the post can link the section back.

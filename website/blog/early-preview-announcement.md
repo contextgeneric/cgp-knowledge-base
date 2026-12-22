@@ -62,7 +62,7 @@ The post has no code, so nothing is syntactically stale; every item of the plan 
   integration is an on-save check backend rather than bespoke IDE features.
 - **Public speaking.** Delivered: the [RustLab 2025 talk](rustlab-2025-coherence.md).
 - **Extensible records and variants.** Delivered in v0.4.2, in the
-  [four-part series](extensible-datatypes-part-1.md), and now in
+  [four-part series](extensible-datatypes.md#part-1-builders), and now in
   [extensible records](../../cgp/concepts/extensible-records.md) and
   [extensible variants](../../cgp/concepts/extensible-variants.md).
 - **Macro quality.** The post describes macros "written in haste" that "just panic" on bad input, and

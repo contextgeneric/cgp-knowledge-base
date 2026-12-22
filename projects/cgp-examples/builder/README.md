@@ -17,7 +17,7 @@ application types.
   [testing.md](testing.md#what-a-probe-ran)
 - **Worked example**: [application builder](../../../examples/application-builder.md)
 - **Cited by**:
-  [extensible data types, part 1](../../../website/blog/extensible-datatypes-part-1.md), which links
+  [extensible data types, part 1](../../../website/blog/extensible-datatypes.md#part-1-builders), which links
   the crate
 
 ## What it is
@@ -63,7 +63,7 @@ against `main` and recorded in full in [issues.md](issues.md):
 
 ## Where the blog post's code lives
 
-The [part 1 post](../../../website/blog/extensible-datatypes-part-1.md) builds this crate section by
+The [part 1 post](../../../website/blog/extensible-datatypes.md#part-1-builders) builds this crate section by
 section. How its code diverges from current CGP is recorded in the post's own document; the table
 below says only where each section's code now lives:
 
