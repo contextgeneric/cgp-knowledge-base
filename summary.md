@@ -1,10 +1,10 @@
 # Summary of every document
 
 This file lists **every markdown file in the knowledge base**, deeply nested ones included, with a
-one-line summary of what each holds. Read it first: it is the fastest way to learn the whole contents
-at once and to pick the few documents a task actually needs, without opening a directory at a time.
-The section `README.md` files carry the fuller framing and the reasoning behind each grouping; this
-is an index, not a second set of introductions.
+one-line summary of what each holds. Search it first: it is the fastest way to pick the few
+documents a task actually needs, without opening a directory at a time. The section `README.md`
+files carry the fuller framing and the reasoning behind each grouping; this is an index, not a
+second set of introductions.
 
 Every document added, removed, renamed, or repurposed is reflected here in the same change, per
 [AGENTS.md](AGENTS.md). An entry that no longer matches its document is a bug in the change that made
