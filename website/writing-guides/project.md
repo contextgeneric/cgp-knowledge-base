@@ -121,8 +121,8 @@ of machinery. In a few short paragraphs it answers:
   alternative is worth naming.
 
 **The section is fair to the alternative.** Where plain Rust, a shell script, or Serde's derive is
-the right choice for the task as stated, it says so, then names the requirement that tips the balance;
-*The pattern* states what the CGP version costs. It never disparages another tool, per
+the right choice for the task as stated, it says so, then names the requirement that tips the
+balance; *The pattern* carries any cost of its own. It never disparages another tool, per
 [claims.md](../../communication-strategy/claims.md). A deliberately trivial program says the task is
 trivial and the problem is the program's shape.
 
@@ -159,10 +159,11 @@ headings in order outline how the program works. In each part:
 
 ### The pattern
 
-**A *The pattern* section names the CGP design pattern the program shows, when to use it, and what it
-costs**, in a paragraph or two, linking the Concepts page that explains it and stating the pattern's own
-cost beside the benefit, per [claims.md](../../communication-strategy/claims.md). Where the program uses a
-pattern past what a smaller program would need, say so.
+**A *The pattern* section names the CGP design pattern the program shows and when to use it**, in a
+paragraph or two, linking the Concepts page that explains it. State a cost only where the pattern
+has one of its own, under the [strategy's
+test](../../communication-strategy/messaging.md#when-a-downside-is-directly-related). Where the
+program uses a pattern past what a smaller program would need, say so.
 
 ### Trying a change
 
@@ -175,9 +176,8 @@ shows a wiring failure before the reader causes one, per
 each page linking the other's *Try a change*.
 
 **Every change must have been made and run**, its result recorded in the internal record first and
-quoted as produced; a change nobody has run is left out. A page quoting `cargo cgp check` carries the
-canonical qualification from
-[vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use)
+quoted as produced; a change nobody has run is left out. A page quoting `cargo cgp check` uses the
+short sentence from [vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use)
 unchanged.
 
 ### The closing route
@@ -387,11 +387,12 @@ records which.
 judgement rather than attributing it, keeping its uncertainty; personal history, such as how a
 project got its name, stays on the blog and is linked.
 
-**Every project index states the costs a reader would look for in one short, objective section**, as a
-README does under [the tone-and-costs table](../../communication-strategy/messaging.md#tone-and-costs-by-surface): the toolchain, the compile time
-where it is known, what the diagnostics look like when the wiring is wrong, and that the project is a
-proof of concept where it is one. Never state a benchmark, compile time, or adoption claim the
-project has not measured.
+**Every project index states the project's own costs in one short, objective section**: the
+toolchain, the compile time where it is known, what the project's diagnostics look like when the
+wiring is wrong, and that the project is a proof of concept where it is one. CGP's general costs
+stay on the evaluation pages that [the tone
+table](../../communication-strategy/messaging.md#tone-and-costs-by-surface) names. Never state a
+benchmark, compile time, or adoption claim the project has not measured.
 
 **Each post that presents a project gets a notice at its top pointing to the section, and each
 example page links the post back.** The notice is the one sanctioned edit to a published post, per

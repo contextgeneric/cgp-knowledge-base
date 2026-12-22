@@ -1,7 +1,7 @@
 # Claims: problems, strengths, objections, and the boundary
 
-Lead with a result the reader wants, support each strength with its mechanism and scope, answer each objection
-once, and keep the full decision guide for the evaluation pages.
+Lead with a result the reader wants, back each strength with its mechanism, answer an objection only
+when a reader raises it, and keep the decision guide for the evaluation pages.
 
 This document owns CGP's claims and their conditions. Read it when a page makes a claim about what CGP is good
 for, and in full for the evaluation pages that [messaging.md](messaging.md#tone-and-costs-by-surface) names.
@@ -108,20 +108,75 @@ operation on the application. The [profile-picture example](../examples/profile-
 
 ### Feature flags and existing variation
 
-A separate context type can make an existing build-time distinction explicit. Look first for variation the program
-already has: feature-gated backends, a backend enum, a trait object, a generic application type, or a test harness.
-Pair that explanation with the production and test wiring rather than another example. Runtime choices stay in a
-runtime representation: configuration read at startup may select an enum variant or a trait object stored in the
-context.
+A separate context type can make an existing build-time distinction explicit. Look first for
+variation the program already has: feature-gated backends, a backend enum, a trait object, a generic
+application type, or a test harness. Pair that explanation with the production and test wiring
+rather than another example. A choice made while the program runs takes the next section's opening.
+
+### Choosing a provider at runtime
+
+One application can pick its implementation from a configuration file, without an application type
+per choice. A component marked `#[derive_dyn]` takes its provider from a trait object in a field,
+and the wiring says so in one entry: `NotifierComponent: UseDyn<Symbol!("notifier")>`. The providers
+stay as they were written, and the compiler checks each one against the application, so a provider
+whose setting is missing fails the build rather than the deployment. The field can also hold a value
+with state, such as a test's notifier that records what it was asked to send.
+
+Use this opening for a service developer whose operators choose email or Slack, one storage backend
+or another. The [configured notifier](../examples/configured-notifier.md) carries it, and its second
+check, `#[check_providers(...)]`, belongs in the example, because the check on the field alone does
+not cover the providers it may hold. The scope is a choice among providers compiled into the
+program, at the price of one indirect call. Loading code the program was not built with stays with
+`dyn Trait` and a loading mechanism.
 
 ### Swappable error and runtime types
 
-Abstract types let generic logic avoid committing to a particular error or runtime: one wiring entry, such as
-`ErrorTypeProviderComponent: UseType<anyhow::Error>`, selects the context's error type. Generic logic stays
-unchanged when the replacement satisfies its bounds and the error-raising and wrapping providers remain compatible,
-so do not promise that changing every error backend takes only this line. Use this opening for systems and
-ML-module readers, link [modular error handling](../cgp/concepts/modular-error-handling.md), and distinguish
-configurable associated types from representation hiding through module privacy.
+Generic code can fail and log without choosing a library for everyone who calls it.
+`#[handle_error]` gives a function `raise_error!` and `.wrap_error(...)`, `#[handle_log]` gives it
+`log_info!`, and each application picks the libraries behind them, in one wiring entry each:
+
+```rust
+#[cgp_fn]
+#[handle_error]
+#[handle_log]
+pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+    let port = raw
+        .parse::<u16>()
+        .raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")?;
+
+    log_info!(port = port; "using port {port}");
+    Ok(port)
+}
+
+delegate_components! {
+    Server {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
+        @cgp.core.log: LogToTracingComponents,
+    }
+}
+
+delegate_components! {
+    Cli {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseEyreError,
+        @cgp.core.log: LogToLogComponents,
+    }
+}
+```
+
+The fragment omits its imports and the two context definitions. Lead with it for a working
+developer, since the body reads like code written against `anyhow` and `tracing`. A backend's entry
+covers standard errors and formatted messages, and a source error of another kind needs an entry of
+its own. A log call whose level the application filters out evaluates neither its fields nor its
+message.
+
+Abstract types extend the idea to a runtime or any other type the logic names but does not choose.
+Use that opening for systems and ML-module readers, link [modular error
+handling](../cgp/concepts/modular-error-handling.md), and distinguish configurable associated types
+from representation hiding through module privacy.
 
 ### Monolithic traits
 
@@ -140,6 +195,33 @@ reusable and statically checked. See [extensible records](../cgp/concepts/extens
 is compile-time structural reflection encoded in types, not runtime introspection, and the operation still does its
 own work, such as reading fields or serializing values.
 
+### Building an application
+
+A constructor that sets up every subsystem gains a parameter with each field, and everyone who adds
+a subsystem edits the same function. [Builder
+functions](../cgp/concepts/extensible-records.md#builder-functions) turn it into ordinary functions,
+one per field, each reading the fields built before it:
+
+```rust
+let app = App::builder()
+    .build_config(text)?
+    .build_database()
+    .finalize_build();
+```
+
+The compiler rejects a chain that builds a field twice, calls a step before the fields it reads, or
+finishes with a field missing. Use this opening for a reader who knows dependency injection, since
+builder functions cover the construction that provider wiring alone leaves to hand-written code.
+
+### Enum variants with their own handlers
+
+An operation over an enum usually needs a `match` that every new variant and every new operation
+extends. With [`#[derive_dispatch]`](../cgp/reference/attributes/derive_dispatch.md) on the
+component, each variant's payload keeps its own provider, and one entry,
+`@EncoderComponent.FooBar: UseDispatch`, sends the enum to the right one. A checked context that
+leaves a variant unwired fails to compile, with an error that names the payload. Say that each
+variant holds one payload or none, since that is the shape the derives accept.
+
 ### Threaded generic parameters
 
 A context can supply associated types and operations, so callers name the operation they need without repeating
@@ -147,6 +229,12 @@ every implementation dependency through a call chain. Lead with intermediate sig
 they do not use. `#[use_type]` imports a context's associated type where the code names it, and implementation
 bounds stay explicit at their point of use. Use this for maintainers of deep call graphs, following
 [naming a type dependency](../cgp/guides/naming-a-type-dependency.md).
+
+The same relief reaches the data types that layers share. A struct that holds abstract types, such
+as an `Amount` with a currency and a quantity, otherwise takes a type parameter for each and passes
+them to every function that touches it. [`#[cgp_module]`](../cgp/reference/macros/cgp_module.md)
+lets an inline module declare the struct beside its functions, name the abstract types directly, and
+serve every context that supplies them.
 
 ### Impl-side dependencies
 
@@ -199,42 +287,62 @@ contains this root-cause note:
                └─ [CGP-E110] missing field `height` on `Rectangle`
 ```
 
-Explain the repair rather than only the shorter output: the check forces verification of `RectangleArea` for
-`Rectangle`, and adding a `height` field satisfies the dependency. The
-[toolchain reference](../cgp/reference/cargo-cgp.md) explains how the driver presents the cause. Recheck the fixture
-before publishing its output, and keep the [canonical qualification](vocabulary.md#terms-to-use) beside the tool
-claim.
+Explain the repair rather than only the shorter output: the check forces verification of
+`RectangleArea` for `Rectangle`, and adding a `height` field satisfies the dependency. The
+[toolchain reference](../cgp/reference/cargo-cgp.md) explains how the driver presents the cause.
+Recheck the fixture before publishing its output, and word the tool claim as
+[vocabulary.md](vocabulary.md#terms-to-use) gives it for the page.
 
 ## The strengths worth advertising
 
-Advertise a strength with its mechanism and the scope that keeps it true. The general costs stay on the evaluation
-pages. The [confident claims](messaging.md#the-confident-claims) are the short forms a writer states anywhere.
+Advertise a strength with its mechanism, which is what makes the claim believable. The scope beside
+each one sets how far the wording may go. It guides the writer and stays out of the copy, unless the
+piece passes [the test for a related downside](messaging.md#when-a-downside-is-directly-related).
+The [confident claims](messaging.md#the-confident-claims) are the short forms a writer states
+anywhere.
 
-- **Static provider selection:** wiring resolves at compile time and uses statically dispatched calls, without a
-  runtime container or vtable lookup, and providers are type-level markers that need not be instantiated. Say
-  "provider selection adds no runtime lookup", and avoid claims about comparative speed or the whole binary.
+- **Static provider selection:** wiring resolves at compile time and uses statically dispatched
+  calls, without a runtime container or vtable lookup, and providers are type-level markers that
+  need not be instantiated. Say "provider selection adds no runtime lookup", and avoid claims about
+  comparative speed or the whole binary. A component wired to `UseDyn` is the exception a context
+  opts into, so keep this claim to static wiring where a page shows one.
+- **Runtime selection when wanted:** a context can take one component's provider from a field, so
+  configuration or a test chooses it, while every other component keeps its direct calls. The choice
+  is among providers the program was built with, each checked against the context.
 - **Interchangeable implementations:** implementations that would overlap on one `Self` type coexist on different
   provider types, and a context selects the provider for a component and any dispatch parameters. Rust still
   enforces coherence on the generated impls.
 - **Inspectable choices:** "the application names its provider in a wiring table". Defaults, namespaces, and
   forwarding can add steps to the lookup, so explain them when present.
-- **Checked dependencies:** a provider declares its requirements through bounds and attributes, and a component use
-  or a `check_components!` assertion forces them to be checked. The delegation entry alone does not.
-  Checks are code the writer supplies, and their raw diagnostics can be verbose.
+- **Checked dependencies:** a provider declares its requirements through bounds and attributes, and
+  a component use or a `check_components!` assertion verifies them at compile time. Show the check
+  in the example, because the delegation entry alone does not verify them.
+- **Checked construction:** builder functions assemble a context field by field, and the compiler
+  verifies that every field is built once and after the fields it reads.
+- **Familiar function bodies:** `raise_error!`, `.wrap_error(...)`, and `log_info!` read like the
+  libraries Rust developers already use, and an `#[implicit]` argument reads like a parameter. The
+  attribute adds the bounds, so the signature stays short.
+- **Visible costs:** a field read by value copies, and a clone appears in the code as `CloneField`.
+  A log call that the application filters out does no work beyond the filter's check. This covers
+  the code CGP generates, not a provider's own body.
 - **Limited access through the context:** a generic provider uses the operations its bounds name rather than every
   field of a concrete application, which helps even in one application. It is not a sandbox: ordinary functions can
   still reach other in-scope APIs.
-- **Dedicated tooling:** demonstrate `cargo cgp check` on a real fixture, with the canonical qualification.
-- **Gradual adoption:** consumer traits support direct impls, providers use familiar impl syntax, and implicit
-  arguments resemble parameters, so adoption starts with one operation. CGP generates code and adds wiring rather
-  than eliminating boilerplate.
+- **Dedicated tooling:** `cargo cgp check` leads with the root cause for the classes it recognizes,
+  common mistakes in builder chains, enum dispatch, runtime wiring, and error handling included, and
+  adds a `help` where the fix is known. `cargo cgp expand` shows the generated code. Demonstrate
+  either on a real fixture. In an editor, hover and go-to-definition work on the names written in
+  wiring entries and magic methods.
+- **Gradual adoption:** consumer traits support direct impls, providers use familiar impl syntax,
+  and implicit arguments resemble parameters, so adoption starts with one operation. Let the code
+  show how much CGP asks for, and never write "no boilerplate".
 - **Abstract types:** generic code names an associated error, scalar, or runtime type and lets the context supply
   it, which simplifies intermediate signatures without removing every generic, bound, or visibility requirement.
   Say "the context determines the type".
 - **Type-level shapes:** an opted-in type exposes field or variant information to statically checked generic code.
   State the derive requirement, and do not suggest that compile-time metadata makes the operation free.
-- **Stable Rust:** CGP is a library, not a compiler fork or a language proposal. The optional `cargo-cgp` tool sets
-  up its own pinned nightly, and stable compilation does not establish production maturity.
+- **Stable Rust:** CGP is a library, not a compiler fork or a language proposal. The optional
+  `cargo-cgp` tool sets up its own pinned nightly.
 
 Blanket extension traits introduce the foundation for readers who know them: the pattern behind `Itertools` or
 `StreamExt` shows how a generic impl adds methods to existing types, and CGP adds separate providers and
@@ -244,30 +352,30 @@ provider is checked or used. See [higher-order providers](../cgp/concepts/higher
 
 ## The objections readers bring
 
-Answer an objection the reader raised, granting its valid part, then showing the mechanism. Volunteer none the
-reader did not raise. Distinguish a mistaken comparison from a real cost, and use
-[evidence.md](evidence.md#cgps-reception) for observed reception rather than assuming every reader raises every
-objection.
+Answer an objection the reader raised, starting with what CGP does about it, and grant a real cost
+in one clause rather than opening on it. Volunteer none the reader did not raise. This table serves
+replies and the evaluation pages, so a writer drafting a post, a thread, or an announcement can skip
+it. [evidence.md](evidence.md#cgps-reception) records which objections have come up.
 
 | Objection | Answer |
 | --- | --- |
-| DI is heavy and fails at runtime | CGP selects providers through the trait system, without a runtime object container. Compare the specific DI tool the reader knows, without calling all DI libraries reflection-based. |
-| Values appear from nowhere | Show where the context holds values, how a provider requests them, and where wiring or defaults select implementations. CGP does not guess the developer's intent. |
+| DI is heavy and fails at runtime | CGP selects providers through the trait system, without a runtime object container, and [builder functions](../cgp/concepts/extensible-records.md#builder-functions) check the assembly order at compile time. Compare the specific DI tool the reader knows, without calling all DI libraries reflection-based. |
+| Values appear from nowhere | Show where the context holds values, how a provider requests them, and where wiring or defaults select implementations. An `#[implicit]` argument names its field, a value read by value copies, and a clone is written out. CGP does not guess the developer's intent. |
 | Coherence exists for a reason | Agree, then show that separate provider types permit alternatives while Rust checks the wiring impls for overlap, as the [RustLab explanation](../website/blog/rustlab-2025-coherence.md) does. |
-| Extensible records produce huge errors | Concede that shape failures can show long generated types; opt-in use and explicit checks help localize them. |
+| Extensible records produce huge errors | Show `cargo cgp check` on a builder chain or a dispatch entry: it names the missing field or payload in words. A shape failure it does not recognize can still print long generated types. |
 | Is this an effect or reflection system? | Explain the fragment the analogy covers; CGP supplies neither continuations nor arbitrary runtime introspection. |
-| Static dispatch loses runtime flexibility | Agree that static wiring cannot load unknown implementations; `dyn Trait` serves that need, and a CGP context may contain it. |
-| This is over-engineered, or Rust does not need a DI framework | Show the problem before the declarations, and say where a plain trait, generic, or enum is enough, following [the boundary](#when-not-to-reach-for-cgp). |
-| I only have one application | Look at needs within one application: overlapping providers for different targets, foreign target types, and dependencies kept out of intermediate interfaces. A plain trait or `#[cgp_fn]` may suffice; a future second context does not justify wiring by itself. |
+| Static dispatch loses runtime flexibility | A component marked `#[derive_dyn]` lets a context choose among the providers the program was built with, from configuration or while it runs, through a trait object in a field. Loading implementations the program does not know still needs `dyn Trait` and a loading mechanism, which a CGP context may contain. |
+| This is over-engineered, or Rust does not need a DI framework | Show the problem before the declarations, on code the reader would write anyway, such as a function that raises and logs. If the reader's case has one implementation, say that a plain trait or function serves it, following [the boundary](#when-not-to-reach-for-cgp). |
+| I only have one application | Look at needs within one application: a test build, a provider chosen by configuration, an error or logging library kept out of the core logic, overlapping providers for different targets, foreign target types, and dependencies kept out of intermediate interfaces. `#[cgp_fn]` serves several of these without wiring. |
 | Can a component have only one method? | Components are ordinary multi-item traits: `CanCompute` and `CanHandle` carry an associated `Output` beside a method, and components may hold methods, types, and consts. Grouping is a reuse decision, per [sizing a component](../cgp/guides/sizing-a-component.md). |
-| Will every configuration need its own context? | Separate types only where the program benefits; generics share a context definition across backends, and enums or trait objects hold runtime choices. Reusable logic on context traits also lets a downstream crate bring its own context and backend. |
-| I cannot see what the macros generate | Show the ordinary Rust expansion and point to `cargo cgp expand`, after checking the installed tool has it, per the [tool reference](../cgp/reference/cargo-cgp.md). Debugging generated code remains a cost. |
-| I cannot tell which code runs | Trace the consumer call through the wiring to the provider, including any namespace, forwarding, or wrapper. Static selection makes the route inspectable, not one step long. |
+| Will every configuration need its own context? | One context can serve every configuration: a component wired to `UseDyn` takes its provider from a field, generics share a context definition across backends, and enums hold runtime choices. Separate types only where the program benefits. Reusable logic on context traits also lets a downstream crate bring its own context and backend. |
+| I cannot see what the macros generate | Show the ordinary Rust expansion and point to `cargo cgp expand`, after checking the installed tool has it, per the [tool reference](../cgp/reference/cargo-cgp.md). |
+| I cannot tell which code runs | Trace the consumer call through the wiring to the provider, including any namespace, forwarding, or wrapper, and show go-to-definition on the wiring entry. Static selection makes the route inspectable, not one step long. |
 | What happens to compile times? | Macros, type checking, and monomorphization add compile-time work; give a magnitude only with measurements, never claim that each compile-time cost replaces a runtime cost, and separate observations from rough experiments, as the [Hypershell account](../website/blog/hypershell-release.md) does. |
-| The errors are a wall of generated types | Concede the raw cost, and show checks and the tool on the actual failure, with the canonical qualification. |
+| The errors are a wall of generated types | Show the tool on the actual failure, with the [canonical qualification](vocabulary.md#terms-to-use), and the check that forces it. The raw compiler output is long, which is why the tool exists. |
 | Why not traits, generics, or an enum? | Compare them fairly and recommend the lowest useful level, using the [modularity hierarchy](../cgp/concepts/modularity-hierarchy.md). |
-| Is it mature enough for my codebase? | Point to the front page's cost section, which states the maturity, as the [homepage guide](../website/writing-guides/homepage.md#below-the-fold) specifies; incremental adoption permits a small evaluation, though removing an abstraction still takes work, and CGP does not need a framework runtime, which does not by itself prove production readiness. |
-| There is a learning curve | Agree, and make the first task small: a function-style operation introduces context-generic code before components and wiring, and the later machinery comes when the reader needs it. |
+| Is it mature enough for my codebase? | Point to the front page's cost section, which states the maturity, as the [homepage guide](../website/writing-guides/homepage.md#below-the-fold) specifies, and suggest trying one component in a small part of the project. Do not claim production readiness. |
+| There is a learning curve | Make the first task small: a function-style operation introduces context-generic code before components and wiring, and the later machinery comes when the reader needs it. Agree that the full model takes time. |
 
 ## The agent skill
 
@@ -294,9 +402,9 @@ help without a wiring table.
 | --- | --- | --- |
 | Plain trait or generic | One implementation per type or a few explicit parameters suffice. | Interchangeable providers or repeated implementation dependencies make that arrangement awkward. |
 | Direct consumer impl | An implementation belongs to one context and does not need provider composition. | Another context can reuse the provider, or a wrapper needs to compose with it. `#[cgp_impl(Self)]` also supports direct impls. |
-| Enum | A small closed set and a match express the choices clearly. | Independent modules need extensible data patterns with statically checked operations. |
-| `dyn Trait` | Heterogeneous values or runtime-selected implementations are required. | Static provider selection fits the choice. Runtime values can still live inside a CGP context. |
-| DI library | Its object construction, lifecycle, and configuration model fits the application. | Trait-based selection and compile-time dependency checks fit better. Compare the specific library. |
+| Enum | A small closed set and a match express the choices clearly. | Several operations dispatch on the same enum, which `#[derive_dispatch]` wires per variant, or independent modules need extensible data patterns with statically checked operations. |
+| `dyn Trait` | Heterogeneous values, or implementations the program does not know when it is built, are required. | Static provider selection fits the choice, or a runtime choice is among providers the program already has, which `#[derive_dyn]` serves. Runtime values can still live inside a CGP context. |
+| DI library | Its lifecycle and configuration model fits the application, such as scopes or objects created on demand. | Trait-based selection, compile-time dependency checks, and construction checked by builder functions fit better. Compare the specific library. |
 | A library such as `frunk` | A focused structural operation needs a smaller tool. | Structural programming belongs within a broader component design. |
 | A bespoke macro | The generation task is narrow. | The macro would otherwise recreate CGP's provider and wiring mechanism. |
 | A future language facility | Waiting is acceptable and its eventual design may fit better. | The required pattern is available in CGP now. Do not promise what a proposal will stabilize into. |

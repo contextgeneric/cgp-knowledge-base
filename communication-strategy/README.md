@@ -13,12 +13,15 @@ These documents serve agents and human CGP advocates who know the technology but
 communication, and developer relations. They explain that craft in plain language, because technical expertise
 alone does not tell a writer what an unfamiliar reader needs to hear.
 
-The guidance prevents three failures:
+The guidance prevents these failures:
 
 - **An unsupported claim,** which damages trust.
 - **Fluent prose full of vague praise,** which loses the author's voice.
 - **A piece that fails to give the reader a reason to care,** which readers see and pass over. The website's
   [search data](../website/seo.md) shows this one: the site is shown in results more than it is chosen.
+- **A piece that argues against itself,** by repeating that CGP is not always needed, or young, or
+  hard to learn, where the reader did not ask.
+  [messaging.md](messaging.md#when-a-downside-is-directly-related) says when a downside belongs.
 
 The author's stated preferences in [voice.md](voice.md#stated-preferences) govern the rest of the section.
 
@@ -39,18 +42,20 @@ unfamiliar reader still needs, leads them to introduce an elegant mechanism befo
 **Positioning**, placing a tool among concepts the reader already knows, such as dependency injection or macros,
 lets an opening state the benefit and the relevant difference.
 
-A first-contact opening gives one intended reader a reason to continue: the payoff, shown through a real example or
-a before-and-after. Consistent words across pieces let readers connect what they learn, and a long piece says what
-it covers before giving the subject its depth. Trust comes from accurate claims and useful help: show what CGP does,
-keep each claim's scope, represent alternatives fairly, and state the full costs on the evaluation pages.
+A first-contact opening gives one intended reader a reason to continue: the payoff, shown through a
+real example or a before-and-after. Consistent words across pieces let readers connect what they
+learn, and a long piece says what it covers before giving the subject its depth. Trust comes from
+accurate claims and useful help: show what CGP does, keep each claim's scope, represent alternatives
+fairly, and weigh the full costs on the few pages whose readers are deciding.
 
 ## The catalog
 
 Read [messaging.md](messaging.md) and [voice.md](voice.md) before drafting any piece, then the sections of the
 others that the piece needs. Each subject has one owning document:
 
-- [Messaging](messaging.md): the tone and costs for each surface, the confident claims, the tag line and frame, the
-  pitch at three lengths, the naming rule, the headline features, and the checks before publishing.
+- [Messaging](messaging.md): the tone for each surface, when a downside belongs, the confident
+  claims, the tag line and frame, the pitch in two versions at three lengths, the naming rule, the
+  headline features, and the checks before publishing.
 - [Voice](voice.md): the author's habits and stated preferences, the project and author voices, enthusiasm and its
   limits, the register, the reader simulation, and the canonical examples.
 - [Claims](claims.md): the problems CGP removes, the strengths with their scope, one answer per objection, the agent

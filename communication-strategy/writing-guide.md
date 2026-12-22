@@ -9,8 +9,9 @@ never fabricating evidence.
 An honest claim is framed better rather than inflated:
 
 - Improve the framing of an honest claim that seems weak rather than exaggerating.
-- Say where another tool is the better choice, on the evaluation pages that
-  [messaging.md](messaging.md#tone-and-costs-by-surface) names.
+- Say where another tool is the better choice only on the evaluation pages that
+  [messaging.md](messaging.md#tone-and-costs-by-surface) names, and keep that guide in claims.md
+  alone.
 
 ## The author's voice and the role
 
@@ -31,10 +32,11 @@ Every document gives concrete instructions that withstand expert scrutiny:
   to use or avoid.
 - Ground audience claims in [evidence.md](evidence.md) and the related-work section, and link to them.
 - Use the idioms the guides teach.
-- Keep each claim's scope, and state CGP's general costs only where
-  [messaging.md](messaging.md#tone-and-costs-by-surface) puts them.
-- Guard against three failures: an unsupported claim, vague praise, and a piece that fails to give the
-  reader a reason to care.
+- Keep each claim's scope as a note to the writer, and leave CGP's general downsides out of
+  instructions and example copy, so no document prompts a writer to repeat them.
+- Guard against the [failures](README.md#the-reader-and-the-failure-modes) the README lists: an
+  unsupported claim, vague praise, a piece that fails to give the reader a reason to care, and a
+  piece that argues against itself.
 - Teach the communication craft: assume the reader knows CGP but is new to marketing, explain an
   unfamiliar concept on first use with a systems-programming analogy where useful, and link recurring
   terms.
@@ -64,8 +66,8 @@ Related passages change together, and each decision has one home:
   preferences change.
 - Check closely related passages in the same edit. A changed strength requires checking its pain,
   objection, and boundary.
-- Copy a recurring concession word for word from [vocabulary.md](vocabulary.md), and keep its
-  reasoning in the document that owns it.
+- Copy the `cargo-cgp` wording from [vocabulary.md](vocabulary.md#terms-to-use) word for word, and
+  keep each decision's reasoning in the document that owns it.
 - Use the [website section](../website/README.md) to apply the strategy to a page. A page-specific
   guide governs where it is more specific.
 - Correct a guide that contradicts the author's preferences in

@@ -11,8 +11,9 @@ overlap with this document. The knowledge base leaves the choice of channels to 
 
 Settle these choices before drafting:
 
-- **Surface:** the piece's row of [the tone-and-costs table](messaging.md#tone-and-costs-by-surface), which sets its
-  tone and what it says about costs.
+- **Surface:** the piece's row of [the tone-and-costs
+  table](messaging.md#tone-and-costs-by-surface), which sets its tone and what it says about
+  downsides.
 - **Reader:** the profile in [readers.md](readers.md) whose problem the piece answers.
 - **Opening:** the payoff or a concrete result for a first-contact piece, as
   [claims.md](claims.md#openings) describes, and a problem the reader recognizes for a body section.
@@ -35,11 +36,20 @@ replies are separate actions from preparing a draft.
 Use the author's first-person voice and give a complex explanation the space it needs. State the reading time or
 scope up front and preview the sections.
 
-Develop one running example from a concrete problem. Begin with familiar Rust where possible, introduce each CGP
-construct when it solves a problem the reader has seen, and show relevant generated code before expecting readers to
-debug it. State the limits specific to the argument, such as missing behavior and open questions, where they matter.
-The [Hypershell post](../website/blog/hypershell-release.md) is a long-form example whose length carries
-explanation rather than repetition.
+Develop one running example from a concrete problem. Begin with familiar Rust where possible,
+introduce each CGP construct when it solves a problem the reader has seen, and show relevant
+generated code before expecting readers to debug it. State a limit only where it is [directly
+related](messaging.md#when-a-downside-is-directly-related) to the argument, such as behavior the
+design leaves open. The [Hypershell post](../website/blog/hypershell-release.md) is a long-form
+example whose length carries explanation rather than repetition.
+
+## The release announcement
+
+Lead with what the reader can now do, shown in code, and give the features that remove a common
+complaint the most room. A release is news, so state each result in the present tense and leave out
+what CGP in general does not do. Breaking changes are directly related: name each one with its
+replacement, in a section of its own. The [release-announcement
+guide](../website/writing-guides/release-announcement.md) owns the post's parts.
 
 ## The README and project front matter
 
@@ -60,8 +70,9 @@ work better than a page that only redirects readers or dismisses its own documen
 
 ## The conference talk or video
 
-Use the author's voice to explain one central idea through a familiar problem: why Rust works as it does, the
-limitation at issue, and CGP's approach, with one consistent example and the idea's own limits at the close.
+Use the author's voice to explain one central idea through a familiar problem: why Rust works as it
+does, the limitation at issue, and CGP's approach, with one consistent example. Close on what the
+audience can now try, and leave limits to the questions.
 
 Build from the [RustLab transcript](../website/blog/rustlab-2025-coherence.md) when its structure fits: it explains
 coherence, considers workarounds, and develops the CGP comparison through Serde. Publish a transcript with the slides
@@ -219,6 +230,57 @@ the close names one action. Keep the example's scope when adapting it: it shows 
 repeal of coherence or a claim that both bodies differ for every input. [claims.md](claims.md#overlapping-implementations)
 supplies the rejected ordinary-Rust code when the format has room for a full before-and-after.
 
+### A post for application developers
+
+> **One Rust function, with the error and logging libraries each application prefers**
+>
+> Generic Rust code shouldn't have to pick `anyhow` or `tracing` for everyone who calls it. With
+> CGP, you write the function once:
+>
+> ```rust
+> #[cgp_fn]
+> #[handle_error]
+> #[handle_log]
+> pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+>     let port = raw
+>         .parse::<u16>()
+>         .raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")?;
+>
+>     log_info!(port = port; "using port {port}");
+>     Ok(port)
+> }
+> ```
+>
+> Then each application names its libraries. The server uses `anyhow` and `tracing`:
+>
+> ```rust
+> delegate_components! {
+>     Server {
+>         namespace DefaultNamespace;
+>
+>         @cgp.core.error: UseAnyhowError,
+>         @cgp.core.log: LogToTracingComponents,
+>     }
+> }
+> ```
+>
+> The command-line tool swaps in `UseEyreError` and `LogToLogComponents`, and `parse_port` stays
+> as it is. `Server.parse_port("80a")` fails with an `anyhow` error that `{:#}` prints as:
+>
+> ```text
+> invalid port "80a": invalid digit found in string
+> ```
+>
+> CGP is a library on stable Rust, so you can start with one function.
+>
+> Try the Quickstart: [insert quickstart link].
+
+The opening names a choice the reader has had to make, and the function's body reads like code they
+already write. The wiring arrives second, as the answer to "who picks the library?", and the quoted
+message shows the result. The draft leaves out coherence, providers, and components, which the
+Quickstart introduces. [claims.md](claims.md#swappable-error-and-runtime-types) gives the scope for
+the writer.
+
 ### A README above the fold
 
 > **Context-Generic Programming**
@@ -262,7 +324,7 @@ fn main() {
 > Another context can wire a different greeter behind the same `greet()` call, and the compiler checks each
 > context's wiring.
 >
-> [Insert quickstart link] · [Insert link to the costs and maturity section]
+> [Insert quickstart link] · [Insert tutorials link]
 
 The descriptor, installation, and code give an unfamiliar reader a concrete start. This is a self-targeted component
 on a value context, `Person`. The README's one objective section, lower down, carries the costs and the maturity, and

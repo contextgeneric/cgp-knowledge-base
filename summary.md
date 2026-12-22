@@ -733,15 +733,15 @@ it stale.
 ## `communication-strategy/`
 
 - [README.md](communication-strategy/README.md) — the catalog and reading order, the marketing-naive
-  expert this section writes for, the three failures it prevents, what it deliberately leaves out,
-  and the principles of the craft it rests on.
+  expert this section writes for, the failures it prevents, what it deliberately leaves out, and the
+  principles of the craft it rests on.
 - [writing-guide.md](communication-strategy/writing-guide.md) — the rules for the strategy documents:
   honest framing, the author's voice and the marketing role, what every document does, structure and
   links, and one owner per decision.
-- [messaging.md](communication-strategy/messaging.md) — the settled message every page reads: tone and
-  costs by surface, the confident claims, the tag line and its positioning, the frame, the pitch at
-  three lengths, the naming rule, the headline features, the rules for every piece, and the checks
-  before publishing.
+- [messaging.md](communication-strategy/messaging.md) — the settled message every page reads: tone
+  by surface, when a downside belongs, the confident claims, the tag line and its positioning, the
+  frame, the overlap and application pitches at three lengths, the naming rule, the headline
+  features, the rules for every piece, and the checks before publishing.
 - [voice.md](communication-strategy/voice.md) — who CGP's author is, his habits and stated
   preferences, the project and author voices, enthusiasm and its limits, the register, the reader
   simulation, the canonical examples, and the boundaries for revising published copy.
@@ -753,9 +753,9 @@ it stale.
   model observed.
 - [vocabulary.md](communication-strategy/vocabulary.md) — CGP definitions, context and target
   qualifiers, terms to defer, words and framings to avoid, and the source of the public glossary.
-- [formats.md](communication-strategy/formats.md) — per-format guidance for launch posts, deep dives,
-  READMEs, talks, social posts, and comparisons, with titles, calls to action, the conversion ladder,
-  and payoff-first model drafts.
+- [formats.md](communication-strategy/formats.md) — per-format guidance for launch posts, deep
+  dives, release announcements, READMEs, talks, social posts, and comparisons, with titles, calls to
+  action, the conversion ladder, and payoff-first model drafts.
 - [evidence.md](communication-strategy/evidence.md) — the citable facts: what the Rust community
   worries about and rewards, which conversations draw attention, and the distilled patterns in how CGP's
   own posts and talk were received, and the measured search demand from Search Console and the signal watched at each funnel stage; the section's single

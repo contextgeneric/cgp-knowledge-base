@@ -28,10 +28,9 @@ reports performance as employers' second most common reason for investing in Rus
 correct software. This supports discussing runtime cost, without establishing how any particular CGP
 message will perform.
 
-State compilation and diagnostic costs on the evaluation pages that
-[messaging.md](messaging.md#tone-and-costs-by-surface) names, and pair the diagnostic
-concession with [`cargo-cgp`](../cgp/reference/cargo-cgp.md) and its
-[canonical qualification](vocabulary.md#terms-to-use).
+Answer the diagnostic concern with [`cargo-cgp`](../cgp/reference/cargo-cgp.md) and the output it
+prints, in the pieces where errors are the subject. The survey is a reason to improve those answers,
+not to open every piece with the cost.
 
 Show why the added abstraction is useful before introducing it. The concern about complexity
 supports the [enhances-not-replaces framing](messaging.md#the-frame): explain CGP through ordinary Rust,
@@ -57,10 +56,11 @@ measurements:
   [async-trait issue](https://github.com/rust-lang/rust/issues/103854) offer context for
   [CGP's `Send` recovery](../cgp/concepts/send-bounds.md). Keep the connection narrow: CGP does not
   remove function coloring.
-- **Error handling:** The choice between concrete error types and libraries such as `anyhow` and
-  `thiserror` offers a practical opening for CGP's abstract error type. Use the
-  [modular-error-handling explanation](../cgp/concepts/modular-error-handling.md) to state the
-  benefit without claiming a measured level of audience interest.
+- **Error handling and logging:** The choice between concrete error types and libraries such as
+  `anyhow` and `thiserror`, and between `tracing` and `log`, offers a practical opening for a
+  function that raises and logs without naming either library. Use the [modular-error-handling
+  explanation](../cgp/concepts/modular-error-handling.md) to state the benefit without claiming a
+  measured level of audience interest.
 - **Reflection and compile-time introspection:** The Rust project's
   [reflection and comptime goal](https://goals.rust-lang.org/2026/reflection-and-comptime.html)
   records a landed MVP and further experimental work, including validation with reflection libraries
@@ -154,7 +154,9 @@ These objections recur and suggest specific responses:
 
 - **Verbosity and an unclear motivating problem:** Readers, including experienced Rust programmers,
   ask what justifies the declarations and wiring. Lead with a concrete problem and a
-  before-and-after before naming the paradigm.
+  before-and-after before naming the paradigm. Use a problem the reader has: the [application
+  pitch](messaging.md#the-pitch-at-three-lengths) serves someone who has never met an overlapping
+  impl.
 - **Difficulty tracing control flow:** Readers want to know which implementation a method invokes.
   Show how the wiring table names a provider and how to follow that choice. A searchable table helps
   navigation but does not eliminate indirection.
@@ -168,8 +170,8 @@ These objections recur and suggest specific responses:
   single-method examples as a limit on component traits. Show a working multi-item component before
   discussing grouping, and distinguish macro support from advice about provider reuse.
 - **Overstated ergonomics:** Readers expect compiler errors to require understanding generated code.
-  Teach the desugaring and present `cargo-cgp` as a response to that difficulty, with its canonical
-  qualification. Reception of the tool is not established here; do not invent community praise.
+  Teach the desugaring where the page explains the mechanism, and show `cargo-cgp`'s output for the
+  mistake at hand. Reception of the tool is not established here; do not invent community praise.
 
 Show generated Rust early enough to prepare readers for debugging. The ergonomics objection supports
 the [teaching requirement](readers.md#the-comprehension-barriers) to make the desugaring

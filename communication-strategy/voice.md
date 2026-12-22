@@ -40,11 +40,11 @@ His published work shows these habits:
   before presenting CGP's approach. The [v0.8.0 post](../website/blog/v0-8-0-release.md) shows a growing wiring
   table before introducing namespaces. The [area tutorial](../website/tutorials/area-calculation.md) introduces
   constructs as answers to problems the reader has just met.
-- **Limits as part of the explanation.** The Hypershell post covers learning, diagnostics, dynamic loading, and
-  compile times, and separates rough experiments from firm findings. The
-  [new-website post](../website/blog/new-website.md) describes the limits of LLM-produced design. Keep a feature's
-  known limits where the feature is explained, and the general costs on the surfaces
-  [messaging.md](messaging.md#tone-and-costs-by-surface) gives them.
+- **Limits as part of the explanation.** The Hypershell post covers learning, diagnostics, dynamic
+  loading, and compile times, and separates rough experiments from firm findings. The [new-website
+  post](../website/blog/new-website.md) describes the limits of LLM-produced design. New posts keep
+  the part of this habit that concerns the subject, such as what a feature does not cover, and leave
+  CGP's general downsides out, as the preference below asks.
 - **Credit and qualified comparisons.** His writing distinguishes CGP from tagless final and acknowledges influences
   including Servant, `unsynn`, Haskell typeclasses, and Kani. Describe an alternative accurately before the
   difference, without turning it into unsupported superiority.
@@ -64,10 +64,13 @@ The author's stated preferences govern recurring choices in public writing:
 - **Match voice to the page.** The homepage, documentation, and tutorials speak as the project, addressing the
   reader plainly without first-person narration. Blog posts use his personal voice. Preserve the personal
   sponsorship section on the [Contribute page](https://contextgeneric.dev/docs/contribute).
-- **Be enthusiastic at first contact and objective in the technical material.** Social posts, post openings, and
-  the front page's hero lead with what works. Individual posts and social posts do not repeat CGP's general
-  downsides, which stay on the evaluation pages that [messaging.md](messaging.md#tone-and-costs-by-surface) names.
-  (Author, 2026-11-29.)
+- **Highlight CGP's strengths, and weigh its downsides only where the reader is deciding.** The
+  evaluation pages that [messaging.md](messaging.md#tone-and-costs-by-surface) names give every pro
+  and con. Social posts, release announcements, blog posts, and other developer advocacy highlight
+  the strengths, without a downside unless it is [directly
+  related](messaging.md#when-a-downside-is-directly-related). "CGP is not always needed" and "CGP is
+  at an early stage, with a small community" are the sentences he found repeated too often. (Author,
+  2026-11-29, extended 2026-12-22.)
 - **Keep the settled tag line and framing.** [messaging.md](messaging.md#the-tag-line) owns the wording, including
   ordinary direct implementations and gradual adoption.
 - **Name the project on every page, and echo the line rather than repeat it,** under
@@ -227,6 +230,14 @@ introducing another domain:
   - **Async where the scenario needs it:** the [profile-picture example](../examples/profile-picture.md), the `cgp`
     README, the website's storage tutorial, and the `#[async_trait]` reference page keep the async method, because
     they model a real client or teach async itself.
+- **Configured notifier:** the example for a provider chosen at runtime. `App` holds a notifier in a
+  field and wires its component to `UseDyn`, so a configuration file picks `NotifyByEmail` or
+  `NotifyBySlack`, and a test stores a recording notifier. The [example
+  document](../examples/configured-notifier.md) holds verified code.
+- **Port parser:** `parse_port` raises and logs through `#[handle_error]` and `#[handle_log]`, and
+  two applications, `Server` and `Cli`, wire different libraries behind it.
+  [claims.md](claims.md#swappable-error-and-runtime-types) holds the code. It opens a piece for
+  application developers, since its body reads like code they already write.
 
 Use the verified code in [examples/](../examples/README.md) and the website's `example-code` crate. When a different
 example is necessary, record why in the page's internal document and add it to this catalog. The website's

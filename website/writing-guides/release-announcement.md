@@ -77,8 +77,7 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
   ledger** is the source of truth. State breakage plainly; a reader who learns of a removal from a
   compiler error has been let down at the highest cost in trust.
 - **What's next**: what is coming and what the author would like input on, written as an invitation
-  into the project, with what the release does not yet do stated as the next step rather than as a
-  list of defects.
+  into the project rather than as a list of what is missing.
 
 ## The voice
 
@@ -87,9 +86,11 @@ four of its habits matter most here:
 
 - **First person, and personal where it is true**: "I want to be transparent about", "here is a little
   backstory". The Hypershell post's aside about the project's name is the register.
-- **State the release's own limits plainly.** Name what a feature does not cover and where the author
-  is uncertain about it, as the Hypershell post separates "rough experiments" for compile times from
-  firm findings, and leave CGP's general costs and maturity to the front page's cost section.
+- **State a limit only where it is directly related**, by the [strategy's
+  test](../../communication-strategy/messaging.md#when-a-downside-is-directly-related): a breaking
+  change with its replacement, or a shape a new feature rejects that the post's example would lead a
+  reader to try. Mark a rough experiment as one, as the Hypershell post does for compile times.
+  Leave CGP's general downsides out, its maturity included.
 - **Declare the length**: a long post opens with an estimated reading time and a section-by-section
   preview.
 - **Enthusiasm attaches to sharing and to the results the post shows.** "I am thrilled to introduce"

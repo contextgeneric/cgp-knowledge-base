@@ -117,10 +117,9 @@ Every row starts from the same reading:
   page's tone and costs by its surface and holds the tag line, the naming rule, and the features.
 - **The reader:** [naming the reader](../../communication-strategy/readers.md#naming-the-reader),
   the first decision for any page.
-- **The words:**
-  [the terms](../../communication-strategy/vocabulary.md#terms-to-use),
-  including the canonical `cargo-cgp` qualification and the names of the knowledge base and the agent
-  skill, and [the words to avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
+- **The words:** [the terms](../../communication-strategy/vocabulary.md#terms-to-use), including the
+  two `cargo-cgp` sentences and the names of the knowledge base and the agent skill, and [the words
+  to avoid](../../communication-strategy/vocabulary.md#words-and-framings-to-avoid).
 - **The voice:** [voice.md](../../communication-strategy/voice.md), whole.
 - **The name and the tag line in search:** [Own the name](../seo.md#owning-the-name) and
   [The tag line orients the reader](../seo.md#the-tag-line-and-the-features).
@@ -187,8 +186,7 @@ the naming rule exempts them.
 - **Strategy:** [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target),
   [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer),
   and, for the glossary, [the public page it feeds](../../communication-strategy/vocabulary.md#the-public-glossary);
-  [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers);
-  and [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp).
+  and [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers).
 - **SEO:** [adding a page](../seo.md#adding-a-page),
   for one page per question, and
   [the internal linking](../seo.md#internal-linking).
@@ -218,8 +216,7 @@ the naming rule exempts them.
 ### Projects pages
 
 - **Guide:** [project.md](project.md).
-- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising)
-  and [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
+- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising);
   [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact), for
   the evaluator; [qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target);
   and [the canonical examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs),
@@ -230,8 +227,7 @@ the naming rule exempts them.
 ### Orientation pages
 
 - **Guide:** [orientation.md](orientation.md), which the AI section's overview also follows.
-- **Strategy:** [the objections](../../communication-strategy/claims.md#the-objections-readers-bring) and
-  [when not to reach for CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp);
+- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising);
   [readers by role](../../communication-strategy/readers.md#readers-by-role-and-point-of-contact);
   [the conversion ladder](../../communication-strategy/formats.md#the-conversion-ladder); and
   [what we watch](../../communication-strategy/evidence.md#what-we-watch),
@@ -264,13 +260,12 @@ the naming rule exempts them.
 ### The release post
 
 - **Guide:** [release-announcement.md](release-announcement.md), in the author's voice.
-- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising),
-  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring), and
-  [the agent skill's placement](../../communication-strategy/claims.md#the-agent-skill);
-  [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive) and
+- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising)
+  and [the agent skill's placement](../../communication-strategy/claims.md#the-agent-skill);
+  [the release announcement](../../communication-strategy/formats.md#the-release-announcement),
+  [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive), and
   [the launch post](../../communication-strategy/formats.md#the-link-aggregator-launch-post);
-  [CGP's reception](../../communication-strategy/evidence.md#cgps-reception)
-  and [where the profiles gather](../../communication-strategy/evidence.md#where-the-profiles-gather);
+  [where the profiles gather](../../communication-strategy/evidence.md#where-the-profiles-gather);
   and [revision of human-written drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
 - **SEO:** [the truncated titles](../seo.md#truncated-titles)
   and [the work, in order](../seo.md#the-order-of-work), for the relaunch-day submission.
@@ -281,11 +276,10 @@ the naming rule exempts them.
 - **Strategy:** [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive) and
   [the comparison piece](../../communication-strategy/formats.md#the-comparison-or-positioning-piece),
   for representing other designs;
-  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising) and
-  [the objections](../../communication-strategy/claims.md#the-objections-readers-bring);
+  [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising);
   the reader profile the post addresses, such as
   [the language-design reader](../../communication-strategy/readers.md#the-language-design-and-compiler-team-reader);
-  [CGP's reception](../../communication-strategy/evidence.md#cgps-reception); and
+  and
   [revision of human-written drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
 - **SEO:** [the truncated titles](../seo.md#truncated-titles).
 

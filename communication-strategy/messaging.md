@@ -10,54 +10,98 @@ own the reasoning behind a decision: [claims.md](claims.md) the problems, streng
 
 ## Tone and costs by surface
 
-Tone runs from enthusiastic at first contact to measured and objective in the technical material, and the cost
-statements follow the same scale. Choose the row for the surface before drafting:
+Most public writing advocates for CGP: it shows what CGP does well and leaves CGP's general
+downsides out. Only the evaluation pages weigh every pro and con, because their readers came to
+decide. Choose the row for the surface before drafting:
 
-| Surface | Tone | What it says about costs |
+| Surface | Tone | What it says about downsides |
 | --- | --- | --- |
-| Social posts, post titles and excerpts, the announcement bar, the front page's hero | Enthusiastic, payoff-first, one striking result | Only what the scope of its claims needs. |
-| Blog posts and release posts | The author's warm, excited voice, with the depth the subject needs | Limits specific to the feature or argument, without general concessions or a maturity statement; "what's next" as an invitation. A post that invites evaluation may link the front page's cost section once. |
+| Social posts, post titles and excerpts, the announcement bar, the front page's hero | Enthusiastic, payoff-first, one striking result | Nothing. Each claim is worded so that it is true as written. |
+| Blog posts, release posts, talks, and other developer advocacy | The author's warm, excited voice, with the depth the subject needs | A limit only when it is [directly related](#when-a-downside-is-directly-related); "what's next" as an invitation. |
 | Front page below the fold | Confident explanation | Its cost section: the complete, objective account, and the only statement of maturity on the site. |
 | Repository and crate READMEs, and other public documents that present a project | As the front page: an enthusiastic opening, a confident body | One short, objective section for the costs and the maturity. |
 | Overview, Introduction, tutorials | Encouraging and clear | One sentence linking the cost section, or limits specific to the step, such as the need for `check_components!`. |
 | Concepts pages | Explanatory and fair | A limit only where the idea has a specific one. |
 | Reference pages | Precise | Only the construct's own conditions and limits. |
 | `cargo-cgp` pages | Precise | The [canonical qualification](vocabulary.md#terms-to-use), since it states what the tool does. |
-| *Modularity Hierarchy*, comparisons, Projects limitations pages, language-design posts | Measured and objective | The full decision guide, both sides' costs, and where another tool wins, from [claims.md](claims.md#when-not-to-reach-for-cgp). |
+| *Modularity Hierarchy* and the comparisons | Measured and objective | The full decision guide, both sides' costs, and where another tool wins, from [claims.md](claims.md#when-not-to-reach-for-cgp). |
+| Projects pages, language-design posts | Measured | The project's or the argument's own limits, without CGP's general costs. |
 | Discussion replies | Friendly and direct | The answer to the objection the reader raised, from [claims.md](claims.md#the-objections-readers-bring), without volunteering others. |
 
 The honesty rules hold on every surface: never overclaim, never invent evidence, never disparage another tool, and
 keep each claim's scope.
 
-**Qualifications stay wherever a claim needs them.** "Provider selection adds no runtime lookup" rather than
-"blazingly fast", "a delegation entry alone does not check dependencies", and "CGP does not capture
-continuations" keep a positive claim true, and removing them would overclaim.
+**The evaluation pages are the front page's cost section, *Modularity Hierarchy*, and the
+comparisons.** Together they give a reader who is deciding whether to adopt CGP every cost,
+alternative, and boundary. A README's one cost section is their short form for a reader who arrives
+from GitHub or crates.io.
 
-**General concessions stay on the evaluation pages and in a README's one cost section.** "A plain trait is
-enough for one implementation", "the ecosystem is young", "CGP adds compile-time work and concepts to learn", and
-"raw errors are verbose" describe CGP as a whole rather than the sentence they follow. Repeated on every page, they
-read as reasons not to use CGP.
+### When a downside is directly related
+
+State a downside in an advocacy piece only when it passes one of these tests:
+
+- **The claim is false without it.** Reword the claim before adding a caveat: "provider selection
+  adds no runtime lookup" is true as written, while "CGP is fast" would need one.
+- **The reader meets it by following the piece.** Examples are the migration steps for a breaking
+  change, the `check_components!` call that makes a wiring mistake fail the build, or a snippet that
+  needs another crate.
+- **The reader asked.** A reply answers the objection raised, and only that one.
+
+Every other downside stays out, however true it is. The sentences below describe CGP as a whole
+rather than the passage they follow, so repeating them argues against the piece they appear in. Each
+has something better to say in its place:
+
+| Leave out | Write instead |
+| --- | --- |
+| "CGP is not always needed", "a plain trait is enough for one implementation" | The problem the piece solves. A reader without that problem can already tell. |
+| "CGP is at an early stage", "the community is small" | Nothing, or an invitation, such as asking readers what they would build with it. |
+| "CGP takes time to learn" | The first step: one function, one trait, or the Quickstart. |
+| "The compiler errors are verbose" | In a piece about errors, the `cargo cgp check` output for the mistake shown. Elsewhere, nothing. |
+| "CGP adds declarations and wiring" | The code, which shows the reader how much there is. |
 
 ## The confident claims
 
-These claims hold without qualification, so a writer states them plainly on any surface, social posts included.
-Each carries the limit that keeps it true, for the writer rather than for the copy:
+A writer states these claims plainly on any surface, social posts included. Each carries a limit,
+which tells the writer how far the wording may go and stays out of the copy. The first group covers
+choosing an implementation:
 
 - **"Two implementations Rust would reject as overlapping can both exist, and each type picks the one it uses."**
   Limit: Rust's coherence still applies to the generated impls, so never write "CGP disables coherence".
-- **"The choice is made at compile time, with no runtime lookup: the call is a direct call."** Limit: the claim
-  covers provider selection, so never write "CGP code is faster".
+- **"The choice is made at compile time, with no runtime lookup: the call is a direct call."**
+  Limit: the claim covers provider selection through static wiring, so never write "CGP code is
+  faster", and leave it off a passage that wires a component to `UseDyn`, whose calls go through a
+  vtable.
 - **"CGP is a library on stable Rust, and you can start with one trait in an existing project."** Limit:
   `cargo-cgp` provisions its own pinned nightly, so the claim names the library.
 - **"Hypershell and cgp-serde are real programs built with CGP."** Limit: the claim names only these two and leaves
   out the Hermes SDK, a
   [legacy resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
-- **"`cargo cgp check` points you at the root cause of the wiring errors it recognizes."** Limit: "it recognizes"
-  stays, and site pages still copy the canonical qualification.
+- **"`cargo cgp check` points you at the root cause of the wiring errors it recognizes."** Limit:
+  "it recognizes" stays, and site pages use the wording that
+  [vocabulary.md](vocabulary.md#terms-to-use) gives for the page.
 - **"Each application can choose its own implementation of the same trait."** Limit: it needs an application
   context, so it suits a post body better than a one-line hook.
 
-Other claims follow [claims.md](claims.md#the-strengths-worth-advertising), with the scope each strength states.
+The second group covers everyday application code, for the reader who has never met an overlapping
+impl:
+
+- **"Write `raise_error!` and `log_info!` in generic code, and let each application pick `anyhow` or
+  `eyre`, `tracing` or `log`."** Limit: each application wires a backend for errors and one for
+  logs, and a source error that is neither a standard error nor a message needs a wiring entry of
+  its own.
+- **"One application can pick its provider at runtime, from a config file or in a test."** Limit:
+  the choice is among providers compiled into the program, the application must satisfy each of
+  them, and each call makes one indirect call, so never write that CGP loads plugins.
+- **"The compiler checks that every field of your application gets built, and that nothing reads a
+  field before it exists."** Limit: the claim covers contexts built with builder functions.
+- **"Add a variant to an enum, and the compiler names the one you still have to wire."** Limit: the
+  component carries `#[derive_dispatch]`, each variant holds one payload or none, and the context's
+  wiring is checked.
+- **"CGP never clones a field unless you write the clone."** Limit: the claim covers the reads that
+  `#[implicit]` arguments and getter traits generate, not what a provider's own body does.
+
+Other claims follow [claims.md](claims.md#the-strengths-worth-advertising), with the scope each
+strength states.
 
 ## The tag line
 
@@ -103,9 +147,12 @@ CGP enhances Rust's trait system rather than replacing it. A consumer trait rema
 implemented directly, and coexists with code that does not use CGP, so adoption can begin with one component.
 Explain these facts early.
 
-CGP also composes with familiar ways of representing variation. A context may contain generics, enums, or trait
-objects while selecting its providers statically, and developers choose which variations deserve separate context
-types. [claims.md](claims.md#the-objections-readers-bring) answers the configuration objection.
+CGP also composes with familiar ways of representing variation. A context may contain generics,
+enums, or trait objects while selecting its providers statically, and developers choose which
+variations deserve separate context types. A component marked `#[derive_dyn]` can also take its
+provider from a trait object the context holds, so a choice that belongs in configuration does not
+need a context type of its own. [claims.md](claims.md#the-objections-readers-bring) answers the
+configuration objection.
 
 Explain Rust's existing mechanisms fairly and sympathetically before showing what CGP adds. "A library on stable
 Rust" and "adopt it one component at a time" support both accuracy and gradual adoption.
@@ -134,8 +181,11 @@ explain the rest of the breadth claim.
 
 ### The pitch at three lengths
 
-First-contact writing needs the pitch at three lengths, whatever the channel. These forms use only the confident
-claims. Adapt them rather than paste them:
+First-contact writing needs the pitch at three lengths, whatever the channel, and in two versions,
+because readers arrive with different problems. These forms use only the confident claims. Adapt
+them rather than paste them.
+
+**The overlap pitch** suits a reader who has fought Rust's trait rules, such as a library author:
 
 - **One line:** "With CGP, two trait implementations that Rust rejects as overlapping both compile, and each type
   picks the one it uses, at compile time, on stable Rust."
@@ -146,7 +196,22 @@ claims. Adapt them rather than paste them:
   trait, so a test build and a production build wire different providers behind one interface. Hypershell and
   cgp-serde are real programs built this way."
 
-Where a post allows an image, use the front page's two code windows, which show the payoff visually.
+**The application pitch** suits a working developer who has never hit `E0119` and wants a reason to
+care:
+
+- **One line:** "With CGP, you write a Rust function once, and each application picks its error
+  type, its logger, and its backends, checked at compile time."
+- **Short post:** "Generic Rust code shouldn't have to pick `anyhow` or `tracing` for everyone who
+  calls it. With CGP, a function calls `raise_error!` and `log_info!`, and each application chooses
+  the libraries behind them. It's a library on stable Rust, so you can start with one function."
+  Then the Quickstart link.
+- **Paragraph:** the short post, followed by "The same idea covers your own code: a production build
+  stores files in S3 and a test build in a folder, behind one method. And when the choice belongs in
+  a config file, one application can pick its implementation at startup."
+
+Where a post allows an image, use the front page's two code windows for the overlap pitch, which
+show the payoff visually, and the function beside the two applications' wiring for the application
+pitch.
 
 ## The naming rule
 
@@ -185,7 +250,7 @@ line, such as the Overview's, shows all five.
 | One Interface, Many Implementations | Write interchangeable implementations of one interface and choose between them per application. Separate provider types let implementations coexist while each application makes its choice explicit. |
 | Zero-Cost Abstraction | CGP resolves provider selection at compile time and uses direct calls, without a runtime container or vtable lookup. Unused providers do not require runtime instances. |
 | Type-Safe Wiring | Check wiring at compile time so missing dependencies fail the build. CGP connects providers through ordinary Rust traits, without requiring runtime reflection or dynamic dispatch. |
-| Abstract Over Every Dependency | Write core logic against abstract error, runtime, and I/O dependencies, then let each context supply them. This supports a `no_std`-friendly core when the chosen implementations support it. |
+| Abstract Over Every Dependency | Write core logic against abstract error, logging, runtime, and I/O dependencies, then let each context supply them. This supports a `no_std`-friendly core when the chosen implementations support it. |
 | Still Ordinary Rust | Adopt CGP one component at a time. Providers use familiar impl syntax, implicit arguments resemble parameters, and consumer traits can still be implemented directly. |
 
 Keep each feature's scope beside it:
@@ -195,6 +260,8 @@ Keep each feature's scope beside it:
   [vocabulary.md](vocabulary.md#qualifying-a-context-and-a-target).
 - **Type-Safe Wiring** pairs with `check_components!` or a use of the component, because a delegation entry alone
   does not check its provider's dependencies. See [check traits](../cgp/concepts/check-traits.md).
+- **Zero-Cost Abstraction** describes static wiring. A component the context wires to `UseDyn` makes
+  one indirect call through a vtable, so a page that shows one says so beside it.
 - **Portability** belongs in *Abstract Over Every Dependency*, for the systems programmer choosing a runtime, and
   signature simplification in the breadth line, for the maintainer whose layers repeat type parameters.
 - **Feature titles** name the concrete strength. Avoid leading with "modular", "macros", or "magic", and use
@@ -229,8 +296,8 @@ Read the draft in this order:
 1. **Reason to continue:** does the opening give the intended reader a reason to keep reading, with a concrete
    result rather than a list of rebuttals?
 2. **Specificity:** does it sound like the author or the project, with concrete claims instead of generic praise?
-3. **Costs for the surface:** does it state the costs its row of [the table](#tone-and-costs-by-surface) asks for,
-   and only those?
+3. **Downsides:** does it leave out every general downside, and state a limit only where [the
+   test](#when-a-downside-is-directly-related) or the surface's row allows one?
 4. **Restraint:** can an intensifier go without losing meaning, evidence, or uncertainty?
 5. **Voice:** does the voice match the page, including its documented exceptions?
 
