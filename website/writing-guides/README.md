@@ -260,13 +260,14 @@ the naming rule exempts them.
 ### The release post
 
 - **Guide:** [release-announcement.md](release-announcement.md), in the author's voice.
-- **Strategy:** [the strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising)
-  and [the agent skill's placement](../../communication-strategy/claims.md#the-agent-skill);
-  [the release announcement](../../communication-strategy/formats.md#the-release-announcement),
-  [the blog deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive), and
-  [the launch post](../../communication-strategy/formats.md#the-link-aggregator-launch-post);
-  [where the profiles gather](../../communication-strategy/evidence.md#where-the-profiles-gather);
-  and [revision of human-written drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
+- **Strategy:** [the
+  strengths](../../communication-strategy/claims.md#the-strengths-worth-advertising) and [the agent
+  skill's placement](../../communication-strategy/claims.md#the-agent-skill); [the release
+  announcement](../../communication-strategy/formats.md#the-release-announcement), [the blog
+  deep-dive](../../communication-strategy/formats.md#the-blog-deep-dive), and [the launch
+  post](../../communication-strategy/formats.md#the-link-aggregator-launch-post); and [revision of
+  human-written
+  drafts](../../communication-strategy/ai-disclosure.md#revision-of-human-written-drafts).
 - **SEO:** [the truncated titles](../seo.md#truncated-titles)
   and [the work, in order](../seo.md#the-order-of-work), for the relaunch-day submission.
 

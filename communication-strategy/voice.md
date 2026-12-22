@@ -27,35 +27,15 @@ readers to help direct his effort without promising coverage he cannot provide.
 
 ## How he writes
 
-Stated preferences take priority over observed habits. The [blog corpus](../website/blog/README.md), the RustLab
-transcript, and the [site pages](../website/pages/README.md) show habits. The preferences in the next section are
-decisions he gave directly. An observed habit describes the corpus and allows departures where a new piece needs
-them.
+The author sets the voice of each post he writes, so this section holds only what does not depend on
+when a post was written:
 
-His published work shows these habits:
-
-- **Detailed explanations with a clear entry.** The [Hypershell announcement](../website/blog/hypershell-release.md)
-  runs long and opens with a reading-time estimate and a section preview, so a long piece states its scope first.
-- **The problem before the construct.** The RustLab talk explains global trait lookup and why coherence is necessary
-  before presenting CGP's approach. The [v0.8.0 post](../website/blog/v0-8-0-release.md) shows a growing wiring
-  table before introducing namespaces. The [area tutorial](../website/tutorials/area-calculation.md) introduces
-  constructs as answers to problems the reader has just met.
-- **Limits as part of the explanation.** The Hypershell post covers learning, diagnostics, dynamic
-  loading, and compile times, and separates rough experiments from firm findings. The [new-website
-  post](../website/blog/new-website.md) describes the limits of LLM-produced design. New posts keep
-  the part of this habit that concerns the subject, such as what a feature does not cover, and leave
-  CGP's general downsides out, as the preference below asks.
-- **Credit and qualified comparisons.** His writing distinguishes CGP from tagless final and acknowledges influences
-  including Servant, `unsynn`, Haskell typeclasses, and Kani. Describe an alternative accurately before the
-  difference, without turning it into unsupported superiority.
-- **Personal history where it explains why.** The Hypershell post recounts the earlier project behind its name, and
-  the launch post connects CGP to his attempts at modular programming. Use these accounts rather than inventing an
-  origin story.
-- **Warmth and enthusiasm.** He thanks readers, asks which problem domains they want covered, acknowledges that he
-  cannot cover them all, and shares his excitement about the work, as in the cgp-serde post's "We are just getting
-  started on redefining modularity in Rust!"
-- **His strategy, stated directly.** The Hypershell post describes enabling developers who value modularity to
-  build reusable components for developers who do not, and his reasons for steering CGP away from web frameworks.
+- **Credit and fair comparisons.** He acknowledges the work CGP draws on, and describes an
+  alternative accurately before the difference.
+- **The problem before the construct.** An explanation gives a construct as the answer to a problem
+  the reader has just met.
+- **Personal history from the author alone.** Use the accounts he gives, and never invent an origin
+  story or a motive.
 
 ## Stated preferences
 
@@ -64,6 +44,9 @@ The author's stated preferences govern recurring choices in public writing:
 - **Match voice to the page.** The homepage, documentation, and tutorials speak as the project, addressing the
   reader plainly without first-person narration. Blog posts use his personal voice. Preserve the personal
   sponsorship section on the [Contribute page](https://contextgeneric.dev/docs/contribute).
+- **Follow the draft's voice, not earlier posts'.** He sets his own voice for each post. An agent
+  that revises his draft keeps the voice of that draft, and never takes an older post as a model for
+  how he should sound. (Author, 2026-12-22.)
 - **Highlight CGP's strengths, and weigh its downsides only where the reader is deciding.** The
   evaluation pages that [messaging.md](messaging.md#tone-and-costs-by-surface) names give every pro
   and con. Social posts, release announcements, blog posts, and other developer advocacy highlight
@@ -235,9 +218,9 @@ introducing another domain:
   `NotifyBySlack`, and a test stores a recording notifier. The [example
   document](../examples/configured-notifier.md) holds verified code.
 - **Port parser:** `parse_port` raises and logs through `#[handle_error]` and `#[handle_log]`, and
-  two applications, `Server` and `Cli`, wire different libraries behind it.
-  [claims.md](claims.md#swappable-error-and-runtime-types) holds the code. It opens a piece for
-  application developers, since its body reads like code they already write.
+  two applications, `Server` and `Cli`, wire different libraries behind it. The [draft for
+  application developers](formats.md#a-post-for-application-developers) holds the code. It opens a
+  piece for application developers, since its body reads like code they already write.
 
 Use the verified code in [examples/](../examples/README.md) and the website's `example-code` crate. When a different
 example is necessary, record why in the page's internal document and add it to this catalog. The website's

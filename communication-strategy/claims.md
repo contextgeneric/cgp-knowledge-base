@@ -54,33 +54,9 @@ impl<T: AsRef<[u8]>> CanEncode for T {
 fn main() {}
 ```
 
-Keep the rejected example on a locally defined trait: a foreign trait such as `serde::Serialize` triggers an
-orphan-rule error before the overlap. CGP gives each implementation its own provider type. This fragment omits
-context definitions, wiring, checks, and calls:
-
-```rust
-use cgp::prelude::*;
-use core::fmt::Display;
-
-#[cgp_component(Encoder)]
-pub trait CanEncode<Value> {
-    fn encode(&self, value: &Value) -> Vec<u8>;
-}
-
-#[cgp_impl(new EncodeWithDisplay)]
-impl<Value: Display> Encoder<Value> {
-    fn encode(&self, value: &Value) -> Vec<u8> {
-        value.to_string().into_bytes()
-    }
-}
-
-#[cgp_impl(new EncodeBytes)]
-impl<Value: AsRef<[u8]>> Encoder<Value> {
-    fn encode(&self, value: &Value) -> Vec<u8> {
-        value.as_ref().to_vec()
-    }
-}
-```
+Keep the rejected example on a locally defined trait: a foreign trait such as `serde::Serialize`
+triggers an orphan-rule error before the overlap. CGP gives each implementation its own provider
+type, as the [launch-post draft](formats.md#a-link-aggregator-launch-post) shows in full.
 
 Say that the encoded value moved from `Self` into `Value`: the consumer's `Self` is now an environmental context,
 the component is parameter-targeted, and separate applications can choose different encoders for the same value
@@ -133,45 +109,14 @@ program, at the price of one indirect call. Loading code the program was not bui
 
 Generic code can fail and log without choosing a library for everyone who calls it.
 `#[handle_error]` gives a function `raise_error!` and `.wrap_error(...)`, `#[handle_log]` gives it
-`log_info!`, and each application picks the libraries behind them, in one wiring entry each:
+`log_info!`, and each application picks the libraries behind them, in one wiring entry each. The
+[draft for application developers](formats.md#a-post-for-application-developers) shows `parse_port`,
+a function that does both, under two applications.
 
-```rust
-#[cgp_fn]
-#[handle_error]
-#[handle_log]
-pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
-    let port = raw
-        .parse::<u16>()
-        .raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")?;
-
-    log_info!(port = port; "using port {port}");
-    Ok(port)
-}
-
-delegate_components! {
-    Server {
-        namespace DefaultNamespace;
-
-        @cgp.core.error: UseAnyhowError,
-        @cgp.core.log: LogToTracingComponents,
-    }
-}
-
-delegate_components! {
-    Cli {
-        namespace DefaultNamespace;
-
-        @cgp.core.error: UseEyreError,
-        @cgp.core.log: LogToLogComponents,
-    }
-}
-```
-
-The fragment omits its imports and the two context definitions. Lead with it for a working
-developer, since the body reads like code written against `anyhow` and `tracing`. A backend's entry
-covers standard errors and formatted messages, and a source error of another kind needs an entry of
-its own. A log call whose level the application filters out evaluates neither its fields nor its
-message.
+Lead with it for a working developer, since the body reads like code written against `anyhow` and
+`tracing`. A backend's entry covers standard errors and formatted messages, and a source error of
+another kind needs an entry of its own. A log call whose level the application filters out evaluates
+neither its fields nor its message.
 
 Abstract types extend the idea to a runtime or any other type the logic names but does not choose.
 Use that opening for systems and ML-module readers, link [modular error

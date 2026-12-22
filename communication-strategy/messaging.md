@@ -19,7 +19,7 @@ decide. Choose the row for the surface before drafting:
 | Social posts, post titles and excerpts, the announcement bar, the front page's hero | Enthusiastic, payoff-first, one striking result | Nothing. Each claim is worded so that it is true as written. |
 | Blog posts, release posts, talks, and other developer advocacy | The author's warm, excited voice, with the depth the subject needs | A limit only when it is [directly related](#when-a-downside-is-directly-related); "what's next" as an invitation. |
 | Front page below the fold | Confident explanation | Its cost section: the complete, objective account, and the only statement of maturity on the site. |
-| Repository and crate READMEs, and other public documents that present a project | As the front page: an enthusiastic opening, a confident body | One short, objective section for the costs and the maturity. |
+| Repository and crate READMEs, and other public documents that present a project | As the front page: an enthusiastic opening, a confident body | Nothing. The website carries the costs and the maturity. |
 | Overview, Introduction, tutorials | Encouraging and clear | One sentence linking the cost section, or limits specific to the step, such as the need for `check_components!`. |
 | Concepts pages | Explanatory and fair | A limit only where the idea has a specific one. |
 | Reference pages | Precise | Only the construct's own conditions and limits. |
@@ -33,8 +33,7 @@ keep each claim's scope.
 
 **The evaluation pages are the front page's cost section, *Modularity Hierarchy*, and the
 comparisons.** Together they give a reader who is deciding whether to adopt CGP every cost,
-alternative, and boundary. A README's one cost section is their short form for a reader who arrives
-from GitHub or crates.io.
+alternative, and boundary, so a repository's README does not need a section of its own.
 
 ### When a downside is directly related
 
@@ -73,9 +72,10 @@ choosing an implementation:
   vtable.
 - **"CGP is a library on stable Rust, and you can start with one trait in an existing project."** Limit:
   `cargo-cgp` provisions its own pinned nightly, so the claim names the library.
-- **"Hypershell and cgp-serde are real programs built with CGP."** Limit: the claim names only these two and leaves
-  out the Hermes SDK, a
-  [legacy resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
+- **"Hypershell and cgp-serde are real programs built with CGP."** Limit: both are proofs of
+  concept, so never imply production use. The claim names only these two and leaves out the Hermes
+  SDK, a [legacy
+  resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources).
 - **"`cargo cgp check` points you at the root cause of the wiring errors it recognizes."** Limit:
   "it recognizes" stays, and site pages use the wording that
   [vocabulary.md](vocabulary.md#terms-to-use) gives for the page.

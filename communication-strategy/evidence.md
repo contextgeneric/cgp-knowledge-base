@@ -145,10 +145,8 @@ opinions of the wider Rust community. They inform the answers in
 [claims.md](claims.md#the-objections-readers-bring), not the tone of a piece, which
 [messaging.md](messaging.md#tone-and-costs-by-surface) sets.
 
-Lobsters and the Rust subreddit have provided more substantive discussion than Hacker News in the
-project's observed reception. Low engagement on Hacker News alone says little about the idea:
-visibility, timing, and titles also affect it. Use comment content with context rather than treating
-vote counts as a verdict.
+Low engagement with a post says little about the idea: visibility, timing, and titles also affect
+it. Use comment content with context rather than treating vote counts as a verdict.
 
 These objections recur and suggest specific responses:
 
@@ -196,26 +194,6 @@ Projects pages supply it. The [Hermes SDK](https://github.com/informalsystems/he
 [legacy resource](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#legacy-resources)
 that public writing leaves out.
 
-## Where the profiles gather
-
-Choose the channel, intended reader, and opening together. Use the [reader profiles](readers.md) as
-a working model, then revise that model from actual responses. These are presentation choices, not
-measured demographic assignments to venues.
-
-General channels need a clear description and a concrete example. Lobsters and the Rust subreddit
-have hosted useful CGP discussion; *This Week in Rust* offers another distribution route. Treat
-Hacker News as an uncertain opportunity rather than the basis of a plan. Address the motivating
-problem and make implementation selection visible before readers dismiss the code as verbosity.
-
-Specialist readers need comparisons suited to their existing knowledge. Functional-programming and
-type-system audiences can use the relevant one-liners in [readers.md](readers.md#audience-tuned-one-liners). Evaluators need
-detailed explanations and comparisons that state maturity, costs, and practical use.
-
-Language-design readers need a precise contribution to a design question. A general announcement
-alone is unlikely to provide it. Explain the fragment CGP implements, the desugaring it supplies,
-and the problems it leaves unresolved. Relevance to a live discussion matters more than a broad
-claim that CGP validates a language proposal.
-
 ## What we watch
 
 Use a signal that matches the reader's stage in the
@@ -259,19 +237,11 @@ belongs in the external measurement record, if needed, rather than adding detail
 
 ## Reading the reaction
 
-Use replies to test whether the opening communicates the intended benefit. Questions about how CGP
-achieves a result suggest that readers understood enough to investigate. Dismissals about verbosity,
-unclear control flow, prior art, or an opaque name suggest places to revisit. They may also express
-a real cost or a poor fit, so do not assume every objection is a wording failure.
-
-Try a candidate opening with its intended audience and revise from the response. Check whether the
-problem is clear, whether the comparison is accurate, and whether a limitation needs stating.
-Summarize changed conclusions in the patterns above without reproducing threads or identifying
-commenters. Publication planning and detailed results remain outside this repository.
-
-Space substantial publications apart to reduce competition for the same readers. Simultaneous posts
-can divide attention and make their results harder to interpret. Treat spacing as part of the
-external publication plan.
+Questions about how CGP achieves a result show that the opening did its job, because the reader
+understood enough to investigate. Dismissals about verbosity, unclear control flow, prior art, or
+the name show where to improve it. Some express a poor fit instead, so do not treat every objection
+as a wording failure. Summarize changed conclusions in the patterns above without reproducing
+threads or identifying commenters.
 
 ## Sources
 

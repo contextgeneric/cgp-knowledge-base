@@ -135,11 +135,12 @@ overlapping a longer one with `E0119`.
 
 ### Conventions the pages settle
 
-- **The `cargo cgp check` concession is the canonical sentence, with no version:** the tool leads
-  with the root cause for the classes it recognizes and does not yet reshape every class, per
-  [vocabulary.md](../../communication-strategy/vocabulary.md), linking the
-  [classes that pass through](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output#errors-that-pass-through-unchanged)
-  where it says more.
+- **The `cargo cgp check` sentence is the short one, with no version:** the tool leads with the root
+  cause for the classes it recognizes, per
+  [vocabulary.md](../../communication-strategy/vocabulary.md#terms-to-use), linking the [classes
+  that pass
+  through](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output#errors-that-pass-through-unchanged)
+  where it says more. *Modularity Hierarchy* keeps the full qualification.
 - **A page that crosses between context shapes marks the crossing where it happens,** in prose beside
   the code.
 - **The encoding example is shared with the front page:** the hero's rejected `CanEncode` pair over
@@ -150,9 +151,10 @@ overlapping a longer one with `E0119`.
 
 A concept page is an argument rather than a specification. It names the question it answers and
 where it ends; shows what ordinary Rust already does, working, before what it cannot share; develops
-the idea with illustrative code; and closes with **What it costs**, which is required, and **Where to
-go next**, which routes. *Modularity Hierarchy* adds its decision-guide tail before the two closing
-sections. The rules are in [writing-guides/explanation.md](../writing-guides/explanation.md).
+the idea with illustrative code; and closes with **What it costs**, where the idea has a cost of its
+own, and **Where to go next**, which routes. *Modularity Hierarchy* adds its decision-guide tail
+before the two closing sections. The rules are in
+[writing-guides/explanation.md](../writing-guides/explanation.md).
 
 ## How it relates to the knowledge base
 

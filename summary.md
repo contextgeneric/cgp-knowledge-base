@@ -742,9 +742,9 @@ it stale.
   by surface, when a downside belongs, the confident claims, the tag line and its positioning, the
   frame, the overlap and application pitches at three lengths, the naming rule, the headline
   features, the rules for every piece, and the checks before publishing.
-- [voice.md](communication-strategy/voice.md) — who CGP's author is, his habits and stated
-  preferences, the project and author voices, enthusiasm and its limits, the register, the reader
-  simulation, the canonical examples, and the boundaries for revising published copy.
+- [voice.md](communication-strategy/voice.md) — who CGP's author is, his stated preferences, the
+  project and author voices, enthusiasm and its limits, the register, the reader simulation, the
+  canonical examples, and the boundaries for revising published copy.
 - [claims.md](communication-strategy/claims.md) — the problems CGP removes with their openings and
   scope, the strengths with their mechanisms, one answer per objection, the agent skill's placement,
   and the full decision guide for when not to reach for CGP.

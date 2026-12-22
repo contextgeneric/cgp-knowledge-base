@@ -45,8 +45,9 @@ diagnostic benefit use the short one:
 
 > `cargo cgp check` leads with the root cause for the classes it recognizes.
 
-The `cargo-cgp` pages and the evaluation pages copy the full qualification unchanged, because their
-readers need to know where the tool stops:
+The `cargo-cgp` pages, the compile-errors reference, the AI disclosure page, and the evaluation
+pages copy the full qualification unchanged, because their readers need to know where the tool
+stops:
 
 > `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet reshape every class.
 

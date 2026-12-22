@@ -53,13 +53,14 @@ guide](../website/writing-guides/release-announcement.md) owns the post's parts.
 
 ## The README and project front matter
 
-Write a README under its row of [the tone-and-costs table](messaging.md#tone-and-costs-by-surface): an
-enthusiastic opening, a confident body, and one short, objective section for the costs and the maturity. Use the project voice, in natural style, and make the first screen say what the
-project does: the settled descriptor beneath the name, a short reassurance line, installation, and code early.
-Keep any feature summary compact, so readers reach the example before a full panel.
+Write a README under its row of [the tone-and-costs table](messaging.md#tone-and-costs-by-surface):
+an enthusiastic opening and a confident body, with the costs and the maturity left to the website.
+Use the project voice, in natural style, and make the first screen say what the project does: the
+settled descriptor beneath the name, a short reassurance line, installation, and code early. Keep
+any feature summary compact, so readers reach the example before a full panel.
 
-State that the library uses stable Rust, link readers trying it to the Quickstart and evaluators to the README's cost
-section and the front page's, and use the [headline features](messaging.md#the-headline-feature-set) for a fuller panel.
+State that the library uses stable Rust, link readers trying it to the Quickstart, and use the
+[headline features](messaging.md#the-headline-feature-set) for a fuller panel.
 
 Check every README surface a release exposes. The repository's root README and the file a crate's `Cargo.toml`
 `readme` field selects may differ, so inspect the manifest. Check the package page and the Rustdoc entry
@@ -326,9 +327,9 @@ fn main() {
 >
 > [Insert quickstart link] · [Insert tutorials link]
 
-The descriptor, installation, and code give an unfamiliar reader a concrete start. This is a self-targeted component
-on a value context, `Person`. The README's one objective section, lower down, carries the costs and the maturity, and
-the fuller [feature panel](messaging.md#the-headline-feature-set) can follow the example.
+The descriptor, installation, and code give an unfamiliar reader a concrete start. This is a
+self-targeted component on a value context, `Person`. The fuller [feature
+panel](messaging.md#the-headline-feature-set) can follow the example.
 
 ### A social thread
 

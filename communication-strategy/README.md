@@ -56,8 +56,9 @@ others that the piece needs. Each subject has one owning document:
 - [Messaging](messaging.md): the tone for each surface, when a downside belongs, the confident
   claims, the tag line and frame, the pitch in two versions at three lengths, the naming rule, the
   headline features, and the checks before publishing.
-- [Voice](voice.md): the author's habits and stated preferences, the project and author voices, enthusiasm and its
-  limits, the register, the reader simulation, and the canonical examples.
+- [Voice](voice.md): what holds across the author's posts, his stated preferences, the project and
+  author voices, enthusiasm and its limits, the register, the reader simulation, and the canonical
+  examples.
 - [Claims](claims.md): the problems CGP removes, the strengths with their scope, one answer per objection, the agent
   skill, and the full decision guide for when not to use CGP.
 - [Readers](readers.md): audience profiles, the pains each brings, analogies for each prior model, comprehension

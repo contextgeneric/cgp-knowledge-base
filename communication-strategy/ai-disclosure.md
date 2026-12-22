@@ -36,8 +36,7 @@ Assess each artifact through these questions:
   against that design answers a different question.
 
 These criteria explain the range from agent-written documentation to a largely hand-written core
-library. They guide authorship decisions without guaranteeing that any resulting artifact is
-correct.
+library.
 
 ## The four levels
 
@@ -54,8 +53,7 @@ include matching documentation changes, under the
 
 The public repository exposes the process for inspection. Readers can consult the authoring rules,
 document catalog, and commit history, including the model markers that identify agent-written
-commits. This record helps explain how a page was produced; it does not prove every statement is
-correct.
+commits. This record helps explain how a page was produced.
 
 The author directs the work and remains accountable for publication. He sets the rules, chooses what
 gets written, and reads the pages that carry the argument. He does not read every line of every
@@ -79,8 +77,7 @@ artifacts run on a project or test the library without becoming part of the user
 Their results can be checked against fixtures and the library's behavior.
 
 Tests and snapshots make this work easier to verify, but still require judgment about expected
-results and coverage. A passing test can miss a defect, and a snapshot can preserve a mistaken
-expectation. Describe the checks without claiming that tests verify themselves.
+results and coverage. Describe the checks without claiming that tests verify themselves.
 
 Agents also make broad, repetitive coverage practical. Exercising a proc-macro's accepted syntax
 forms is valuable work that the author has limited time to complete by hand. This is the reason for

@@ -15,12 +15,11 @@ project's, which changes more about how it is written than the subject does.
 
 ## The two readers
 
-**A release post serves two readers with opposite needs**, in the author's warm, excited voice, under
-the release post's row of [the tone-and-costs table](../../communication-strategy/messaging.md#tone-and-costs-by-surface). The **existing user** scans for a construct
-name and a migration path: what changed, what broke, and what to do about it. The **first-contact
-reader** arrives from a link aggregator, where the release post is the submission, and has never heard
-of CGP; every substantial CGP post has been submitted to the Rust subreddit, Lobsters, and Hacker News
-([evidence.md](../../communication-strategy/evidence.md)).
+**A release post serves two readers with opposite needs**, in the author's warm, excited voice,
+under the release post's row of [the tone-and-costs
+table](../../communication-strategy/messaging.md#tone-and-costs-by-surface). The **existing user**
+scans for a construct name and a migration path: what changed, what broke, and what to do about it.
+The **first-contact reader** arrives from a link to the post and has never heard of CGP.
 
 **The resolution is structural, not an average of the two.** The title and the excerpt lead with
 what the release delivers, and the body opens on the *problem* the release addresses, which gives the
@@ -60,9 +59,9 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
 - **The opening and the truncate marker**: two or three sentences saying what shipped and what the
   reader gains, leading with the payoff, then `<!--truncate-->`. The excerpt shows on the blog index and in previews, so it stands
   alone; Docusaurus warns on a post without the marker.
-- **Discussion links**: a short section linking the Reddit, Lobsters, Hacker News, and GitHub
-  Discussion threads, added after submission, so a later reader finds the conversation and the
-  reception stays traceable for [evidence.md](../../communication-strategy/evidence.md).
+- **Discussion links**: a short section linking the public threads about the post, added after
+  submission, so a later reader finds the conversation and the reception stays traceable for
+  [evidence.md](../../communication-strategy/evidence.md).
 - **The problem**, the heart of the post: what was painful before the release, in code, at enough
   length that the reader feels it. Repeated declarations may be shortened without losing the reasoning.
   The v0.8.0 post's [record](../blog/v0-8-0-release.md) holds the causal progression a revision must
@@ -82,7 +81,7 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
 ## The voice
 
 **Read [voice.md](../../communication-strategy/voice.md) before drafting**;
-four of its habits matter most here:
+these points matter most here:
 
 - **First person, and personal where it is true**: "I want to be transparent about", "here is a little
   backstory". The Hypershell post's aside about the project's name is the register.

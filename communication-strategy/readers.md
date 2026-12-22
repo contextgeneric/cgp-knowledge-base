@@ -29,8 +29,7 @@ the need to explain its vocabulary.
 
 ## Readers by Rust experience
 
-Match the explanation to the reader's prerequisites. These profiles guide teaching choices without
-claiming that every developer at a given experience level knows the same things.
+Match the explanation to the reader's prerequisites.
 
 ### The Rust newcomer
 
@@ -44,8 +43,7 @@ necessary, describe it as a table selecting an implementation and state that sel
 compile time.
 
 Give this reader a short path through the material. They may still be learning ownership and trait
-bounds, so a complete feature tour can obscure the next useful step. Make prerequisites and links to
-later explanations explicit.
+bounds, so a complete feature tour can obscure the next useful step.
 
 ### The working Rust developer
 
@@ -70,9 +68,10 @@ blanket impls, `PhantomData`, and coherence, so a generated impl can explain mor
 analogy. Still define the CGP names used in the expansion.
 
 Engage technical objections directly. Show how distinct provider types satisfy coherence, how wiring
-selects one implementation, and where bounds are checked. Discuss compilation and diagnostic costs
-without inventing measurements. Use the [coherence account](../cgp/concepts/coherence.md) and
-[type-class comparison](../related-work/type-classes.md) for the detailed reasoning.
+selects one implementation, and where bounds are checked. When they raise compilation or diagnostic
+costs, answer without inventing measurements. Use the [coherence
+account](../cgp/concepts/coherence.md) and [type-class comparison](../related-work/type-classes.md)
+for the detailed reasoning.
 
 Do not treat interest in the type system as a preference for complexity. An expert may understand
 the construction and still reasonably prefer a simpler design for the use case.
@@ -148,9 +147,9 @@ They read for the idea rather than for an adoption decision.
 Show this reader a process they can check rather than reassurance. Their hypothesized question is
 whether documentation an agent wrote can be trusted at all, and an adjective about quality cannot
 answer it. A description of how claims are checked against the source, which rules bind the agents,
-and where the checks stop gives them something to verify. This profile is a working hypothesis:
-[evidence.md](evidence.md) records nothing about how CGP's readers view agent-written pages, so do
-not describe their attitude, or the wider community's, as a finding.
+and where the checks stop gives them something to verify. [evidence.md](evidence.md) records nothing
+about how CGP's readers view agent-written pages, so do not describe their attitude, or the wider
+community's, as a finding.
 
 Concede the limits in the same place as the process. Source checks and spot reviews miss errors, and
 this reader trusts a page more for saying so. The claims and their limits are owned by
@@ -161,9 +160,7 @@ this reader trusts a page more for saying so. The claims and their limits are ow
 Give a would-be contributor the layout, the rules, and the obligation, in that order. They already
 want to change CGP and may already work with an agent; what they lack is how the repositories fit
 together locally, which `AGENTS.md` files bind their agent, and that a change to code carries its
-documentation and skill changes. This profile is also a hypothesis, since
-[evidence.md](evidence.md) records no observations of outside contributors, so state requirements
-rather than predicting how contributors behave.
+documentation and skill changes. State requirements rather than predicting how contributors behave.
 
 ### The language-design and compiler-team reader
 
@@ -192,8 +189,7 @@ CGP builds on ordinary Rust traits, and using a construct does not require learn
 impl first. These are explanatory needs, not a reason to label readers as dismissive.
 
 For a mixed audience, default to a working Rust developer evaluating a concrete use case. Keep the
-opening understandable to a skimmer and provide links or later sections for deeper inspection. This
-is an editorial default, not a claim about the audience's demographics.
+opening understandable to a skimmer and provide links or later sections for deeper inspection.
 
 ## Pains by reader
 
@@ -391,11 +387,11 @@ explicit Rust before macro syntax; an applied tutorial may defer that explanatio
 
 ## Keeping the model observed
 
-Treat the profiles as hypotheses until evidence supports a more specific claim. CGP's recorded
-reception includes requests for a clearer motivating problem, confusion about the project name, and
-the mistaken inference that components are limited to one method. The
-[reception summary](evidence.md#cgps-reception) records these patterns; it
-does not establish their frequency across the whole Rust community.
+Use what readers say and do to replace a guess with a finding. CGP's recorded reception includes
+requests for a clearer motivating problem, confusion about the project name, and the mistaken
+inference that components are limited to one method. The [reception
+summary](evidence.md#cgps-reception) records these patterns; it does not establish their frequency
+across the whole Rust community.
 
 Use reading and usage feedback to test the model. A **friction log** records where someone following
 a page stops or needs outside information. For a runnable tutorial, use the documented starting

@@ -36,10 +36,8 @@ checked, portability depends on the selected providers, and the raw errors stay 
 handlers, namespaces, and higher-order providers, one or two sentences each with its Concepts page
 and no code, so a first-time reader meets only the constructs the five features need. A table maps
 each problem in [claims.md](../../communication-strategy/claims.md#the-problems-cgp-removes) to the
-Concepts page that answers it, and the page ends with when a plain trait is enough and where to go
-next. The [Overview guide](../writing-guides/orientation.md#the-overview) now replaces that closing
-cost section with one sentence linking the front page's cost section, which the page owes at its
-next revision.
+Concepts page that answers it, and the page ends with where to go next, whose last item links
+*Modularity Hierarchy* and the front page's cost section for a reader deciding whether CGP fits.
 
 ## How it relates to the knowledge base
 
