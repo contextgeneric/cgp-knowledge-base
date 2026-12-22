@@ -7,8 +7,7 @@ account of what the proof of concept does not do. The project with measured sear
 
 - **URL** — <https://contextgeneric.dev/docs/projects/hypershell/>
 - **Source** —
-  [docs/projects/hypershell/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/projects/hypershell),
-  published with the v0.8.0 release
+  [docs/projects/hypershell/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/projects/hypershell)
 - **Ports** — [projects/hypershell/](../../projects/hypershell/README.md)
 - **Repository** — [`hypershell`](https://github.com/contextgeneric/hypershell), documented on its
   `main` branch, the 0.2.0 code built on `HypershellNamespace`
@@ -22,11 +21,9 @@ account of what the proof of concept does not do. The project with measured sear
 
 ## What is written
 
-Twenty-one Hypershell pages and the section index, all those nothing blocks. The site build passes
-with them.
+Twenty-one Hypershell pages and the section index.
 
-- **Section and project** — `docs/projects/index.md`, the section index, which the cgp-serde and
-  cgp-examples entries and rows have since joined, and `hypershell/index.md`.
+- **Section and project** — `docs/projects/index.md`, the section index, and `hypershell/index.md`.
 - **Examples** — the index and `hello`, `hello-name`, `http-checksum-cli`, `http-checksum-client`,
   `http-checksum-native`, `nix-manual`, `save-webpage`, `github-issues`, `rust-playground`,
   `bluesky`, and `bluesky-websocket`.
@@ -37,14 +34,13 @@ with them.
 
 A revision must respect these facts:
 
-- **Runs and diagnostics were reproduced where they could be.** `hello` and `hello_name` were built and
-  run offline and printed what the records say. Every diagnostic the pages quote, and every fix they
-  recommend, was re-run in a probe crate against the local checkout. The network examples were not
-  re-run, so their pages describe what they print from the records without quoting uncaptured output;
-  `rust-playground` says it was not run, since running it publishes a public gist.
+- **Runs and diagnostics were reproduced where they could be.** `hello` and `hello_name` were built
+  and run offline and printed what the records say. Every diagnostic the pages quote, and every fix
+  they recommend, was re-run in a probe crate against the local checkout. The network examples were
+  not re-run, so their pages describe what they print from the records without quoting uncaptured
+  output; `rust-playground` says it was not run, since running it publishes a public gist.
 - **The diagnostics come from `cargo-cgp` built from source**, which is the v0.1.0 release the site
-  documents, per the base's [rule on versions](../../AGENTS.md#document-official-versions);
-  re-check them against the tagged release.
+  documents, per the base's [rule on versions](../../AGENTS.md#document-official-versions).
 - **The *Try a change* results** are recorded in the example records for `hello_name`,
   `http_checksum_native`, and `bluesky_websocket`.
 - **Source links point at `main`**, which holds the namespace-based code the pages describe.
@@ -55,17 +51,16 @@ A revision must respect these facts:
 
 ## What it covers
 
-Hypershell shows that CGP's wiring is a general mechanism rather than a dependency-injection device: a
-pipeline such as `curl | sha256sum | cut` is a Rust type, each piece of syntax is an empty struct, and
-the context that runs the program is its interpreter. Its examples are the site's best material on
-type-level DSLs, namespaces that assemble a library, dispatch on a handler's input, and extending a
-language without touching its crates.
+Hypershell shows that CGP's wiring is a general mechanism rather than a dependency-injection device:
+a pipeline such as `curl | sha256sum | cut` is a Rust type, each piece of syntax is an empty struct,
+and the context that runs the program is its interpreter. Its examples are the site's best material
+on type-level DSLs, namespaces that assemble a library, dispatch on a handler's input, and extending
+a language without touching its crates.
 
 The section serves the type-system reader and the evaluator most. It also answers the one query
-cluster in
-[seo.md](../seo.md#one-page-per-question)
-with a page planned: the index is written to be the page *rust dsl* lands on, and the comparison with
-shell scripts for the *shell scripting vs rust* queries.
+cluster in [seo.md](../seo.md#one-page-per-question) with a page planned: the index is written to be
+the page *rust dsl* lands on, and the comparison with shell scripts for the *shell scripting vs
+rust* queries.
 
 The index says on its first screen that Hypershell is an experimental proof of concept, not a shell
 replacement, as the project says of itself, and that its largest programs need nightly Rust with the
@@ -84,22 +79,22 @@ architecture pages, 3 guides, roughly 75 reference pages, a comparison, and the 
 
 These quote providers in the explicit form, so they wait on the code prerequisites:
 
-- `examples/parallel-compare` — two sub-pipelines run concurrently and compared. The pattern: control
-  syntax whose provider calls back into the context to run its operands.
+- `examples/parallel-compare` — two sub-pipelines run concurrently and compared. The pattern:
+  control syntax whose provider calls back into the context to run its operands.
 - `examples/compare-and-branch` — a comparison driving `If`. It has no confirmed run, so its record
   needs one first.
 - `architecture/interpretation`, which quotes a provider in full, and `architecture/error-handling`.
 - `guides/extending-the-language`.
 
-The examples library's `Compare` and `If`, its two extension namespaces, and the checksum bundle they
-route are explained on the example pages that use them, not in the reference, since they live in the
-unpublished examples crate.
+The examples library's `Compare` and `If`, its two extension namespaces, and the checksum bundle
+they route are explained on the example pages that use them, not in the reference, since they live
+in the unpublished examples crate.
 
 ### Reference
 
 One page per construct, split from the nine family documents in
-[reference/](../../projects/hypershell/reference/README.md) and grouped by kind. A syntax type and its
-interpreting provider share the syntax type's page; the method markers are documented on the
+[reference/](../../projects/hypershell/reference/README.md) and grouped by kind. A syntax type and
+its interpreting provider share the syntax type's page; the method markers are documented on the
 `CanExtractMethodArg` page; each error or detail type is documented on the page of the syntax that
 raises it; and the reference index's lookup table routes every folded name. Enumerate against the
 source when porting. The groups and their approximate sizes:
@@ -116,15 +111,15 @@ source when porting. The groups and their approximate sizes:
   command, URL, and HTTP-method type components, the command and request-builder updaters, and
   `HasReqwestClient`.
 - **`reference/providers/`, about 16 pages** — the providers a wiring names directly: `Call`,
-  `BoxHandler`, `ReturnInput`, the layered extractors, `StreamToBody`, the two input dispatchers, and
-  the adapters that interpret no syntax of their own.
+  `BoxHandler`, `ReturnInput`, the layered extractors, `StreamToBody`, the two input dispatchers,
+  and the adapters that interpret no syntax of their own.
 - **`reference/namespace/`, 9 pages** — `HypershellNamespace` with its full route table,
   `HypershellErrorHandler`, the contexts `HypershellCli` and `HypershellHttp`, and the five backend
   bundles.
-- **`reference/types/`, 6 pages** — the three stream wrappers, `ChildOutputStream`, and the list maps
-  `WrapCall` and `WrapStaticArg`.
-- **`reference/hypershell_macro.md`** — the `hypershell!` macro's rewriting rules and its edges, with
-  the desugared type as its *Under the hood*.
+- **`reference/types/`, 6 pages** — the three stream wrappers, `ChildOutputStream`, and the list
+  maps `WrapCall` and `WrapStaticArg`.
+- **`reference/hypershell_macro.md`** — the `hypershell!` macro's rewriting rules and its edges,
+  with the desugared type as its *Under the hood*.
 
 The prelude is a re-export module, not a construct, so the index documents what it brings into scope
 and the lookup table routes each re-exported name. A provider or syntax that `HypershellNamespace`
@@ -154,9 +149,9 @@ provider. Each is recorded in the project's
   probe confirmed that `open` accepts its bounded generic key.
 - **Drop the six `#[derive_delegate(UseDelegate<…>)]` attributes** on the extractor and updater
   components, accepting the breakage for a downstream user who still builds `UseDelegate` tables.
-- **Worth doing, not blocking**: name `ExtractArgs` in its own tail bound, as the other list providers
-  do, so its page can describe direct recursion; and remove the `ReturnInput` that duplicates CGP's,
-  so the reference does not document two constructs with one name.
+- **Worth doing, not blocking**: name `ExtractArgs` in its own tail bound, as the other list
+  providers do, so its page can describe direct recursion; and remove the `ReturnInput` that
+  duplicates CGP's, so the reference does not document two constructs with one name.
 
 ### Knowledge-base prerequisites
 
@@ -175,14 +170,14 @@ The pages' source links read the repository's `main`, which holds the code the p
 
 ## The source post
 
-[Hypershell: a type-level DSL for shell-scripting](../blog/hypershell-release.md) carries a notice at
-its top linking the section, and every Hypershell example page links the post back, at its section for
-that program where it has one. The post otherwise stays as it is, including its CGP primer and
-preset-based code; its record lists what has drifted.
+[Hypershell: a type-level DSL for shell-scripting](../blog/hypershell-release.md) carries a notice
+at its top linking the section, and every Hypershell example page links the post back, at its
+section for that program where it has one. The post otherwise stays as it is, including its CGP
+primer and preset-based code; its record lists what has drifted.
 
 ## Maintaining it
 
-- **The one-line context stays near the top of the index**, rather than moving into the assembly page
-  as the section grows.
+- **The one-line context stays near the top of the index**, rather than moving into the assembly
+  page as the section grows.
 - **The limitations page and the comparison keep the costs** the announcement post was candid about:
   the toolchain, the compile-time work, and the long diagnostics, stated as the design's limits.

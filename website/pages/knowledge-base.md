@@ -12,8 +12,7 @@ is written from it, and how to direct an agent to use it.
   `AGENTS.md` files for the workflows
 - **Status:** Current
 - **How it was made:** all four pages were written by an agent, level one of the four in
-  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md); the author has read the process
-  page and none of the other three
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md)
 
 ## The pages' job
 
@@ -94,3 +93,11 @@ knows the goal and needs the steps:
   fares](../../communication-strategy/readers.md#keeping-the-model-observed).
 - **Revisit the pages when the base changes:** a top-level section or an entry file, a path the
   using page names, the process or its review arrangement, or the contribution policy.
+
+## What is owed
+
+- The process page says that agents read `summary.md` before a task, which a website task no longer
+  does.
+- The process page and the index say that every kind of website page has a writing guide. A page
+  that is the only one of its kind has a specification in its record instead.
+- The contributing page's list of `AGENTS.md` files leaves out `cgp-crates`.

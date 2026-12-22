@@ -82,8 +82,7 @@ The rule's edges:
   belongs to.
 
 Enumerate each group against the source when its pages change, rather than trusting a stub's title,
-and update the counts in [pages/reference.md](../pages/reference.md) and
-[information-architecture.md](../information-architecture.md) in the same change.
+and update the counts in [pages/reference.md](../pages/reference.md) in the same change.
 
 When a written page is split, change every link into it, in `docs/reference/` and in the Concepts,
 which use another link form, and split its `example-code` file with it.
@@ -168,8 +167,8 @@ job out. Sidebar labels are plain text, so they carry no backticks.
 
 **Headings and admonitions:**
 
-- **Anchors come from heading text,** because the MDX setup rejects `{#custom-id}`, so a linked
-  heading cannot be reworded freely.
+- **Anchors come from heading text,** so rewording a linked heading breaks its links, unless
+  `{#old-anchor}` after the text keeps the earlier anchor.
 - **An admonition's title is a heading on its own line:** `:::info`, a blank line, then
   `### Still being written`. On this installation `:::info Still being written` is not a directive
   and renders as three plain paragraphs without a build error. The bracket form

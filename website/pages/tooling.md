@@ -47,9 +47,10 @@ A tool's category has these pages, in the reader's order:
 - **Troubleshooting:** an index from the distinctive fragment of a message to its section, then one
   section per failure, quoting the exact text, ordered by how often a reader meets it.
 - **Error codes:** every code under a heading of its own, with the message, the meaning, the fix,
-  and the section of the [compile-errors page](compile-errors.md) for its class. That page starts
-  from the mistake, and this one from what the tool printed, so each links the other.
-- **Command reference:** every command, option, and environment variable.
+  and a link to the page that explains its class, usually a section of the [compile-errors
+  page](compile-errors.md). That page starts from the mistake, and this one from what the tool
+  printed, so each links the other.
+- **Command reference:** every command, option, environment variable, file, and exit status.
 
 ## What to keep
 
@@ -104,4 +105,7 @@ A tool's category has these pages, in the reader's order:
 
 ## What is owed
 
-- **How VS Code shows the error in its window is unverified.**
+- How VS Code shows the error in its window is unverified, which the editor page says.
+- The pages describe v0.1.0. The error-codes page lacks the codes that
+  [error-code.md](../../cargo-cgp/error-code.md) has gained since, and still has `CGP-E061`, which
+  that catalog reserves. The quoted output names the earlier pinned nightly.

@@ -10,7 +10,7 @@ directions apart.
   [claims.md](../../communication-strategy/claims.md#the-agent-skill) for what the skill helps with
 - **Status:** Current
 - **How it was made:** written by an agent, level one of the four in
-  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md); not yet read by the author
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md)
 
 ## The page's job
 

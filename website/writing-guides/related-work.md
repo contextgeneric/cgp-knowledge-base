@@ -6,8 +6,7 @@ or reflection. It maps CGP into that reader's vocabulary, shows the two side by 
 what each costs, and says plainly where the reader's own tool is the better choice. Each page is
 written from an internal [related-work](../../related-work/README.md) comparison.
 
-- **Where they live**: `docs/comparisons/`, a top-level category labelled **Comparisons**, after
-  Tooling in the sidebar
+- **Where they live**: `docs/comparisons/`, a top-level category labelled **Comparisons**
 - **Voice**: project voice, per
   [voice.md](../../communication-strategy/voice.md)
 - **Derived from**: [related-work/](../../related-work/README.md), one internal document per page,
@@ -134,10 +133,9 @@ rule](../../communication-strategy/evidence.md).
 
 ## Code and verification
 
-CGP code goes in the website's `example-code` crate, at `tests/comparisons/<page>.rs`, one file per
-page and one module per heading, per the crate's [conventions](../site.md#the-example-code-crate),
-with `tests/comparisons_tests.rs` as the section's entry point. A snippet shown as rejected by Rust,
-such as overlapping impls failing with `E0119`, is a `trybuild` compile-fail fixture under
+CGP code goes in the website's `example-code` crate, at `tests/comparisons/<page>.rs`, under the
+crate's [conventions](../site.md#the-example-code-crate). A snippet shown as rejected by Rust, such
+as overlapping impls failing with `E0119`, is a `trybuild` compile-fail fixture under
 `tests/compile_fail/comparisons/`. Every wired context carries a `check_components!` assertion. Draw
 CGP snippets from the internal document, which takes them from
 [examples/](../../examples/README.md), in the modern idioms the [guides](../../cgp/guides/README.md)

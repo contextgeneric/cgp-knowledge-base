@@ -11,7 +11,10 @@ it is almost free of the syntax drift that dates the release notes.
   [PDF of the deck](https://contextgeneric.dev/blog/rustlab-2025-coherence/cgp-rustlab-2025-slides.pdf)
 - **Recording**: <https://www.youtube.com/watch?v=gXIfP-W9074>
 - **Status**: Historical
-- **Notice**: a note at the top of the post, written on the website's `v0.8.0` branch, links the [cgp-serde pages](https://contextgeneric.dev/docs/projects/cgp-serde/), including the two-application demo the talk ran live, and the *Coherence* Concepts page; it is the sanctioned edit in [../AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#blog-posts) and changes no claim
+- **Notice**: a note at the top links the [cgp-serde
+  pages](https://contextgeneric.dev/docs/projects/cgp-serde/), whose two-application demo the talk
+  ran live, and the *Bypassing coherence* Concepts page, as [the
+  blueprint](../projects/README.md#notices-on-the-source-posts) describes
 
 ## What it covers
 
@@ -19,17 +22,17 @@ Three movements, a template for the next talk: build the problem, exhaust the wo
 present the answer.
 
 - **Why coherence exists:** traits and generics give Rust dependency injection, since an impl can
-  require `where Name: Display` and the compiler resolves it and every transitive dependency by global
-  lookup; soundness needs every lookup to find the same implementation, hence the overlap and orphan
-  rules. The **hash table problem** makes it concrete: a blanket `Hash` for `T: Display` conflicts with
-  `Hash for u32`, and "prefer the specialized impl" fails because generic code can bind the blanket
-  impl through a bound that never mentions `Hash`, through an arbitrarily deep chain of callers. This
-  is the best available explanation of why specialization does not solve the problem, and belongs in
-  any piece that must justify coherence before working around it.
+  require `where Name: Display` and the compiler resolves it and every transitive dependency by
+  global lookup; soundness needs every lookup to find the same implementation, hence the overlap and
+  orphan rules. The **hash table problem** makes it concrete: a blanket `Hash` for `T: Display`
+  conflicts with `Hash for u32`, and "prefer the specialized impl" fails because generic code can
+  bind the blanket impl through a bound that never mentions `Hash`, through an arbitrarily deep
+  chain of callers. This is the best available explanation of why specialization does not solve the
+  problem, and belongs in any piece that must justify coherence before working around it.
 - **The workarounds:** specialization is unstable, has soundness problems, and even stabilized would
-  not permit equally general overlapping impls or touch the orphan rule. Serde's `remote` derive works
-  but needs each library's own proc macro. Generalizing it, a **provider trait** classifies the ad-hoc
-  `serialize` functions and moves `Self` to a parameter, so the `Self` position names an
+  not permit equally general overlapping impls or touch the orphan rule. Serde's `remote` derive
+  works but needs each library's own proc macro. Generalizing it, a **provider trait** classifies
+  the ad-hoc `serialize` functions and moves `Self` to a parameter, so the `Self` position names an
   implementation; higher-order providers compose them, and passing them implicitly connects to the
   [context-and-capabilities](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/)
   proposal. The pivot slide's thesis: *when writing implementations we want no coherence, and when
@@ -66,17 +69,15 @@ present the answer.
 
 Very little: the talk's few snippets are mostly *vanilla* Rust illustrating the problem.
 
-- **The `cgp-serde` wiring uses `UseDelegate` with a nested table**, the legacy dispatch form; the
-  idiom is the `open` statement of
-  [`delegate_components!`](../../cgp/reference/macros/delegate_components.md), per
-  [dispatching-per-type](../../cgp/guides/dispatching-per-type.md).
+- **The `cgp-serde` wiring uses `UseDelegate`,** one of the [shared
+  changes](README.md#reading-the-drift-at-a-glance).
 - **The debugging advice recommends LLMs.** Slide 63 names large language models as the practical
   way to decipher CGP's errors, with compiler changes needed long term.
   [`cargo-cgp`](../../cargo-cgp/README.md) had not been released; it is now the first thing to reach
   for, and a restaging should say so.
 - **CGP is described as "a modular programming paradigm."** That framing is retired;
-  [messaging.md](../../communication-strategy/messaging.md) fixes the line as "a language extension for
-  Rust, with pluggable trait implementations at compile-time."
+  [messaging.md](../../communication-strategy/messaging.md) fixes the line as "a language extension
+  for Rust, with pluggable trait implementations at compile-time."
 
 ## Maintaining it
 

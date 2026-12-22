@@ -70,7 +70,9 @@ records.
 
 `onBrokenLinks` and `onBrokenAnchors` are both `throw`. A dangling link or heading anchor fails the
 build, so a change that renames or moves a page or heading fixes every reference in the same change.
-The MDX setup rejects `{#custom-id}`, so anchors always come from heading text.
+A heading takes its anchor from its text. In a `.md` page, `{#old-anchor}` after the text keeps an
+earlier anchor when the heading is reworded, as several Concepts and Comparisons headings do. An
+`.mdx` page rejects that form.
 
 ## Branches
 
@@ -87,11 +89,7 @@ implicit parameters. Nothing under it is routed or built; its conclusions belong
 ## The example-code crate
 
 `example-code/` is a test-only Rust crate that compiles the code the site shows; it is not part of
-the site. Docusaurus never sees it and no page links it. Its code lives under `tests/` as one
-integration-test binary per `docs/` section (`tests/concepts_tests.rs` pulls in the module tree
-`tests/concepts/`), one file per page in `snake_case` (`docs/concepts/coherence.md` against
-[`tests/concepts/coherence.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/concepts/coherence.rs)),
-and one module per page heading in the page's order. A page that shows no code gets no file.
+the site. Docusaurus never sees it and no page links it. It holds one test file per page.
 `cargo test` in that directory is the check; `cargo test --no-run` is the fast half, since
 `cargo check` skips integration tests.
 

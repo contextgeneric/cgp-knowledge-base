@@ -4,9 +4,9 @@ A release-notes page lists everything one official release changed that a user c
 upgrader what to do about it. It is the site's one dated docs page: written for its release,
 published with it, and not edited afterwards into agreement with later releases.
 
-- **Where they live**: `docs/release-notes/`, the Release notes category after Resources, with one
-  sub-category per artifact, `cgp/`, `cargo-cgp/`, `cgp-serde/`, and `hypershell/`, and one page
-  per release in each, recorded in [pages/release-notes.md](../pages/release-notes.md)
+- **Where they live**: `docs/release-notes/`, the Release notes category, with one sub-category per
+  artifact, `cgp/`, `cargo-cgp/`, `cgp-serde/`, and `hypershell/`, and one page per release in each,
+  recorded in [pages/release-notes.md](../pages/release-notes.md)
 - **Voice**: project voice, per
   [voice.md](../../communication-strategy/voice.md)
 - **Style**: point-first, the one page kind that names it, because a reader scans the page for the
@@ -98,9 +98,8 @@ Every page has the parts below, in this order, and leaves out a section with not
     artifact, which for `cgp` is the crate, so the rule against naming CGP in a title does not
     apply.
   - `sidebar_label`: the bare version, and `sidebar_position` as above.
-  - `description`: the release's two or three main changes, within about 155 characters, with
-    apostrophes escaped as the reference guide's
-    [conventions](reference.md#page-conventions) give.
+  - `description`: the release's two or three main changes, under [the description
+    rules](../seo.md#titles-and-descriptions).
   - `slug`: the version with its dots, such as `v0.8.0`.
 - **The heading and the opening**: the `#` heading names the artifact and version. The first
   sentence names Context-Generic Programming, linked to the Introduction, beside a plain
@@ -149,10 +148,8 @@ inline only, because `example-code` builds against the current `cgp`.
 
 - **The naming rule**: Context-Generic Programming once, in the opening, per
   [messaging.md](../../communication-strategy/messaging.md#the-naming-rule).
-- **The title and description levers**, per
-  [seo.md](../seo.md#titles-and-descriptions):
-  the artifact and version first, under about 60 characters, and a description written for this
-  page rather than a template.
+- **The title and description rules** in [seo.md](../seo.md#titles-and-descriptions), with the
+  artifact and version first.
 - **Every breaking change**: each removal-ledger row in which this release removes or renames
   something an earlier release shipped appears under *Breaking changes*. A reader who learns of a
   removal from a compiler error has been let down at the highest cost in trust.

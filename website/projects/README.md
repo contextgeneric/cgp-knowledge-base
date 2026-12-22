@@ -5,8 +5,8 @@ This directory holds the blueprint for the website's **Projects** section, which
 per project, with each project's example programs expanded into short tutorials. Part of it is
 published; each project's plan below says which pages.
 
-- **Location** — `https://contextgeneric.dev/docs/projects/`, a
-  `Projects` category between Comparisons and Resources in the sidebar
+- **Location** — `https://contextgeneric.dev/docs/projects/`, where the [site
+  plan](../information-architecture.md#navigation-and-sidebar-order) places it in the sidebar
 - **Derived from** — [projects/](../../projects/README.md), which stays the source of truth
 - **Page-type spec** — [../writing-guides/project.md](../writing-guides/project.md), which holds the
   page kinds, the mapping from internal document to page, and the rules every page follows; read it
@@ -14,21 +14,12 @@ published; each project's plan below says which pages.
 - **Status** — Draft: the section index and parts of cgp-examples, Hypershell, and cgp-serde
   are written, each listed in its plan's *What is written*; the error backends are planned
 
-## What the section replaces
-
-The section supersedes three deep dives planned when each project's announcement post was its only
-detailed account: Hypershell, extensible data types, and cgp-serde. The project sections now carry
-each project's design, reference, guides, examples, and defects, verified against its source, so
-porting them replaces converting the posts. The extensible data types material lives in the
-`builder` and `expression` crates of cgp-examples and in the *Extensible records* and *Extensible
-variants* Concepts pages.
-
 ## The section index
 
 `docs/projects/index.md` is hand-written and does two jobs:
 
-- **It introduces the projects honestly**: which are libraries a reader could depend on and which
-  are demonstrations, and that the two libraries are proofs of concept.
+- **It introduces the projects**: which are libraries a reader could depend on and which are
+  demonstrations, and that the two libraries are proofs of concept.
 - **It carries a pattern-finding table**, the public form of
   [constructs.md](../../projects/cgp-examples/constructs.md) widened to every project, which routes
   a reader who knows an idea to the example page that shows it. A row is added with each example
@@ -66,12 +57,12 @@ Each plan says which of these gates apply to it:
 
 ## Ordering
 
-The written pages are published; the rest land later. The remaining work is the largest
-discretionary body left. Its order:
+The pages still to write come in this order:
 
 1. **The rest of cgp-examples**: `builder`, `transfer`, and `greet`.
 2. **Hypershell's blocked pages, once its code prerequisites land.** It is the one project with
-   measured search demand, per [seo.md](../seo.md).
+   measured search demand, per [the search
+   findings](../seo-findings.md#clusters-that-could-justify-a-page).
 3. **cgp-serde's blocked pages, once its code prerequisites land.**
 4. **The error backends**, which can move earlier, since nothing blocks them past the release.
 

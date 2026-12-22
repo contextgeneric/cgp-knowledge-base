@@ -7,18 +7,16 @@ build, the branches, the `example-code` crate, and the navigation, are in [site.
 
 Pages recorded elsewhere:
 
-- **Blog posts:** one record each under [blog/](../blog/README.md).
+- **Blog posts:** under [blog/](../blog/README.md), where one record may cover several posts.
 - **Tutorial series:** one record each under [tutorials/](../tutorials/README.md).
-- **Projects** ([docs/projects/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/projects),
-  position 9): ported from the base's [projects/](../../projects/README.md) sections, with the
-  blueprint and one plan per project under [projects/](../projects/README.md) and the page type in
-  [writing-guides/project.md](../writing-guides/project.md). Draft: the index, 21 Hypershell pages,
-  49 cgp-serde pages, and 14 cgp-examples pages are published; the error backends are planned.
+- **Projects:** the blueprint and one plan per project under [projects/](../projects/README.md),
+  each of which lists its written pages.
 
 ## Standalone pages
 
 - [front-page.md](front-page.md): the front page, its hero, code band, and five-section essay.
-- [introduction.md](introduction.md): the docs root, which defines CGP briefly and routes by question.
+- [introduction.md](introduction.md): the docs root, which defines CGP briefly and routes by
+  question.
 - [quickstart.md](quickstart.md): the install, one program, and its output.
 - [overview.md](overview.md): the feature tour with compiled examples and the problems table.
 - [resources.md](resources.md): the Resources section's index, its Videos page, and its Community
@@ -30,7 +28,8 @@ Pages recorded elsewhere:
 - [concepts.md](concepts.md): the explanation tier, with an entry for each page and the
   specifications of three.
 - [comparisons.md](comparisons.md): twelve pages placing CGP among related ideas.
-- [reference.md](reference.md): the construct reference, its groups, mapping, and port conventions.
+- [reference.md](reference.md): the construct reference, its groups, and the map from each internal
+  document to its pages.
 - [compile-errors.md](compile-errors.md): the reference's consolidated error page and code tables.
 - [glossary.md](glossary.md): the reference's term lookup and its linking rules.
 - [tooling.md](tooling.md): the Tooling section, with `cargo-cgp`'s nine pages.

@@ -18,12 +18,12 @@ context*. The site glosses its vocabulary wherever it uses it, and the glossary 
 definition that those pages link.
 
 Each entry is a definition and a route, never an explanation: a heading, one or two sentences, then
-a line of two or three links. An entry that explains *why* becomes a worse copy of a Concepts page.
+a line of one to three links. An entry that explains *why* becomes a worse copy of a Concepts page.
 The three sections differ in what an entry owes:
 
 - **CGP terms** copy the gloss that vocabulary.md gives. They link the Concepts page that argues the
   idea, and the reference page of the construct that expresses it.
-- **Rust terms** take one sentence and link the destination in the [external documentation
+- **Rust terms** take one or two sentences and link the destination in the [external documentation
   table](../writing-guides/reference.md#linking). A consequence for CGP is a clause and a link.
 - **Related concepts** use the words of the term's own community, and link the [comparison
   page](comparisons.md) and the term's canonical page from that page's Sources. A term has an entry
@@ -60,5 +60,8 @@ The three sections differ in what an entry owes:
 
 ## What is owed
 
-- The *Provider* entry does not mention a provider's value form, `AsDyn`, and the page has no entry
+- The *provider* entry does not mention a provider's value form, `AsDyn`, and the page has no entry
   for *magic method*, both of which vocabulary.md defines.
+- The *blanket trait* entry leaves out `#[cgp_module]`.
+- The *marker type*, *static dispatch*, *vtable*, and *wiring* entries say that every wired call is
+  direct and that no provider is instantiated. A component wired to `UseDyn` is the exception.

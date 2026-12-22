@@ -42,8 +42,8 @@ Length follows the depth the main explanation needs, not the number of release e
 
 The title names the news in plain words: `CGP vX.Y.Z - <the main improvement>`, or a short set of
 independent improvements when those form the opening, matching what readers meet first. "CGP v0.8.0
-released" names no improvement. A search result shows roughly the first sixty characters, so the
-improvement must fit inside them, per [seo.md](../seo.md#titles-and-descriptions).
+released" names no improvement. The improvement must fit in what a search result shows, per
+[seo.md](../seo.md#titles-and-descriptions).
 
 ## The shape
 
@@ -51,11 +51,9 @@ The parts below build the announcement. Short tooling and documentation sections
 main problem-and-solution walkthrough. Only the front matter and the discussion links are
 mechanical.
 
-- **Front matter**: `slug` (always, or Docusaurus publishes under a dated path),
-  `authors: [soares]`, `tags: [release]`, and a written `description` saying what the release is
-  for, since a derived one is cut from the first source line. A post that is also a deep dive
-  carries `deepdive` too. The tag set and other conventions are in
-  [blog/README.md](../blog/README.md).
+- **Front matter**: `tags: [release]`, with `deepdive` for a post that is also one, and a
+  `description` that says what the release is for. The other fields follow the [publication
+  conventions](../blog/README.md#publication-conventions).
 - **The opening and the truncate marker**: two or three sentences saying what shipped and what the
   reader gains, leading with the payoff, then `<!--truncate-->`. The excerpt shows on the blog index
   and in previews, so it stands alone; Docusaurus warns on a post without the marker.

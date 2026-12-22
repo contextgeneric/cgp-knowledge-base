@@ -79,9 +79,8 @@ order:
 3. **The wiring table** as a compile-time lookup, then one call traced through the
    `DelegateComponent` entry and both generated blanket impls. *Type-level tables* explains how a
    trait works as a table.
-4. **Why static wiring costs nothing at runtime:** no vtable, no container, and nothing in the
-   binary for an unused provider. A component wired to `UseDyn`, whose calls go through a vtable, is
-   the exception.
+4. **Why static wiring costs nothing at runtime:** no vtable, no container, and no provider lookup.
+   A component wired to `UseDyn`, whose calls go through a vtable, is the exception.
 5. **That wiring is lazy,** briefly, which is why a check exists.
 
 A revision keeps these properties:
@@ -91,8 +90,8 @@ A revision keeps these properties:
   that stands for an application, described without the qualifiers.
 - **It separates two meanings of `Self`:** the context inside `#[cgp_impl]`, and the provider in a
   raw provider impl, with the exception for a provider's own associated types and constants.
-- **It shows a multi-item component,** and `fetch_profile_picture` as a generic caller bounded only
-  by the consumer trait.
+- **It says that a component may hold several items,** and shows `fetch_profile_picture` as a
+  generic caller bounded only by the consumer trait.
 - **Its conditions:** a direct and a wired implementation of one consumer trait cannot coexist for a
   context, and the simplified providers keep the context bounds of the rejected blanket impls.
 - **It names the `IsProviderFor` bound once,** and links *Checking your wiring*, the one page that
@@ -244,3 +243,20 @@ expose their types. The traits/values/types and type-choice sections keep their 
   document change together, under the [synchronization
   rule](../../AGENTS.md#the-synchronization-rule).
 - **Keep the heading anchors,** which other pages link.
+- **Keep an explicit heading id,** such as `{#two-things-called-usetype}`, when rewording its
+  heading. It holds the anchor that older links use.
+
+## What is owed
+
+- *Bypassing coherence* opens its cost section on wiring that must be read and maintained, which is
+  a cost of CGP in general.
+- *Consumer and provider traits* says that every wired call is static, without the exception for a
+  component wired to `UseDyn`.
+- *Modularity Hierarchy* does not say that most CGP code has the application shape. Its rows for an
+  enum and for `dyn Trait` predate `#[derive_dispatch]` and `#[derive_dyn]`, which
+  [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) now weighs.
+- *Implicit arguments* says that an owned argument clones its field. It copies the field in v0.9.0,
+  and `CloneField` clones it.
+- *Modular error handling* raises and wraps by hand, without `#[handle_error]`, and *Extensible
+  records* and *Dispatching* do not cover builder functions or `UseDispatch`.
+- *Monadic handlers* and *Dispatching* use the monads' v0.8.0 names, such as `ErrMonadic`.

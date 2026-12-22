@@ -17,8 +17,9 @@ The guidance prevents these failures:
 
 - **An unsupported claim,** which damages trust.
 - **Fluent prose full of vague praise,** which loses the author's voice.
-- **A piece that fails to give the reader a reason to care,** which readers see and pass over. The website's
-  [search data](../website/seo.md) shows this one: the site is shown in results more than it is chosen.
+- **A piece that fails to give the reader a reason to care,** which readers see and pass over. The
+  website's [search data](../website/seo-findings.md) shows this one: the site is shown in results
+  more than it is chosen.
 - **A piece that argues against itself,** by repeating that CGP is not always needed, or young, or
   hard to learn, where the reader did not ask.
   [messaging.md](messaging.md#when-a-downside-is-directly-related) says when a downside belongs.

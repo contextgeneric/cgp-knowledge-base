@@ -11,8 +11,7 @@ page that explains it.
   [profile-picture example](../../examples/profile-picture.md) for the scenario
 - **Status:** Current
 - **How it was made:** written by an agent from this base, level one of the four in
-  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md); flagged for the author's read
-  before publication
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md)
 
 ## The page's job
 
