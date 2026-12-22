@@ -115,9 +115,9 @@ dispatch](../related-work/dynamic-dispatch.md).
 **Framework, library, and tooling authors** may need generic operations over fields and variants.
 Lead with a verified structural operation and state that participating types must expose their
 shape, usually through derives. Explain the compile-time representation and the runtime work the
-operation still performs. Address diagnostic quality, compile time, and generated code size. Use
-[reflection](../related-work/reflection.md) for the limits of that comparison rather than presenting
-CGP as arbitrary runtime introspection.
+operation still performs. Answer questions about diagnostics, compile time, or generated code size
+when they raise them. Use [reflection](../related-work/reflection.md) for the limits of that
+comparison rather than presenting CGP as arbitrary runtime introspection.
 
 Library authors also need to understand what consumers must learn. Show how a reusable provider can
 hide implementation dependencies while its public interface remains ordinary Rust. Do not promise

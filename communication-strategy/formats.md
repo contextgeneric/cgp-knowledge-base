@@ -24,8 +24,10 @@ Settle these choices before drafting:
 
 ## The link-aggregator launch post
 
-Write a short, author-voiced introduction that gives unfamiliar readers a reason to look at the code. Use
-"pluggable trait implementations for Rust, at compile-time" in the title rather than the paradigm name.
+Write a short, author-voiced introduction that gives unfamiliar readers a reason to look at the
+code. Title a piece on the overlap pitch with "pluggable trait implementations for Rust, at
+compile-time", and one on the application pitch with the result its code shows. Keep the paradigm
+name out of either title.
 
 Open with the payoff and a runnable example or a clearly labeled before-and-after, link deeper material rather than
 reproducing it, and end on the Quickstart or a runnable example. Answer substantive questions in the discussion from
@@ -82,10 +84,11 @@ and recording when available, so readers can search and follow the explanation w
 
 ## The social post
 
-Give a social post or thread one striking result and one link to the full explanation. Open with the payoff, with
-the Rust constraint in one clause, in familiar Rust terms, and introduce CGP's terminology only when it explains the
-result. Use the [confident claims](messaging.md#the-confident-claims) and [the pitch at three
-lengths](messaging.md#the-pitch-at-three-lengths), and end on a confident call to action.
+Give a social post or thread one striking result and one link to the full explanation. Open with the
+payoff, with the problem in one clause, in familiar Rust terms, and introduce CGP's terminology only
+when it explains the result. Use the [confident claims](messaging.md#the-confident-claims) and [the
+pitch at three lengths](messaging.md#the-pitch-at-three-lengths), and end on a confident call to
+action.
 
 ## The comparison or positioning piece
 

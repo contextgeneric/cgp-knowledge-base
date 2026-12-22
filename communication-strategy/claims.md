@@ -327,11 +327,12 @@ it. [evidence.md](evidence.md#cgps-reception) records which objections have come
 
 ## The agent skill
 
-Present CGP's [agent skill](https://github.com/contextgeneric/cgp-skills) as a feature in pieces aimed at
-developers who use coding assistants: it teaches an assistant to read and write CGP, use its vocabulary, read its
-diagnostics, and write wiring, and the reader still reviews the code it writes. Elsewhere, mention it beside the
-learning cost it helps with. Keep it out of the front page's hero, the tag line, the general feature panel, and
-general openings, because a landing page that leads on AI reads to a general Rust audience as chasing attention.
+Present CGP's [agent skill](https://github.com/contextgeneric/cgp-skills) as a feature in pieces
+aimed at developers who use coding assistants: it teaches an assistant to read and write CGP, use
+its vocabulary, read its diagnostics, and write wiring, and the reader still reviews the code it
+writes. On the evaluation pages, mention it beside the learning cost it helps with. Keep it out of
+the front page's hero, the tag line, the general feature panel, and general openings, because a
+landing page that leads on AI reads to a general Rust audience as chasing attention.
 
 Keep agent support separate from AI authorship: help using CGP belongs here, and claims about how CGP is built follow
 [ai-disclosure.md](ai-disclosure.md). The website's "AI" navigation entry labels the section that holds the skill,
