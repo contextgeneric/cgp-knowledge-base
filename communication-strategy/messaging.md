@@ -1,7 +1,7 @@
 # Messaging: the settled message
 
-Present CGP with one tag line, one pitch, and one feature set, and set the tone and the cost statements by the
-surface a piece appears on.
+Present CGP with one tag line, one feature set, and the pitch that suits the reader, and let the
+surface a piece appears on decide its tone and whether it mentions a downside.
 
 Every piece of public writing reads this document and [voice.md](voice.md) before drafting. The other documents
 own the reasoning behind a decision: [claims.md](claims.md) the problems, strengths, objections, and boundary,

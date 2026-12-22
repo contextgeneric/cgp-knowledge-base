@@ -1,7 +1,7 @@
 # Voice: the author, the project, and the register
 
-Write CGP's documentation in the project's voice and its blog posts in the author's, with specific claims,
-enthusiasm about results the piece shows, and limits where the surface asks for them.
+Write CGP's documentation in the project's voice and its blog posts in the author's, with specific
+claims and enthusiasm about results the piece shows.
 
 The author's stated preferences govern the whole section: when another rule conflicts with one, correct that rule.
 [messaging.md](messaging.md) sets the tone and costs for each surface. This document says how the voice carries
@@ -115,9 +115,9 @@ Enthusiasm belongs to results the piece shows, and inflation belongs nowhere:
   "developers love it".
 - **Direct verbs in first-contact copy:** "CGP lets each type choose its implementation" rather than "CGP can be
   useful when contexts need to choose". Keep "can" and "may" where the claim is conditional.
-- **Concrete concessions over reassuring hedges:** where a surface states a cost, "this is more machinery than a
-  plain trait needs" names it, while "the modest learning curve is outweighed by substantial benefits" leaves both
-  sides vague.
+- **Concrete costs over reassuring hedges:** where an evaluation page states a cost, "each wired
+  type needs an entry" names it, while "the modest learning curve is outweighed by substantial
+  benefits" leaves both sides vague.
 
 [messaging.md](messaging.md#the-confident-claims) lists the claims a writer states plainly anywhere.
 

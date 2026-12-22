@@ -1,7 +1,7 @@
 # Evidence: what the community reads, and how CGP has landed
 
-Use published findings and summarized CGP reception to choose useful openings, explain costs, and
-evaluate public writing.
+Use published findings and summarized CGP reception to choose useful openings, answer objections,
+and evaluate public writing.
 
 This document holds the section's external sources for audience claims and communication methods.
 [Related-work](../related-work/README.md) holds the sources for comparisons with other technologies.
@@ -16,10 +16,10 @@ Publication schedules and campaign results are managed outside this repository.
 
 ## Community concerns and rewards
 
-Rust surveys support addressing compilation cost, debugging, and complexity directly. The
-[2025 survey](https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/), published
-in March 2026, collected 7,156 completed responses. Its productivity chart reports slow compilation
-as a big problem for 27.29% and debugging for 19.90% of respondents to that question. Concern about
+Rust surveys show which concerns readers bring: compile times, debugging, and complexity. The [2025
+survey](https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/), published in
+March 2026, collected 7,156 completed responses. Its productivity chart reports slow compilation as
+a big problem for 27.29% and debugging for 19.90% of respondents to that question. Concern about
 complexity was 41.6%, compared with 45.2% in 2024. These findings describe survey respondents, not
 all Rust developers.
 
@@ -176,9 +176,9 @@ the [teaching requirement](readers.md#the-comprehension-barriers) to make the de
 understandable, rather than promising that readers will never need it.
 
 The recorded sample covers posts across the [blog catalog](../website/blog/README.md), including
-releases, deep dives, and the DSL announcement submitted to the same general venues. This breadth
-helps identify recurring objections, but does not make the sample representative. Long-form pieces
-can introduce CGP as well as document it.
+releases, deep dives, and the DSL announcement. This breadth helps identify recurring objections,
+but does not make the sample representative. Long-form pieces can introduce CGP as well as document
+it.
 
 RustLab 2025 provides a delivered talk to reuse. The Florence presentation has a
 [recording](https://www.youtube.com/watch?v=gXIfP-W9074), slides, and a

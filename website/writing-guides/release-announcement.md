@@ -83,15 +83,15 @@ main problem-and-solution walkthrough. Only the front matter and the discussion 
 **Read [voice.md](../../communication-strategy/voice.md) before drafting**;
 these points matter most here:
 
-- **First person, and personal where it is true**: "I want to be transparent about", "here is a little
-  backstory". The Hypershell post's aside about the project's name is the register.
+- **First person, in the voice of the author's draft.** An agent that revises the post keeps that
+  voice, takes no earlier post as a model for it, and asks the author for a story or a motive rather
+  than writing one.
 - **State a limit only where it is directly related**, by the [strategy's
   test](../../communication-strategy/messaging.md#when-a-downside-is-directly-related): a breaking
   change with its replacement, or a shape a new feature rejects that the post's example would lead a
-  reader to try. Mark a rough experiment as one, as the Hypershell post does for compile times.
-  Leave CGP's general downsides out, its maturity included.
-- **Declare the length**: a long post opens with an estimated reading time and a section-by-section
-  preview.
+  reader to try. Mark a rough experiment as one. Leave CGP's general downsides out, its maturity
+  included.
+- **Declare the scope**: a long post says near its start what it covers.
 - **Enthusiasm attaches to sharing and to the results the post shows.** "I am thrilled to introduce"
   and "namespaces make the wiring table short again", beside the before and after, are fine;
   "blazingly fast" and "incredibly powerful" are not, per

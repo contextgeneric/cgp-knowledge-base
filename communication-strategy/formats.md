@@ -2,10 +2,11 @@
 
 Shape each piece for its format: its row of the tone table, its opening, its depth, and one next step.
 
-This document covers launch posts, blog deep dives, READMEs, talks, social posts, and comparisons. The
-[homepage](../website/writing-guides/homepage.md), [tutorial](../website/writing-guides/tutorial.md), and
-[comparison page](../website/writing-guides/related-work.md) guides own those website formats and govern where they
-overlap with this document. The knowledge base leaves the choice of channels to the author.
+This document covers launch posts, blog deep dives, release announcements, READMEs, talks, social
+posts, and comparisons. The [homepage](../website/writing-guides/homepage.md),
+[tutorial](../website/writing-guides/tutorial.md), and [comparison
+page](../website/writing-guides/related-work.md) guides own those website formats and govern where
+they overlap with this document. The knowledge base leaves the choice of channels to the author.
 
 ## Deciding in order
 
@@ -18,8 +19,8 @@ Settle these choices before drafting:
 - **Opening:** the payoff or a concrete result for a first-contact piece, as
   [claims.md](claims.md#openings) describes, and a problem the reader recognizes for a body section.
 - **Depth:** the format's and the reader's needs. A long piece states its scope first.
-- **Next step:** one action the reader is ready to take, from [the conversion ladder](#the-conversion-ladder). A
-  README may serve both a reader trying the code and an evaluator.
+- **Next step:** one action the reader is ready to take, from [the conversion
+  ladder](#the-conversion-ladder).
 
 ## The link-aggregator launch post
 
@@ -33,8 +34,8 @@ replies are separate actions from preparing a draft.
 
 ## The blog deep-dive
 
-Use the author's first-person voice and give a complex explanation the space it needs. State the reading time or
-scope up front and preview the sections.
+Use the author's first-person voice and give a complex explanation the space it needs. State its
+scope up front.
 
 Develop one running example from a concrete problem. Begin with familiar Rust where possible,
 introduce each CGP construct when it solves a problem the reader has seen, and show relevant

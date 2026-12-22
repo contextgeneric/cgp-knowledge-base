@@ -167,7 +167,7 @@ misunderstandings:
 | “An effect system” without scope | State the fragment being compared and its limits, following [algebraic effects](../related-work/algebraic-effects.md). CGP does not capture continuations. |
 | “Zero-cost” as an unexplained performance claim | Provider selection resolves at compile time without a runtime table lookup. The selected code still performs its own work. |
 | “Blazingly fast” or an unmeasured “faster than” | Describe static dispatch. Use measurements for claims about execution speed, compilation, or binary size. |
-| “No boilerplate” | Wiring records provider choices in a table. State what declarations and checks remain. |
+| “No boilerplate” | Wiring records provider choices in a table. Show the code and let it speak for its size. |
 | “Replaces traits” or “a new language” | A language extension implemented as a library on stable Rust, using ordinary traits and impls. |
 | “Just” in a description of another tool | Describe what that tool does and where it is useful. |
 | “Production-proven at scale” without evidence | State the verified use, supported toolchain, and known limits. |

@@ -28,7 +28,7 @@ These documents speak in the author's voice and make the marketing decisions the
 Every document gives concrete instructions that withstand expert scrutiny:
 
 - Open with a reason to continue, then make the claims withstand expert scrutiny.
-- Give concrete instructions: which strength to lead with, which objection to answer, and which wording
+- Give concrete instructions: which strength to lead with, which reader it suits, and which wording
   to use or avoid.
 - Ground audience claims in [evidence.md](evidence.md) and the related-work section, and link to them.
 - Use the idioms the guides teach.
