@@ -172,32 +172,7 @@ items](recognizers.md) covers:
 - **CGP's traits are recognized by shape or by crate,** never by a name alone.
 
 **[Anchoring the starting obligation](anchors.md)** recovers what the compiler
-failed to prove. The anchors are tried in this order and the first success wins, so the order is
-behavior. A blank gate takes any candidate:
-
-| Anchor | The failure it reads | Gate |
-| --- | --- | --- |
-| Check entry | A `check_components!` entry at the caret | |
-| Provider check | A `#[check_providers]` entry at the caret | |
-| Impl site | A hand-written `impl Trait for Context`, or a bound of an impl's own `where` clause | |
-| Wrapper chain | An `impl … for Foreign` whose `where` clauses reach a consumer | |
-| [Call site](call-site.md) | The call's HIR: a consumer call whose receiver types, a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | |
-| Use site, by component | A consumer call the call-site anchor cannot type: every component the context in the spans wires | |
-| Use site, by consumer | A local non-generic consumer the spans name, reaching a namespace-joined context | |
-| Dispatch call | A call through a `#[cgp_auto_dispatch]` trait that the probe did not find | The "no method named" `E0599` only |
-| Data call | A call to an extensible-data operation | Also the data-call shapes |
-| Provider call | A provider trait's method called through the provider's own path | |
-| Bound call | A generic function's own bound the context fails | `E0277` and `E0271` only |
-| By blanket trait | A blanket trait required as a bound elsewhere | `E0277` only |
-| Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | `E0277` only |
-
-The check, impl, and wrapper anchors come first because each recovers a more exact obligation than
-re-reading the call. The call-site anchor comes next, ahead of the two use-site anchors, because a
-call names the obligation its expression needs. The use-site anchors take the context from the spans
-and guess the obligation instead. The by-component anchor re-checks every component the context
-wires, so it can name an entry that fails on its own. The by-blanket-trait gate keeps a method call
-leading with the trait the programmer invoked, and keeps a declined generic consumer from latching
-onto a transitive trait.
+failed to prove.
 
 **[Walking to the root cause](walk.md)** descends the obligation's dependency graph
 to every terminal unmet bound. **[Root causes](../causes/README.md)** decides what each

@@ -185,6 +185,20 @@ the not-a-provider leaf.
 and its siblings pin a missing field, a call with no check, a wrong field type, and the header
 alone.
 
+## The class of a walk
+
+The by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-call anchors take
+their walk's class from one function, `class_for`, which reads the seed's trait and its `Self`. A
+data operation heads the block as `[CGP-E050]`, and a consumer trait as `[CGP-E001]`. A builder
+step heads it as `[CGP-E051]`.
+A consumer trait called on a builder
+stays `[CGP-E001]`. A program's own trait with a `BuildField` bound lacks a marker, so it stays
+`[CGP-E003]`
+([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
+Any other trait, such as a blanket trait, heads it as `[CGP-E003]`. A data operation's `Self`, or
+another trait's, is named as a context only when it carries wiring. The impl-site and
+wrapper-chain anchors choose a class from the trait of the impl they start at instead.
+
 ## Crossing inference contexts
 
 A stray variable from one `InferCtxt` panics another, so these rules are not optional
