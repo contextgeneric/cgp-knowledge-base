@@ -794,8 +794,8 @@ it stale.
 
 ### `cargo-cgp/implementation/`
 
-- [README.md](cargo-cgp/implementation/README.md) — the implementation catalog and what each document
-  covers.
+- [README.md](cargo-cgp/implementation/README.md) — the documents that each kind
+  of task on the tool needs, and a one-line catalog of the implementation documents.
 - [improving-errors.md](cargo-cgp/implementation/improving-errors.md) — the loop that turns a real
   failing CGP project into a UI fixture and a better rewrite.
 - [architecture.md](cargo-cgp/implementation/architecture.md) — the map of the tool: the crates, the flow of a diagnostic, the

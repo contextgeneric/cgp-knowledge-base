@@ -18,10 +18,9 @@ code does not compile, and every change lands as a test fixture before any code.
 
 - **Using the tool:** [Usage](../reference/usage.md), [Troubleshooting](../reference/troubleshooting.md),
   and the [error-code catalog](../error-code.md).
-- **How the output is produced:** [Typed root-cause resolution](typed-resolution/overview.md),
-  [The driver](driver/program.md), [Diagnostic reshapes](driver/diagnostic-reshapes.md),
-  [Error processing](error-processing.md), [Architecture](architecture.md), and
-  [Testing](testing.md).
+- **How the output is produced:** [Architecture](architecture.md) and [Testing](testing.md), then the
+  documents that [the table of tasks](README.md#which-documents-a-task-needs) names for the part of the
+  tool that the change touches.
 - **The problem domain:** the [CGP error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
   and the `/cgp` skill.
 
