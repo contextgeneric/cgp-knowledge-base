@@ -68,6 +68,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Undeclared traits](reshapes/undeclared-traits.md): a call of a trait or an inner provider that nothing declares.
 - [Undeclared requirements](reshapes/undeclared-requirements.md): an unimported abstract type, and a component's requirement.
 - [Getters](reshapes/getters.md): a getter whose owned return is not `Copy`.
+- [Builder mistakes](reshapes/builder-mistakes.md): a composite step called before the step it needs.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 
