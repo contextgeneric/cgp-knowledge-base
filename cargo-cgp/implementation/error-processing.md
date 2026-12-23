@@ -19,7 +19,7 @@ elsewhere:
 | [`rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
 | [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the shape decision of a `DelegateComponent` leaf, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |
 | [`tree`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs) | The `cargo tree`-style renderer the graph expands into | [Dependency-graph rendering](dependency-graph-rendering.md) |
-| [`dedup`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs) | The `DedupLedger` | [The driver](driver/program.md#de-duplicating-and-coalescing) |
+| [`dedup`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
 | [`byte_range`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/byte_range.rs) | The anchors' span decisions over plain ranges | [The anchors](typed-resolution/anchors.md) |
 | [`order`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
 | [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings the emitter keys on, reads names out of, or writes back | Here |
@@ -130,7 +130,7 @@ first, and it remains for what the resolver declines.
 
 A new type-level encoding gets a new function in the chain, with the exact-match caution
 `resugar_symbol` sets. Collapsing a cascade does not belong here, because it needs the whole
-diagnostic set: the [flush](driver/program.md#de-duplicating-and-coalescing) does that, over this crate's
+diagnostic set: the [flush](emitter/merging.md) does that, over this crate's
 pure pieces.
 
 ## Comparison with Clippy

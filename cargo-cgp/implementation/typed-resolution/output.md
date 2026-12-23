@@ -138,14 +138,14 @@ rewrite gives it, because a declined re-report of the same failure carries that 
 de-duplication ledger records both. This is the one place the text rewrite's name map serves a
 resolved diagnostic. A final de-duplication suppresses a block that re-reports a failure already
 shown, and the flush coalesces the blocks that share a root cause, as
-[Diagnostic reshapes](../reshapes/README.md) and [The driver](../driver/program.md) describe.
+[De-duplicating and coalescing](../emitter/merging.md) describes.
 
 ## Further reading
 
 - [Typed root-cause resolution](overview.md): the pipeline overview and the
   tests and source catalogs.
 - [Error processing](../error-processing.md): the rustc-free crate the wording lives in.
-- [The driver](../driver/program.md): the emitter, its de-duplication ledger, and the fallback text rewrite.
+- [The emitter](../emitter/README.md): its de-duplication ledger, and when it prints.
 
 ## Tests
 

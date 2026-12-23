@@ -842,6 +842,8 @@ it stale.
   analysis are queued and transformed, in batches and outside the diagnostic lock.
 - [emitter/order.md](cargo-cgp/implementation/emitter/order.md) — the order by span, code, and message in which
   the emitter decides and prints, whatever order rustc's threads give.
+- [emitter/merging.md](cargo-cgp/implementation/emitter/merging.md) — the ledger that drops a re-report, the groups of
+  failures that share a cause, and the errors that rustc repeats.
 - [emitter/dropped-suggestions.md](cargo-cgp/implementation/emitter/dropped-suggestions.md) — the `?` cascade, the
   suggestions that name a generated identifier or splice after an attribute, and the `--explain`
   footer.
