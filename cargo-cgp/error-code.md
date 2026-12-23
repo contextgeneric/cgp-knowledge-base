@@ -414,14 +414,14 @@ for `CGP-E060`.
   the context, as `Self::Error` or a bare `Error`, without
   [`#[use_type]`](../cgp/reference/attributes/use_type.md), which adds the bound and rewrites the bare
   name.
-- **From:** an `E0220` "associated type `Error` not found", reported once per definition, when exactly
-  one abstract-type component declares the name. A bare `Error` is an `E0425` from name resolution,
-  before anything says which trait declares it, so it takes this code only when a requirement of the
-  component names that trait (see [`CGP-E036`](#cgp-e036-requirement-not-declared)), whose `E0277`s are
-  then dropped.
+- **From:** an `E0220` "associated type `Error` not found", reported once per definition for each
+  type, when exactly one abstract-type component declares the name. A bare `Error` is an `E0425`
+  from name resolution, before anything says which trait declares it, so it takes this code only
+  when a requirement of the component names that trait (see
+  [`CGP-E036`](#cgp-e036-requirement-not-declared)), whose `E0277`s are then dropped.
 - **Left as rustc wrote it:** a name two abstract-type traits declare, which makes the import ambiguous,
-  and a bare `Error` no requirement explains, which keeps rustc's suggestion to import
-  `std::error::Error`.
+  and a bare `Error` that no requirement explains or that stands beside a `Self::Error` in the same
+  provider, which keeps rustc's suggestion to import `std::error::Error`.
 - **Fix (in the `help`):** `` import it with `#[use_type(<Trait>.<Type>)]` ``, and write the type bare.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 

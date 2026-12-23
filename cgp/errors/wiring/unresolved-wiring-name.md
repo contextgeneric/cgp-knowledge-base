@@ -299,6 +299,11 @@ keep `rustc`'s output:
   ([`ambiguous_component_names`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs)).
 - **A key that is no component under any rule:** only the `Component` suffix on a consumer trait's
   name is recognized; a misspelled component name gets no near miss.
+- **A header whose derived key is a struct of the program's own:** `[CGP-E070]` rewords an `E0107`
+  only when the struct is the component's key, so `rustc`'s missing-generics `E0107` stays, beside
+  an `E0277` that names the real key inside an `IsProviderFor` bound. The fix is the attribute's
+  form with a key, `#[cgp_impl(new SquareArea: AreaKey<Square>)]`
+  ([`provider_header_names_another_struct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs)).
 - **A key in another table:** only `delegate_components!` entries are recognized, not a
   `check_components!` entry naming the same wrong key.
 - **A type argument outside an `@`-path:** a value such as `UseDelegate<Missing>` keeps both
@@ -373,6 +378,9 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/parameterized_key_trait_arity.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/parameterized_key_trait_arity.rs):
   the same header without the trait's own argument; the trait's arity `E0107` keeps rustc's
   wording beside the `[CGP-E070]`, whose attribute form keeps the key's parameter name.
+- [`wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs):
+  a header that derives `AreaCalculatorComponent`, a struct of the program that is not the
+  component's key; `rustc`'s `E0107` and `E0277` stay (`usability`).
 - [`wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs):
   a header missing its key beside a consumer-trait and a non-CGP-trait header; `[CGP-E041]` beside
   `[CGP-E032]` and `[CGP-E033]`, whose own `E0425`s stay dropped.

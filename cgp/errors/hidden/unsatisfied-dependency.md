@@ -260,6 +260,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a call-site `E0277` whose input writes its type in every shape the call-site anchor reads.
 - [`hidden/unsatisfied-dependency/cascade_after_use_site.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs):
   a use-site `E0277` on a `Code`-dispatched handler pipeline, resolved from the call expression itself.
+- [`hidden/unsatisfied-dependency/question_mark_beside_use_site.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/question_mark_beside_use_site.rs):
+  a consumer call that fails beside a `?` in a function that returns `()`; the `?` error is a
+  mistake of its own, so it stays beside the `[CGP-E001]`.
 - [`hidden/unsatisfied-dependency/cascade_later_stage.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_later_stage.rs):
   a use-site `E0277` on a `Code`-dispatched handler pipeline whose root cause lives in a *later* stage, the shape `cascade_after_use_site` does not cover.
 - [`hidden/unsatisfied-dependency/cascade_later_stage_input.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_later_stage_input.rs):

@@ -219,12 +219,12 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   ``help: import it with `#[use_provider(InnerCalculator: AreaCalculator)]` ``. When two provider
   traits declare the called function and the impl implements neither, the import is ambiguous and
   rustc's error stays.
-- **`[CGP-E035]`** for an unimported abstract type, reported once per definition:
+- **`[CGP-E035]`** for an unimported abstract type, reported once per definition for each type:
   ``the abstract type `Error` is used but not imported``, and
   ``help: import it with `#[use_type(HasErrorType.Error)]` ``. The tool rewords the `E0220` of
   `Self::Error`, and the `E0425` of a bare `Error` when a requirement of the component names the
   trait that declares it; the `E0277` blocks of that requirement are dropped, since the import
-  satisfies them too.
+  satisfies them too. In a provider that writes the type both ways, only `Self::Error` is reworded.
 - **`[CGP-E036]`** for an undeclared requirement, reported once per provider, with the caret on the
   macro's call site, and the context written as `Self` in any requirement that names it:
   ``the provider trait `Greeter` requires `HasName` of the context, but the provider `GreetHello` does not declare it``,
@@ -275,6 +275,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   the compiler has built the HIR or can say which traits declare an `Error`, and nothing later
   names the trait. Recognizing it would need the error's span placed inside a CGP definition from
   the source map alone, and the trait to import found once the crate's traits are known.
+- **A bare `Error` beside `Self::Error` in one provider:** the `[CGP-E035]` on `Self::Error` already
+  explains the requirement, so the emitter does not look for the bare use. Its `E0425` keeps rustc's
+  `std::error::Error` import suggestion, though the one `#[use_type]` import fixes both.
 - **Two abstract-type traits that declare the same name:** the import is ambiguous, and the tool
   does not guess. A rewording could list the candidate imports instead.
 - **A trait with a lifetime or const parameter:** the `[CGP-E030]` and `[CGP-E031]` helps write only
@@ -373,6 +376,8 @@ These fixtures pin the class, one group per shape:
   `Self::Error` in a component's method signature; `[CGP-E035]`.
 - [`lowering/undeclared-dependency/self_error_used_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_used_twice.rs):
   two uses in one provider, reported once.
+- [`lowering/undeclared-dependency/two_abstract_types_in_one_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/two_abstract_types_in_one_impl.rs):
+  two abstract types in one provider, which need two imports; one `[CGP-E035]` for each.
 - [`lowering/undeclared-dependency/self_error_two_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_two_traits.rs):
   a crate declaring its own `HasErrorType` beside CGP's, so the `E0220` is left as `rustc` wrote it
   (`usability`).
@@ -396,6 +401,15 @@ These fixtures pin the class, one group per shape:
   left as `rustc` wrote it.
 - [`lowering/undeclared-dependency/use_type_component_self_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/use_type_component_self_error.rs):
   the same with `Self::Error`, where the `E0220` becomes `[CGP-E035]`.
+- [`lowering/undeclared-dependency/error_alias_beside_self_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs):
+  the same with both `Error` and `Self::Error` in the provider; the `E0220` becomes `[CGP-E035]`,
+  and the `E0425` is left as `rustc` wrote it (`usability`).
+- [`lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs):
+  a bare `Error` beside a type that nothing declares; the first becomes `[CGP-E035]`, and the
+  second's `E0425` is left as `rustc` wrote it.
+- [`lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs):
+  two providers of a component that requires `HasErrorType`, of which one writes `Self::Error`; that
+  one gets `[CGP-E035]`, and the other `[CGP-E036]`.
 - [`lowering/undeclared-dependency/supertrait_missing_uses.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses.rs):
   a provider omitting the `HasName` a component's `#[extend]` requires; `[CGP-E036]`.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs):

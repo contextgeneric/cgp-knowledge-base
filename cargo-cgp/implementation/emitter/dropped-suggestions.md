@@ -13,10 +13,11 @@ error whose span overlaps one. It records the span before de-duplication, so a d
 still covers its cascade. A `?` error that arrives before its failure is held, and the flush drops
 it once every span is recorded, so the drop does not depend on which of the two arrives first.
 
-The scope is deliberately narrow. A `?` misuse elsewhere stays, and the resolver declines every `?`
-error, since it would otherwise attribute one to the call it overlaps. Only the `?` cascade is
-dropped, never a `[T]: Sized` one. That one can fall outside the failing expression, where
-suppressing it would risk hiding an unrelated error
+The scope is deliberately narrow. A `?` misuse elsewhere stays
+(`tests/ui/hidden/unsatisfied-dependency/question_mark_beside_use_site.rs`), and the resolver
+declines every `?` error, since it would otherwise attribute one to the call it overlaps. Only the
+`?` cascade is dropped, never a `[T]: Sized` one. That one can fall outside the failing expression,
+where suppressing it would risk hiding an unrelated error
 (`tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs`).
 
 ## Generated identifiers

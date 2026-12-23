@@ -110,11 +110,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   (`tests/ui/wiring/unconstrained-generic/entry_lifetime_not_in_key.rs`,
   `tests/ui/wiring/unconstrained-generic/entry_generic_blanket_key.rs`,
   `tests/ui/wiring/unconstrained-generic/default_impl_unregistrable_provider_struct.rs`).
-- **An unused parameter of a `cgp_namespace!` entry:** `<T> GreeterComponent: GreetHello` reads as
-  the `[CGP-E018]` of a `#[default_impl]`, which the program does not have. The entry lowers to an
-  impl of the same shape, and the detector of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
-  fix is to remove `<T>` from the entry
-  (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
 - **A provider called by its own path, or an inner provider two traits could import:** a provider
   body calling another provider directly without its requirement keeps rustc's `E0277` on the
   generated `__Context__`, and an unimported inner provider whose function two provider traits
@@ -189,6 +184,16 @@ reading of the compiler's state the tool does not have:
 - **A qualified key in a structural code:** `[CGP-E019]` and its neighbours print a key's type by
   its own name, so `std::io::Error` reads `Error`, and only the caret tells it from a local `Error`
   (`tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs`).
+- **An unused parameter of a `cgp_namespace!` entry:** `<T> GreeterComponent: GreetHello` reads as
+  the `[CGP-E018]` of a `#[default_impl]`, which the program does not have. The entry lowers to an
+  impl of the same shape, and the detector of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
+  fix is to remove `<T>` from the entry
+  (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
+- **A bare `Error` beside `Self::Error` in one provider:** the tool rewords `Self::Error` as
+  `[CGP-E035]`, whose import fixes both uses. That report explains the component's requirement, so
+  the emitter never looks for the bare `Error`, and rustc's `E0425` stays with its suggestion to
+  import `std::error::Error`
+  (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
 - **A matcher where a handler or an enum belongs:** a value matcher wired as a `Handler` names its
   expansion, `MatchWithHandlers<Product![ExtractFieldAndHandle<…>, …]>`, as the type that is not a
   provider, and one applied to a struct ends at a bound on the internal `HasFieldHandlers` trait.

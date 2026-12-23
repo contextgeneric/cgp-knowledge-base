@@ -18,16 +18,24 @@ call site, and the later ones dropped. Each report lists every unmet clause, whi
 evaluates itself, so the message is the same whichever report arrives first. An abstract type that
 an `E0220` reports as unimported is collected from the analysis's queue before any of it is
 transformed. The requirement that its import satisfies is therefore left out even when the
-requirement's `E0277` comes first.
+requirement's `E0277` comes first. The collected type counts for its own provider alone, so another
+provider that lacks the same requirement still gets its report
+(`tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`).
 
 **The two abstract-type paths meet.** A bare `Error` in a provider of a component that imports it is
 an `E0425` from name resolution, before anything can say which trait declares it. The emitter
 therefore buffers it untouched. When the `[CGP-E036]` arrives naming an abstract-type component, the
 emitter converts the buffered `E0425` into the `[CGP-E035]` report. It leaves that requirement out,
-since the import satisfies it too. A bare `Error` without such a requirement keeps rustc's
-suggestion to import `std::error::Error`, a known gap
-(`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,
-`tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`).
+since the import satisfies it too. It converts only an `E0425` that names the required type, so
+another undeclared type in the provider keeps its error
+(`tests/ui/lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs`).
+
+**Two bare uses keep rustc's suggestion to import `std::error::Error`,** a known gap. In one, no
+requirement names the type (`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,
+`tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`). In the other, the
+provider writes `Self::Error` as well. Its `E0220` already explains the requirement, so the emitter
+does not search the buffer
+(`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
 
 ## Misspelled imports
 

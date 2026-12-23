@@ -57,7 +57,8 @@ impl, and its implementor list points at nothing the reader can use.
 list. The tool recognizes it structurally
 (the failing span is the `Self` type of a local impl the user wrote of a CGP provider trait, and no
 `IsProviderFor` impl exists for that struct and component) and drops the check's `E0277` on the same
-provider as its consequence. The codes are in the
+provider as its consequence. A check entry that names no parameters for a component that takes some
+has a mistake of its own, which keeps its `[CGP-E060]`. The codes are in the
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
 ## Resolving it
@@ -71,6 +72,11 @@ declares the provider struct with `new` and keeps `self` for the context.
   the impl alone; one `[CGP-E039]`.
 - [`lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs):
   the same wired and checked; the check's `E0277` is dropped as the mistake's consequence.
+- [`lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs):
+  the impl beside a check that fails on another provider; the check keeps a `[CGP-E002]` of its own.
+- [`lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs):
+  the impl beside a check entry of a component with a parameter that names none; the check becomes
+  `[CGP-E060]`.
 - [`lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs):
   a provider with an `IsProviderFor` impl for one context and a provider-trait impl for every
   context; not `[CGP-E039]`, since the provider has a marker impl, so the error falls to the

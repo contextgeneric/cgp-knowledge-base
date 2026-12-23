@@ -163,7 +163,8 @@ carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are def
   For a component with parameters, each trait the help names carries the arguments the header
   wrote, without the context the macro inserts: `impl AreaCalculator<Rectangle>` for
   `impl CanCalculateArea<Rectangle>`, and `impl Reader<'a, Text>` for `impl<'a> CanRead<'a, Text>`.
-  The sibling `E0425`, `E0186`, and `E0207` and the downstream check report are dropped. A
+  The sibling `E0425`, `E0186`, and `E0207` and the downstream check report are dropped. So is an
+  `E0308` in the impl that names the generated `__Context__`, while any other `E0308` there stays. A
   requirement of the impl that fails on its own, such as a field the context lacks, is a second
   mistake, so it is reported beside the `[CGP-E032]` as the error the program gives once the header
   is fixed: `[CGP-E001]` for a missing field, `[CGP-E004]` for a field of the wrong type.
@@ -220,6 +221,12 @@ These fixtures pin the class, one group per shape:
   the same beside a field of the wrong type, reported as `[CGP-E004]`.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs):
   a misspelled name in the impl's body, dropped with the errors the header causes.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs):
+  a wrong `.wrap_error()` in the impl's body, whose `E0308` names `__Context__`; it is dropped too,
+  and shows as `[CGP-E082]` once the header is fixed.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_body_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_mismatch.rs):
+  a type error in the impl's body that names no generated type; `rustc`'s `E0308` stays beside the
+  `[CGP-E032]`.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs):
   a generic component's consumer trait in the header; `[CGP-E032]`, whose help writes
   `impl AreaCalculator<Rectangle>`.

@@ -84,7 +84,9 @@ compiles. The headline names every parameter the key leaves out (``binds `T` and
 `cgp_namespace!` entry by its namespace (``in the namespace `AppNamespace` ``). The help adapts to
 what uses the parameter: it is only to remove the parameter when nothing in the entry uses it, and
 it points at where the entry uses it when that is not a plain provider, such as the table a `->`
-entry forwards to.
+entry forwards to. One entry gets the wrong code: a `cgp_namespace!` entry that never uses its
+parameter reads as the `[CGP-E018]` of a `#[default_impl]`, below, which the program does not have.
+The fix is still to remove the parameter from the entry.
 
 The `for` loop and the `#[default_impl]` shapes are rewritten too. A loop whose key does not use its
 key variable becomes one **`[CGP-E017]`** in place of rustc's three `E0207`s:
@@ -137,6 +139,10 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
 - [`wiring/unconstrained-generic/namespace_entry_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/namespace_entry_generic.rs):
   the plain entry in a `cgp_namespace!` body; the `.rust.stderr` pins one `E0207` suggesting a
   generic component, and the `.cgp.stderr` the `[CGP-E019]` naming the namespace.
+- [`wiring/unconstrained-generic/namespace_entry_unused_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs):
+  the same entry with a provider that does not use the parameter; the `.rust.stderr` pins the
+  `E0207` with its correct "remove the unused type parameter" help, and the `.cgp.stderr` a
+  `[CGP-E018]` about a registration the program does not have (`usability`).
 - [`wiring/unconstrained-generic/for_loop_key_without_var.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_key_without_var.rs):
   a `for <T, Provider>` loop whose key `@test.ShowImplComponent.String` does not use `T`; the
   `.rust.stderr` pins rustc's three `E0207`s with contradictory helps, and the `.cgp.stderr` the
