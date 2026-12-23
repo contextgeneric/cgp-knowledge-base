@@ -32,7 +32,7 @@ detector whose class can restate a mistake reported elsewhere returns the same t
 [`wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs)
 gives `FirstTake` a type-level list of them in the order they run. These rules hold for a stage:
 
-- **It has no state.** What it remembers between diagnostics is a field of the emitter, behind an
+- **It has no state.** What it remembers between diagnostics is a field of the context, behind an
   accessor trait, so two stages can share it. The drop of a macro-less provider's consequences reads
   what the report of such a provider records.
 - **It may collect first.** `collect_stage` runs over the analysis's queue before any of it is
