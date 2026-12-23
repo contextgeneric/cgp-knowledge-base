@@ -47,7 +47,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   the driver's arguments, the containment of a panic, the flush, and other code that needs the
   compiler's types but no compilation ([The driver](../driver/program.md#tests), and each document
-  of [the emitter](../emitter/README.md)).
+  of [the emitter](../emitter/README.md)). `run.rs` is the exception. It runs the driver's binary,
+  which compiles a crate in each output format, since cargo asks for JSON and no UI fixture shows
+  the human-readable one.
 - [`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
   the text transforms, the wording, the plan, and the tree, over hand-built values. Each file is
   named after the module or the class of mistake that it tests. Two say less in their names:
