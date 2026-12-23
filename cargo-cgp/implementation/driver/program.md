@@ -58,7 +58,7 @@ query carrying unexpected flags also poisons cargo's cache
 three hooks:
 
 - **`config`** installs the emitter, wraps the `required_analysis` query in a check
-  ([transforming at the end of the analysis](#transforming-at-the-end-of-the-analysis)), and turns on
+  ([transforming at the end of the analysis](../emitter/deferral.md)), and turns on
   `trimmed_def_paths`, as rustc's own driver does. A
   compiler run through `rustc_driver` leaves it off, so every diagnostic the tool leaves alone would
   print paths plain rustc shortens, suggestions included
@@ -71,7 +71,7 @@ three hooks:
   In [expand mode](../expand-command.md) it prints the crate and stops the compilation instead.
 - **`after_analysis`,** called once the analysis of a crate that type-checks returns, transforms the
   diagnostics the analysis queued
-  ([transforming at the end of the analysis](#transforming-at-the-end-of-the-analysis)).
+  ([transforming at the end of the analysis](../emitter/deferral.md)).
 
 ## Accessing the Rust compiler API
 
@@ -105,45 +105,6 @@ emitter, and `install` rebuilds the compiler's `default_emitter` for the active 
 `DiagCtxt::set_emitter` replaces the session's emitter with no way to recover it. Only
 `emit_diagnostic` differs. It edits the `DiagInner` in place, so the change reaches a JSON
 diagnostic's `children` and regenerated `rendered` field and a human diagnostic's text alike.
-
-## Transforming at the end of the analysis
-
-**The emitter transforms the diagnostics of rustc's analysis once the analysis ends, outside the
-diagnostic lock.** rustc emits each diagnostic while it holds its `DiagCtxt`'s lock, and a
-transform forces queries, so a query that emits would re-enter that lock
-([the hazard](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
-The crate is type-checked during the analysis, and nearly every diagnostic the tool rewrites
-arrives then. rustc's `full_analysis` runs the analysis in two parts: the `required_analysis` query,
-which type-checks the crate, and then, for a crate whose type checking reported at most lint errors,
-the lint, dead-code, and privacy passes. So the `config` hook replaces the query's provider through
-`Config::override_queries`, and the session's emitter, a `DeferringEmitter`, queues every diagnostic
-that arrives from the moment the wrapper runs the original provider until the queue is transformed.
-
-**The wrapper transforms the queue of a failing crate, and the `after_analysis` callback the queue
-of a crate that type-checks.** `full_analysis` stops a crate whose required analysis reported an
-error other than a lint's by raising a `FatalErrorMarker` right after the query, so the
-`after_analysis` callback never sees a failing crate. When the query raises a fatal error or reports
-such an error, the wrapper therefore transforms the queue in the
-[canonical order](#deciding-and-emitting-in-one-order) with the compiler still usable. It then
-resumes the fatal error, or returns for `full_analysis` to raise one. A crate that type-checks keeps
-queueing through the passes after the query, and the `after_analysis` callback transforms the queue
-once they return. Any other unwind out of the query is a crash, which the panic hook has already
-handled. The wrapper resumes that unwind at once.
-
-**The processing runs in batches.** A query a transform forces may emit; that diagnostic finds the
-emitter locked, is queued, and is transformed in the next batch. After eight batches (`MAX_ROUNDS`)
-the rest is buffered untransformed, so a transform whose queries keep emitting cannot loop. An
-unwind out of a transform, such as a fatal error from a query it forced, stops the transforms: that
-diagnostic and everything after it are buffered as rustc built them, and the unwind resumes once the
-queue is buffered. A fatal error from a query forced outside the transforms, by the check-entry
-lookup or the first batch's read, is kept and stops them the same way, before the next diagnostic.
-
-**Outside the analysis, diagnostics stream.** Name resolution's errors, which the
-`after_expansion` passes reshape, and anything after the analysis are transformed as they arrive,
-under rustc's lock, so the lock hazards still bind them. A diagnostic left in the queue still
-prints: the panic hook and the emitter's `Drop` buffer the queue untransformed before they flush.
-The `Drop` also buffers it when a fatal error in the passes after the query stops the crate before
-`after_analysis`.
 
 ## Deciding and emitting in one order
 
@@ -373,11 +334,6 @@ The remaining differences are where the driver is simpler than Clippy, or does m
 - [`tests/driver/containment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/containment.rs):
   `contain`, both fallbacks with a panicking step, and the recognition of a closed stdout's
   panic.
-- [`tests/driver/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/deferred.rs):
-  the processing of the queue: the order taken, the next batch, the cap, an unwind out of a
-  transform, a fatal error kept outside the transforms, which stops them, and the check-entry
-  lookup and the first batch's read, whose panic is contained and whose fatal error is kept until
-  the queue is buffered.
 - [`tests/driver/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/order.rs)
   and
   [`tests/error_processing/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/order.rs):

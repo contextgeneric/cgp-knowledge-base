@@ -59,7 +59,7 @@ which receives each diagnostic before any inner emitter sees it. A diagnostic th
 rustc's analysis, where the crate is type-checked, is queued and transformed once the analysis
 ends, with no compiler lock held. One that arrives before or after the analysis, such as name
 resolution's, is transformed as it arrives
-([transforming at the end of the analysis](driver/program.md#transforming-at-the-end-of-the-analysis)).
+([transforming at the end of the analysis](emitter/deferral.md)).
 It tries an ordered list of stages,
 each recognizing one class of mistake or its consequence and returning a `Verdict`: continue, drop the
 diagnostic, or reshape it ([Diagnostic reshapes](reshapes/README.md)). A diagnostic no stage

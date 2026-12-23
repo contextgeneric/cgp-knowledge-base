@@ -66,7 +66,7 @@ order on each run, and the output stays the same for three reasons:
   they decide ([diagnostic reshapes](../reshapes/README.md)).
 - **One thread for the transforms:** the diagnostics of the analysis are transformed once it ends,
   after every thread has joined
-  ([transforming at the end of the analysis](program.md#transforming-at-the-end-of-the-analysis)).
+  ([transforming at the end of the analysis](../emitter/deferral.md)).
 
 The UI suite checks the claim in each mode: every snapshot must hold on one thread, with eight,
 and with rustc's default ([parallel runs](../testing.md#parallel-runs)).

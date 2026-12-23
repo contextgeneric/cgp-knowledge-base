@@ -142,7 +142,7 @@ So the driver wraps the `required_analysis` provider, and the emitter queues eac
 analysis emits. For a failing crate, the wrapper transforms the queue with a `TyCtxt` in
 thread-local scope before the fatal error ends the crate. For a crate that type-checks, the
 `after_analysis` callback transforms it
-([the driver](../driver/program.md#transforming-at-the-end-of-the-analysis)). Type
+([the end of the analysis](../emitter/deferral.md)). Type
 checking has finished there and no diagnostic lock is held, so a query the resolver forces that
 emits queues its diagnostic rather than re-entering the lock. The resolver still runs the trait
 solver again after rustc's own type checking has finished, and a fresh `InferCtxt` per query makes

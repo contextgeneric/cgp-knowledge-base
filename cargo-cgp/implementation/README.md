@@ -28,7 +28,7 @@ both:
 | Change how a CGP construct is spelled in a message | [Resugaring](resugaring.md) |
 | Change a text transform | [Error processing](error-processing.md), and [the path strips](resugaring.md#path-strips) for a module path |
 | Change which errors and suggestions are dropped | [Dropped suggestions](emitter/dropped-suggestions.md) |
-| Change when diagnostics are emitted, ordered, or merged | [The driver as a program](driver/program.md), from [the end of the analysis](driver/program.md#transforming-at-the-end-of-the-analysis) on |
+| Change when diagnostics are emitted, ordered, or merged | [The emitter](emitter/README.md), then the document of the subject |
 | Change how cargo reaches the driver, or the flags it passes | [Executable structure](executable-structure.md), [The driver as a program](driver/program.md), and [The injected flags](driver/flags.md) |
 | Read more from the compiler inside the emitter | [The panic hazards](rustc-diagnostic-internals.md#panic-hazards) |
 | Find why rustc's output lacks a cause | [rustc diagnostic internals](rustc-diagnostic-internals.md) |
@@ -78,6 +78,7 @@ own. Register a new document in the same change that adds it, with its row in th
 
 [The emitter](emitter/README.md):
 
+- [The end of the analysis](emitter/deferral.md): when the queue of the analysis's diagnostics is transformed.
 - [Dropped suggestions](emitter/dropped-suggestions.md): the suggestions and errors that a rewrite drops.
 
 [Root causes](causes/README.md), the rules on every leaf, label, and `help`:

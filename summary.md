@@ -838,6 +838,8 @@ it stale.
   into its traits, the wiring notes it rewrites, and the wording of a wiring overflow.
 - [emitter/README.md](cargo-cgp/implementation/emitter/README.md) — the documents on how the emitter handles
   a diagnostic that a stage has decided.
+- [emitter/deferral.md](cargo-cgp/implementation/emitter/deferral.md) — when the diagnostics of rustc's
+  analysis are queued and transformed, in batches and outside the diagnostic lock.
 - [emitter/dropped-suggestions.md](cargo-cgp/implementation/emitter/dropped-suggestions.md) — the `?` cascade, the
   suggestions that name a generated identifier or splice after an attribute, and the `--explain`
   footer.
