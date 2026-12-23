@@ -211,7 +211,7 @@ leading with the trait the programmer invoked, and keeps a declined generic cons
 onto a transitive trait.
 
 **[Walking to the root cause](walk.md)** descends the obligation's dependency graph
-to every terminal unmet bound. **[Leaves and labels](leaves.md)** decides what each
+to every terminal unmet bound. **[Root causes](../causes/README.md)** decides what each
 terminal means and how each hop reads. **[The transformed diagnostic](output.md)**
 is the output side: the headline classes, the merged notes, and the plan applied to rustc's
 `DiagInner`. A rewritten main message carries its `[CGP-Exxx]` code inline, and everything else

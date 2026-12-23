@@ -1,6 +1,12 @@
-# Leaves by domain
+# Source errors
 
-Each part describes the leaves of one domain. [Root causes](../causes/README.md) holds the rules.
+A source error that an error raiser dispatches on its kind is the cause when its type has no error
+kind.
+
+## Leaves
+
+`bound_leaf_shape` decides this leaf, as [Unmet bounds](bounds.md#leaves) describes, after the fact of [a
+dispatched payload](dispatch.md#leaves).
 
 The second fact is an `ErrorImplKind` bound directly below an `ErrorRaiser` obligation: a source
 error that an error raiser dispatches on its kind, which the type lacks. The leaf is then
@@ -17,21 +23,33 @@ provider, gives no route
 A program's own `ErrorImplKind` bound below another provider keeps `[CGP-E117]`
 ([`error_kind_bound_outside_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs)).
 
-The help facts of three other leaves come from the hop above them, in `resolve/classify/fix/`:
+## Leads
 
-## Decoding, classifying, and rendering a leaf
+The lead reads as follows:
+
+| Leaf | Code | Reads as |
+| --- | --- | --- |
+| Source error without an error kind | `CGP-E132` | `` `ConfigError` has no error kind: it does not implement `core::error::Error` `` |
+
+## Helps
+
+A source error without an error kind (`CGP-E132`) gets
+`` implement `core::error::Error` for `ConfigError` `` for a type of the checked crate. A route
+`help` follows in the form of the context's wiring. A bare key gets
+`` or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug` ``,
+and a redirect, from `open` or a `=> @path` entry, gets the source's entry under the path it reads.
+The route names no provider, and it needs a formatting trait that the solver confirms.
 
 ## Tests
 
 - [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/error_kind_fix.rs):
   a source error's error-kind fixes over every combination of their facts.
+- [`tests/ui/checks/check-trait-failure/errors/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/checks/check-trait-failure/errors):
+  the domain's causes, end to end.
 
 ## Source
 
-- [`diagnosis/leaf/delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/delegate_leaf_shape.rs)
-  in `cargo-cgp-error-processing`: the facts trait and the shape decision, and
-  [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs)
-  beside it for an ordinary bound, whose facts `resolve/classify/dispatch_payload.rs` and
-  `error_kind.rs` read and `bound_leaf.rs` names, and
-  [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/dispatch_owner.rs)
-  for a dispatched type's owner, whose facts `resolve/classify/fix/dispatch_mismatch.rs` reads.
+- [`classify/error_kind.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/error_kind.rs):
+  the facts of the source and of its route.
+- [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/error_kind_fix.rs):
+  the decision.

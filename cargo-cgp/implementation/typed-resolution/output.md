@@ -113,35 +113,14 @@ end too, and a note with no chain names the cause in its lead. Paths render as a
 `@app.GreeterComponent`, and module qualifiers are stripped except where they tell two types apart,
 as [Resugaring](../resugaring.md#path-strips) describes.
 
-A lead is worded by why its leaf is unmet.
-[The leaf shapes](../causes/README.md#the-leaf-shapes) decide which leaf a bound is, and
-these are the readings a reader meets:
-
-| Leaf | Code | Reads as |
-| --- | --- | --- |
-| Source error without an error kind | `CGP-E132` | `` `ConfigError` has no error kind: it does not implement `core::error::Error` `` |
-
-These corners of the wording are easy to break:
+A lead is worded by why its leaf is unmet, and [the document of each domain of
+causes](../causes/README.md#the-domains) gives the readings of its leaves.
 
 **A lead is dropped only where the headline was worded from that very leaf:** a mismatch class, a
 variant payload of the wrong type, or a kept rustc headline restating the ordinary bound. Every
 other block keeps its `root cause:` line, even though its headline states the same cause, so the
 tree sits under a line naming where it ends. The header's wording comes from the test rather than
 from the kind of leaf.
-
-## The fix `help`s by cause
-
-These premises guard the `help`s:
-
-Four leaves gain a `help` from the hop above them, as [the leaves](../causes/README.md#the-leaf-shapes)
-describe:
-
-A source error without an error kind (`CGP-E132`) gets
-`` implement `core::error::Error` for `ConfigError` `` for a type of the checked crate. A route
-`help` follows in the form of the context's wiring. A bare key gets
-`` or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug` ``,
-and a redirect, from `open` or a `=> @path` entry, gets the source's entry under the path it reads.
-The route names no provider, and it needs a formatting trait that the solver confirms.
 
 ## Emitting the transformed diagnostic
 

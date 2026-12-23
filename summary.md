@@ -855,7 +855,6 @@ it stale.
   path, and a bound of a called generic function.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
   terminal unmet bound.
-- [typed-resolution/leaves.md](cargo-cgp/implementation/typed-resolution/leaves.md) — each leaf's decoding and classification.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how
   each hop is labeled, and the rules on every `help`.
 - [causes/providers.md](cargo-cgp/implementation/causes/providers.md) — a wired type that is not a provider or
@@ -870,6 +869,8 @@ it stale.
   extracted twice, and a type without its data derive, with the builder steps that set a field.
 - [causes/dispatch.md](cargo-cgp/implementation/causes/dispatch.md) — a variant's payload that lacks the dispatched
   trait, and what gives a dispatched associated type.
+- [causes/errors.md](cargo-cgp/implementation/causes/errors.md) — a source error whose type has no error kind, and
+  the raiser that its route could name.
 - [typed-resolution/output.md](cargo-cgp/implementation/typed-resolution/output.md) — the coded
   headline classes, the single root-cause note, and applying the rustc-free plan.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the

@@ -21,7 +21,7 @@ their `help`s:
 | [Fields](fields.md) | `CGP-E110` to `CGP-E112`, `CGP-E131` | a field that is absent, underived, of another type, or not `Copy` |
 | [Extensible data](data.md) | `CGP-E118` to `CGP-E126` | a builder's or an extractor's state, and a missing data derive |
 | [Dispatched payloads](dispatch.md) | `CGP-E130` | a variant's payload that lacks the dispatched trait |
-| Source errors, in [Leaves and labels](../typed-resolution/leaves.md) | `CGP-E132` | a source error without an error kind |
+| [Source errors](errors.md) | `CGP-E132` | a source error without an error kind |
 
 ## The leaf shapes
 

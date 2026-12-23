@@ -87,6 +87,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Fields](causes/fields.md): a field that is absent, underived, of another type, or not `Copy`.
 - [Extensible data](causes/data.md): a builder's or an extractor's state, and a missing data derive.
 - [Dispatched payloads](causes/dispatch.md): a variant's payload that lacks the dispatched trait.
+- [Source errors](causes/errors.md): a source error without an error kind.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 
@@ -94,7 +95,6 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Anchoring the starting obligation](typed-resolution/anchors.md): the obligation behind a span.
 - [The call-site anchor](typed-resolution/call-site.md): the obligation behind a failing call.
 - [Walking to the root cause](typed-resolution/walk.md): the descent to each unmet bound.
-- [Leaves by domain](typed-resolution/leaves.md): which cause each unmet bound is.
 - [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the helps.
 
 [Distribution](distribution/README.md):
