@@ -33,9 +33,15 @@ the bare trait.
 diagnostic lock during the earlier `E0425`. The siblings are suppressed by their spans against the
 impl body and the macro's call site, and one that arrived first is purged from the buffer. Only a
 span connects one to the mistake, so a typo of the program's own in that body is dropped too. It
-appears once the header is fixed. A downstream check re-report is dropped when its leaf is the
-offending provider. A requirement of that impl that fails on its own resolves to its own cause and
-stays ([the walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
+appears once the header is fixed. An `E0308` must also name the generated `__Context__`, so a plain
+type error in the body stays
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_mismatch.rs`). The
+stage runs before every other one, so it also drops an error in that impl that a later stage would
+reword, such as the `E0308` of a wrong `.wrap_error()`
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`). A
+downstream check re-report is dropped when its leaf is the offending provider. A requirement of that
+impl that fails on its own resolves to its own cause and stays
+([the walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
 
 **The reshape is deliberately specific to `#[cgp_impl]`.** Without the reserved `__Context__`,
 `impl<Ctx> SomeConsumer<Ctx> for ConcreteType` from `#[cgp_provider]` cannot be told from a
@@ -63,7 +69,11 @@ local impl of a CGP provider trait the user named, on a struct, enum, or union w
 the provider is dropped as the same mistake. Before the analysis's queue is transformed, a collect
 pass records every such provider, so the check is dropped whether it arrives before or after the
 impl's error (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs`,
-`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`).
+`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`). Two such
+checks stay: one that names another provider
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs`),
+and one whose entry has [a mistake of its own](check-tables.md)
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`).
 
 ## Tests
 
@@ -72,6 +82,8 @@ The fixtures cited here are under
 
 - `tests/ui/lowering/wrong-component-half/` and `tests/ui/lowering/provider-impl-without-macro/`:
   the classes, end to end.
+- [`tests/driver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/cgp_impl_misuse.rs):
+  what the `#[cgp_impl]` stage claims once it has detected a mistake.
 
 ## Source
 

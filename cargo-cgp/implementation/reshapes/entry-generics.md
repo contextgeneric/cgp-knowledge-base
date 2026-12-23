@@ -17,6 +17,9 @@ These corners need care:
 - **`CGP-E019` tells a namespace entry from a registration,** since a `#[default_impl]` copies its
   provider impl's parameters: an entry is the only impl declaring its parameter. An entry bounded by
   a lookup trait on the parameter is a `for` loop's.
+- **`CGP-E018` does not tell them apart, and its detector runs first.** A namespace entry whose
+  provider does not use the parameter is therefore
+  [reported as a registration](../../issues/usability.md#errors-no-anchor-or-classifier-reaches).
 - **One mistake can produce several `E0207`s,** a loop's two variables or a parameter in each impl
   an entry lowers to, so each is reported once.
 - **The `E0207` detectors print a type by its own name,** rather than through the trimmed-paths map.

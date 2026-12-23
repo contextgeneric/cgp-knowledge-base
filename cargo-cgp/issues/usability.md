@@ -110,6 +110,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
   (`tests/ui/wiring/unconstrained-generic/entry_lifetime_not_in_key.rs`,
   `tests/ui/wiring/unconstrained-generic/entry_generic_blanket_key.rs`,
   `tests/ui/wiring/unconstrained-generic/default_impl_unregistrable_provider_struct.rs`).
+- **An unused parameter of a `cgp_namespace!` entry:** `<T> GreeterComponent: GreetHello` reads as
+  the `[CGP-E018]` of a `#[default_impl]`, which the program does not have. The entry lowers to an
+  impl of the same shape, and the detector of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
+  fix is to remove `<T>` from the entry
+  (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
 - **A provider called by its own path, or an inner provider two traits could import:** a provider
   body calling another provider directly without its requirement keeps rustc's `E0277` on the
   generated `__Context__`, and an unimported inner provider whose function two provider traits
@@ -127,6 +132,12 @@ These errors keep the compiler's output because nothing in the tool starts from 
   item or a type parameter do not fit a wiring entry
   (`tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs`,
   `tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`).
+- **A provider header whose derived key is another struct:** a component with `name: AreaKey<Shape>`
+  leaves the name `AreaCalculatorComponent` free, and the program may give it to a struct of its
+  own. A header `impl AreaCalculator<Square>` then reaches that struct. When the struct takes a
+  parameter, rustc's `E0107` says so and stays. A second error names `AreaKey<Square>` inside an
+  `IsProviderFor` bound, and nothing says that the attribute should name that key
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`).
 - **A provider impl a macro writes without `#[cgp_provider]`:** the `[CGP-E039]` detector takes only
   an impl whose trait reference the program wrote, so an impl a `macro_rules!` macro writes falls to
   the `[CGP-E002]` text rewrite, which calls the impl's parameter a context, over rustc's list of
