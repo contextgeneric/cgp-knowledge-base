@@ -94,7 +94,7 @@ The driver changes diagnostics in two ways. Two **argument levers**, the trait s
 is left as the invocation set it. Everything else runs in a **custom emitter**, on diagnostics
 already built, using facts only the live compiler holds. Its stages run in order, as
 [Architecture](../architecture.md#the-flow-of-a-diagnostic) describes, and
-[Diagnostic reshapes](diagnostic-reshapes.md) covers each. A diagnostic no stage claims goes to the
+[Diagnostic reshapes](../reshapes/README.md) covers each. A diagnostic no stage claims goes to the
 [typed resolver](../typed-resolution/overview.md), then to the
 [text rewrite](diagnostic-reshapes.md#naming-the-traits-behind-a-component-marker) if it declines.
 [Post-processing](../error-processing.md) then cleans up every rewritten diagnostic, and changes an
@@ -166,7 +166,7 @@ order on each run, and the output stays the same for three reasons:
 - **One order:** the emitter decides and prints in one
   [canonical order](#deciding-and-emitting-in-one-order), so no choice follows rustc's.
 - **Order-free rules:** the rules that relate two diagnostics collect over the whole queue before
-  they decide ([diagnostic reshapes](diagnostic-reshapes.md)).
+  they decide ([diagnostic reshapes](../reshapes/README.md)).
 - **One thread for the transforms:** the diagnostics of the analysis are transformed once it ends,
   after every thread has joined
   ([transforming at the end of the analysis](#transforming-at-the-end-of-the-analysis)).

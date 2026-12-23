@@ -807,9 +807,9 @@ it stale.
 - [driver/program.md](cargo-cgp/implementation/driver/program.md) — the rustc wrapper as a program: argument preparation, compiler-API access, the
   injected flags, the transforms at the end of the analysis, the emitter's rendering, de-duplication
   and coalescing, and panic containment.
-- [driver/diagnostic-reshapes.md](cargo-cgp/implementation/driver/diagnostic-reshapes.md) — what the emitter's stages do to each class of CGP mistake: the
-  wiring-note rename, the conflict, structural, orphan, and macro-lowering reshapes, and the dropped
-  suggestions.
+- [driver/diagnostic-reshapes.md](cargo-cgp/implementation/driver/diagnostic-reshapes.md) — what the emitter's stages do to each class of CGP mistake.
+- [reshapes/README.md](cargo-cgp/implementation/reshapes/README.md) — the rules that every reshape keeps, and
+  the emitter's stages in order, each with its document.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.

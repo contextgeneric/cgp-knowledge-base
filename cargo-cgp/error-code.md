@@ -44,7 +44,7 @@ The headline codes come in family blocks of ten, and the block says how the tool
 | `CGP-E070` to `CGP-E079` | More macro input mistakes | The provider header at the caret, read once name resolution is over, or the impl a composite lowers to |
 | `CGP-E080` to `CGP-E089` | Bodies that `#[handle_error]` and `#[handle_log]` rewrite | The magic method's or macro's expansion at the caret, in an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered |
 
-[Diagnostic reshapes](implementation/driver/diagnostic-reshapes.md) explains how each family is
+[Diagnostic reshapes](implementation/reshapes/README.md) explains how each family is
 recognized. Each entry below gives the message, the mistake, what the tool does with rustc's output,
 the fix, and the class.
 

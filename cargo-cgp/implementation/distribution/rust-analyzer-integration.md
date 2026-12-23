@@ -55,7 +55,7 @@ whether the suggestion is machine-applicable or maybe correct, and marks a machi
 the preferred fix. So a fix appears in the menu only where one of its parts sits. `CGP-E041`'s import
 and `CGP-E070`'s attribute each carry an unchanged part over the name the error points at, which
 puts them on a provider header's trait name and on a wiring key, as
-[Diagnostic reshapes](../driver/diagnostic-reshapes.md) records. The fix's title is its message
+[Diagnostic reshapes](../reshapes/README.md) records. The fix's title is its message
 followed by every replacement, so it shows the inserted `use` line and the unchanged name. Under
 plain `cargo check`, rustc's own import suggestion has a part only on the module's first `use` line,
 so its fix appears there alone, while Rust Analyzer's own import assist works on a key written in the

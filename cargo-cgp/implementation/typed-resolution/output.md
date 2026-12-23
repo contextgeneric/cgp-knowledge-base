@@ -293,7 +293,7 @@ rewrite gives it, because a declined re-report of the same failure carries that 
 de-duplication ledger records both. This is the one place the text rewrite's name map serves a
 resolved diagnostic. A final de-duplication suppresses a block that re-reports a failure already
 shown, and the flush coalesces the blocks that share a root cause, as
-[Diagnostic reshapes](../driver/diagnostic-reshapes.md) and [The driver](../driver/program.md) describe.
+[Diagnostic reshapes](../reshapes/README.md) and [The driver](../driver/program.md) describe.
 
 ## Further reading
 

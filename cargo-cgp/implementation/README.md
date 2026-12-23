@@ -19,7 +19,7 @@ both:
 | Task | Documents |
 | --- | --- |
 | Improve the message of a real failing project | [Improving error messages](improving-errors.md), then the row for the part that changes |
-| Change what the tool says about one class of mistake | [Diagnostic reshapes](driver/diagnostic-reshapes.md): its opening rules, [the stages](driver/diagnostic-reshapes.md#the-stages), and the section of the class |
+| Change what the tool says about one class of mistake | [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links |
 | Change which failure a resolution starts from | [Overview](typed-resolution/overview.md) and [Anchoring the starting obligation](typed-resolution/anchors.md), with [The call-site anchor](typed-resolution/call-site.md) for a failing call |
 | Change how a resolution finds its causes | [Walking to the root cause](typed-resolution/walk.md) and [Cached dependency resolution](cached-dependency-resolution.md) |
 | Add or change a root cause | [Leaves and labels](typed-resolution/leaves.md), and [the fix `help`s](typed-resolution/output.md#the-fix-helps) |
@@ -56,7 +56,10 @@ own. Register a new document in the same change that adds it, with its row in th
 [The driver](driver/README.md):
 
 - [The driver as a program](driver/program.md): the launch, the flags, and how diagnostics are emitted.
-- [Diagnostic reshapes](driver/diagnostic-reshapes.md): what each stage does to its class of mistake.
+- [Reshapes by class](driver/diagnostic-reshapes.md): what each stage does to its class of mistake.
+
+[Diagnostic reshapes](reshapes/README.md), the rules and the order of the stages:
+
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

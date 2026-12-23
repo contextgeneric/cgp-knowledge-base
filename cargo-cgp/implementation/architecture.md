@@ -62,7 +62,7 @@ resolution's, is transformed as it arrives
 ([transforming at the end of the analysis](driver/program.md#transforming-at-the-end-of-the-analysis)).
 It tries an ordered list of stages,
 each recognizing one class of mistake or its consequence and returning a `Verdict`: continue, drop the
-diagnostic, or reshape it ([Diagnostic reshapes](driver/diagnostic-reshapes.md)). A diagnostic no stage
+diagnostic, or reshape it ([Diagnostic reshapes](reshapes/README.md)). A diagnostic no stage
 claims goes to the [typed resolver](typed-resolution/README.md), which replaces a wiring failure with
 its root-cause tree. When the resolver declines, a text rewrite names the traits behind any wiring
 notes it recognizes. Either way the [post-processing chain](error-processing.md) then runs, so in a
