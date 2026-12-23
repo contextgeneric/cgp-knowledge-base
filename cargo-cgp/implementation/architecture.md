@@ -2,9 +2,8 @@
 
 `cargo-cgp` is two executables, the library crates behind them, and a test harness, split so that
 only one crate links the compiler and the logic that needs no compiler can be tested on any
-toolchain. This document is the
-map: the crates, the flow of a diagnostic through the driver, and the module layers inside it. Each
-subsystem's own document holds the detail.
+toolchain. This document is the map: the crates, the flow of a diagnostic through the driver, and
+the module layers inside it. Each subsystem's own document holds the detail.
 
 ## The crates
 
@@ -35,7 +34,7 @@ an owned, `String`-only model at the edge, and the wording, the plan, and the tr
 model live outside the compiler's linkage. The wording of an error therefore gets unit tests that need
 no compiler, while whole-program fixtures pin the code that reads the compiler. A decision can cross
 the line the same way when its inputs reduce to plain answers: the driver answers them through a
-trait, and the decision lives in the rustc-free crate, as the shape of a `DelegateComponent` leaf
+trait, and the decision lives in a rustc-free crate, as the shape of a `DelegateComponent` leaf
 does ([Provider problems](causes/providers.md#leaves)).
 
 ## The flow of a diagnostic
@@ -143,8 +142,9 @@ so a reviewer must check a new import against them.
 is a crate of its own so that its logic can be tested without the compiler. It links no compiler
 internals, so it builds and its tests run on any toolchain. A unit test runs a transform over a
 hand-built input, without cargo or a `cargo-cgp` process. The driver calls the crate from its
-emitter, and the crate depends on neither executable. Move logic here when a plain-data boundary
-allows it.
+emitter, and the crate depends on neither executable. Move logic out of the driver when a plain-data
+boundary allows it: into a [text crate](#the-text-crates) when it is a subject of its own over text,
+and here otherwise.
 
 These are its modules:
 
@@ -158,10 +158,11 @@ These are its modules:
 | [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants | [error-code.md](../error-code.md) |
 
 **Each dependence on rustc's phrasing is one pure function.** The phrasings that the emitter
-matches or reads a name out of are in `signals` when a single stage needs them, and in the text
-crate `cargo-cgp-signals` when several parts do. The footer lines that the emitter writes back are
-in `cargo-cgp-explain-footer`. When a nightly rewords a message, the fix and its test are in that
-one place.
+matches or reads a name out of are in `signals` when a single stage or pass needs them. Those that
+the edits of a diagnostic or more than one stage read are in the text crate `cargo-cgp-signals`. The
+footer lines that the emitter writes back are in `cargo-cgp-explain-footer`, and the heading of the
+implementor list is in `cargo-cgp-candidate-list`. When a nightly rewords a message, the fix and its
+test are in that one place.
 
 ## The text crates
 
@@ -181,7 +182,7 @@ the names it publishes:
 | [`cargo-cgp-phrase`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-phrase) | The phrases several messages share: a quoted list, a required type, and a name with its arguments | [The transformed diagnostic](typed-resolution/output.md) |
 | [`cargo-cgp-similar`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-similar) | The near miss of a misspelled name or wiring key | [Root causes](causes/README.md) |
 | [`cargo-cgp-coded-header`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-coded-header) | A coded headline taken apart into its code and its sentence | [The transformed diagnostic](typed-resolution/output.md) |
-| [`cargo-cgp-signals`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals) | The rustc phrasings several parts of the tool recognize | [The rustc-free crate's modules](#the-rustc-free-crates-modules) |
+| [`cargo-cgp-signals`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals) | The rustc phrasings that the edits of a diagnostic or more than one stage read | [The rustc-free crate's modules](#the-rustc-free-crates-modules) |
 | [`cargo-cgp-explain-footer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer) | The `rustc --explain` footer lines, read and written | [Dropped suggestions](emitter/dropped-suggestions.md#the-explain-footer) |
 | [`cargo-cgp-candidate-list`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-candidate-list) | The implementor list cut back to rustc's length | [The injected flags](driver/flags.md#un-eliding-the-diagnostic) |
 | [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree) | The `cargo tree`-style renderer the graph expands into | [Dependency-graph rendering](dependency-graph-rendering.md) |
