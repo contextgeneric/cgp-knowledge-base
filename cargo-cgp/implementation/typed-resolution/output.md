@@ -133,6 +133,10 @@ and it never touches the Rust code. The note waits for the flush, because its gr
 earlier notes drew, and then goes ahead of the `help`s, so each fix follows the cause it repairs.
 The JSON emitter regenerates every field from the `DiagInner`.
 
+**`DiagnosisPlan` carries the note unrendered,** as a `PendingNote`, because rendering needs the
+emission order only the flush knows. Keeping one representation also stops the tests pinning one
+note while the emitter shows another.
+
 When rustc's headline is an `IsProviderFor` bound, the plan also keeps the provider form the text
 rewrite gives it, because a declined re-report of the same failure carries that wording and the
 de-duplication ledger records both. This is the one place the text rewrite's name map serves a

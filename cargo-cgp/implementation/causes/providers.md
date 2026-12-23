@@ -22,6 +22,12 @@ shape, and the driver names it from the compiler's types. The facts are methods,
 the finder of the other arguments runs the trait solver, and the decision asks for it only on a
 blanket dead-end.
 
+**A resolver decision can move here behind a facts trait.** `delegate_leaf_shape` decides which
+leaf an unmet `DelegateComponent` is over facts the driver reads through `DelegateLeafFacts`, so
+its precedence is tested without a compiler. The driver keeps the reads, since they compare types,
+scan impls, and run the trait solver; a stand-in answering those queries would amount to a second
+solver. Each fact is a method, so the solver-backed one runs only on the branch that needs it.
+
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type
 (`tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs`).

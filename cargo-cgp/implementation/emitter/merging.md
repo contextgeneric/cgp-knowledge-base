@@ -48,6 +48,10 @@ gives way to its cause coalesces, so a type mismatch does not. Grouping keeps th
 sort gave the failures, ordering the groups by their first members, and a failure with no causes
 forms a group alone.
 
+**Two kinds of key serve two purposes.** `cause_signature` is textual, because the ledger compares
+it with its rendered-message keys. `group_by_shared_cause` keys on each cause's `Leaf` and
+context, so rewording a lead does not shift the grouping.
+
 ## A merged block
 
 **A group of several becomes one block.** Its members are in source order, the first entry takes the

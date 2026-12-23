@@ -74,3 +74,5 @@ and
   the class detectors, which fill the rustc-free models.
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
   the models and their wording.
+- [`diagnosis/class_plan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/class_plan.rs):
+  each reshape's header, notes, and `help`s in one value, for the stages.

@@ -1,49 +1,8 @@
 # Error processing
 
-[`cargo-cgp-error-processing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing)
-holds the string-level diagnostic logic the driver drives, and links no compiler internals. That is
-the one reason it is a separate crate: it builds and its tests run on any toolchain, so a plain unit
-test exercises a transform over a hand-built input with no compiler, cargo, or `cargo-cgp` process.
-The driver depends on it and calls it from its emitter, and the crate depends on neither executable.
-Move logic here when a plain-data boundary lets it, per `cargo-cgp/AGENTS.md`.
-
-## What the crate holds
-
-This document covers post-processing in full. The rest of the crate serves subsystems documented
-elsewhere:
-
-| Module | Holds | Documented in |
-| --- | --- | --- |
-| [`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess) | The final text pass over each message | [Below](#the-post-processing-transforms) |
-| [`shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/shape) | `Struct!` and `Enum!` spellings, shared by the text and typed resugaring so they cannot disagree | [Resugaring](resugaring.md#struct-and-enum) |
-| [`rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
-| [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the shape decision of a `DelegateComponent` leaf, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |
-| [`tree`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs) | The `cargo tree`-style renderer the graph expands into | [Dependency-graph rendering](dependency-graph-rendering.md) |
-| [`dedup`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
-| [`byte_range`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/byte_range.rs) | The anchors' span decisions over plain ranges | [The anchors](typed-resolution/anchors.md) |
-| [`order`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
-| [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings the emitter keys on, reads names out of, or writes back | Here |
-| [`candidates`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/candidates.rs) | The implementor list cut back to rustc's length | [The injected flags](driver/flags.md#un-eliding-the-diagnostic) |
-| [`syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/syntax) | Telling a string literal from code, and spelling a name | [Resugaring](resugaring.md) |
-| [`naming`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/naming.rs) | The reserved names CGP macros invent, and a generated lifetime written as `'_` | [Dropped suggestions](emitter/dropped-suggestions.md#generated-identifiers) |
-| [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants | [error-code.md](../error-code.md) |
-
-These design choices in the modules are worth keeping:
-
-- **The dependence on rustc's phrasing lives in `signals`.** Each phrasing the emitter keys on,
-  reads a name out of, or writes back (the rebuilt footer lines) is one pure function, so when a
-  nightly rewords a message, the fix and its test sit in one place.
-- **`DiagnosisPlan` carries the note unrendered,** as a `PendingNote`, because rendering needs the
-  emission order only the flush knows. Keeping one representation also stops the tests pinning one
-  note while the emitter shows another.
-- **Two kinds of key serve two purposes.** `cause_signature` is textual, because the ledger compares
-  it with its rendered-message keys. `group_by_shared_cause` keys on each cause's `Leaf` and
-  context, so rewording a lead does not shift the grouping.
-- **A resolver decision can move here behind a facts trait.** `delegate_leaf_shape` decides which
-  leaf an unmet `DelegateComponent` is over facts the driver reads through `DelegateLeafFacts`, so
-  its precedence is tested without a compiler. The driver keeps the reads, since they compare types,
-  scan impls, and run the trait solver; a stand-in answering those queries would amount to a second
-  solver. Each fact is a method, so the solver-backed one runs only on the branch that needs it.
+Post-processing is the text pass over each message, in
+[`cargo-cgp-error-processing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing),
+[the rustc-free crate](architecture.md#the-rustc-free-crates-modules).
 
 ## Where post-processing sits in the pipeline
 
@@ -160,48 +119,6 @@ rendered after applying them.
 
 - [`postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
   each transform, what it must skip, and the `Origin` rule.
-- [`shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/shape.rs),
-  [`syntax.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/syntax.rs),
-  and
-  [`naming.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/naming.rs):
-  the spelling and reading rules.
-- [`rewrite/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/rewrite):
-  the wiring-message rename over a hand-built name map.
-- [`diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis),
-  [`coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs),
-  [`causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/causes.rs),
-  and
-  [`group.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/group.rs):
-  the plan, the wording, and the cause sets, over hand-built `Resolved` values.
-- [`graph.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/graph.rs)
-  and
-  [`tree.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/tree.rs):
-  the graph and the renderer.
-- [`wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/wiring.rs),
-  [`orphan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/orphan.rs),
-  [`structural.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/structural.rs),
-  [`overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/overflow.rs),
-  [`cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/cgp_impl_misuse.rs),
-  [`undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/undeclared.rs),
-  [`unimported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/unimported.rs),
-  [`requirement.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/requirement.rs),
-  and
-  [`wiring_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/wiring_name.rs):
-  the wording of each reshape.
-- [`class_plan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/class_plan.rs):
-  each reshape class's header, notes, and `help`s landing in their own lists.
-- [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/delegate_leaf_shape.rs):
-  the `DelegateComponent` leaf's shape over every combination of its facts, over a stand-in that
-  counts its reads of the solver-backed fact.
-- [`dedup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dedup.rs),
-  [`signals.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/signals.rs),
-  [`candidates.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/candidates.rs),
-  [`byte_range.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/byte_range.rs),
-  [`order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/order.rs),
-  and
-  [`internal_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/internal_error.rs):
-  the smaller modules. `signals.rs` includes the near-miss each phrasing must not match, and a
-  reworded footer the rebuild must decline on.
 
 ## Source
 
@@ -211,7 +128,5 @@ The table above links each module. These are the entry points into them:
   the order and the `Origin` rule.
 - [`postprocess/spine.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/spine.rs):
   the split of a cell both resugarers read.
-- [`diagnosis/class_plan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/class_plan.rs):
-  each reshape's header, notes, and `help`s in one value, for the stages.
 - [`cargo-cgp-driver/src/emitter/edit/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/edit/text.rs):
   the caller, applying the transforms over a `DiagInner`.
