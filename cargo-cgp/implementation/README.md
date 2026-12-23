@@ -70,6 +70,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Getters](reshapes/getters.md): a getter whose owned return is not `Copy`.
 - [Builder mistakes](reshapes/builder-mistakes.md): a composite step called before the step it needs.
 - [Rejected derives](reshapes/rejected-derives.md): a failure that only restates a rejected `#[derive(CgpData)]`.
+- [Dispatch overlaps](reshapes/dispatch-overlaps.md): an impl beside a `#[cgp_auto_dispatch]` blanket impl.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

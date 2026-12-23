@@ -26,7 +26,7 @@ this order, from `transform_with` in
 
 1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a provider trait named in `#[uses]`: [a wrong component half](trait-misuse.md#reshaping-a-wrong-component-half) and [an unresolved wiring name](wiring-names.md).
 2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring key: [an unresolved wiring name](wiring-names.md).
-3. [A duplicate-key conflict](wiring-conflicts.md#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](wiring-conflicts.md#reshaping-an-orphan-rule-namespace-registration), then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](../driver/diagnostic-reshapes.md#reshaping-an-impl-beside-a-cgp_auto_dispatch-blanket-impl).
+3. [A duplicate-key conflict](wiring-conflicts.md#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](wiring-conflicts.md#reshaping-an-orphan-rule-namespace-registration), then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](dispatch-overlaps.md).
 4. The structural mistakes, in [a check table](check-tables.md) and in [a wiring entry](entry-generics.md).
 5. [An undeclared trait](undeclared-traits.md), then [a composite step called out of order](builder-mistakes.md), then [an unimported inner provider](undeclared-traits.md). Then [a getter's owned return](getters.md).
 6. [A provider impl written without its macro](trait-misuse.md#reshaping-a-provider-impl-written-without-its-macro).
