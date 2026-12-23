@@ -26,6 +26,7 @@ both:
 | Change what counts as a CGP trait or type | [Recognizing CGP's items](typed-resolution/recognizers.md) |
 | Change how a resolution finds its causes | [Walking to the root cause](typed-resolution/walk.md) and [Cached dependency resolution](cached-dependency-resolution.md) |
 | Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain |
+| Add or change a `CGP-E` code | [The error codes](../error-code.md), then the row for the message that carries it |
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
 | Change how a CGP construct is spelled in a message | [Resugaring](resugaring.md) |
 | Change a text transform | [Post-processing](post-processing.md), and [the path strips](path-strips.md) for a module path |

@@ -204,25 +204,26 @@ than failing.
   which the `Symbol!` matcher's final `>` check rejects. Which name stays raw would then depend on
   its length.
 - **Its passes are separate whole-tree visits, and each list folds outermost-first.** The separation
-  is the [`Nil` overlap hazard](resugaring.md#resugaring-rules): a visitor
-  recurses innermost-first, so one combined visitor would rewrite a `Symbol`'s terminating `Nil` to
-  `Product![]` before examining the `Symbol`, and every field name would stay raw. A list's tail is
-  itself a list, so folding the innermost cell first leaves `Cons<A, Product![B]>`.
+  is the [`Nil` overlap hazard](resugaring.md#resugaring-rules): a visitor recurses innermost-first,
+  so one combined visitor would rewrite a `Symbol`'s terminating `Nil` to `Product![]` before
+  examining the `Symbol`, and every field name would stay raw. A list's tail is itself a list, so
+  folding the innermost cell first leaves `Cons<A, Product![B]>`.
 - **Only real syntax is emitted.** No `Path!` spelling names a path ending in a generic tail, so an
   `open` statement's per-key entry keeps its raw
-  `PathCons<ItemEncoderComponent, PathCons<u64, __Wildcard__>>`, and a list with a generic tail, such
-  as a written `impl … for Cons<Head, Tail>`, stays raw for the same reason. A field list folds to
-  its real `Struct!` or `Enum!` shape.
+  `PathCons<ItemEncoderComponent, PathCons<u64, __Wildcard__>>`, and a list with a generic tail,
+  such as a written `impl … for Cons<Head, Tail>`, stays raw for the same reason. A field list folds
+  to its real `Struct!` or `Enum!` shape.
 - **The printer's spacing is corrected afterward.** The printer lays a macro body out token by
   token, so it prints `Product![Multiply < Symbol!("foo") >]` and breaks a brace-delimited body onto
-  its own lines. One narrow text pass removes the spaces inside the bodies of the macros the crate
+  its own lines. One narrow text pass tightens the spaces inside the bodies of the macros the crate
   emits, the ones `SUGAR_MACROS` names, and joins `Struct!` and `Enum!` bodies back onto the macro's
-  line. It only ever removes whitespace, replacing each line break of a joined body with one space,
-  so it cannot change meaning, and its search steps over literals and comments, so a macro named in a
-  string or a comment is left alone. A `Product![…]` the programmer wrote is tightened the same way.
-  A decoded path is written as the `Path!(…)` call, the form source spells a path type in, with its
-  `@` and `.` joined to their neighbors so the printer lays the path out as one word.
-- **Sugar the user wrote needs no attention,** because the CGP macro that copied it never expanded it.
+  line, between single spaces. It changes only whitespace, so it cannot change meaning, and its
+  search steps over literals and comments, so a macro named in a string or a comment is left alone.
+  A `Product![…]` the programmer wrote is tightened the same way. A decoded path is written as the
+  `Path!(…)` call, the form source spells a path type in, with its `@` and `.` joined to their
+  neighbors so the printer lays the path out as one word.
+- **Sugar the user wrote needs no attention,** because the CGP macro that copied it never expanded
+  it.
 - **Stripping the prelude must move a qualified path's index.** A qualified path
   (`<__Provider__ as DelegateComponent<C>>::Delegate`) records where its qualifier ends. Dropping
   segments without moving that index makes the printer assert, which panics the driver, so the strip

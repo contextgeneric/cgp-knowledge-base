@@ -204,6 +204,10 @@ find little.
 
 ## Tests
 
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
+this document:
+
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):
   the harness's library, with a file for each of its modules. `passes.rs` covers the checks and the
   reduced JSON, `capture.rs` a timeout that ends a command and its children, and `baseline.rs` and
