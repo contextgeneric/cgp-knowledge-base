@@ -6,7 +6,7 @@ type, or when a read by value needs a `Copy` that its type lacks.
 ## Leaves
 
 **A field name is decoded from the type,** so the replacement never needs the `--verbose` un-eliding
-the [text path depends on](../driver/program.md#un-eliding-the-diagnostic).
+the [text path depends on](../driver/flags.md#un-eliding-the-diagnostic).
 
 **A "missing" `HasField` does not always mean an absent field.** The resolver inspects the struct
 and its `Deref` chain to separate an absent field, a field present without the derive, a field on a

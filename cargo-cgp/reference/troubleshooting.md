@@ -260,7 +260,7 @@ which provisions the toolchain at build time and needs no rustup.
 rustc type-checks on several threads by default
 ([Enabling the parallel frontend on nightly](https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/)).
 The check prints the same output under any thread count
-([running the front end on threads](../implementation/driver/program.md#running-the-front-end-on-threads)),
+([running the front end on threads](../implementation/driver/flags.md#running-the-front-end-on-threads)),
 so a hang, or errors that change between runs, is a bug in the driver or in rustc's parallel code,
 apart from the expected variations below. The driver passes a thread count through unchanged:
 

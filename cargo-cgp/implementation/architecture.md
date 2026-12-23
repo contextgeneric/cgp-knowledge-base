@@ -44,13 +44,13 @@ cargo and letting its output stream through.
 **Configure** adds two flags to each workspace crate's check, each changing how the compiler
 produces diagnostics rather than rewriting what it built. `-Znext-solver=globally` reaches the
 missing leaf bound the default solver may stop short of
-([choosing the trait solver](driver/program.md#choosing-the-trait-solver)), and `--verbose` stops rustc
+([choosing the trait solver](driver/flags.md#choosing-the-trait-solver)), and `--verbose` stops rustc
 compressing the deep `Symbol` and `Cons` types a CGP error carries
-([un-eliding the diagnostic](driver/program.md#un-eliding-the-diagnostic),
+([un-eliding the diagnostic](driver/flags.md#un-eliding-the-diagnostic),
 [rustc diagnostic internals](rustc-diagnostic-internals.md)). A flag the invocation already sets wins.
 The driver sets no thread count, so rustc runs its front end on its default threads, or on the
 count the invocation sets
-([running the front end on threads](driver/program.md#running-the-front-end-on-threads)). Expand
+([running the front end on threads](driver/flags.md#running-the-front-end-on-threads)). Expand
 mode adds neither flag, because it stops before analysis.
 
 **Transform** runs in

@@ -45,7 +45,7 @@ the loaded library come from one toolchain by construction.
 
 A program could compile under the project's toolchain and fail under the pinned nightly, or the
 reverse. That is an accepted trade-off of a fixed diagnostic compiler, like the
-[next-solver caveat](../driver/program.md#choosing-the-trait-solver).
+[next-solver caveat](../driver/flags.md#choosing-the-trait-solver).
 
 ## Installing the binaries
 

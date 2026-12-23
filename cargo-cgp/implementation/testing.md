@@ -272,7 +272,7 @@ comparisons while keeping every check; the one-thread run still compares them.
 `robustness/fatal_after_buffered_diagnostic` is the one such fixture.
 
 The driver sets no thread count of its own
-([running the front end on threads](driver/program.md#running-the-front-end-on-threads)), so the
+([running the front end on threads](driver/flags.md#running-the-front-end-on-threads)), so the
 harness's flag decides. CI runs the suite on one thread in its UI job, and with
 `--threads default --iterations 3` in a second job.
 

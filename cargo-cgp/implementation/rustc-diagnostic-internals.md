@@ -66,7 +66,7 @@ inference-variable identifiers, explicit `for<…>` binders, and more.
 
 So **`--verbose` defeats the elisions without the internal debug noise, while `-Zverbose-internals`
 does both.** Its disambiguators and region ids make a type like `Symbol<6/#0, …>` harder to read, so
-the driver [injects the stable flag](driver/program.md#un-eliding-the-diagnostic).
+the driver [injects the stable flag](driver/flags.md#un-eliding-the-diagnostic).
 
 ## The suppression points
 
@@ -127,7 +127,7 @@ head with an "and N others" tail. `--verbose` shows every candidate, which is th
 tool does not want lifted: a CGP crate implements `IsProviderFor` hundreds of times, so the help
 would list them all. The primary "not implemented for" line carries the failing bound anyway, so the
 driver's emitter cuts the list back to rustc's eight and the count (`bound_candidate_list`, see
-[The driver](driver/program.md#un-eliding-the-diagnostic)), restoring the text plain rustc prints.
+[The injected flags](driver/flags.md#un-eliding-the-diagnostic)), restoring the text plain rustc prints.
 
 ### Internal debug printing
 
@@ -141,7 +141,7 @@ type and re-bless the whole UI suite, so make it a considered choice.
 Not every hidden cause is a printing elision. The default solver may never compute a consumer call's
 real missing bound, and then no verbosity flag recovers it. The rule of thumb: if the cause is
 *present but compressed* in the text, `--verbose` is the lever; if it is *absent* because the solver
-stopped short, [`-Znext-solver`](driver/program.md#choosing-the-trait-solver) is.
+stopped short, [`-Znext-solver`](driver/flags.md#choosing-the-trait-solver) is.
 
 ## Panic hazards
 
@@ -304,7 +304,7 @@ Searching `pretty.rs` for `should_print_verbose` enumerates the internal-debug b
 intentionally leaves off.
 
 The flag is a session option, so each of these gates opens for every diagnostic in the compilation,
-including the ones the tool leaves alone. [The driver](driver/program.md#un-eliding-the-diagnostic) records
+including the ones the tool leaves alone. [The injected flags](driver/flags.md#un-eliding-the-diagnostic) records
 that as a known limitation.
 
 ## Further reading

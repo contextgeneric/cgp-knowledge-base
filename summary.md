@@ -805,8 +805,10 @@ it stale.
 - [driver/README.md](cargo-cgp/implementation/driver/README.md) — the driver as a program,
   and where its reshapes and its resolver are documented.
 - [driver/program.md](cargo-cgp/implementation/driver/program.md) — the rustc wrapper as a program: argument preparation, compiler-API access, the
-  injected flags, the transforms at the end of the analysis, the emitter's rendering, de-duplication
-  and coalescing, and panic containment.
+  transforms at the end of the analysis, the emitter's rendering, de-duplication and coalescing, and
+  panic containment.
+- [driver/flags.md](cargo-cgp/implementation/driver/flags.md) — the next trait solver, `--verbose`, and the thread
+  count, with what each costs.
 - [reshapes/README.md](cargo-cgp/implementation/reshapes/README.md) — the rules that every reshape keeps, and
   the emitter's stages in order, each with its document.
 - [reshapes/wiring-conflicts.md](cargo-cgp/implementation/reshapes/wiring-conflicts.md) — the duplicate, overlapping, and redirected

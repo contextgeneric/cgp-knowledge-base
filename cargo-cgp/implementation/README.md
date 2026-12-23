@@ -29,7 +29,7 @@ both:
 | Change a text transform | [Error processing](error-processing.md), and [the path strips](resugaring.md#path-strips) for a module path |
 | Change which errors and suggestions are dropped | [Dropped suggestions](emitter/dropped-suggestions.md) |
 | Change when diagnostics are emitted, ordered, or merged | [The driver as a program](driver/program.md), from [the end of the analysis](driver/program.md#transforming-at-the-end-of-the-analysis) on |
-| Change how cargo reaches the driver, or the flags it passes | [Executable structure](executable-structure.md) and [The driver as a program](driver/program.md) |
+| Change how cargo reaches the driver, or the flags it passes | [Executable structure](executable-structure.md), [The driver as a program](driver/program.md), and [The injected flags](driver/flags.md) |
 | Read more from the compiler inside the emitter | [The panic hazards](rustc-diagnostic-internals.md#panic-hazards) |
 | Find why rustc's output lacks a cause | [rustc diagnostic internals](rustc-diagnostic-internals.md) |
 | Change `cargo cgp expand` | [The expand command](expand-command.md) and [Resugaring](resugaring.md) |
@@ -57,7 +57,8 @@ own. Register a new document in the same change that adds it, with its row in th
 
 [The driver](driver/README.md):
 
-- [The driver as a program](driver/program.md): the launch, the flags, and how diagnostics are emitted.
+- [The driver as a program](driver/program.md): the launch, and how diagnostics are emitted.
+- [The injected flags](driver/flags.md): the trait solver, `--verbose`, and the thread count.
 
 [Diagnostic reshapes](reshapes/README.md), the rules and the order of the stages:
 

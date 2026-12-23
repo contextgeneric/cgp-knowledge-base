@@ -66,7 +66,7 @@ derives, which has no token of its own.
 
 Rust Analyzer's inline analysis uses the project's toolchain and default solver, while the check
 uses the pinned nightly under `-Znext-solver`, so either can show a diagnostic the other does not.
-This has no fix. It is the [divergence the tool accepts](../driver/program.md#choosing-the-trait-solver) on the
+This has no fix. It is the [divergence the tool accepts](../driver/flags.md#choosing-the-trait-solver) on the
 command line.
 
 ## Tests
