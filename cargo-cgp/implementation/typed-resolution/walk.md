@@ -167,7 +167,7 @@ An unmet obligation whose impl's trait clauses all hold is failing on an associa
 `Self: Trait<Assoc = T>` desugars into two predicates and the walk follows only the trait half, so
 the resolver searches the impl for an unmet projection (`projection_mismatch`) and ends the branch
 there. A `HasField` value is the field-type mismatch; any other is the
-[abstract-type mismatch](output.md#the-root-cause-notes). `HasField` wins when an
+[abstract-type mismatch](../causes/bounds.md). `HasField` wins when an
 impl carries both, because its leaf names a field to fix.
 
 This search prefers the concrete impl too, since the delegation blanket carries no projection. A

@@ -70,9 +70,7 @@ Its `help` borrows the field in the form of the field's type. It offers `CloneFi
 solver confirms `Clone`
 ([`implicit_copy_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs)).
 
-An ordinary bound gets one more step before it becomes `[CGP-E117]`. The driver reads facts about
-the bound and the hop above it by `DefId`, and `bound_leaf_shape` in `cargo-cgp-error-processing`
-chooses the leaf from them. Its first fact is a `#[cgp_auto_dispatch]` walk's step directly above
+Its first fact is a `#[cgp_auto_dispatch]` walk's step directly above
 the bound, which holds under these conditions:
 
 - **The step:** the parent is a dispatch walk's step, and the bound's trait is a
@@ -114,14 +112,6 @@ A program's own `ErrorImplKind` bound below another provider keeps `[CGP-E117]`
 
 The help facts of three other leaves come from the hop above them, in `resolve/classify/fix/`:
 
-- **A `UseDyn` component's bound:** an ordinary bound under `UseDyn<Tag>`'s impl, whose trait has an
-  impl for `AsDyn`, is the field's value lacking the trait `#[derive_dyn]` generates. Its `help`
-  names the field and that trait. The impl's other bounds, such as the value's `Deref`, get none
-  ([`use_dyn_field_of_consumer_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs),
-  [`use_dyn_field_without_deref`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs)).
-  On a partial value's context, the `help` says that dyn providers are not supported there, since
-  the field's trait object is over the struct
-  ([`builder_step_use_dyn_on_partial`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs)).
 - **A dispatched variant's associated type:** a projection mismatch directly below a dispatch walk's
   step names what gives the type. Under `#[derive_dispatch]`, the leaf names the provider the
   context wires for the payload, in place of `UseDispatch`'s inner `UseContext`. The search follows
@@ -161,15 +151,8 @@ still leave another field unset
 member as `<M as MapType>::Map<…>`, which pairs every marker with its member, so the leaf can name
 the target struct or enum rather than the generated type.
 
-**Any other associated type is read by normalizing the projection,** so one query covers a
-`UseType<T>` wiring and a hand-written impl alike. The `abstract type` wording needs all three
-things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, because it offers
-`UseType<T>` as the fix.
-
 ## Tests
 
-- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/bound_leaf_shape.rs):
-  an ordinary bound's shape over every combination of its facts.
 - [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dispatch_owner.rs):
   the owner of a dispatched variant's associated type, and each hop of its search, over every
   combination of their facts.

@@ -122,9 +122,6 @@ these are the readings a reader meets:
 | Absent field | `CGP-E110` | `` missing field `height` on `Rectangle` `` |
 | Field without the derive | `CGP-E111` | `` `HasField` not derived for field `name` of `Person` `` |
 | Field of the wrong type | `CGP-E112` | `` field `height` on `Rectangle` has type `i32`, but `f64` is required `` |
-| Abstract-type mismatch | `CGP-E116` | `` abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required `` |
-| Ordinary bound | `CGP-E117` | `` the trait bound `f64: Eq` is not satisfied `` |
-| Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
 | Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
 | Copied field not `Copy` | `CGP-E131` | `` the field `name` of `App` is read by value, and `String` is not `Copy` `` |
 | Source error without an error kind | `CGP-E132` | `` `ConfigError` has no error kind: it does not implement `core::error::Error` `` |
@@ -139,9 +136,6 @@ These corners of the wording are easy to break:
   ([`base_area_2`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_2.rs)).
   An underived field beside a missing one, or on another struct, stays apart
   ([`underived_and_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/underived_and_missing_field.rs)).
-- **An associated type outside CGP reads `associated type` and carries no `help`,** since no wiring
-  entry fixes it
-  ([`plain_assoc_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs)).
 
 **A lead is dropped only where the headline was worded from that very leaf:** a mismatch class, a
 variant payload of the wrong type, or a kept rustc headline restating the ordinary bound. Every
@@ -183,10 +177,6 @@ each get a payload struct named after the variant instead. An impl for the forei
 Four leaves gain a `help` from the hop above them, as [the leaves](../causes/README.md#the-leaf-shapes)
 describe:
 
-- **A `UseDyn` field's value** (`CGP-E117`) gets
-  ``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``,
-  or on a partial context
-  ``dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set``.
 - **A dispatched variant's associated type** (`CGP-E116`) gets
   ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
   ``make `Square`'s impl of `HasUnit` give `&str` `` for a payload's impl.
