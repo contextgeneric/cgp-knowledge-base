@@ -33,7 +33,7 @@ The rustc-free crate's tests are under
 [`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
 
 - [`postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
-  the text transforms ([Error processing](error-processing.md#tests)).
+  the text transforms ([Post-processing](post-processing.md#tests)).
 - [`shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/shape.rs),
   [`syntax.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/syntax.rs),
   and
@@ -363,7 +363,7 @@ document listing each one's tests:
   the driver's arguments, panic containment, flush, and other code that needs a compiler's types but
   no compilation ([The driver](driver/program.md#tests), and each document of [the emitter](emitter/README.md)).
 - [`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing): the
-  wording, tree, and text transforms ([Error processing](error-processing.md#tests)).
+  wording, tree, and text transforms ([above](#unit-tests)).
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand): the resugaring and item selection
   ([The expand command](expand-command.md#tests)).
 - [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures, run by the harness's passes.

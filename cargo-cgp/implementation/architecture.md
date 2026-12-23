@@ -19,7 +19,7 @@ are the crates and what each one holds:
   nightly ([The driver](driver/program.md)).
 - **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: the root-cause model and
   its wording, the dependency tree, the text transforms, and the spelling rules
-  ([Error processing](error-processing.md),
+  ([its modules](#the-rustc-free-crates-modules),
   [Dependency-graph rendering](dependency-graph-rendering.md)).
 - **`cargo-cgp-expand`:** the rustc-free half of `cargo cgp expand`, which resugars the source the
   compiler printed ([The expand command](expand-command.md)). It calls the error-processing crate's
@@ -65,7 +65,7 @@ each recognizing one class of mistake or its consequence and returning a `Verdic
 diagnostic, or reshape it ([Diagnostic reshapes](reshapes/README.md)). A diagnostic no stage
 claims goes to the [typed resolver](typed-resolution/README.md), which replaces a wiring failure with
 its root-cause tree. When the resolver declines, a text rewrite names the traits behind any wiring
-notes it recognizes. Either way the [post-processing chain](error-processing.md) then runs, so in a
+notes it recognizes. Either way the [post-processing chain](post-processing.md) then runs, so in a
 crate that loads CGP a diagnostic the tool did not rewrite still shows the constructs the chain
 recognizes in [their surface spelling](resugaring.md). A rewritten diagnostic that repeats one already
 reported is dropped here, which is why one wiring mistake surfacing at many sites shows once, at its
@@ -133,7 +133,7 @@ Move logic here when a plain-data boundary lets it, per `cargo-cgp/AGENTS.md`.
 
 | Module | Holds | Documented in |
 | --- | --- | --- |
-| [`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess) | The final text pass over each message | [Below](error-processing.md#the-post-processing-transforms) |
+| [`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess) | The final text pass over each message | [Post-processing](post-processing.md) |
 | [`shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/shape) | `Struct!` and `Enum!` spellings, shared by the text and typed resugaring so they cannot disagree | [Resugaring](resugaring.md#struct-and-enum) |
 | [`rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
 | [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the shape decision of a `DelegateComponent` leaf, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |

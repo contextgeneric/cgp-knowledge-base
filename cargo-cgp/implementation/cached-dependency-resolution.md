@@ -10,7 +10,7 @@ guards complete the key.
 One CGP mistake makes the walk repeat itself in two ways, and both reduce to resolving one
 obligation again. Wiring is lazy, so the same failure surfaces at the `check_components!` entry, at
 each hand-written `impl` that references the broken consumer, and at each call, and the
-[`DedupLedger`](error-processing.md) would throw away all but one finished walk. And within one
+[`DedupLedger`](emitter/merging.md#the-ledger) would throw away all but one finished walk. And within one
 walk, a trait several providers depend on is a diamond, whose subtree would be walked once per
 parent.
 

@@ -170,7 +170,7 @@ one tree inside another, which is simpler. The
 
 - [Typed root-cause resolution](typed-resolution/overview.md): the resolver whose walk fills the
   paths.
-- [Error processing](error-processing.md): the rustc-free crate this lives in.
+- [The rustc-free crate's modules](architecture.md#the-rustc-free-crates-modules): the rustc-free crate this lives in.
 - [De-duplicating and coalescing](emitter/merging.md): how the emitter builds the coalesced block's note.
 
 ## Tests

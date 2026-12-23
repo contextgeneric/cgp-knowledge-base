@@ -28,7 +28,7 @@ both:
 | Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain |
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
 | Change how a CGP construct is spelled in a message | [Resugaring](resugaring.md) |
-| Change a text transform | [Error processing](error-processing.md), and [the path strips](resugaring.md#path-strips) for a module path |
+| Change a text transform | [Post-processing](post-processing.md), and [the path strips](resugaring.md#path-strips) for a module path |
 | Change which errors and suggestions are dropped | [Dropped suggestions](emitter/dropped-suggestions.md) |
 | Change when diagnostics are emitted, ordered, or merged | [The emitter](emitter/README.md), then the document of the subject |
 | Change how cargo reaches the driver, or the flags it passes | [Executable structure](executable-structure.md), [The driver as a program](driver/program.md), and [The injected flags](driver/flags.md) |
@@ -50,7 +50,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Executable structure](executable-structure.md): the two executables and the contract between them.
 - [Cached dependency resolution](cached-dependency-resolution.md): the cache over the resolver's walk.
 - [Dependency-graph rendering](dependency-graph-rendering.md): the `root cause:` note's tree.
-- [Error processing](error-processing.md): the rustc-free crate of text transforms and wording.
+- [Post-processing](post-processing.md): the text pass over each message.
 - [Resugaring](resugaring.md): the reversal of CGP's type-level expansions, and the path strips.
 - [The expand command](expand-command.md): how `cargo cgp expand` prints a crate's expansion.
 - [rustc diagnostic internals](rustc-diagnostic-internals.md): where rustc builds and elides a

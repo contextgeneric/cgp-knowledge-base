@@ -1,4 +1,4 @@
-# Error processing
+# Post-processing
 
 Post-processing is the text pass over each message, in
 [`cargo-cgp-error-processing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing),
@@ -49,7 +49,7 @@ front. It reads each message's fragments joined, since rustc styles the `is` of
 makes rustc's note name the trait qualified. Missing either landmark would make a struct that
 derives `HasField` read as one that does not.
 
-## The post-processing transforms
+## The transforms
 
 The chain runs in an order that matters, because each stage matches what the one before left:
 

@@ -848,9 +848,9 @@ it stale.
 - [emitter/dropped-suggestions.md](cargo-cgp/implementation/emitter/dropped-suggestions.md) — the `?` cascade, the
   suggestions that name a generated identifier or splice after an attribute, and the `--explain`
   footer.
-- [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
-  the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
-  the diagnosis model, and the wording.
+- [post-processing.md](cargo-cgp/implementation/post-processing.md) — the text pass over each message: what
+  applies to a rewritten and an untouched diagnostic, the order of its transforms, and the
+  missing-field reword.
 - [typed-resolution/README.md](cargo-cgp/implementation/typed-resolution/README.md) — the resolver's
   documents, in the order a failure passes through them.
 - [typed-resolution/overview.md](cargo-cgp/implementation/typed-resolution/overview.md) — the

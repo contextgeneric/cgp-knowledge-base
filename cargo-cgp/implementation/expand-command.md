@@ -37,7 +37,7 @@ where
 ```
 
 Without the resugaring, each bound is a list of characters that the compiler's printer line-breaks
-mid-list. This is the same difference the [diagnostic resugaring](error-processing.md) makes to an error
+mid-list. This is the same difference the [diagnostic resugaring](post-processing.md) makes to an error
 message.
 
 **Expanding is not checking.** The driver stops once expansion is done, so type analysis never runs:
@@ -143,7 +143,7 @@ name-resolution errors runs only in a check, so those errors print as rustc wrot
 
 The driver prints the `--item` miss straight to stderr rather than as a diagnostic, for two reasons.
 It is not about the code, so it should not fail the compilation in cargo's eyes. And the
-[post-processing](error-processing.md) would rewrite it: the module-path strip would turn the quoted
+[post-processing](post-processing.md) would rewrite it: the module-path strip would turn the quoted
 `contexts::nope` into `nope`.
 
 An expansion that `syn` cannot parse comes back whole even when `--item` asked for less, because the

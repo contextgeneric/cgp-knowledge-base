@@ -46,7 +46,7 @@ such. It must link the compiler, so its coverage comes from UI fixtures.
 The
 [`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess)
 chain runs over each diagnostic in a crate that uses CGP
-([what it may change](error-processing.md#where-post-processing-sits-in-the-pipeline)). It exists
+([what it may change](post-processing.md#where-post-processing-sits-in-the-pipeline)). It exists
 because **by then the types are gone**: rustc records no mapping from a substring of a message back
 to the `Ty` it was printed from, though the compiler is still in the process.
 
@@ -58,7 +58,7 @@ So it needs two kinds of machinery the typed pass does not:
   the `Cons<` at the end of `PathCons<` would read as a list cell.
 
 rustc also
-[shreds a message into styled fragments](error-processing.md#how-the-driver-applies-the-transforms),
+[shreds a message into styled fragments](post-processing.md#how-the-driver-applies-the-transforms),
 a hazard this approach alone has. In return, each transform is a pure function, so the whole catalog
 of cases runs as library tests.
 

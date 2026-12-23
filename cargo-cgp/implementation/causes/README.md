@@ -58,7 +58,7 @@ ordinary bound on a foreign type is itself the cause.
 - **An intermediate consumer reads `consumer trait impl`** (`CGP-E101`), since the walk descends the
   real trait a provider `#[uses]`. A getter reads `trait impl` (`CGP-E104`).
 
-Each hop is a [`DepNode`](../error-processing.md) with a code from `CGP-E101` to `CGP-E105`, and a
+Each hop is a [`DepNode`](../dependency-graph-rendering.md) with a code from `CGP-E101` to `CGP-E105`, and a
 leaf takes one from `CGP-E110` onward. The walk emits one flat path per way a cause is reached, and
 the [dependency graph](../dependency-graph-rendering.md) merges them. List types are resugared as
 [Resugaring](../resugaring.md) describes.

@@ -16,7 +16,7 @@ Three rules hold across the reshapes, and a new one should keep them:
   [abort the compiler](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held).
   So each detector reads only what is safe at its error's phase, and several read only HIR.
 - **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in
-  [error processing](../error-processing.md) words it, with a `*_help` beside it for most classes.
+  [the rustc-free crate](../architecture.md#the-rustc-free-crates-modules) words it, with a `*_help` beside it for most classes.
   The wording is therefore tested without a compiler.
 
 ## The stages

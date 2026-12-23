@@ -97,7 +97,7 @@ compiler holds. Its stages run in order, as
 [Diagnostic reshapes](../reshapes/README.md) covers each. A diagnostic no stage claims goes to the
 [typed resolver](../typed-resolution/overview.md), then to the
 [text rewrite](../reshapes/text-rewrite.md#component-markers) if it declines.
-[Post-processing](../error-processing.md) then cleans up every rewritten diagnostic, and changes an
+[Post-processing](../post-processing.md) then cleans up every rewritten diagnostic, and changes an
 untransformed one only where it recovers a CGP encoding.
 
 ## Comparison with Clippy

@@ -148,7 +148,7 @@ shown, and the flush coalesces the blocks that share a root cause, as
 
 - [Typed root-cause resolution](overview.md): the pipeline overview and the
   tests and source catalogs.
-- [Error processing](../error-processing.md): the rustc-free crate the wording lives in.
+- [The rustc-free crate's modules](../architecture.md#the-rustc-free-crates-modules): the rustc-free crate the wording lives in.
 - [The emitter](../emitter/README.md): its de-duplication ledger, and when it prints.
 
 ## Tests
