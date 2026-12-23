@@ -1,8 +1,9 @@
 # Diagnostic reshapes
 
 The emitter recognizes each class of CGP mistake rustc reports in its own terms, and rewrites it to
-name what the programmer wrote. [The driver](../driver/program.md) explains the emitter as a program, and the
-[typed resolver](../typed-resolution/overview.md) handles the wiring failures no stage here claims.
+name what the programmer wrote. [The driver](../driver/program.md) explains the emitter as a
+program, and the [typed resolver](../typed-resolution/overview.md) handles the wiring failures no
+stage here claims.
 
 Three rules hold across the reshapes, and a new one should keep them:
 
@@ -14,8 +15,9 @@ Three rules hold across the reshapes, and a new one should keep them:
   resolution, can re-enter the diagnostic context and
   [abort the compiler](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held).
   So each detector reads only what is safe at its error's phase, and several read only HIR.
-- **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` and `*_help` pair
-  in [error processing](../error-processing.md) words it, so the wording is tested without a compiler.
+- **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in
+  [error processing](../error-processing.md) words it, with a `*_help` beside it for most classes,
+  so the wording is tested without a compiler.
 
 ## The stages
 
@@ -24,17 +26,28 @@ The first that does not continue decides, so the order is part of the behaviour.
 this order, from `transform_with` in
 [`cgp_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs):
 
-1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a provider trait named in `#[uses]`: [a wrong component half](trait-misuse.md#reshaping-a-wrong-component-half) and [an unresolved wiring name](wiring-names.md).
-2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring key: [an unresolved wiring name](wiring-names.md).
-3. [A duplicate-key conflict](wiring-conflicts.md#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](wiring-conflicts.md#reshaping-an-orphan-rule-namespace-registration), then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](dispatch-overlaps.md).
-4. The structural mistakes, in [a check table](check-tables.md) and in [a wiring entry](entry-generics.md).
-5. [An undeclared trait](undeclared-traits.md), then [a composite step called out of order](builder-mistakes.md), then [an unimported inner provider](undeclared-traits.md). Then [a getter's owned return](getters.md).
+1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a
+   provider trait named in `#[uses]`:
+   [a wrong component half](trait-misuse.md#reshaping-a-wrong-component-half) and
+   [an unresolved wiring name](wiring-names.md).
+2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring
+   key: [an unresolved wiring name](wiring-names.md).
+3. [A duplicate-key conflict](wiring-conflicts.md#reshaping-a-duplicate-key-conflict), then
+   [an orphan-rule namespace registration](wiring-conflicts.md#reshaping-an-orphan-rule-namespace-registration),
+   then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](dispatch-overlaps.md).
+4. The structural mistakes, in [a check table](check-tables.md) and in
+   [a wiring entry](entry-generics.md).
+5. [An undeclared trait](undeclared-traits.md), then
+   [a composite step called out of order](builder-mistakes.md), then
+   [an unimported inner provider](undeclared-traits.md). Then [a getter's owned return](getters.md).
 6. [A provider impl written without its macro](trait-misuse.md#reshaping-a-provider-impl-written-without-its-macro).
 7. [An unimported abstract type, then an undeclared requirement](undeclared-requirements.md).
 8. [A mistake in a rewritten body](body-mistakes.md), then a
-   [`?`-operator cascade](../emitter/dropped-suggestions.md#dropping-a-question-mark-cascade), then a later report of a provider impl
-   written without its macro.
-9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops [the follow-on of a rejected derive](rejected-derives.md), then the [text rewrite](text-rewrite.md#naming-the-traits-behind-a-component-marker).
+   [`?`-operator cascade](../emitter/dropped-suggestions.md#dropping-a-question-mark-cascade), then
+   a later report of a provider impl written without its macro.
+9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops
+   [the follow-on of a rejected derive](rejected-derives.md), then the
+   [text rewrite](text-rewrite.md#naming-the-traits-behind-a-component-marker).
 
 Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:
@@ -45,11 +58,11 @@ and
 
 ## Tests
 
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- `tests/ui/wiring/` and `tests/ui/lowering/`: each class the stages recognize, cataloged by the
-  [error classes](../../../cgp/errors/README.md).
+- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui):
+  each class's document names the directories that hold its fixtures, and the
+  [error classes](../../../cgp/errors/README.md) catalog most of them.
+- [`tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
+  the wording of each class, without a compiler.
 
 ## Source
 

@@ -26,6 +26,7 @@ both:
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
 | Change how a CGP construct is spelled in a message | [Resugaring](resugaring.md) |
 | Change a text transform | [Error processing](error-processing.md), and [the path strips](resugaring.md#path-strips) for a module path |
+| Change which errors and suggestions are dropped | [Dropped suggestions](emitter/dropped-suggestions.md) |
 | Change when diagnostics are emitted, ordered, or merged | [The driver as a program](driver/program.md), from [the end of the analysis](driver/program.md#transforming-at-the-end-of-the-analysis) on |
 | Change how cargo reaches the driver, or the flags it passes | [Executable structure](executable-structure.md) and [The driver as a program](driver/program.md) |
 | Read more from the compiler inside the emitter | [The panic hazards](rustc-diagnostic-internals.md#panic-hazards) |

@@ -104,6 +104,7 @@ The fixtures cited here are under
 
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
+- `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.
 
 ## Source
 

@@ -87,10 +87,11 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`tests/driver/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/generated_names.rs):
-  an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative,
-  and twice, and dropped outside an `E0106`.
-- `tests/ui/wiring/` and `tests/ui/lowering/`: each class above, cataloged by the
-  [error classes](../../../cgp/errors/README.md).
+  an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative, and
+  twice, and dropped outside an `E0106`.
+- [`tests/driver/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/footers.rs):
+  which codes the rebuilt footer keeps.
+- `tests/ui/hidden/unsatisfied-dependency/`: the `?` cascade.
 - `tests/ui/uncataloged/macro-defects/` and `tests/ui/pass-through/`: the suggestions dropped and
   kept.
 

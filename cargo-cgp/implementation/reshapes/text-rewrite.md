@@ -1,7 +1,7 @@
 # The text rewrite
 
 A wiring diagnostic that no stage and no resolution took is reworded from its text, with the name
-map of the crate's components.
+map of the crate's components. A wiring overflow is reworded from the walk that explains it.
 
 ## Naming the traits behind a component marker
 

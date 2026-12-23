@@ -5,9 +5,10 @@ is reworded over the declaration it lacks.
 
 A CGP macro lowers a body into an impl over a generated context, and only declared dependencies
 become bounds on it. So each kind of declaration has its own code (the
-[undeclared dependency](../../../cgp/errors/lowering/undeclared-dependency.md) class), and each
-reshape keeps the caret rustc chose. [Undeclared requirements](undeclared-requirements.md) covers
-the types and the bounds.
+[undeclared dependency](../../../cgp/errors/lowering/undeclared-dependency.md) class). The two
+reshapes here keep the caret rustc chose. [Undeclared requirements](undeclared-requirements.md)
+covers an abstract type and a component's requirement, and [Builder mistakes](builder-mistakes.md) a
+composite's steps.
 
 **An undeclared trait (`[CGP-E030]`)** fails with an `E0599`, as `self.method(…)` or
 `Self::method(…)`. The detector confirms that the call sits in an impl a `#[cgp_fn]`, `#[cgp_impl]`,

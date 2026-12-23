@@ -33,9 +33,9 @@ the bare trait.
 diagnostic lock during the earlier `E0425`. The siblings are suppressed by their spans against the
 impl body and the macro's call site, and one that arrived first is purged from the buffer. A span is
 all that ties one to the mistake, so a typo of the program's own in that body is dropped too, and
-appears once the header is fixed. A
-downstream check re-report is dropped when its leaf is the offending provider, but a requirement of
-that impl that fails on its own resolves to its own cause and stays
+appears once the header is fixed. A downstream check re-report is dropped when its leaf is the
+offending provider, but a requirement of that impl that fails on its own resolves to its own cause
+and stays
 ([the walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
 
 **The reshape is deliberately specific to `#[cgp_impl]`.** Without the reserved `__Context__`,

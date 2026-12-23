@@ -73,6 +73,7 @@ The fixtures cited here are under
   the code of a body mistake over every combination of its facts, and each mistake's wording.
 - `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the mistakes,
   end to end.
+- `tests/ui/lowering/undeclared-dependency/`: the untyped `.raise_error()` fixtures.
 
 ## Source
 
