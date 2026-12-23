@@ -32,6 +32,10 @@ their `help`s:
 it. Most shapes are the plain cause they look like: an unmet `HasField` is the field leaf, and an
 ordinary bound on a foreign type is itself the cause.
 
+Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
+domain in the table above has a module of such structs. Two leaves are the same cause when they are
+equal in every field but the facts that only a `help` reads.
+
 ## Labels
 
 **Labels are read off the obligation,** with no marker or name map. These points need care:
@@ -109,6 +113,8 @@ this document:
 
 ## Source
 
+- [`diagnosis/leaf/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf):
+  `Leaf`, the struct of each cause in a module for its domain, and the decisions over facts.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
   the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the
   compiler reads behind the `DelegateComponent` facts.
