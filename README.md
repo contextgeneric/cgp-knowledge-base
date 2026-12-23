@@ -222,7 +222,9 @@ documents, because keeping them in step is part of the change.
 
 CI runs `python3 scripts/check.py`, which checks that relative links resolve, that a link's `#anchor`
 names a heading in the document it points to, that every document is registered in its section
-`README.md` and in [summary.md](summary.md), and that no link is split across lines.
+`README.md` and in [summary.md](summary.md), and that no link is split across lines. With a
+`cargo-cgp` checkout beside this one, it also checks that each fixture path in the `cargo-cgp/`
+documents exists. CI has no such checkout, so run the script locally after changing one.
 
 ## Reading it from outside the project
 

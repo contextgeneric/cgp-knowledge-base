@@ -127,7 +127,8 @@ Link each subject to the document that owns it, in the path form each kind of ta
 
 - Link inside this repository with a relative path.
 - Prefer the local checkout when reading a cross-project link.
-- Link a member project's tree with a GitHub URL on `main`.
+- Link a member project's tree with a GitHub URL on `main`. A `cargo-cgp/` document cites a UI
+  fixture by its path instead, as [its writing guide](cargo-cgp/writing-guide.md#citing-fixtures) says.
 - Link a project section's project at the branch [sibling-projects.md](sibling-projects.md) records, not
   `main`.
 - Keep a bare checkout path and a read-only external source as a relative filesystem reference.

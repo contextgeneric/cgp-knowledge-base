@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the rules `AGENTS.md` states for the Markdown in this repository.
 
-Four rules are checked:
+These rules are checked:
 
 - Every relative link resolves, except a link into the read-only `external/`
   checkouts, which may be absent on a runner.
@@ -11,6 +11,10 @@ Four rules are checked:
 - Every document is registered in the `README.md` of its section and in
   `summary.md`.
 - A link is never broken across lines, so `](` closes on the same line.
+- Every `tests/ui/` path that a `cargo-cgp/` document writes in a code span
+  exists in the sibling `cargo-cgp` checkout, on whichever branch it holds. A
+  pattern with a `*` is left out. Without the checkout, as on a runner, the
+  script says that it skipped this rule.
 
 The script uses only the Python standard library, so a runner needs no install.
 It skips fenced code blocks, so a link shown inside an example is not checked.
@@ -33,6 +37,9 @@ LINK = re.compile(r"\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 HTML_ID = re.compile(r"""<[^>`]*\b(?:id|name)=["']([^"']+)["']""")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
+FIXTURE = re.compile(r"`(tests/ui/[^`\s*]*)`")
+
+CARGO_CGP = ROOT.parent / "cargo-cgp"
 
 
 def prose_lines(text):
@@ -128,6 +135,17 @@ def check_links(path, failures):
                     failures.append(f"{where}: broken anchor {target}")
 
 
+def check_fixtures(path, failures):
+    """Check the fixture paths that a `cargo-cgp/` document cites."""
+    if path.relative_to(ROOT).parts[0] != "cargo-cgp":
+        return
+    for number, line in prose_lines(path.read_text()):
+        for fixture in FIXTURE.findall(line):
+            if not (CARGO_CGP / fixture).exists():
+                where = f"{path.relative_to(ROOT)}:{number}"
+                failures.append(f"{where}: no fixture at {fixture}")
+
+
 def section_catalog(path):
     """The nearest ancestor `README.md` that can register `path`, or None."""
     directory = path.parent
@@ -161,11 +179,16 @@ def check_registration(path, failures):
 def main():
     failures = []
     files = sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
+    has_fixtures = (CARGO_CGP / "tests" / "ui").is_dir()
     for path in files:
         check_links(path, failures)
         check_registration(path, failures)
+        if has_fixtures:
+            check_fixtures(path, failures)
     for failure in failures:
         print(failure)
+    if not has_fixtures:
+        print("fixture paths not checked: no `cargo-cgp` checkout beside this one")
     print(f"{len(files)} files checked, {len(failures)} problems")
     return 1 if failures else 0
 

@@ -24,13 +24,26 @@ A quoted diagnostic comes from a real fixture, cut to the fragment that carries 
 - Distil a UI fixture's program rather than inventing a fresh one, and check the quoted output against
   its blessed `.cgp.stderr` and `.rust.stderr`.
 
+## Citing fixtures
+
+A document cites a UI fixture by its path in the `cargo-cgp` repository, which keeps the prose
+short. This is an exception to the base's rule on [links to a member project](../AGENTS.md#writing-links):
+
+- Write the whole path in a code span, such as `tests/ui/wiring/wiring-cycle/use_context_cycle.rs`.
+- Link [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) once in each
+  document that cites a fixture.
+- Run `scripts/check.py` with a `cargo-cgp` checkout beside this repository, which checks each path.
+
 ## Implementation documents
 
 An implementation document gives the architecture and the intention, and leaves the mechanics to the
 code:
 
 - Open with a level-one heading and a one-sentence summary, and close with Tests and Source.
+- Cover one subject in each document, so that a task reads only the documents on its subject.
 - Make Tests and Source bullet lists, one item per line.
+- Name directories in Tests and Source, and a file only where a reader could not find it from its
+  directory.
 - Add a comparison with Clippy or cargo-expand only where such a tool exists; state where the design
   follows it and where it diverges.
 - Split a document that grows into a directory with a `README.md`; the parent lists the directory and
