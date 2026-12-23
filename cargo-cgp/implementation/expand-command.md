@@ -188,8 +188,9 @@ it.
 
 The resugaring lives in the library crate `cargo-cgp-expand`, which links no compiler internals, so
 it builds and its tests run on any toolchain. It is separate from the error-processing crate because
-expansion output is not diagnostics, though it takes that crate's spelling rules (`shape_name`,
-`is_ident`, `is_primitive_type`), so the two cannot spell a name differently.
+expansion output is not diagnostics. Both take their spelling rules (`shape_name`, `is_ident`,
+`is_primitive_type`) from the same [text crates](architecture.md#the-text-crates), so the two cannot
+spell a name differently.
 
 It parses the compiler's text with `syn::parse_file`, narrows to the `--item`, rewrites the tree,
 prints with `prettyplease::unparse`, and tightens the printed spacing. When `syn` cannot parse the

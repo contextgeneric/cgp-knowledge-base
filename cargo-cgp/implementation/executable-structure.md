@@ -13,7 +13,7 @@ has no compiler linkage. The **driver**
 ([`crates/cargo-cgp-driver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver)) is a `rustc` replacement that links
 the compiler's unstable libraries under the `rustc_private` feature. In one binary, the front-end would
 carry the compiler dylib and LLVM behind every invocation, and `cargo install` could not build it on
-stable Rust. The [architecture document](architecture.md#the-crates) places the two rustc-free library
+stable Rust. The [architecture document](architecture.md#the-crates) places the rustc-free library
 crates the driver uses.
 
 ## The front-end

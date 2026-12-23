@@ -8,7 +8,7 @@ states a shared cause once while naming every site.
 ## The ledger
 
 **The
-[`DedupLedger`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs)
+[`DedupLedger`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup)
 suppresses a transformed diagnostic whose span-independent signature it has seen,** and it has three
 keys:
 
@@ -93,7 +93,7 @@ this document:
   each condition of `merge_repeats`.
 - [`tests/driver/flush.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/flush.rs):
   grouping, a merged block's shape, elision across blocks, and a note's place before the `help`s.
-- [`tests/error_processing/dedup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dedup.rs):
+- [`cargo-cgp-dedup/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup/tests):
   the ledger's keys.
 - [`tests/error_processing/group.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/group.rs):
   the groups of failures that share a cause, also with different facts for a `help`, and the context
@@ -102,7 +102,7 @@ this document:
 
 ## Source
 
-- [`dedup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs):
+- [`cargo-cgp-dedup`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup):
   the ledger.
 - [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush)
   and

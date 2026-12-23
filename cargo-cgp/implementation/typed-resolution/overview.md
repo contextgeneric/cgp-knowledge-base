@@ -256,8 +256,8 @@ directories pin the resolver:
   consumer trait.
 - `tests/ui/pass-through/`: lookalikes left as rustc wrote them.
 - [`tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing),
-  in the error-processing crate: the wording and the tree over hand-built `Resolved` values, with no
-  compiler.
+  in the error-processing crate: the wording and the graph over hand-built `Resolved` values, with
+  no compiler.
 
 ## Source
 
@@ -295,7 +295,7 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
   the rustc-free model, the wording, the plan, and the graph
   ([Dependency-graph rendering](../dependency-graph-rendering.md)).
-- [`cargo-cgp-error-processing/src/tree.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs):
+- [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
   the `cargo tree`-style renderer.
 - [`crates/cargo-cgp-driver/src/config/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/config):
   the crate and trait names the recognition anchors to.

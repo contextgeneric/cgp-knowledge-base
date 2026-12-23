@@ -1,7 +1,8 @@
 # Architecture
 
-`cargo-cgp` is four shipped crates and a test harness, split so that only one crate links the
-compiler and the logic that needs no compiler can be tested on any toolchain. This document is the
+`cargo-cgp` is two executables, the library crates behind them, and a test harness, split so that
+only one crate links the compiler and the logic that needs no compiler can be tested on any
+toolchain. This document is the
 map: the crates, the flow of a diagnostic through the driver, and the module layers inside it. Each
 subsystem's own document holds the detail.
 
@@ -18,12 +19,14 @@ are the crates and what each one holds:
   real compiler in-process through `rustc_driver`, and it is the one crate that needs the pinned
   nightly ([The driver](driver/program.md)).
 - **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: the root-cause model and
-  its wording, the dependency tree, the text transforms, and the spelling rules
+  its wording, the dependency graph, and the text transforms
   ([its modules](#the-rustc-free-crates-modules),
   [Dependency-graph rendering](dependency-graph-rendering.md)).
+- **The text crates, under `crates/text/`:** small rustc-free crates of one subject each, such as
+  the tree's renderer and the spelling rules ([The text crates](#the-text-crates)).
 - **`cargo-cgp-expand`:** the rustc-free half of `cargo cgp expand`, which resugars the source the
-  compiler printed ([The expand command](expand-command.md)). It calls the error-processing crate's
-  spelling rules, so a name is spelled the same in an expansion and in a diagnostic.
+  compiler printed ([The expand command](expand-command.md)). It follows the spelling rules of two
+  text crates, so a name is spelled the same in an expansion and in a diagnostic.
 - **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped
   ([The UI harness](testing/harness.md)).
 
@@ -148,23 +151,42 @@ These are its modules:
 | Module | Holds | Documented in |
 | --- | --- | --- |
 | [`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess) | The final text pass over each message | [Post-processing](post-processing.md) |
-| [`shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/shape) | `Struct!` and `Enum!` spellings, shared by the text and typed resugaring so they cannot disagree | [Resugaring](resugaring.md#struct-and-enum) |
 | [`rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
 | [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the shape decision of a `DelegateComponent` leaf, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |
-| [`tree`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs) | The `cargo tree`-style renderer the graph expands into | [Dependency-graph rendering](dependency-graph-rendering.md) |
-| [`dedup`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
-| [`byte_range`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/byte_range.rs) | The anchors' span decisions over plain ranges | [The anchors](typed-resolution/anchors.md) |
-| [`order`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
 | [`claim`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs) | `Claim`, what a stage or a detector makes of an input that is its own | [Diagnostic reshapes](reshapes/README.md#the-stages) |
-| [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings the emitter keys on, reads names out of, or writes back | Below this table |
-| [`candidates`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/candidates.rs) | The implementor list cut back to rustc's length | [The injected flags](driver/flags.md#un-eliding-the-diagnostic) |
-| [`syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/syntax) | Telling a string literal from code, and spelling a name | [Resugaring](resugaring.md) |
-| [`naming`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/naming.rs) | The reserved names CGP macros invent, and a generated lifetime written as `'_` | [Dropped suggestions](emitter/dropped-suggestions.md#generated-identifiers) |
+| [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings that a single stage keys on or reads names out of | Below this table |
 | [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants | [error-code.md](../error-code.md) |
 
-**The dependence on rustc's phrasing sits in `signals`.** Each phrasing that the emitter matches,
-reads a name out of, or writes back, such as the rebuilt footer lines, is one pure function. When a
-nightly rewords a message, the fix and its test are in one place.
+**Each dependence on rustc's phrasing is one pure function.** The phrasings that the emitter
+matches or reads a name out of are in `signals` when a single stage needs them, and in the text
+crate `cargo-cgp-signals` when several parts do. The footer lines that the emitter writes back are
+in `cargo-cgp-explain-footer`. When a nightly rewords a message, the fix and its test are in that
+one place.
+
+## The text crates
+
+The crates under
+[`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text)
+hold one subject each, so a change of one rebuilds only the crates that use it, and each can be read
+and tested alone. None links the compiler. Each keeps its modules private, and its `lib.rs` lists
+the names it publishes:
+
+| Crate | Holds | Documented in |
+| --- | --- | --- |
+| [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax) | Telling a string literal from code, and the spelling of a name | [Resugaring](resugaring.md) |
+| [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape) | `Struct!` and `Enum!` spellings, shared by the text, typed, and syntax-tree resugaring so they cannot disagree | [Resugaring](resugaring.md#struct-and-enum) |
+| [`cargo-cgp-macro-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names) | The reserved names CGP macros invent, a generated lifetime written as `'_`, a dispatch walk's name, and the macro of an invocation | [Dropped suggestions](emitter/dropped-suggestions.md#generated-identifiers) |
+| [`cargo-cgp-byte-range`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-byte-range) | A range of source bytes, compared as rustc compares spans | [The anchors](typed-resolution/anchors.md) |
+| [`cargo-cgp-caret`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-caret) | Whether a caret is about a call, and its place in an impl | [The anchors](typed-resolution/anchors.md) |
+| [`cargo-cgp-phrase`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-phrase) | The phrases several messages share: a quoted list, a required type, and a name with its arguments | [The transformed diagnostic](typed-resolution/output.md) |
+| [`cargo-cgp-similar`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-similar) | The near miss of a misspelled name or wiring key | [Root causes](causes/README.md) |
+| [`cargo-cgp-coded-header`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-coded-header) | A coded headline taken apart into its code and its sentence | [The transformed diagnostic](typed-resolution/output.md) |
+| [`cargo-cgp-signals`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals) | The rustc phrasings several parts of the tool recognize | [The rustc-free crate's modules](#the-rustc-free-crates-modules) |
+| [`cargo-cgp-explain-footer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer) | The `rustc --explain` footer lines, read and written | [Dropped suggestions](emitter/dropped-suggestions.md#the-explain-footer) |
+| [`cargo-cgp-candidate-list`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-candidate-list) | The implementor list cut back to rustc's length | [The injected flags](driver/flags.md#un-eliding-the-diagnostic) |
+| [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree) | The `cargo tree`-style renderer the graph expands into | [Dependency-graph rendering](dependency-graph-rendering.md) |
+| [`cargo-cgp-dedup`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
+| [`cargo-cgp-order`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
 
 ## The resolve context
 

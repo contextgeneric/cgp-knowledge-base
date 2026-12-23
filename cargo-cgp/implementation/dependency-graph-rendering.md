@@ -224,7 +224,7 @@ this document:
   the abstract leaf type, and what a context is asked about a cause.
 - [`diagnosis/wording/note.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/wording/note.rs):
   `cause_notes`.
-- [`tree.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs):
+- [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
   the `DependencyTree` renderer the graph expands into, and `render_dependency_forest`, which draws
   several roots as the branches of one root without a label.
 - [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):

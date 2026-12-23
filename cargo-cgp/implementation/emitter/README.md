@@ -69,8 +69,10 @@ The rest of its work has a document for each subject:
   `repeats.rs` for repeated errors, `buffer.rs` for the diagnostics held until the flush,
   `placement.rs` for how each is held, and `edit/` for the `DiagInner` edits, with the rustc
   phrasings they key on in the rustc-free
+  [`cargo-cgp-signals`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals)
+  and the
   [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs)
-  module.
+  module of `cargo-cgp-error-processing`.
 - [`src/emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):
   `json_emitter.rs` and `human_emitter.rs` for the contexts, `memory.rs` for what both remember,
   `wiring.rs` for the table they share, with the order of the stages, `install.rs` for their

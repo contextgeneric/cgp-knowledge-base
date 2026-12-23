@@ -232,10 +232,9 @@ declines in both forms.
 
 The text implementation is
 [`resugar_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/resugar_path.rs),
-which follows the macro's own `is_primitive_type` rule (the real primitive names only) through the
-error-processing crate's
-[`syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/syntax)
-module, as the expand crate does, so a segment classifies alike in a diagnostic and an expansion.
+which follows the macro's own `is_primitive_type` rule (the real primitive names only) through
+[`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax),
+as the expand crate does, so a segment classifies alike in a diagnostic and an expansion.
 
 ### `Product!` and `Sum!`
 
@@ -338,9 +337,9 @@ one a programmer would write. The payload is resugared first, and then:
 
 Field values are resugared recursively, so a nested record folds in turn.
 
-The rules are written once, in the rustc-free crate's
-[`shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/shape)
-module, which the text and typed passes both call: `render_struct_shape`, `render_enum_shape`, and
+The rules are written once, in
+[`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape),
+which the text and typed passes both call: `render_struct_shape`, `render_enum_shape`, and
 `render_variant` take names and already-rendered values, so the two diagnostic passes cannot
 disagree on a spelling. The syntax-tree pass applies the same rules to `syn` nodes, and calls the
 same writable-name check, `shape_name`.
@@ -382,7 +381,7 @@ this document:
 
 - [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
   the text implementations, with every decline above.
-- [`tests/error_processing/shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/shape.rs):
+- [`cargo-cgp-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape/tests):
   the shared spelling rules.
 - [`tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
   the syntax-tree implementation through the driver's whole pipeline, including both `Nil` overlap
@@ -410,7 +409,7 @@ this document:
   and
   [`resolve/query/cgp_item/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item):
   the typed pass, its symbol decode, and its `DefId` anchor.
-- [`cargo-cgp-error-processing/src/shape/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/shape):
+- [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape):
   the shared `Struct!` and `Enum!` rules.
 - [`cargo-cgp-error-processing/src/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess):
   the text passes, one module each.

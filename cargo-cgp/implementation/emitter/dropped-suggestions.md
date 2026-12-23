@@ -97,6 +97,10 @@ The fixtures cited here are under
   the spans recorded for the `?` cascade, by a reshaped error and by a repeated one.
 - [`tests/driver/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/transform.rs):
   the `?` cascade of an error that a stage reshaped, dropped by the whole transform.
+- [`cargo-cgp-macro-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names/tests):
+  which names count as generated, and the text with a generated lifetime elided.
+- [`cargo-cgp-explain-footer/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer/tests):
+  the footer lines read and written, and a reworded footer, which gives no code.
 - `tests/ui/hidden/unsatisfied-dependency/`: the `?` cascade.
 - `tests/ui/uncataloged/macro-defects/` and `tests/ui/pass-through/`: the suggestions dropped and
   kept.
@@ -108,3 +112,7 @@ The fixtures cited here are under
   [`emitter/stage/question_mark.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/question_mark.rs),
   and [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):
   the edits and the drops.
+- [`cargo-cgp-macro-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names)
+  and
+  [`cargo-cgp-explain-footer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer):
+  the rustc-free rules on generated names and on the footer's text.

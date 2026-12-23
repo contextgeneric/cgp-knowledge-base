@@ -5,7 +5,7 @@ diagnostics in.** Under threads, errors from different items arrive in a differe
 run. Several choices keep the first of several reports: which copy of a re-reported failure the
 ledger keeps, which block a repeat merges into, and which subtrees a note elides against the blocks
 before it. The order is
-[`OrderKey`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs),
+[`OrderKey`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order),
 read off each diagnostic's primary span:
 
 - **An inner span first:** of two overlapping spans, the one inside the other leads, because it is
@@ -30,7 +30,7 @@ read off each diagnostic's primary span:
 **The order applies twice.** Each batch of the queue is sorted before it is transformed, and the
 diagnostics at a `check_components!` entry are then moved ahead of the rest, each part keeping its
 order
-([`preferred_first`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs)).
+([`preferred_first`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order)).
 Of the copies of one mistake, the ledger therefore keeps the check entry's when there is one, since
 the check is where the user declared what the context must support. Otherwise it keeps the one the
 order puts first. Being a check entry is a fact about the diagnostic, so the choice is the same in
@@ -43,7 +43,7 @@ does.
 
 - [`tests/driver/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/order.rs)
   and
-  [`tests/error_processing/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/order.rs):
+  [`cargo-cgp-order/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order/tests):
   the canonical order's key, read within a span's file, the detail that breaks a tie, in either
   arrival order, the comparison, exhaustively over small spans, the diagnostics without a span
   ordered by content in a batch and kept in their order at the flush, and the check entries moved
@@ -51,7 +51,7 @@ does.
 
 ## Source
 
-- [`order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs):
+- [`cargo-cgp-order`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order):
   the key, and the check entries moved ahead.
 - [`emitter/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/order.rs):
   the key read off a diagnostic.
