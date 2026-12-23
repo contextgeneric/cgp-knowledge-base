@@ -94,7 +94,7 @@ These receivers decline here:
 
 **The candidate traits come from the method's name.** Every CGP consumer declaring a `self` method
 of that name is tried first, so a consumer keeps `[CGP-E001]`, then every
-[blanket trait](anchors.md#recognizing-a-blanket-trait), headed `[CGP-E003]`
+[blanket trait](recognizers.md#blanket-traits), headed `[CGP-E003]`
 ([`cgp_fn_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_use_site.rs)).
 CGP's extensible-data traits are left to the data-call anchor.
 

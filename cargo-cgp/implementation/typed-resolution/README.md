@@ -14,6 +14,7 @@ other documents each cover one stage, in the order a failure passes through them
 - [The expression typer](expression-typer.md): an expression's type without type checking, the
   unification of a call's arguments, and the rigid placeholders that stand in for what the call
   never types.
+- [Recognizing CGP's items](recognizers.md): what tells CGP's traits and types from lookalikes.
 - [Walking to the root cause](walk.md): the descent to every terminal unmet bound, and the decisions
   a simpler walk would get wrong.
 - [Root causes](../causes/README.md), a directory of its own: which cause each terminal bound is,

@@ -65,7 +65,7 @@ impl CanCalculateAreaChecked<Rectangle> for App {
 
 The caret lands on this impl, never on `App`'s definition, so a use-site anchor cannot find the
 context. `resolve_impl_site` takes the impl's `Self` as the context and walks each unmet supertrait
-that is a CGP consumer or a [blanket trait](#recognizing-a-blanket-trait), with its concrete
+that is a CGP consumer or a [blanket trait](recognizers.md#blanket-traits), with its concrete
 parameter intact. A plain supertrait such as `Send` is left alone. This also reshapes the idiom for
 asserting that a `#[cgp_fn]` trait holds, `pub trait CheckFormatName: FormatName {}` with
 `impl CheckFormatName for App {}`, in place of rustc's misleading note about `#[derive(HasField)]`
@@ -190,29 +190,13 @@ runs on its call's value, so its contexts come from the expressions first. The s
 whose definitions a note or help points at, such as the builder's target, come after them
 ([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
 
-## Recognizing a blanket trait
-
-A blanket impl over a bare context is the only structural mark a `#[cgp_fn]` or `#[blanket_trait]`
-trait carries, and it is far too broad alone: `ToString`, `Into`, and a CGP crate's own
-`impl<T: Clone> Describe for T` all have one. So `is_blanket_trait` accepts a trait, local or
-foreign, only when its blanket bounds name a trait from CGP's crates, a CGP consumer, or another
-blanket trait that does, followed a few links. That admits a trait a library publishes, where such
-traits normally live
-([`upstream_blanket_trait_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/upstream_blanket_trait_use_site.rs)),
-while a plain one keeps rustc's diagnostic
-([`local_blanket_trait_reached`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/local_blanket_trait_reached.rs)).
-A blanket trait CGP's own crates define, such as `CanUpcast`, is excluded; the data-call anchor
-reaches it under `[CGP-E050]`
-([`upcast_missing_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/upcast_missing_variant.rs)).
-
 ## The class of a walk
 
 The by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-call anchors take
 their walk's class from one function, `class_for`, which reads the seed's trait and its `Self`. A
 data operation heads the block as `[CGP-E050]`, and a consumer trait as `[CGP-E001]`. A builder
-step heads it as `[CGP-E051]`. Its trait carries one of `cgp-field`'s marker supertraits,
-`IsFieldBuilderStep<Tag>`, `IsRecordBuilderStep<Record>`, or `IsCompositeBuilderStep`, which
-`builder_step_marker` finds by `DefId` among the supertraits. A consumer trait called on a builder
+step heads it as `[CGP-E051]`.
+A consumer trait called on a builder
 stays `[CGP-E001]`. A program's own trait with a `BuildField` bound lacks a marker, so it stays
 `[CGP-E003]`
 ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
@@ -259,7 +243,5 @@ needs values the entry does not name
   one file per anchor, except `use_site_consumer.rs`, which holds the by-consumer anchor and the
   by-blanket-trait one, with `seed.rs` building the obligations and `spans.rs` finding the items a
   diagnostic's spans land on.
-- [`resolve/query/cgp_item/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item):
-  the structural trait recognition, `is_blanket_trait` included.
 - [`resolve/walk/leaves/entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/walk/leaves/entry.rs):
   `class_for`, the class of a walked seed.

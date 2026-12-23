@@ -126,16 +126,12 @@ Two foreign bounds are followed anyway, because they reach the context only deep
 
 ## Descending a dispatch walk
 
-The walk descends every step of a dispatch walk, as it descends a provider-trait impl.
+The walk descends every step of a [dispatch walk](recognizers.md#dispatch-walks), as it descends a provider-trait impl.
 `#[derive_dispatch]` and `#[cgp_auto_dispatch]` reach each variant through a hidden walk trait,
 whose `Either` impl tries one variant and whose `Void` impl ends the list. A step's `Self` is the
 variant list, not the context, so without this rule the walk would stop at the step as a foreign
 bound and drop the variant's own requirement:
 
-- **Recognition:** a walk is a trait named `__CgpDispatchWalk__{Trait}__{method}` with an impl for
-  `cgp-field`'s `Either` and one for its `Void`. The name is a contract with `cgp`'s [dispatch
-  module](../../../cgp/implementation/asts/dispatch.md#the-names), and the impls anchor it to CGP,
-  so a trait that only takes the name is not a walk.
 - **The descent:** a step's unmet clauses are the next step and the variant's own bound. The next
   step is list plumbing, which the tree drops, and the variant's bound is followed. Under
   `#[derive_dispatch]`, that bound is the inner provider for the payload, which re-roots at a

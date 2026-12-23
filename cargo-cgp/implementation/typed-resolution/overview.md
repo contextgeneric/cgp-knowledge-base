@@ -163,24 +163,13 @@ compiler. The obligation and its causes come from typed lookups. Message text pl
 it tells the `E0599` forms and the `?` cascade apart, and the headline decision reads the bound
 rustc stated.
 
-Two facts hold across every stage:
+Two facts hold across every stage, and the second is what [Recognizing CGP's
+items](recognizers.md) covers:
 
 - **The walk's obligation is always a real one:** a consumer obligation
   `Ctx: ConsumerTrait<Params…>`, or a provider obligation `Provider: ProviderTrait<Ctx, Params…>`
   for a `#[check_providers]` entry or a provider's own method called directly.
-- **CGP's traits are recognized by what `#[cgp_component]` generates, without `IsProviderFor`.** A
-  provider trait has the delegation blanket
-  `impl<Ctx, P> ProviderTrait<Ctx> for P where P: DelegateComponent<Marker>, …`, which also yields
-  the component marker. A consumer trait has the blanket
-  `impl<C> Consumer for C where C: Provider<C>` routing to such a provider. `DelegateComponent` and
-  the other traits CGP defines are matched by name and defining crate, so a same-named trait
-  elsewhere does not count.
-
-A `#[cgp_fn]` or `#[blanket_trait]` **blanket trait** is the third shape, walked as a consumer is. A
-blanket impl alone proves nothing, since `ToString` and `Into` carry one, so the trait qualifies only
-when its blanket depends on a CGP construct
-([`upstream_blanket_trait_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/upstream_blanket_trait_use_site.rs),
-[`local_blanket_trait_reached`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/local_blanket_trait_reached.rs)).
+- **CGP's traits are recognized by shape or by crate,** never by a name alone.
 
 **[Anchoring the starting obligation](anchors.md)** recovers what the compiler
 failed to prove. The anchors are tried in this order and the first success wins, so the order is

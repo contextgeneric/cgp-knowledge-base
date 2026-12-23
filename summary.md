@@ -865,6 +865,8 @@ it stale.
 - [typed-resolution/expression-typer.md](cargo-cgp/implementation/typed-resolution/expression-typer.md) — how
   an expression is typed without `tcx.typeck`, how a call's arguments fix its callee's
   parameters, and the placeholders that stand for the unknown ones.
+- [typed-resolution/recognizers.md](cargo-cgp/implementation/typed-resolution/recognizers.md) — how a
+  component's traits, a blanket trait, a builder step, and a dispatch walk are told from lookalikes.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
   terminal unmet bound.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how

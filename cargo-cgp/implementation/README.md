@@ -23,6 +23,7 @@ both:
 | Change what the tool says about one class of mistake | [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links |
 | Change which failure a resolution starts from | [Overview](typed-resolution/overview.md) and [Anchoring the starting obligation](typed-resolution/anchors.md), with [The call-site anchor](typed-resolution/call-site.md) for a failing call |
 | Change how an expression's type, or a call's parameters, are read | [The expression typer](typed-resolution/expression-typer.md) |
+| Change what counts as a CGP trait or type | [Recognizing CGP's items](typed-resolution/recognizers.md) |
 | Change how a resolution finds its causes | [Walking to the root cause](typed-resolution/walk.md) and [Cached dependency resolution](cached-dependency-resolution.md) |
 | Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain |
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
@@ -101,6 +102,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Anchoring the starting obligation](typed-resolution/anchors.md): the obligation behind a span.
 - [The call-site anchor](typed-resolution/call-site.md): the obligation behind a failing call.
 - [The expression typer](typed-resolution/expression-typer.md): an expression's type without type checking.
+- [Recognizing CGP's items](typed-resolution/recognizers.md): CGP's traits told from lookalikes.
 - [Walking to the root cause](typed-resolution/walk.md): the descent to each unmet bound.
 - [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the plan
   applied.
