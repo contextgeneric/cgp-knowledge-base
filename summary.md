@@ -812,6 +812,8 @@ it stale.
   the emitter's stages in order, each with its document.
 - [reshapes/wiring-conflicts.md](cargo-cgp/implementation/reshapes/wiring-conflicts.md) — the duplicate, overlapping, and redirected
   keys behind an `E0119`, and a namespace registration that breaks the orphan rule.
+- [reshapes/check-tables.md](cargo-cgp/implementation/reshapes/check-tables.md) — a check entry listed twice, two tables that share a
+  check-trait name, and an entry that names no parameters.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.
