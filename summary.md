@@ -816,6 +816,8 @@ it stale.
   check-trait name, and an entry that names no parameters.
 - [reshapes/entry-generics.md](cargo-cgp/implementation/reshapes/entry-generics.md) — a wiring entry, a `for` loop, or a
   `#[default_impl]` whose key skips a generic parameter.
+- [reshapes/wiring-names.md](cargo-cgp/implementation/reshapes/wiring-names.md) — a component, provider, or type name in a
+  wiring entry or a provider header that does not resolve, and the fix an editor applies.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.

@@ -63,6 +63,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Wiring conflicts](reshapes/wiring-conflicts.md): duplicate keys, overlaps, redirects, and orphan registrations.
 - [Check tables](reshapes/check-tables.md): a repeated entry, a shared check-trait name, and an entry without parameters.
 - [Entry generics](reshapes/entry-generics.md): an entry, a loop, or a default whose key skips a parameter.
+- [Wiring names](reshapes/wiring-names.md): a key, a value, or a header's name that does not resolve.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 
