@@ -831,6 +831,8 @@ it stale.
   rejected `#[derive(CgpData)]`.
 - [reshapes/dispatch-overlaps.md](cargo-cgp/implementation/reshapes/dispatch-overlaps.md) — a hand-written impl that overlaps a
   `#[cgp_auto_dispatch]` trait's blanket impl.
+- [reshapes/body-mistakes.md](cargo-cgp/implementation/reshapes/body-mistakes.md) — a mistake in a body that `#[handle_error]` or
+  `#[handle_log]` rewrites.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.

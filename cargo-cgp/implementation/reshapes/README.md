@@ -31,7 +31,7 @@ this order, from `transform_with` in
 5. [An undeclared trait](undeclared-traits.md), then [a composite step called out of order](builder-mistakes.md), then [an unimported inner provider](undeclared-traits.md). Then [a getter's owned return](getters.md).
 6. [A provider impl written without its macro](trait-misuse.md#reshaping-a-provider-impl-written-without-its-macro).
 7. [An unimported abstract type, then an undeclared requirement](undeclared-requirements.md).
-8. [A mistake in a rewritten body](../driver/diagnostic-reshapes.md#reshaping-a-mistake-in-a-rewritten-body), then a
+8. [A mistake in a rewritten body](body-mistakes.md), then a
    [`?`-operator cascade](../driver/diagnostic-reshapes.md#dropping-a-question-mark-cascade), then a later report of a provider impl
    written without its macro.
 9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops [the follow-on of a rejected derive](rejected-derives.md), then the [text rewrite](../driver/diagnostic-reshapes.md#naming-the-traits-behind-a-component-marker).
