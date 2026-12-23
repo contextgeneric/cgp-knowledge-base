@@ -233,7 +233,7 @@ let _ = Person::builder()
 ```
 
 The second call seeds `__PartialPerson<IsPresent, IsNothing>: BuildField<Symbol!("first_name")>`,
-and the [leaf](leaves.md#the-leaf-shapes) reads the builder's markers:
+and the [leaf](../causes/README.md#the-leaf-shapes) reads the builder's markers:
 
 ```text
 error[E0271]: [CGP-E050] field `first_name` of `Person` is already set

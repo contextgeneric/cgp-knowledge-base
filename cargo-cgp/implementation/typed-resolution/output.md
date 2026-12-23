@@ -114,7 +114,7 @@ end too, and a note with no chain names the cause in its lead. Paths render as a
 as [Resugaring](../resugaring.md#path-strips) describes.
 
 A lead is worded by why its leaf is unmet.
-[The leaf shapes](leaves.md#the-leaf-shapes) decide which leaf a bound is, and
+[The leaf shapes](../causes/README.md#the-leaf-shapes) decide which leaf a bound is, and
 these are the readings a reader meets:
 
 | Leaf | Code | Reads as |
@@ -144,8 +144,6 @@ These corners of the wording are easy to break:
   ([`base_area_2`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_2.rs)).
   An underived field beside a missing one, or on another struct, stays apart
   ([`underived_and_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/underived_and_missing_field.rs)).
-- **An intermediate consumer reads `consumer trait impl`** (`CGP-E101`), since the walk descends the
-  real trait a provider `#[uses]`, rather than the `trait impl` (`CGP-E104`) a getter gets.
 - **A missing redirect reads the same whether it came from a namespace or from `open`,** with the
   whole path as the key rather than its flattened item name, and each `RedirectLookup` hop names its
   own table
@@ -167,15 +165,9 @@ other block keeps its `root cause:` line, even though its headline states the sa
 tree sits under a line naming where it ends. The header's wording comes from the test rather than
 from the kind of leaf.
 
-## The fix `help`s
+## The fix `help`s by cause
 
-**A `help` appears only when its premise holds, because a fix that does not compile is worse than
-none.** A resolved block ends with a `help` for each fix, after the note, and the fixes of one kind
-on one owner merge into one `help` with no cap: the fields one struct lacks, the derive it needs,
-the components one context does not wire, the entries one table lacks, and the data derives one type
-needs. Every other fix is worded whole. `fix_help_messages` builds them in the order the causes are
-listed, for the per-block plan and for the emitter's coalesced block alike, so a merged block
-carries the same fixes. These premises guard them:
+These premises guard the `help`s:
 
 - **A missing field** gets a `help` only when its struct has named fields and derives `HasField` for
   another field. A tuple struct cannot gain a named field, and a struct with no `HasField` impl may
@@ -189,20 +181,7 @@ carries the same fixes. These premises guard them:
   ([`higher_ranked_descent`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/higher_ranked_descent.rs)).
 - **A missing data trait's derive** is offered only for a struct or enum the crate defines, of a
   kind each derive accepts.
-- **A method for a builder or extractor in the wrong place, and an adapter or another component for
-  a non-provider,** are each confirmed by the solver against the same value and context. A `help`
-  that needs an import names the `use`, because the data traits are outside the prelude and the
-  compiler's own suggestion names a crate path that does not compile.
-- **A near miss** comes before its cause's fix, also when that fix merges into a `help` an earlier
-  cause opened
-  ([`near_miss_after_merged_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs)).
-  Its candidates are only the struct's own fields, the enum's own variants, or the context's own
-  wiring, so a slip another context wires is never named
-  ([`near_miss_in_another_context`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs)).
-  A name is similar when it matches ignoring case, or when its edit distance is at most
-  `(len / 3).clamp(1, 2)` for a target of length `len`. A key is similar when
-  one symbol segment is, or when it has one prefix segment more or fewer. Two type segments that
-  differ name two types, so they never count. A near miss that lacks the segment of one of its
+A near miss that lacks the segment of one of its
   component's parameters, as `@ComputerComponent.Shape` for a missing
   `@ComputerComponent.Area.Shape`, names the parameter and the generic key in place of the near
   miss:
@@ -213,9 +192,7 @@ carries the same fixes. These premises guard them:
   ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs),
   [`dispatch_handler_key_without_code_segment_beside_concrete_code`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs)).
 
-A field-type mismatch, an ordinary bound, and most extensible-data state causes carry no `help`: the
-headlines already state both types, a state cause names what to handle, and the others have no
-single entry to name. A builder's state causes are the exception, since a builder step can set the
+A builder's state causes are the exception, since a builder step can set the
 field:
 
 - **An unset field** (`CGP-E119`) gets `` set `config` first, with `build_config` ``, or
@@ -232,7 +209,7 @@ that `#[cgp_auto_dispatch]` calls each variant's payload. A foreign payload and 
 each get a payload struct named after the variant instead. An impl for the foreign type or for
 `Nil` would conflict with the macro's blanket impl.
 
-Four leaves gain a `help` from the hop above them, as [the leaves](leaves.md#the-leaf-shapes)
+Four leaves gain a `help` from the hop above them, as [the leaves](../causes/README.md#the-leaf-shapes)
 describe:
 
 - **A core provider without its attribute** (`CGP-E115`): `UseDispatch` or `UseDyn<Tag>` on a
@@ -249,8 +226,6 @@ describe:
 - **A fieldless variant's missing `Nil` entry** (`CGP-E113`) gets
   ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``,
   before the wiring `help`.
-
-Each of these facts stays only when every route to the cause names the same one.
 
 A missing component whose entries the context wires where no lookup reaches them (`CGP-E113`) gets
 a `help` that adds the missing statement, before the wiring one: `` add `namespace DefaultNamespace;` to the wiring of `App` ``,
@@ -269,7 +244,7 @@ A source error without an error kind (`CGP-E132`) gets
 and a redirect, from `open` or a `=> @path` entry, gets the source's entry under the path it reads.
 The route names no provider, and it needs a formatting trait that the solver confirms.
 
-[The leaves](leaves.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
+[The leaves](../causes/README.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
 name different steps keep none of the step `help`s. A field a builder names that its struct lacks
 gets none either, since a merge can still leave another field unset.
 

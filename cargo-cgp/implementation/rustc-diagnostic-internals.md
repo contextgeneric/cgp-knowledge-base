@@ -210,7 +210,7 @@ assertion in a compiler accessor is enough to reach it: `GenericArgs::type_at` r
 the argument at its index is a region. A provider trait takes its component's lifetime parameters
 ahead of the context, so the resolver and the detectors read the context as the first type
 argument after `Self`, never by raw position, as
-[the labels' rule](typed-resolution/leaves.md#decoding-classifying-and-rendering-a-leaf) says
+[the labels' rule](causes/README.md#labels) says
 ([`non_provider_wired_lifetime_component`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs),
 [`supertrait_missing_uses_lifetime_component`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs)).
 

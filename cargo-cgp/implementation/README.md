@@ -23,7 +23,7 @@ both:
 | Change what the tool says about one class of mistake | [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links |
 | Change which failure a resolution starts from | [Overview](typed-resolution/overview.md) and [Anchoring the starting obligation](typed-resolution/anchors.md), with [The call-site anchor](typed-resolution/call-site.md) for a failing call |
 | Change how a resolution finds its causes | [Walking to the root cause](typed-resolution/walk.md) and [Cached dependency resolution](cached-dependency-resolution.md) |
-| Add or change a root cause | [Leaves and labels](typed-resolution/leaves.md), and [the fix `help`s](typed-resolution/output.md#the-fix-helps) |
+| Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain |
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
 | Change how a CGP construct is spelled in a message | [Resugaring](resugaring.md) |
 | Change a text transform | [Error processing](error-processing.md), and [the path strips](resugaring.md#path-strips) for a module path |
@@ -79,13 +79,15 @@ own. Register a new document in the same change that adds it, with its row in th
 
 - [Dropped suggestions](emitter/dropped-suggestions.md): the suggestions and errors that a rewrite drops.
 
+[Root causes](causes/README.md), the rules on every leaf, label, and `help`:
+
 [Typed root-cause resolution](typed-resolution/README.md):
 
 - [Overview](typed-resolution/overview.md): a worked example, and what the resolver declines.
 - [Anchoring the starting obligation](typed-resolution/anchors.md): the obligation behind a span.
 - [The call-site anchor](typed-resolution/call-site.md): the obligation behind a failing call.
 - [Walking to the root cause](typed-resolution/walk.md): the descent to each unmet bound.
-- [Leaves and labels](typed-resolution/leaves.md): which cause each unmet bound is.
+- [Leaves by domain](typed-resolution/leaves.md): which cause each unmet bound is.
 - [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the helps.
 
 [Distribution](distribution/README.md):

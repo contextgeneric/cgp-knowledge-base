@@ -32,7 +32,7 @@ model live outside the compiler's linkage. The wording of an error therefore get
 no compiler, while whole-program fixtures pin the code that reads the compiler. A decision can cross
 the line the same way when its inputs reduce to plain answers: the driver answers them through a
 trait, and the decision lives in the rustc-free crate, as the shape of a `DelegateComponent` leaf
-does ([Leaves](typed-resolution/leaves.md#the-leaf-shapes)).
+does ([Leaves](causes/README.md#the-leaf-shapes)).
 
 ## The flow of a diagnostic
 

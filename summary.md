@@ -855,8 +855,9 @@ it stale.
   path, and a bound of a called generic function.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
   terminal unmet bound.
-- [typed-resolution/leaves.md](cargo-cgp/implementation/typed-resolution/leaves.md) — what ends a
-  branch, each leaf's decoding and classification, and how each hop is labeled.
+- [typed-resolution/leaves.md](cargo-cgp/implementation/typed-resolution/leaves.md) — each leaf's decoding and classification.
+- [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how
+  each hop is labeled, and the rules on every `help`.
 - [typed-resolution/output.md](cargo-cgp/implementation/typed-resolution/output.md) — the coded
   headline classes, the single root-cause note, and applying the rustc-free plan.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the

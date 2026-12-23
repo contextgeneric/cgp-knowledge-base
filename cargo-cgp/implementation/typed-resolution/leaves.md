@@ -1,18 +1,8 @@
-# Typed resolution: leaves and labels
+# Leaves by domain
 
-This document covers what ends a branch of the [walk](walk.md): which terminal
-bound counts as which cause, when it is dropped, and how a cause reads in the tree
-[the emitter emits](output.md). Two rules run throughout. A program's names are
-never trusted: CGP's traits are recognized by their shape, or by `DefId` when anchored to the crate
-that defines them, so a lookalike is never misread. And a `help` naming a specific adapter or
-component is confirmed against the program, never guessed, so an obligation holding an unknown gets
-none.
+Each part describes the leaves of one domain. [Root causes](../causes/README.md) holds the rules.
 
-## The leaf shapes
-
-`classify_leaf` turns a terminal obligation into the rustc-free `Leaf` the emitter words, or drops
-it. Most shapes are the plain cause they look like: an unmet `HasField` is the field leaf, and an
-ordinary bound on a foreign type is itself the cause. An unmet `DelegateComponent` needs real
+An unmet `DelegateComponent` needs real
 judgment, since it depends on who owns the lookup:
 
 | Owner | Leaf |
@@ -249,38 +239,8 @@ the target struct or enum rather than the generated type.
 things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, because it offers
 `UseType<T>` as the fix.
 
-**Labels are read off the obligation,** with no marker or name map. These points need care:
-
-- **Plumbing is dropped:** routing for the context itself, table and namespace lookups, a data
-  trait's list recursion, and residual scaffolding. A provider hop with a placeholder for its
-  provider is dropped too, since that provider would print as `_`. The hop's children stay
-  ([`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
-- **The context is found by type position,** here and in every reader of a provider trait's
-  arguments, the fix finders and the detectors included. A component's lifetime parameters sort
-  ahead of it, and indexing by raw position lands on a region, which raises a compiler bug inside
-  the emitter: the panic is contained, so rustc's error stays, but the reshaping is lost
-  ([the lock hazards](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
-- **A redirect hop names its own table,** not the walk's context, so a hop inside an aggregate
-  provider names the aggregate.
-- **"Context" is used only for a type with wiring of its own.** A builder or an extractor in a
-  consumer or provider hop is named in words, as in any other hop
-  ([`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs)).
-- **Every hop spells its types in full,** deliberately, since a pipeline's program-sized `Code` is
-  the type a reader is tracing
-  ([`deep_dispatch_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/verbosity/deep_dispatch_chain.rs)).
-- **A seed that is itself the cause heads its chain with its own step,** so the chain names the
-  operation
-  ([`finalize_build_premature`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/finalize_build_premature.rs)).
-
-Each hop is a [`DepNode`](../error-processing.md) with a code from `CGP-E101` to `CGP-E105`, and a
-leaf takes one from `CGP-E110` onward. The walk emits one flat path per way a cause is reached, and
-the [dependency graph](../dependency-graph-rendering.md) merges them. List types are resugared as
-[Resugaring](../resugaring.md) describes.
-
 ## Tests
 
-- [The parent document's catalog](overview.md#tests): the fixture groups that pin
-  the leaves.
 - [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/delegate_leaf_shape.rs):
   the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
   fact read only on a blanket dead-end.
@@ -300,9 +260,6 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
 
 ## Source
 
-- [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
-  the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the
-  compiler reads behind the `DelegateComponent` facts.
 - [`diagnosis/leaf/delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/delegate_leaf_shape.rs)
   in `cargo-cgp-error-processing`: the facts trait and the shape decision, and
   [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs)
@@ -312,5 +269,3 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
   for a dispatched type's owner, whose facts `resolve/classify/fix/dispatch_mismatch.rs` reads.
 - [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):
   the extensible-data traits and `read_partial`.
-- [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
-  each hop, and the list resugaring.

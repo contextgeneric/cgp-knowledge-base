@@ -14,8 +14,8 @@ other documents each cover one stage, in the order a failure passes through them
   signature unification, and the rigid placeholders that stand in for what the call never types.
 - [Walking to the root cause](walk.md): the descent to every terminal unmet bound, and the decisions a
   simpler walk would get wrong.
-- [Leaves and labels](leaves.md): what ends a branch, which cause each terminal bound is, and how each hop
-  reads.
+- [Leaves by domain](leaves.md): which cause each terminal bound is, under the rules in
+  [Root causes](../causes/README.md).
 - [The transformed diagnostic](output.md): the headline classes, the single `root cause:` note, the fix
   `help`s, and the plan applied to rustc's diagnostic.
 

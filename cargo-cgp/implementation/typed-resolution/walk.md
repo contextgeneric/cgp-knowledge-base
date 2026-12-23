@@ -1,8 +1,8 @@
 # Typed resolution: walking to the root cause
 
 The walk descends from the consumer obligation an [anchor](anchors.md) seeds, along
-the wiring's trait obligations, to every terminal unmet bound. [Leaves and
-labels](leaves.md) covers what ends a branch and how it is worded. This document
+the wiring's trait obligations, to every terminal unmet bound. [Root
+causes](../causes/README.md) covers what ends a branch and how it is worded. This document
 explains the decisions in the descent that a simpler walk would get wrong.
 
 ## Walking the dependency graph downward
@@ -104,7 +104,7 @@ rather than the target as "not a provider". The forwarding hop drops out as rout
 The walk descends provider traits, `DelegateComponent`, any obligation whose `Self` is the context,
 and CGP's extensible-data traits (those of `cgp-field` and `cgp-field-extra`), whose blanket impls
 lead to the presence marker at fault. Everything else is a
-[terminal leaf](leaves.md#the-leaf-shapes). The limit protects a guarantee: an
+[terminal leaf](../causes/README.md#the-leaf-shapes). The limit protects a guarantee: an
 ordinary bound such as `f64: Eq` must stay the leaf, because a `std` blanket impl that happens to
 match (`impl<F: FnPtr> Eq for F`) would otherwise fabricate an `f64: FnPtr` step.
 
@@ -118,7 +118,7 @@ Two foreign bounds are followed anyway, because they reach the context only deep
   This also skips the getter's `HasField` clause on the request, which a plain descent would
   misreport as a missing field. A provider step for another context is not followed, nor is a data
   trait on the foreign type: a `#[cgp_auto_dispatch]` payload lacking its own impl stops at
-  `Square: HasArea`, the [`[CGP-E130]` leaf](leaves.md#the-leaf-shapes), rather than descending
+  `Square: HasArea`, the [`[CGP-E130]` leaf](../causes/README.md#the-leaf-shapes), rather than descending
   the trait's blanket impl into extractor bounds a plain struct cannot meet
   ([`auto_dispatch_missing_variant_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs)).
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
