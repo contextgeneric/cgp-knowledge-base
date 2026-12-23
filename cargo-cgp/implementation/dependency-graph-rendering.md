@@ -6,6 +6,12 @@ of structured nodes for each way it reaches a cause. This layer merges the nodes
 share, and marks with `(*)` a subtree already drawn. It is a pure function over owned data, so every
 shape is unit-tested without a compiler.
 
+**The nodes and the graph name no concrete root cause.** They are types over a context's
+`HasLeafType`, and the graph asks that context for the sentence and the code of each leaf. The
+resolver's and the emitter's contexts both wire the shipped `Leaf`, so a chain passes from one to
+the other unchanged. A test can wire a small leaf of its own. `RealLeaf` names the shipped leaf for
+data that belongs to no context, as in `Causes<RealLeaf>`.
+
 ## Why a graph
 
 Real wiring produces three shapes a stack of linear chains cannot show:
@@ -46,9 +52,9 @@ into a false diamond
 
 **Merging is cross-path only.** A linear descent can pass through two hops that render identically
 and mean different things, such as a recursive `RedirectLookup` resolving `Outer` then `Inner`, and
-merging those would fold the spine into a false cycle. So `from_paths` keeps a within-path repeat as
-a fresh node, and registers only a label's first occurrence, so a later path still finds the
-canonical one.
+merging those would fold the spine into a false cycle. So `graph_from_paths` keeps a within-path
+repeat as a fresh node, and registers only a label's first occurrence, so a later path still finds
+the canonical one.
 
 ## One cause per distinct leaf
 
@@ -58,11 +64,13 @@ is a leaf and every path that reaches it. The de-duplication signature, the cons
 the `help`s all expect each leaf once, and only the rendering reads the extra paths.
 
 **The `Causes` type holds that invariant, so a new construction site cannot break it.** Its field is
-private, and every constructor normalizes: `from_sub_chains`, `union`, `headed_by`, and collecting.
-Getting this wrong by hand fails silently in two directions. Merging nothing states one mistake once
-per contributor, so three consumers on one underived field would name `name`, `name`, and `name`.
-Dropping a duplicate's paths loses a chain, so a header would name a consumer whose chain appears
-nowhere in the note.
+hidden outside its own file, and a cause enters only through `add_cause`, which `from_sub_chains`
+and `union_causes` call. These are functions of the `CanMergeCauses` trait, so a merge runs on a
+context, which reconciles the `help` facts of two routes to one cause. `headed_by` stays a method,
+since a hop above every path changes no leaf. Getting this wrong by hand fails silently in two
+directions. Merging nothing states one mistake once per contributor, so three consumers on one
+underived field would name `name`, `name`, and `name`. Dropping a duplicate's paths loses a chain,
+so a header would name a consumer whose chain appears nowhere in the note.
 
 Coalescing several underived fields on one struct is the one case where a heading's leaf differs
 from its paths' last entries: the heading reads as one fix, and the graph still branches to each
@@ -187,7 +195,9 @@ this document:
 - [`tests/error_processing/node.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/node.rs):
   the label of each kind of hop, and the empty lists below a fieldless variant.
 - [`tests/error_processing/causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/causes.rs):
-  the `Causes` set: grouping, `union`'s fold and associativity, and `headed_by`.
+  the `Causes` set: grouping, the union's fold and associativity, and `headed_by`.
+- [`tests/error_processing/small_leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/small_leaf.rs):
+  the merge and the graph over a leaf of the test's own.
 - [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
   merging underived fields while keeping each path.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
@@ -202,7 +212,9 @@ this document:
 - [`diagnosis/graph.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/graph.rs):
   `DependencyGraph`, its merge, the root rule, and the elision.
 - [`diagnosis/resolved.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/resolved.rs):
-  `Cause` and `Causes`.
+  `Cause` and `Causes`, with the functions that merge them.
+- [`diagnosis/cause/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/cause):
+  the abstract leaf type, and what a context is asked about a cause.
 - [`diagnosis/wording/note.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/wording/note.rs):
   `cause_notes`.
 - [`tree.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs):

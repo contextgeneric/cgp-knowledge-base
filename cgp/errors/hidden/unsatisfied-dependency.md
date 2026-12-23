@@ -374,6 +374,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a local wrapper trait implemented on a foreign type that holds a context defined in another crate, with one error type unrouted.
 - [`hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs):
   a local wrapper trait implemented on a context defined in another crate, with one error type unrouted.
+- [`hidden/unsatisfied-dependency/foreign_wrapper_two_failing_supertraits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_failing_supertraits.rs):
+  a wrapper impl on a foreign type whose two supertraits each reach another failing consumer trait.
 - [`hidden/unsatisfied-dependency/generic_consumer_bound_reference_binding.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_consumer_bound_reference_binding.rs):
   a generic function's bound on a generic consumer trait, its context from a binding of reference type.
 - [`hidden/unsatisfied-dependency/generic_consumer_use_site.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_consumer_use_site.rs):
@@ -420,6 +422,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   every consumer a use-site failure names gets its chain, sharing one root cause.
 - [`hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs):
   a wrapper impl on a context whose supertrait and own `where` bound fail for different causes.
+- [`hidden/unsatisfied-dependency/wrapper_impl_two_failing_supertraits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_two_failing_supertraits.rs):
+  a wrapper impl on the context whose two consumer supertraits fail for different causes.
 
 ## Related
 

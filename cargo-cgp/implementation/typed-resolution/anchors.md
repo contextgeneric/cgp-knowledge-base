@@ -143,6 +143,12 @@ consumer is reached through the base trait of a projection clause: `Ctx::Respons
 broken `CanHandleApi`. Normalizing would lose that base. Because `Self` here is a foreign wrapper,
 the class sentence names it without the `context` qualifier (`subject_is_context` is false).
 
+**A wrapper whose supertraits fail for different causes gets one block with each cause.** Both impl
+anchors go through every unmet supertrait and merge what they find, so the note lists each cause and
+its tree branches below the wrapper
+(`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_two_failing_supertraits.rs`,
+`tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_failing_supertraits.rs`).
+
 ## The use-site anchors
 
 **The use-site anchors run after the call-site anchor.** The [call-site anchor](call-site.md) reads

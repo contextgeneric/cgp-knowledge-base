@@ -24,11 +24,12 @@ resolver sits beside the core, in an `EmitterMemory`. Each context dereferences 
 reads its fields as the context's own.
 
 **The transform and the flush are generic over the context,** as the traits `CanTransform` and
-`CanFlush`. Any context that holds the core has them once it wires the stages and what the emitter
-asks the compiler. A test therefore runs both on a context with one stage and an emitter that
-records. Rust allows no `Drop` for every context, so each context writes the one that calls the
-flush, and a context without it would lose its diagnostics. `DeferringEmitter`, which the session
-holds, wraps any such context and registers it for the panic hook and for the queue.
+`CanFlush`. Any context that holds the core has them once it wires the stages, what the emitter asks
+the compiler, and how a cause is worded and merged. A test therefore runs both on a context with one
+stage and an emitter that records. Rust allows no `Drop` for every context, so each context writes
+the one that calls the flush, and a context without it would lose its diagnostics.
+`DeferringEmitter`, which the session holds, wraps any such context and registers it for the panic
+hook and for the queue.
 
 The rest of its work has a document for each subject:
 
