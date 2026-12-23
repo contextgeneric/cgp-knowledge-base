@@ -90,7 +90,8 @@ a builder names gets no `help`, since a merge can still leave another field unse
 (`tests/ui/data/extensible-data/build_and_merge_missing_field.rs`).
 
 The field's type comes from the `Value = T` constraint beside the requirement, and is named only
-when every route to the field agrees.
+when every route to the field agrees
+(`tests/ui/checks/check-trait-failure/fields/same_named_getters_two_types.rs`).
 
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field as
 `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It

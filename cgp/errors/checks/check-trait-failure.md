@@ -523,6 +523,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a provider reading six fields the context lacks, through `#[implicit]` arguments.
 - [`checks/check-trait-failure/fields/parallel_branches.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/parallel_branches.rs):
   a provider with two independent unmet field dependencies, rendered as two parallel branches of the dependency tree.
+- [`checks/check-trait-failure/fields/same_named_getters_two_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/same_named_getters_two_types.rs):
+  a missing field that one provider requires through two getters of one name, from two modules,
+  which give the field two types: one chain, and a help that names no type.
 - [`checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs):
   `Symbol!` tags on tuple structs that spell no position of the struct.
 - [`checks/check-trait-failure/fields/symbol_tag_on_tuple_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct.rs):
