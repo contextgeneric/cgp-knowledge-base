@@ -12,11 +12,11 @@ leading generic. Naming the consumer trait `CanCalculateArea` there, or a non-CG
 mistake a burst of cryptic errors: `E0425`, `E0107`, `E0186`, `E0207`, and a downstream check
 failure. The reshape rewrites the `E0107`, whose caret sits on the misused name, into `[CGP-E032]`
 or `[CGP-E033]`, and suppresses the rest. An inner-provider bound naming the consumer trait, usually
-through `#[use_provider]`, is the sibling `[CGP-E034]` (`tests/ui/lowering/wrong-component-half/`).
-An inner-provider bound is one on a type parameter other than `__Context__` whose trait takes
-`__Context__` first after any lifetimes, the shape `#[use_provider]` writes. A `#[uses]` bound sits
-on the context, so a wrong argument count there keeps rustc's error, and an impl without a
-`#[cgp_impl]` mistake keeps its own errors (`tests/ui/pass-through/uses_wrong_arity.rs`,
+through `#[use_provider]`, is the sibling `[CGP-E034]`. An inner-provider bound is one on a type
+parameter other than `__Context__` whose trait takes `__Context__` first after any lifetimes, the
+shape `#[use_provider]` writes. A `#[uses]` bound sits on the context, so a wrong argument count
+there keeps rustc's error, and an impl without a `#[cgp_impl]` mistake keeps its own errors
+(`tests/ui/pass-through/uses_wrong_arity.rs`,
 `tests/ui/pass-through/provider_body_error_beside_unrelated_e0107.rs`).
 
 **Three structural conditions select the user's impl and exclude every generated one,** which also
@@ -47,12 +47,11 @@ valid code.
 lacks the context argument, so rustc reports an `E0107` and suggests `<__Context__>`. A generic
 component's provider trait written with its own arguments is one type argument short too, and is
 taken only with exactly that count, lifetimes aside, so an arity mistake of the program's own keeps
-rustc's error. That form also fails the body's call of the consumer trait, an `E0599` the
-undeclared-trait stage drops when the impl bounds the context by the provider trait in this shape.
-It arrives
-while the compiler lowers the impl's `where` clause, so the bound is read from HIR, and the search
-for the consumer trait skips the impl's own trait, whose blanket may be the impl being lowered,
-which would cycle into the query in flight.
+rustc's error. That form also fails the body's call of the consumer trait, an `E0599` that
+[the undeclared-trait stage](undeclared-traits.md) drops when the impl bounds the context by the
+provider trait in this shape. It arrives while the compiler lowers the impl's `where` clause, so the
+bound is read from HIR, and the search for the consumer trait skips the impl's own trait, whose
+blanket may be the impl being lowered, which would cycle into the query in flight.
 
 ## Reshaping a provider impl written without its macro
 

@@ -93,9 +93,9 @@ renaming import keeps the code and a program's own similarly named macro does no
 crate leave the choice ambiguous, so both keep rustc's `E0210`
 (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`).
 
-The key prints by its own name, for the reason the `E0207` detectors do: an `E0210` holds no type in
-its message, so nothing has printed one with trimmed paths yet. The impl's own machinery parameter
-says which fix to word (`tests/ui/wiring/orphan-rule/`).
+The key prints by its own name, for the reason [the `E0207` detectors](entry-generics.md) do: an
+`E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
+own machinery parameter says which fix to word.
 
 ## Tests
 

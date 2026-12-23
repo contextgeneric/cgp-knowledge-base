@@ -4,8 +4,9 @@ The `magic_body` stage rewords four mistakes in a body that `#[handle_error]` or
 rewrites, `[CGP-E080]` to `[CGP-E083]`. Such a body is lowered by its host, `#[cgp_fn]`,
 `#[cgp_impl]`, or `#[cgp_module]`, into an impl over the generated `__Context__`. rustc's error for
 a mistake there therefore names that parameter or the abstract `Error`, never the magic method or
-macro that fixes it. The stage runs before the `?` cascade stage, so a `?` in such a body is
-reworded rather than dropped.
+macro that fixes it. The stage runs before
+[the `?` cascade stage](../emitter/dropped-suggestions.md#dropping-a-question-mark-cascade), so a
+`?` in such a body is reworded rather than dropped.
 
 Each signal is routed by its code and message, and its detector confirms it structurally. The
 rustc-free `body_mistake` then chooses the code from the signal, whether the caret sits in a host's

@@ -70,8 +70,7 @@ These points need care:
   second run for the other.
 
 **A consumer trait as a key differs in kind** (`[CGP-E040]`). Its `E0782` arises while the compiler
-lowers the impl's header, with a `TyCtxt` in scope, so the emitter recognizes it as it arrives
-(`tests/ui/wiring/unresolved-wiring-name/`).
+lowers the impl's header, with a `TyCtxt` in scope, so the emitter recognizes it as it arrives.
 
 ## Tests
 

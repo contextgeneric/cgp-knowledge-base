@@ -36,13 +36,12 @@ keeping the alias's span, so name resolution reports an `E0576` there. The heade
 right, but the help respells the alias, which leaves the import wrong (the
 [unresolved imported abstract type](../../../cgp/errors/lowering/unresolved-imported-type.md) class).
 
-The fix runs from the `after_expansion` hook, with the same collect, plan, and rewrite steps as the
-wiring-name pass. It takes the `E0576` only when the caret sits in an item a CGP macro generated and
-the source writes the name bare, since a path the program qualified itself is respelled where it
-stands, so rustc's help is right for it. The type meant is the trait's only associated type, or one
-the name is a slip of. When two traits share the name, the compiler's "defined here" note says
-which. The header stays the compiler's, without a code
-(`tests/ui/lowering/unresolved-imported-type/`).
+The fix runs from the `after_expansion` hook, with the same collect, plan, and rewrite steps as
+[the wiring-name pass](wiring-names.md). It takes the `E0576` only when the caret sits in an item a
+CGP macro generated and the source writes the name bare, since a path the program qualified itself
+is respelled where it stands, so rustc's help is right for it. The type meant is the trait's only
+associated type, or one the name is a slip of. When two traits share the name, the compiler's
+"defined here" note says which. The header stays the compiler's, without a code.
 
 ## Tests
 

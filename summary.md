@@ -802,8 +802,8 @@ it stale.
   driver's module layers, and `ResolveCtx`.
 - [executable-structure.md](cargo-cgp/implementation/executable-structure.md) — the two-executable
   split, the cargo wrapping, and the environment contract between front-end and driver.
-- [driver/README.md](cargo-cgp/implementation/driver/README.md) — the driver's documents and which to read
-  for which question.
+- [driver/README.md](cargo-cgp/implementation/driver/README.md) — the driver as a program,
+  and where its reshapes and its resolver are documented.
 - [driver/program.md](cargo-cgp/implementation/driver/program.md) — the rustc wrapper as a program: argument preparation, compiler-API access, the
   injected flags, the transforms at the end of the analysis, the emitter's rendering, de-duplication
   and coalescing, and panic containment.

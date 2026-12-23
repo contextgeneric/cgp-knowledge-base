@@ -1,11 +1,9 @@
 # Entry generics
 
 A wiring entry or registration that declares a generic parameter its key never uses fails with an
-`E0207`, which these reshapes reword over the entry.
-
-Some mistakes are in the shape of what a macro was given, and the compiler rejects them through the
-generated items, so its error names those items and offers a fix that does not apply. Each shape is
-recognized from the generated items at the caret, by a detector under
+`E0207`. The compiler reports it through the items that the macro generates, so its error names
+those items and offers a fix that does not apply. Each mistake is recognized from the generated
+items at the caret, by a detector under
 [`detect::structural`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/structural):
 
 | Code | Mistake | Error, and what makes it safe |

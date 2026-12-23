@@ -75,12 +75,11 @@ of a function-like macro's call, a valid edit
 
 ## Rebuilding the `--explain` footer
 
-**The `rustc --explain` footer is rebuilt for every flush, not only here.** rustc builds it from
-every code it registered, a superset of what survives the emitter's drops and merges.
-`rebuild_explain_footers` filters the footer's own codes rather than building a fresh set, since
-rustc lists only codes with an extended explanation. If it parses no code from any footer line,
-rustc reworded them, so it leaves the footer as written, a stale footer being a smaller fault than a
-deleted one.
+**The `rustc --explain` footer is rebuilt for every flush.** rustc builds it from every code it
+registered, a superset of what survives the emitter's drops and merges. `rebuild_explain_footers`
+filters the footer's own codes rather than building a fresh set, since rustc lists only codes with
+an extended explanation. If it parses no code from any footer line, rustc reworded them, so it
+leaves the footer as written, a stale footer being a smaller fault than a deleted one.
 
 ## Tests
 
