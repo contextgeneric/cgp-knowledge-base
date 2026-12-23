@@ -26,6 +26,9 @@ Each approach reads the same construct in another representation, so no two can 
 | **Output form** | a string | a string | a syntax node |
 | **May live outside `rustc_private`** | no | yes | yes |
 
+All three read the names of CGP's types from
+[`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names).
+
 ### The typed approach
 
 [`render_ty`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/render_ty.rs)
@@ -51,7 +54,9 @@ So it must do two things that the typed pass need not:
 - **Parse the structure by hand:** balance the nesting to find a cell's head and tail, skip string
   literals, and allow rustc's line breaks.
 - **Check that a name stands alone:** without a `DefId`, the list pass would read the `Cons<` at the
-  end of `PathCons<` as a list cell.
+  end of `PathCons<` as a list cell. So `find_opening`, in
+  [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax),
+  finds a name with its `<` and takes the check as an argument.
 
 rustc also
 [splits a message into styled fragments](post-processing.md#how-the-driver-applies-the-transforms),

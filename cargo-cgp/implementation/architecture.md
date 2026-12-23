@@ -25,7 +25,8 @@ are the crates and what each one holds:
   ([The text crates](#the-text-crates)).
 - **`cargo-cgp-expand`:** the rustc-free half of `cargo cgp expand`, which resugars the source the
   compiler printed ([The expand command](expand-command.md)). It follows the spelling rules of two
-  text crates, so a name is spelled the same in an expansion and in a diagnostic.
+  text crates, so a name is spelled the same in an expansion and in a diagnostic. It reads the names
+  of CGP's types from a third.
 - **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped
   ([The UI harness](testing/harness.md)).
 
@@ -172,7 +173,7 @@ the names it publishes:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
-| [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax) | Telling a string literal from code, and the spelling of a name | [Resugaring](resugaring.md) |
+| [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax) | Telling a string literal from code, the spelling of a name, and where a generic type opens | [Resugaring](resugaring.md) |
 | [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape) | `Struct!` and `Enum!` spellings, shared by the text, typed, and syntax-tree resugaring so they cannot disagree | [Resugaring](resugaring.md#struct-and-enum) |
 | [`cargo-cgp-macro-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names) | The reserved names CGP macros invent, a generated lifetime written as `'_`, a dispatch walk's name, and the macro of an invocation | [Dropped suggestions](emitter/dropped-suggestions.md#generated-identifiers) |
 | [`cargo-cgp-byte-range`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-byte-range) | A range of source bytes, compared as rustc compares spans | [The anchors](typed-resolution/anchors.md) |
