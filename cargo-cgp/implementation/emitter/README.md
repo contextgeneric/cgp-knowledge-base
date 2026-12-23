@@ -22,7 +22,7 @@ The rest of its work has a document for each subject:
 ## Tests
 
 - [`tests/driver/pipeline.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/pipeline.rs):
-  `apply_reshape`'s span policies, and a verdict ending the stage chain.
+  what `apply_reshape` writes under each span policy.
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
   a rewritten span label keeping its spans.
 

@@ -21,9 +21,11 @@ Three rules hold across the reshapes, and a new one should keep them:
 
 ## The stages
 
-Each stage recognizes one class and returns a verdict: continue, drop the diagnostic, or reshape it.
-The first that does not continue decides, so the order is part of the behaviour. The stages run in
-this order, from `transform_with` in
+Each stage recognizes one class and returns an `Option<Claim<Reshape>>`. `None` leaves the
+diagnostic to the next stage, `Claim::Drop` drops it, and `Claim::Take` reshapes it. The first claim
+decides, so the order is part of the behaviour. A detector whose class can restate a mistake
+reported elsewhere returns the same type over its model. The stages run in this order, from
+`transform_with` in
 [`cgp_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs):
 
 1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a
@@ -69,7 +71,9 @@ and
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
   the stages, one module each.
 - [`emitter/pipeline/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/pipeline):
-  the `Verdict`, the `Reshape`, and `apply_reshape`.
+  the `Reshape` and `apply_reshape`.
+- [`claim.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs):
+  `Claim`.
 - [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect):
   the class detectors, which fill the rustc-free models.
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):

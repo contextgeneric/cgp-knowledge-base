@@ -61,11 +61,11 @@ rustc's analysis, where the crate is type-checked, is queued and transformed onc
 ends, with no compiler lock held. One that arrives before or after the analysis, such as name
 resolution's, is transformed as it arrives
 ([transforming at the end of the analysis](emitter/deferral.md)).
-It tries an ordered list of stages,
-each recognizing one class of mistake or its consequence and returning a `Verdict`: continue, drop the
-diagnostic, or reshape it ([Diagnostic reshapes](reshapes/README.md)). A diagnostic no stage
-claims goes to the [typed resolver](typed-resolution/README.md), which replaces a wiring failure with
-its root-cause tree. When the resolver declines, a text rewrite names the traits behind any wiring
+It tries an ordered list of stages, each recognizing one class of mistake or its consequence. A
+stage claims the diagnostic, to drop it or to reshape it, or leaves it to the next one
+([Diagnostic reshapes](reshapes/README.md)). A diagnostic no stage claims goes to the
+[typed resolver](typed-resolution/README.md), which replaces a wiring failure with its root-cause
+tree. When the resolver declines, a text rewrite names the traits behind any wiring
 notes it recognizes. Either way the [post-processing chain](post-processing.md) then runs, so in a
 crate that loads CGP a diagnostic the tool did not rewrite still shows the constructs the chain
 recognizes in [their surface spelling](resugaring.md). A rewritten diagnostic that repeats one already
@@ -144,6 +144,7 @@ These are its modules:
 | [`dedup`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
 | [`byte_range`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/byte_range.rs) | The anchors' span decisions over plain ranges | [The anchors](typed-resolution/anchors.md) |
 | [`order`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
+| [`claim`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs) | `Claim`, what a stage or a detector makes of an input that is its own | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings the emitter keys on, reads names out of, or writes back | Below this table |
 | [`candidates`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/candidates.rs) | The implementor list cut back to rustc's length | [The injected flags](driver/flags.md#un-eliding-the-diagnostic) |
 | [`syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/syntax) | Telling a string literal from code, and spelling a name | [Resugaring](resugaring.md) |
