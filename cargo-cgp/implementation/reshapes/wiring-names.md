@@ -49,7 +49,7 @@ These points need care:
 - **A provider header is read by its trait, never by the name.** The macro spans the derived key on
   the trait's last segment, so the pass finds the local impl whose trait path ends at the caret and
   takes the component from that provider trait's delegation blanket. A trait that is no provider
-  trait is a [wrong component half](../driver/diagnostic-reshapes.md#reshaping-a-wrong-component-half), whose stage drops the
+  trait is a [wrong component half](trait-misuse.md#reshaping-a-wrong-component-half), whose stage drops the
   `E0425` later. Only this position takes rustc's ``in module `path` `` form, which a header naming
   the trait through a module that lacks the key gets, since a qualified name in a wiring entry is
   the program's own path.

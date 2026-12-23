@@ -24,12 +24,12 @@ The first that does not continue decides, so the order is part of the behaviour.
 this order, from `transform_with` in
 [`cgp_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs):
 
-1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a provider trait named in `#[uses]`: [a wrong component half](../driver/diagnostic-reshapes.md#reshaping-a-wrong-component-half) and [an unresolved wiring name](wiring-names.md).
+1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a provider trait named in `#[uses]`: [a wrong component half](trait-misuse.md#reshaping-a-wrong-component-half) and [an unresolved wiring name](wiring-names.md).
 2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring key: [an unresolved wiring name](wiring-names.md).
 3. [A duplicate-key conflict](wiring-conflicts.md#reshaping-a-duplicate-key-conflict), then [an orphan-rule namespace registration](wiring-conflicts.md#reshaping-an-orphan-rule-namespace-registration), then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](../driver/diagnostic-reshapes.md#reshaping-an-impl-beside-a-cgp_auto_dispatch-blanket-impl).
 4. The structural mistakes, in [a check table](check-tables.md) and in [a wiring entry](entry-generics.md).
 5. An undeclared trait, then a composite step called out of order, then an unimported inner provider: [an undeclared dependency](../driver/diagnostic-reshapes.md#reshaping-an-undeclared-dependency). Then [a getter's owned return](../driver/diagnostic-reshapes.md#reshaping-a-getters-owned-return).
-6. [A provider impl written without its macro](../driver/diagnostic-reshapes.md#reshaping-a-provider-impl-written-without-its-macro).
+6. [A provider impl written without its macro](trait-misuse.md#reshaping-a-provider-impl-written-without-its-macro).
 7. An unimported abstract type, then an undeclared requirement: [an undeclared dependency](../driver/diagnostic-reshapes.md#reshaping-an-undeclared-dependency).
 8. [A mistake in a rewritten body](../driver/diagnostic-reshapes.md#reshaping-a-mistake-in-a-rewritten-body), then a
    [`?`-operator cascade](../driver/diagnostic-reshapes.md#dropping-a-question-mark-cascade), then a later report of a provider impl

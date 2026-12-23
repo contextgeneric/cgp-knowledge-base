@@ -818,6 +818,8 @@ it stale.
   `#[default_impl]` whose key skips a generic parameter.
 - [reshapes/wiring-names.md](cargo-cgp/implementation/reshapes/wiring-names.md) — a component, provider, or type name in a
   wiring entry or a provider header that does not resolve, and the fix an editor applies.
+- [reshapes/trait-misuse.md](cargo-cgp/implementation/reshapes/trait-misuse.md) — a header, an inner-provider bound, or a
+  `#[uses]` that names the wrong half of a component, and a provider impl without its macro.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.
