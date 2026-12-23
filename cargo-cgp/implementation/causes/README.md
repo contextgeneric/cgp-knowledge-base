@@ -62,8 +62,9 @@ new cause therefore needs a line for each component in that table. Without one, 
 gives a leaf without them, and two leaves are the same cause when their identities are equal.
 Elsewhere the facts compare like any other field, so a test of a leaf checks them too. Each kind of
 cause keeps its facts in one field. The table names that field for `ResetField`, which clears it.
-Nothing checks that a kind wired to `LeaveUnchanged` has no such field, so a new kind with facts
-also joins the list in `clear_fix.rs`.
+The compiler accepts `LeaveUnchanged` for a kind that has such a field. The author of a new kind has
+to say whether it has one: the tests over every kind fail until it joins the leaves with facts, in
+`clear_fix.rs`, or those without, in `leaf_operations.rs`.
 
 ## Labels
 

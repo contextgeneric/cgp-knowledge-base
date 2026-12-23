@@ -170,8 +170,9 @@ surfaced class in that the cause is encoded in the output, but it is never state
   ``required for `App` to implement `IsProviderFor<AuditorComponent, __PartialApp<…>>` ``.
 - **`E0308`**: a variant extracted twice is a mismatched argument type, labelled with the two tags'
   lengths (``expected `9`, found `6` ``), because the remainder's only applicable `ExtractField` impl
-  is for the other variant. A tag misspelled on the builder of a struct with one field is the same
-  mismatch, since only one `BuildField` impl applies.
+  is for the other variant. A tag misspelled on the builder of a struct with one field is a mismatch
+  of the same kind, since only one `BuildField` impl applies. For `nmae` in place of `name`, two
+  names of one length, the label compares two characters (``expected `'a'`, found `'m'` ``).
 
 Field and variant names appear as `Symbol<N, Chars<…>>` spines, elided behind a long-type file. Stable
 `rustc` and the nightly `cargo-cgp` pins can report one mistake at different bounds: through a check
@@ -225,7 +226,7 @@ The headline states the cause after the code its anchor gives:
   operations that built it. This covers the shapes rustc reports before the operation's bounds are
   checked, an `E0599` "no method named `finalize_build`" and an `E0308` on the tag of a variant
   extracted twice. An `E0308` whose cause is no state of a field or a variant, such as a misspelled
-  tag, stays as rustc wrote it.
+  tag, keeps rustc's error, with the names in its types written out.
 - **A `#[cgp_auto_dispatch]` call** on an enum without the derive keeps the blanket-trait class:
   ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractor` ``.
 - **The failure of a call on an enum whose `#[derive(CgpData)]` rejected a variant** is dropped.
@@ -337,8 +338,8 @@ These fixtures pin the class, one group per shape:
   `build_field` for a field `Person` lacks; `[CGP-E050]` over `[CGP-E110]`.
 - [`data/extensible-data/build_field_misspelled_last_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_field_misspelled_last_field.rs):
   `build_field` with a misspelled tag on a struct with one field, an `E0308`. The missing field is
-  no state of the builder, so the error is left as rustc wrote it, with both names in its note
-  (`usability`).
+  no state of the builder, so the tool keeps rustc's error, and its note shows both names, which
+  rustc's own elides (`usability`).
 - [`data/extensible-data/build_from_field_not_in_target.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_from_field_not_in_target.rs):
   a `build_from` source carrying `surname`, which the target lacks; `[CGP-E050]` over
   `[CGP-E110]`.

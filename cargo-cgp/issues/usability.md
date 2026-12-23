@@ -148,9 +148,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   ``[CGP-E050] field `1` of `Pair` is already set``
   (`tests/ui/data/extensible-data/build_field_twice_computed_tag.rs`).
 - **A misspelled tag on the builder of a struct with one field:** only one `BuildField` impl
-  applies, so rustc reports the tag as an `E0308` that compares two characters, and its note shows
-  both names. The data-call anchor finds the missing field, but takes an `E0308` only for the state
-  of a field or a variant, since a mismatched argument is usually a plain type error
+  applies, so rustc reports the tag as an `E0308` that compares two characters. The tool's note
+  shows both names, and the headline states no cause. The data-call anchor finds the missing field,
+  but takes an `E0308` only for the state of a field or a variant, since a mismatched argument is
+  usually a plain type error
   (`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`).
 - **A consumer method out of scope on an unbounded type parameter:** rustc's "no method named"
   `E0599` goes only to the data-call anchor, so the call-site anchor does not read it, and the error
