@@ -142,9 +142,9 @@ variable made in one panics another. These rules keep the contexts apart in the
 - **A leftover inference variable becomes a rigid placeholder.** A parameter that the match left
   open would otherwise cross as a variable. The walk then drops a leaf that depends on such a
   placeholder.
-- **No `SelectionContext`.** Its search for candidates belongs to the default solver, and
-  debug-asserts that the next-generation solver is off. The walk finds an impl by unifying with
-  `fresh_args_for_item` instead.
+- **No `SelectionContext`.** Its search for candidates and its evaluation of them belong to the
+  default solver, and debug-assert that the next-generation solver is off. The walk finds an impl by
+  unifying with `fresh_args_for_item` instead.
 
 ## Freezing the crate store during name resolution (`data should not be frozen`)
 
