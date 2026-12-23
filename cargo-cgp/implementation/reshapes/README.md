@@ -18,8 +18,12 @@ Three rules hold across the reshapes, and a new one should keep them:
 - **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in
   [the rustc-free crate](../architecture.md#the-rustc-free-crates-modules) words it, with a `*_help`
   beside it for most classes. The wording is therefore tested without a compiler. A mistake with a
-  code of its own has a struct and functions of its own. An enum such as `WiringConflict` only wraps
-  the structs that one stage or detector chooses among.
+  code of its own has a struct, functions, and a planner of its own.
+
+A **planner** is a provider of the `CanPlanClass` component, beside the functions that word its
+class. It gathers the class's header, notes, and `help`s into one `ClassPlan`, and says which of
+rustc's spans stay. An enum such as `WiringConflict` only wraps the structs that one stage or
+detector chooses among, and `SharedWordings` sends it to the planner of its variant's struct.
 
 ## The stages
 
@@ -45,7 +49,9 @@ gives `FirstTake` a type-level list of them in the order they run. These rules h
   its queries before the edit, never inside it.
 - **It returns its edits as data.** A `Reshape` holds the class's wording, the spans that stay, and
   a `Suggestion` when the class has a fix. Both are types over the context's span type, so neither
-  names rustc's.
+  names rustc's. A stage asks its context for the reshape of the class it found, through
+  `reshape_of`. A stage with a fix calls `reshape_beside_fix`, which leaves out the `help`s, since
+  the fix carries what they name.
 
 The first stage only records the span of a variant that a derive rejected, for
 [the resolver's drop](rejected-derives.md). The others run in this order:
@@ -107,4 +113,6 @@ and
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
   the models and their wording.
 - [`diagnosis/class_plan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/class_plan.rs):
-  each reshape's header, notes, and `help`s in one value, for the stages.
+  `ClassPlan`, the `CanPlanClass` component, and the planner of a class beside a fix.
+- [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):
+  the planner that each class is wired to.
