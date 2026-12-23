@@ -77,7 +77,6 @@ cargo test -p cargo-cgp-ui-tests --test ui -- -j 4           # at most 4 fixture
 cargo test -p cargo-cgp-ui-tests --test ui -- --threads 8    # the tool's front end on 8 threads
 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3  # rustc's default, 3 runs
 cargo test -p cargo-cgp-ui-tests --test ui -- --timeout 120  # kill a command after 2 minutes
-cargo test -p cargo-cgp-ui-tests --test ui -- --committed-baseline  # without plain `cargo check`
 cargo test -q -p cargo-cgp-ui-tests --test ui -- --list      # every fixture, its quality and codes
 cargo test -q -p cargo-cgp-ui-tests --test ui -- --print foo # raw output of each pass, with its status
 ```

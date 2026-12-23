@@ -35,12 +35,6 @@ since each snapshot would otherwise count as one. Most fixtures with the marker 
 `tests/ui/pass-through/macro_rules_no_matching_rule.rs` and
 `tests/ui/pass-through/unclosed_delimiter.rs`, the compilation stops earlier.
 
-**`--committed-baseline` leaves out the rust-stderr pass.** The status and pass-through checks then
-read plain rustc's side from the committed `.rust.stderr`, where a line that starts with `error`
-means that the fixture fails to compile. A change to the driver cannot alter what plain
-`cargo check` prints, so the mode suits a run that breaks the driver on purpose and looks for the
-fixtures that notice. It excludes `--bless`, which writes that baseline.
-
 ### The checks
 
 A snapshot alone cannot catch a crash that prints nothing, a compiler that hangs, or a rewrite of an
@@ -215,9 +209,9 @@ The fixtures cited here are under
 this document:
 
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):
-  the harness's library, with a file for each of its modules. `passes.rs` covers the checks, the
-  baseline read from a snapshot, and the reduced JSON, `capture.rs` a timeout that ends a command
-  and its children, and `baseline.rs` and `tool_env.rs` the `RUSTFLAGS` of each pass.
+  the harness's library, with a file for each of its modules. `passes.rs` covers the checks and the
+  reduced JSON, `capture.rs` a timeout that ends a command and its children, and `baseline.rs` and
+  `tool_env.rs` the `RUSTFLAGS` of each pass.
 
 ## Source
 
