@@ -86,6 +86,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Unmet bounds](causes/bounds.md): an ordinary bound, and an associated type of another type.
 - [Fields](causes/fields.md): a field that is absent, underived, of another type, or not `Copy`.
 - [Extensible data](causes/data.md): a builder's or an extractor's state, and a missing data derive.
+- [Dispatched payloads](causes/dispatch.md): a variant's payload that lacks the dispatched trait.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

@@ -119,7 +119,6 @@ these are the readings a reader meets:
 
 | Leaf | Code | Reads as |
 | --- | --- | --- |
-| Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
 | Source error without an error kind | `CGP-E132` | `` `ConfigError` has no error kind: it does not implement `core::error::Error` `` |
 
 These corners of the wording are easy to break:
@@ -134,18 +133,8 @@ from the kind of leaf.
 
 These premises guard the `help`s:
 
-A dispatched payload without its trait (`CGP-E130`) gets a `help` by its payload. The payloads of
-the checked crate share one, `` implement `HasArea` for `Square` and `Triangle` ``, which also says
-that `#[cgp_auto_dispatch]` calls each variant's payload. A foreign payload and a fieldless variant
-each get a payload struct named after the variant instead. An impl for the foreign type or for
-`Nil` would conflict with the macro's blanket impl.
-
 Four leaves gain a `help` from the hop above them, as [the leaves](../causes/README.md#the-leaf-shapes)
 describe:
-
-- **A dispatched variant's associated type** (`CGP-E116`) gets
-  ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
-  ``make `Square`'s impl of `HasUnit` give `&str` `` for a payload's impl.
 
 A source error without an error kind (`CGP-E132`) gets
 `` implement `core::error::Error` for `ConfigError` `` for a type of the checked crate. A route
