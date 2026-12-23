@@ -814,6 +814,8 @@ it stale.
   keys behind an `E0119`, and a namespace registration that breaks the orphan rule.
 - [reshapes/check-tables.md](cargo-cgp/implementation/reshapes/check-tables.md) — a check entry listed twice, two tables that share a
   check-trait name, and an entry that names no parameters.
+- [reshapes/entry-generics.md](cargo-cgp/implementation/reshapes/entry-generics.md) — a wiring entry, a `for` loop, or a
+  `#[default_impl]` whose key skips a generic parameter.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.
