@@ -16,7 +16,7 @@ still touch the scaffolding, each for a stated reason. The check anchor reads a 
 `CanUseComponent` assertion to learn which component the entry names, the
 [`[CGP-E128]` leaf](leaves.md#the-wiring-without-isproviderfor-leaf) reports a
 context that lacks its own `IsProviderFor`, and the
-[text-rewrite fallback](../reshapes/text-rewrite.md#naming-the-traits-behind-a-component-marker) for a
+[text-rewrite fallback](../reshapes/text-rewrite.md#component-markers) for a
 declined diagnostic reads both names in rustc's rendered output.
 
 Everything downstream of the rustc-free
@@ -115,7 +115,7 @@ The gate excludes these shapes deliberately, and each exclusion prevents a false
   unmet, so a walk would invent a missing-impl cause
   ([`deref_has_field_conflict`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/deref_has_field_conflict.rs)).
 - **An `E0275` overflow** is explained only by a cut (a cycle, or a lookup that grows), which
-  [the text path](../reshapes/text-rewrite.md#naming-the-traits-behind-a-component-marker) words from the
+  [the text path](../reshapes/text-rewrite.md#component-markers) words from the
   overflow walk. A bound the walk stops at is one whose own evaluation overflowed, which no root
   cause states truly.
 - **A `?`-operator error** is about `Try` on the call's result, not about the call's bounds.

@@ -4,11 +4,12 @@ This directory documents the *internals* of `cargo-cgp`: how the tool is built, 
 An agent that reviews, debugs, or extends the source reads the documents that its task needs, which
 [the table below](#which-documents-a-task-needs) names.
 
-Each document explains how one subsystem *works* and *why it is built that way*, including where it
-depends on the compiler's unstable `rustc_driver` behavior. A document also compares the design with
-a related tool where one has solved the same problem: Clippy for the compiler integration, and
-`cargo-expand` for printing an expanded crate. The rules for these documents are in the section's
-[writing guide](../writing-guide.md), on top of the base's [AGENTS.md](../../AGENTS.md).
+Each document explains how one subsystem *works* and *why it is built that way*, including its
+dependence on the compiler's unstable `rustc_driver` behavior. Where a related tool has solved the
+same problem, the document compares the two designs. Those tools are Clippy for the compiler
+integration, and `cargo-expand` for printing an expanded crate. The rules for these documents are in
+the section's [writing guide](../writing-guide.md), on top of the base's
+[AGENTS.md](../../AGENTS.md).
 
 ## Which documents a task needs
 

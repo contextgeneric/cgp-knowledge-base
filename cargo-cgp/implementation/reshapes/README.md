@@ -1,23 +1,23 @@
 # Diagnostic reshapes
 
-The emitter recognizes each class of CGP mistake rustc reports in its own terms, and rewrites it to
-name what the programmer wrote. [The driver](../driver/program.md) explains the emitter as a
-program, and the [typed resolver](../typed-resolution/overview.md) handles the wiring failures no
-stage here claims.
+rustc reports a CGP mistake in its own terms. The emitter recognizes the mistake's class, and
+rewrites the report to name what the programmer wrote. [The driver](../driver/program.md) explains
+the emitter as a program, and the [typed resolver](../typed-resolution/overview.md) handles the
+wiring failures no stage here claims.
 
 Three rules hold across the reshapes, and a new one should keep them:
 
 - **Recover the mistake from the compiler, not from the error text.** Text may route or pre-filter a
-  diagnostic, but a detector confirms it structurally, and CGP's traits are anchored by `DefId` or
-  by their generated shape, so a same-named trait cannot drive a rewrite. A detector that cannot
+  diagnostic, but a detector confirms it structurally. CGP's traits are matched by `DefId` or by
+  their generated shape, so a same-named trait cannot cause a rewrite. A detector that cannot
   confirm declines, and rustc's error stands.
 - **Mind when the error arrives.** A query run while the compiler is lowering types, or during name
   resolution, can re-enter the diagnostic context and
   [abort the compiler](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held).
   So each detector reads only what is safe at its error's phase, and several read only HIR.
 - **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in
-  [error processing](../error-processing.md) words it, with a `*_help` beside it for most classes,
-  so the wording is tested without a compiler.
+  [error processing](../error-processing.md) words it, with a `*_help` beside it for most classes.
+  The wording is therefore tested without a compiler.
 
 ## The stages
 
@@ -28,33 +28,33 @@ this order, from `transform_with` in
 
 1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a
    provider trait named in `#[uses]`:
-   [a wrong component half](trait-misuse.md#reshaping-a-wrong-component-half) and
+   [a wrong component half](trait-misuse.md#a-wrong-component-half) and
    [an unresolved wiring name](wiring-names.md).
 2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring
    key: [an unresolved wiring name](wiring-names.md).
-3. [A duplicate-key conflict](wiring-conflicts.md#reshaping-a-duplicate-key-conflict), then
-   [an orphan-rule namespace registration](wiring-conflicts.md#reshaping-an-orphan-rule-namespace-registration),
+3. [A duplicate-key conflict](wiring-conflicts.md#duplicate-keys), then
+   [an orphan-rule namespace registration](wiring-conflicts.md#orphan-registrations),
    then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](dispatch-overlaps.md).
 4. The structural mistakes, in [a check table](check-tables.md) and in
    [a wiring entry](entry-generics.md).
 5. [An undeclared trait](undeclared-traits.md), then
    [a composite step called out of order](builder-mistakes.md), then
    [an unimported inner provider](undeclared-traits.md). Then [a getter's owned return](getters.md).
-6. [A provider impl written without its macro](trait-misuse.md#reshaping-a-provider-impl-written-without-its-macro).
+6. [A provider impl written without its macro](trait-misuse.md#provider-impls-without-the-macro).
 7. [An unimported abstract type, then an undeclared requirement](undeclared-requirements.md).
 8. [A mistake in a rewritten body](body-mistakes.md), then a
-   [`?`-operator cascade](../emitter/dropped-suggestions.md#dropping-a-question-mark-cascade), then
+   [`?`-operator cascade](../emitter/dropped-suggestions.md#question-mark-cascades), then
    a later report of a provider impl written without its macro.
 9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops
    [the follow-on of a rejected derive](rejected-derives.md), then the
-   [text rewrite](text-rewrite.md#naming-the-traits-behind-a-component-marker).
+   [text rewrite](text-rewrite.md#component-markers).
 
 Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:
 [the wiring entries' name-resolution errors](wiring-names.md),
-[a suggestion naming a generated identifier](../emitter/dropped-suggestions.md#dropping-a-suggestion-that-names-a-generated-identifier),
+[a suggestion naming a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers),
 and
-[the help on a misspelled `#[use_type]` import](undeclared-requirements.md#replacing-the-help-on-a-misspelled-use_type-import).
+[the help on a misspelled `#[use_type]` import](undeclared-requirements.md#misspelled-imports).
 
 ## Tests
 

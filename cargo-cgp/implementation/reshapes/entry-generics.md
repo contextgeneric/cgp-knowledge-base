@@ -1,9 +1,9 @@
 # Entry generics
 
 A wiring entry or registration that declares a generic parameter its key never uses fails with an
-`E0207`. The compiler reports it through the items that the macro generates, so its error names
-those items and offers a fix that does not apply. Each mistake is recognized from the generated
-items at the caret, by a detector under
+`E0207`. The compiler reports it through the items that the macro generates. Its error therefore
+names those items and offers a fix that does not apply. Each mistake is recognized from the
+generated items at the caret, by a detector under
 [`detect::structural`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/structural):
 
 | Code | Mistake | Error, and what makes it safe |
@@ -20,7 +20,7 @@ These corners need care:
 - **One mistake can produce several `E0207`s,** a loop's two variables or a parameter in each impl
   an entry lowers to, so each is reported once.
 - **The `E0207` detectors print a type by its own name,** rather than through the trimmed-paths map.
-  An `E0207` comes before any type was printed with trimmed paths, and the first such print records
+  An `E0207` comes before any type was printed with trimmed paths. The first such print records
   itself on the diagnostic context, whose lock the emitter holds. The name drops a qualifier, so a
   key written `std::io::Error` reads `Error` in these messages.
 

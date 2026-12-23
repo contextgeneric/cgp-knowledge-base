@@ -65,9 +65,9 @@ three hooks:
   ([`suggestion_full_paths`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/suggestion_full_paths.rs)).
 - **`after_expansion`,** called once name resolution is over, reshapes in a check
   [an unresolved wiring name](../reshapes/wiring-names.md) and
-  [a misspelled `#[use_type]` import](../reshapes/undeclared-requirements.md#replacing-the-help-on-a-misspelled-use_type-import),
+  [a misspelled `#[use_type]` import](../reshapes/undeclared-requirements.md#misspelled-imports),
   and
-  [drops a suggestion that names a generated identifier](../emitter/dropped-suggestions.md#dropping-a-suggestion-that-names-a-generated-identifier).
+  [drops a suggestion that names a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers).
   In [expand mode](../expand-command.md) it prints the crate and stops the compilation instead.
 - **`after_analysis`,** called once the analysis of a crate that type-checks returns, transforms the
   diagnostics the analysis queued
@@ -96,7 +96,7 @@ already built, using facts only the live compiler holds. Its stages run in order
 [Architecture](../architecture.md#the-flow-of-a-diagnostic) describes, and
 [Diagnostic reshapes](../reshapes/README.md) covers each. A diagnostic no stage claims goes to the
 [typed resolver](../typed-resolution/overview.md), then to the
-[text rewrite](../reshapes/text-rewrite.md#naming-the-traits-behind-a-component-marker) if it declines.
+[text rewrite](../reshapes/text-rewrite.md#component-markers) if it declines.
 [Post-processing](../error-processing.md) then cleans up every rewritten diagnostic, and changes an
 untransformed one only where it recovers a CGP encoding.
 

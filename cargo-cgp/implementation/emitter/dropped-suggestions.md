@@ -1,24 +1,25 @@
 # Dropped suggestions
 
-The emitter drops or edits what a rewritten diagnostic no longer needs: a `?` error that restates a
-failure, a suggestion no edit of the source can apply, and an error code left in the footer.
+The emitter drops or edits text that does not belong in its output: a `?` error that restates a
+failure, a suggestion that no edit of the source can apply, and the footer's code of an error that
+is not shown.
 
-## Dropping a question-mark cascade
+## Question-mark cascades
 
 Once a consumer call fails and its result meets `?`, the type of `expr?` cannot be resolved, so
 rustc adds a `Try` or `FromResidual` error that restates the failure and dumps the unresolved
-projection. The emitter records the primary span of every CGP failure it recognizes, before
-de-duplication so a dropped re-report still anchors its cascade, and drops a `?` error whose span
-overlaps one. A `?` error that arrives before its failure is held, and the flush drops it once every
-span is recorded, so the drop does not depend on which of the two arrives first.
+projection. The emitter records the primary span of every CGP failure it recognizes, and drops a `?`
+error whose span overlaps one. It records the span before de-duplication, so a dropped re-report
+still covers its cascade. A `?` error that arrives before its failure is held, and the flush drops
+it once every span is recorded, so the drop does not depend on which of the two arrives first.
 
-The scope is deliberately tight: a `?` misuse elsewhere stays, and the resolver declines every `?`
-error, since it would otherwise re-anchor one onto the call it overlaps. Only the `?` cascade is
-dropped, never a `[T]: Sized` one, which can land off the failing expression, where suppressing it
-would risk hiding an unrelated error
+The scope is deliberately narrow. A `?` misuse elsewhere stays, and the resolver declines every `?`
+error, since it would otherwise attribute one to the call it overlaps. Only the `?` cascade is
+dropped, never a `[T]: Sized` one. That one can fall outside the failing expression, where
+suppressing it would risk hiding an unrelated error
 (`tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs`).
 
-## Dropping a suggestion that names a generated identifier
+## Generated identifiers
 
 A CGP macro spells the names it declares only in its expansion as reserved identifiers
 (`__Context__`, the lifetime `'__a__`). rustc may suggest inserting one into the user's source,
@@ -50,16 +51,16 @@ what was buffered.
 marks it as the macro's. It removes each substitution holding a reserved name the edited file does
 not contain, since a name the file spells is one the user wrote
 (`tests/ui/pass-through/reserved_lifetime_written.rs`). rustc offers alternative bounds as one
-suggestion with several substitutions, so the wrong ones go and the rest stay
+suggestion with several substitutions, so the wrong ones are dropped and the rest stay
 (`tests/ui/hidden/unsatisfied-dependency/generic_fn_consumer_not_in_scope.rs`). A suggestion left
-with none goes too, or JSON would still show its message
+without any is dropped too, or JSON would still show its message
 (`tests/ui/lowering/wrong-component-half/provider_trait_in_inner_bound.rs`).
 
 Three limits follow from reading one file: a comment there that spells the name keeps the
 suggestion, a reserved name the program declares in another file counts as generated, and a
 suggestion left with one bound keeps rustc's plural message.
 
-## Dropping a suggestion spliced after an attribute macro
+## Attribute splices
 
 An attribute macro's generated code carries the attribute's span, so rustc can suggest an insertion
 right after its `]`, such as `#[cgp_auto_getter].as_deref()`, which no edit of the user's source can
@@ -73,13 +74,13 @@ which is still the user's code (`tests/ui/pass-through/respanned_token_suggestio
 of a function-like macro's call, a valid edit
 (`tests/ui/pass-through/function_macro_suggestion.rs`).
 
-## Rebuilding the `--explain` footer
+## The explain footer
 
 **The `rustc --explain` footer is rebuilt for every flush.** rustc builds it from every code it
 registered, a superset of what survives the emitter's drops and merges. `rebuild_explain_footers`
 filters the footer's own codes rather than building a fresh set, since rustc lists only codes with
 an extended explanation. If it parses no code from any footer line, rustc reworded them, so it
-leaves the footer as written, a stale footer being a smaller fault than a deleted one.
+leaves the footer as written. A stale footer is a smaller fault than a deleted one.
 
 ## Tests
 
