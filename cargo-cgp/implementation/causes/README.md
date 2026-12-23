@@ -72,10 +72,10 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
 **A `help` appears only when its premise holds, because a fix that does not compile is worse than
 none.** A resolved block ends with a `help` for each fix, after the note. The fixes of one kind on
 one owner merge into one `help` with no cap: the fields one struct lacks, the derive it needs, the
-components one context does not wire, the entries one table lacks, and the data derives one type
-needs. Every other fix is worded whole. `fix_help_messages` builds them in the order the causes are
-listed, for the per-block plan and for the emitter's coalesced block alike, so a merged block
-carries the same fixes.
+components one context does not wire, the entries one table lacks, the data derives one type needs,
+and the payloads of one enum that lack a dispatched trait. Every other fix is worded whole.
+`fix_help_messages` builds them in the order the causes are listed, for the per-block plan and for
+the emitter's coalesced block alike, so a merged block carries the same fixes.
 
 These premises hold in every domain:
 
@@ -96,6 +96,12 @@ Some causes carry no `help`. The headline of a mismatched field or variant alrea
 types, and an extractor's state names the variants to handle. An ordinary bound, apart from a
 `UseDyn` field's, and a provider for other arguments have no single entry to name.
 
+**Each cause names its own group.** It gives the group's kind and owner, the item it adds, and the
+function that words the whole group, and `merge_helps` joins equal groups without knowing any kind.
+A headline that states several causes together works the same way. A cause's help and its headline
+can still group differently. A missing field shares its headline always, but its `help` only when
+adding the field is confirmed to fix the cause.
+
 Several `help`s read a fact from the hop above the leaf, such as those of
 [a type that is not a provider](providers.md#helps), [a `UseDyn` field's value](bounds.md#helps),
 [a dispatched variant's associated type](dispatch.md#helps), and
@@ -111,12 +117,15 @@ this document:
 
 - [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
-  the `help`s of each cause, and the facts that two routes to one cause must agree on.
+  the `help`s of each cause, the groups that causes share, and the facts that two routes to one
+  cause must agree on.
 
 ## Source
 
 - [`diagnosis/leaf/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf):
   `Leaf`, the struct of each cause in a module for its domain, and the decisions over facts.
+- [`diagnosis/wording/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/wording):
+  the `help`s of each cause, and the groups of helps and headlines with their wordings.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
   the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the
   compiler reads behind the `DelegateComponent` facts.
