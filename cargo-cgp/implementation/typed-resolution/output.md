@@ -122,9 +122,6 @@ these are the readings a reader meets:
 | Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
 | Source error without an error kind | `CGP-E132` | `` `ConfigError` has no error kind: it does not implement `core::error::Error` `` |
 
-The extensible-data leaves, `CGP-E118` to `CGP-E126`, name the struct or enum rather than the
-generated type: `` field `port` of `Config` is not set ``.
-
 These corners of the wording are easy to break:
 
 **A lead is dropped only where the headline was worded from that very leaf:** a mismatch class, a
@@ -136,20 +133,6 @@ from the kind of leaf.
 ## The fix `help`s by cause
 
 These premises guard the `help`s:
-
-- **A missing data trait's derive** is offered only for a struct or enum the crate defines, of a
-  kind each derive accepts.
-
-A builder's state causes are the exception, since a builder step can set the
-field:
-
-- **An unset field** (`CGP-E119`) gets `` set `config` first, with `build_config` ``, or
-  `` set `database` before `finalize_build`, with `build_database` `` under a finalize, for each
-  field a step sets. The step whose own call fails is left out.
-- **A field set twice** (`CGP-E118`) gets a `help` only when at least two steps set it:
-  `` remove one of the steps that set `config`: `build_config` or `build_other_config` ``. One step
-  beside a program's own trait over `BuildField` would name only one of the two
-  ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
 
 A dispatched payload without its trait (`CGP-E130`) gets a `help` by its payload. The payloads of
 the checked crate share one, `` implement `HasArea` for `Square` and `Triangle` ``, which also says
@@ -170,10 +153,6 @@ A source error without an error kind (`CGP-E132`) gets
 `` or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug` ``,
 and a redirect, from `open` or a `=> @path` entry, gets the source's entry under the path it reads.
 The route names no provider, and it needs a formatting trait that the solver confirms.
-
-[The leaves](../causes/README.md#the-leaf-shapes) say which steps the list holds. Routes to one cause that
-name different steps keep none of the step `help`s. A field a builder names that its struct lacks
-gets none either, since a merge can still leave another field unset.
 
 ## Emitting the transformed diagnostic
 

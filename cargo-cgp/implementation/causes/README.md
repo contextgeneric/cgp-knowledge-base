@@ -19,7 +19,7 @@ their `help`s:
 | [Missing wiring](wiring.md) | `CGP-E113`, `CGP-E114` | an entry that a context or a table lacks |
 | [Unmet bounds](bounds.md) | `CGP-E116`, `CGP-E117`, `CGP-E129` | an ordinary bound, or an associated type of another type |
 | [Fields](fields.md) | `CGP-E110` to `CGP-E112`, `CGP-E131` | a field that is absent, underived, of another type, or not `Copy` |
-| Extensible data, in [Leaves and labels](../typed-resolution/leaves.md) | `CGP-E118` to `CGP-E126` | a builder's or an extractor's state, and a missing data derive |
+| [Extensible data](data.md) | `CGP-E118` to `CGP-E126` | a builder's or an extractor's state, and a missing data derive |
 | Dispatched payloads, in [Leaves and labels](../typed-resolution/leaves.md) | `CGP-E130` | a variant's payload that lacks the dispatched trait |
 | Source errors, in [Leaves and labels](../typed-resolution/leaves.md) | `CGP-E132` | a source error without an error kind |
 

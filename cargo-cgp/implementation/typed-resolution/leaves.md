@@ -2,42 +2,6 @@
 
 Each part describes the leaves of one domain. [Root causes](../causes/README.md) holds the rules.
 
-An extensible-data bound is read off the partial value's presence markers, and names the field or
-variant at fault: `[CGP-E118]` to `[CGP-E122]`, `[CGP-E124]`, and `[CGP-E125]`, with `[CGP-E123]`
-for a missing derive and `[CGP-E126]` for a builder or extractor given where its struct or enum
-belongs. A builder step's call reaches the same leaves under the `[CGP-E051]` headline, and its
-consumer calls on the builder reach the target's wiring through the
-[re-rooting at a partial value's target](walk.md#re-rooting-at-another-context).
-
-A `HasField` on a builder reads its marker for the field before the field leaf. A builder that does
-not hold the field gives `[CGP-E119]` on the target struct. The partial record carries a field of
-that name, so the struct inspection would otherwise claim it present without the derive
-([`builder_step_before_its_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs)).
-A builder that holds it with another type gives the `[CGP-E112]` mismatch on the target, with the
-struct's own field type rather than the partial record's `Map` of it
-([`builder_step_reads_present_field_of_other_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_present_field_of_other_type.rs)).
-
-`[CGP-E118]` and `[CGP-E119]` carry the builder steps that set each field, for their `help`s. The
-list holds each local trait with a builder-step marker that sets the field:
-
-- **A field step:** its marker's tag names the field, and its blanket impl's `BuildField` value is
-  the field's type
-  ([`builder_step_hint_other_field_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_hint_other_field_type.rs)).
-- **A record step:** its record holds a field of that name and type
-  ([`record_step_field_set_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/record_step_field_set_twice.rs),
-  [`builder_steps_set_an_unset_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_set_an_unset_field.rs)).
-- **Left out:** an initializer, whose method lacks a receiver because it starts a build; a
-  composite, whose marker lacks a field's tag or a record; and a program's own trait over
-  `BuildField`, which lacks a marker
-  ([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
-
-A step is also listed when its value or record field holds a type parameter, a type that cannot be
-compared. When the walk's seed is itself a builder step, `compute_leaves` leaves that step out of
-each unset field's list. The step's own call fails, so the step cannot set the field first
-([`builder_module_step_reads_own_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs)).
-The fixtures are in
-[`data/extensible-data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/data/extensible-data).
-
 Its first fact is a `#[cgp_auto_dispatch]` walk's step directly above
 the bound, which holds under these conditions:
 
@@ -99,10 +63,6 @@ The help facts of three other leaves come from the hop above them, in `resolve/c
 
 ## Decoding, classifying, and rendering a leaf
 
-**A partial value's state comes from its definition.** A data derive's generated type stores each
-member as `<M as MapType>::Map<…>`, which pairs every marker with its member, so the leaf can name
-the target struct or enum rather than the generated type.
-
 ## Tests
 
 - [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dispatch_owner.rs):
@@ -120,5 +80,3 @@ the target struct or enum rather than the generated type.
   `error_kind.rs` read and `bound_leaf.rs` names, and
   [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/dispatch_owner.rs)
   for a dispatched type's owner, whose facts `resolve/classify/fix/dispatch_mismatch.rs` reads.
-- [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):
-  the extensible-data traits and `read_partial`.

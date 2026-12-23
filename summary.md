@@ -866,6 +866,8 @@ it stale.
   type of another type, and a type parameter without the bound.
 - [causes/fields.md](cargo-cgp/implementation/causes/fields.md) — a field that is absent, lacks the derive, has
   another type, or is read by value without `Copy`.
+- [causes/data.md](cargo-cgp/implementation/causes/data.md) — a field set twice or unset, a variant missing or
+  extracted twice, and a type without its data derive, with the builder steps that set a field.
 - [typed-resolution/output.md](cargo-cgp/implementation/typed-resolution/output.md) — the coded
   headline classes, the single root-cause note, and applying the rustc-free plan.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the
