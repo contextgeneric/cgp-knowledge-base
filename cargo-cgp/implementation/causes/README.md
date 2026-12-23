@@ -87,9 +87,9 @@ These premises hold in every domain:
   target of length `len`. A key is similar when one symbol segment is, or when it has one prefix
   segment more or fewer. Two type segments that differ name two types, so they never count.
 
-A field-type mismatch, an ordinary bound, and most extensible-data state causes carry no `help`: the
-headlines already state both types, a state cause names what to handle, and the others have no
-single entry to name.
+Some causes carry no `help`. The headline of a mismatched field or variant already states both
+types, and an extractor's state names the variants to handle. An ordinary bound, apart from a
+`UseDyn` field's, and a provider for other arguments have no single entry to name.
 
 Four leaves gain a `help` from the hop above them:
 [a core provider without its attribute](providers.md#helps),

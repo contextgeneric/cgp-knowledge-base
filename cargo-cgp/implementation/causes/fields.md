@@ -64,6 +64,21 @@ one, or on another struct, stays apart
 
 ## Helps
 
+The `help`s read as follows:
+
+| Case | `help` |
+| --- | --- |
+| Absent field (`CGP-E110`) | `` add the field `name: String` to `Person` `` |
+| A near miss | `` a similar field exists on `Person`: `first_name` `` |
+| A tuple field's position | `` a field of the tuple struct `Pair` is keyed by `Index<0>`, not by `Symbol!("0")` `` |
+| Field without the derive (`CGP-E111`) | `` add `#[derive(HasField)]` to `AppFields` `` |
+| Copied field not `Copy` (`CGP-E131`) | `` borrow the field, as `nick: Option<&str>`, or clone it, as `#[implicit(CloneField)] nick: Option<String>` with `use cgp::core::field::impls::CloneField;` `` |
+
+The derive goes on the struct that holds the field, which can be a `Deref` target of the context
+(`tests/ui/checks/check-trait-failure/fields/field_via_deref.rs`). The other fixtures are
+`tests/ui/checks/check-trait-failure/fields/missing_dependency.rs`,
+`tests/ui/checks/check-trait-failure/fields/getter_use_field_typo.rs`, and those cited below.
+
 A missing field (`CGP-E110`) gets a `help` only where adding the field would work. Its struct has
 named fields and derives `HasField` for another field. A tuple struct cannot gain a named field
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`). When the name is

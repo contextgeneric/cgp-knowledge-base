@@ -807,7 +807,7 @@ it stale.
 - [driver/program.md](cargo-cgp/implementation/driver/program.md) — the rustc wrapper as a program: argument preparation, the
   callbacks, compiler-API access, and the comparison with Clippy.
 - [driver/flags.md](cargo-cgp/implementation/driver/flags.md) — the next trait solver, `--verbose`, and the thread
-  count, with what each costs.
+  count, with what each changes.
 - [reshapes/README.md](cargo-cgp/implementation/reshapes/README.md) — the rules that every reshape keeps, and
   the emitter's stages in order, each with its document.
 - [reshapes/wiring-conflicts.md](cargo-cgp/implementation/reshapes/wiring-conflicts.md) — the duplicate, overlapping, and redirected

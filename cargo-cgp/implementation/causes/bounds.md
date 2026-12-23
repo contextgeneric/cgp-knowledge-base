@@ -32,7 +32,7 @@ The leads read as follows:
 
 | Leaf | Code | Reads as |
 | --- | --- | --- |
-| Abstract-type mismatch | `CGP-E116` | `` abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required `` |
+| Abstract-type mismatch | `CGP-E116` | `` abstract type `Scalar` of `HasScalarType` on `Rectangle` is `u32`, but `f64` is required `` |
 | Ordinary bound | `CGP-E117` | `` the trait bound `f64: Eq` is not satisfied `` |
 | Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
 
@@ -41,10 +41,20 @@ fixes it (`tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.r
 
 ## Helps
 
-A `UseDyn` field's value (`CGP-E117`) gets
-``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``.
-On a partial context it gets
-``dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set``.
+A mismatch of a CGP abstract type names both ways to reconcile the two sides, and a type parameter
+the bound to add. Of the ordinary bounds, only a `UseDyn` field's value has a `help`:
+
+| Case | `help` |
+| --- | --- |
+| Abstract-type mismatch (`CGP-E116`) | `` wire `ScalarTypeProviderComponent` to `UseType<f64>` in the wiring for `Rectangle`, or change the provider to work with `u32` `` |
+| `UseDyn` field's value (`CGP-E117`) | `` the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` `` |
+| The same on a partial context | `` dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set `` |
+| Unbounded type parameter (`CGP-E129`) | `` add the bound `Context: CanGreet` to `run` `` |
+
+The fixtures are `tests/ui/checks/check-trait-failure/types/abstract_type_mismatch.rs` and
+`tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`, beside those that
+[the leaves](#leaves) cite. [Dispatched payloads](dispatch.md#helps) gives the `help` of a
+dispatched variant's associated type.
 
 ## Tests
 

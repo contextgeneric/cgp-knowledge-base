@@ -26,23 +26,46 @@ than the partial record's `Map` of it
 
 ## Leads
 
-The extensible-data leaves, `CGP-E118` to `CGP-E126`, name the struct or enum rather than the
-generated type: `` field `port` of `Config` is not set ``.
+The leads name the struct or enum rather than the generated type:
+
+| Leaf | Code | Reads as |
+| --- | --- | --- |
+| Field already set | `CGP-E118` | `` field `config` of `App` is already set `` |
+| Field not set | `CGP-E119` | `` field `config` of `App` is not set `` |
+| Absent variant | `CGP-E120` | `` missing variant `circle` on `Shape` `` |
+| Variant not extracted | `CGP-E121` | `` variant `Circle` of `Shape` is not extracted `` |
+| Variant of the wrong type | `CGP-E122` | `` variant `Foo` on `FooBarBaz` has type `u32`, but `u64` is required `` |
+| Missing data derive | `CGP-E123` | `` `FooBar` does not implement `HasFields` `` |
+| Variant already extracted | `CGP-E124` | `` variant `Circle` of `Shape` is already extracted `` |
+| Field not optional | `CGP-E125` | `` field `foo` of `Context` is not optional `` |
+| Builder or extractor in the wrong place | `CGP-E126` | `` an extractor of `FooBarBaz` does not implement `HasExtractor` `` |
 
 ## Helps
 
-A missing data trait's derive (`CGP-E123`) is offered only for a struct or enum the crate defines,
-of a kind each derive accepts.
+Most of these causes have a `help`:
 
-Most state causes carry no `help`. A builder's state causes are the exception, since a builder step
-can set the field:
+| Case | `help` |
+| --- | --- |
+| Field already set (`CGP-E118`) | `` remove one of the steps that set `config`: `build_config` or `build_other_config` `` |
+| Field not set (`CGP-E119`) | `` set `config` first, with `build_config` `` |
+| The same under a finalize | `` set `database` before `finalize_build`, with `build_database` `` |
+| Absent variant (`CGP-E120`), with a near miss | `` a similar variant exists on `Shape`: `Circle` `` |
+| Missing data derive (`CGP-E123`) | `` add `#[derive(HasFields)]` to `FooBar` `` |
+| Field not optional (`CGP-E125`) | `` call `to_optional` on the builder first to hold each field as optional, with `use cgp::extra::field::impls::ToOptional;` in scope `` |
+| Extractor in the wrong place (`CGP-E126`) | `` call `downcast_fields` in place of `downcast` on an extractor, with `use cgp::core::field::impls::CanDowncastFields;` in scope `` |
 
-- **An unset field** (`CGP-E119`) gets `` set `config` first, with `build_config` ``, or
-  `` set `database` before `finalize_build`, with `build_database` `` under a finalize, for each
-  field a step sets. The step whose own call fails is left out.
-- **A field set twice** (`CGP-E118`) gets a `help` only when at least two steps set it:
-  `` remove one of the steps that set `config`: `build_config` or `build_other_config` ``. One step
-  beside a program's own trait over `BuildField` would name only one of the two
+The others have none. The cause of a payload of another type (`CGP-E122`) states both types, and
+that of a variant still to extract (`CGP-E121`) or extracted twice (`CGP-E124`) names the variant.
+
+A missing data trait's derive is offered only for a struct or enum the crate defines, of a kind each
+derive accepts.
+
+The `help`s of an unset field and of a field set twice name builder steps:
+
+- **An unset field** gets one for each field that a step sets. The step whose own call fails is left
+  out.
+- **A field set twice** gets one only when at least two steps set it. One step beside a program's
+  own trait over `BuildField` would name only one of the two
   (`tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs`).
 
 `[CGP-E118]` and `[CGP-E119]` carry the builder steps that set each field, for their `help`s. The

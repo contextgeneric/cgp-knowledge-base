@@ -48,6 +48,19 @@ whole path rather than the flattened item name, and each `RedirectLookup` hop na
 
 ## Helps
 
+A missing key gets a `help` that adds it, after any near miss, apart from
+[the keys below](#keys-that-need-care):
+
+| Case | `help` |
+| --- | --- |
+| Missing wiring (`CGP-E113`) | `` wire `CredentialTypeProviderComponent` to a provider in the wiring of `App` `` |
+| Missing dispatch entry (`CGP-E114`) | `` add an entry for `@ComputerComponent.Sink.Digest` to `ByteSink` `` |
+| A near miss | `` a similar key exists in the wiring of `App`: `@app.GreeterComponent` `` |
+
+The fixtures are `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`,
+`tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs`, and
+`tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`.
+
 A context may wire entries for a component that no lookup reaches. The missing-wiring leaf then
 carries, for its `help`, the statement that the context's wiring lacks. The driver reads the
 context's path entries, the namespace it joins, and the path the component registers in
@@ -67,7 +80,9 @@ names the same statement:
 - **The `open` statement:**
   `` add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries ``.
 
-These cases need care:
+### Keys that need care
+
+These keys take another `help`, or none:
 
 - **A key holding a reference or a lifetime** gets no `help`, since the compiler erased the lifetime
   and the entry cannot be pasted as written

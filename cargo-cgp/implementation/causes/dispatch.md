@@ -51,23 +51,28 @@ payload's `HasErrorType` under receiver dispatch, so it gets no dispatch `help`
 
 ## Leads
 
-The lead reads as follows:
+The leads read as follows:
 
 | Leaf | Code | Reads as |
 | --- | --- | --- |
 | Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
+| Fieldless variant | `CGP-E130` | `` the fieldless variant `Empty` has no payload that implements `HasArea` `` |
 
 ## Helps
 
-A dispatched payload without its trait (`CGP-E130`) gets a `help` by its payload. The payloads of
-the checked crate share one, `` implement `HasArea` for `Square` and `Triangle` ``, which also says
-that `#[cgp_auto_dispatch]` calls each variant's payload. A foreign payload and a fieldless variant
-each get a payload struct named after the variant instead. An impl for the foreign type or for `Nil`
-would conflict with the macro's blanket impl.
+The `help`s read as follows:
 
-A dispatched variant's associated type (`CGP-E116`) gets
-``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``. For a
-payload's impl it gets ``make `Square`'s impl of `HasUnit` give `&str` ``.
+| Case | `help` |
+| --- | --- |
+| Payloads of the checked crate (`CGP-E130`) | `` implement `HasArea` for `Square` and `Triangle`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload `` |
+| A foreign payload | `` hold `String` in a payload struct, as `Named(Named)` with `pub struct Named(pub String);`, and implement `HasArea` for `Named`; an impl for `String` conflicts with the macro's blanket impl `` |
+| A fieldless variant | `` give the variant `Empty` a payload, as `Empty(Empty)` with `pub struct Empty;`, and implement `HasArea` for `Empty`, or dispatch the enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket impl `` |
+| A provider's associated type (`CGP-E116`) | `` dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` `` |
+| A payload impl's associated type | `` dispatch takes `Unit` from the first variant, so make `Square`'s impl of `HasUnit` give `&str` `` |
+
+The payloads of the checked crate share one `help`. A foreign payload and a fieldless variant each
+get a payload struct named after the variant instead, since an impl for the foreign type or for
+`Nil` would conflict with the macro's blanket impl.
 
 ## Tests
 

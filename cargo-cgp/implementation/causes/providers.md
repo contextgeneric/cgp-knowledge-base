@@ -64,13 +64,25 @@ These corners of the wording are easy to break:
 
 ## Helps
 
-A core provider without its attribute (`CGP-E115`) gets a `help` that names the attribute.
-`UseDispatch` gets
-``add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` ``.
-`UseDyn<Tag>` gets `` add `#[derive_dyn]` to `CanGreet` ``.
+The `help`s read as follows, for `CGP-E115` where the row names no code:
 
-An adapter or another component for a non-provider is named only once the solver confirms it, as
-[the premises of every `help`](README.md#the-fix-helps) say.
+| Case | `help` |
+| --- | --- |
+| The type provides other components | `` `SayBye` provides `Farewell`: wire it under `FarewellComponent`, or wire a provider of `Greeter` here `` |
+| An adapter makes it a provider | `` wire `WithProvider<ReadDisplayName>` in place of `ReadDisplayName`, with `use cgp::core::component::WithProvider;` in scope `` |
+| `UseField` on a getter of several methods | `` wire `UseFields` in place of `UseField<Symbol!("width")>`, which reads each method's field by the method's name `` |
+| `UseDelegate` without `#[derive_delegate]` | `` dispatch with `open AreaCalculatorComponent;` and one `@AreaCalculatorComponent.Shape: <provider>` entry per type, in place of `UseDelegate<AreaTable>` `` |
+| `UseDispatch` without `#[derive_dispatch]` | `` add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` `` |
+| `UseDyn<Tag>` without `#[derive_dyn]` | `` add `#[derive_dyn]` to `CanGreet` `` |
+| Wiring without `IsProviderFor` (`CGP-E128`) | `` replace the hand-written `DelegateComponent` impl with `delegate_components! { App { GreeterComponent: GreetHello } }` `` |
+
+The fixtures are `tests/ui/checks/check-trait-failure/providers/wrong_component_provider_check.rs`,
+`tests/ui/checks/check-trait-failure/providers/field_getter_wired_bare.rs`,
+`tests/ui/checks/check-trait-failure/providers/getter_multi_method_use_field.rs`, and
+`tests/ui/checks/check-trait-failure/providers/use_delegate_without_derive.rs`, beside those that
+[the leaves](#leaves) cite. The solver confirms an adapter, another component, and `UseFields`, as
+[the premises of every `help`](README.md#the-fix-helps) say. `UseDelegate` gets its `help` only on a
+component with parameters whose trait has a `RedirectLookup` impl.
 
 ## Tests
 
