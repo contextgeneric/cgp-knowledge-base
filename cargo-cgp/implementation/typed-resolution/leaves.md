@@ -2,40 +2,6 @@
 
 Each part describes the leaves of one domain. [Root causes](../causes/README.md) holds the rules.
 
-- **The context's lookup is terminal even when an impl unifies.** A wired key would hold and never
-  become a node, and the blanket a namespace join writes unifies with every key. The exception is a
-  forwarding entry (`Key -> Bundle`), which the context does carry, so the walk descends into that
-  table's lookup
-  ([`direct_delegation_missing_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs)).
-- **A table is recognized in two ways.** The structural test, that the owner is a proper part of the
-  parent's `Self`, is the only one that reaches an *empty* table
-  ([`empty_dispatch_table`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs)).
-  The other, that the owner wires some key and has no impl of the trait, covers an aggregate
-  provider. Having wired keys is not enough on its own, as a `#[cgp_computer]` provider wires its
-  promotions
-  ([`cgp_computer_no_error_type_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/cgp_computer_no_error_type_call.rs)).
-- **A redirect path off the context is never "not a provider".** The lookup ran in a provider's own
-  `open` table, so it is a missing dispatch entry. On a provider with its own impl it reads so only
-  when one argument explains the mismatch, and is dropped otherwise.
-- **A path recovered from a call with an inferred input ends in a placeholder.** On the context, the
-  leaf drops that tail and names the path the programmer can wire. That claims no entry exists for
-  *any* value of the unknown, so it is kept only when the solver finds the lookup can hold for none
-  ([`placeholder_error_route_leaf`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/placeholder_error_route_leaf.rs)).
-
-A missing-wiring leaf also carries, for its `help`, the statement its context's wiring lacks when no
-lookup reaches the entries the context wires for the component. The driver reads the context's path
-entries, the namespace it joins, and the path the component registers in `DefaultNamespace`. The
-rustc-free `routing_hint` then chooses the join, the inheritance, or the `open` statement. A join is
-a blanket entry bounded by a namespace over the context alone. Any other blanket entry, such as a
-bare-key `for` loop over `DefaultImpls1<Component>`, leaves out every routing hint, since a join
-beside it would overlap it
-([`log_paths_without_default_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs),
-[`log_paths_beside_default_impls_loop`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs)).
-
-A namespace-lookup bound follows the same split by its table. It is recognized by a lone `Delegate`
-associated type plus CGP evidence (CGP's own trait, an impl keyed by a marker or path, or a parent
-showing the same), so a user's namespace is caught and a lookalike is not.
-
 An extensible-data bound is read off the partial value's presence markers, and names the field or
 variant at fault: `[CGP-E118]` to `[CGP-E122]`, `[CGP-E124]`, and `[CGP-E125]`, with `[CGP-E123]`
 for a missing derive and `[CGP-E126]` for a builder or extractor given where its struct or enum
@@ -209,12 +175,6 @@ things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, bec
   combination of their facts.
 - [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/error_kind_fix.rs):
   a source error's error-kind fixes over every combination of their facts.
-- [`routing_hint.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/routing_hint.rs):
-  a missing component's route over every combination of its facts, and which keys lie on a path.
-- [`key_segment_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/key_segment_fix.rs):
-  a near miss's generic key over every near miss of a one- and two-parameter path and every set of
-  concretely wired positions, and the position at which a wired key holds a concrete type of its
-  own, over every sequence of up to three compared segments.
 
 ## Source
 

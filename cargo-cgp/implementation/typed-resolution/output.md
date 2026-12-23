@@ -122,8 +122,6 @@ these are the readings a reader meets:
 | Absent field | `CGP-E110` | `` missing field `height` on `Rectangle` `` |
 | Field without the derive | `CGP-E111` | `` `HasField` not derived for field `name` of `Person` `` |
 | Field of the wrong type | `CGP-E112` | `` field `height` on `Rectangle` has type `i32`, but `f64` is required `` |
-| Missing wiring, by marker or path | `CGP-E113` | `` missing wiring for `BarProviderComponent` on `App` `` |
-| Missing dispatch entry | `CGP-E114` | `` missing entry for `Tagged<Bytes>` in provider `SinkHandlers` `` |
 | Abstract-type mismatch | `CGP-E116` | `` abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required `` |
 | Ordinary bound | `CGP-E117` | `` the trait bound `f64: Eq` is not satisfied `` |
 | Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
@@ -141,11 +139,6 @@ These corners of the wording are easy to break:
   ([`base_area_2`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_2.rs)).
   An underived field beside a missing one, or on another struct, stays apart
   ([`underived_and_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/underived_and_missing_field.rs)).
-- **A missing redirect reads the same whether it came from a namespace or from `open`,** with the
-  whole path as the key rather than its flattened item name, and each `RedirectLookup` hop names its
-  own table
-  ([`multi_redirect_missing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/multi_redirect_missing.rs),
-  [`open_aggregate_missing_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs)).
 - **An associated type outside CGP reads `associated type` and carries no `help`,** since no wiring
   entry fixes it
   ([`plain_assoc_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs)).
@@ -167,21 +160,8 @@ These premises guard the `help`s:
   [`check_providers_unwired_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs)).
   The type comes from the `Value = T` constraint beside the requirement, and is named only when
   every route to the field agrees.
-- **A key holding a reference or a lifetime** gets no `help`, since the compiler erased the lifetime
-  and the entry cannot be pasted as written
-  ([`higher_ranked_descent`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/higher_ranked_descent.rs)).
 - **A missing data trait's derive** is offered only for a struct or enum the crate defines, of a
   kind each derive accepts.
-A near miss that lacks the segment of one of its
-  component's parameters, as `@ComputerComponent.Shape` for a missing
-  `@ComputerComponent.Area.Shape`, names the parameter and the generic key in place of the near
-  miss:
-  `` the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape` ``.
-  The rustc-free `key_segment_fix` leaves it out when the context keys the input under a concrete
-  value at that position, which the generic key would overlap. The rustc-free `concrete_position`
-  finds such a position for each wired key
-  ([`dispatch_handler_key_without_code_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs),
-  [`dispatch_handler_key_without_code_segment_beside_concrete_code`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs)).
 
 A builder's state causes are the exception, since a builder step can set the
 field:
@@ -210,15 +190,6 @@ describe:
 - **A dispatched variant's associated type** (`CGP-E116`) gets
   ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
   ``make `Square`'s impl of `HasUnit` give `&str` `` for a payload's impl.
-- **A fieldless variant's missing `Nil` entry** (`CGP-E113`) gets
-  ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``,
-  before the wiring `help`.
-
-A missing component whose entries the context wires where no lookup reaches them (`CGP-E113`) gets
-a `help` that adds the missing statement, before the wiring one: `` add `namespace DefaultNamespace;` to the wiring of `App` ``,
-`` make `AppNamespace` inherit `DefaultNamespace`, as `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }` ``,
-or `` add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries ``. It too stays
-only when every route names the same one.
 
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
 as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It

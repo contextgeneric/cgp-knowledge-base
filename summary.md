@@ -860,6 +860,8 @@ it stale.
   each hop is labeled, and the rules on every `help`.
 - [causes/providers.md](cargo-cgp/implementation/causes/providers.md) — a wired type that is not a provider or
   provides for other arguments, and the choice behind an unmet `DelegateComponent`.
+- [causes/wiring.md](cargo-cgp/implementation/causes/wiring.md) — a component, a path, or a dispatch key that a
+  context or a table does not wire, and the statement that would reach it.
 - [typed-resolution/output.md](cargo-cgp/implementation/typed-resolution/output.md) — the coded
   headline classes, the single root-cause note, and applying the rustc-free plan.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the
