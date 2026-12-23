@@ -222,7 +222,7 @@ every frame, so the cap bounds a divergent wiring's work.
 
 Each cut records why it stopped (`SubResult.cut`), and the driver words an `E0275` wiring overflow
 from that reason
-([Diagnostic reshapes](../driver/diagnostic-reshapes.md#wiring-overflows)); an
+([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)); an
 overflow whose walk is not cut keeps rustc's wording. These points are worth attention:
 
 - A provider step is named only when a wiring entry chose that provider, so a provider inside a

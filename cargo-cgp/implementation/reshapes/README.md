@@ -34,7 +34,7 @@ this order, from `transform_with` in
 8. [A mistake in a rewritten body](body-mistakes.md), then a
    [`?`-operator cascade](../driver/diagnostic-reshapes.md#dropping-a-question-mark-cascade), then a later report of a provider impl
    written without its macro.
-9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops [the follow-on of a rejected derive](rejected-derives.md), then the [text rewrite](../driver/diagnostic-reshapes.md#naming-the-traits-behind-a-component-marker).
+9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops [the follow-on of a rejected derive](rejected-derives.md), then the [text rewrite](text-rewrite.md#naming-the-traits-behind-a-component-marker).
 
 Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:

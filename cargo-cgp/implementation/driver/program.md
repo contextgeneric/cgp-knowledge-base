@@ -96,7 +96,7 @@ already built, using facts only the live compiler holds. Its stages run in order
 [Architecture](../architecture.md#the-flow-of-a-diagnostic) describes, and
 [Diagnostic reshapes](../reshapes/README.md) covers each. A diagnostic no stage claims goes to the
 [typed resolver](../typed-resolution/overview.md), then to the
-[text rewrite](diagnostic-reshapes.md#naming-the-traits-behind-a-component-marker) if it declines.
+[text rewrite](../reshapes/text-rewrite.md#naming-the-traits-behind-a-component-marker) if it declines.
 [Post-processing](../error-processing.md) then cleans up every rewritten diagnostic, and changes an
 untransformed one only where it recovers a CGP encoding.
 
