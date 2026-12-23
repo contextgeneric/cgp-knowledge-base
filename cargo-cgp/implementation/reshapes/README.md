@@ -16,8 +16,10 @@ Three rules hold across the reshapes, and a new one should keep them:
   [abort the compiler](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held).
   So each detector reads only what is safe at its error's phase, and several read only HIR.
 - **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in
-  [the rustc-free crate](../architecture.md#the-rustc-free-crates-modules) words it, with a `*_help` beside it for most classes.
-  The wording is therefore tested without a compiler.
+  [the rustc-free crate](../architecture.md#the-rustc-free-crates-modules) words it, with a `*_help`
+  beside it for most classes. The wording is therefore tested without a compiler. A mistake with a
+  code of its own has a struct and functions of its own. An enum such as `WiringConflict` only wraps
+  the structs that one stage or detector chooses among.
 
 ## The stages
 

@@ -18,6 +18,9 @@ These corners need care:
   lists an entry twice wires it twice too. The check impls' `E0119` then restates the `[CGP-E010]`
   and is dropped. The impl's macro is read from its span
   (`tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`).
+- **An entry listed three times is reported once.** rustc gives an `E0119` for each check impl after
+  the first, and the stage drops a mistake that it already reported
+  (`tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs`).
 - **`CGP-E016` compares the macro's last path segment,** so `cgp::prelude::check_components!` counts
   and a crate's own `table_check_components!` does not
   (`tests/ui/pass-through/own_check_components_macro.rs`). It reads both definitions' macros, from

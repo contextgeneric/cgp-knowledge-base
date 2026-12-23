@@ -298,6 +298,9 @@ headline. The conflicts `cargo-cgp` rewrites:
   [`wiring/conflicting-wiring/check_duplicate_entry_with_params.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_duplicate_entry_with_params.rs):
   one entry listed twice in a `check_components!` table, without and with parameters, rewritten to
   `[CGP-E015]` with the removal `help:`.
+- [`wiring/conflicting-wiring/check_entry_three_times.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs):
+  one entry listed three times, two `E0119`s in `rustc`'s output that the tool reports as one
+  `[CGP-E015]`.
 - [`wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs):
   one entry listed twice in a `delegate_and_check_components!` table, reported once as
   `[CGP-E010]`.
