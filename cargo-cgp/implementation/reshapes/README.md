@@ -30,7 +30,7 @@ this order, from `transform_with` in
 4. The structural mistakes, in [a check table](check-tables.md) and in [a wiring entry](entry-generics.md).
 5. [An undeclared trait](undeclared-traits.md), then [a composite step called out of order](../driver/diagnostic-reshapes.md#reshaping-an-undeclared-dependency), then [an unimported inner provider](undeclared-traits.md). Then [a getter's owned return](../driver/diagnostic-reshapes.md#reshaping-a-getters-owned-return).
 6. [A provider impl written without its macro](trait-misuse.md#reshaping-a-provider-impl-written-without-its-macro).
-7. An unimported abstract type, then an undeclared requirement: [an undeclared dependency](../driver/diagnostic-reshapes.md#reshaping-an-undeclared-dependency).
+7. [An unimported abstract type, then an undeclared requirement](undeclared-requirements.md).
 8. [A mistake in a rewritten body](../driver/diagnostic-reshapes.md#reshaping-a-mistake-in-a-rewritten-body), then a
    [`?`-operator cascade](../driver/diagnostic-reshapes.md#dropping-a-question-mark-cascade), then a later report of a provider impl
    written without its macro.
@@ -41,7 +41,7 @@ Three passes run after name resolution rather than as stages, because they need 
 [the wiring entries' name-resolution errors](wiring-names.md),
 [a suggestion naming a generated identifier](../driver/diagnostic-reshapes.md#dropping-a-suggestion-that-names-a-generated-identifier),
 and
-[the help on a misspelled `#[use_type]` import](../driver/diagnostic-reshapes.md#replacing-the-help-on-a-misspelled-use_type-import).
+[the help on a misspelled `#[use_type]` import](undeclared-requirements.md#replacing-the-help-on-a-misspelled-use_type-import).
 
 ## Tests
 

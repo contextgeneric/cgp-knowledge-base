@@ -65,7 +65,7 @@ three hooks:
   ([`suggestion_full_paths`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/suggestion_full_paths.rs)).
 - **`after_expansion`,** called once name resolution is over, reshapes in a check
   [an unresolved wiring name](../reshapes/wiring-names.md) and
-  [a misspelled `#[use_type]` import](diagnostic-reshapes.md#replacing-the-help-on-a-misspelled-use_type-import),
+  [a misspelled `#[use_type]` import](../reshapes/undeclared-requirements.md#replacing-the-help-on-a-misspelled-use_type-import),
   and
   [drops a suggestion that names a generated identifier](diagnostic-reshapes.md#dropping-a-suggestion-that-names-a-generated-identifier).
   In [expand mode](../expand-command.md) it prints the crate and stops the compilation instead.

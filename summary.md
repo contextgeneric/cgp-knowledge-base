@@ -822,6 +822,8 @@ it stale.
   `#[uses]` that names the wrong half of a component, and a provider impl without its macro.
 - [reshapes/undeclared-traits.md](cargo-cgp/implementation/reshapes/undeclared-traits.md) — a call of a CGP trait that the definition
   does not declare, and of an inner provider without `#[use_provider]`.
+- [reshapes/undeclared-requirements.md](cargo-cgp/implementation/reshapes/undeclared-requirements.md) — an abstract type used without
+  `#[use_type]`, a requirement a provider does not declare, and a misspelled import.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.

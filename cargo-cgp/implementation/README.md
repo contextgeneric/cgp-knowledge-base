@@ -66,6 +66,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Wiring names](reshapes/wiring-names.md): a key, a value, or a header's name that does not resolve.
 - [Trait misuse](reshapes/trait-misuse.md): the wrong component half, and a provider impl without its macro.
 - [Undeclared traits](reshapes/undeclared-traits.md): a call of a trait or an inner provider that nothing declares.
+- [Undeclared requirements](reshapes/undeclared-requirements.md): an unimported abstract type, and a component's requirement.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

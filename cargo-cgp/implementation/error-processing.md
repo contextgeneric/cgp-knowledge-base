@@ -124,7 +124,7 @@ first, and it remains for what the resolver declines.
 - **A digit tag:** `Symbol!("0")` names no field, since a tuple struct keys its fields `Index<0>`
   ([`symbol_tag_on_tuple_struct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct.rs)).
 - **A generated parameter:** `__Context__` is no struct, so its fix is a bound
-  ([`[CGP-E036]`](driver/diagnostic-reshapes.md#reshaping-an-undeclared-dependency)).
+  ([`[CGP-E036]`](reshapes/undeclared-requirements.md)).
 
 ## Adding a transform
 
