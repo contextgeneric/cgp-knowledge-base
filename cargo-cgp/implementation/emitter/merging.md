@@ -42,12 +42,13 @@ one mistake surfaces at see different subsets of its causes: a check entry stops
 leaf on its branch, while a use-site call walks every wired component. Those subsets overlap without
 being equal. An exact key would therefore group none, and the block holding their union would have
 every root already drawn. Transitivity makes this a partition, with the invariant that **no two
-coalesced blocks share a root cause**. `group_by_shared_cause` keys each cause on its
-[identity](../causes/README.md#the-fix-helps) and not on its text, so rewording a lead shifts nothing, and
-two reports whose `help`s would name different facts still group. A leaf names its owner, so
-failures on different contexts can group, while an ordinary bound names none and is keyed with its
-context. Only a failure whose rewritten headline gives way to its cause coalesces, so a type
-mismatch does not
+coalesced blocks share a root cause**.
+
+`group_by_shared_cause` keys each cause on its [identity](../causes/README.md#the-leaf-shapes) and
+not on its text. Rewording a lead therefore shifts nothing, and two reports whose `help`s would name
+different facts still group. A leaf names its owner, so failures on different contexts can group,
+while an ordinary bound names none and is keyed with its context. Only a failure whose rewritten
+headline gives way to its cause coalesces, so a type mismatch does not
 (`tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_two_consumers.rs`). Grouping
 keeps the order the flush's sort gave the failures, ordering the groups by their first members, and
 a failure with no causes forms a group alone.

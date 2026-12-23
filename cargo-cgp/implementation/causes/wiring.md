@@ -30,9 +30,10 @@ behind an unmet `DelegateComponent`. A change is likely to break these corner ca
 
 A namespace-lookup bound follows the same split by its table. It is recognized by a lone `Delegate`
 associated type plus CGP evidence (CGP's own trait, an impl keyed by a marker or path, or a parent
-showing the same), so a user's namespace is caught and a lookalike is not. On the context, only a
-provider that writes such a bound itself reaches it, since the walk ends at the context's own lookup
-before the join
+showing the same), so a user's namespace is caught and a lookalike is not. For a key that the
+context lacks, the walk ends at the context's own lookup, before the namespaces it joins. A lookup
+bound on the context is therefore a leaf only where the program writes the bound itself, as in a
+provider's `where` clause
 (`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`).
 
 ## Leads

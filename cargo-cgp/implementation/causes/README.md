@@ -33,8 +33,12 @@ it. Most shapes are the plain cause they look like: an unmet `HasField` is the f
 ordinary bound on a foreign type is itself the cause.
 
 Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
-domain in the table above has a module of such structs. Two leaves are the same cause when they are
-equal in every field but the facts that only a `help` reads.
+domain in the table above has a module of such structs.
+
+**The facts that only a `help` reads are not part of what identifies a cause.** `Leaf::identity`
+gives a leaf without them, and two leaves are the same cause when their identities are equal.
+Elsewhere the facts compare like any other field, so a test of a leaf checks them too. `clear_fix`
+names every kind of leaf, so a new one has to say which of its fields are such facts.
 
 ## Labels
 
@@ -108,11 +112,6 @@ Several `help`s read a fact from the hop above the leaf, such as those of
 [a fieldless variant's missing `Nil` entry](wiring.md#helps). Several routes can reach one cause.
 `reconcile_fix` then keeps a fact that a `help` rests on, a near miss or a builder's steps included,
 only when every route gives the same one.
-
-**Such a fact is not part of what identifies a cause.** `Leaf::identity` gives the leaf without its
-facts, and two causes are one when their identities are equal. The facts compare like any other
-field elsewhere, so a test of a leaf checks them too. `clear_fix` names every kind of leaf, so a new
-one has to say which of its fields are such facts.
 
 ## Tests
 
