@@ -26,9 +26,11 @@ node with several parents, and a subsumed consumer is both a path head and anoth
 is not.** A
 [`ChainNode`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/node.rs)
 is a hop or a leaf, and a hop's `DepNode` variant carries the names its `CGP-E1xx` label renders
-from, with generics included. Identity is whole-node equality. So a `Redirect` node holds the
-dispatched key even though its label shows only the route, and two lookups along one route for
-different keys stay distinct rather than merging into a false diamond
+from, with generics included. A consumer, provider, or trait hop also holds its subject, which is
+either a type or a partial value, a builder or an extractor that the label names in words. Identity
+is whole-node equality. So a `Redirect` node holds the dispatched key even though its label shows
+only the route, and two lookups along one route for different keys stay distinct rather than merging
+into a false diamond
 (`tests/ui/checks/check-trait-failure/missing-wiring/redirect_distinct_keys.rs`):
 
 ```text
@@ -182,6 +184,8 @@ this document:
 - [`tests/error_processing/graph.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/graph.rs):
   every shape as `insta` inline snapshots, with no compiler, including a within-path repeat, a
   cyclic input, and the cross-block elision.
+- [`tests/error_processing/node.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/node.rs):
+  the label of each kind of hop, and the empty lists below a fieldless variant.
 - [`tests/error_processing/causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/causes.rs):
   the `Causes` set: grouping, `union`'s fold and associativity, and `headed_by`.
 - [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
