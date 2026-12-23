@@ -256,7 +256,7 @@ tree is the method-call form's, through the dispatch of `unit` to `Square`
 - [Anchoring the starting obligation](anchors.md): the order of the anchors, and the span-matching
   ones.
 - [Walking to the root cause](walk.md): how a seed, placeholders included, is descended.
-- [rustc diagnostic internals](../rustc-diagnostic-internals.md): why `tcx.typeck` is off limits.
+- [Panic hazards](../panic-hazards.md): why `tcx.typeck` is off limits.
 
 ## Tests
 

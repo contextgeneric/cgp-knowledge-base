@@ -199,22 +199,6 @@ bound is no builder step, so it stays `[CGP-E003]`. The `Self` of a consumer tra
 as a context, and any other trait's only when it carries wiring. The impl-site and wrapper-chain
 anchors choose a class from the trait of the impl they start at instead.
 
-## Crossing inference contexts
-
-A stray variable from one `InferCtxt` panics another, so the walk must keep these rules
-([hazard](../rustc-diagnostic-internals.md#contaminating-one-inference-context-with-anothers-variables)):
-
-- **No `SelectionContext`.** It asserts against the next-generation solver, so the walk unifies with
-  `fresh_args_for_item` instead.
-- **Predicates cross clean.** Each matched impl's predicates are instantiated, normalized, and
-  region-erased before they enter the fresh context that checks them.
-- **Never a bare `skip_binder()` on the obligation.** A higher-ranked obligation such as
-  `Self: for<'a> CanSerializeValue<<&'a Value as IntoIterator>::Item>` would relate an escaping
-  bound variable and hit the
-  [generalizer panic](../rustc-diagnostic-internals.md#feeding-escaping-bound-variables-to-inference-has_escaping_bound_vars).
-  The binder is entered with placeholders rather than inference variables, because a projection
-  through the bound lifetime normalizes against a rigid region but stalls against an inference one.
-
 ## Ending a branch early
 
 The walk does not descend an obligation holding a `{type error}`. Such a type unifies with anything,
@@ -245,8 +229,8 @@ The guards also decide what may be cached: a subtree they cut is never stored, a
 ## Further reading
 
 - [Typed root-cause resolution](overview.md): the pipeline overview, with the tests and source.
-- [rustc diagnostic internals](../rustc-diagnostic-internals.md): the panic hazards behind the
-  inference-context rules.
+- [Panic hazards](../panic-hazards.md#contaminating-one-inference-context-with-anothers-variables): the
+  rules the walk keeps when an obligation crosses inference contexts.
 
 ## Tests
 

@@ -3,7 +3,7 @@
 **The emitter transforms the diagnostics of rustc's analysis once the analysis ends, outside the
 diagnostic lock.** rustc emits each diagnostic while it holds its `DiagCtxt`'s lock. A transform
 forces queries, so a query that emits would re-enter that lock
-([the hazard](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
+([the hazard](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)).
 The crate is type-checked during the analysis, and nearly every diagnostic the tool rewrites arrives
 then.
 
@@ -47,7 +47,7 @@ when a fatal error in the passes after the query stops the crate before `after_a
 
 **The streaming path keeps the lock hazards, in a form that hangs.** When rustc runs thread-safe,
 its diagnostic lock blocks on re-entry instead of panicking. A
-[re-entry](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)
+[re-entry](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)
 from a diagnostic transformed as it arrives, outside the analysis, would therefore hang the
 compilation, where one thread would end it with a contained panic. The resolver's rules against
 forcing a query that emits apply to that path too, and the suite's timeout check fails a fixture

@@ -11,7 +11,7 @@ placeholder. The [anchors at a call](call-site.md) read a failing call this way.
 The typer reads only HIR and the queries the failing code already cached (`type_of`, `fn_sig`,
 `generics_of`). `tcx.typeck` would answer every question, but it could check a body not yet checked
 and emit. On the streaming path that emission
-[re-enters rustc's diagnostic lock](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held),
+[re-enters rustc's diagnostic lock](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held),
 which panics on one thread and hangs under the parallel front end. So no reader forces it, for any
 diagnostic.
 

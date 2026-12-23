@@ -115,7 +115,7 @@ The gate excludes these shapes, and each exclusion prevents a false or fatal res
 - **A resolution-class `E0599`** (`no variant named …`, `no associated item …`) is emitted in the
   middle of type lowering. Running the solver there re-enters the diagnostic context and aborts the
   compiler, the
-  [re-entrant-emission hazard](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held).
+  [re-entrant-emission hazard](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held).
 - **A coherence conflict (`E0119`)** can name `HasField`, but two overlapping impls leave no bound
   unmet. A walk would therefore invent a missing-impl cause
   (`tests/ui/wiring/conflicting-wiring/deref_has_field_conflict.rs`).
@@ -141,7 +141,7 @@ no diagnostic lock is held. The resolver runs the trait solver again there, with
 for each query. Every fixture that the resolver reshapes exercises that use of the solver.
 
 A diagnostic outside the analysis is still transformed under rustc's lock. The resolver therefore
-keeps the rules in [the panic hazards](../rustc-diagnostic-internals.md#panic-hazards) for every
+keeps the rules in [the panic hazards](../panic-hazards.md) for every
 diagnostic: it never forces a query that emits (`tcx.typeck` included), it instantiates a binder
 before relating it, and it keeps each `InferCtxt`'s variables to itself.
 

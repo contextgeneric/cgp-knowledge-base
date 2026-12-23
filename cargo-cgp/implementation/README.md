@@ -32,7 +32,7 @@ both:
 | Change which errors and suggestions are dropped | [Dropped suggestions](emitter/dropped-suggestions.md) |
 | Change when diagnostics are emitted, ordered, or merged | [The emitter](emitter/README.md), then the document of the subject |
 | Change how cargo reaches the driver, or the flags it passes | [Executable structure](executable-structure.md), [The driver as a program](driver/program.md), and [The injected flags](driver/flags.md) |
-| Read more from the compiler inside the emitter | [The panic hazards](rustc-diagnostic-internals.md#panic-hazards) |
+| Read more from the compiler inside the emitter | [The panic hazards](panic-hazards.md) |
 | Find why rustc's output lacks a cause | [rustc diagnostic internals](rustc-diagnostic-internals.md) |
 | Change `cargo cgp expand` | [The expand command](expand-command.md) and [Resugaring](resugaring.md) |
 | Add, run, or bless a fixture, or change the harness | [Testing](testing.md) |
@@ -54,7 +54,8 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Resugaring](resugaring.md): the reversal of CGP's type-level expansions, and the path strips.
 - [The expand command](expand-command.md): how `cargo cgp expand` prints a crate's expansion.
 - [rustc diagnostic internals](rustc-diagnostic-internals.md): where rustc builds and elides a
-  diagnostic, and the panic hazards of calling it from the emitter.
+  diagnostic.
+- [Panic hazards](panic-hazards.md): what panics when compiler code runs inside the emitter.
 - [Testing](testing.md): the unit tests and the UI snapshot suite.
 
 [The driver](driver/README.md):

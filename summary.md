@@ -899,7 +899,10 @@ it stale.
   launch, how a run fails, why the driver prints from `after_expansion`, and the limitation that every
   macro is expanded.
 - [rustc-diagnostic-internals.md](cargo-cgp/implementation/rustc-diagnostic-internals.md) — where the
-  compiler builds and *suppresses* diagnostic information, and the panic hazards of re-entering it.
+  compiler builds and *suppresses* diagnostic information, and the switches that restore it.
+- [panic-hazards.md](cargo-cgp/implementation/panic-hazards.md) — what panics when compiler code runs inside
+  the emitter: the diagnostic lock, escaping bound variables, mixed inference contexts, and the
+  frozen crate store.
 - [testing.md](cargo-cgp/implementation/testing.md) — the unit tests (one target per crate) and the
   UI snapshot suite, its three passes, parallel runs, and bless workflow, and how it compares to
   Clippy's harness.

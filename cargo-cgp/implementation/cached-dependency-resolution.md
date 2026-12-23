@@ -146,7 +146,7 @@ crate, so no incremental database can change beneath it. The
 [resolve context](architecture.md#the-resolve-context) built per diagnostic borrows it.
 
 **The memo must never hold the `RefCell` borrow across the compute,** in a codebase whose
-[compiler hazards](rustc-diagnostic-internals.md) are about a lock that panics on re-entry. It
+[compiler hazards](panic-hazards.md) are about a lock that panics on re-entry. It
 checks and releases, computes with no borrow held, then borrows again to insert. The recursion is
 `resolve_node` calling itself, and the read and write bracket each call rather than spanning it.
 

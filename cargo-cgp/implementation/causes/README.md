@@ -44,7 +44,7 @@ ordinary bound on a foreign type is itself the cause.
   arguments, the fix finders and the detectors included. A component's lifetime parameters sort
   ahead of it, so indexing by raw position lands on a region. That raises a compiler bug inside the
   emitter. The panic is contained, so rustc's error stays, but the reshaping is lost
-  ([the lock hazards](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
+  ([the lock hazards](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)).
 - **A redirect hop names its own table,** not the walk's context, so a hop inside an aggregate
   provider names the aggregate.
 - **"Context" is used only for a type with wiring of its own.** A builder or an extractor in a

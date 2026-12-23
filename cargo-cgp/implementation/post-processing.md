@@ -26,7 +26,7 @@ path resugared here keeps its `Path!(@…)` form, since the reader meets it as a
 own `Symbol` or `HasField` is never mistaken for CGP's. A crate that declares `cgp` but never names
 it does not load it. The query is safe only once the crate store is frozen, so an untransformed
 diagnostic arriving earlier, during name resolution, is skipped
-([the hazard](rustc-diagnostic-internals.md#freezing-the-crate-store-during-name-resolution-data-should-not-be-frozen)).
+([the hazard](panic-hazards.md#freezing-the-crate-store-during-name-resolution-data-should-not-be-frozen)).
 
 ## How the driver applies the transforms
 
