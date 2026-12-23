@@ -78,7 +78,8 @@ The driver links the compiler's internal crates through `rustc_private`, and thr
 crate:
 
 - **The compiler crates come through `extern crate` in `lib.rs`,** never `[dependencies]`. The only
-  Cargo dependencies are the rustc-free `cargo-cgp-error-processing` and `cargo-cgp-expand`.
+  Cargo dependencies are `cgp` and the rustc-free `cargo-cgp-error-processing` and
+  `cargo-cgp-expand`.
 - **The feature gate sits on both the library and the binary,** because the binary links the
   compiler dylib, and that link needs the linking crate to opt in.
 - **The API ships only with a nightly carrying `rustc-dev`,** so `rust-toolchain.toml` pins an exact
