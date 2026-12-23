@@ -107,7 +107,7 @@ The chain repeats the root cause as its own last entry, so it always ends at the
 [elided against an earlier block](../dependency-graph-rendering.md#eliding-across-blocks) keeps that
 end too, and a note with no chain names the cause in its lead. Paths render as a bare
 `@app.GreeterComponent`, and module qualifiers are stripped except where they tell two types apart,
-as [Resugaring](../resugaring.md#path-strips) describes.
+as [Path strips](../path-strips.md) describes.
 
 A lead is worded by why its leaf is unmet, and [the document of each domain of
 causes](../causes/README.md#the-domains) gives the readings of its leaves.

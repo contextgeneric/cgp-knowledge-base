@@ -12,7 +12,7 @@ on who built the diagnostic, as the `Origin` it receives says.
 
 **A rewritten diagnostic gets the whole chain.** The tool built its sentences, so the strip gives
 every name the bare form the tool's wording uses, except a name whose qualifier
-[tells two types apart](resugaring.md#path-strips), and the resugaring tidies the
+[tells two types apart](path-strips.md), and the resugaring tidies the
 compiler-formatted CGP types a rewrite embeds.
 
 **An untransformed diagnostic changes only where the chain recovers a CGP encoding.** The tool's job

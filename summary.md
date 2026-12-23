@@ -895,6 +895,8 @@ it stale.
   per-cause paths into one DAG and rendering it `cargo tree`-style with shared subtrees.
 - [resugaring.md](cargo-cgp/implementation/resugaring.md) — reversing CGP's type-level expansions
   across three inputs (typed, text, syntax tree) that must agree.
+- [path-strips.md](cargo-cgp/implementation/path-strips.md) — which module qualifiers a message loses, and how
+  rustc's trimmed paths and the crate's glob imports show which ones tell two types apart.
 - [expand-command.md](cargo-cgp/implementation/expand-command.md) — `cargo cgp expand`: the cargo
   launch, how a run fails, why the driver prints from `after_expansion`, and the limitation that every
   macro is expanded.
