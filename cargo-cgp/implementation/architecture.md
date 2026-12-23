@@ -125,11 +125,13 @@ must check a new import against them.
 ## The rustc-free crate's modules
 
 [`cargo-cgp-error-processing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing)
-holds the string-level diagnostic logic the driver drives, and links no compiler internals. That is
-the one reason it is a separate crate: it builds and its tests run on any toolchain, so a plain unit
-test exercises a transform over a hand-built input with no compiler, cargo, or `cargo-cgp` process.
-The driver depends on it and calls it from its emitter, and the crate depends on neither executable.
-Move logic here when a plain-data boundary lets it, per `cargo-cgp/AGENTS.md`.
+is a crate of its own so that its logic can be tested without the compiler. It links no compiler
+internals, so it builds and its tests run on any toolchain. A unit test runs a transform over a
+hand-built input, without cargo or a `cargo-cgp` process. The driver calls the crate from its
+emitter, and the crate depends on neither executable. Move logic here when a plain-data boundary
+allows it.
+
+These are its modules:
 
 | Module | Holds | Documented in |
 | --- | --- | --- |
@@ -141,15 +143,15 @@ Move logic here when a plain-data boundary lets it, per `cargo-cgp/AGENTS.md`.
 | [`dedup`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/dedup.rs) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
 | [`byte_range`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/byte_range.rs) | The anchors' span decisions over plain ranges | [The anchors](typed-resolution/anchors.md) |
 | [`order`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/order.rs) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
-| [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings the emitter keys on, reads names out of, or writes back | Here |
+| [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings the emitter keys on, reads names out of, or writes back | Below this table |
 | [`candidates`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/candidates.rs) | The implementor list cut back to rustc's length | [The injected flags](driver/flags.md#un-eliding-the-diagnostic) |
 | [`syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/syntax) | Telling a string literal from code, and spelling a name | [Resugaring](resugaring.md) |
 | [`naming`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/naming.rs) | The reserved names CGP macros invent, and a generated lifetime written as `'_` | [Dropped suggestions](emitter/dropped-suggestions.md#generated-identifiers) |
 | [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants | [error-code.md](../error-code.md) |
 
-**The dependence on rustc's phrasing lives in `signals`.** Each phrasing the emitter keys on,
-reads a name out of, or writes back (the rebuilt footer lines) is one pure function, so when a
-nightly rewords a message, the fix and its test sit in one place.
+**The dependence on rustc's phrasing sits in `signals`.** Each phrasing that the emitter matches,
+reads a name out of, or writes back, such as the rebuilt footer lines, is one pure function. When a
+nightly rewords a message, the fix and its test are in one place.
 
 ## The resolve context
 

@@ -1,26 +1,22 @@
 # Resugaring
 
-CGP's type-level macros compile to deeply nested types, so a programmer writes `Symbol!("height")`
-and the compiler talks back about `Symbol<6, Chars<'h', Chars<'e', …>>>`. Resugaring reverses each
-expansion, so every construct cargo-cgp shows is spelled as the programmer wrote it. Three
-implementations exist because there are three different inputs, and this document is their one
-specification: a change to what a construct resugars to, or to what counts as an exact match,
-belongs in all three at once.
+Resugaring reverses CGP's type-level expansions, so every construct that `cargo-cgp` shows is
+spelled as the programmer wrote it. A programmer writes `Symbol!("height")`, and the compiler prints
+`Symbol<6, Chars<'h', Chars<'e', …>>>`. Three implementations exist because there are three
+different inputs, and this document is the one specification of all three. A change to what a
+construct resugars to, or to what counts as an exact match, belongs in all three at once.
 
-The expanded form does more than look bad: it hides the fact the reader needs. A missing-field error
-exists to name the field, and a `Chars` chain buries that name, worse when rustc elides part of it,
-which is why the driver also
-[injects `--verbose`](rustc-diagnostic-internals.md#the-suppression-points).
+The expanded form hides the fact that the reader needs. A missing-field error exists to name the
+field, and a `Chars` list makes that name hard to read. rustc may also leave out part of the list,
+which is why the driver [injects `--verbose`](rustc-diagnostic-internals.md#the-suppression-points).
 
-**A resugaring must never lie, and that shapes every rule below.** Showing `Symbol!("height")` is a
-claim about what the program wrote, and a reader shown a construct that was never in the source will
-go looking for it. So every transform matches **exactly or declines**, leaving the raw type in
-place.
+**Every transform matches exactly or declines, and a declined type stays raw.** Showing
+`Symbol!("height")` is a claim about what the program wrote. A reader who is shown a construct that
+was never in the source will look for it.
 
 ## The three approaches
 
-Each works over a different representation of the same construct, and no two share an input, so no
-two can share a matcher:
+Each approach reads the same construct in another representation, so no two can share a matcher:
 
 | | Typed | Text | Syntax tree |
 |---|---|---|---|
@@ -58,9 +54,9 @@ So it needs two kinds of machinery the typed pass does not:
   the `Cons<` at the end of `PathCons<` would read as a list cell.
 
 rustc also
-[shreds a message into styled fragments](post-processing.md#how-the-driver-applies-the-transforms),
-a hazard this approach alone has. In return, each transform is a pure function, so the whole catalog
-of cases runs as library tests.
+[splits a message into styled fragments](post-processing.md#how-the-driver-applies-the-transforms),
+a problem that this approach alone has. In return, each transform is a pure function, so the whole
+catalog of cases runs as library tests.
 
 ### The syntax-tree approach
 
@@ -69,11 +65,10 @@ resugars a whole printed crate for
 [`cargo cgp expand`](expand-command.md#the-rustc-free-resugaring). It cannot reuse the typed pass,
 since the expanded AST is pre-resolution, with no `DefId`s or `Ty`s.
 
-**It cannot reuse the text pass either, a measured result rather than a preference.** On printed
-source the text matchers are formatting-sensitive: `prettyplease` breaks a long generic list and
-ends it with a trailing comma before the `>`, which the `Symbol!` matcher's final check rejects. On
-a rectangle example they resugar `width` and leave `height` raw, purely because the longer name
-wraps.
+**It cannot reuse the text pass either, as a test on printed source showed.** The text matchers
+depend on formatting. `prettyplease` breaks a long generic list and ends it with a trailing comma
+before the `>`, which the `Symbol!` matcher's final check rejects. On a rectangle example they
+resugar `width` and leave `height` raw, only because the longer name wraps.
 
 These demands are specific to it:
 
@@ -95,10 +90,10 @@ foreign type all leave the raw type. Declining is a normal outcome.
 `Path!`, then the lists.
 
 **`Nil` terminates three different lists, so the passes stay separate.** It ends a `Symbol`'s
-characters, a `PathCons` path, and a `Cons` list. A pass that rewrites a bare `Nil` before the
-enclosing construct is examined destroys the match: one combined visitor turns a `Symbol`'s
-terminator into `Product![]`, and every field name silently stays raw. So no implementation may fold
-them into one traversal.
+characters, a `PathCons` path, and a `Cons` list. A pass that rewrites a bare `Nil` before it reads
+the enclosing construct breaks the match. One combined visitor, for example, turns a `Symbol`'s
+terminator into `Product![]`, and every field name stays raw without a warning. So no implementation
+may combine them into one traversal.
 
 **Every form shown is one the programmer could have written,** in a diagnostic and in source alike.
 The test case is an **open-ended path**, ending in a generic "rest of path" parameter rather than
@@ -110,8 +105,8 @@ rather than a type, so there the tail is left out, as the entry wrote it.
 **An empty list is written `Product![]` only where its type is known.** The typed pass writes a
 standalone CGP `Nil` as `Product![]` and `Void` as `Sum![]`, leaving the `Nil` that ends a spine or
 a variant's unit payload, so a `Struct!` field of an empty list reads `Product![]` there. The others
-see only the name, which a program may give its own type, so a bare `Nil` stays, and their folds need
-a first cell.
+see only the name, which a program may give its own type, so a bare `Nil` stays, and their folds
+need a first cell.
 
 ## The resugarings
 
@@ -131,9 +126,8 @@ pub trait HasRectangleFields {
 }
 ```
 
-and its generated blanket impl requires `HasField<Symbol!("height")>` on the context. What the
-compiler holds, and prints, is the expansion, a byte length and a right-folded character list closed
-by `Nil`:
+Its generated blanket impl requires `HasField<Symbol!("height")>` on the context. The compiler holds
+and prints the expansion, a byte length and a right-folded character list closed by `Nil`:
 
 ```text
 Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', Chars<'h', Chars<'t', Nil>>>>>>>
@@ -143,14 +137,15 @@ Resugaring reverses it to `Symbol!("height")`, and in a message the tool constru
 is usually unwrapped further into prose (`` missing field `height` on `Rectangle` ``), since a
 root-cause lead reads better naming the field than the tag type.
 
-The match is exact in three ways, and any of them failing leaves the type as it stands. The
-**declared length must equal the decoded string's byte length**, because `Symbol!` bakes in
-`str::len()` rather than a character count, so a length that disagrees means this is not a `Symbol!`
-expansion. The **list must be `Chars` all the way down to `Nil`**, with nothing else in the chain.
-And each `Chars` head must be a **single character**. The text pass alone reads a literal rustc
-rendered, so an escaped one (`'\''`) declines there rather than being decoded by guesswork, while the
-other two read the character itself. The empty string is a legitimate match: `Symbol<0, Nil>` resugars
-to `Symbol!("")`.
+The match must be exact in three ways, and the type stays raw when any of them fails:
+
+- **The declared length equals the decoded string's byte length,** because `Symbol!` writes
+  `str::len()` and not a count of characters.
+- **The list is `Chars` all the way down to `Nil`,** with nothing else in it.
+- **Each `Chars` head is a single character.** The text pass alone reads a literal that rustc
+  rendered, so it declines an escaped one (`'\''`). The other two read the character itself.
+
+The empty string matches too: `Symbol<0, Nil>` resugars to `Symbol!("")`.
 
 The typed implementation is `decode_symbol`, which additionally checks `Symbol`, `Chars`, and `Nil`
 by `DefId` against `cgp-base-types` and reads each character out of the const argument's valtree;
@@ -180,44 +175,48 @@ conflict or a missing-wiring leaf:
 PathCons<ItemEncoderComponent, PathCons<Vec<u8>, Nil>>
 ```
 
-Resugaring reverses it to the path the programmer wrote, `@ItemEncoderComponent.Vec<u8>`. **Which of
-two forms it renders is chosen by the caller**, through `resugar_path`'s `wrap` parameter: a message
-the tool *constructs* (a coded header, a root-cause note) wants the bare `@…`, because there it
-reads as a path the sentence names; a message the tool merely *cleaned up* wants the macro form
-`Path!(@ItemEncoderComponent.Vec<u8>)`, because there a raw type is being shown back in source form.
-The emitter passes `wrap` accordingly, bare on a rewrite and wrapped on a fallback.
+Resugaring reverses it to the path the programmer wrote, `@ItemEncoderComponent.Vec<u8>`. **The
+caller chooses between two forms,** through `resugar_path`'s `wrap` parameter:
 
-Segments are rendered back the way `Path!` classifies them going forward, which makes the
-round trip faithful. `Path!` turns a lowercase, non-primitive identifier into a `Symbol` and keeps
-every other segment verbatim as a named type, so resugaring unwraps a `Symbol!("app")` head to the
-bare segment `app` only when `app` is such an identifier, and renders every other head verbatim: a
-capitalized component marker, a primitive like `u32`, or a compound value type an `open` statement
-dispatches on (`Vec<u8>`, `&Coord`, `DateTime<Utc>`). A namespace path therefore reads as written:
+- **The bare `@…`** in a message the tool *constructs*, such as a coded header or a root-cause note,
+  where it reads as a path that the sentence names.
+- **The macro form `Path!(@ItemEncoderComponent.Vec<u8>)`** in a message the tool only *cleaned up*,
+  where a raw type is shown back as source.
+
+Each segment is rendered by the rule by which `Path!` reads it, so the result parses back to the
+same path. `Path!` turns a lowercase, non-primitive identifier into a `Symbol` and keeps every other
+segment as a named type. Resugaring therefore writes a `Symbol!("app")` head as the bare segment
+`app` only when `app` is such an identifier. It writes every other head as it stands: a capitalized
+component marker, a primitive like `u32`, or a compound type that an `open` statement dispatches on
+(`Vec<u8>`, `&Coord`, `DateTime<Utc>`). A namespace path then reads as written:
 
 ```text
 PathCons<Symbol!("app"), PathCons<GreeterComponent, Nil>>   →   @app.GreeterComponent
 ```
 
-A segment qualified only inside its arguments (`Wrap<a::Item>`) is an ordinary compound type, whose
-head decides. A **module-qualified** segment is rendered as written, since `Path!` parses each
-segment as a type: `PathCons<ErrorRaiserComponent, PathCons<std::io::Error, Nil>>` reads
-`@ErrorRaiserComponent.std::io::Error`. The [path strip](path-strips.md) runs first
-and keeps a qualifier only where it tells two types apart, so the one that reaches this pass is
-meaningful, and dropping it would make `std::io::Error` read as any other `Error`. The exception is a
-key in a code an `E0207` or `E0210` carries, `CGP-E017`, `CGP-E018`, `CGP-E019`, or `CGP-E022`, whose
-types [print by their own names](reshapes/entry-generics.md), so it reads `@ErrorRaiserComponent.Error`
-([`entry_generic_qualified_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs)). Two segment
-shapes decline, leaving the whole list raw rather than risking a mangled path: a qualified segment
-that is not a plain type path (a lowercase tail, generics), and a **bare lowercase identifier**,
-which `Path!` would have encoded as a `Symbol`, so meeting one as a plain type is ambiguous. A
-`Symbol!` head that is not a lowercase, non-primitive identifier declines too, in all three passes,
-since no bare segment spells it. The typed pass holds the type itself, so it prints a qualified
-segment with generics or a lowercase tail rather than declining on its name.
+A segment qualified only inside its arguments, such as `Wrap<a::Item>`, is an ordinary compound
+type, and its head decides. A **module-qualified** segment stays qualified, since `Path!` parses
+each segment as a type: `PathCons<ErrorRaiserComponent, PathCons<std::io::Error, Nil>>` reads
+`@ErrorRaiserComponent.std::io::Error`. The [path strip](path-strips.md) runs first and keeps a
+qualifier only where it tells two types apart, so dropping one here would make `std::io::Error` read
+as any other `Error`. The exception is a key in a code that an `E0207` or `E0210` carries,
+`CGP-E017`, `CGP-E018`, `CGP-E019`, or `CGP-E022`. Its types
+[print by their own names](reshapes/entry-generics.md), so it reads `@ErrorRaiserComponent.Error`
+(`tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs`).
 
-One non-`Nil` tail is treated apart. An **open-ended path** ends in the macros' generic "rest of
-path" parameter instead of `Nil`, which rustc prints as the inference placeholder `_`, the shape
-that appears in the conflicting-wiring `E0119` blocks over a duplicated `@`-path key. The bare form
-a rewritten message uses names the key, so it leaves the tail out, while the `Path!(…)` form
+These segments decline, which leaves the whole path raw:
+
+- **A qualified segment that is no plain type path,** such as one with a lowercase tail or with
+  generics. The typed pass holds the type itself, so it prints such a segment instead.
+- **A bare lowercase identifier.** `Path!` would have encoded it as a `Symbol`, so one that arrives
+  as a plain type is ambiguous.
+- **A `Symbol!` that is not a lowercase, non-primitive identifier,** in all three passes, since no
+  bare segment spells it.
+
+One tail other than `Nil` has a rule of its own. An **open-ended path** ends in the macros' generic
+"rest of path" parameter instead of `Nil`, which rustc prints as the inference placeholder `_`, the
+shape that appears in the conflicting-wiring `E0119` blocks over a duplicated `@`-path key. The bare
+form a rewritten message uses names the key, so it leaves the tail out, while the `Path!(…)` form
 declines, since `Path!(@foo.bar)` would be the closed path:
 
 ```text
@@ -257,25 +256,28 @@ Cons<u64, Cons<String, Nil>>        →   Product![u64, String]
 Either<u64, Either<f64, Void>>      →   Sum![u64, f64]
 ```
 
-The value is highest in a dependency chain, where a recursive provider walks a list one cell at a
-time: without resugaring, each hop of the chain restates a slightly shorter list and the reader has
-to diff them to see progress; with it, each hop names the list it is working on.
+This helps most in a dependency chain where a recursive provider walks a list one cell at a time.
+Without resugaring, each hop repeats a slightly shorter raw list, and the reader must compare them
+to see the progress.
 
-Three details make the match exact. The list must **close on its own terminator** (`Nil` for a
-product, `Void` for a sum), so an open-ended or wrongly-terminated list is left alone, and a tail
-cell must be the *whole* remaining tail rather than something a trailing token follows. Elements are
-**resugared recursively**, so a `Sum!` nested inside a `Product!`, or a `Symbol!` inside an element,
-folds in turn. And the text pass takes one precaution the typed pass gets for free from its `DefId`
-check: it requires the cell name to stand alone rather than end a longer identifier, so the `Cons<`
-at the end of `PathCons<` is never mistaken for a list cell.
+These rules make the match exact:
+
+- **The list closes on its own terminator,** `Nil` for a product and `Void` for a sum. An open-ended
+  or wrongly terminated list stays raw.
+- **A tail cell is the *whole* remaining tail,** with no token after it.
+- **The cell's name stands alone.** Only the text pass needs this rule, so that it does not take the
+  `Cons<` at the end of `PathCons<` for a list cell. The typed pass checks the `DefId`.
+
+Elements are resugared recursively, so a `Sum!` inside a `Product!`, or a `Symbol!` inside an
+element, folds in turn.
 
 The typed implementation is `render_ty`'s `cgp_spine`; the text implementation is
 [`resugar_lists`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/resugar_list.rs).
 
 ### `Struct!` and `Enum!`
 
-When every element of a list is a `Field` cell, the list is not really a list to the reader: it is
-a record or a variant set, and resugaring folds it one step further, to CGP's
+When every element of a list is a `Field` cell, the list describes a record or a set of variants.
+Resugaring then folds it one step further, to CGP's
 [`Struct!`](../../cgp/reference/macros/struct.md) or [`Enum!`](../../cgp/reference/macros/enum.md)
 shape. This is the shape `#[derive(HasFields)]` produces:
 
@@ -302,10 +304,9 @@ Either<Field<Symbol!("Rect"), u64>, Either<Field<Symbol!("Circle"), f64>, Void>>
     →   Enum! { Rect(u64), Circle(f64) }
 ```
 
-The shapes are worth folding to because the list form is unreadable: a real record provider's
-chain hop otherwise names a chain of `Field` cells several fields long, where
-`Struct! { message_id: u64, date: DateTime<Utc>, … }` says the same thing at a glance. And because
-they are real macros, a shape read in a diagnostic or an expansion can be copied back into code.
+The list form is hard to read: a hop over a real record otherwise names several `Field` cells, where
+`Struct! { message_id: u64, date: DateTime<Utc>, … }` says the same. The shapes are real macros, so
+a reader can also copy one from a diagnostic or an expansion back into code.
 
 **A shape is printed only when it has an exact spelling, since the output must parse back to the
 same type.** A product folds to `Struct! { a: A, … }` when every tag is a name a struct body can
@@ -370,8 +371,11 @@ checking a rule: [`Symbol!`](../../cgp/reference/macros/symbol.md),
 the other two directly, and its agreement rests on the fixtures below and this document. A rule only
 it can break is its reading of a path segment, in
 [`render_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/keys.rs),
-which [`qualified_path_segment`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/qualified_path_segment.rs)
-pins for a qualifier.
+which `tests/ui/wiring/conflicting-wiring/qualified_path_segment.rs` pins for a qualifier.
+
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
+this document:
 
 - [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
   the text implementations, with every decline above.
@@ -387,17 +391,15 @@ pins for a qualifier.
   in its `Path!(@…)` form, and to the syntax-tree pass as a type alias's right-hand side.
 - Each fixture's `.expand.rs` in the [UI suite](testing/harness.md#three-passes-per-fixture): the
   syntax-tree pass over real macro output, the widest coverage of the three.
-- [`base_area_1`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_1.rs),
-  [`record_field_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/record_field_chain.rs),
-  [`sum_variant_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/sum_variant_chain.rs),
-  [`enum_variant_shapes_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/enum_variant_shapes_chain.rs),
-  and
-  [`unregistered-namespace-path/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/checks/unregistered-namespace-path):
-  the typed pass, construct by construct.
-- [`fallback_shape_resugar`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/fallback_shape_resugar.rs):
-  the text fold on rustc's own rendering.
-- [`ok/shape_macros`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/shape_macros.rs):
-  `Struct!` and `Enum!` by hand, against the forms the syntax-tree pass prints.
+- `tests/ui/checks/check-trait-failure/fields/base_area_1.rs`,
+  `tests/ui/checks/check-trait-failure/missing-wiring/record_field_chain.rs`,
+  `tests/ui/checks/check-trait-failure/missing-wiring/sum_variant_chain.rs`,
+  `tests/ui/checks/check-trait-failure/missing-wiring/enum_variant_shapes_chain.rs`, and
+  `tests/ui/checks/unregistered-namespace-path/`: the typed pass, construct by construct.
+- `tests/ui/checks/check-trait-failure/resolution/fallback_shape_resugar.rs`: the text fold on
+  rustc's own rendering.
+- `tests/ui/ok/shape_macros.rs`: `Struct!` and `Enum!` by hand, against the forms the syntax-tree
+  pass prints.
 
 ## Source
 

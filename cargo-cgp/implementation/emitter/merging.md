@@ -12,8 +12,9 @@ states a shared cause once while naming every site.
 suppresses a transformed diagnostic whose span-independent signature it has seen,** and it has three
 keys:
 
-- **Recovered cause:** the context, the consumer traits, and each leaf. Two distinct consumers that
-  share a cause keep separate signatures, so both survive to be coalesced.
+- **Recovered cause:** the context, the consumer traits, and each leaf's lead, as text
+  (`cause_signature`), since the ledger keeps all its keys in one set of strings. Two distinct
+  consumers that share a cause keep separate signatures, so both survive to be coalesced.
 - **Rendered text:** for a diagnostic the resolver declined and the text rewrite changed.
 - **Coded class headline, in one direction only:** a resolved report records it but never consults
   it, and a declined report is suppressed when a resolved one recorded its headline. A declined
@@ -41,16 +42,12 @@ one mistake surfaces at see different subsets of its causes: a check entry stops
 leaf on its branch, while a use-site call walks every wired component. Those subsets overlap without
 being equal. An exact key would therefore group none, and the block holding their union would have
 every root already drawn. Transitivity makes this a partition, with the invariant that **no two
-coalesced blocks share a root cause**. Each cause is keyed on its `Leaf` structurally, so rewording
-a lead shifts nothing. A leaf names its owner, so failures on different contexts can group, while an
-ordinary bound names none and is keyed with its context. Only a failure whose rewritten headline
-gives way to its cause coalesces, so a type mismatch does not. Grouping keeps the order the flush's
-sort gave the failures, ordering the groups by their first members, and a failure with no causes
-forms a group alone.
-
-**Two kinds of key serve two purposes.** `cause_signature` is textual, because the ledger compares
-it with its rendered-message keys. `group_by_shared_cause` keys on each cause's `Leaf` and
-context, so rewording a lead does not shift the grouping.
+coalesced blocks share a root cause**. `group_by_shared_cause` keys each cause on its `Leaf` and not
+on its text, so rewording a lead shifts nothing. A leaf names its owner, so failures on different
+contexts can group, while an ordinary bound names none and is keyed with its context. Only a failure
+whose rewritten headline gives way to its cause coalesces, so a type mismatch does not. Grouping
+keeps the order the flush's sort gave the failures, ordering the groups by their first members, and
+a failure with no causes forms a group alone.
 
 ## A merged block
 

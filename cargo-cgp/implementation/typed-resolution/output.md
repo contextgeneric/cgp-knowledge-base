@@ -130,12 +130,10 @@ its class is the trait the call needs.
 collapses the span to the primary caret, since the original labels restate the replaced message. In
 every case it replaces the children with the `help`s and discards rustc's structured suggestions,
 and it never touches the Rust code. The note waits for the flush, because its graph depends on what
-earlier notes drew, and then goes ahead of the `help`s, so each fix follows the cause it repairs.
-The JSON emitter regenerates every field from the `DiagInner`.
-
-**`DiagnosisPlan` carries the note unrendered,** as a `PendingNote`, because rendering needs the
-emission order only the flush knows. Keeping one representation also stops the tests pinning one
-note while the emitter shows another.
+earlier notes drew. The plan therefore carries it unrendered, as a `PendingNote`. This one
+representation also keeps a test from pinning another note than the emitter shows. The rendered note
+goes ahead of the `help`s, so each fix follows the cause it repairs. The JSON emitter regenerates
+every field from the `DiagInner`.
 
 When rustc's headline is an `IsProviderFor` bound, the plan also keeps the provider form the text
 rewrite gives it, because a declined re-report of the same failure carries that wording and the
@@ -146,9 +144,10 @@ shown, and the flush coalesces the blocks that share a root cause, as
 
 ## Further reading
 
-- [Typed root-cause resolution](overview.md): the pipeline overview and the
-  tests and source catalogs.
-- [The rustc-free crate's modules](../architecture.md#the-rustc-free-crates-modules): the rustc-free crate the wording lives in.
+- [Typed root-cause resolution](overview.md): the pipeline overview and the tests and source
+  catalogs.
+- [The rustc-free crate's modules](../architecture.md#the-rustc-free-crates-modules), which hold the
+  wording.
 - [The emitter](../emitter/README.md): its de-duplication ledger, and when it prints.
 
 ## Tests

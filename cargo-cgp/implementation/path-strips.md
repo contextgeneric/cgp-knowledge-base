@@ -1,82 +1,113 @@
 # Path strips
 
-A path strip is not a resugaring but must run before them, since every rule above matches bare type
-names. It also does real work of its own. rustc shortens a path only when the name is unique across
-the build and was not brought in by a glob import, so the CGP types a crate imports through
-`use cgp::prelude::*` print qualified, and in a message the tool built, or around a construct it
-resugared, those qualifiers are noise the reader did not write. A diagnostic the tool otherwise left
-alone keeps them, as plain `cargo check` prints them.
+A path strip shortens each path in a message to the item it names, unless the qualifier tells two
+items apart. It is the first step of [post-processing](post-processing.md#the-transforms), because
+the [resugaring](resugaring.md) after it matches bare type names.
 
-The chain's strip,
-[`strip_unambiguous_paths`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/strip_modules.rs),
-drops the module segments of an `a::b::C` identifier run unless the qualifier tells two types apart.
-A module is named in lowercase and a type or trait in uppercase, so the run keeps everything from
-its first uppercase segment: a trait's method keeps its trait
-(`cgp::macro_prelude::TryComputer::try_compute` reads `TryComputer::try_compute`), and a run with no
-uppercase segment keeps its last one. rustc's own rule decides which ones do: a name it prints
-qualified is either non-unique or glob-imported, so a qualified name the crate does not glob-import
-is ambiguous, and its qualifier stays. A glob-imported name is qualified whether or not it collides,
-so the driver also reads which item each glob brings in under the name, and a printed path that is
-not one of those items keeps its qualifier: in a crate that glob-imports its own `Error`,
-`std::io::Error` stays qualified
-([`glob_imported_error_route`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/glob_imported_error_route.rs)).
-Each item counts under every path rustc prints for it. rustc prints a parent module by its name
-alone when that name is unique, so an item a glob re-exports out of a private module prints from its
-nearest uniquely named enclosing module, `add::EvalAdd` for `providers::eval::add::EvalAdd`, and
-reads bare
-([`glob_reexported_provider_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_cycle.rs)).
-A shorter path that starts at the name of a crate-root item or of a crate is left out, since rustc
-prints a path from there for that other item
-([`glob_reexported_provider_name_shared`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs),
-[`glob_imported_error_under_crate_named_module`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs)).
-The driver supplies the glob-imported names from the resolver's `glob_map`, and the items from each
-glob `use`'s target module. Reading that module needs the HIR, so only a message the tool rewrote
-gets it; an untransformed message, which can arrive during name resolution, treats a glob-imported
-name as unambiguous. Two kinds of run always collapse: one rooted at the `cgp` crate, since rustc
-qualifies a CGP name by the module that re-exports it, `cgp::prelude` or `cgp::macro_prelude`, and
-one ending in a name of CGP's encoding (`Symbol`, `Chars`, `Nil`, `Cons`, `Either`, `Void`,
-`PathCons`, `Field`, `Index`, `HasField`), whichever crate re-exports it, because the stages after
-the strip match those names bare. Some of them are ambiguous (`std::str::Chars`), but in a CGP
-diagnostic they are the encoding the resugaring folds away:
+The strip is also needed for its own effect. rustc shortens a path only when the name is unique in
+the build and no glob import brought it in. The CGP types that a crate imports through
+`use cgp::prelude::*` therefore print qualified. In a message that the tool built, or around a
+construct that it resugared, those qualifiers are ones the reader did not write. A diagnostic that
+the tool otherwise left alone keeps them, as plain `cargo check` prints them.
+
+## What a strip keeps of a path
+
+`strip_unambiguous_paths` works on each run of identifiers joined by `::`. A module is named in
+lowercase and a type or trait in uppercase, so a shortened run keeps everything from its first
+uppercase segment. A trait's method keeps its trait that way:
+`cgp::macro_prelude::TryComputer::try_compute` reads `TryComputer::try_compute`. A run without an
+uppercase segment keeps its last one.
+
+These parts of a message stay as they are:
+
+- **A string literal,** so a name inside `Symbol!("a::b")` is never changed.
+- **A turbofish, an associated-type `>::Assoc` tail, and a lone identifier.**
+- **The path right after the word `use`,** which is code that the reader types as written. The
+  extensible-data `help` that names a method's import, with
+  `use cgp::core::field::impls::CanDowncastFields;`, keeps its path
+  (`tests/ui/data/extensible-data/downcast_on_remainder.rs`).
+
+Identifiers are scanned by byte, and every other character is copied whole, so multi-byte text such
+as the `└─` of a rendered dependency tree is never split.
+
+## Ambiguous names
+
+**rustc's own rule shows which qualifiers matter.** A name that rustc prints qualified is either
+non-unique or glob-imported. So a qualified name that the crate does not glob-import is ambiguous,
+and its qualifier stays.
+
+A glob-imported name is qualified whether or not it collides, so the driver also reads which item
+each glob brings in under the name. A printed path that is not one of those items keeps its
+qualifier. In a crate that glob-imports its own `Error`, for example, `std::io::Error` stays
+qualified (`tests/ui/checks/check-trait-failure/errors/glob_imported_error_route.rs`).
+
+**Each item counts under every path that rustc prints for it.** rustc prints a parent module by its
+name alone when that name is unique. An item that a glob re-exports out of a private module
+therefore prints from its nearest uniquely named module: `add::EvalAdd` for
+`providers::eval::add::EvalAdd`. That path reads bare
+(`tests/ui/wiring/wiring-cycle/glob_reexported_provider_cycle.rs`). A shorter path that starts at
+the name of a crate-root item, or of a crate, does not count, because rustc prints a path from there
+for that other item (`tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs`,
+`tests/ui/checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs`).
+
+**Two kinds of path always collapse:**
+
+- **One rooted at the `cgp` crate,** since rustc qualifies a CGP name by the module that re-exports
+  it, `cgp::prelude` or `cgp::macro_prelude`.
+- **One ending in a name of CGP's encoding,** whichever crate re-exports it, because the later steps
+  match those names bare. They are `Symbol`, `Chars`, `Nil`, `Cons`, `Either`, `Void`, `PathCons`,
+  `Field`, `Index`, and `HasField`. Some are ambiguous, such as `std::str::Chars`, but in a CGP
+  diagnostic they are the encoding that the resugaring folds away.
+
+These are the four outcomes:
 
 ```text
-cgp::prelude::HasErrorType                        →   HasErrorType
-app::prelude::Chars                               →   Chars                           (encoding)
-finance::QuantityTypeProviderComponent            →   QuantityTypeProviderComponent   (glob-imported)
-std::io::Error                                    →   std::io::Error                  (ambiguous)
+cgp::prelude::HasErrorType                →   HasErrorType
+app::prelude::Chars                       →   Chars                           (encoding)
+finance::QuantityTypeProviderComponent    →   QuantityTypeProviderComponent   (glob-imported)
+std::io::Error                            →   std::io::Error                  (ambiguous)
 ```
 
 Stripping every qualifier would turn `std::io::Error` beside a crate's `backend::Error` into two
 bare `Error`s, which also read as CGP's abstract `Error` type
-([`stripped_error_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs),
-[`open_route_stripped_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/open_route_stripped_path.rs)).
-[`strip_module_paths`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/strip_modules.rs),
-which collapses every run, supplies the form the missing-field check reads a landmark through.
+(`tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs`,
+`tests/ui/checks/check-trait-failure/errors/open_route_stripped_path.rs`).
 
-Both scan the ASCII identifier run by byte but copy every other character whole by its UTF-8 width,
-so multi-byte text (a rendered dependency tree's `└─`) is never split into invalid bytes. They skip
-string literals, so a name inside a `Symbol!("a::b")` is never mangled, and they leave a turbofish,
-an associated-type `>::Assoc` tail, and a lone identifier alone. A run right after the word `use`
-keeps every segment too, since a `use` statement is code the reader types as written: the
-extensible-data `help` that names a method's import
-(`` with `use cgp::core::field::impls::CanDowncastFields;` in scope ``) keeps its path
-([`downcast_on_remainder`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/downcast_on_remainder.rs)).
+## What the driver reads for a strip
 
-The expand command treats these differently from a diagnostic, and deliberately so: it strips the
-`cgp::macro_prelude::` qualifier the macros emit, because that is pure noise, but **keeps** general
-module qualifiers, because in printed source a qualifier carries information a reader may want (see
-[The expand command](expand-command.md#the-rustc-free-resugaring)).
+The driver takes the glob-imported names from the resolver's `glob_map`, and the items from the
+target module of each glob `use`. How much it can read depends on the message:
+
+- **A message that the tool rewrote** gets both.
+- **An untransformed message** gets the names alone and treats each glob-imported name as
+  unambiguous. Reading the target module needs the HIR, and such a message can arrive during name
+  resolution, before the HIR exists ([the hazard](panic-hazards.md#other-ways-to-take-the-lock)).
+- **A message from before the crate store is frozen** gets neither, so every qualifier goes.
+
+## The strip of every qualifier
+
+`strip_module_paths` collapses every run, ambiguous or not. The missing-field check reads its
+landmark through it, since rustc prints `HasField` qualified in a module that does not import the
+trait by name.
+
+The expand command strips differently, on purpose. It removes the `cgp::macro_prelude::` qualifier
+that the macros emit, but **keeps** general module qualifiers. In printed source, a qualifier
+carries information that a reader may want
+([The expand command](expand-command.md#the-rustc-free-resugaring)).
 
 ## Tests
 
-- [`postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
-  each run that a strip collapses, and each that it leaves.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
+this document:
+
+- [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
+  the paths that a strip collapses and those it leaves (`strip_modules.rs`), and the ambiguous names
+  (`ambiguous.rs`).
 
 ## Source
 
-- [`postprocess/strip_modules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/strip_modules.rs)
-  and
-  [`postprocess/ambiguous.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/ambiguous.rs):
-  the strips, and which qualifiers tell two types apart.
+- [`cargo-cgp-error-processing/src/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess):
+  the two strips (`strip_modules.rs`), and `AmbiguousNames` (`ambiguous.rs`).
 - [`detect/ambiguous_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/ambiguous_names.rs):
-  what the driver reads for them.
+  what the driver reads from the compiler.

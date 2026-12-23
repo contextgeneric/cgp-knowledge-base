@@ -1,132 +1,135 @@
 # Post-processing
 
-Post-processing is the text pass over each message, in
-[`cargo-cgp-error-processing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing),
-[the rustc-free crate](architecture.md#the-rustc-free-crates-modules).
+Post-processing is the text pass over each message, which shows CGP's encodings in the form a
+programmer writes. It runs after the [typed resolver](typed-resolution/overview.md) and the
+[text rewrite](reshapes/text-rewrite.md). Its transforms are pure functions in
+[the rustc-free crate](architecture.md#the-rustc-free-crates-modules), and the driver applies them
+to each diagnostic.
 
 ## Where post-processing sits in the pipeline
 
-Post-processing is the driver's final pass, after the
-[typed resolver](typed-resolution/overview.md) and the text rewrite, and how much applies depends
-on who built the diagnostic, as the `Origin` it receives says.
+How much of the pass applies depends on who built the diagnostic, which the driver states as an
+`Origin`.
 
-**A rewritten diagnostic gets the whole chain.** The tool built its sentences, so the strip gives
-every name the bare form the tool's wording uses, except a name whose qualifier
-[tells two types apart](path-strips.md), and the resugaring tidies the
-compiler-formatted CGP types a rewrite embeds.
+**A rewritten diagnostic gets the whole pass.** The tool built its sentences, so the path strip
+gives every name the bare form that the tool's wording uses, except where a qualifier
+[tells two types apart](path-strips.md#ambiguous-names). The resugaring then folds the CGP types
+that the rewrite took from the compiler's text.
 
-**An untransformed diagnostic changes only where the chain recovers a CGP encoding.** The tool's job
-there is to leave it as plain `cargo check` prints it, except that a raw `Symbol`, `PathCons`, or
-`Cons`/`Either` spine, or an unmet `HasField` bound, is unreadable. So the strips alone never count
-as a change, and a path rustc printed in full on purpose survives: two types sharing a name, or a
-glob-imported CGP trait. Once a stage fires, the strips apply to the rest of that message too. A
-path resugared here keeps its `Path!(@…)` form, since the reader meets it as a type.
+**An untransformed diagnostic changes only where the pass recovers a CGP encoding.** The tool leaves
+such a diagnostic as plain `cargo check` prints it, except for a raw `Symbol`, `PathCons`, or
+`Cons`/`Either` list, or an unmet `HasField` bound, which a reader cannot use. These rules follow:
 
-**In a crate that does not use CGP, an untransformed diagnostic is never post-processed,** so its
-own `Symbol` or `HasField` is never mistaken for CGP's. A crate that declares `cgp` but never names
-it does not load it. The query is safe only once the crate store is frozen, so an untransformed
-diagnostic arriving earlier, during name resolution, is skipped
+- **The strips alone never count as a change.** A path that rustc printed in full on purpose
+  survives, such as one of two types that share a name, or a glob-imported CGP trait.
+- **Once a later step recovers something, the strips apply to the rest of that message too.**
+- **A resugared path keeps its `Path!(@…)` form,** since the reader meets it as a type.
+
+**In a crate that does not use CGP, an untransformed diagnostic is never post-processed,** so the
+crate's own `Symbol` or `HasField` is never taken for CGP's. A crate that declares `cgp` but never
+names it does not use it. The driver can ask only once the crate store is frozen, so it also skips
+an untransformed diagnostic that arrives earlier, during name resolution
 ([the hazard](panic-hazards.md#freezing-the-crate-store-during-name-resolution-data-should-not-be-frozen)).
+
+Text that the [flush](emitter/merging.md#the-flush) builds is post-processed there: each
+`root cause:` note on its own, and each merged block as a whole.
 
 ## How the driver applies the transforms
 
-**The driver edits the structured `DiagInner` rather than a rendered blob,** over every plain-string
-message and span label of the diagnostic and its children. So a transform cannot corrupt a line of
-the user's own code, which the renderer pulls from the `SourceMap`.
+**The driver edits the structured `DiagInner`, and never rendered text.** It takes every
+plain-string message and span label of the diagnostic and its children. A transform therefore cannot
+change a line of the user's own code, which the renderer reads from the `SourceMap`.
 
-**One rustc message can be several styled fragments, and a construct split across them must be read
-together.** rustc splits a message at every difference between two types it highlights, so its
-"similar impl" hint shreds `Symbol<3, Chars<'B', …>>` into a fragment per character, and no fragment
-holds a whole construct. The driver post-processes each fragment first, keeping the highlighting,
-then reads them as the one line they render as (`postprocess_fragments`). The message collapses to
-one unstyled string only when that recovers something the per-fragment pass could not, never because
-a fragment was tidied alone.
+**A message can be several styled fragments, and the pass must read them together.** rustc splits a
+message at each difference between two types that it highlights. Its "similar impl" hint splits
+`Symbol<3, Chars<'B', …>>` into a fragment for each character, and no fragment holds a whole
+construct. The driver works in two steps:
 
-**The missing-field reword needs a fact about the whole diagnostic,** since the landmark can sit in
-a different child than the clause. So the driver computes `context_has_hasfield_impls` once, up
-front. It reads each message's fragments joined, since rustc styles the `is` of
-`is implemented for it` as its own fragment, and strips module paths first, since a glob import
-makes rustc's note name the trait qualified. Missing either landmark would make a struct that
-derives `HasField` read as one that does not.
+1. It post-processes each fragment, which keeps the highlighting.
+2. It reads the fragments as the one line they render as (`postprocess_fragments`). The message
+   becomes one unstyled string only when that recovers something the first step could not.
+
+**The missing-field reword needs a fact about the whole diagnostic.** The text that shows it can sit
+in another child than the clause, so the driver computes `context_has_hasfield_impls` once, before
+the first message. It reads each message's fragments joined, since rustc styles the `is` of
+`is implemented for it` as a fragment of its own. It also strips module paths first, since rustc's
+note can name the trait qualified. Without either step, a struct that derives `HasField` would read
+as one that does not.
 
 ## The transforms
 
-The chain runs in an order that matters, because each stage matches what the one before left:
+The steps run in a fixed order, because each one matches what the one before left:
 
-1. **[`strip_unambiguous_paths`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/strip_modules.rs)**
-   drops module segments, so later stages match bare names. It keeps a qualifier
-   [`AmbiguousNames`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/ambiguous.rs)
-   says tells two types apart, a trait before its item, and the path of a `use` statement, which the
-   reader types whole.
-2. **`resugar_symbol`,** since the next two read its `Symbol!("…")` output.
-3. **`resugar_path`,** to a bare `@…`, or the `Path!(@…)` form for an untransformed message.
-4. **`resugar_lists`,** to `Product![…]` and `Sum![…]`, or a `Struct!` or `Enum!` shape when every
-   element is a `Field` with an exact spelling.
-5. **`rewrite_missing_fields`,** which matches the resugared `HasField<Symbol!("…")>`.
+1. **`strip_unambiguous_paths`** shortens each path ([Path strips](path-strips.md)), so later steps
+   match bare names.
+2. **`resugar_symbol`** writes `Symbol!("…")`, which the next two read.
+3. **`resugar_path`** writes a bare `@…`, or the `Path!(@…)` form in an untransformed message.
+4. **`resugar_lists`** writes `Product![…]` and `Sum![…]`, or a `Struct!` or `Enum!` shape when
+   every element is a `Field` with an exact spelling.
+5. **`rewrite_missing_fields`** matches the resugared `HasField<Symbol!("…")>`.
 
-The three resugarings reverse a CGP expansion, and [Resugaring](resugaring.md) documents them with
-the exact-match rule that makes each decline rather than guess. Read it before changing one, since a
-change to what a construct resugars to belongs in all three implementations.
+The three resugarings reverse a CGP expansion, and each declines rather than guess. Read
+[Resugaring](resugaring.md) before changing one: a change to what a construct resugars to belongs in
+all three implementations.
 
-**The missing-field reword fires only where the text proves the field is missing.**
+### The missing-field reword
+
+**The reword fires only where the text proves that the field is missing.**
 `` the trait `HasField<Symbol!("name")>` is not implemented for `Context` `` becomes
-`` missing field `name` on `Context` `` when the diagnostic shows the context implementing
-`HasField` for another field: rustc's "similar impl" landmark, inline for one other field and as a
-separate note for several. A struct with impls for its other fields derives it. It carries no code,
-since codes classify only a main message. It rarely fires, since the resolver recovers most of these
-first, and it remains for what the resolver declines.
+`` missing field `name` on `Context` `` when the diagnostic also shows the context implementing
+`HasField` for another field. rustc's "similar impl" hint shows that, inline for one other field and
+as a separate note for several. A struct with impls for its other fields derives the trait, so only
+the field can be missing.
+
+The reworded text carries no code, since codes classify only a main message. It appears rarely,
+because the resolver recovers most of these failures first.
 
 **Every other clause keeps rustc's wording, because the text cannot tell what the fix is:**
 
-- **No landmark:** a struct lacking the derive, one lacking the field, and a fieldless struct whose
-  derive generates nothing all look alike.
-- **A digit tag:** `Symbol!("0")` names no field, since a tuple struct keys its fields `Index<0>`
-  ([`symbol_tag_on_tuple_struct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct.rs)).
+- **No hint:** a struct that lacks the derive, one that lacks the field, and a fieldless struct
+  whose derive generates nothing all look alike.
+- **A digit tag:** `Symbol!("0")` names no field, since a tuple struct keys its fields by `Index<0>`
+  (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct.rs`).
 - **A generated parameter:** `__Context__` is no struct, so its fix is a bound
   ([`[CGP-E036]`](reshapes/undeclared-requirements.md)).
 
 ## Adding a transform
 
-A new type-level encoding gets a new function in the chain, with the exact-match caution
-`resugar_symbol` sets. Collapsing a cascade does not belong here, because it needs the whole
-diagnostic set: the [flush](emitter/merging.md) does that, over this crate's
-pure pieces.
+A new type-level encoding gets a new function in the list of steps, and matches exactly or declines,
+as `resugar_symbol` does. Collapsing repeated diagnostics does not belong here, because it needs the
+whole set of them. The [flush](emitter/merging.md) does that.
 
 ## Comparison with Clippy
 
-Clippy offers no prior art for this crate, and the absence is itself informative. Clippy defines no
-diagnostic type of its own and never rewrites a diagnostic: it reuses rustc's `Diag`/`DiagCtxt`
-machinery and emits its lints through the compiler's own emitters, so its output is rustc's,
-unmodified
+Clippy has no counterpart to this pass. It defines no diagnostic type of its own and never rewrites
+a diagnostic: it builds its lints with rustc's `Diag` and emits them through the compiler's own
+emitters, so its output is rustc's
 ([`clippy_utils/src/diagnostics.rs`](../../../external/rust/src/tools/clippy/clippy_utils/src/diagnostics.rs)).
-`cargo-cgp` does the opposite, *rewriting* the diagnostics rustc already produced, which is why it
-needs a body of string transforms Clippy has no equivalent of. Keeping those transforms in a
-rustc-free crate is the design that makes them testable without the compiler, precisely because
-Clippy's "just use the compiler's emitter" approach is not open to a tool that rewrites.
+`cargo-cgp` rewrites the diagnostics that rustc already built, which is why it needs text
+transforms. Keeping them in a rustc-free crate makes them testable without the compiler.
 
 ## Further reading
 
 - [Architecture](architecture.md#the-flow-of-a-diagnostic): the steps around this pass.
-- [The emitter](emitter/README.md), which drives these transforms.
-- [CGP error catalog](../../cgp/errors/README.md): the error classes the transforms recognize.
+- [CGP error catalog](../../cgp/errors/README.md): the error classes that the transforms recognize.
 
 ## Tests
 
-Each transform is a pure function, so a whole catalog of cases runs as ordinary library tests, under
-[`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing).
-The [UI suite](testing/README.md) guards the other seam: every `.cgp.stderr` holds the output the driver
-rendered after applying them.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui), and every
+`.cgp.stderr` there holds text that went through this pass. These tests cover this document:
 
-- [`postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
-  each transform, what it must skip, and the `Origin` rule.
+- [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
+  each transform with what it must leave alone, and the `Origin` rule (`chain.rs`).
+- [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
+  the pass over span labels.
 
 ## Source
 
-The table above links each module. These are the entry points into them:
-
-- [`postprocess/chain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/chain.rs):
-  the order and the `Origin` rule.
-- [`postprocess/spine.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/spine.rs):
-  the split of a cell both resugarers read.
-- [`cargo-cgp-driver/src/emitter/edit/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/edit/text.rs):
-  the caller, applying the transforms over a `DiagInner`.
+- [`cargo-cgp-error-processing/src/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess):
+  the transforms, their order and the `Origin` rule (`chain.rs`), and the split of a type-level cell
+  that the path and list resugarings read (`spine.rs`).
+- [`emitter/edit/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/edit/text.rs):
+  the caller, which applies the transforms to a `DiagInner`.
+- [`emitter/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/crate_facts.rs):
+  whether the crate uses CGP, and its ambiguous names.

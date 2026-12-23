@@ -1,48 +1,68 @@
 # UI fixtures
 
-A UI fixture is an example CGP program whose output under the real tool is committed beside it.
-This document holds what the author of a fixture needs, and [The UI harness](harness.md) covers how
-the suite runs it.
+A UI fixture is an example CGP program whose output under the real tool is committed beside it. This
+document holds what the author of a fixture needs, and [The UI harness](harness.md) covers how the
+suite runs one.
 
 ## The snapshots
 
 Each fixture `<name>.rs` under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) has three committed
-siblings: `<name>.cgp.stderr`, the tool's output; `<name>.rust.stderr`, what plain `cargo check`
-prints, the "before" to the tool's "after"; and `<name>.expand.rs`, the Rust the fixture's macros
-generate. A fixture that compiles has two empty `.stderr` files and still an `.expand.rs`.
+snapshots:
 
-The diff between the two `.stderr` files is the tool's work, because the driver renders through the
-compiler's own human emitter, so both come out of the same renderer. Their difference includes the
-driver's choice of solver and its `--verbose`, not only its rewrites.
+- **`<name>.cgp.stderr`:** the tool's output.
+- **`<name>.rust.stderr`:** what plain `cargo check` prints for the same program.
+- **`<name>.expand.rs`:** the Rust that the fixture's macros generate.
 
-**The fixtures live in one directory per error class**, so a fixture moves only when its class
-changes, never when its message improves. The directories mirror the
-[error catalog](../../../cgp/errors/README.md): `checks/`, `hidden/`, `lowering/`, `wiring/`, and
-`data/`, each with one directory per class document, and `uncataloged/<class>/` for mistakes the
-catalog lacks. Three directories hold fixtures outside any class: `ok/` for programs that compile,
-`pass-through/` for plain Rust errors the tool must leave alone, and `robustness/` for how the tool
-degrades when the compilation fails under it. The driver's unit tests pin a panic in its own emitter
-instead ([Contained panics](../emitter/containment.md)). Every fixture name is
-unique across the tree. `cgp`'s own tests leave post-codegen compile failures to this suite, so
-these fixtures are the maintained copy.
+A fixture that compiles has two empty `.stderr` files and still an `.expand.rs`. A fixture that
+declares `//@json` has a fourth snapshot, `<name>.cgp.json`.
 
-**How well the tool presents a fixture's error is a header field, not a directory.** Every error
-fixture declares `//@quality: acceptable` (the tool leads with the cause), `usability` (the cause is
-present but buried), or `hidden` (the cause is absent), and `//@codes: …` lists the exact
-`[CGP-Exxx]` codes its output carries (`none` for an uncoded one). `--list` prints every fixture
-with both.
+The difference between the two `.stderr` files is the tool's work, because both come from the
+compiler's own renderer for terminal output. It includes the driver's choice of trait solver and its
+`--verbose`, as well as its rewrites.
+
+## Directories
+
+**The fixtures live in one directory for each error class,** so a fixture moves only when its class
+changes, never when its message improves:
+
+- **`checks/`, `hidden/`, `lowering/`, `wiring/`, and `data/`** follow the
+  [error catalog](../../../cgp/errors/README.md), each with one directory for each class document.
+- **`uncataloged/<class>/`** holds mistakes that the catalog lacks.
+- **`ok/`** holds programs that compile.
+- **`pass-through/`** holds plain Rust errors that the tool must leave alone.
+- **`robustness/`** holds how the tool degrades when the compilation fails under it. A panic in the
+  driver's own emitter is pinned by its unit tests instead
+  ([Contained panics](../emitter/containment.md)).
+
+Every fixture name is unique across the tree. `cgp`'s own tests leave the compile failures after
+macro expansion to this suite, so these fixtures are the maintained copy.
 
 ## Directives
 
-A fixture states what the harness must do through **directives**: line comments starting with `//@`.
-The seven are `//@aux-build: <crate>`, `//@rewrites-falsely: <reason>`,
-`//@varies-under-threads: <reason>` (see [parallel runs](harness.md#parallel-runs)), `//@json`,
-`//@env: <KEY>=<VALUE>` (which a `robustness/` fixture uses to crash the compiler on purpose),
-`//@quality:`, and `//@codes:`. A misspelled directive would silently do nothing, so the parser
-rejects an unknown name, a known name in another comment form such as `// @json`, and a second
-`//@codes:`, `//@quality:`, `//@rewrites-falsely:`, or `//@varies-under-threads:`. Commented-out
-`@`-path wiring stays legal.
+A fixture tells the harness what to do through **directives**, line comments that start with `//@`:
+
+| Directive | Meaning |
+| --- | --- |
+| `//@quality: <value>` | How well the tool presents the error: `acceptable` when it leads with the cause, `usability` when the cause is present but buried, `hidden` when the cause is absent |
+| `//@codes: <codes>` | The exact `[CGP-Exxx]` codes in the tool's output, or `none` |
+| `//@aux-build: <crate>` | An [auxiliary crate](harness.md#auxiliary-crates) that the fixture depends on |
+| `//@json` | Also pin the JSON messages |
+| `//@env: <KEY>=<VALUE>` | A variable for the tool's runs, which a `robustness/` fixture uses to crash the compiler on purpose |
+| `//@rewrites-falsely: <reason>` | A `pass-through/` fixture whose output still differs from rustc's |
+| `//@varies-under-threads: <reason>` | rustc's own output varies in a [parallel run](harness.md#parallel-runs) |
+
+Every error fixture declares its quality and its codes, apart from those under `pass-through/` and
+`robustness/`. The quality is a field and not a directory, so improving a message does not move its
+fixture.
+
+A misspelled directive would do nothing without a warning, so the harness stops on each of these:
+
+- **An unknown name.**
+- **A known name in another comment form,** such as `// @json`. A commented-out wiring entry with an
+  `@`-path is still allowed.
+- **A missing or invalid value.**
+- **A second `codes`, `quality`, `rewrites-falsely`, or `varies-under-threads`.**
 
 ## Running and blessing
 
@@ -61,26 +81,35 @@ cargo test -q -p cargo-cgp-ui-tests --test ui -- --list      # every fixture, it
 cargo test -q -p cargo-cgp-ui-tests --test ui -- --print foo # raw output of each pass, with its status
 ```
 
-A mismatch prints a line diff per failed pass. A missing snapshot is a mismatch, not an empty
-snapshot, so deleting one cannot pass unnoticed. Results print as each fixture finishes, so they
-come in completion order.
+A mismatch prints a line diff for each failed pass. A missing snapshot is a mismatch and not an
+empty snapshot, so a deleted one cannot pass unnoticed. Results print as each fixture finishes, so
+their order varies.
 
-The three snapshots move for different reasons, which makes a diff informative: `.cgp.stderr` when
-the tool's diagnostics change, `.rust.stderr` on a toolchain bump or a shift in the fixture's lines,
-and `.expand.rs` when a CGP macro's expansion or the resugaring changes.
+### Reading a bless diff
 
-**Reading a bless diff means telling three causes apart, and two are not about behavior.** Editing a
-fixture's `//!` header moves every line below it, so the `.stderr` files fill with
-`--> src/main.rs:N:N` changes, and a widened line number shifts a block's gutter by a column. To see
-past that, normalize line numbers and gutter padding out of the old and new snapshots and diff what
-remains. Re-bless in the same change that edits a header, or a regression hides among the
-mismatches. The third cause is a fixture that has stopped testing what it claims, as with a disabled
-`//@aux-build:`. A diff whose *content* changes is never blessed without explaining it first.
+Each snapshot changes for its own reasons:
+
+- **`.cgp.stderr`:** the tool's diagnostics changed.
+- **`.rust.stderr`:** the toolchain changed, or the fixture's lines moved.
+- **`.expand.rs`:** a CGP macro's expansion changed, or the resugaring did.
+
+**Tell a change of behavior from two other causes before you bless a diff.** Never bless a diff
+whose *content* changed without explaining it first:
+
+- **Moved lines.** An edit of a fixture's `//!` header moves every line below it. The `.stderr`
+  files then fill with `--> src/main.rs:N:N` changes, and a wider line number shifts a block's
+  gutter by a column. To see the rest, remove line numbers and gutter padding from the old and new
+  snapshots, and compare what remains. Re-bless in the same change that edits the header, or a
+  regression hides among the mismatches.
+- **A fixture that no longer tests what it claims,** such as one whose `//@aux-build:` was removed.
 
 ## Tests
 
-- [The harness's checks](harness.md#three-passes-per-fixture) over every fixture.
+- [The harness's passes and checks](harness.md#three-passes-per-fixture), which every fixture goes
+  through.
 
 ## Source
 
-- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixture tree.
+- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures.
+- [`crates/cargo-cgp-ui-tests/src/directives.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-ui-tests/src/directives.rs):
+  the directives.
