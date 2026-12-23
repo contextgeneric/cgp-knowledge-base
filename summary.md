@@ -840,6 +840,8 @@ it stale.
   a diagnostic that a stage has decided.
 - [emitter/deferral.md](cargo-cgp/implementation/emitter/deferral.md) — when the diagnostics of rustc's
   analysis are queued and transformed, in batches and outside the diagnostic lock.
+- [emitter/order.md](cargo-cgp/implementation/emitter/order.md) — the order by span, code, and message in which
+  the emitter decides and prints, whatever order rustc's threads give.
 - [emitter/dropped-suggestions.md](cargo-cgp/implementation/emitter/dropped-suggestions.md) — the `?` cascade, the
   suggestions that name a generated identifier or splice after an attribute, and the `--explain`
   footer.

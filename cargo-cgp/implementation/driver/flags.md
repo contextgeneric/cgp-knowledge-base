@@ -61,7 +61,7 @@ configuration, reaches rustc unchanged. Errors from different items then arrive 
 order on each run, and the output stays the same for three reasons:
 
 - **One order:** the emitter decides and prints in one
-  [canonical order](program.md#deciding-and-emitting-in-one-order), so no choice follows rustc's.
+  [canonical order](../emitter/order.md), so no choice follows rustc's.
 - **Order-free rules:** the rules that relate two diagnostics collect over the whole queue before
   they decide ([diagnostic reshapes](../reshapes/README.md)).
 - **One thread for the transforms:** the diagnostics of the analysis are transformed once it ends,

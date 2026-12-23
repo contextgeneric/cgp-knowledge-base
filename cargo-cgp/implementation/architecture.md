@@ -70,7 +70,7 @@ crate that loads CGP a diagnostic the tool did not rewrite still shows the const
 recognizes in [their surface spelling](resugaring.md). A rewritten diagnostic that repeats one already
 reported is dropped here, which is why one wiring mistake surfacing at many sites shows once, at its
 `check_components!` entry when it has one
-([one order](driver/program.md#deciding-and-emitting-in-one-order)).
+([one order](emitter/order.md)).
 
 The name-resolution errors of a wiring entry are the exception to reshaping them as they arrive.
 They arrive before the compiler can read the entries they sit in, so the emitter buffers them as
@@ -80,7 +80,7 @@ resolution is over.
 **Render** happens at the end of the compilation, because deciding a block's final form needs every
 diagnostic. The emitter buffers each result, and its `Drop` flushes the buffer: it puts the buffer
 in one canonical order, by each diagnostic's primary span, so the output does not depend on the
-order rustc produced it in ([one order](driver/program.md#deciding-and-emitting-in-one-order)),
+order rustc produced it in ([one order](emitter/order.md)),
 coalesces failures that share a root cause, renders each `root cause:` note against what earlier
 blocks drew, and rebuilds the "detailed explanations" footer. The result goes to the inner emitter,
 the one the compiler's `default_emitter` would build for the active error format, so JSON and human

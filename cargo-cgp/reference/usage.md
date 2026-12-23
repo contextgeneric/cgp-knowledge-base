@@ -172,7 +172,7 @@ wrapper, since `cargo cgp` has no `fix` subcommand.
 error on an expression ahead of one on the expression around it, and errors without a location
 last. Plain `cargo check` prints them in the order the compiler finds them, so beside its output the
 same untouched error can sit in another place
-([the canonical order](../implementation/driver/program.md#deciding-and-emitting-in-one-order)).
+([the canonical order](../implementation/emitter/order.md)).
 The compiler type-checks on several threads, or on the count your configuration sets, and can find
 the errors in a different order on each run, but the check's output is the same on every run, and
 [troubleshooting](troubleshooting.md#hangs-and-unstable-output) shows how to

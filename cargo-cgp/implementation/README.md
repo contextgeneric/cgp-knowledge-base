@@ -79,6 +79,7 @@ own. Register a new document in the same change that adds it, with its row in th
 [The emitter](emitter/README.md):
 
 - [The end of the analysis](emitter/deferral.md): when the queue of the analysis's diagnostics is transformed.
+- [The canonical order](emitter/order.md): the one order in which diagnostics are decided and printed.
 - [Dropped suggestions](emitter/dropped-suggestions.md): the suggestions and errors that a rewrite drops.
 
 [Root causes](causes/README.md), the rules on every leaf, label, and `help`:

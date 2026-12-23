@@ -16,7 +16,7 @@ of a crate that type-checks.** `full_analysis` stops a crate whose required anal
 error other than a lint's by raising a `FatalErrorMarker` right after the query, so the
 `after_analysis` callback never sees a failing crate. When the query raises a fatal error or reports
 such an error, the wrapper therefore transforms the queue in the
-[canonical order](../driver/program.md#deciding-and-emitting-in-one-order) with the compiler still usable. It then
+[canonical order](order.md) with the compiler still usable. It then
 resumes the fatal error, or returns for `full_analysis` to raise one. A crate that type-checks keeps
 queueing through the passes after the query, and the `after_analysis` callback transforms the queue
 once they return. Any other unwind out of the query is a crash, which the panic hook has already
