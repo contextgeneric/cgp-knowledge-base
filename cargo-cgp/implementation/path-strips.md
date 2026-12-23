@@ -102,13 +102,13 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
+- [`cargo-cgp-strip-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/tests):
   the paths that a strip collapses and those it leaves (`strip_modules.rs`), and the ambiguous names
   (`ambiguous.rs`).
 
 ## Source
 
-- [`cargo-cgp-error-processing/src/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess):
+- [`cargo-cgp-strip-paths/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/src):
   the two strips (`strip_modules.rs`), and `AmbiguousNames` (`ambiguous.rs`).
 - [`detect/ambiguous_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/ambiguous_names.rs):
   what the driver reads from the compiler.

@@ -85,7 +85,7 @@ cycle. When the name is a wiring entry's, the emitter drops the overflow as
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
-- [`tests/error_processing/rewrite/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/rewrite):
+- [`cargo-cgp-rewrite/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite/tests):
   the text rewrite over a hand-built name map, including that the lazy map is not forced when no
   message matches, and that a marker name two components share is declined.
 - [`tests/driver/rewrite_diagnostic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rewrite_diagnostic.rs):
@@ -97,5 +97,5 @@ The fixtures cited here are under
 
 - [`component_map.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/component_map.rs)
   and
-  [`cargo-cgp-error-processing/src/rewrite/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/rewrite):
+  [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite):
   the name map and the string rewrite.

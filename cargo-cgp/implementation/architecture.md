@@ -17,12 +17,12 @@ are the crates and what each one holds:
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, and it is the one crate that needs the pinned
   nightly ([The driver](driver/program.md)).
-- **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: the root-cause model and
-  its wording, the dependency graph, and the text transforms
-  ([its modules](#the-rustc-free-crates-modules),
+- **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: the root-cause model,
+  its wording, and the dependency graph ([its modules](#the-rustc-free-crates-modules),
   [Dependency-graph rendering](dependency-graph-rendering.md)).
 - **The text crates, under `crates/text/`:** small rustc-free crates of one subject each, such as
-  the tree's renderer and the spelling rules ([The text crates](#the-text-crates)).
+  the text transforms, the tree's renderer, and the names of CGP's items
+  ([The text crates](#the-text-crates)).
 - **`cargo-cgp-expand`:** the rustc-free half of `cargo cgp expand`, which resugars the source the
   compiler printed ([The expand command](expand-command.md)). It follows the spelling rules of two
   text crates, so a name is spelled the same in an expansion and in a diagnostic.
@@ -99,7 +99,7 @@ The driver's modules import in one direction, which keeps each part readable and
 the parts above it. These are the top-level modules:
 
 - **`args`, `callbacks`, `run`, `help`, `version`, `config`:** the program: its arguments, the
-  compiler callbacks, and the names it compares against.
+  compiler callbacks, and the strings it shares with the front-end or passes to the compiler.
 - **`emitter`:** the stages, the transform, the buffer, the flush, and the containment, generic over
   the context that holds the emitter's state.
 - **`emitter_context`:** the contexts, `JsonCgpEmitter` and `HumanCgpEmitter`, one for each output
@@ -140,8 +140,8 @@ so a reviewer must check a new import against them.
 
 [`cargo-cgp-error-processing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing)
 is a crate of its own so that its logic can be tested without the compiler. It links no compiler
-internals, so it builds and its tests run on any toolchain. A unit test runs a transform over a
-hand-built input, without cargo or a `cargo-cgp` process. The driver calls the crate from its
+internals, so it builds and its tests run on any toolchain. A unit test words a hand-built failure,
+without cargo or a `cargo-cgp` process. The driver calls the crate from its
 emitter, and the crate depends on neither executable. Move logic out of the driver when a plain-data
 boundary allows it: into a [text crate](#the-text-crates) when it is a subject of its own over text,
 and here otherwise.
@@ -150,12 +150,10 @@ These are its modules:
 
 | Module | Holds | Documented in |
 | --- | --- | --- |
-| [`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess) | The final text pass over each message | [Post-processing](post-processing.md) |
-| [`rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
 | [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the shape decision of a `DelegateComponent` leaf, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |
 | [`claim`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs) | `Claim`, what a stage or a detector makes of an input that is its own | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings that a single stage keys on or reads names out of | Below this table |
-| [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants | [error-code.md](../error-code.md) |
+| [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants, apart from the text rewrite's `CGP-E002` | [error-code.md](../error-code.md) |
 
 **Each dependence on rustc's phrasing is one pure function.** The phrasings that the emitter
 matches or reads a name out of are in `signals` when a single stage or pass needs them. Those that
@@ -188,6 +186,12 @@ the names it publishes:
 | [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree) | The `cargo tree`-style renderer the graph expands into | [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-dedup`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
 | [`cargo-cgp-order`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
+| [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names) | The names of CGP's crates, items, and macros | [Recognizers](typed-resolution/recognizers.md) |
+| [`cargo-cgp-strip-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths) | The strip of a path's modules, and `AmbiguousNames` | [Path strips](path-strips.md) |
+| [`cargo-cgp-resugar-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text) | The text resugaring of `Symbol!`, `Path!`, and the lists | [Resugaring](resugaring.md#the-text-approach) |
+| [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field) | The missing-field reword | [Post-processing](post-processing.md#the-missing-field-reword) |
+| [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess) | The text pass over each message, in its fixed order | [Post-processing](post-processing.md) |
+| [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
 
 ## The resolve context
 

@@ -39,10 +39,10 @@ a placeholder as such. It must link the compiler, so its coverage comes from UI 
 
 ### The text approach
 
-The
-[`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess)
-chain runs over each diagnostic in a crate that uses CGP
-([what it may change](post-processing.md#where-post-processing-sits-in-the-pipeline)). It exists
+The passes of
+[`cargo-cgp-resugar-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text)
+run in the [post-processing](post-processing.md) of each diagnostic in a crate that uses CGP
+([what it may change](post-processing.md#where-post-processing-sits-in-the-pipeline)). They exist
 because **a message no longer has its types.** The compiler is still in the process, but rustc
 records no mapping from a part of a message back to the `Ty` it was printed from.
 
@@ -153,7 +153,7 @@ The empty string matches too: `Symbol<0, Nil>` resugars to `Symbol!("")`.
 The typed implementation is `decode_symbol`, which additionally checks `Symbol`, `Chars`, and `Nil`
 by `DefId` against `cgp-base-types` and reads each character out of the const argument's valtree;
 the text implementation is
-[`resugar_symbol`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/resugar_symbol.rs).
+[`resugar_symbol`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/text/cargo-cgp-resugar-text/src/resugar_symbol.rs).
 
 ### `Path!`
 
@@ -231,7 +231,7 @@ Only a bare `_` is an open tail, since `_` is never a concrete segment; any othe
 declines in both forms.
 
 The text implementation is
-[`resugar_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/resugar_path.rs),
+[`resugar_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/text/cargo-cgp-resugar-text/src/resugar_path.rs),
 which follows the macro's own `is_primitive_type` rule (the real primitive names only) through
 [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax),
 as the expand crate does, so a segment classifies alike in a diagnostic and an expansion.
@@ -274,7 +274,7 @@ Elements are resugared recursively, so a `Sum!` inside a `Product!`, or a `Symbo
 element, folds in turn.
 
 The typed implementation is `render_ty`'s `cgp_spine`; the text implementation is
-[`resugar_lists`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/postprocess/resugar_list.rs).
+[`resugar_lists`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/text/cargo-cgp-resugar-text/src/resugar_list.rs).
 
 ### `Struct!` and `Enum!`
 
@@ -379,7 +379,7 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
+- [`cargo-cgp-resugar-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/tests):
   the text implementations, with every decline above.
 - [`cargo-cgp-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape/tests):
   the shared spelling rules.
@@ -411,7 +411,7 @@ this document:
   the typed pass, its symbol decode, and its `DefId` anchor.
 - [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape):
   the shared `Struct!` and `Enum!` rules.
-- [`cargo-cgp-error-processing/src/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess):
+- [`cargo-cgp-resugar-text/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/src):
   the text passes, one module each.
 - [`cargo-cgp-expand/src/resugar/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/src/resugar):
   the syntax-tree passes, one module per construct, with `spacing/` for the post-print pass and

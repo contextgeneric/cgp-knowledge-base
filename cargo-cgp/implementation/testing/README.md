@@ -51,13 +51,14 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   which compiles a crate in each output format, since cargo asks for JSON and no UI fixture shows
   the human-readable one.
 - [`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
-  the text transforms, the wording, the plan, and the graph, over hand-built values. Each file is
-  named after the module or the class of mistake that it tests. Two say less in their names:
+  the wording, the plan, and the graph, over hand-built values. Each file is named after the module
+  or the class of mistake that it tests. Two say less in their names:
   `class_plan.rs` holds that a class's plan has a note or a `help` only where the class states one,
   and `signals.rs` holds the similar message that each match of rustc's phrasing must refuse.
 - [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text):
   each [text crate](../architecture.md#the-text-crates)'s own subject, in the crate's `tests/`
-  directory. The example in a text crate's README runs as a documentation test.
+  directory. The example in a text crate's README runs as a documentation test, which is the only
+  test of `cargo-cgp-item-names`, since it holds constants alone.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):

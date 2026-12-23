@@ -297,5 +297,5 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
   ([Dependency-graph rendering](../dependency-graph-rendering.md)).
 - [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
   the `cargo tree`-style renderer.
-- [`crates/cargo-cgp-driver/src/config/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/config):
+- [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names):
   the crate and trait names the recognition anchors to.

@@ -3,8 +3,7 @@
 Post-processing is the text pass over each message, which shows CGP's encodings in the form a
 programmer writes. It runs after the [typed resolver](typed-resolution/overview.md) and the
 [text rewrite](reshapes/text-rewrite.md). Its transforms are pure functions in
-[the rustc-free crate](architecture.md#the-rustc-free-crates-modules), and the driver applies them
-to each diagnostic.
+[the text crates](architecture.md#the-text-crates), and the driver applies them to each diagnostic.
 
 ## Where post-processing sits in the pipeline
 
@@ -106,7 +105,7 @@ a diagnostic: it builds its lints with rustc's `Diag` and emits them through the
 emitters, so its output is rustc's
 ([`clippy_utils/src/diagnostics.rs`](../../../external/rust/src/tools/clippy/clippy_utils/src/diagnostics.rs)).
 `cargo-cgp` rewrites the diagnostics that rustc already built, which is why it needs text
-transforms. Keeping them in a rustc-free crate makes them testable without the compiler.
+transforms. Keeping them in rustc-free crates makes them testable without the compiler.
 
 ## Further reading
 
@@ -119,8 +118,12 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Their `.cgp.stderr`
 snapshots hold what the pass leaves of each message. These tests cover this document:
 
-- [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
-  each transform with what it must leave alone, and the `Origin` rule (`chain.rs`).
+- [`cargo-cgp-postprocess/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess/tests):
+  the whole pass, its order, and the `Origin` rule.
+- [`cargo-cgp-strip-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/tests),
+  [`cargo-cgp-resugar-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/tests), and
+  [`cargo-cgp-missing-field/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field/tests):
+  each transform with what it must leave alone.
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
   the pass over span labels.
 - [`tests/driver/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/crate_facts.rs):
@@ -128,9 +131,13 @@ snapshots hold what the pass leaves of each message. These tests cover this docu
 
 ## Source
 
-- [`cargo-cgp-error-processing/src/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess):
-  the transforms, their order and the `Origin` rule (`chain.rs`), and the split of a type-level cell
-  that the path and list resugarings read (`spine.rs`).
+- [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess):
+  the order of the transforms, and the `Origin` rule.
+- [`cargo-cgp-strip-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths),
+  [`cargo-cgp-resugar-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text), and
+  [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field):
+  the transforms. The second also holds the split of a type-level cell that the path and list
+  resugarings read (`spine.rs`).
 - [`emitter/edit/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/edit/text.rs):
   the caller, which applies the transforms to a `DiagInner`.
 - [`emitter/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/crate_facts.rs):
