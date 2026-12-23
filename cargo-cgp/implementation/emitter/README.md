@@ -9,12 +9,15 @@ emitter, and `install` rebuilds the compiler's `default_emitter` for the active 
 `emit_diagnostic` differs. It edits the `DiagInner` in place, so the change reaches a JSON
 diagnostic's `children` and regenerated `rendered` field and a human diagnostic's text alike.
 
-- [The end of the analysis](deferral.md): when the queue of the analysis's diagnostics is transformed.
+The rest of its work has a document for each subject:
+
+- [The end of the analysis](deferral.md): when the queue of the analysis's diagnostics is
+  transformed.
 - [The canonical order](order.md): the one order in which diagnostics are decided and printed.
 - [De-duplicating and coalescing](merging.md): how one mistake at many sites becomes one block.
 - [Contained panics](containment.md): how a panic keeps the diagnostics it interrupts.
-- [Dropped suggestions](dropped-suggestions.md): the `?` cascade, the suggestions that name a generated
-  identifier or splice after an attribute, and the `--explain` footer.
+- [Dropped suggestions](dropped-suggestions.md): the `?` cascade, the suggestions that name a
+  generated identifier or splice after an attribute, and the `--explain` footer.
 
 ## Tests
 
@@ -31,5 +34,6 @@ diagnostic's `children` and regenerated `rendered` field and a human diagnostic'
   for the stages, `flush/` for the rendering, `containment.rs`, `fallback.rs`, `output.rs`, and
   `registry.rs` for panics, `repeats.rs` for repeated errors, `buffer.rs` for the diagnostics held
   until the flush, and `edit/` for the `DiagInner` edits, with the rustc phrasings they key on in
-  the rustc-free [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs)
+  the rustc-free
+  [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs)
   module.
