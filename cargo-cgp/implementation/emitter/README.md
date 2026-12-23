@@ -25,11 +25,11 @@ reads its fields as the context's own.
 
 **The transform and the flush are generic over the context,** as the traits `CanTransform` and
 `CanFlush`. Any context that holds the core has them once it wires the stages, what the emitter asks
-the compiler, and how a cause is worded and merged. A test therefore runs both on a context with one
-stage and an emitter that records. Rust allows no `Drop` for every context, so each context writes
-the one that calls the flush, and a context without it would lose its diagnostics.
-`DeferringEmitter`, which the session holds, wraps any such context and registers it for the panic
-hook and for the queue.
+the compiler, the context of [the post-processing](../post-processing.md), and how a cause is worded
+and merged. A test therefore runs both on a context with one stage and an emitter that records. Rust
+allows no `Drop` for every context, so each context writes the one that calls the flush, and a
+context without it would lose its diagnostics. `DeferringEmitter`, which the session holds, wraps
+any such context and registers it for the panic hook and for the queue.
 
 The rest of its work has a document for each subject:
 
@@ -56,7 +56,7 @@ The rest of its work has a document for each subject:
 - [`tests/driver/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/run.rs):
   a direct run of the driver, which prints an edited error in each output format.
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
-  a rewritten span label keeping its spans.
+  the edits of a diagnostic's messages and span labels over the driver's list of passes.
 
 ## Source
 

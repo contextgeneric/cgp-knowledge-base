@@ -64,18 +64,20 @@ as one that does not.
 
 ## The transforms
 
-The steps run in a fixed order, because each one matches what the one before left.
-`postprocess_text` runs the strip itself, since the strip alone never counts as a change of an
-untransformed message. The other steps are providers of the component `CanRecoverText`, which
-`EachPass` runs in the order that the wiring of `MessageCx` lists them:
+These steps run in a fixed order, because each one matches what the one before left:
 
 1. **`strip_unambiguous_paths`** shortens each path ([Path strips](path-strips.md)), so later steps
    match bare names.
 2. **`resugar_symbol`** writes `Symbol!("…")`, which the next two read.
-3. **`resugar_path`** writes a bare `@…`, or the `Path!(@…)` form in an untransformed message.
+3. **`resugar_path`** writes a bare `@…`, or the `Path!(@…)` form in an untransformed message. It
+   runs before the lists, since it declines a segment that is a folded list of qualified names.
 4. **`resugar_lists`** writes `Product![…]` and `Sum![…]`, or a `Struct!` or `Enum!` shape when
    every element is a `Field` with an exact spelling.
 5. **`rewrite_missing_fields`** matches the resugared `HasField<Symbol!("…")>`.
+
+`postprocess_text` runs the strip itself, since the strip alone never counts as a change of an
+untransformed message. Each later step has a provider of the component `CanRecoverText`, such as
+`ResugarSymbol`, and `EachPass` runs them in the order that the wiring of `MessageCx` lists.
 
 The three resugarings reverse a CGP expansion, and each declines rather than guess. Read
 [Resugaring](resugaring.md) before changing one: a change to what a construct resugars to belongs in
@@ -138,9 +140,10 @@ snapshots hold what the pass leaves of each message. These tests cover this docu
   [`cargo-cgp-missing-field/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field/tests):
   each transform with what it must leave alone.
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
-  the driver's own list of passes, and the pass over span labels.
+  the driver's own list of passes, the fact that the missing-field reword needs, and the pass over
+  span labels.
 - [`tests/driver/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/crate_facts.rs):
-  a crate without CGP keeping its untransformed diagnostics.
+  a crate without CGP keeping its untransformed diagnostics, and the names that each origin reads.
 
 ## Source
 
