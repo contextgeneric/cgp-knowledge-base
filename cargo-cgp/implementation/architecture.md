@@ -10,10 +10,10 @@ subsystem's own document holds the detail.
 The crates form a small tree, with the compiler's internal libraries linked only at one node. These
 are the crates and what each one holds:
 
-- **`cargo-cgp`:** the front-end, the cargo subcommand a user runs. It provisions the driver, launches
-  cargo with the driver wired in, and forwards cargo's output. It depends on no other crate here, so
-  `cargo install` builds it on stable Rust ([Executable structure](executable-structure.md),
-  [Distribution](distribution/README.md)).
+- **`cargo-cgp`:** the front-end, the cargo subcommand a user runs. It provisions the driver,
+  launches cargo with the driver wired in, and forwards cargo's output. It depends on no other crate
+  here, so `cargo install` builds it on stable Rust
+  ([Executable structure](executable-structure.md), [Distribution](distribution/README.md)).
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, and it is the one crate that needs the pinned
   nightly ([The driver](driver/program.md)).
@@ -24,7 +24,8 @@ are the crates and what each one holds:
 - **`cargo-cgp-expand`:** the rustc-free half of `cargo cgp expand`, which resugars the source the
   compiler printed ([The expand command](expand-command.md)). It calls the error-processing crate's
   spelling rules, so a name is spelled the same in an expansion and in a diagnostic.
-- **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped ([Testing](testing/README.md)).
+- **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped
+  ([The UI harness](testing/harness.md)).
 
 The line between the driver and the rustc-free crates follows one rule: compiler state is read into
 an owned, `String`-only model at the edge, and the wording, the plan, and the tree built from that
@@ -186,7 +187,8 @@ The UI snapshot suite covers this document's own concern: every fixture's `.cgp.
 output the whole tool, front-end and driver printed. Each subsystem's document lists its own tests.
 
 - [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures,
-  compiled through the tool and compared with their snapshots ([Testing](testing/README.md)).
+  compiled through the tool and compared with their snapshots
+  ([The UI harness](testing/harness.md)).
 
 ## Source
 

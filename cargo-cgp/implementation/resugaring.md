@@ -73,12 +73,15 @@ resugar `width` and leave `height` raw, only because the longer name wraps.
 These demands are specific to it:
 
 - **Its output is a syntax node,** a macro-call type the printer formats.
-- **Each pass folds a list outermost-first,** then recurses into the elements it collected. A
-  visitor recurses innermost-first, and folding an inner cell first leaves `Cons<A, Product![B]>`.
+- **The path and list passes fold a list outermost-first,** then recurse into the elements they
+  collected. A visitor recurses innermost-first, and folding an inner cell first leaves
+  `Cons<A, Product![B]>`. The `Symbol!` pass may recurse first, since a `Symbol` is folded whole and
+  its `Chars` cells never are.
 - **It ends with a narrow text pass over printing.** The printer lays a macro body out token by
   token, so it prints `Product![Multiply < Symbol!("foo") >]`, and breaks each brace body onto
-  lines. That pass only removes whitespace inside the bodies of the macros the crate emits, keeping
-  the space after a `Struct!` field's `:`, so it cannot alter meaning.
+  lines. That pass changes only the whitespace inside the bodies of the macros the crate emits. It
+  joins a brace body onto one line and keeps the space after a `Struct!` field's `:`, so it cannot
+  alter meaning.
 
 ## Resugaring rules
 

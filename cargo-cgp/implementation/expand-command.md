@@ -37,7 +37,7 @@ where
 ```
 
 Without the resugaring, each bound is a list of characters that the compiler's printer line-breaks
-mid-list. This is the same difference the [diagnostic resugaring](post-processing.md) makes to an error
+mid-list. This is the same difference the [diagnostic resugaring](resugaring.md) makes to an error
 message.
 
 **Expanding is not checking.** The driver stops once expansion is done, so type analysis never runs:
