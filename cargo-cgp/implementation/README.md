@@ -60,6 +60,7 @@ own. Register a new document in the same change that adds it, with its row in th
 
 [Diagnostic reshapes](reshapes/README.md), the rules and the order of the stages:
 
+- [Wiring conflicts](reshapes/wiring-conflicts.md): duplicate keys, overlaps, redirects, and orphan registrations.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

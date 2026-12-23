@@ -810,6 +810,8 @@ it stale.
 - [driver/diagnostic-reshapes.md](cargo-cgp/implementation/driver/diagnostic-reshapes.md) — what the emitter's stages do to each class of CGP mistake.
 - [reshapes/README.md](cargo-cgp/implementation/reshapes/README.md) — the rules that every reshape keeps, and
   the emitter's stages in order, each with its document.
+- [reshapes/wiring-conflicts.md](cargo-cgp/implementation/reshapes/wiring-conflicts.md) — the duplicate, overlapping, and redirected
+  keys behind an `E0119`, and a namespace registration that breaks the orphan rule.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.
