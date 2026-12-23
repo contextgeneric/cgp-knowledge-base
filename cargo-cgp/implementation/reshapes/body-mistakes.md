@@ -29,13 +29,13 @@ the `[CGP-E083]` help names `#[handle_log]`'s macros.
 
 These points need care:
 
-- **The source type comes from the typer.** `[CGP-E080]` reads the `?`'s operand, and `[CGP-E081]`
-  and `[CGP-E082]` the scrutinee of the `match` that the magic method lowers to. The macro spans
-  that `match` on the method's `.`, so the detector takes the `match` in the same body that overlaps
-  the call. The typer reads a method's turbofish and a primitive's inherent methods, so
-  `raw.parse::<u16>()` reads as `Result<u16, ParseIntError>`. `[CGP-E081]` writes `E` for a receiver
-  the typer does not read, such as a closure's call
-  (`tests/ui/lowering/undeclared-dependency/untyped_raise_unread_source.rs`).
+- **The source type comes from [the expression typer](../typed-resolution/expression-typer.md).**
+  `[CGP-E080]` reads the `?`'s operand, and `[CGP-E081]` and `[CGP-E082]` the scrutinee of the
+  `match` that the magic method lowers to. The macro spans that `match` on the method's `.`, so the
+  detector takes the `match` in the same body that overlaps the call. The typer reads a method's
+  turbofish and a primitive's inherent methods, so `raw.parse::<u16>()` reads as
+  `Result<u16, ParseIntError>`. `[CGP-E081]` writes `E` for a receiver the typer does not read, such
+  as a closure's call (`tests/ui/lowering/undeclared-dependency/untyped_raise_unread_source.rs`).
 - **A declared source changes the `[CGP-E080]` help.** When a clause of the impl bounds the context
   by one of `cgp-error`'s raise traits over the source, the help writes `.raise_error()?`, and
   otherwise `.raise_error::<ParseIntError>()?`, since an untyped call would fail next

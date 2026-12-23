@@ -99,9 +99,9 @@ to the data-call anchor.
 
 **A receiver typed by a type parameter fails for the bound its item lacks.** In
 `fn run<Context>(context: &Context) { context.greet(); }`, the method exists only under
-`Context: CanGreet`. So when exactly one consumer in scope declares the method, it takes no
-parameters besides `Self`, and the item does not already bound the parameter by it, the anchor
-reports `[CGP-E129]` with no walk, and a `help` naming the bound
+`Context: CanGreet`. The anchor then reports `[CGP-E129]` without a walk, with a `help` that names
+the bound. It does so only when exactly one consumer in scope declares the method, that consumer
+takes no parameters besides `Self`, and the item does not already bound the parameter by it
 (`tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`). The parameter's type is
 built from the item's generics, since asking `type_of` for it reports a compiler bug into the
 diagnostic context the emitter holds.

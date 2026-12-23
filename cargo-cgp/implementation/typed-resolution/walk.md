@@ -33,9 +33,9 @@ Three rules matter past a flat wiring:
 
 - **A concrete-`Self` impl is preferred over a blanket.** A provider obligation unifies with both
   the provider's own impl and the delegation blanket `impl<P: DelegateComponent> Trait<…> for P`,
-  and only the first leads to the cause. The blanket leads to a `DelegateComponent` bound that names
-  none. The blanket is used only when it is the sole match, as for an obligation whose `Self` is the
-  context.
+  and only the first leads to the cause. The blanket leads to an unmet `DelegateComponent` bound,
+  which is not the cause. The blanket is used only when it is the sole match, as for an obligation
+  whose `Self` is the context.
 - **An impl the type can never use is skipped.** Such an impl has an unmet clause on a data trait
   that only a derive implements, and that derive cannot give the obligation's `Self` the trait. A
   struct, for example, can never gain `HasExtractorRef`, since only an enum's
@@ -99,12 +99,13 @@ rather than the target as "not a provider". The forwarding hop drops out as rout
 
 ## Which obligations the walk follows
 
-The walk descends provider traits, `DelegateComponent`, any obligation whose `Self` is the context,
-and CGP's extensible-data traits (those of `cgp-field` and `cgp-field-extra`), whose blanket impls
-lead to the presence marker at fault. Everything else is a
-[terminal leaf](../causes/README.md#the-leaf-shapes). The limit protects a guarantee: an
-ordinary bound such as `f64: Eq` must stay the leaf, because a `std` blanket impl that happens to
-match (`impl<F: FnPtr> Eq for F`) would otherwise fabricate an `f64: FnPtr` step.
+The walk descends provider traits, `DelegateComponent`, and any obligation whose `Self` is the
+context. It also descends [the steps of a dispatch walk](#descending-a-dispatch-walk), and CGP's
+extensible-data traits (those of `cgp-field` and `cgp-field-extra`), whose blanket impls lead to the
+presence marker at fault. Everything else is a [terminal leaf](../causes/README.md#the-leaf-shapes).
+The limit protects a guarantee: an ordinary bound such as `f64: Eq` must stay the leaf, because a
+`std` blanket impl that happens to match (`impl<F: FnPtr> Eq for F`) would otherwise fabricate an
+`f64: FnPtr` step.
 
 Two foreign bounds are followed anyway, because they reach the context only deeper:
 

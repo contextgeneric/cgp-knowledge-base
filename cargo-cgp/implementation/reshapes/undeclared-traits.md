@@ -23,9 +23,10 @@ error (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.
 - **A call on any other parameter is left alone,** since `#[uses]` cannot bound it.
 - **When several traits share the method,** the one whose definition the diagnostic's notes touch is
   taken.
-- **The help writes the trait with the arguments the call fixes,** by unifying what can be read
-  without typeck. A parameter left unknown, or holding a lifetime or a generic parameter, stays
-  named for the reader to replace, and a trait with a lifetime or const parameter gets no help.
+- **The help writes the trait with the arguments the call fixes,** by unifying
+  [what can be read without typeck](../typed-resolution/expression-typer.md). A parameter left
+  unknown, or holding a lifetime or a generic parameter, stays named for the reader to replace, and
+  a trait with a lifetime or const parameter gets no help.
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
 

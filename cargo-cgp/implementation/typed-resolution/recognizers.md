@@ -18,6 +18,8 @@ without `IsProviderFor`:
   the component's marker.
 - **A consumer trait** has the blanket `impl<C> Consumer for C where C: Provider<C>`, which routes
   to such a provider trait.
+- **An abstract-type component** is a consumer trait whose only associated item is a type, and whose
+  provider trait has an impl for `UseType<T>`.
 
 ## Blanket traits
 

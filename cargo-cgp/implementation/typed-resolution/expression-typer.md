@@ -26,7 +26,8 @@ variable into a placeholder, or declines. The typer reads these shapes:
   reference to that type.
 - **A path or a struct literal:** its ADT, with the arguments the path writes. An argument the path
   leaves out comes from the literal's field values, or stays a variable. It never takes the
-  parameter's default, since typeck infers it. A path to a const or a static gives the item's type.
+  parameter's default, since typeck infers it. A path to a const or a static without generics gives
+  the item's type.
 - **A literal:** its type when the literal alone fixes it, as for `"a"`, `true`, or `1_u32`. An
   unsuffixed number is not read.
 - **A call by path:** its callee's declared output, normalized, with the turbofish and the arguments
@@ -41,14 +42,15 @@ variable into a placeholder, or declines. The typer reads these shapes:
 lookup reads it. The candidates are the inherent impls' functions of the name, a primitive's such as
 `str`'s included, then the functions of the traits in scope at the call:
 
-- **The receiver:** a method call's receiver is tried by value, then behind `&` and `&mut`, at each
-  step of dereferencing it through references.
+- **The receiver** of a method call must be read whole. It is tried by value, then behind `&` and
+  `&mut`, at each step of dereferencing it through references.
 - **A trait's function** applies when its `self` input takes the receiver and the trait holds for
   its `Self`.
 - **The turbofish** of a method call fixes the candidate's own type parameters, so
   `raw.parse::<u16>()` reads as `Result<u16, ParseIntError>`. A candidate with another number of
   them does not apply.
-- **The output** of each applicable candidate is normalized in a fresh inference context.
+- **The output** of a candidate is normalized in a fresh inference context. A candidate whose output
+  keeps an unknown part, or does not reduce, does not apply.
 
 The first applicable candidates decide, and they must agree: candidates whose outputs differ give no
 type. Of two traits in scope that declare `make`, only `MakeApp` holds for `AppFactory`, so
@@ -59,12 +61,11 @@ builder chain (`App::builder().build_config()`) and a chain of data operations.
 ## Parameters by signature unification
 
 The unification assumes **no calling convention**, and a change must not add one. Reading "the first
-argument's `PhantomData` tag" would work for handlers, but CGP does not prescribe how a method
-relates its arguments to its trait's parameters, and such a rule would fail every other consumer.
-The method's declared signature always records where each parameter appears. The reader therefore
-runs a small copy of inference: fresh variables for the method's item, `Self` pinned to the context,
-and each argument the call writes unified with its declared input. The same mechanism serves both
-idioms:
+argument's `PhantomData` tag" would work for handlers and fail every other consumer. CGP does not
+prescribe how a method relates its arguments to its trait's parameters. The method's declared
+signature always records where each parameter appears. The reader therefore runs a small copy of
+inference: fresh variables for the method's item, `Self` pinned to the context, and each argument
+the call writes unified with its declared input. The same mechanism serves both idioms:
 
 - **A tag:** `PhantomData::<Prog<…>>` against `_tag: PhantomData<Code>` binds `Code`.
 - **A value:** `app.format_pair((1_u32, 2_u64))` against `value: T` binds `T = (u32, u64)`
@@ -77,10 +78,14 @@ A reference to an array fills a slice-reference input as a slice, as the call's 
 So `total(&[Shape::Circle(Circle)])` fills `items: &[T]` with `T = Shape`
 (`tests/ui/data/extensible-data/auto_dispatch_missing_derive_generic_bound.rs`).
 
-A **tuple literal** is the one shape read partially: its arity is kept and each unwritten element
-becomes an unknown. A provider often destructures its input on a tuple, and its impl matches only a
-tuple, so collapsing `(Vec::new(), Vec::new())` to one unknown would leave the impl unmatched and
-hide a field its branch reads (`tests/ui/hidden/unsatisfied-dependency/call_site_tuple_input.rs`).
+A **tuple literal** keeps its arity, and each element that the typer does not read becomes an
+unknown. A provider often destructures its input on a tuple, and its impl then matches only a tuple.
+Collapsing `(Vec::new(), Vec::new())` to one unknown would leave that impl unmatched and hide a
+field its branch reads (`tests/ui/hidden/unsatisfied-dependency/call_site_tuple_input.rs`).
+
+**The detectors that name an undeclared trait's arguments read one shape more** (`argument_ty`): a
+function parameter whose written type the typer does not lower, such as a type parameter. They take
+its type from the enclosing function's signature.
 
 ## Unknown parameters
 
@@ -94,6 +99,8 @@ treats it as unknown in both directions:
 - **It never reports a leaf that carries one.** `_: Send` would be a requirement nobody can act on.
   A failure whose every leaf depends on the unknown declines
   (`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`).
+
+A seed whose trait has a const parameter declines, because this recovery cannot supply one.
 
 A placeholder prints as `_`, including one nested in a recovered tuple (`((_, _), _)`).
 
