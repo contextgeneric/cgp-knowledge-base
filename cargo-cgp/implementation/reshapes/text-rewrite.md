@@ -88,6 +88,8 @@ The fixtures cited here are under
 - [`cargo-cgp-rewrite/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite/tests):
   the text rewrite over a hand-built name map, including that the lazy map is not forced when no
   message matches, and that a marker name two components share is declined.
+- [`tests/error_processing/overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/overflow.rs):
+  the wording of a cycle and of a lookup that grows.
 - [`tests/driver/rewrite_diagnostic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rewrite_diagnostic.rs):
   the rewrite over a whole diagnostic, whose children never take a code.
 - `tests/ui/checks/check-trait-failure/generic/`: the rewrite's parameters end to end.
@@ -99,3 +101,5 @@ The fixtures cited here are under
   and
   [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite):
   the name map and the string rewrite.
+- [`diagnosis/overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/overflow.rs):
+  the wording of an overflow.

@@ -141,10 +141,9 @@ so a reviewer must check a new import against them.
 [`cargo-cgp-error-processing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing)
 is a crate of its own so that its logic can be tested without the compiler. It links no compiler
 internals, so it builds and its tests run on any toolchain. A unit test words a hand-built failure,
-without cargo or a `cargo-cgp` process. The driver calls the crate from its
-emitter, and the crate depends on neither executable. Move logic out of the driver when a plain-data
-boundary allows it: into a [text crate](#the-text-crates) when it is a subject of its own over text,
-and here otherwise.
+without cargo or a `cargo-cgp` process. The driver calls the crate from its emitter, and the crate
+depends on neither executable. Move logic out of the driver when a plain-data boundary allows it:
+into a [text crate](#the-text-crates) when it is a subject of its own over text, and here otherwise.
 
 These are its modules:
 
@@ -159,8 +158,9 @@ These are its modules:
 matches or reads a name out of are in `signals` when a single stage or pass needs them. Those that
 the edits of a diagnostic or more than one stage read are in the text crate `cargo-cgp-signals`. The
 footer lines that the emitter writes back are in `cargo-cgp-explain-footer`, and the heading of the
-implementor list is in `cargo-cgp-candidate-list`. When a nightly rewords a message, the fix and its
-test are in that one place.
+implementor list is in `cargo-cgp-candidate-list`. The two text transforms that reword a sentence of
+rustc's, `cargo-cgp-missing-field` and `cargo-cgp-rewrite`, each match it themselves. When a nightly
+rewords a message, the fix and its test are in that one place.
 
 ## The text crates
 
