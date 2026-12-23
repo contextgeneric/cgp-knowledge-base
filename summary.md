@@ -864,6 +864,8 @@ it stale.
   context or a table does not wire, and the statement that would reach it.
 - [causes/bounds.md](cargo-cgp/implementation/causes/bounds.md) — an ordinary bound that fails, an associated
   type of another type, and a type parameter without the bound.
+- [causes/fields.md](cargo-cgp/implementation/causes/fields.md) — a field that is absent, lacks the derive, has
+  another type, or is read by value without `Copy`.
 - [typed-resolution/output.md](cargo-cgp/implementation/typed-resolution/output.md) — the coded
   headline classes, the single root-cause note, and applying the rustc-free plan.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the

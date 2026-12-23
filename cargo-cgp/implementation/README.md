@@ -84,6 +84,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Provider problems](causes/providers.md): a wired type that is not a provider, and the choice behind an unmet `DelegateComponent`.
 - [Missing wiring](causes/wiring.md): an entry that a context or a table lacks.
 - [Unmet bounds](causes/bounds.md): an ordinary bound, and an associated type of another type.
+- [Fields](causes/fields.md): a field that is absent, underived, of another type, or not `Copy`.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

@@ -119,23 +119,13 @@ these are the readings a reader meets:
 
 | Leaf | Code | Reads as |
 | --- | --- | --- |
-| Absent field | `CGP-E110` | `` missing field `height` on `Rectangle` `` |
-| Field without the derive | `CGP-E111` | `` `HasField` not derived for field `name` of `Person` `` |
-| Field of the wrong type | `CGP-E112` | `` field `height` on `Rectangle` has type `i32`, but `f64` is required `` |
 | Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
-| Copied field not `Copy` | `CGP-E131` | `` the field `name` of `App` is read by value, and `String` is not `Copy` `` |
 | Source error without an error kind | `CGP-E132` | `` `ConfigError` has no error kind: it does not implement `core::error::Error` `` |
 
 The extensible-data leaves, `CGP-E118` to `CGP-E126`, name the struct or enum rather than the
 generated type: `` field `port` of `Config` is not set ``.
 
 These corners of the wording are easy to break:
-
-- **Several underived fields on one struct are one mistake,** since the derive emits an impl per
-  field, so they coalesce into one cause over a tree that still ends at each field
-  ([`base_area_2`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_2.rs)).
-  An underived field beside a missing one, or on another struct, stays apart
-  ([`underived_and_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/underived_and_missing_field.rs)).
 
 **A lead is dropped only where the headline was worded from that very leaf:** a mismatch class, a
 variant payload of the wrong type, or a kept rustc headline restating the ordinary bound. Every
@@ -147,13 +137,6 @@ from the kind of leaf.
 
 These premises guard the `help`s:
 
-- **A missing field** gets a `help` only when its struct has named fields and derives `HasField` for
-  another field. A tuple struct cannot gain a named field, and a struct with no `HasField` impl may
-  lack the derive as well, since a fieldless struct's derive generates nothing
-  ([`tuple_struct_named_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs),
-  [`check_providers_unwired_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs)).
-  The type comes from the `Value = T` constraint beside the requirement, and is named only when
-  every route to the field agrees.
 - **A missing data trait's derive** is offered only for a struct or enum the crate defines, of a
   kind each derive accepts.
 
@@ -180,10 +163,6 @@ describe:
 - **A dispatched variant's associated type** (`CGP-E116`) gets
   ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
   ``make `Square`'s impl of `HasUnit` give `&str` `` for a payload's impl.
-
-A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field
-as `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It
-also offers `#[implicit(CloneField)]`, with its `use`, when the solver confirms `Clone`.
 
 A source error without an error kind (`CGP-E132`) gets
 `` implement `core::error::Error` for `ConfigError` `` for a type of the checked crate. A route

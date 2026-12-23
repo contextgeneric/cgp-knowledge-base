@@ -38,38 +38,6 @@ each unset field's list. The step's own call fails, so the step cannot set the f
 The fixtures are in
 [`data/extensible-data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/data/extensible-data).
 
-A bare owned `#[implicit]` argument reads its field through `CopyField<UseContext>`, whose
-`ValueGetter` impl requires the field's type to be `Copy`. When that `Copy` clause is the impl's
-only failing clause, the `ValueGetter` node states the cause itself, `[CGP-E131]`, rather than the
-`Copy` bound below it. That bound can sit below another `Copy` impl, as `String: Copy` below
-`Option<String>: Copy`
-([`implicit_copy_field_option_string`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_option_string.rs)).
-These cases keep the walk going:
-
-- **A missing field:** the `FieldGetter` clause fails too, and the walk reaches `[CGP-E110]`
-  ([`implicit_copy_field_missing_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_missing_call.rs)).
-- **A `CopyField` over another getter:** the argument's name may not be the field's, so the
-  `Copy` bound stays the leaf
-  ([`implicit_copy_field_through_use_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_through_use_field.rs)).
-- **A `CloneField` read:** its node states no cause. A field that is not `Clone` keeps the
-  `Clone` bound as the leaf
-  ([`implicit_clone_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_clone_field_not_clone.rs)).
-
-A field of another type fails instead on the `Value` projection of that `ValueGetter`, or of
-`CloneField<UseContext>`'s for `#[implicit(CloneField)]`. The leaf reads it as a `HasField`
-projection's: the field type mismatch, `[CGP-E112]` under `[CGP-E004]`
-([`field_type_mismatch_1`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_1.rs),
-[`implicit_clone_field_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs)).
-A getter over another getter keeps the `[CGP-E116]` associated-type leaf, since the argument's name
-need not be the field's
-([`implicit_copy_field_through_use_field_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs)).
-
-On a builder, the leaf names the struct that the builder builds
-([`builder_step_source_owned_implicit`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs)).
-Its `help` borrows the field in the form of the field's type. It offers `CloneField` only when the
-solver confirms `Clone`
-([`implicit_copy_field_not_clone`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs)).
-
 Its first fact is a `#[cgp_auto_dispatch]` walk's step directly above
 the bound, which holds under these conditions:
 
@@ -130,22 +98,6 @@ The help facts of three other leaves come from the hop above them, in `resolve/c
   ([`dispatch_receiver_imported_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs)).
 
 ## Decoding, classifying, and rendering a leaf
-
-**A field name is decoded from the type,** so the replacement never needs the `--verbose` un-eliding
-the [text path depends on](../driver/program.md#un-eliding-the-diagnostic).
-
-**A "missing" `HasField` does not always mean an absent field.** The resolver inspects the struct
-and its `Deref` chain to separate an absent field, a field present without the derive, a field on a
-`Deref` target that has not derived it, and a field of the wrong type
-([the projection rule](walk.md#an-impl-whose-trait-clauses-all-hold),
-`[CGP-E004]`). Only named fields count: a tuple struct keys fields by `Index<N>`, so `Symbol!("0")`
-on one is a missing field
-([`symbol_tag_on_tuple_struct_check`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs)).
-
-**A fix is recorded only when it would work.** Adding a field is offered only for a struct with
-named fields that already derives `HasField`, and not for a field a builder names, since a merge can
-still leave another field unset
-([`build_and_merge_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_and_merge_missing_field.rs)).
 
 **A partial value's state comes from its definition.** A data derive's generated type stores each
 member as `<M as MapType>::Map<…>`, which pairs every marker with its member, so the leaf can name
