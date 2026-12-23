@@ -45,7 +45,8 @@ every root already drawn. Transitivity makes this a partition, with the invarian
 coalesced blocks share a root cause**. `group_by_shared_cause` keys each cause on its `Leaf` and not
 on its text, so rewording a lead shifts nothing. A leaf names its owner, so failures on different
 contexts can group, while an ordinary bound names none and is keyed with its context. Only a failure
-whose rewritten headline gives way to its cause coalesces, so a type mismatch does not. Grouping
+whose rewritten headline gives way to its cause coalesces, so a type mismatch does not
+(`tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_two_consumers.rs`). Grouping
 keeps the order the flush's sort gave the failures, ordering the groups by their first members, and
 a failure with no causes forms a group alone.
 

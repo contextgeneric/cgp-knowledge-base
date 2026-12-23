@@ -55,3 +55,5 @@ does.
   the key, and the check entries moved ahead.
 - [`emitter/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/order.rs):
   the key read off a diagnostic.
+- [`emitter_context/check_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/check_entry.rs):
+  which diagnostics sit at a check entry.

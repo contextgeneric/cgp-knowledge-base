@@ -123,6 +123,8 @@ snapshots hold what the pass leaves of each message. These tests cover this docu
   each transform with what it must leave alone, and the `Origin` rule (`chain.rs`).
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
   the pass over span labels.
+- [`tests/driver/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/crate_facts.rs):
+  a crate without CGP keeping its untransformed diagnostics.
 
 ## Source
 
@@ -132,4 +134,4 @@ snapshots hold what the pass leaves of each message. These tests cover this docu
 - [`emitter/edit/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/edit/text.rs):
   the caller, which applies the transforms to a `DiagInner`.
 - [`emitter/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/crate_facts.rs):
-  whether the crate uses CGP, and its ambiguous names.
+  whether the crate uses CGP, and its ambiguous names, each asked of the compiler until it answers.

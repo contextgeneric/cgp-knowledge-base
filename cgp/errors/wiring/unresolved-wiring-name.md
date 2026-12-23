@@ -374,6 +374,12 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs):
   a parameterized key under a provider attribute inside `cfg_attr`; `[CGP-E070]` names the attribute
   to write in a plain `help`, without a fix.
+- [`wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs):
+  a renamed import of a dependency's trait whose key two public paths reach; its JSON pins
+  `[CGP-E070]`'s fix as maybe correct.
+- [`wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs):
+  a header that a `macro_rules!` macro writes whole, and one whose trait name comes from the macro's
+  call; `[CGP-E041]` and `[CGP-E070]` each in a plain `help`, without a fix.
 - [`wiring/unresolved-wiring-name/provider_header_renamed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_renamed_key.rs):
   a header for a component whose `name:` renames its key; `[CGP-E070]`.
 - [`wiring/unresolved-wiring-name/parameterized_name_default_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/parameterized_name_default_component.rs):

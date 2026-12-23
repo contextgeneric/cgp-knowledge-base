@@ -502,6 +502,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs):
   `CopyField` over `UseField` reading a field of another type; `[CGP-E005]` names the getter's
   `Value`, and a field named like the argument stays out of the message.
+- [`checks/check-trait-failure/field-types/field_type_mismatch_two_consumers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_two_consumers.rs):
+  one field of the wrong type read by two components' providers; each check keeps a block of its
+  own.
 - [`checks/check-trait-failure/field-types/field_type_mismatch_modules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_modules.rs):
   two `Rectangle` contexts in different modules, whose `height` fields have different wrong types, each reported against its own struct.
 - [`checks/check-trait-failure/fields/abstract_field_type_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/abstract_field_type_missing.rs):

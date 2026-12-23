@@ -98,12 +98,19 @@ the parts above it. These are the top-level modules:
 
 - **`args`, `callbacks`, `run`, `help`, `version`, `config`:** the program: its arguments, the
   compiler callbacks, and the names it compares against.
-- **`emitter`:** the stages and their wiring, the buffer, the flush, and the containment.
+- **`emitter`:** the stages, the buffer, the flush, and the containment.
+- **`emitter_context`:** the emitter's wiring, which lists the stages in order, and the providers of
+  what the emitter asks the compiler.
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk.
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
+
+The emitter asks what it needs to know of the crate and of a check entry through CGP components of
+its own, `CanReadCrateFacts` and `CanPreferCheckEntry`. A test can therefore answer them without a
+compiler. Only the stages, the resolver's step, and the passes after expansion call `detect` and
+`resolve` by name.
 
 Inside `resolve`, a module imports only modules earlier in this order:
 
@@ -119,8 +126,9 @@ Inside `resolve`, a module imports only modules earlier in this order:
 9. `anchors`: the ordered list of anchors `resolve` tries.
 
 The detectors import the `query` layer and one another, never the rest of the resolver, so a
-detector cannot depend on the walk. No test in the repository enforces these orders, so a reviewer
-must check a new import against them.
+detector cannot depend on the walk. A detector that builds a fix also imports the emitter's
+`Suggestion`, the type of a structured suggestion. No test in the repository enforces these orders,
+so a reviewer must check a new import against them.
 
 ## The rustc-free crate's modules
 
@@ -200,7 +208,7 @@ The crates are listed above, and these are the entry points into the flow:
   the driver's entry point, with its flags.
 - [`crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs):
   the transform of one diagnostic and the buffering.
-- [`crates/cargo-cgp-driver/src/emitter/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/wiring.rs):
+- [`crates/cargo-cgp-driver/src/emitter_context/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs):
   the stage list.
 - [`crates/cargo-cgp-driver/src/emitter/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/deferred.rs):
   the queue of the analysis's diagnostics and the code that transforms it.

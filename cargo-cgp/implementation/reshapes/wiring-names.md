@@ -46,7 +46,9 @@ These points need care:
   indented. A `use` item with an attribute is passed over, since the HIR keeps the attribute without
   a span. The fix is machine-applicable only when one path imports the component into the module,
   counted through the crate's visible modules and the dependencies' public ones
-  (`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`).
+  (`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`). A name or an edit inside a
+  macro's body gets the plain `help` instead
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs`).
 - **A provider header is read by its trait, never by the name.** The macro spans the derived key on
   the trait's last segment. The pass therefore finds the local impl whose trait path ends at the
   caret, and takes the component from that provider trait's delegation blanket. A trait that is not

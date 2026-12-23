@@ -29,7 +29,7 @@ and `Claim::Take` reshapes it. The first claim decides, so the order is part of 
 detector whose class can restate a mistake reported elsewhere returns the same type over its model.
 
 **A stage is a CGP provider.** It implements the `Stage` component, and the emitter's wiring in
-[`wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/wiring.rs)
+[`wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs)
 gives `FirstTake` a type-level list of them in the order they run. These rules hold for a stage:
 
 - **It has no state.** What it remembers between diagnostics is a field of the emitter, behind an
@@ -43,6 +43,9 @@ gives `FirstTake` a type-level list of them in the order they run. These rules h
   error arrives.
 - **It edits the buffer through `CanEditBuffer`,** which locks the output for one edit. A stage runs
   its queries before the edit, never inside it.
+- **It returns its edits as data.** A `Reshape` holds the class's wording, the spans that stay, and
+  a `Suggestion` when the class has a fix. Both are types over the context's span type, so neither
+  names rustc's.
 
 The first stage only records the span of a variant that a derive rejected, for
 [the resolver's drop](rejected-derives.md). The others run in this order:
@@ -95,7 +98,7 @@ and
 - [`emitter/pipeline/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/pipeline):
   the `Stage` component and `FirstTake`, the components a stage reads a diagnostic and edits the
   buffer through, the `Reshape`, and `apply_reshape`.
-- [`emitter/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/wiring.rs):
+- [`emitter_context/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs):
   the list of the stages.
 - [`claim.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs):
   `Claim`.
