@@ -25,7 +25,7 @@ elsewhere:
 | [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings the emitter keys on, reads names out of, or writes back | Here |
 | [`candidates`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/candidates.rs) | The implementor list cut back to rustc's length | [The driver](driver/program.md#un-eliding-the-diagnostic) |
 | [`syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/syntax) | Telling a string literal from code, and spelling a name | [Resugaring](resugaring.md) |
-| [`naming`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/naming.rs) | The reserved names CGP macros invent, and a generated lifetime written as `'_` | [Diagnostic reshapes](driver/diagnostic-reshapes.md#dropping-a-suggestion-that-names-a-generated-identifier) |
+| [`naming`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/naming.rs) | The reserved names CGP macros invent, and a generated lifetime written as `'_` | [Dropped suggestions](emitter/dropped-suggestions.md#dropping-a-suggestion-that-names-a-generated-identifier) |
 | [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants | [error-code.md](../error-code.md) |
 
 These design choices in the modules are worth keeping:

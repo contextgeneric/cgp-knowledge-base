@@ -32,14 +32,14 @@ this order, from `transform_with` in
 6. [A provider impl written without its macro](trait-misuse.md#reshaping-a-provider-impl-written-without-its-macro).
 7. [An unimported abstract type, then an undeclared requirement](undeclared-requirements.md).
 8. [A mistake in a rewritten body](body-mistakes.md), then a
-   [`?`-operator cascade](../driver/diagnostic-reshapes.md#dropping-a-question-mark-cascade), then a later report of a provider impl
+   [`?`-operator cascade](../emitter/dropped-suggestions.md#dropping-a-question-mark-cascade), then a later report of a provider impl
    written without its macro.
 9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops [the follow-on of a rejected derive](rejected-derives.md), then the [text rewrite](text-rewrite.md#naming-the-traits-behind-a-component-marker).
 
 Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:
 [the wiring entries' name-resolution errors](wiring-names.md),
-[a suggestion naming a generated identifier](../driver/diagnostic-reshapes.md#dropping-a-suggestion-that-names-a-generated-identifier),
+[a suggestion naming a generated identifier](../emitter/dropped-suggestions.md#dropping-a-suggestion-that-names-a-generated-identifier),
 and
 [the help on a misspelled `#[use_type]` import](undeclared-requirements.md#replacing-the-help-on-a-misspelled-use_type-import).
 

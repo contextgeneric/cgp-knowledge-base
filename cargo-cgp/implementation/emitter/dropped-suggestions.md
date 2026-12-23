@@ -1,7 +1,7 @@
-# Reshapes by class
+# Dropped suggestions
 
-Each section describes the reshape of one class of CGP mistake. [Diagnostic
-reshapes](../reshapes/README.md) holds the rules and the order of the stages.
+The emitter drops or edits what a rewritten diagnostic no longer needs: a `?` error that restates a
+failure, a suggestion no edit of the source can apply, and an error code left in the footer.
 
 ## Dropping a question-mark cascade
 
@@ -17,15 +17,6 @@ error, since it would otherwise re-anchor one onto the call it overlaps. Only th
 dropped, never a `[T]: Sized` one, which can land off the failing expression, where suppressing it
 would risk hiding an unrelated error
 ([`cascade_after_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs)).
-
-## Rebuilding the `--explain` footer
-
-**The `rustc --explain` footer is rebuilt for every flush, not only here.** rustc builds it from
-every code it registered, a superset of what survives the emitter's drops and merges.
-`rebuild_explain_footers` filters the footer's own codes rather than building a fresh set, since
-rustc lists only codes with an extended explanation. If it parses no code from any footer line,
-rustc reworded them, so it leaves the footer as written, a stale footer being a smaller fault than a
-deleted one.
 
 ## Dropping a suggestion that names a generated identifier
 
@@ -84,20 +75,30 @@ user's code
 ([`respanned_token_suggestion`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/respanned_token_suggestion.rs)), and the end of a function-like macro's call, a valid edit
 ([`function_macro_suggestion`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/function_macro_suggestion.rs)).
 
-## Tests
+## Rebuilding the `--explain` footer
 
+**The `rustc --explain` footer is rebuilt for every flush, not only here.** rustc builds it from
+every code it registered, a superset of what survives the emitter's drops and merges.
+`rebuild_explain_footers` filters the footer's own codes rather than building a fresh set, since
+rustc lists only codes with an extended explanation. If it parses no code from any footer line,
+rustc reworded them, so it leaves the footer as written, a stale footer being a smaller fault than a
+deleted one.
+
+## Tests
 - [`tests/driver/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/generated_names.rs):
   an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative,
   and twice, and dropped outside an `E0106`.
 - [`tests/ui/wiring/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring) and
   [`tests/ui/lowering/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering):
   each class above, cataloged by the [error classes](../../../cgp/errors/README.md).
+- [`tests/ui/uncataloged/macro-defects/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/uncataloged/macro-defects) and
+  [`tests/ui/pass-through/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/pass-through):
+  the suggestions dropped and kept.
 
 ## Source
 
-- [`emitter/name_resolution.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/name_resolution.rs),
-  [`generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/generated_names.rs),
-  [`use_type_misspelling.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/use_type_misspelling.rs),
-  and
-  [`attribute_splice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/attribute_splice.rs):
-  the passes, the suggestion drops, and the generated lifetime written as `'_`.
+- [`emitter/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/generated_names.rs),
+  [`emitter/attribute_splice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/attribute_splice.rs),
+  [`emitter/stage/question_mark.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/question_mark.rs),
+  and [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):
+  the edits and the drops.

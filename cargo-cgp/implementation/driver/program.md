@@ -67,7 +67,7 @@ three hooks:
   [an unresolved wiring name](../reshapes/wiring-names.md) and
   [a misspelled `#[use_type]` import](../reshapes/undeclared-requirements.md#replacing-the-help-on-a-misspelled-use_type-import),
   and
-  [drops a suggestion that names a generated identifier](diagnostic-reshapes.md#dropping-a-suggestion-that-names-a-generated-identifier).
+  [drops a suggestion that names a generated identifier](../emitter/dropped-suggestions.md#dropping-a-suggestion-that-names-a-generated-identifier).
   In [expand mode](../expand-command.md) it prints the crate and stops the compilation instead.
 - **`after_analysis`,** called once the analysis of a crate that type-checks returns, transforms the
   diagnostics the analysis queued

@@ -26,7 +26,7 @@ blanket trait, and that the trait is no `where` bound yet. A hand-written impl, 
   without typeck. A parameter left unknown, or holding a lifetime or a generic parameter, stays
   named for the reader to replace, and a trait with a lifetime or const parameter gets no help.
 - **A trailing `[T]: Sized` cascade is left,** for the reason
-  [the `?` stage](../driver/diagnostic-reshapes.md#dropping-a-question-mark-cascade) gives.
+  [the `?` stage](../emitter/dropped-suggestions.md#dropping-a-question-mark-cascade) gives.
 
 **An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
 no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the consumer trait, the wrong fix for a

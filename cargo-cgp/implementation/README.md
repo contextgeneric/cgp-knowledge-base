@@ -56,7 +56,6 @@ own. Register a new document in the same change that adds it, with its row in th
 [The driver](driver/README.md):
 
 - [The driver as a program](driver/program.md): the launch, the flags, and how diagnostics are emitted.
-- [Reshapes by class](driver/diagnostic-reshapes.md): what each stage does to its class of mistake.
 
 [Diagnostic reshapes](reshapes/README.md), the rules and the order of the stages:
 
@@ -73,6 +72,10 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Dispatch overlaps](reshapes/dispatch-overlaps.md): an impl beside a `#[cgp_auto_dispatch]` blanket impl.
 - [Body mistakes](reshapes/body-mistakes.md): a mistake in a `#[handle_error]` or `#[handle_log]` body.
 - [The text rewrite](reshapes/text-rewrite.md): the name map, the wiring notes, and the overflows.
+
+[The emitter](emitter/README.md):
+
+- [Dropped suggestions](emitter/dropped-suggestions.md): the suggestions and errors that a rewrite drops.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 
