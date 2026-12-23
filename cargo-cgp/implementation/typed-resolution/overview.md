@@ -14,7 +14,7 @@ bounds so the compiler names the missing one. The walk re-solves the real provid
 `where` clause holds the same bounds, and the aim is to make `IsProviderFor` removable. Three places
 still touch the scaffolding, each for a stated reason. The check anchor reads a check impl's
 `CanUseComponent` assertion to learn which component the entry names, the
-[`[CGP-E128]` leaf](leaves.md#the-wiring-without-isproviderfor-leaf) reports a
+[`[CGP-E128]` leaf](../causes/providers.md#wiring-without-isproviderfor) reports a
 context that lacks its own `IsProviderFor`, and the
 [text-rewrite fallback](../reshapes/text-rewrite.md#component-markers) for a
 declined diagnostic reads both names in rustc's rendered output.

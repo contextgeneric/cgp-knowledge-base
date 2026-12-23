@@ -858,6 +858,8 @@ it stale.
 - [typed-resolution/leaves.md](cargo-cgp/implementation/typed-resolution/leaves.md) — each leaf's decoding and classification.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how
   each hop is labeled, and the rules on every `help`.
+- [causes/providers.md](cargo-cgp/implementation/causes/providers.md) — a wired type that is not a provider or
+  provides for other arguments, and the choice behind an unmet `DelegateComponent`.
 - [typed-resolution/output.md](cargo-cgp/implementation/typed-resolution/output.md) — the coded
   headline classes, the single root-cause note, and applying the rustc-free plan.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the

@@ -2,26 +2,6 @@
 
 Each part describes the leaves of one domain. [Root causes](../causes/README.md) holds the rules.
 
-An unmet `DelegateComponent` needs real
-judgment, since it depends on who owns the lookup:
-
-| Owner | Leaf |
-| --- | --- |
-| The context | Missing wiring (`[CGP-E113]`), by marker or whole path |
-| A table a provider holds as a parameter, or an aggregate provider | Missing dispatch entry (`[CGP-E114]`) |
-| A type with no impl of the provider trait | Not a provider (`[CGP-E115]`) |
-| A provider with its own impl, one argument explaining the mismatch | Provider for other arguments (`[CGP-E127]`) |
-| A provider with its own impl, otherwise | Dropped as a routing dead-end |
-
-The choice among these rows runs without the compiler. The driver answers the yes-or-no facts the
-table turns on, such as whether the owner is the context or the key is a path, through the
-`DelegateLeafFacts` trait, and `delegate_leaf_shape` in `cargo-cgp-error-processing` picks the
-shape, which the driver then names from the compiler's types. Unit tests check the precedence over
-every combination of the facts. The facts are methods, not fields, because the finder of the other
-arguments runs the trait solver, and the decision asks for it only on a blanket dead-end.
-
-The corner cases behind that table are the ones a change is likely to break:
-
 - **The context's lookup is terminal even when an impl unifies.** A wired key would hold and never
   become a node, and the blanket a namespace join writes unifies with every key. The exception is a
   forwarding entry (`Key -> Bundle`), which the context does carry, so the walk descends into that
@@ -41,9 +21,6 @@ The corner cases behind that table are the ones a change is likely to break:
   leaf drops that tail and names the path the programmer can wire. That claims no entry exists for
   *any* value of the unknown, so it is kept only when the solver finds the lookup can hold for none
   ([`placeholder_error_route_leaf`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/placeholder_error_route_leaf.rs)).
-- **A dead-end stays dropped because its real cause runs down another branch,** so reporting it
-  would blame the wrong type
-  ([`cascade_after_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs)).
 
 A missing-wiring leaf also carries, for its `help`, the statement its context's wiring lacks when no
 lookup reaches the entries the context wires for the component. The driver reads the context's path
@@ -195,22 +172,6 @@ The help facts of three other leaves come from the hop above them, in `resolve/c
   trait's type comes from the enum, such as a payload's `HasErrorType` under receiver dispatch, so
   it gets no dispatch `help`
   ([`dispatch_receiver_imported_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs)).
-- **A core provider without its attribute:** a `[CGP-E115]` leaf for `UseDispatch` or `UseDyn<Tag>`
-  names the component's consumer trait, which lacks `#[derive_dispatch]` or `#[derive_dyn]`. The
-  leaf arises only for a provider with no impl of the trait, so a component with the attribute
-  never reaches it
-  ([`use_dispatch_without_derive_dispatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs),
-  [`use_dyn_without_derive_dyn`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs)).
-
-## The wiring-without-`IsProviderFor` leaf
-
-The one scaffolding bound that can itself be the cause is the context's own `IsProviderFor`. The
-delegation blanket a consumer call routes through requires it, `delegate_components!` writes it, and
-a hand-written `DelegateComponent` impl does not. So such a context passes a check of the component,
-yet fails at a call. When only scaffolding fails, and the context has no such impl for the
-component, the leaf is `[CGP-E128]`
-([`hand_delegate_without_is_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs)).
-A context that has the impl is left alone, since the delegate is then at fault.
 
 ## Decoding, classifying, and rendering a leaf
 
@@ -241,9 +202,6 @@ things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, bec
 
 ## Tests
 
-- [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/delegate_leaf_shape.rs):
-  the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
-  fact read only on a blanket dead-end.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/bound_leaf_shape.rs):
   an ordinary bound's shape over every combination of its facts.
 - [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dispatch_owner.rs):

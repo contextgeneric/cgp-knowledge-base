@@ -174,7 +174,7 @@ This search prefers the concrete impl too, since the delegation blanket carries 
 blanket is deferred, not skipped: a getter trait's only impl is a blanket, and it carries the
 projection. A branch with no projection yields nothing, unless the failing scaffolding is itself the
 cause, the
-[wiring-without-`IsProviderFor` leaf](leaves.md#the-wiring-without-isproviderfor-leaf).
+[wiring-without-`IsProviderFor` leaf](../causes/providers.md#wiring-without-isproviderfor).
 
 ## A provider whose header names the consumer trait
 

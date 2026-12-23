@@ -81,6 +81,8 @@ own. Register a new document in the same change that adds it, with its row in th
 
 [Root causes](causes/README.md), the rules on every leaf, label, and `help`:
 
+- [Provider problems](causes/providers.md): a wired type that is not a provider, and the choice behind an unmet `DelegateComponent`.
+
 [Typed root-cause resolution](typed-resolution/README.md):
 
 - [Overview](typed-resolution/overview.md): a worked example, and what the resolver declines.

@@ -124,11 +124,8 @@ these are the readings a reader meets:
 | Field of the wrong type | `CGP-E112` | `` field `height` on `Rectangle` has type `i32`, but `f64` is required `` |
 | Missing wiring, by marker or path | `CGP-E113` | `` missing wiring for `BarProviderComponent` on `App` `` |
 | Missing dispatch entry | `CGP-E114` | `` missing entry for `Tagged<Bytes>` in provider `SinkHandlers` `` |
-| Not a provider | `CGP-E115` | `` `NotAGreeter` is not a provider of `Greeter` `` |
 | Abstract-type mismatch | `CGP-E116` | `` abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required `` |
 | Ordinary bound | `CGP-E117` | `` the trait bound `f64: Eq` is not satisfied `` |
-| Provider for other arguments | `CGP-E127` | `` `GreetPerson` implements `Greeter` only for `Person`, not `Robot` `` |
-| Wiring without `IsProviderFor` | `CGP-E128` | `` the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl `` |
 | Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
 | Dispatched payload without its trait | `CGP-E130` | `` the payload `Square` of the variant `Square` does not implement `HasArea` `` |
 | Copied field not `Copy` | `CGP-E131` | `` the field `name` of `App` is read by value, and `String` is not `Copy` `` |
@@ -149,12 +146,6 @@ These corners of the wording are easy to break:
   own table
   ([`multi_redirect_missing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/multi_redirect_missing.rs),
   [`open_aggregate_missing_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs)).
-- **The step above a not-a-provider leaf reads as a requirement,**
-  ``provider trait `Greeter` required of provider `NotAGreeter` with context `App` ``, rather than
-  as the impl the provider lacks.
-- **A provider for other arguments names no fix,** since only the reader knows whether the wiring or
-  the provider should change. Several impls join with "or", and an impl's own generic parameters
-  print as `_`.
 - **An associated type outside CGP reads `associated type` and carries no `help`,** since no wiring
   entry fixes it
   ([`plain_assoc_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs)).
@@ -212,10 +203,6 @@ each get a payload struct named after the variant instead. An impl for the forei
 Four leaves gain a `help` from the hop above them, as [the leaves](../causes/README.md#the-leaf-shapes)
 describe:
 
-- **A core provider without its attribute** (`CGP-E115`): `UseDispatch` or `UseDyn<Tag>` on a
-  component that lacks the attribute gets
-  ``add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` ``,
-  or `` add `#[derive_dyn]` to `CanGreet` ``.
 - **A `UseDyn` field's value** (`CGP-E117`) gets
   ``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``,
   or on a partial context
