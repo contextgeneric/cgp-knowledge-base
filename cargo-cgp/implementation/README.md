@@ -95,7 +95,8 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Anchoring the starting obligation](typed-resolution/anchors.md): the obligation behind a span.
 - [The call-site anchor](typed-resolution/call-site.md): the obligation behind a failing call.
 - [Walking to the root cause](typed-resolution/walk.md): the descent to each unmet bound.
-- [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the helps.
+- [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the plan
+  applied.
 
 [Distribution](distribution/README.md):
 

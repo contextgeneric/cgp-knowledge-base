@@ -5,8 +5,7 @@ decided here between it and [the entries that a context or a table lacks](README
 
 ## Leaves
 
-An unmet `DelegateComponent` needs real
-judgment, since it depends on who owns the lookup:
+An unmet `DelegateComponent` needs real judgment, since it depends on who owns the lookup:
 
 | Owner | Leaf |
 | --- | --- |
@@ -18,35 +17,31 @@ judgment, since it depends on who owns the lookup:
 
 The choice among these rows runs without the compiler. The driver answers the yes-or-no facts the
 table turns on, such as whether the owner is the context or the key is a path, through the
-`DelegateLeafFacts` trait, and `delegate_leaf_shape` in `cargo-cgp-error-processing` picks the
-shape, which the driver then names from the compiler's types. Unit tests check the precedence over
-every combination of the facts. The facts are methods, not fields, because the finder of the other
-arguments runs the trait solver, and the decision asks for it only on a blanket dead-end.
+`DelegateLeafFacts` trait. `delegate_leaf_shape` in `cargo-cgp-error-processing` then picks the
+shape, and the driver names it from the compiler's types. The facts are methods, not fields, because
+the finder of the other arguments runs the trait solver, and the decision asks for it only on a
+blanket dead-end.
 
-The corner cases behind that table are the ones a change is likely to break:
+[Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
+dropped because its real cause runs down another branch, so reporting it would blame the wrong type
+(`tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs`).
 
-- **A dead-end stays dropped because its real cause runs down another branch,** so reporting it
-  would blame the wrong type
-  ([`cascade_after_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs)).
-
-The `help` facts of one leaf come from the hop above it, in `resolve/classify/fix/`:
-
-- **A core provider without its attribute:** a `[CGP-E115]` leaf for `UseDispatch` or `UseDyn<Tag>`
-  names the component's consumer trait, which lacks `#[derive_dispatch]` or `#[derive_dyn]`. The
-  leaf arises only for a provider with no impl of the trait, so a component with the attribute
-  never reaches it
-  ([`use_dispatch_without_derive_dispatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs),
-  [`use_dyn_without_derive_dyn`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs)).
+A `[CGP-E115]` leaf for the core provider `UseDispatch` or `UseDyn<Tag>` reads its `help` facts from
+the hop above it. It names the component's consumer trait, which lacks `#[derive_dispatch]` or
+`#[derive_dyn]`. The leaf arises only for a provider with no impl of the trait, so a component with
+the attribute never reaches it
+(`tests/ui/checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs`,
+`tests/ui/checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs`).
 
 ### Wiring without `IsProviderFor`
 
-The one scaffolding bound that can itself be the cause is the context's own `IsProviderFor`. The
+The context's own `IsProviderFor` is the one scaffolding bound that can itself be the cause. The
 delegation blanket a consumer call routes through requires it, `delegate_components!` writes it, and
-a hand-written `DelegateComponent` impl does not. So such a context passes a check of the component,
-yet fails at a call. When only scaffolding fails, and the context has no such impl for the
-component, the leaf is `[CGP-E128]`
-([`hand_delegate_without_is_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs)).
-A context that has the impl is left alone, since the delegate is then at fault.
+a hand-written `DelegateComponent` impl does not. A context with such an impl therefore passes a
+check of the component, yet fails at a call. When only scaffolding fails, and the context has no
+`IsProviderFor` impl for the component, the leaf is `[CGP-E128]`
+(`tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`). A context that has
+the `IsProviderFor` impl is left alone, since the delegate is then at fault.
 
 ## Leads
 
@@ -69,28 +64,32 @@ These corners of the wording are easy to break:
 
 ## Helps
 
-A core provider gains a `help` from the hop above it:
+A core provider without its attribute (`CGP-E115`) gets a `help` that names the attribute.
+`UseDispatch` gets
+``add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` ``.
+`UseDyn<Tag>` gets `` add `#[derive_dyn]` to `CanGreet` ``.
 
-- **A core provider without its attribute** (`CGP-E115`): `UseDispatch` or `UseDyn<Tag>` on a
-  component that lacks the attribute gets
-  ``add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]` ``,
-  or `` add `#[derive_dyn]` to `CanGreet` ``.
+An adapter or another component for a non-provider is named only once the solver confirms it, as
+[the premises of every `help`](README.md#the-fix-helps) say.
 
 ## Tests
+
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
+this document:
 
 - [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/delegate_leaf_shape.rs):
   the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
   fact read only on a blanket dead-end.
-- [`tests/ui/checks/check-trait-failure/providers/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/checks/check-trait-failure/providers),
-  [`tests/ui/checks/check-trait-failure/handlers/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/checks/check-trait-failure/handlers),
-  and [`tests/ui/hidden/unsatisfied-dependency/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/hidden/unsatisfied-dependency):
-  the domain's causes, end to end.
+- `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
+  and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 
 ## Source
 
 - [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
   `adapter`, `core_provider`, `hand_wiring`, `other_arguments`, and `provided_components`.
-- [`classify/reportable.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/reportable.rs) and
+- [`classify/reportable.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/reportable.rs)
+  and
   [`classify/known.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/known.rs):
   a dead-end, and an obligation known well enough to confirm a fix.
 - [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/delegate_leaf_shape.rs):

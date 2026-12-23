@@ -1,12 +1,14 @@
 # Root causes
 
-This document covers what ends a branch of the [walk](../typed-resolution/walk.md): which terminal
-bound counts as which cause, when it is dropped, and how a cause reads in the tree
-[the emitter emits](../typed-resolution/output.md). Two rules run throughout. A program's names are
-never trusted: CGP's traits are recognized by their shape, or by `DefId` when anchored to the crate
-that defines them, so a lookalike is never misread. And a `help` naming a specific adapter or
-component is confirmed against the program, never guessed, so an obligation holding an unknown gets
-none.
+A root cause is a terminal unmet bound, which ends a branch of the
+[walk](../typed-resolution/walk.md). The documents here say which bound counts as which cause, when
+a bound is dropped, and how a cause reads in the tree
+[the emitter emits](../typed-resolution/output.md). Two rules hold for every cause:
+
+- **A program's names are never trusted.** CGP's traits are recognized by their shape, or by `DefId`
+  when anchored to the crate that defines them. A lookalike is therefore never misread.
+- **A `help` that names a specific adapter or component is confirmed against the program,** never
+  guessed. An obligation that holds an unknown gets none.
 
 ## The domains
 
@@ -36,25 +38,24 @@ ordinary bound on a foreign type is itself the cause.
 - **Plumbing is dropped:** routing for the context itself, table and namespace lookups, a data
   trait's list recursion, and residual scaffolding. A provider hop with a placeholder for its
   provider is dropped too, since that provider would print as `_`. The hop's children stay
-  ([`error_backend_path_without_namespace`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs)).
+  (`tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`).
 - **The context is found by type position,** here and in every reader of a provider trait's
   arguments, the fix finders and the detectors included. A component's lifetime parameters sort
-  ahead of it, and indexing by raw position lands on a region, which raises a compiler bug inside
-  the emitter: the panic is contained, so rustc's error stays, but the reshaping is lost
+  ahead of it, so indexing by raw position lands on a region. That raises a compiler bug inside the
+  emitter. The panic is contained, so rustc's error stays, but the reshaping is lost
   ([the lock hazards](../rustc-diagnostic-internals.md#re-entering-the-diagnostic-context-lock-was-already-held)).
 - **A redirect hop names its own table,** not the walk's context, so a hop inside an aggregate
   provider names the aggregate.
 - **"Context" is used only for a type with wiring of its own.** A builder or an extractor in a
   consumer or provider hop is named in words, as in any other hop
-  ([`builder_step_provider_reads_unbuilt_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs)).
+  (`tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs`).
 - **Every hop spells its types in full,** deliberately, since a pipeline's program-sized `Code` is
   the type a reader is tracing
-  ([`deep_dispatch_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/verbosity/deep_dispatch_chain.rs)).
+  (`tests/ui/checks/check-trait-failure/verbosity/deep_dispatch_chain.rs`).
 - **A seed that is itself the cause heads its chain with its own step,** so the chain names the
-  operation
-  ([`finalize_build_premature`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/finalize_build_premature.rs)).
+  operation (`tests/ui/data/extensible-data/finalize_build_premature.rs`).
 - **An intermediate consumer reads `consumer trait impl`** (`CGP-E101`), since the walk descends the
-  real trait a provider `#[uses]`, rather than the `trait impl` (`CGP-E104`) a getter gets.
+  real trait a provider `#[uses]`. A getter reads `trait impl` (`CGP-E104`).
 
 Each hop is a [`DepNode`](../error-processing.md) with a code from `CGP-E101` to `CGP-E105`, and a
 leaf takes one from `CGP-E110` onward. The walk emits one flat path per way a cause is reached, and
@@ -64,9 +65,9 @@ the [dependency graph](../dependency-graph-rendering.md) merges them. List types
 ## The fix `help`s
 
 **A `help` appears only when its premise holds, because a fix that does not compile is worse than
-none.** A resolved block ends with a `help` for each fix, after the note, and the fixes of one kind
-on one owner merge into one `help` with no cap: the fields one struct lacks, the derive it needs,
-the components one context does not wire, the entries one table lacks, and the data derives one type
+none.** A resolved block ends with a `help` for each fix, after the note. The fixes of one kind on
+one owner merge into one `help` with no cap: the fields one struct lacks, the derive it needs, the
+components one context does not wire, the entries one table lacks, and the data derives one type
 needs. Every other fix is worded whole. `fix_help_messages` builds them in the order the causes are
 listed, for the per-block plan and for the emitter's coalesced block alike, so a merged block
 carries the same fixes.
@@ -78,28 +79,32 @@ These premises hold in every domain:
   that needs an import names the `use`, because the data traits are outside the prelude and the
   compiler's own suggestion names a crate path that does not compile.
 - **A near miss** comes before its cause's fix, also when that fix merges into a `help` an earlier
-  cause opened
-  ([`near_miss_after_merged_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs)).
-  Its candidates are only the struct's own fields, the enum's own variants, or the context's own
-  wiring, so a slip another context wires is never named
-  ([`near_miss_in_another_context`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs)).
-  A name is similar when it matches ignoring case, or when its edit distance is at most
-  `(len / 3).clamp(1, 2)` for a target of length `len`. A key is similar when
-  one symbol segment is, or when it has one prefix segment more or fewer. Two type segments that
-  differ name two types, so they never count.
+  cause opened (`tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs`). Its
+  candidates are only the struct's own fields, the enum's own variants, or the context's own wiring,
+  so a slip another context wires is never named
+  (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs`). A name is similar
+  when it matches ignoring case, or when its edit distance is at most `(len / 3).clamp(1, 2)` for a
+  target of length `len`. A key is similar when one symbol segment is, or when it has one prefix
+  segment more or fewer. Two type segments that differ name two types, so they never count.
 
 A field-type mismatch, an ordinary bound, and most extensible-data state causes carry no `help`: the
 headlines already state both types, a state cause names what to handle, and the others have no
 single entry to name.
 
-Four leaves, in [the domains'](#the-domains) documents, gain a `help` from the hop above them:
-
-Each of these facts stays only when every route to the cause names the same one.
+Four leaves gain a `help` from the hop above them:
+[a core provider without its attribute](providers.md#helps),
+[a `UseDyn` field's value](bounds.md#helps),
+[a dispatched variant's associated type](dispatch.md#helps), and
+[a fieldless variant's missing `Nil` entry](wiring.md#helps). Each of these `help`s stays only when
+every route to the cause names the same fact.
 
 ## Tests
 
-- [The parent document's catalog](../typed-resolution/overview.md#tests): the fixture groups that pin
-  the leaves.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
+this document:
+
+- [The resolver's fixture groups](../typed-resolution/overview.md#tests), which pin the leaves.
 
 ## Source
 

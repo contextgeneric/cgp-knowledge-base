@@ -2,8 +2,8 @@
 
 A resolved failure's diagnostic is rebuilt from three parts: a coded headline, one `root cause:`
 note, and the fix `help`s. The wording is decided in the rustc-free crate from the `Resolved` model
-and only applied by the emitter. [The anchors](anchors.md) and
-[the walk](walk.md) produce the causes worded here, and
+and only applied by the emitter. [The anchors](anchors.md) and [the walk](walk.md) find the causes,
+and [the root causes](../causes/README.md) give each one's lead and `help`.
 [error-code.md](../../error-code.md) catalogs every code with its example.
 
 ## The coded headline
@@ -36,11 +36,9 @@ class.
   (`` missing fields `first_name` and `last_name` on `Person` ``), wiring missing from a context,
   entries missing from a table, data traits a type lacks, or dispatched payloads that lack one
   trait. A list longer than four names its first three and counts the rest, while the note lists
-  every cause
-  ([`many_missing_fields`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/many_missing_fields.rs)).
-  Causes that would name one item twice, such as two variants that hold one payload type, are
-  not stated together
-  ([`auto_dispatch_shared_payload_missing_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs)).
+  every cause (`tests/ui/checks/check-trait-failure/fields/many_missing_fields.rs`). Causes that
+  would name one item twice, such as two variants that hold one payload type, are not stated
+  together (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs`).
 - **Mixed causes** keep the class sentence with their count:
   `` [CGP-E001] the consumer trait `CanCalculateVolume` is not implemented for context `Shape`: 2 root causes ``.
 
@@ -83,17 +81,15 @@ error[E0271]: [CGP-E004] field `height` on `Rectangle` has type `i32`, but `f64`
 
 An `E0271` traced to anything else is a consequence rather than a mismatch: a `Send`-recovery
 wrapper's opaque future, say, whose `type mismatch resolving …` is unreadable. It takes the anchor's
-class
-([`foreign_wrapper_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/duplication/foreign_wrapper_chain.rs)).
+class (`tests/ui/checks/check-trait-failure/duplication/foreign_wrapper_chain.rs`).
 
 **rustc's headline survives in two cases:**
 
 - **It states a recovered leaf,** such as an ordinary bound like `f64: Eq` the solver descended to,
   so it already names the cause. The one change is an empty list, which rustc prints as `Nil` or
   `Void` and the leaf writes `Product![]` or `Sum![]`, so the headline takes the leaf's wording,
-  uncoded
-  ([`constrained_delegate_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key.rs),
-  [`constrained_delegate_key_empty_sum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key_empty_sum.rs)).
+  uncoded (`tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key.rs`,
+  `tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key_empty_sum.rs`).
 - **It is no trait bound and names no class,** such as an unrelated `E0308`.
 
 A headline that states a mid-chain symptom, an ordinary bound that is no recovered leaf, is
@@ -152,6 +148,9 @@ shown, and the flush coalesces the blocks that share a root cause, as
 - [The driver](../driver/program.md): the emitter, its de-duplication ledger, and the fallback text rewrite.
 
 ## Tests
+
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
   the class headers, the displayed headlines (`headline.rs`), the notes, and the `help`s

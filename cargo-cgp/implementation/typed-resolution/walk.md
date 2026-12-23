@@ -73,9 +73,8 @@ The walk handles this in two steps:
   ([`cascade_later_stage_input`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_later_stage_input.rs)).
   The result is kept only when fully concrete, so an output that depends on the input falls through.
 - **Fold:** otherwise each stray inference variable becomes a rigid placeholder and the walk
-  descends anyway, reaching the stage's context-side needs. The
-  [placeholder-leaf filter](output.md#the-root-cause-notes) then keeps a leaf that
-  depends on the unknown (`_: Send`) from being reported.
+  descends anyway, reaching the stage's context-side needs. The placeholder-leaf filter then keeps a
+  leaf that depends on the unknown (`_: Send`) from being reported.
 
 The recovery matches on the projection kind alone, never on an associated-type name or a trait, so
 it is not specific to handlers and `Output`. Keep it that way, since a pipeline is not the only
