@@ -9,6 +9,13 @@ emitter, and `install` rebuilds the compiler's `default_emitter` for the active 
 `emit_diagnostic` differs. It edits the `DiagInner` in place, so the change reaches a JSON
 diagnostic's `children` and regenerated `rendered` field and a human diagnostic's text alike.
 
+**`EmitterCore` holds the state that every diagnostic shares:** the buffer, the de-duplication
+ledger, the spans of the failures recognized so far, and the facts about the crate. Its methods
+record, de-duplicate, and buffer a finished diagnostic without the compiler or the inner emitter, so
+a test runs them on a core of its own. The post-processing before them stays on `CgpEmitter`,
+because it asks the compiler about the crate through the emitter's wiring. The memory of each stage
+is a field of `CgpEmitter` too.
+
 The rest of its work has a document for each subject:
 
 - [The end of the analysis](deferral.md): when the queue of the analysis's diagnostics is
@@ -25,18 +32,21 @@ The rest of its work has a document for each subject:
   what `apply_reshape` writes under each span policy.
 - [`tests/driver/placement.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/placement.rs):
   how a finished diagnostic is held until the flush.
+- [`tests/driver/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/emitter_core.rs):
+  which spans the core records for the `?` cascade.
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
   a rewritten span label keeping its spans.
 
 ## Source
 
 - [`src/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter):
-  `install.rs` and `cgp_emitter.rs` for the wrapper and its orchestration, `deferred.rs` for the
-  queue of the analysis's diagnostics, `order.rs` for the canonical order, `stage/` and `pipeline/`
-  for the stages, `flush/` for the rendering, `containment.rs`, `fallback.rs`, `output.rs`, and
-  `registry.rs` for panics, `repeats.rs` for repeated errors, `buffer.rs` for the diagnostics held
-  until the flush, `placement.rs` for how each is held, and `edit/` for the `DiagInner` edits, with
-  the rustc phrasings they key on in the rustc-free
+  `install.rs` and `cgp_emitter.rs` for the wrapper and its orchestration, `emitter_core.rs` for the
+  shared state, `deferred.rs` for the queue of the analysis's diagnostics, `order.rs` for the
+  canonical order, `stage/` and `pipeline/` for the stages, `flush/` for the rendering,
+  `containment.rs`, `fallback.rs`, `output.rs`, and `registry.rs` for panics, `repeats.rs` for
+  repeated errors, `buffer.rs` for the diagnostics held until the flush, `placement.rs` for how each
+  is held, and `edit/` for the `DiagInner` edits, with the rustc phrasings they key on in the
+  rustc-free
   [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs)
   module.
 - [`src/emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):

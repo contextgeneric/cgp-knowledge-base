@@ -139,8 +139,8 @@ sub-cause of an earlier one and the ledger keeps both blocks.
 
 ## Where the cache lives
 
-`ResolveCache` sits on `CgpEmitter` beside the ledger, created once per driver invocation over one
-crate, so no incremental database can change beneath it. The
+`ResolveCache` sits on `CgpEmitter` beside the core that holds the ledger, created once per driver
+invocation over one crate, so no incremental database can change beneath it. The
 [resolve context](architecture.md#the-resolve-context) built per diagnostic borrows it.
 
 **The memo must never hold the `RefCell` borrow across the compute,** in a codebase whose
