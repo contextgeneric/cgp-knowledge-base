@@ -33,7 +33,7 @@ The rest of its work has a document for each subject:
 - [`tests/driver/placement.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/placement.rs):
   how a finished diagnostic is held until the flush.
 - [`tests/driver/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/emitter_core.rs):
-  which spans the core records for the `?` cascade.
+  which spans the core records for the `?` cascade, and which headline for a declined failure.
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
   a rewritten span label keeping its spans.
 
