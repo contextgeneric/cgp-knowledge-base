@@ -2,9 +2,10 @@
 
 A resolved failure's diagnostic is rebuilt from three parts: a coded headline, one `root cause:`
 note, and the fix `help`s. The wording is decided in the rustc-free crate from the `Resolved` model
-and only applied by the emitter. [The anchors](anchors.md) and [the walk](walk.md) find the causes,
-and [the root causes](../causes/README.md) give each one's lead and `help`.
-[error-code.md](../../error-code.md) catalogs every code with its example.
+and only applied by the emitter. The functions that state a cause run on the emitter's context,
+which [gives each cause its sentence](../causes/README.md#the-leaf-shapes).
+[The anchors](anchors.md) and [the walk](walk.md) find the causes, and
+[the root causes](../causes/README.md) give each one's lead and `help`. [error-code.md](../../error-code.md) catalogs every code with its example.
 
 ## The coded headline
 
@@ -170,8 +171,9 @@ The fixtures cited here are under
 ## Source
 
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
-  the model (`leaf/`, `resolved.rs`), the nodes and graph (`node.rs`, `graph.rs`), the wording
-  (`wording/`), the coalescing (`coalesce.rs`), and the plan (`plan/`).
+  the model (`leaf/`, `resolved.rs`), the nodes and graph (`node.rs`, `graph.rs`), the sentence
+  of each cause (`describe/`), the rest of the wording (`wording/`), the coalescing (`coalesce.rs`),
+  and the plan (`plan/`).
 - [`cargo-cgp-error-processing/src/tree.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/tree.rs):
   the renderer the graph expands into.
 - [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):

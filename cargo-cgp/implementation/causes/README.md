@@ -33,7 +33,16 @@ it. Most shapes are the plain cause they look like: an unmet `HasField` is the f
 ordinary bound on a foreign type is itself the cause.
 
 Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
-domain in the table above has a module of such structs.
+domain in the table above has a module of such structs. The domain also has an enum of its own
+causes, such as `WiringLeaf`, whose variants have the same names, so it widens into `Leaf`.
+
+**Each struct is worded by a provider of its own.** `CanDescribeCause` gives a cause its sentence
+and its code, and `DescribeMissingWiring` provides both for `MissingWiring`. The component carries
+[`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a `Leaf` is worded
+through the provider of the struct it holds. `SharedWordings` wires every provider, and both emitter
+contexts delegate to it. A new cause therefore needs a struct, a variant in `Leaf` and in its
+domain's enum, a provider, and a line in that table. Without the line, the contexts'
+`check_components!` fails with an error that names the struct.
 
 **The facts that only a `help` reads are not part of what identifies a cause.** `Leaf::identity`
 gives a leaf without them, and two leaves are the same cause when their identities are equal.
@@ -122,6 +131,8 @@ this document:
 - [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
 - [`tests/error_processing/clear_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/clear_fix.rs):
   what a leaf's identity drops and keeps, for each kind that carries facts for a `help`.
+- [`tests/error_processing/domain_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/domain_leaves.rs):
+  the domains' enums, which together hold every variant of `Leaf`.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
   the `help`s of each cause, the groups that causes share, and the facts that two routes to one
   cause must agree on.
@@ -130,6 +141,10 @@ this document:
 
 - [`diagnosis/leaf/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf):
   `Leaf`, the struct of each cause in a module for its domain, and the decisions over facts.
+- [`diagnosis/describe/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/describe):
+  the provider that words each cause, in a module for its domain.
+- [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):
+  the table that wires them.
 - [`diagnosis/wording/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/wording):
   the `help`s of each cause, and the groups of helps and headlines with their wordings.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
