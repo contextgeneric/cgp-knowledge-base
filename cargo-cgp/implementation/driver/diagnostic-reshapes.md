@@ -132,7 +132,7 @@ impl, and whether the signal's confirmation holds:
 | `.wrap_error()` on a foreign error | an `E0308` at the call | the call names `cgp-error`'s wrap trait, and its receiver's error is not the abstract `Error` | `CGP-E082` |
 | a log field that is not a `LogValue` | an `E0277` on `LogValue` | the expansion casts exactly one field that fails to `cgp-log-extra`'s `LogValue`, by `DefId` | `CGP-E083` |
 
-A host's impl is one that [`is_cgp_definition_impl`](#reshaping-an-undeclared-dependency)
+A host's impl is one that [`is_cgp_definition_impl`](../reshapes/undeclared-traits.md)
 recognizes, a `#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl
 therefore keeps rustc's error
 ([`raw_provider_question_mark_on_foreign_error`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/raw_provider_question_mark_on_foreign_error.rs),
@@ -234,31 +234,6 @@ impl whose `Self` is another kind of type, such as a reference or a tuple, keeps
 
 ## Reshaping an undeclared dependency
 
-A CGP macro lowers a body into an impl over a generated context, and only declared dependencies
-become bounds on it. So each kind of declaration has its own code (the
-[undeclared dependency](../../../cgp/errors/lowering/undeclared-dependency.md) class), and each reshape
-keeps the caret rustc chose
-([`lowering/undeclared-dependency/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/undeclared-dependency)).
-
-**An undeclared trait (`[CGP-E030]`)** fails with an `E0599`, as `self.method(…)` or
-`Self::method(…)`. The detector confirms that the call sits in an impl a `#[cgp_fn]`,
-`#[cgp_impl]`, or `#[cgp_module]` lowered, over a bare type-parameter context, walking up from its
-body owner since an impl's item span does not reliably cover it. The macro is read from the impl's
-spans, since the explicit-context form of `#[cgp_impl]` declares no reserved `__Context__`. The
-detector also confirms that the call is on that context, names a function of a CGP consumer or
-blanket trait, and that the trait is no `where` bound yet. A hand-written impl, with or without
-`#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`, so it keeps rustc's error
-([`undeclared_calls_in_plain_impls`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.rs)).
-
-- **A call on any other parameter is left alone,** since `#[uses]` cannot bound it.
-- **When several traits share the method,** the one whose definition the diagnostic's notes touch is
-  taken.
-- **The help writes the trait with the arguments the call fixes,** by unifying what can be read
-  without typeck. A parameter left unknown, or holding a lifetime or a generic parameter, stays
-  named for the reader to replace, and a trait with a lifetime or const parameter gets no help.
-- **A trailing `[T]: Sized` cascade is left,** for the reason
-  [the `?` stage](#dropping-a-question-mark-cascade) gives.
-
 **A composite step called out of order (`[CGP-E072]`)** is an `E0599` in an impl that
 `#[cgp_builder]` lowered. The `#[use_builder]` chain becomes the impl's `where` clauses, such as
 `Self: BuildConfig<Output = WithConfig>` and `WithConfig: BuildDatabase<Output = Built>`. So a call
@@ -275,12 +250,6 @@ bound an output by another trait, whose method is not a step
 The macro is read from the impl's span, so an impl of the same shape written by hand keeps rustc's
 error
 ([`hand_written_composite_out_of_order`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs)).
-
-**An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
-no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the consumer trait, the wrong fix for a
-higher-order provider. It is gated to the unbounded-type-parameter shape, reported during typeck,
-where the queries are cached, unlike the resolution-class `E0599`. Its main message is a Fluent one,
-so it is recognized by its plain-string help.
 
 **An unimported abstract type (`[CGP-E035]`)** is `Self::Error` without `#[use_type]`, an `E0220`
 emitted while the compiler lowers the definition's types. So the detector reads only HIR and trait

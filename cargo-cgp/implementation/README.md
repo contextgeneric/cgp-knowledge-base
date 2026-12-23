@@ -65,6 +65,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Entry generics](reshapes/entry-generics.md): an entry, a loop, or a default whose key skips a parameter.
 - [Wiring names](reshapes/wiring-names.md): a key, a value, or a header's name that does not resolve.
 - [Trait misuse](reshapes/trait-misuse.md): the wrong component half, and a provider impl without its macro.
+- [Undeclared traits](reshapes/undeclared-traits.md): a call of a trait or an inner provider that nothing declares.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

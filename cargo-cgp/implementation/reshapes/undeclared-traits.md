@@ -1,0 +1,46 @@
+# Undeclared traits
+
+A body that calls a trait its definition does not declare, on the context or on an inner provider,
+is reworded over the declaration it lacks.
+
+A CGP macro lowers a body into an impl over a generated context, and only declared dependencies
+become bounds on it. So each kind of declaration has its own code (the
+[undeclared dependency](../../../cgp/errors/lowering/undeclared-dependency.md) class), and each reshape
+keeps the caret rustc chose
+([`lowering/undeclared-dependency/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/undeclared-dependency)).
+
+**An undeclared trait (`[CGP-E030]`)** fails with an `E0599`, as `self.method(…)` or
+`Self::method(…)`. The detector confirms that the call sits in an impl a `#[cgp_fn]`,
+`#[cgp_impl]`, or `#[cgp_module]` lowered, over a bare type-parameter context, walking up from its
+body owner since an impl's item span does not reliably cover it. The macro is read from the impl's
+spans, since the explicit-context form of `#[cgp_impl]` declares no reserved `__Context__`. The
+detector also confirms that the call is on that context, names a function of a CGP consumer or
+blanket trait, and that the trait is no `where` bound yet. A hand-written impl, with or without
+`#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`, so it keeps rustc's error
+([`undeclared_calls_in_plain_impls`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.rs)).
+
+- **A call on any other parameter is left alone,** since `#[uses]` cannot bound it.
+- **When several traits share the method,** the one whose definition the diagnostic's notes touch is
+  taken.
+- **The help writes the trait with the arguments the call fixes,** by unifying what can be read
+  without typeck. A parameter left unknown, or holding a lifetime or a generic parameter, stays
+  named for the reader to replace, and a trait with a lifetime or const parameter gets no help.
+- **A trailing `[T]: Sized` cascade is left,** for the reason
+  [the `?` stage](../driver/diagnostic-reshapes.md#dropping-a-question-mark-cascade) gives.
+
+**An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
+no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the consumer trait, the wrong fix for a
+higher-order provider. It is gated to the unbounded-type-parameter shape, reported during typeck,
+where the queries are cached, unlike the resolution-class `E0599`. Its main message is a Fluent one,
+so it is recognized by its plain-string help.
+
+## Tests
+
+- [`tests/ui/lowering/undeclared-dependency/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/undeclared-dependency):
+  the class, end to end.
+
+## Source
+
+- [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs) and
+  [`detect/missing_use_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/missing_use_provider.rs):
+  the detectors.
