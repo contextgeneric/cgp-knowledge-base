@@ -10,8 +10,10 @@ other documents each cover one stage, in the order a failure passes through them
   anchor order, and the boundaries.
 - [Anchoring the starting obligation](anchors.md): the eight anchors that recover the failing
   obligation from a diagnostic's spans.
-- [The call-site anchor](call-site.md): the four anchors that re-read a failing call from HIR, its
-  signature unification, and the rigid placeholders that stand in for what the call never types.
+- [The call-site anchor](call-site.md): the five anchors that re-read a failing call from HIR.
+- [The expression typer](expression-typer.md): an expression's type without type checking, the
+  unification of a call's arguments, and the rigid placeholders that stand in for what the call
+  never types.
 - [Walking to the root cause](walk.md): the descent to every terminal unmet bound, and the decisions
   a simpler walk would get wrong.
 - [Root causes](../causes/README.md), a directory of its own: which cause each terminal bound is,

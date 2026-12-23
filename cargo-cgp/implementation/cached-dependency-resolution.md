@@ -119,7 +119,7 @@ under different environments would collide.
 
 ## Limits
 
-- **Hit rate at call sites:** a [call-site seed](typed-resolution/call-site.md) carries rigid
+- **Hit rate at call sites:** a [call-site seed](typed-resolution/expression-typer.md#unknown-parameters) carries rigid
   placeholders whose identities are in the fingerprint, so two call sites of one unknown-argument
   trait do not cross-hit. The cache misses where it harmlessly could hit, and nothing else changes.
 - **Cost past about 120 hops:** the tool's cost grows with the square of the chain depth, from the

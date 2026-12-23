@@ -862,6 +862,9 @@ it stale.
   anchors: a call on a context, a call through a `#[cgp_auto_dispatch]` trait, a call to an
   extensible-data operation typed through its chain, a provider's own method called through its
   path, and a bound of a called generic function.
+- [typed-resolution/expression-typer.md](cargo-cgp/implementation/typed-resolution/expression-typer.md) — how
+  an expression is typed without `tcx.typeck`, how a call's arguments fix its callee's
+  parameters, and the placeholders that stand for the unknown ones.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
   terminal unmet bound.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how

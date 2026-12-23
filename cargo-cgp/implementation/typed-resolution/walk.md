@@ -60,7 +60,7 @@ Three rules matter past a flat wiring:
 A later stage of a pipeline is the case most likely to lose a real cause. A composition such as
 `ComposeHandlers<A, B>` requires `B: Handler<Ctx, Code, A::Output>`, so the later stage's input is a
 projection through the earlier stage. When a call leaves the pipeline's input unwritten, the walk
-holds a [rigid placeholder](call-site.md), which falsifies `A`'s
+holds a [rigid placeholder](expression-typer.md#unknown-parameters), which falsifies `A`'s
 `Input: Send`-style bound. So `A`'s impl is rejected, `A::Output` does not normalize, and the clause
 reads `Handler<Ctx, Code, _>`. Dropping it would discard every root cause past the first stage.
 

@@ -300,7 +300,8 @@ Each shape has its own fix, named by the cause:
 
 ## Notes for tooling
 
-The tool types a data operation's value with its expression typer, since the emitter cannot read
+The tool types a data operation's value with its [expression
+typer](../../../cargo-cgp/implementation/typed-resolution/expression-typer.md), since the emitter cannot read
 typeck results (see
 [Typed resolution: the call-site anchor](../../../cargo-cgp/implementation/typed-resolution/call-site.md#calls-to-extensible-data-operations)).
 The typer reads the value through the calls that built it. A value of a shape the typer does not
