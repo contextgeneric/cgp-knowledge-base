@@ -57,7 +57,7 @@ own. Register a new document in the same change that adds it, with its row in th
 
 [The driver](driver/README.md):
 
-- [The driver as a program](driver/program.md): the launch, and how diagnostics are emitted.
+- [The driver as a program](driver/program.md): the launch, the arguments, the hooks, and the compiler's API.
 - [The injected flags](driver/flags.md): the trait solver, `--verbose`, and the thread count.
 
 [Diagnostic reshapes](reshapes/README.md), the rules and the order of the stages:
@@ -81,6 +81,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [The end of the analysis](emitter/deferral.md): when the queue of the analysis's diagnostics is transformed.
 - [The canonical order](emitter/order.md): the one order in which diagnostics are decided and printed.
 - [De-duplicating and coalescing](emitter/merging.md): how one mistake at many sites becomes one block.
+- [Contained panics](emitter/containment.md): how a panic keeps the diagnostics it interrupts.
 - [Dropped suggestions](emitter/dropped-suggestions.md): the suggestions and errors that a rewrite drops.
 
 [Root causes](causes/README.md), the rules on every leaf, label, and `help`:

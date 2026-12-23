@@ -1,8 +1,8 @@
 # Diagnostic reshapes
 
 rustc reports a CGP mistake in its own terms. The emitter recognizes the mistake's class, and
-rewrites the report to name what the programmer wrote. [The driver](../driver/program.md) explains
-the emitter as a program, and the [typed resolver](../typed-resolution/overview.md) handles the
+rewrites the report to name what the programmer wrote. [The emitter](../emitter/README.md) explains
+when a report is transformed and printed, and the [typed resolver](../typed-resolution/overview.md) handles the
 wiring failures no stage here claims.
 
 Three rules hold across the reshapes, and a new one should keep them:

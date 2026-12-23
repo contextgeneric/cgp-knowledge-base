@@ -804,9 +804,8 @@ it stale.
   split, the cargo wrapping, and the environment contract between front-end and driver.
 - [driver/README.md](cargo-cgp/implementation/driver/README.md) — the driver as a program,
   and where its reshapes and its resolver are documented.
-- [driver/program.md](cargo-cgp/implementation/driver/program.md) — the rustc wrapper as a program: argument preparation, compiler-API access, the
-  transforms at the end of the analysis, the emitter's rendering, de-duplication and coalescing, and
-  panic containment.
+- [driver/program.md](cargo-cgp/implementation/driver/program.md) — the rustc wrapper as a program: argument preparation, the
+  callbacks, compiler-API access, and the comparison with Clippy.
 - [driver/flags.md](cargo-cgp/implementation/driver/flags.md) — the next trait solver, `--verbose`, and the thread
   count, with what each costs.
 - [reshapes/README.md](cargo-cgp/implementation/reshapes/README.md) — the rules that every reshape keeps, and
@@ -836,14 +835,16 @@ it stale.
   `#[handle_log]` rewrites.
 - [reshapes/text-rewrite.md](cargo-cgp/implementation/reshapes/text-rewrite.md) — the name map that turns a component marker
   into its traits, the wiring notes it rewrites, and the wording of a wiring overflow.
-- [emitter/README.md](cargo-cgp/implementation/emitter/README.md) — the documents on how the emitter handles
-  a diagnostic that a stage has decided.
+- [emitter/README.md](cargo-cgp/implementation/emitter/README.md) — the emitter around the compiler's own, and the
+  documents on how it queues, orders, merges, and drops diagnostics.
 - [emitter/deferral.md](cargo-cgp/implementation/emitter/deferral.md) — when the diagnostics of rustc's
   analysis are queued and transformed, in batches and outside the diagnostic lock.
 - [emitter/order.md](cargo-cgp/implementation/emitter/order.md) — the order by span, code, and message in which
   the emitter decides and prints, whatever order rustc's threads give.
 - [emitter/merging.md](cargo-cgp/implementation/emitter/merging.md) — the ledger that drops a re-report, the groups of
   failures that share a cause, and the errors that rustc repeats.
+- [emitter/containment.md](cargo-cgp/implementation/emitter/containment.md) — how a panic of the driver, a compiler crash, or a
+  closed stdout keeps the diagnostics the emitter holds.
 - [emitter/dropped-suggestions.md](cargo-cgp/implementation/emitter/dropped-suggestions.md) — the `?` cascade, the
   suggestions that name a generated identifier or splice after an attribute, and the `--explain`
   footer.

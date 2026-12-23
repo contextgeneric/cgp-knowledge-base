@@ -89,7 +89,7 @@ output both come from the compiler's own renderers. A fixture's `.cgp.stderr` an
 
 A panic in the transform or the flush falls back to the diagnostics rustc built, so a panic in the
 tool does not lose an error
-([containing the driver's own panics](driver/program.md#containing-the-drivers-own-panics)).
+([containing the driver's own panics](emitter/containment.md)).
 
 ## The driver's modules
 

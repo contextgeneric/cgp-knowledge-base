@@ -148,7 +148,7 @@ Clippy's "just use the compiler's emitter" approach is not open to a tool that r
 ## Further reading
 
 - [Architecture](architecture.md#the-flow-of-a-diagnostic): the steps around this pass.
-- [The driver](driver/program.md): the emitter that drives these transforms.
+- [The emitter](emitter/README.md), which drives these transforms.
 - [CGP error catalog](../../cgp/errors/README.md): the error classes the transforms recognize.
 
 ## Tests

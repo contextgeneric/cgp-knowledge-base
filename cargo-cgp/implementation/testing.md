@@ -48,7 +48,7 @@ changes, never when its message improves. The directories mirror the
 catalog lacks. Three directories hold fixtures outside any class: `ok/` for programs that compile,
 `pass-through/` for plain Rust errors the tool must leave alone, and `robustness/` for how the tool
 degrades when the compilation fails under it. The driver's unit tests pin a panic in its own emitter
-instead ([The driver](driver/program.md#containing-the-drivers-own-panics)). Every fixture name is
+instead ([Contained panics](emitter/containment.md)). Every fixture name is
 unique across the tree. `cgp`'s own tests leave post-codegen compile failures to this suite, so
 these fixtures are the maintained copy.
 
@@ -313,7 +313,7 @@ document listing each one's tests:
   [The expand command](expand-command.md#tests)).
 - [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   the driver's arguments, panic containment, flush, and other code that needs a compiler's types but
-  no compilation ([The driver](driver/program.md#tests)).
+  no compilation ([The driver](driver/program.md#tests), and each document of [the emitter](emitter/README.md)).
 - [`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing): the
   wording, tree, and text transforms ([Error processing](error-processing.md#tests)).
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand): the resugaring and item selection

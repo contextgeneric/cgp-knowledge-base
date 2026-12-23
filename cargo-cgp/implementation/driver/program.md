@@ -100,59 +100,6 @@ already built, using facts only the live compiler holds. Its stages run in order
 [Post-processing](../error-processing.md) then cleans up every rewritten diagnostic, and changes an
 untransformed one only where it recovers a CGP encoding.
 
-**The emitter wraps the one the compiler would have built.** `CgpEmitter` is generic over an inner
-emitter, and `install` rebuilds the compiler's `default_emitter` for the active format, since
-`DiagCtxt::set_emitter` replaces the session's emitter with no way to recover it. Only
-`emit_diagnostic` differs. It edits the `DiagInner` in place, so the change reaches a JSON
-diagnostic's `children` and regenerated `rendered` field and a human diagnostic's text alike.
-
-## Containing the driver's own panics
-
-**A panic in the driver's own code never costs the user their diagnostics.** The emitter runs
-compiler code as a diagnostic arrives or at the end of the analysis, and renders from `Drop`, while
-the thread unwinds from rustc's fatal-error abort, so a bug in either would lose the output or abort
-the process. So both run under `catch_unwind`:
-
-- **A panic in a transform** buffers that diagnostic as rustc built it, with a note naming the panic
-  and the issue tracker, and the compilation goes on.
-- **A panic in the flush** emits every buffered diagnostic as rustc built it, each resolution with
-  the same note, in the canonical order.
-- **A `FatalErrorMarker` unwind** is rustc aborting rather than a panic of the driver's, so
-  containment lets it continue
-  ([`fatal_after_buffered_diagnostic`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/robustness/fatal_after_buffered_diagnostic.rs)).
-
-**A crash elsewhere in the compiler keeps rustc's output order.** Plain rustc prints errors before a
-later ICE report, and the emitter's buffer would put them after it. So the driver wraps rustc's ICE
-hook, installed with cargo-cgp's tracker as the bug-report URL: a panic the emitter is containing is
-recorded for the note and printed nowhere, and any other first has the emitter emit its buffer, and
-the diagnostics still queued during the analysis after it, untransformed, then hands over. They go
-out untransformed because a second panic inside a panic hook aborts the process, so a crash is no
-time to run the flush's rendering
-([`ice_after_buffered_diagnostic`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/robustness/ice_after_buffered_diagnostic.rs)).
-
-**The hook finds the buffer from whichever thread crashes.** Under the parallel front end, a crash
-can come on any of rustc's threads, while the emitter is installed on one. So the emitter registers
-its output, and the transforming half that processes the analysis's queue, in a
-[`Registry`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/registry.rs):
-process-wide while rustc runs thread-safe, through rustc's `FromDyn`, which makes a value its
-threads share sendable only in that mode, and in a thread-local slot otherwise, when the compiler
-runs on the one thread that registered it.
-
-**A closed stdout ends the driver quietly, with rustc's code for a failed print.** Some of rustc's
-output goes through `println!`, such as the LLVM line of `-vV`, which panics when stdout's reader is
-gone, as in `cargo-cgp-driver <rustc> -vV | head -1`. rustc's own build keeps the default `SIGPIPE`
-action (`-Zon-broken-pipe=kill`), so the closed pipe ends rustc before any panic, but the driver is
-an ordinary cargo binary, whose runtime ignores `SIGPIPE`. So the wrapped hook recognizes std's
-"failed printing to stdout" panic with a broken pipe, emits the buffer as before a crash, and exits
-with code 1 and no report, the code rustc's `safe_print` gives a print it cannot finish. The
-driver's own answers in direct mode, `--help` and `--version`, end successfully on a closed stdout
-instead, as the front-end's `expand` does.
-
-**No input is known to make the emitter panic, so the fallback is tested through its own
-functions.** `transform_or_original` and `render_or_untransformed` take the step as a closure, and
-the unit tests pass one that panics. The shipped driver carries no switch that makes it panic, and
-must not gain one.
-
 ## Comparison with Clippy
 
 The driver follows `clippy-driver` in its skeleton: both detect wrapper mode the same way, inject
@@ -178,7 +125,7 @@ The remaining differences are where the driver is simpler than Clippy, or does m
   ICE hook (`install_ice_hook`) with their own bug-report URL, and both answer `--version` and
   `--help`. `cargo-cgp` additionally wraps the ICE hook, so a panic its emitter contains is not
   reported and a real crash prints the buffered diagnostics first (see
-  [Containing the driver's own panics](#containing-the-drivers-own-panics)); Clippy emits as it
+  [Contained panics](../emitter/containment.md)); Clippy emits as it
   goes and needs neither. Clippy also has a `--rustc` passthrough, which `cargo-cgp` lacks.
 - **Info-query handling.** Clippy detects cargo's info queries (`-vV`, `--print`) and its
   `--cap-lints=allow` / `--no-deps` cases to *skip* running its lints for them. The driver already
@@ -217,24 +164,6 @@ The remaining differences are where the driver is simpler than Clippy, or does m
   the driver without a panic or an ICE file.
 - [`tests/driver/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/help.rs):
   the help flags and text.
-- [`tests/driver/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/registry.rs):
-  a registration found from another thread while rustc runs thread-safe, replaced by a later one,
-  and gone once its owner drops it.
-- [`tests/driver/containment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/containment.rs):
-  `contain`, both fallbacks with a panicking step, and the recognition of a closed stdout's
-  panic.
-- [`tests/driver/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/footers.rs):
-  the `rustc --explain` footer naming only the codes still shown.
-- [`tests/driver/pipeline.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/pipeline.rs):
-  `apply_reshape`'s span policies, and a verdict ending the stage chain.
-- [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
-  a rewritten span label keeping its spans.
-- [`tests/ui/robustness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/robustness):
-  a fatal error and a compiler crash after a buffered diagnostic. The crash fixture sets
-  `RUSTFLAGS=-Ztreat-err-as-bug=2`, `RUST_BACKTRACE=0`, and `RUSTC_ICE=0`. Its snapshot holds
-  rustc's own version, so a toolchain bump re-blesses it, while the host triple and the driver
-  version are normalized to `$HOST` and `$VERSION`, so another machine or a release's version
-  change does not.
 
 ## Source
 
@@ -246,11 +175,3 @@ The remaining differences are where the driver is simpler than Clippy, or does m
   the three hooks.
 - [`src/lib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/lib.rs):
   the feature gate and the `extern crate` lines.
-- [`src/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter):
-  `install.rs` and `cgp_emitter.rs` for the wrapper and its orchestration, `deferred.rs` for the
-  queue of the analysis's diagnostics, `order.rs` for the canonical order, `stage/` and `pipeline/`
-  for the stages, `flush/` for the rendering, `containment.rs`, `fallback.rs`, `output.rs`, and
-  `registry.rs` for panics, `repeats.rs` for repeated errors, `buffer.rs` for the diagnostics held
-  until the flush, and `edit/` for the `DiagInner` edits, with the rustc phrasings they key on in
-  the rustc-free [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs)
-  module.

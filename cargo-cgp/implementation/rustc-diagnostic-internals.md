@@ -8,7 +8,7 @@ can erase the one fact that matters.
 
 The second subject is the more dangerous. The driver re-runs the trait solver from inside its
 emitter, a place rustc never expected such work, and the panics there are real. The
-emitter [contains them](driver/program.md#containing-the-drivers-own-panics), so the user keeps their errors
+emitter [contains them](emitter/containment.md), so the user keeps their errors
 but loses the reshaping, and a panic inside a query also poisons it, so a later use raises a fatal
 error that ends the compilation early.
 
