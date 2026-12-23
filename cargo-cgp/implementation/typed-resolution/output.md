@@ -2,8 +2,8 @@
 
 A resolved failure's diagnostic is rebuilt from three parts: a coded headline, one `root cause:`
 note, and the fix `help`s. The wording is decided in the rustc-free crate from the `Resolved` model
-and only applied by the emitter. The functions that state a cause run on the emitter's context,
-which [gives each cause its sentence](../causes/README.md#the-leaf-shapes).
+and only applied by the emitter. The functions that state a cause or a class run on the
+emitter's context, which [gives each cause its sentence](../causes/README.md#the-leaf-shapes).
 [The anchors](anchors.md) and [the walk](walk.md) find the causes, and
 [the root causes](../causes/README.md) give each one's lead and `help`.
 [error-code.md](../../error-code.md) catalogs every code with its example.
@@ -24,6 +24,12 @@ naming the trait off its `DefId`, so it stays exact when two components share a 
 | `[CGP-E005]` | An `E0271` traced to any other associated type | none: the cause is the headline |
 | `[CGP-E050]` | A call to an extensible-data operation | as `[CGP-E003]` |
 | `[CGP-E051]` | A call to a builder step | `` the builder step `S` cannot run on the builder of `X` with no field set `` |
+
+A class with a sentence of its own, any but `[CGP-E004]` and `[CGP-E005]`, is a struct that a
+variant of `ResolvedClass` holds. A provider of the `CanWordFailureClass` component gives the
+struct's sentence and code, and `SharedWordings` sends the enum to the provider of its variant's
+struct. A new class therefore needs a struct, a variant, a provider, and a line in
+`SharedWordings`.
 
 `[CGP-E003]` and `[CGP-E050]` name a foreign subject, or one that carries no wiring, plainly rather
 than calling it a context. `[CGP-E051]` names a builder in words, and the context type an
