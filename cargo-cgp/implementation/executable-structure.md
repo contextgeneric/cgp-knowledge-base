@@ -143,7 +143,7 @@ The Cargo Book states the protocol the front-end drives and the driver decodes i
 ## Tests
 
 The front-end's helpers are tested directly, and the UI snapshot suite exercises the end-to-end wrapping,
-since it runs every fixture through the real front-end ([Testing](testing.md)). `preflight.rs`,
+since it runs every fixture through the real front-end ([Testing](testing/README.md)). `preflight.rs`,
 `setup.rs`, and `update.rs` belong to [Distribution](distribution/provisioning.md#tests), and `expand.rs` to
 [The expand command](expand-command.md#tests). These are the files under
 [`crates/cargo-cgp/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/tests/front_end):

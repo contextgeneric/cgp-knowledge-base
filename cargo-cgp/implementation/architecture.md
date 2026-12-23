@@ -24,7 +24,7 @@ are the crates and what each one holds:
 - **`cargo-cgp-expand`:** the rustc-free half of `cargo cgp expand`, which resugars the source the
   compiler printed ([The expand command](expand-command.md)). It calls the error-processing crate's
   spelling rules, so a name is spelled the same in an expansion and in a diagnostic.
-- **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped ([Testing](testing.md)).
+- **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped ([Testing](testing/README.md)).
 
 The line between the driver and the rustc-free crates follows one rule: compiler state is read into
 an owned, `String`-only model at the edge, and the wording, the plan, and the tree built from that
@@ -184,7 +184,7 @@ The UI snapshot suite covers this document's own concern: every fixture's `.cgp.
 output the whole tool, front-end and driver printed. Each subsystem's document lists its own tests.
 
 - [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures,
-  compiled through the tool and compared with their snapshots ([Testing](testing.md)).
+  compiled through the tool and compared with their snapshots ([Testing](testing/README.md)).
 
 ## Source
 

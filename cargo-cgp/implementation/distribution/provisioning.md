@@ -192,7 +192,7 @@ suite, since installing a provisioned driver is out of scope for the source-tree
   the driver's install arguments.
 - [`front_end/dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/dispatch.rs):
   `setup` and `update` refusing arguments.
-- The [UI snapshot suite](../testing.md): the end-to-end proof that the driver runs as the compiler,
+- The [UI snapshot suite](../testing/fixtures.md): the end-to-end proof that the driver runs as the compiler,
   run unmanaged.
 
 ## Source

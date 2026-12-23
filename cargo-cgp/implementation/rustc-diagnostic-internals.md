@@ -110,7 +110,7 @@ for instance a similar-impl *candidate list* that reads
 replaced by `...` and moved to the file. `--verbose` sets `opts.verbose`, so
 `short_string_namespace` returns the full type inline and the field name is never sent to a temp
 file. (When the type *is* diverted to a file, the UI-test harness normalizes the hash-named path
-away; see [Testing](testing.md).)
+away; see [Testing](testing/README.md).)
 
 ### Collapsed impl candidates
 

@@ -35,7 +35,9 @@ both:
 | Read more from the compiler inside the emitter | [The panic hazards](panic-hazards.md) |
 | Find why rustc's output lacks a cause | [rustc diagnostic internals](rustc-diagnostic-internals.md) |
 | Change `cargo cgp expand` | [The expand command](expand-command.md) and [Resugaring](resugaring.md) |
-| Add, run, or bless a fixture, or change the harness | [Testing](testing.md) |
+| Add, run, or bless a fixture | [UI fixtures](testing/fixtures.md) |
+| Change the harness, its passes, or its checks | [The UI harness](testing/harness.md) |
+| Add a unit test | [Testing](testing/README.md#unit-tests) |
 | Change the installation, `setup`, or `update` | [Provisioning](distribution/provisioning.md), and [the Nix package](distribution/nix-package.md) for the flake |
 | Move the tool to another nightly | [Bumping the pinned nightly](distribution/pinned-nightly-bump.md) |
 | Change what an editor shows | [Rust Analyzer integration](distribution/rust-analyzer-integration.md) |
@@ -57,7 +59,6 @@ own. Register a new document in the same change that adds it, with its row in th
 - [rustc diagnostic internals](rustc-diagnostic-internals.md): where rustc builds and elides a
   diagnostic.
 - [Panic hazards](panic-hazards.md): what panics when compiler code runs inside the emitter.
-- [Testing](testing.md): the unit tests and the UI snapshot suite.
 
 [The driver](driver/README.md):
 
@@ -108,6 +109,11 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Walking to the root cause](typed-resolution/walk.md): the descent to each unmet bound.
 - [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the plan
   applied.
+
+[Testing](testing/README.md), the layers of testing and the unit tests:
+
+- [UI fixtures](testing/fixtures.md): a fixture's snapshots, its directory, its directives, and blessing.
+- [The UI harness](testing/harness.md): the passes and checks, the workers, normalization, and the thread modes.
 
 [Distribution](distribution/README.md):
 

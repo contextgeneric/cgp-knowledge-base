@@ -306,7 +306,7 @@ covers the launching and printing halves.
   marker flags after one `--`.
 - [`crates/cargo-cgp/tests/front_end/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/help.rs): what the expand help
   documents.
-- The [UI suite](testing.md#three-passes-per-fixture) expands **every fixture**, comparing with its
+- The [UI suite](testing/harness.md#three-passes-per-fixture) expands **every fixture**, comparing with its
   `<name>.expand.rs` and requiring the command to fail exactly when it reported an error. The
   `pass-through/` fixtures `macro_rules_no_matching_rule`, `unclosed_delimiter`,
   `recovered_syntax_error`, and `compile_error_macro` pin the kinds of failure.
