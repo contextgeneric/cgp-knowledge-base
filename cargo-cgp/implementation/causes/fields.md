@@ -65,11 +65,13 @@ one, or on another struct, stays apart
 ## Helps
 
 A missing field (`CGP-E110`) gets a `help` only where adding the field would work. Its struct has
-named fields and derives `HasField` for another field. A tuple struct cannot gain a named field. A
-struct with no `HasField` impl may lack the derive as well, since a fieldless struct's derive
-generates nothing (`tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs`,
-`tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs`). A field that a
-builder names gets no `help`, since a merge can still leave another field unset
+named fields and derives `HasField` for another field. A tuple struct cannot gain a named field
+(`tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`). When the name is
+one of its positions, such as `0`, the `help` names the `Index<0>` that keys the field
+(`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs`). A struct with no
+`HasField` impl may lack the derive as well, since a fieldless struct's derive generates nothing
+(`tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs`). A field that
+a builder names gets no `help`, since a merge can still leave another field unset
 (`tests/ui/data/extensible-data/build_and_merge_missing_field.rs`).
 
 The field's type comes from the `Value = T` constraint beside the requirement, and is named only
