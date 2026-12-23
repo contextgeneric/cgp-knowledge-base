@@ -96,11 +96,11 @@ Some causes carry no `help`. The headline of a mismatched field or variant alrea
 types, and an extractor's state names the variants to handle. An ordinary bound, apart from a
 `UseDyn` field's, and a provider for other arguments have no single entry to name.
 
-**Each cause names its own group.** It gives the group's kind and owner, the item it adds, and the
-function that words the whole group, and `merge_helps` joins equal groups without knowing any kind.
-A headline that states several causes together works the same way. A cause's help and its headline
-can still group differently. A missing field shares its headline always, but its `help` only when
-adding the field is confirmed to fix the cause.
+**A cause that shares a `help` names the group itself.** It gives the group's kind and owner, the
+item it adds, and the function that words the whole group. `merge_helps` then joins equal groups and
+lists no kinds of its own. A headline that states several causes together works the same way. A
+cause's `help` and its headline can still group differently: a missing field always shares its
+headline, but shares a `help` only when adding the field is confirmed to fix the cause.
 
 Several `help`s read a fact from the hop above the leaf, such as those of
 [a type that is not a provider](providers.md#helps), [a `UseDyn` field's value](bounds.md#helps),
