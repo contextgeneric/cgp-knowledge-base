@@ -69,6 +69,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Undeclared requirements](reshapes/undeclared-requirements.md): an unimported abstract type, and a component's requirement.
 - [Getters](reshapes/getters.md): a getter whose owned return is not `Copy`.
 - [Builder mistakes](reshapes/builder-mistakes.md): a composite step called before the step it needs.
+- [Rejected derives](reshapes/rejected-derives.md): a failure that only restates a rejected `#[derive(CgpData)]`.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 

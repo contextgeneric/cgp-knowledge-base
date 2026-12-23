@@ -82,36 +82,6 @@ An overflow can also follow from an unresolved name, whose `{type error}` makes 
 with no cycle. When the name is a wiring entry's, the emitter drops the overflow as
 [that entry's consequence](../reshapes/wiring-names.md).
 
-## Dropping the follow-on of a rejected derive
-
-The emitter drops a call's failure that only restates a rejected `#[derive(CgpData)]`'s error, so
-the derive's error shows alone. The derive rejects a variant with named fields or several unnamed
-fields, and its error names the variant and the fix, a payload struct. The enum then lacks
-`HasFields` and the extractor traits, so a `#[cgp_auto_dispatch]` call on it fails too. That
-failure's `[CGP-E003]` has a `help` that asks for the derives that already failed
-([`auto_dispatch_struct_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant.rs),
-[`auto_dispatch_two_field_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_two_field_variant.rs)).
-
-**The derive's error is recognized by its text.** It is a `compile_error!` spanned on the
-variant's own tokens, so its span names no expansion. The emitter records the primary span of each
-code-less error that `is_rejected_variant_text` matches. The text is `cgp`'s own message, so a
-rewording of that message would stop the drop. The derive's error arrives during expansion, before
-any failure it causes.
-
-**The drop is confirmed structurally.** `rejected_derive_enums` names each local enum with a variant
-whose name a recorded span covers. A resolved failure is dropped when `follows_rejected_derive`
-finds that each of its causes is a data trait missing from one of those enums. A cause of any other
-kind keeps the whole failure. A missing derive on another enum keeps its own failure too, since no
-recorded span covers that enum's variants
-([`auto_dispatch_rejected_derive_beside_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs)).
-An enum matches by its name without its module path, since rustc prints the leaf's owner with its
-path when two types share its name
-([`auto_dispatch_struct_variant_shared_name`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_shared_name.rs)).
-A failure on a second enum of that name, without the derive, would therefore be dropped too. The
-follow-on arrives as an `E0599` on a method call or an `E0277` on a generic bound, and the drop
-reads its causes in either form
-([`auto_dispatch_struct_variant_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs)).
-
 ## Reshaping a mistake in a rewritten body
 
 The `magic_body` stage rewords four mistakes in a body that `#[handle_error]` or `#[handle_log]`
@@ -302,8 +272,6 @@ user's code
 
 - [`tests/error_processing/body_mistake.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/body_mistake.rs):
   the code of a body mistake over every combination of its facts, and each mistake's wording.
-- [`tests/error_processing/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/rejected_derive.rs):
-  which causes make a failure the follow-on of a rejected derive.
 - [`tests/driver/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/generated_names.rs):
   an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative,
   and twice, and dropped outside an `E0106`.

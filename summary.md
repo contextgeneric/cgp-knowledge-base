@@ -827,6 +827,8 @@ it stale.
 - [reshapes/getters.md](cargo-cgp/implementation/reshapes/getters.md) — a getter method whose owned return is not `Copy`.
 - [reshapes/builder-mistakes.md](cargo-cgp/implementation/reshapes/builder-mistakes.md) — a composite's step called before the step
   that produces its input.
+- [reshapes/rejected-derives.md](cargo-cgp/implementation/reshapes/rejected-derives.md) — the drop of a failure that only restates a
+  rejected `#[derive(CgpData)]`.
 - [error-processing.md](cargo-cgp/implementation/error-processing.md) — the rustc-free crate holding
   the post-processing transforms, the shared `Struct!`/`Enum!` shape spellings, the wiring rewrite,
   the diagnosis model, and the wording.
