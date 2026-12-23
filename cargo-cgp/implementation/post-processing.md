@@ -3,7 +3,8 @@
 Post-processing is the text pass over each message, which shows CGP's encodings in the form a
 programmer writes. It runs after the [typed resolver](typed-resolution/overview.md) and the
 [text rewrite](reshapes/text-rewrite.md). Its transforms are pure functions in
-[the text crates](architecture.md#the-text-crates), and the driver applies them to each diagnostic.
+[the text crates](architecture.md#the-text-crates), and the driver runs them over each diagnostic as
+a list of CGP providers.
 
 ## Where post-processing sits in the pipeline
 
@@ -35,6 +36,12 @@ Text that the [flush](emitter/merging.md#the-flush) builds is post-processed the
 
 ## How the driver applies the transforms
 
+**The post-processing of a diagnostic runs on a context of its own, `MessageCx`.** It holds the
+`Origin`, the [ambiguous names](path-strips.md#ambiguous-names), and the fact that the missing-field
+reword needs, and each step reads the values that it uses. The emitter's context builds it through
+the component `HasMessageCx`, for a diagnostic as it is transformed and for the text that the flush
+builds.
+
 **The driver edits the structured `DiagInner`, and never rendered text.** It takes every
 plain-string message and span label of the diagnostic and its children. A transform therefore cannot
 change a line of the user's own code, which the renderer reads from the `SourceMap`.
@@ -50,14 +57,17 @@ construct. The driver works in two steps:
 
 **The missing-field reword needs a fact about the whole diagnostic.** The text that shows it can sit
 in another child than the clause, so the driver computes `context_has_hasfield_impls` once, before
-the first message. It reads each message's fragments joined, since rustc styles the `is` of
+it builds the `MessageCx`. It reads each message's fragments joined, since rustc styles the `is` of
 `is implemented for it` as a fragment of its own. It also strips module paths first, since rustc's
 note can name the trait qualified. Without either step, a struct that derives `HasField` would read
 as one that does not.
 
 ## The transforms
 
-The steps run in a fixed order, because each one matches what the one before left:
+The steps run in a fixed order, because each one matches what the one before left.
+`postprocess_text` runs the strip itself, since the strip alone never counts as a change of an
+untransformed message. The other steps are providers of the component `CanRecoverText`, which
+`EachPass` runs in the order that the wiring of `MessageCx` lists them:
 
 1. **`strip_unambiguous_paths`** shortens each path ([Path strips](path-strips.md)), so later steps
    match bare names.
@@ -94,9 +104,10 @@ because the resolver recovers most of these failures first.
 
 ## Adding a transform
 
-A new type-level encoding gets a new function in the list of steps, and matches exactly or declines,
-as `resugar_symbol` does. Collapsing repeated diagnostics does not belong here, because it needs the
-whole set of them. The [flush](emitter/merging.md) does that.
+A new type-level encoding gets a new function that matches exactly or declines, as `resugar_symbol`
+does, with a provider that the wiring of `MessageCx` lists in its place. Collapsing repeated
+diagnostics does not belong here, because it needs the whole set of them. The
+[flush](emitter/merging.md) does that.
 
 ## Comparison with Clippy
 
@@ -118,6 +129,8 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Their `.cgp.stderr`
 snapshots hold what the pass leaves of each message. These tests cover this document:
 
+- [`cargo-cgp-text-pass/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-text-pass/tests):
+  what a list of passes returns.
 - [`cargo-cgp-postprocess/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess/tests):
   the whole pass, its order, and the `Origin` rule.
 - [`cargo-cgp-strip-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/tests),
@@ -125,14 +138,18 @@ snapshots hold what the pass leaves of each message. These tests cover this docu
   [`cargo-cgp-missing-field/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field/tests):
   each transform with what it must leave alone.
 - [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
-  the pass over span labels.
+  the driver's own list of passes, and the pass over span labels.
 - [`tests/driver/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/crate_facts.rs):
   a crate without CGP keeping its untransformed diagnostics.
 
 ## Source
 
 - [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess):
-  the order of the transforms, and the `Origin` rule.
+  the strip, the passes after it, and the `Origin` rule.
+- [`cargo-cgp-text-pass`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-text-pass):
+  the component of one pass, and `EachPass`.
+- [`emitter_context/message_cx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/message_cx.rs):
+  `MessageCx`, with the order of the passes, and the provider that builds it.
 - [`cargo-cgp-strip-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths),
   [`cargo-cgp-resugar-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text), and
   [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field):

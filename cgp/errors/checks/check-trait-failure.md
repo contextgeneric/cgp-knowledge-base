@@ -463,6 +463,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   failures whose root-cause *sets* overlap without being equal, coalesced into one block.
 - [`checks/check-trait-failure/duplication/traced_send_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/duplication/traced_send_wrapper.rs):
   a raw error that never names a CGP construct, traced back to the one CGP cause.
+- [`checks/check-trait-failure/errors/coalesced_open_route_qualified_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/coalesced_open_route_qualified_error.rs):
+  two providers that raise the same unrouted `std::io::Error`, coalesced into one block that keeps
+  its qualifier.
 - [`checks/check-trait-failure/errors/glob_imported_error_route.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/glob_imported_error_route.rs):
   an `open` error table missing the route for `std::io::Error`, in a crate that glob-imports its own `Error`.
 - [`checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs):

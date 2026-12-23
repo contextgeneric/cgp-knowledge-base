@@ -106,8 +106,9 @@ the parts above it. These are the top-level modules:
 - **`emitter_context`:** the contexts, `JsonCgpEmitter` and `HumanCgpEmitter`, one for each output
   format, with the memory and the wiring that they share. The wiring lists the stages in order. The
   module also holds their installation on the compiler session, the providers of what the emitter
-  asks the compiler, and `NamePassCx`, the context of
-  [the pass over name resolution's errors](reshapes/wiring-names.md).
+  asks the compiler, and two smaller contexts. `NamePassCx` serves
+  [the pass over name resolution's errors](reshapes/wiring-names.md), and `MessageCx` the
+  [post-processing](post-processing.md) of one diagnostic.
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk.
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
@@ -188,10 +189,11 @@ the names it publishes:
 | [`cargo-cgp-dedup`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup) | The `DedupLedger` | [De-duplicating and coalescing](emitter/merging.md) |
 | [`cargo-cgp-order`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order) | The canonical order the emitter decides and prints diagnostics in | [The canonical order](emitter/order.md) |
 | [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names) | The names of CGP's crates, items, and macros | [Recognizers](typed-resolution/recognizers.md) |
+| [`cargo-cgp-text-pass`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-text-pass) | The component of one pass over a message, the list that runs several, and `Origin` | [Post-processing](post-processing.md#the-transforms) |
 | [`cargo-cgp-strip-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths) | The strip of a path's modules, and `AmbiguousNames` | [Path strips](path-strips.md) |
 | [`cargo-cgp-resugar-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text) | The text resugaring of `Symbol!`, `Path!`, and the lists | [Resugaring](resugaring.md#the-text-approach) |
 | [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field) | The missing-field reword | [Post-processing](post-processing.md#the-missing-field-reword) |
-| [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess) | The text pass over each message, in its fixed order | [Post-processing](post-processing.md) |
+| [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess) | The post-processing of a message over its context, and `HasMessageCx`, which builds that context | [Post-processing](post-processing.md) |
 | [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
 
 ## The resolve context

@@ -71,7 +71,9 @@ std::io::Error                            →   std::io::Error                  
 Stripping every qualifier would turn `std::io::Error` beside a crate's `backend::Error` into two
 bare `Error`s, which also read as CGP's abstract `Error` type
 (`tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs`,
-`tests/ui/checks/check-trait-failure/errors/open_route_stripped_path.rs`).
+`tests/ui/checks/check-trait-failure/errors/open_route_stripped_path.rs`). A block that the flush
+merges from several failures keeps the qualifier too
+(`tests/ui/checks/check-trait-failure/errors/coalesced_open_route_qualified_error.rs`).
 
 ## What the driver reads for a strip
 
