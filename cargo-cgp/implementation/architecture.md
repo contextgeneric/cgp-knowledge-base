@@ -102,8 +102,9 @@ the parts above it. These are the top-level modules:
   the context that holds the emitter's state.
 - **`emitter_context`:** the contexts, `JsonCgpEmitter` and `HumanCgpEmitter`, one for each output
   format, with the memory and the wiring that they share. The wiring lists the stages in order. The
-  module also holds their installation on the compiler session and the providers of what the emitter
-  asks the compiler.
+  module also holds their installation on the compiler session, the providers of what the emitter
+  asks the compiler, and `NamePassCx`, the context of
+  [the pass over name resolution's errors](reshapes/wiring-names.md).
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk.
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.

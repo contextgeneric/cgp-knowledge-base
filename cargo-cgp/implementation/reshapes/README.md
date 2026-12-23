@@ -23,7 +23,10 @@ Three rules hold across the reshapes, and a new one should keep them:
 A **planner** is a provider of the `CanPlanClass` component, beside the functions that word its
 class. It gathers the class's header, notes, and `help`s into one `ClassPlan`, and says which of
 rustc's spans stay. An enum such as `WiringConflict` only wraps the structs that one stage or
-detector chooses among, and `SharedWordings` sends it to the planner of its variant's struct.
+detector chooses among, and `SharedWordings` sends it to the planner of its variant's struct. That
+table names the planner of every class, so a new class needs a line there. Without one, the
+`check_components!` of the emitter's contexts fails, because it checks the list of stages and each
+stage needs the planner of its class.
 
 ## The stages
 

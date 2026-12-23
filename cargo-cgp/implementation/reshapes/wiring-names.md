@@ -14,7 +14,8 @@ pass collects them under the output's lock and plans with the lock released, sin
 can emit a diagnostic that takes the same lock. It then takes the lock again, checks that the
 candidates are where they were, and rewrites them. Planning reads each name's position back from the
 HIR. A name inside any other larger type, such as a provider's type argument, is not an entry's key
-or value, and stays as rustc wrote it.
+or value, and stays as rustc wrote it. The session owns the emitter's context, so the pass words a
+name through a context of its own, `NamePassCx`, which has the same [planners](README.md).
 
 | Position | Code | Reading |
 | --- | --- | --- |
@@ -94,4 +95,4 @@ The fixtures cited here are under
 - [`emitter/name_resolution.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/name_resolution.rs):
   the pass after name resolution.
 - [`detect/wiring_name/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/wiring_name):
-  the detectors and the planner.
+  the detectors, and the choice of an action for each name.
