@@ -180,5 +180,5 @@ bug. The first two fixtures below each fail when their guard is removed.
 - [`resolve/walk/leaves/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/walk/leaves):
   `node.rs` memoizes each node and applies both guards, and `entry.rs` folds the root's result into
   a `Resolved`.
-- [`emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter):
-  `CgpEmitter`, which holds the store and builds the context.
+- [`emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):
+  `CgpEmitter`, which holds the store, and `resolver.rs`, which builds the context.

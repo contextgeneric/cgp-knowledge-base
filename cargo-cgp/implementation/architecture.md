@@ -55,11 +55,11 @@ count the invocation sets
 mode adds neither flag, because it stops before analysis.
 
 **Transform** runs in
-[`CgpEmitter`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs),
-which receives each diagnostic before any inner emitter sees it. A diagnostic that arrives during
-rustc's analysis, where the crate is type-checked, is queued and transformed once the analysis ends,
-with no compiler lock held. One that arrives before or after the analysis, such as name
-resolution's, is transformed as it arrives
+[`emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/transform.rs),
+over the driver's `CgpEmitter`, which receives each diagnostic before any inner emitter sees it. A
+diagnostic that arrives during rustc's analysis, where the crate is type-checked, is queued and
+transformed once the analysis ends, with no compiler lock held. One that arrives before or after the
+analysis, such as name resolution's, is transformed as it arrives
 ([transforming at the end of the analysis](emitter/deferral.md)). It tries a type-level list of
 stages, each a CGP provider that recognizes one class of mistake or its consequence. A stage claims
 the diagnostic, to drop it or to reshape it, or leaves it to the next one
@@ -98,19 +98,21 @@ the parts above it. These are the top-level modules:
 
 - **`args`, `callbacks`, `run`, `help`, `version`, `config`:** the program: its arguments, the
   compiler callbacks, and the names it compares against.
-- **`emitter`:** the stages, the buffer, the flush, and the containment.
-- **`emitter_context`:** the emitter's wiring, which lists the stages in order, and the providers of
-  what the emitter asks the compiler.
+- **`emitter`:** the stages, the transform, the buffer, the flush, and the containment, generic over
+  the context that holds the emitter's state.
+- **`emitter_context`:** that context, `CgpEmitter`, with its wiring, which lists the stages in
+  order, its installation on the compiler session, and the providers of what the emitter asks the
+  compiler.
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk.
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
 
-The emitter asks what it needs to know of the crate and of a check entry through CGP components of
-its own, `CanReadCrateFacts` and `CanPreferCheckEntry`. A test can therefore answer them without a
-compiler. Only the stages, the resolver's step, and the passes after expansion call `detect` and
-`resolve` by name.
+The emitter asks what it needs to know of the crate, of a check entry, and of a diagnostic's root
+causes through CGP components of its own: `CanReadCrateFacts`, `CanPreferCheckEntry`, and
+`CanResolveDiagnostic`. A test can therefore answer them without a compiler. Only the stages, the
+resolver's step, and the passes after expansion call `detect` and `resolve` by name.
 
 Inside `resolve`, a module imports only modules earlier in this order:
 
@@ -206,7 +208,7 @@ The crates are listed above, and these are the entry points into the flow:
   the wrapped cargo command.
 - [`crates/cargo-cgp-driver/src/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/run.rs):
   the driver's entry point, with its flags.
-- [`crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs):
+- [`crates/cargo-cgp-driver/src/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/transform.rs):
   the transform of one diagnostic and the buffering.
 - [`crates/cargo-cgp-driver/src/emitter_context/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs):
   the stage list.
