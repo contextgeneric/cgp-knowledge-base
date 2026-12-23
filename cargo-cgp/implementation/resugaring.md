@@ -56,7 +56,8 @@ So it must do two things that the typed pass need not:
 - **Check that a name stands alone:** without a `DefId`, the list pass would read the `Cons<` at the
   end of `PathCons<` as a list cell. So `find_opening`, in
   [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax),
-  finds a name with its `<` and takes the check as an argument.
+  finds a name with its `<` and takes the check as an argument. The `Symbol!` and `Path!` passes do
+  not ask for it, so they also fold a program's own type whose name ends in `Symbol` or `PathCons`.
 
 rustc also
 [splits a message into styled fragments](post-processing.md#how-the-driver-applies-the-transforms),
@@ -272,8 +273,9 @@ These rules make the match exact:
 - **The list closes on its own terminator,** `Nil` for a product and `Void` for a sum. An open-ended
   or wrongly terminated list stays raw.
 - **A tail cell is the *whole* remaining tail,** with no token after it.
-- **The cell's name stands alone.** Only the text pass needs this rule, so that it does not take the
-  `Cons<` at the end of `PathCons<` for a list cell. The typed pass checks the `DefId`.
+- **The cell's name stands alone.** Only the text pass needs to check this, so that it does not take
+  the `Cons<` at the end of `PathCons<` for a list cell. The typed pass checks the `DefId`, and the
+  syntax-tree pass compares a whole path segment.
 
 Elements are resugared recursively, so a `Sum!` inside a `Product!`, or a `Symbol!` inside an
 element, folds in turn.
