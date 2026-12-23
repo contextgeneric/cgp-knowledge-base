@@ -67,6 +67,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Trait misuse](reshapes/trait-misuse.md): the wrong component half, and a provider impl without its macro.
 - [Undeclared traits](reshapes/undeclared-traits.md): a call of a trait or an inner provider that nothing declares.
 - [Undeclared requirements](reshapes/undeclared-requirements.md): an unimported abstract type, and a component's requirement.
+- [Getters](reshapes/getters.md): a getter whose owned return is not `Copy`.
 
 [Typed root-cause resolution](typed-resolution/README.md):
 
