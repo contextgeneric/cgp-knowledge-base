@@ -30,7 +30,7 @@ These points are easy to break:
 - **Entries are keyed by the marker's full path,** because rustc prints a marker bare when its name
   is unique and qualified when two share it. When the keys a printed name matches stand for
   different traits, the lookup declines, so a note never names the other component's trait
-  ([`same_name_marker_rename`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/same_name_marker_rename.rs)).
+  (`tests/ui/checks/check-trait-failure/resolution/same_name_marker_rename.rs`).
 - **The map is lazy and consulted last, after the message parses as a wiring form,** so the walk
   over every trait never runs for a diagnostic that mentions no wiring, and the emitter needs no "is
   this CGP?" pre-check. Its initializer is a plain `fn` pointer reaching the `TyCtxt` through
@@ -48,8 +48,8 @@ These points are easy to break:
 `self`-less provider methods, the probe frames the failure as a call-syntax mistake, with a "use
 associated function syntax" suggestion that is actively wrong, while the unmet bound sits in a later
 note. `strip_method_probe_advice` drops that suggestion only, so rustc's others stay
-([`generic_consumer_unwritten_arg`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs),
-[`undeclared_trait_on_non_context_parameter`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs)).
+(`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`,
+`tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`).
 
 ### Wiring overflows
 
@@ -58,40 +58,39 @@ walks the consumer obligation at the caret first, a check entry's or a consumer-
 the walk reports how it was cut:
 
 - **A cycle** (`[CGP-E020]`, "the lookup leads back to itself"): an obligation met again among its
-  ancestors
-  ([`use_context_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle.rs),
-  [`use_context_cycle_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_call.rs)).
+  ancestors (`tests/ui/wiring/wiring-cycle/use_context_cycle.rs`,
+  `tests/ui/wiring/wiring-cycle/use_context_cycle_call.rs`).
 - **A lookup that grows** (`[CGP-E021]`): the depth cap reached with no repeat, worded with the
-  first larger requirement
-  ([`divergent_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_wiring.rs),
-  [`divergent_self_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs)).
+  first larger requirement (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`,
+  `tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`).
 
 The emitter then drops the note on the generated `__Check…` trait and rustc's advice to raise the
 recursion limit, which no limit satisfies. Its `help` names the provider that closes or grows the
 loop, but only when a wiring entry chose that provider, so a provider held inside a higher-order
-provider is not named
-([`dispatcher_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/dispatcher_cycle.rs)).
+provider is not named (`tests/ui/wiring/wiring-cycle/dispatcher_cycle.rs`).
 
 **An overflow the walk does not cut keeps rustc's wording,** as does one on a check that carries a
 generic parameter, whose wiring the walk cannot read
-([`generic_check_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/generic_check_cycle.rs)).
-The resolver never takes an `E0275`, because a walk that stops at a bound means that bound's own
-evaluation overflowed, which no root cause states truly
-([`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)).
-An overflow can also follow from an unresolved name, whose `{type error}` makes a lookup overflow
-with no cycle. When the name is a wiring entry's, the emitter drops the overflow as
+(`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). The resolver never takes an `E0275`,
+because a walk that stops at a bound means that bound's own evaluation overflowed, which no root
+cause states truly (`tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`). An
+overflow can also follow from an unresolved name, whose `{type error}` makes a lookup overflow with
+no cycle. When the name is a wiring entry's, the emitter drops the overflow as
 [that entry's consequence](wiring-names.md).
 
 ## Tests
+
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
 - [`tests/error_processing/rewrite/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/rewrite):
   the text rewrite over a hand-built name map, including that the lazy map is not forced when no
   message matches.
-- [`tests/ui/checks/check-trait-failure/generic/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/checks/check-trait-failure/generic):
-  the rewrite's parameters end to end.
-- [`tests/ui/wiring/wiring-cycle/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring/wiring-cycle):
-  the overflows, end to end.
+- `tests/ui/checks/check-trait-failure/generic/`: the rewrite's parameters end to end.
+- `tests/ui/wiring/wiring-cycle/`: the overflows, end to end.
 
 ## Source
+
 - [`component_map.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/component_map.rs)
   and
   [`cargo-cgp-error-processing/src/rewrite/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/rewrite):

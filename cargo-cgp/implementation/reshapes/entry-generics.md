@@ -15,6 +15,7 @@ recognized from the generated items at the caret, by a detector under
 | `CGP-E019` | A wiring entry whose key skips its generic parameters | `E0207` on an entry nothing binds |
 
 These corners need care:
+
 - **`CGP-E019` tells a namespace entry from a registration,** since a `#[default_impl]` copies its
   provider impl's parameters: an entry is the only impl declaring its parameter. An entry bounded by
   a lookup trait on the parameter is a `for` loop's.
@@ -27,8 +28,10 @@ These corners need care:
 
 ## Tests
 
-- [`tests/ui/wiring/unconstrained-generic/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring/unconstrained-generic):
-  the mistakes, end to end.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
+- `tests/ui/wiring/unconstrained-generic/`: the mistakes, end to end.
 
 ## Source
 

@@ -45,7 +45,7 @@ These points need care:
   with an attribute is passed over, since the HIR keeps the attribute without a span. The fix is
   machine-applicable only when one path imports the component into the module, counted through the
   crate's visible modules and the dependencies' public ones
-  ([`component_import_fix`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs)).
+  (`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`).
 - **A provider header is read by its trait, never by the name.** The macro spans the derived key on
   the trait's last segment, so the pass finds the local impl whose trait path ends at the caret and
   takes the component from that provider trait's delegation blanket. A trait that is no provider
@@ -63,22 +63,24 @@ These points need care:
   trait's name unchanged. The attribute is found in the source text above the impl, since the macro
   consumed it and the HIR does not hold it. A key not in scope at the header, by name, inside a
   `use` list, or through a glob, gets `CGP-E041`'s `use` line in the same fix, so the attribute
-  names it bare
-  ([`derived_component_fix`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs)).
-- **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes in one
-  module that insert the same `use` line, for two headers or keys missing one component, therefore
-  overlap, and `cargo fix`, which drops a suggestion that overlaps one it applied, needs a second
-  run for the other.
+  names it bare (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`).
+- **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes in
+  one module that insert the same `use` line, for two headers or keys missing one component,
+  therefore overlap, and `cargo fix`, which drops a suggestion that overlaps one it applied, needs a
+  second run for the other.
 
 **A consumer trait as a key differs in kind** (`[CGP-E040]`). Its `E0782` arises while the compiler
 lowers the impl's header, with a `TyCtxt` in scope, so the emitter recognizes it as it arrives
-([`wiring/unresolved-wiring-name/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring/unresolved-wiring-name)).
+(`tests/ui/wiring/unresolved-wiring-name/`).
 
 ## Tests
+
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
 - [`tests/driver/unresolved_overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unresolved_overflow.rs):
   which overflows count as a wiring entry's consequence.
-- [`tests/ui/wiring/unresolved-wiring-name/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring/unresolved-wiring-name):
-  each position, end to end.
+- `tests/ui/wiring/unresolved-wiring-name/`: each position, end to end.
 
 ## Source
 

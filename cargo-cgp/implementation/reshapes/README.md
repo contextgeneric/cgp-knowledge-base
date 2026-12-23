@@ -45,9 +45,11 @@ and
 
 ## Tests
 
-- [`tests/ui/wiring/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring) and
-  [`tests/ui/lowering/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering):
-  each class the stages recognize, cataloged by the [error classes](../../../cgp/errors/README.md).
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
+- `tests/ui/wiring/` and `tests/ui/lowering/`: each class the stages recognize, cataloged by the
+  [error classes](../../../cgp/errors/README.md).
 
 ## Source
 

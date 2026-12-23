@@ -26,8 +26,8 @@ buffers it untouched. When the `[CGP-E036]` arrives naming an abstract-type comp
 the buffered `E0425` into the `[CGP-E035]` report, and leaves that requirement out, since the import
 satisfies it too. A bare `Error` without such a requirement keeps rustc's suggestion to import
 `std::error::Error`, a known gap
-([`error_alias_in_cgp_fn`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs),
-[`error_alias_in_provider_body`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs)).
+(`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,
+`tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`).
 
 ## Replacing the help on a misspelled `#[use_type]` import
 
@@ -42,13 +42,15 @@ the source writes the name bare, since a path the program qualified itself is re
 stands, so rustc's help is right for it. The type meant is the trait's only associated type, or one
 the name is a slip of. When two traits share the name, the compiler's "defined here" note says
 which. The header stays the compiler's, without a code
-([`lowering/unresolved-imported-type/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/unresolved-imported-type)).
+(`tests/ui/lowering/unresolved-imported-type/`).
 
 ## Tests
 
-- [`tests/ui/lowering/undeclared-dependency/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/undeclared-dependency) and
-  [`tests/ui/lowering/unresolved-imported-type/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/unresolved-imported-type):
-  the classes, end to end.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
+- `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
+  classes, end to end.
 
 ## Source
 

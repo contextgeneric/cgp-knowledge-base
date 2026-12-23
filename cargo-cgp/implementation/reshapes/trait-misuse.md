@@ -12,14 +12,12 @@ leading generic. Naming the consumer trait `CanCalculateArea` there, or a non-CG
 mistake a burst of cryptic errors: `E0425`, `E0107`, `E0186`, `E0207`, and a downstream check
 failure. The reshape rewrites the `E0107`, whose caret sits on the misused name, into `[CGP-E032]`
 or `[CGP-E033]`, and suppresses the rest. An inner-provider bound naming the consumer trait, usually
-through `#[use_provider]`, is the sibling `[CGP-E034]`
-([`lowering/wrong-component-half/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/wrong-component-half)).
+through `#[use_provider]`, is the sibling `[CGP-E034]` (`tests/ui/lowering/wrong-component-half/`).
 An inner-provider bound is one on a type parameter other than `__Context__` whose trait takes
-`__Context__` first after any lifetimes, the shape `#[use_provider]` writes. A `#[uses]` bound sits on the context, so
-a wrong argument count there keeps rustc's error, and an impl without a `#[cgp_impl]` mistake keeps
-its own errors
-([`uses_wrong_arity`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/uses_wrong_arity.rs),
-[`provider_body_error_beside_unrelated_e0107`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/provider_body_error_beside_unrelated_e0107.rs)).
+`__Context__` first after any lifetimes, the shape `#[use_provider]` writes. A `#[uses]` bound sits
+on the context, so a wrong argument count there keeps rustc's error, and an impl without a
+`#[cgp_impl]` mistake keeps its own errors (`tests/ui/pass-through/uses_wrong_arity.rs`,
+`tests/ui/pass-through/provider_body_error_beside_unrelated_e0107.rs`).
 
 **Three structural conditions select the user's impl and exclude every generated one,** which also
 carries `__Context__`: it has the inserted `__Context__`, its `Self` is a concrete local struct or
@@ -65,14 +63,15 @@ local impl of a CGP provider trait the user named, on a struct, enum, or union w
 `IsProviderFor` impl for that marker. It words `[CGP-E039]`, and a failing check of a context wiring
 the provider is dropped as the same mistake. Before the analysis's queue is transformed, a collect
 pass records every such provider, so the check is dropped whether it arrives before or after the
-impl's error
-([`provider_impl_without_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs),
-[`provider_impl_without_macro_wired`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs)).
+impl's error (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs`,
+`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`).
 
 ## Tests
 
-- [`tests/ui/lowering/wrong-component-half/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/wrong-component-half) and
-  [`tests/ui/lowering/provider-impl-without-macro/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/lowering/provider-impl-without-macro):
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
+- `tests/ui/lowering/wrong-component-half/` and `tests/ui/lowering/provider-impl-without-macro/`:
   the classes, end to end.
 
 ## Source
