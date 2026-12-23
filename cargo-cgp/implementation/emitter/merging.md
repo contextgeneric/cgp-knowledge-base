@@ -92,6 +92,8 @@ this document:
   grouping, a merged block's shape, elision across blocks, and a note's place before the `help`s.
 - [`tests/error_processing/dedup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/dedup.rs):
   the ledger's keys.
+- [`tests/error_processing/group.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/group.rs):
+  the groups of failures that share a cause, and the context that keys an ordinary bound.
 - `tests/ui/checks/verbose-cascade/`: one cause at several sites.
 
 ## Source

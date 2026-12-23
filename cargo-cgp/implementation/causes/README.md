@@ -18,9 +18,9 @@ their `help`s:
 
 | Domain | Codes | Causes |
 | --- | --- | --- |
-| [Provider problems](providers.md) | `CGP-E115`, `CGP-E127`, `CGP-E128` | a wired type that does not provide the component |
+| [Provider problems](providers.md) | `CGP-E115`, `CGP-E127`, `CGP-E128` | a wired type that does not provide the component, or a hand-written entry without `IsProviderFor` |
 | [Missing wiring](wiring.md) | `CGP-E113`, `CGP-E114` | an entry that a context or a table lacks |
-| [Unmet bounds](bounds.md) | `CGP-E116`, `CGP-E117`, `CGP-E129` | an ordinary bound, or an associated type of another type |
+| [Unmet bounds](bounds.md) | `CGP-E116`, `CGP-E117`, `CGP-E129` | an ordinary bound, a bound that a type parameter lacks, or an associated type of another type |
 | [Fields](fields.md) | `CGP-E110` to `CGP-E112`, `CGP-E131` | a field that is absent, underived, of another type, or not `Copy` |
 | [Extensible data](data.md) | `CGP-E118` to `CGP-E126` | a builder's or an extractor's state, and a missing data derive |
 | [Dispatched payloads](dispatch.md) | `CGP-E130` | a variant's payload that lacks the dispatched trait |
@@ -110,6 +110,8 @@ The fixtures cited here are under
 this document:
 
 - [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
+- [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
+  the `help`s of each cause, and the facts that two routes to one cause must agree on.
 
 ## Source
 
