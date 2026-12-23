@@ -139,9 +139,10 @@ sub-cause of an earlier one and the ledger keeps both blocks.
 
 ## Where the cache lives
 
-`ResolveCache` sits on `CgpEmitter` beside the core that holds the ledger, created once per driver
-invocation over one crate, so no incremental database can change beneath it. The
-[resolve context](architecture.md#the-resolve-context) built per diagnostic borrows it.
+`ResolveCache` sits in the `EmitterMemory` of the emitter's context, beside the core that holds the
+ledger. It is created once per driver invocation over one crate, so no incremental database can
+change beneath it. The [resolve context](architecture.md#the-resolve-context) built per diagnostic
+borrows it.
 
 **The memo must never hold the `RefCell` borrow across the compute,** in a codebase whose
 [compiler hazards](panic-hazards.md) are about a lock that panics on re-entry. It
@@ -181,4 +182,4 @@ bug. The first two fixtures below each fail when their guard is removed.
   `node.rs` memoizes each node and applies both guards, and `entry.rs` folds the root's result into
   a `Resolved`.
 - [`emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):
-  `CgpEmitter`, which holds the store, and `resolver.rs`, which builds the context.
+  `memory.rs`, which holds the store, and `resolver.rs`, which builds the resolve context.

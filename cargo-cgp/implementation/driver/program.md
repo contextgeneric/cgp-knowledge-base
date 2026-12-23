@@ -160,8 +160,8 @@ this document:
   wrapper-mode stripping, flag injection in each spelling, the info-query skips, `@file` expansion,
   and a thread count kept in each spelling.
 - [`tests/driver/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/run.rs):
-  a non-Unicode argument exits with rustc's error rather than a panic, and a closed stdout ends the
-  driver without a panic or an ICE file.
+  a non-Unicode argument exits with rustc's error rather than a panic, a closed stdout ends the
+  driver without a panic or an ICE file, and an error is printed in each output format.
 - [`tests/driver/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/help.rs):
   the help flags and text.
 

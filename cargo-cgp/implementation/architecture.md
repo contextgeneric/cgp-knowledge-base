@@ -56,19 +56,19 @@ mode adds neither flag, because it stops before analysis.
 
 **Transform** runs in
 [`emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/transform.rs),
-over the driver's `CgpEmitter`, which receives each diagnostic before any inner emitter sees it. A
-diagnostic that arrives during rustc's analysis, where the crate is type-checked, is queued and
-transformed once the analysis ends, with no compiler lock held. One that arrives before or after the
-analysis, such as name resolution's, is transformed as it arrives
+over the emitter's context for the active output format, which receives each diagnostic before any
+inner emitter sees it. A diagnostic that arrives during rustc's analysis, where the crate is
+type-checked, is queued and transformed once the analysis ends, with no compiler lock held. One that
+arrives before or after the analysis, such as name resolution's, is transformed as it arrives
 ([transforming at the end of the analysis](emitter/deferral.md)). It tries a type-level list of
 stages, each a CGP provider that recognizes one class of mistake or its consequence. A stage claims
-the diagnostic, to drop it or to reshape it, or leaves it to the next one
-([Diagnostic reshapes](reshapes/README.md)). A diagnostic no stage claims goes to the
-[typed resolver](typed-resolution/README.md), which replaces a wiring failure with its root-cause
-tree. When the resolver declines, a text rewrite names the traits behind any wiring notes it
-recognizes. Either way the [post-processing chain](post-processing.md) then runs, so in a crate that
-loads CGP a diagnostic the tool did not rewrite still shows the constructs the chain recognizes in
-[their surface spelling](resugaring.md). A rewritten diagnostic that repeats one already reported is
+the diagnostic, to drop it or to reshape it, or leaves it to the next one ([Diagnostic
+reshapes](reshapes/README.md)). A diagnostic no stage claims goes to the [typed
+resolver](typed-resolution/README.md), which replaces a wiring failure with its root-cause tree.
+When the resolver declines, a text rewrite names the traits behind any wiring notes it recognizes.
+Either way the [post-processing chain](post-processing.md) then runs, so in a crate that loads CGP a
+diagnostic the tool did not rewrite still shows the constructs the chain recognizes in [their
+surface spelling](resugaring.md). A rewritten diagnostic that repeats one already reported is
 dropped here, which is why one wiring mistake surfacing at many sites shows once, at its
 `check_components!` entry when it has one ([one order](emitter/order.md)).
 
@@ -100,9 +100,10 @@ the parts above it. These are the top-level modules:
   compiler callbacks, and the names it compares against.
 - **`emitter`:** the stages, the transform, the buffer, the flush, and the containment, generic over
   the context that holds the emitter's state.
-- **`emitter_context`:** that context, `CgpEmitter`, with its wiring, which lists the stages in
-  order, its installation on the compiler session, and the providers of what the emitter asks the
-  compiler.
+- **`emitter_context`:** the contexts, `JsonCgpEmitter` and `HumanCgpEmitter`, one for each output
+  format, with the memory and the wiring that they share. The wiring lists the stages in order. The
+  module also holds their installation on the compiler session and the providers of what the emitter
+  asks the compiler.
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk.
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
@@ -166,9 +167,9 @@ nightly rewords a message, the fix and its test are in one place.
 
 ## The resolve context
 
-`ResolveCtx` carries the compiler handle and a borrow of the
-[dependency cache](cached-dependency-resolution.md) through the anchors and the walk as one value,
-and its lifetimes explain its shape. `CgpEmitter` is built at session setup, before any `TyCtxt`
+`ResolveCtx` carries the compiler handle and a borrow of the [dependency
+cache](cached-dependency-resolution.md) through the anchors and the walk as one value, and its
+lifetimes explain its shape. The emitter's context is built at session setup, before any `TyCtxt`
 exists, so it cannot name `'tcx`. During emission the compiler handle is reachable only through
 `rustc_middle::ty::tls::with_opt`, for a lifetime bounded by that closure, so the borrow checker
 forbids storing it. The state therefore splits in two:
