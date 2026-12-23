@@ -29,7 +29,7 @@ is a hop or a leaf, and a hop's `DepNode` variant carries the names its `CGP-E1x
 from, with generics included. Identity is whole-node equality. So a `Redirect` node holds the
 dispatched key even though its label shows only the route, and two lookups along one route for
 different keys stay distinct rather than merging into a false diamond
-([`redirect_distinct_keys`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/redirect_distinct_keys.rs)):
+(`tests/ui/checks/check-trait-failure/missing-wiring/redirect_distinct_keys.rs`):
 
 ```text
 [CGP-E101] consumer trait impl `CanAssemble` for context `App`
@@ -76,10 +76,9 @@ stay apart, and a lone underived field keeps its single-field wording.
 
 **A path head is a top-level root only if it is no node's child,** and subsumption follows from that
 one rule: in `CanCalculateDensity → … → CanCalculateArea → …`, the shorter path's head is a child
-inside the longer one
-([`density_3`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/verbose-cascade/density_3.rs)).
-If every head is a child, an all-cyclic input the resolver should never emit, every head becomes a
-root, so rendering never yields nothing.
+inside the longer one (`tests/ui/checks/verbose-cascade/density_3.rs`). If every head is a child, an
+all-cyclic input the resolver should never emit, every head becomes a root, so rendering never
+yields nothing.
 
 The renderer walks depth-first from each root in first-seen order into a `DependencyTree`, whose
 box drawing is the `termtree` crate's, the renderer `cargo tree` uses. These rules shape what a
@@ -88,18 +87,17 @@ reader sees:
 - **A node with children is expanded once** and `(*)`-referenced after that, across all the note's
   roots, which also makes the walk terminate on a cycle.
 - **A leaf is drawn in full every time,** since it hides no subtree, so the cause reads the same
-  wherever a chain ends on it
-  ([`parallel_consumers`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/verbose-cascade/parallel_consumers.rs)).
+  wherever a chain ends on it (`tests/ui/checks/verbose-cascade/parallel_consumers.rs`).
 - **Several roots become the branches of one root,** drawn as `├─` and `└─` under a root without a
   label, so the reader sees where each chain starts. A single root renders without the branch
-  ([`parallel_consumers`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/verbose-cascade/parallel_consumers.rs)).
+  (`tests/ui/checks/verbose-cascade/parallel_consumers.rs`).
 - **Every CGP construct is rendered in full,** even a hop repeating its parent's program-sized
   `Code`. Shortening it to `<…>` would hide the type the reader is tracing, and they could not tell
   a repeat from a hop whose parameters differ. A reader who wants it shorter is better served by
   [eliding across blocks](#eliding-across-blocks).
 
 The diamond shows the shared subtree expanded under its first branch
-([`diamond_shared_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs)):
+(`tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs`):
 
 ```text
 [CGP-E101] consumer trait impl `CanTop` for context `App`
@@ -177,6 +175,10 @@ one tree inside another, which is simpler. The
 
 ## Tests
 
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
+this document:
+
 - [`tests/error_processing/graph.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/graph.rs):
   every shape as `insta` inline snapshots, with no compiler, including a within-path repeat, a
   cyclic input, and the cross-block elision.
@@ -186,8 +188,8 @@ one tree inside another, which is simpler. The
   merging underived fields while keeping each path.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
   the note assembly over the graph.
-- [`checks/check-trait-failure/resolution/foreign_getter_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs),
-  and the fixtures cited above: the graph end to end through the compiler.
+- `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`, and the
+  fixtures cited above: the graph end to end through the compiler.
 
 ## Source
 

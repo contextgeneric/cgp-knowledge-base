@@ -47,11 +47,12 @@ rather than a reproduction of your project's own check:
 - **An isolated `target/cgp` directory:** cargo locks a target directory while it builds there, so a
   shared one would make each check wait for your other cargo runs and the editor's, and the reverse.
 
-**The check reports only what the next-generation solver rejects.** A passing `cargo cgp check` is not
-a passing `cargo check`: two namespaces that inherit from each other are rejected by stable `rustc`
-with an `E0275` and compile clean under the tool
-([`namespace_inheritance_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs)).
-Build and test with plain cargo on your own toolchain for that reason.
+**The check reports only what the next-generation solver rejects.** A passing `cargo cgp check` is
+not a passing `cargo check`: two namespaces that inherit from each other are rejected by stable
+`rustc` with an `E0275` and compile clean under the tool
+(`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs` in the
+[UI suite](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui)). Build and test with
+plain cargo on your own toolchain for that reason.
 
 Pass `--target-dir` to choose the check's directory exactly. Otherwise it is the `cgp` subdirectory of
 the project's own target directory, read from `cargo metadata --no-deps` with any forwarded

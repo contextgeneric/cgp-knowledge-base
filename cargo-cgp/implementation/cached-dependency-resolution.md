@@ -88,7 +88,7 @@ Within one root context this check never declines. If a complete subtree of `N` 
 `A`, then `A` reaches `N` and `N` reaches `A`, so `N`'s own walk met the loop and was cut, and a cut
 subtree is never cached. A decline needs the loop's obligation walked under two root contexts:
 `Outer: Linked` is a leaf in `Inner`'s walk, while `Outer`'s own walk descends it
-([`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)).
+(`tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`).
 
 ## The cache key
 
@@ -98,18 +98,16 @@ so it outlives any `TyCtxt`, where the interned `Ty<'tcx>` it summarizes cannot.
 
 **The encoding must identify a `DefId` by its path.** `StableHash` walks the whole structure of a
 type and encodes each `DefId` by its stable path identity, so two same-named types in different
-modules differ
-([`same_name_components`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/same_name_components.rs)).
-A string of the type's name could not be the identity for that reason. A collision is not
-impossible, but it would produce a wrong message on an already-failing build, a risk rustc accepts
-for its own caches.
+modules differ (`tests/ui/checks/check-trait-failure/resolution/same_name_components.rs`). A string
+of the type's name could not be the identity for that reason. A collision is not impossible, but it
+would produce a wrong message on an already-failing build, a risk rustc accepts for its own caches.
 
 **The root context is an input because rendering depends on it.** `label_for` and `classify_leaf`
 compare a node's `Self` against the context: an unmet `DelegateComponent` is a missing wiring only
 when its owner is that context. So the same obligation under another context renders differently and
 must miss. A consumer obligation on another context is re-rooted there, which keys it identically to
 that context's own walk, so the two share an entry
-([`cross_context_node_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/cross_context_node_key.rs)).
+(`tests/ui/checks/check-trait-failure/resolution/cross_context_node_key.rs`).
 
 **The parameter environment is not in the key, which holds only while the walk's environment stays
 empty.** Every solver call uses an empty `ParamEnv`, a constant rather than a hidden input, and a
@@ -158,19 +156,22 @@ checks and releases, computes with no borrow held, then borrows again to insert.
 
 ## Tests
 
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
+this document:
+
 The suite is the primary guard: the cache is pure memoization, so any snapshot change would be a
 bug. The first two fixtures below each fail when their guard is removed.
 
-- [`wiring/wiring-cycle/cycle_cut_rechecked`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_cut_rechecked.rs):
-  the population guard. Within one walk a cut loses no cause, so the fixture checks both components
-  of a cycle, and the second walk must resolve afresh what the first left incomplete.
-- [`wiring/wiring-cycle/cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs):
-  the reuse guard. Its sibling `cross_context_cycle_reuse` merges into one block, so it does not
-  show the splice.
-- [`wiring/wiring-cycle/mutual_cycle_with_cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs):
-  a cycle cut in a walk that still resolves, reporting the missing field down the other branch.
-- [`checks/check-trait-failure/resolution/diamond_shared_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs):
-  an interior hit is output-preserving.
+- `tests/ui/wiring/wiring-cycle/cycle_cut_rechecked.rs`: the population guard. Within one walk a cut
+  loses no cause, so the fixture checks both components of a cycle, and the second walk must resolve
+  afresh what the first left incomplete.
+- `tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`: the reuse guard. Its sibling
+  `cross_context_cycle_reuse` merges into one block, so it does not show the splice.
+- `tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs`: a cycle cut in a walk that still
+  resolves, reporting the missing field down the other branch.
+- `tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs`: an interior hit is
+  output-preserving.
 
 ## Source
 

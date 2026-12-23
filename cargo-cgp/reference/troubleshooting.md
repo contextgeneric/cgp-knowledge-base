@@ -278,9 +278,9 @@ marks `-Zthreads` as replaced by `--jobs-frontend`.
 - **The plain check's order:** plain `cargo check` prints its errors in an order that varies between
   runs, which the blog post lists as a known effect of the parallel front end.
 - **A query cycle's text:** an `E0391` cycle starts from whichever item a thread reached first, in
-  the check's output as in rustc's; the UI suite marks
-  [`fatal_after_buffered_diagnostic`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/robustness/fatal_after_buffered_diagnostic.rs)
-  with `//@varies-under-threads:` for it.
+  the check's output as in rustc's; the
+  [UI suite](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) marks
+  `tests/ui/robustness/fatal_after_buffered_diagnostic.rs` with `//@varies-under-threads:` for it.
 
 **When the problem goes away on one thread, run plain `cargo +<pinned nightly> check` without the
 flags to tell whose bug it is:**

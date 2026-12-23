@@ -1,7 +1,7 @@
 # Hidden root cause
 
-This document catalogs the cases where `cargo-cgp`'s output lacks the root cause of an error, so that no
-downstream processing could recover it. The test is *sufficiency*, not readability, which
+This document catalogs the cases where `cargo-cgp`'s output lacks the root cause of an error, so
+that no downstream processing could recover it. The test is *sufficiency*, not readability, which
 [usability](usability.md) handles. An issue belongs here only when a fixture under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) reproduces it.
 
@@ -13,24 +13,23 @@ error:
 - **A `#[cgp_fn]` trait required by a struct's bound:** building `Holder(app)` for a
   `Holder<T: GetName>`, or one whose `where` clause bounds `T`, keeps rustc's `E0277`. That error
   says that `App` does not implement `GetName`, and it never names the missing `name` field
-  ([`cgp_fn_struct_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs),
-  [`cgp_fn_struct_where_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs)).
+  (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs`).
 - **A `#[cgp_fn]` method on a tuple struct that lacks the named field:**
   `Person(String::new()).greet()` keeps rustc's "no method named `greet`" `E0599`, which names
   neither the field nor the trait's bound
-  ([`tuple_struct_named_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs)).
+  (`tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs`).
 
 Two are `#[cgp_auto_dispatch]` calls:
 
 - **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names
   neither the payload whose future holds an `Rc` nor the `.await`. It also suggests removing the
-  call
-  ([`auto_dispatch_async_future_not_send`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/uncataloged/macro-defects/auto_dispatch_async_future_not_send.rs)).
+  call (`tests/ui/uncataloged/macro-defects/auto_dispatch_async_future_not_send.rs`).
 - **A payload whose own impl fails deeper:** `Labelled<T>` implements the trait only for
   `T: Display`, and the variant holds `Labelled<Opaque>`. The walk stops at the payload's bound,
   `[CGP-E117]`, and does not descend the payload's own impl, so the output loses rustc's
   `Opaque: Display`
-  ([`auto_dispatch_payload_impl_fails_deeper`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs)).
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`).
 
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).
@@ -51,9 +50,9 @@ not compute the real missing leaf bound at all, so no amount of text processing 
 since the leaf was never in the diagnostic. `cargo-cgp` defeats this by injecting
 `-Znext-solver=globally`, which descends to the leaf and even renders CGP's own "add
 `#[derive(HasField)]`" hint. The fixture for that path,
-[`unsatisfied_dependency`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/unsatisfied_dependency.rs),
-demonstrates the recovered cause, and since the typed resolver also presents it as a `[CGP-E001]`
-headline over a `root cause:` note, it has `acceptable` quality rather than `usability`.
+`tests/ui/hidden/unsatisfied-dependency/unsatisfied_dependency.rs`, demonstrates the recovered
+cause, and since the typed resolver also presents it as a `[CGP-E001]` headline over a `root cause:`
+note, it has `acceptable` quality rather than `usability`.
 
 ### Elided field names
 
@@ -61,15 +60,13 @@ This kind is a field name the compiler prints with a character missing, so the n
 back from the diagnostic. When a provider needs a field the context lacks and the context has a
 *near-miss* field, rustc reports the unmet bound through its two-line "similar impl exists" hint
 and, in that hint, diffs the two `HasField` symbols and replaces every generic argument they share
-with `_`. In
-[`base_area_1`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_1.rs)
-a `Rectangle` that has `width` but not `height` makes the two symbols share the character `'h'`, and
-that shared `'h'` is collapsed to `_` in *both* names (`h,e,i,g,_,t` for `height`), so without the
-flag below the field name is absent from the text, not merely encoded. `cargo-cgp` defeats this by
-injecting `--verbose`, which turns off the compiler's matching-argument elision (along with two
-related compressions) so the full `Symbol` always prints. That fixture, too, has `acceptable`
-quality, because the typed resolver reads the field name straight from the `Symbol!` and states it
-plainly.
+with `_`. In `tests/ui/checks/check-trait-failure/fields/base_area_1.rs` a `Rectangle` that has
+`width` but not `height` makes the two symbols share the character `'h'`, and that shared `'h'` is
+collapsed to `_` in *both* names (`h,e,i,g,_,t` for `height`), so without the flag below the field
+name is absent from the text, not merely encoded. `cargo-cgp` defeats this by injecting `--verbose`,
+which turns off the compiler's matching-argument elision (along with two related compressions) so
+the full `Symbol` always prints. That fixture, too, has `acceptable` quality, because the typed
+resolver reads the field name straight from the `Symbol!` and states it plainly.
 
 ## What a new case would look like
 
