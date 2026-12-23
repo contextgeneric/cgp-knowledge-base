@@ -133,8 +133,9 @@ These limits keep the anchor to impls that it can explain:
 `impl CanAddAppRoutes for Box<App>` reaches `App: CanHandleApi<GreetApi>` through
 `Box<App>: CanAddRoute<App, GreetApi>`, so `App` appears only as a type argument.
 `resolve_wrapper_chain` descends the impl's unmet supertrait through each impl's `where` clauses
-until one lands on a CGP consumer on a context, and every ordinary hop becomes a node. A descent
-into unrelated clauses contributes nothing, since only a CGP consumer is reported, and
+until one lands on a CGP consumer on a context, and every ordinary hop becomes a node, outermost
+first (`tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_route_hops.rs`). A descent into
+unrelated clauses contributes nothing, since only a CGP consumer is reported, and
 `MAX_WRAPPER_DEPTH` bounds it.
 
 The descent must re-evaluate each obligation and read predicates **un-normalized**. The direct
@@ -143,9 +144,10 @@ consumer is reached through the base trait of a projection clause: `Ctx::Respons
 broken `CanHandleApi`. Normalizing would lose that base. Because `Self` here is a foreign wrapper,
 the class sentence names it without the `context` qualifier (`subject_is_context` is false).
 
-**A wrapper whose supertraits fail for different causes gets one block with each cause.** Both impl
-anchors go through every unmet supertrait and merge what they find, so the note lists each cause and
-its tree branches below the wrapper
+**A wrapper whose supertraits fail for different causes gets one block with each cause.** On a
+context, the anchor walks each unmet supertrait that is a CGP consumer or a blanket trait. On a
+foreign type, it descends each unmet supertrait. Either way it merges what it finds, so the note
+lists each cause and its tree branches below the wrapper
 (`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_two_failing_supertraits.rs`,
 `tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_failing_supertraits.rs`).
 

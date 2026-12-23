@@ -3,8 +3,8 @@
 The tree beneath a `root cause:` note comes from folding the resolver's per-cause paths into one
 rustc-free **dependency graph** and rendering it `cargo tree`-style. The resolver emits a flat path
 of structured nodes for each way it reaches a cause. This layer merges the nodes several paths
-share, and marks with `(*)` a subtree already drawn. It is a pure function over owned data, so every
-shape is unit-tested without a compiler.
+share, and marks with `(*)` a subtree already drawn. It reads only owned data and its context's
+wording of a leaf, so every shape is unit-tested without a compiler.
 
 **The nodes and the graph name no concrete root cause.** They are types over a context's
 `HasLeafType`, and the graph asks that context for the sentence and the code of each leaf. The

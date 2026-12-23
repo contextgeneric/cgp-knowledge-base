@@ -181,10 +181,14 @@ forbids storing it. The state therefore splits in two:
 
 Reusing the cache across closures is sound because one crate's compilation has one `GlobalCtxt`, so
 every entry yields a handle to the same compiler state, and the cache's keys are compiler-free and
-its values owned. `ResolveCtx` is also the context on which the resolver
-[merges causes](dependency-graph-rendering.md#one-cause-per-distinct-leaf), so it wires the leaf
-type and the reconciling of two routes. A step that never reads the cache, such as a detector, takes
-the `TyCtxt` alone.
+its values owned.
+
+`ResolveCtx` is also the context on which the resolver
+[merges causes](dependency-graph-rendering.md#one-cause-per-distinct-leaf). It wires the leaf type
+and what the resolver asks about a cause: the reconciling of two routes, whether the cause is a type
+without the required impl, and the omission of a builder step from its `help`.
+
+A step that never reads the cache, such as a detector, takes the `TyCtxt` alone.
 
 ## Comparison with Clippy
 
