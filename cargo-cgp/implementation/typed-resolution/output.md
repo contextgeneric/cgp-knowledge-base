@@ -161,8 +161,7 @@ The fixtures cited here are under
   and
   [`tree.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/tree.rs):
   the graph and the renderer.
-- [The parent document's catalog](overview.md#tests): the fixture groups end to
-  end.
+- [The resolver's fixture directories](overview.md#tests), end to end.
 
 ## Source
 

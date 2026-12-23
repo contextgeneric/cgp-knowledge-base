@@ -1,12 +1,11 @@
 # Typed resolution: anchoring the starting obligation
 
 An anchor recovers from a failing diagnostic the **real trait obligation** that seeds the
-[walk](walk.md): a consumer obligation `Ctx: ConsumerTrait<Params…>`, or the
-provider obligation a `#[check_providers]` entry or a provider's own method call asserts. Thirteen
-anchors read thirteen failure shapes, tried in the order the
-[table below](#the-order-of-the-anchors) gives, and the
-first that succeeds wins. This document covers the eight that match spans; the other five re-read
-the call and have [their own document](call-site.md).
+[walk](walk.md): a consumer obligation `Ctx: ConsumerTrait<Params…>`, or the provider obligation a
+`#[check_providers]` entry or a provider's own method call asserts. Thirteen anchors each read one
+failure shape, in [a fixed order](#the-order-of-the-anchors). This document covers that order and
+the eight anchors that match spans. The other five re-read the call and have
+[their own document](call-site.md).
 
 Two rules protect the anchors from a false result. An anchor that chooses among candidates seeds
 only an obligation that does not hold, so an unrelated bound cannot produce a chain. And an anchor
@@ -15,8 +14,8 @@ points a secondary label or a note at any code the failure passed through.
 
 ## The order of the anchors
 
-The anchors are tried in this order and the first success wins, so the order is
-behavior. A blank gate takes any candidate:
+The anchors are tried in this order and the first success wins, so the order is behavior. A blank
+gate takes any candidate:
 
 | Anchor | The failure it reads | Gate |
 | --- | --- | --- |
@@ -36,16 +35,15 @@ behavior. A blank gate takes any candidate:
 
 The check, impl, and wrapper anchors come first because each recovers a more exact obligation than
 re-reading the call. The call-site anchor comes next, ahead of the two use-site anchors, because a
-call names the obligation its expression needs. The use-site anchors take the context from the spans
-and guess the obligation instead. The by-component anchor re-checks every component the context
-wires, so it can name an entry that fails on its own. The by-blanket-trait gate keeps a method call
-leading with the trait the programmer invoked, and keeps a declined generic consumer from latching
-onto a transitive trait.
+call names the obligation its expression needs. [The use-site anchors](#the-use-site-anchors) guess
+the obligation instead. The by-blanket-trait anchor takes only an `E0277`. A method call then leads
+with the trait the programmer invoked, and a declined generic consumer is not read as the failure of
+a transitive trait.
 
 ## The check anchors
 
-**A `check_components!` entry is matched by span, so its own text is never read.** The entry expands to
-`impl __CheckRectangle<AreaCalculatorComponent, ()> for Rectangle {}`, and the macro re-spans the
+**A `check_components!` entry is matched by span, so its own text is never read.** The entry expands
+to `impl __CheckRectangle<AreaCalculatorComponent, ()> for Rectangle {}`, and the macro re-spans the
 impl's `Self` type onto the entry the user wrote. So `resolve_check_failure` picks the check impl
 whose `Self` span equals the caret. It reads the impl's `CanUseComponent<Marker, Params>` assertion
 only to learn which component the entry names, then maps the marker to its consumer trait and walks
@@ -57,28 +55,28 @@ lifted into `Life<'a>`. So the parameter count decides whether a tuple is one tu
 or several to spread, and a lifetime takes its region back out of the lift. Trusting the shape would
 hand the solver a malformed obligation, and a `Life<'a>` type where a region belongs aborts the
 compiler. Any mismatch declines
-([`lifetime_component`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/lifetime_component.rs),
-[`tuple_param_component`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/tuple_param_component.rs)).
+(`tests/ui/checks/check-trait-failure/generic/lifetime_component.rs`,
+`tests/ui/checks/check-trait-failure/generic/tuple_param_component.rs`).
 
 **A `#[check_providers]` entry seeds the provider it lists, whatever the context wires.** Its check
 impl has the provider as `Self` and `IsProviderFor<Component, Context, Params>` as the check trait's
 supertrait. A component's own provider trait carries `IsProviderFor` too, so a check trait is told
 apart by that supertrait's component being one of the trait's own parameters. The result is the
 provider class `[CGP-E002]`, and its tree starts at the listed layer
-([`check_providers_layer`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/higher-order-provider-layer/check_providers_layer.rs),
-[`check_providers_unwired_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs)).
-One attribute over several components generates impls whose errors share a caret, so the caret alone
-cannot tell them apart: their spans differ only in syntax context, which the compiler reuses when it
-does not compile incrementally. The anchor therefore reads the diagnostic's own message for the
-`IsProviderFor<Component, …>` bound it names and takes that entry's impl; a caret that carries one
+(`tests/ui/checks/higher-order-provider-layer/check_providers_layer.rs`,
+`tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs`). One attribute
+over several components generates impls whose errors share a caret. Their spans differ only in
+syntax context, which the compiler reuses when it does not compile incrementally, so the caret alone
+cannot tell them apart. The anchor therefore reads the diagnostic's own message for the
+`IsProviderFor<Component, …>` bound it names, and takes that entry's impl. A caret that carries one
 entry falls back to the first entry that resolves
-([`check_providers_two_components`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_two_components.rs)).
+(`tests/ui/checks/check-trait-failure/providers/check_providers_two_components.rs`).
 
 ## The impl anchors
 
 **A failure inside a hand-written impl is recovered from the impl.** A wrapper trait that adds a
 bound the component cannot express is the common case
-([`manual_supertrait_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/manual_supertrait_impl.rs)):
+(`tests/ui/hidden/unsatisfied-dependency/manual_supertrait_impl.rs`):
 
 ```rust
 pub trait CanCalculateAreaChecked<Shape>: CanCalculateArea<Shape> {
@@ -98,41 +96,40 @@ that is a CGP consumer or a [blanket trait](recognizers.md#blanket-traits), with
 parameter intact. A plain supertrait such as `Send` is left alone. This also reshapes the idiom for
 asserting that a `#[cgp_fn]` trait holds, `pub trait CheckFormatName: FormatName {}` with
 `impl CheckFormatName for App {}`, in place of rustc's misleading note about `#[derive(HasField)]`
-([`cgp_fn_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/cgp_fn_missing_field.rs)).
+(`tests/ui/checks/check-trait-failure/fields/cgp_fn_missing_field.rs`).
 
 **The impl counts only when the caret is about it,** or an unrelated error would be replaced by the
 CGP tree and then de-duplicated away. `is_about_impl` accepts a primary span outside every method
-body, or one inside a body on a call to a method the impl's trait or a supertrait declares, which is
-the forwarding call that fails because the supertrait does. An error strictly inside that call's
-argument keeps its own diagnostic
-([`unrelated_error_in_wrapper_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/unrelated_error_in_wrapper_impl.rs),
-[`unrelated_error_in_forwarding_argument`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/unrelated_error_in_forwarding_argument.rs)).
+body. It also accepts one inside a body, on a call to a method that the impl's trait or a supertrait
+declares. Such a call forwards to the supertrait, and fails because the supertrait does. An error
+strictly inside that call's argument keeps its own diagnostic
+(`tests/ui/hidden/unsatisfied-dependency/unrelated_error_in_wrapper_impl.rs`,
+`tests/ui/hidden/unsatisfied-dependency/unrelated_error_in_forwarding_argument.rs`).
 
 **A bound of the impl's own `where` clause reads as itself.** The compiler reports a concrete bound
 that fails (`where Inner: CanCompute` on a provider) at the bound, and it can fail for its own cause
 beside the impl's supertrait. So before the supertrait recovery, the anchor walks an unmet CGP
 consumer bound on a context at the caret, which de-duplicates into that context's own check
-([`wrapper_impl_with_failing_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs)).
-A bound on a plain Rust trait keeps rustc's diagnostic
-([`impl_bound_on_plain_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/impl_bound_on_plain_trait.rs)).
+(`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs`). A bound on a plain
+Rust trait keeps rustc's diagnostic (`tests/ui/pass-through/impl_bound_on_plain_trait.rs`).
 
 **The tree is headed by the impl's own trait,** so it points at the code the programmer wrote. A
 wrapper that is itself a CGP consumer takes `[CGP-E001]`, and a plain one takes `[CGP-E003]`. A
-wrapper is a distinct trait from its supertrait, so its error is no re-report of the check for that
-supertrait; when the two share a root cause, they [coalesce at flush](output.md).
+wrapper is a distinct trait from its supertrait, so its error does not repeat the check for that
+supertrait. When the two share a root cause, they [coalesce at the flush](../emitter/merging.md).
 
-These limits keep the anchor honest:
+These limits keep the anchor to impls that it can explain:
 
 - **Only an impl on a context gets the supertrait recovery:** a local struct or enum, or a foreign
   type that carries its own wiring (`is_context_adt`,
-  [`foreign_context_wrapper_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs)).
-- **A provider-trait impl is skipped,** because its only supertrait is `IsProviderFor`, and routing
-  through it would leak `__Context__` into the tree.
+  `tests/ui/hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs`).
+- **A provider-trait impl is skipped,** because its only supertrait is `IsProviderFor`. Routing
+  through it would print `__Context__` in the tree.
 - **A check impl is skipped,** because it is the check anchor's, and heading a tree with it would
   present the generated `__CanUseApp` as a trait the programmer wrote.
 
 **A wrapper on a foreign type descends to the context.** In
-[`foreign_wrapper_chain`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/duplication/foreign_wrapper_chain.rs),
+`tests/ui/checks/check-trait-failure/duplication/foreign_wrapper_chain.rs`,
 `impl CanAddAppRoutes for Box<App>` reaches `App: CanHandleApi<GreetApi>` through
 `Box<App>: CanAddRoute<App, GreetApi>`, so `App` appears only as a type argument.
 `resolve_wrapper_chain` descends the impl's unmet supertrait through each impl's `where` clauses
@@ -149,15 +146,15 @@ the class sentence names it without the `context` qualifier (`subject_is_context
 ## The use-site anchors
 
 **The use-site anchors run after the call-site anchor.** The [call-site anchor](call-site.md) reads
-the obligation from the failing call itself whenever the expression typer types its receiver. A
-use-site anchor takes the context from the spans and guesses the obligation instead, so it can name
-a failure that the call does not need. In
-[`raiser_with_context_unwired_beside_partial_raiser`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs),
-the by-component anchor would re-check the `open` entry
-`@ErrorRaiserComponent.ParseIntError: DebugError`. That entry fails on its own, because
-`DebugError` needs a `String` raiser. The call needs the missing raiser with a context instead. The
-use-site anchors keep the failures that the typer cannot read, such as a call on a field access
-([`field_access_receiver_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs)).
+the obligation from the failing call itself whenever [the expression typer](expression-typer.md)
+types its receiver. A use-site anchor takes the context from the spans and guesses the obligation
+instead, so it can name a failure that the call does not need. In
+`tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs`, the
+by-component anchor would re-check the `open` entry
+`@ErrorRaiserComponent.ParseIntError: DebugError`. That entry fails on its own, because `DebugError`
+needs a `String` raiser. The call needs the missing raiser with a context instead. The use-site
+anchors keep the failures that the typer cannot read, such as a call on a field access
+(`tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs`).
 
 **By wired component, the context comes from the diagnostic's spans.** CGP wiring is lazy, so a
 broken dependency often surfaces at a call, as an `E0599` with no check impl behind it. rustc's
@@ -171,53 +168,49 @@ Three corners matter here:
 
 - **The candidates exclude what only looks like a context.** A provider struct is never one, nor a
   component marker, whose definition sits under the macro attribute rustc's notes point at
-  ([`getter_unwired_call`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/getter_unwired_call.rs)),
-  nor a struct whose generics a span lands on, since `Holder<T: Trait>` only passes the requirement
-  on.
+  (`tests/ui/hidden/unsatisfied-dependency/getter_unwired_call.rs`), nor a struct whose generics a
+  span lands on, since `Holder<T: Trait>` only passes the requirement on.
 - **A cause several components reach is named once and keeps every route,** so each consumer the
-  header lists has a chain
-  ([`use_site_shared_cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/use_site_shared_cause.rs)).
+  header lists has a chain (`tests/ui/hidden/unsatisfied-dependency/use_site_shared_cause.rs`).
 - **A wiring key is one of several shapes, and most are not re-checkable.** A bare marker of a
   component without type parameters maps to `Ctx: Consumer`. A two-segment `open` path yields
   `Ctx: Consumer<Value>`, with the value the context really wired
-  ([`open_dispatch_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/open_dispatch_use_site.rs)).
-  The rest are skipped, because each would assert something nothing in the program asks for: a
-  generic component's bare marker (`CanRaiseError<()>`,
-  [`question_mark_after_failed_handle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/question_mark_after_failed_handle.rs)),
-  a bare marker that is also `open`-dispatched, a longer path, a catch-all whose value holds a type
+  (`tests/ui/hidden/unsatisfied-dependency/open_dispatch_use_site.rs`). The rest are skipped,
+  because each would assert something nothing in the program asks for: a generic component's bare
+  marker (`CanRaiseError<()>`,
+  `tests/ui/checks/check-trait-failure/handlers/question_mark_after_failed_handle.rs`), a bare
+  marker that is also `open`-dispatched, a longer path, a catch-all whose value holds a type
   parameter, and the `__Key__` a namespace join writes.
 
 **By consumer trait, the anchor reaches a namespace-joined context.** A join gives the context only
 a blanket `DelegateComponent<__Key__>`, so the previous anchor finds no target. An `E0599` note such
 as `` `CanGreet` defines an item `greet` `` puts a span on the trait, so `resolve_use_site_consumer`
-seeds `Ctx: CanGreet` directly, and the solver resolves the delegate through the namespace when the
-walk normalizes it
-([`namespace_join_use_site`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/namespace_join_use_site.rs)).
-It takes only a local consumer whose one generic is `Self`, since a use site does not carry a
-component's parameters. It also reaches a supertrait bound in a trait definition
-([`use-type/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/checks/check-trait-failure/use-type)).
+seeds `Ctx: CanGreet` directly. The solver then resolves the delegate through the namespace when the
+walk normalizes it (`tests/ui/hidden/unsatisfied-dependency/namespace_join_use_site.rs`). It takes
+only a local consumer whose one generic is `Self`, since a use site does not carry a component's
+parameters. It also reaches a supertrait bound in a trait definition
+(`tests/ui/checks/check-trait-failure/use-type/`).
 
 **By blanket trait, the anchor reads a local blanket trait required as a bound elsewhere,** an
 `E0277` with no method call to read. rustc puts its "not implemented for `App`" span on the
 `#[derive(HasField)]` attribute, outside the struct's item span, so the context comes from the
-failing expression too, read off its binding (`contexts_at_spans`). The expressions at the spans
-are tried innermost first, since an expression around the failing value, such as `Holder(app)` for
+failing expression too, read off its binding (`contexts_at_spans`). The expressions at the spans are
+tried innermost first, since an expression around the failing value, such as `Holder(app)` for
 `struct Holder<T: CanGreet>`, only passes the requirement on
-([`consumer_struct_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs)).
-The result takes `[CGP-E003]`, or `[CGP-E051]` for a builder step.
-It is gated to `E0277` and tried after the call anchors: a method call belongs to the call-site
-anchor, and a generic consumer whose parameter is unrecoverable must stay declined rather than latch
-onto a transitive trait
-([`generic_consumer_unwritten_arg`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs)).
-A struct's bound with no expression to read keeps rustc's diagnostic
-([`cgp_fn_struct_bound_in_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs)).
+(`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). The result takes `[CGP-E003]`,
+or `[CGP-E051]` for a builder step. It is gated to `E0277` and tried after the call anchors: a
+method call belongs to the call-site anchor, and a generic consumer whose parameter is unrecoverable
+must stay declined rather than be read as the failure of a transitive trait
+(`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`). A struct's bound
+with no expression to read keeps rustc's diagnostic
+(`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`).
 
 **A builder step called through its trait path comes first.** Such a call names both the step's
 trait and its source function's trait in its spans, and the step's blanket impl requires the
 source's trait. The anchor therefore tries a builder step's trait before the other traits. A step
-runs on its call's value, so its contexts come from the expressions first. The structs
-whose definitions a note or help points at, such as the builder's target, come after them
-([`builder_step_before_its_field_qualified`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs)).
+runs on its call's value, so its contexts come from the expressions first. The structs whose
+definitions a note or help points at, such as the builder's target, come after them
+(`tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs`).
 
 ## The forwarding-entry anchor
 
@@ -225,28 +218,29 @@ A `Key -> Table` entry lowers to
 `impl DelegateComponent<Key> for Context where Table: DelegateComponent<Key>`, with the bound
 spanned onto the entry's `->`. So when the table lacks the key, the compiler reports that bound
 before any check or call uses the entry. `resolve_forwarding_entry` finds the local entry whose
-forwarding bound lies inside the caret and seeds the consumer obligation it wires, so the walk ends
-at the table's missing entry, as a check of the component does
-([`direct_delegation_missing_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs)).
-A later report of the same failure de-duplicates against it.
+forwarding bound lies inside the caret, and seeds the consumer obligation it wires. The walk then
+ends at the table's missing entry, as a check of the component does
+(`tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs`). A later
+report of the same failure de-duplicates against it.
 
 It takes only an error whose caret holds the bound
-([`unrelated_error_beside_forwarding_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/unrelated_error_beside_forwarding_entry.rs)).
+(`tests/ui/checks/check-trait-failure/missing-wiring/unrelated_error_beside_forwarding_entry.rs`).
 It declines an entry on a generic context or for a component with type parameters, whose obligation
 needs values the entry does not name
-([`generic_component_forwarding_missing_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/generic_component_forwarding_missing_key.rs)).
+(`tests/ui/checks/check-trait-failure/missing-wiring/generic_component_forwarding_missing_key.rs`).
 
 ## Further reading
 
-- [Typed root-cause resolution](overview.md): the pipeline overview, the anchor
-  order, and the boundaries.
+- [Typed root-cause resolution](overview.md): the pipeline overview, and the boundaries.
 - [The call-site anchor](call-site.md): the fifth anchor, and the eighth to eleventh.
 - [Walking to the root cause](walk.md): the descent every seed feeds.
 
 ## Tests
 
-- [The parent document's catalog](overview.md#tests): the fixture groups that pin
-  the anchors.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
+- [The resolver's fixture directories](overview.md#tests), which pin the anchors.
 - [`tests/driver/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/anchors.rs):
   the list's order and gates, and the data-call entry's acceptance.
 
@@ -258,5 +252,3 @@ needs values the entry does not name
   one file per anchor, except `use_site_consumer.rs`, which holds the by-consumer anchor and the
   by-blanket-trait one, with `seed.rs` building the obligations and `spans.rs` finding the items a
   diagnostic's spans land on.
-- [`resolve/walk/leaves/entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/walk/leaves/entry.rs):
-  `class_for`, the class of a walked seed.

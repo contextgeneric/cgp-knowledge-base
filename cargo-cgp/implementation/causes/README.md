@@ -5,7 +5,8 @@ A root cause is a terminal unmet bound, which ends a branch of the
 a bound is dropped, and how a cause reads in the tree
 [the emitter emits](../typed-resolution/output.md). Two rules hold for every cause:
 
-- **A program's names are never trusted.** CGP's traits are recognized by their shape, or by `DefId`
+- **A program's names are never trusted.**
+  [CGP's traits are recognized](../typed-resolution/recognizers.md) by their shape, or by `DefId`
   when anchored to the crate that defines them. A lookalike is therefore never misread.
 - **A `help` that names a specific adapter or component is confirmed against the program,** never
   guessed. An obligation that holds an unknown gets none.
@@ -104,7 +105,7 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [The resolver's fixture groups](../typed-resolution/overview.md#tests), which pin the leaves.
+- [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
 
 ## Source
 

@@ -856,7 +856,8 @@ it stale.
 - [typed-resolution/overview.md](cargo-cgp/implementation/typed-resolution/overview.md) — the
   pipeline overview for resolving a check failure's root cause by asking the trait solver.
 - [typed-resolution/anchors.md](cargo-cgp/implementation/typed-resolution/anchors.md) — the
-  span-matching anchors that recover the obligation the walk starts from.
+  order of the thirteen anchors, and the span-matching ones that recover the obligation the walk
+  starts from.
 - [typed-resolution/call-site.md](cargo-cgp/implementation/typed-resolution/call-site.md) — the
   HIR re-reads of the failing call expression, the fifth and the eighth to eleventh of the thirteen
   anchors: a call on a context, a call through a `#[cgp_auto_dispatch]` trait, a call to an
@@ -866,9 +867,10 @@ it stale.
   an expression is typed without `tcx.typeck`, how a call's arguments fix its callee's
   parameters, and the placeholders that stand for the unknown ones.
 - [typed-resolution/recognizers.md](cargo-cgp/implementation/typed-resolution/recognizers.md) — how a
-  component's traits, a blanket trait, a builder step, and a dispatch walk are told from lookalikes.
+  component's traits, a blanket trait, a builder step, a dispatch walk, a namespace, and a context
+  are told from lookalikes.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
-  terminal unmet bound.
+  terminal unmet bound, and the class that a walk gives its diagnostic.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how
   each hop is labeled, and the rules on every `help`.
 - [causes/providers.md](cargo-cgp/implementation/causes/providers.md) — a wired type that is not a provider or

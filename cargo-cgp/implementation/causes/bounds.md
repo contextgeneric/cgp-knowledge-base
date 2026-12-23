@@ -15,7 +15,7 @@ query covers a `UseType<T>` wiring and a hand-written impl alike. The `abstract 
 all three things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, because it
 offers `UseType<T>` as the fix.
 
-[The call-site anchor](../typed-resolution/call-site.md#what-the-call-still-knows) reports an
+[The call-site anchor](../typed-resolution/call-site.md#the-receiver-and-the-candidate-traits) reports an
 unbounded type parameter, `[CGP-E129]`, without a walk.
 
 An ordinary bound under `UseDyn<Tag>`'s impl, whose trait has an impl for `AsDyn`, is the field's

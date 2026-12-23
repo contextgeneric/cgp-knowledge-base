@@ -20,12 +20,12 @@ is dropped before recursion (`is_workaround_plumbing`).
 
 Causes come out in the order the program wrote the clauses, which takes work to recover. The
 compiler moves each associated-type constraint (the `Value = u64` of
-`HasField<Symbol!("f"), Value = u64>`) to the front by swapping, which scrambles the trait clauses,
-and source positions cannot help, because every bound a getter or `#[implicit]` argument generates
-carries the macro's call site. `written_order` gives each constrained trait clause its constraint's
-place. The order is exact for an impl with no constraint and for one where every bound has one. An
-impl mixing the two (a `#[uses]` bound beside implicit arguments) lists its constrained bounds
-first.
+`HasField<Symbol!("f"), Value = u64>`) to the front by swapping, which changes the order of the
+trait clauses. Source positions cannot restore it, because every bound a getter or `#[implicit]`
+argument generates carries the macro's call site. `written_order` gives each constrained trait
+clause its constraint's place. The order is exact for an impl with no constraint and for one where
+every bound has one. An impl mixing the two (a `#[uses]` bound beside implicit arguments) lists its
+constrained bounds first.
 
 ## Finding the impl that satisfies an obligation
 
@@ -33,22 +33,21 @@ Three rules matter past a flat wiring:
 
 - **A concrete-`Self` impl is preferred over a blanket.** A provider obligation unifies with both
   the provider's own impl and the delegation blanket `impl<P: DelegateComponent> Trait<…> for P`,
-  and only the first leads to the cause; the blanket leads to a `DelegateComponent` dead-end. The
-  blanket is used only when it is the sole match, as for an obligation whose `Self` is the context.
+  and only the first leads to the cause. The blanket leads to a `DelegateComponent` bound that names
+  none. The blanket is used only when it is the sole match, as for an obligation whose `Self` is the
+  context.
 - **An impl the type can never use is skipped.** Such an impl has an unmet clause on a data trait
   that only a derive implements, and that derive cannot give the obligation's `Self` the trait. A
   struct, for example, can never gain `HasExtractorRef`, since only an enum's
   `#[derive(ExtractField)]` implements it. The obligation then ends as the leaf
-  ([`auto_dispatch_trait_required_of_struct_context`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_trait_required_of_struct_context.rs)).
-  At the walk's root, the seed is that leaf. The walk then finds no cause, and rustc's diagnostic
-  stays
-  ([`auto_dispatch_payload_passed_to_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs)).
-  A clause the type can still gain, such as `HasFields` on an enum without `#[derive(CgpData)]`,
-  keeps the impl and its derive help
-  ([`auto_dispatch_missing_derive`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs)).
-  A data operation keeps its own impl, because its data traits name what the value lacks. `upcast`
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_trait_required_of_struct_context.rs`). At
+  the walk's root, the seed is that leaf. The walk then finds no cause, and rustc's diagnostic stays
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs`). A
+  clause the type can still gain, such as `HasFields` on an enum without `#[derive(CgpData)]`, keeps
+  the impl and its derive help (`tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs`). A
+  data operation keeps its own impl, because its data traits name what the value lacks. `upcast`
   from `Option<u64>`, for example, names the missing `HasExtractor` and `HasFields`
-  ([`derive_help_kinds`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/derive_help_kinds.rs)).
+  (`tests/ui/data/extensible-data/derive_help_kinds.rs`).
 - **The impl's satisfiable clauses are solved first.** A parameter fixed only by an associated-type
   clause (a record deserializer's `Builder`, pinned by
   `Record: HasOptionalBuilder<Builder = Builder>`) stays a free variable after the trait ref
@@ -67,11 +66,11 @@ reads `Handler<Ctx, Code, _>`. Dropping it would discard every root cause past t
 The walk handles this in two steps:
 
 - **Recover:** `resolve_fixed_projections` re-normalizes each stalled projection with the
-  placeholders turned back into inference variables, which makes the blocking bound deferrable
-  rather than false. An output type a provider declares independently of its input then comes out
-  concrete, and the later stage's bound becomes the reported cause
-  ([`cascade_later_stage_input`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cascade_later_stage_input.rs)).
-  The result is kept only when fully concrete, so an output that depends on the input falls through.
+  placeholders turned back into inference variables. The blocking bound is then deferrable rather
+  than false. An output type a provider declares independently of its input then comes out concrete,
+  and the later stage's bound becomes the reported cause
+  (`tests/ui/hidden/unsatisfied-dependency/cascade_later_stage_input.rs`). The result is kept only
+  when fully concrete, so an output that depends on the input falls through.
 - **Fold:** otherwise each stray inference variable becomes a rigid placeholder and the walk
   descends anyway, reaching the stage's context-side needs. The placeholder-leaf filter then keeps a
   leaf that depends on the unknown (`_: Send`) from being reported.
@@ -95,8 +94,8 @@ target's wiring. The lookup yields a provider-trait obligation on the target, wi
 as its context, and `is_forwarded_to_target` recognizes it. The walk continues that obligation with
 the target as its context. The target's missing entry then reads as missing wiring on the target,
 rather than the target as "not a provider". The forwarding hop drops out as routing
-([`builder_step_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_missing_wiring.rs),
-[`extractor_consumer_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs)).
+(`tests/ui/data/extensible-data/builder_step_missing_wiring.rs`,
+`tests/ui/data/extensible-data/extractor_consumer_missing_wiring.rs`).
 
 ## Which obligations the walk follows
 
@@ -111,59 +110,57 @@ Two foreign bounds are followed anyway, because they reach the context only deep
 
 - **A getter or blanket trait on a non-context type whose impl depends on the context**, such as
   `LoginRequest: HasCredential<App>` in
-  [`foreign_getter_missing_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs).
-  The walk follows only context-side dependencies
-  (`is_context_side`), so the real cause surfaces instead of the opaque bound as a second cause.
-  This also skips the getter's `HasField` clause on the request, which a plain descent would
-  misreport as a missing field. A provider step for another context is not followed, nor is a data
-  trait on the foreign type: a `#[cgp_auto_dispatch]` payload lacking its own impl stops at
-  `Square: HasArea`, the [`[CGP-E130]` leaf](../causes/dispatch.md), rather than descending
-  the trait's blanket impl into extractor bounds a plain struct cannot meet
-  ([`auto_dispatch_missing_variant_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs)).
+  `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`. The walk
+  follows only context-side dependencies (`is_context_side`), so the real cause surfaces instead of
+  the opaque bound as a second cause. This also skips the getter's `HasField` clause on the request,
+  which a plain descent would misreport as a missing field. A provider step for another context is
+  not followed, nor is a data trait on the foreign type: a `#[cgp_auto_dispatch]` payload lacking
+  its own impl stops at `Square: HasArea`, the [`[CGP-E130]` leaf](../causes/dispatch.md), rather
+  than descending the trait's blanket impl into extractor bounds a plain struct cannot meet
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`).
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the
   `f64: Eq` guarantee, since a foreign leaf's impl dependency is a different trait.
 
 ## Descending a dispatch walk
 
-The walk descends every step of a [dispatch walk](recognizers.md#dispatch-walks), as it descends a provider-trait impl.
-`#[derive_dispatch]` and `#[cgp_auto_dispatch]` reach each variant through a hidden walk trait,
-whose `Either` impl tries one variant and whose `Void` impl ends the list. A step's `Self` is the
-variant list, not the context, so without this rule the walk would stop at the step as a foreign
-bound and drop the variant's own requirement:
+The walk descends every step of a [dispatch walk](recognizers.md#dispatch-walks), as it descends a
+provider-trait impl. `#[derive_dispatch]` and `#[cgp_auto_dispatch]` reach each variant through a
+hidden walk trait, whose `Either` impl tries one variant and whose `Void` impl ends the list. A
+step's `Self` is the variant list, not the context. Without this rule the walk would stop at the
+step as a foreign bound and drop the variant's own requirement:
 
 - **The descent:** a step's unmet clauses are the next step and the variant's own bound. The next
   step is list plumbing, which the tree drops, and the variant's bound is followed. Under
   `#[derive_dispatch]`, that bound is the inner provider for the payload, which re-roots at a
   payload that is a context. Under `#[cgp_auto_dispatch]`, it is the payload's own impl of the
   trait, which is a leaf when it is missing.
-- **The hop:** the step reads
-  ``[CGP-E105] the dispatch of `area` to the variant `Square` ``, with the variant decoded from the
-  step's `Field` tag. A step whose trait clauses all hold carries the failure in an associated
-  type, so its projection leaf takes the same hop
-  ([`dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs)).
+- **The hop:** the step reads ``[CGP-E105] the dispatch of `area` to the variant `Square` ``, with
+  the variant decoded from the step's `Field` tag. A step whose trait clauses all hold carries the
+  failure in an associated type, so its projection leaf takes the same hop
+  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs`).
 
 A fieldless variant's payload is `Nil`. Every hop renders a standalone `Nil` as the `Product![]` a
 program writes, so the walk rewrites that marker as `Nil` in each hop below a step to a fieldless
 variant. The walk also names the variant on a missing redirect path that ends in `Nil`, for that
 leaf's `help`. The rewrite runs at the step, on the hops' rendered text, so the cache keeps each
 subtree as it rendered
-([`dispatch_fieldless_variant_unwired`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs),
-[`dispatch_fieldless_variant_provider_missing_entry`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_provider_missing_entry.rs)).
+(`tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs`,
+`tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_provider_missing_entry.rs`).
 
 A payload context whose provider lacks a field then ends at the field
-([`dispatch_payload_context_missing_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_payload_context_missing_field.rs)),
-and a payload without the consumer trait at the payload's missing wiring
-([`dispatch_receiver_payload_impl_missing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs)).
+(`tests/ui/checks/check-trait-failure/dispatch/dispatch_payload_context_missing_field.rs`), and a
+payload without the consumer trait at the payload's missing wiring
+(`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs`).
 
 ## An impl whose trait clauses all hold
 
 An unmet obligation whose impl's trait clauses all hold is failing on an associated type.
-`Self: Trait<Assoc = T>` desugars into two predicates and the walk follows only the trait half, so
-the resolver searches the impl for an unmet projection (`projection_mismatch`) and ends the branch
-there. A `HasField` value is the field-type mismatch; any other is the
-[abstract-type mismatch](../causes/bounds.md). `HasField` wins when an
-impl carries both, because its leaf names a field to fix.
+`Self: Trait<Assoc = T>` desugars into two predicates, and the walk follows only the trait half. The
+resolver therefore searches the impl for an unmet projection (`projection_mismatch`) and ends the
+branch there. A `HasField` value is the [field-type mismatch](../causes/fields.md), and any other is
+the [abstract-type mismatch](../causes/bounds.md). `HasField` wins when an impl carries both,
+because its leaf names a field to fix.
 
 This search prefers the concrete impl too, since the delegation blanket carries no projection. A
 blanket is deferred, not skipped: a getter trait's only impl is a blanket, and it carries the
@@ -174,34 +171,36 @@ cause, the
 ## A provider whose header names the consumer trait
 
 A provider whose `#[cgp_impl]` header names the consumer trait (`[CGP-E032]`) has no provider-trait
-impl, so it would end at the not-a-provider leaf, which is only the header's consequence. But its
-impl still states what it needs, and a need that fails outlives the header fix. So
+impl. It would therefore end at the not-a-provider leaf, which is only the header's consequence. But
+its impl still states what it needs, and a need that fails outlives the header fix. So
 `misdirected_impl_clauses` reads that impl's clauses with the obligation's context in place of
 `__Context__`, when the provider is local, has no provider-trait impl, and has exactly one such impl
 with no other type parameter. The walk then reports the cause the program gives once the header is
 fixed, and the emitter keeps it beside the `[CGP-E032]`. When every clause holds, the emitter drops
-the not-a-provider leaf.
-[`consumer_trait_in_provider_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl.rs)
+the not-a-provider leaf. `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl.rs`
 and its siblings pin a missing field, a call with no check, a wrong field type, and the header
 alone.
 
 ## The class of a walk
 
-The by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-call anchors take
-their walk's class from one function, `class_for`, which reads the seed's trait and its `Self`. A
-data operation heads the block as `[CGP-E050]`, and a consumer trait as `[CGP-E001]`. A builder
-step heads it as `[CGP-E051]`.
-A consumer trait called on a builder
-stays `[CGP-E001]`. A program's own trait with a `BuildField` bound lacks a marker, so it stays
-`[CGP-E003]`
-([`hand_written_build_field_trait_field_set`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs)).
-Any other trait, such as a blanket trait, heads it as `[CGP-E003]`. A data operation's `Self`, or
-another trait's, is named as a context only when it carries wiring. The impl-site and
-wrapper-chain anchors choose a class from the trait of the impl they start at instead.
+**`class_for` decides the class that heads a walk's diagnostic, from the seed's trait.** The
+by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-call anchors call it:
+
+| The seed's trait | Class |
+| --- | --- |
+| A data operation | `[CGP-E050]` |
+| [A builder step](recognizers.md#builder-steps) | `[CGP-E051]` |
+| A consumer trait | `[CGP-E001]` |
+| Any other trait, such as a blanket trait | `[CGP-E003]` |
+
+A consumer trait called on a builder stays `[CGP-E001]`. A program's own trait with a `BuildField`
+bound is no builder step, so it stays `[CGP-E003]`. The `Self` of a consumer trait is always named
+as a context, and any other trait's only when it carries wiring. The impl-site and wrapper-chain
+anchors choose a class from the trait of the impl they start at instead.
 
 ## Crossing inference contexts
 
-A stray variable from one `InferCtxt` panics another, so these rules are not optional
+A stray variable from one `InferCtxt` panics another, so the walk must keep these rules
 ([hazard](../rustc-diagnostic-internals.md#contaminating-one-inference-context-with-anothers-variables)):
 
 - **No `SelectionContext`.** It asserts against the next-generation solver, so the walk unifies with
@@ -219,43 +218,41 @@ A stray variable from one `InferCtxt` panics another, so these rules are not opt
 
 The walk does not descend an obligation holding a `{type error}`. Such a type unifies with anything,
 so following it could only invent a cause or a loop, and the earlier error is the one to fix
-([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)).
+(`tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs`).
 
 Two guards bound the descent. A **cycle guard** stops a branch when an obligation reappears among
 its ancestors. `MAX_DEPTH` is the backstop for a *divergent* wiring whose obligations grow without
-repeating
-([`divergent_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_wiring.rs)).
-Do not lower the cap casually: one logical hop expands to several frames, so a deeply nested data
-type reaches its cause tens of frames down. Do not raise it casually either: the solver runs at
-every frame, so the cap bounds a divergent wiring's work.
+repeating (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`). Do not lower the cap casually: one
+logical hop expands to several frames, so a deeply nested data type reaches its cause tens of frames
+down. Do not raise it casually either: the solver runs at every frame, so the cap bounds a divergent
+wiring's work.
 
 Each cut records why it stopped (`SubResult.cut`), and the driver words an `E0275` wiring overflow
-from that reason
-([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)); an
-overflow whose walk is not cut keeps rustc's wording. These points are worth attention:
+from that reason ([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)). An overflow
+whose walk is not cut keeps rustc's wording. These points are worth attention:
 
 - A provider step is named only when a wiring entry chose that provider, so a provider inside a
   higher-order provider is never named.
 - A lookup can grow in its `Self` type (`Vec<u32>: CanShow`, then `Vec<Vec<u32>>: CanShow`), which
-  reaches the cap through re-rooting
-  ([`divergent_self_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs)).
+  reaches the cap through re-rooting (`tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`).
 - Where two branches are cut differently the cycle wins, since it explains the failure more exactly
-  ([`cycle_beside_growing_lookup`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs)).
+  (`tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs`).
 
 The guards also decide what may be cached: a subtree they cut is never stored, as
 [Cached dependency resolution](../cached-dependency-resolution.md) explains.
 
 ## Further reading
 
-- [Typed root-cause resolution](overview.md): the pipeline overview and the
-  tests and source catalogs.
+- [Typed root-cause resolution](overview.md): the pipeline overview, with the tests and source.
 - [rustc diagnostic internals](../rustc-diagnostic-internals.md): the panic hazards behind the
   inference-context rules.
 
 ## Tests
 
-- [The parent document's catalog](overview.md#tests): the fixture groups that pin
-  the walk.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
+
+- [The resolver's fixture directories](overview.md#tests), which pin the walk.
 
 ## Source
 
@@ -263,7 +260,5 @@ The guards also decide what may be cached: a subtree they cut is never stored, a
   the recursion, and what it walks into.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
   the solver queries the walk and the classifiers share.
-- [`resolve/query/cgp_item/dispatch_walk.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item/dispatch_walk.rs):
-  the dispatch walk's recognition and its step's variant; `dispatch_hop` and `dispatch_step_hop` in
-  [`resolve/label/predicate_label.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/predicate_label.rs)
-  word its hop.
+- [`resolve/label/predicate_label.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/predicate_label.rs):
+  the wording of each hop, a dispatch walk's step included.

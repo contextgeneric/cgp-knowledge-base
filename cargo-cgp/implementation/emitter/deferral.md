@@ -24,7 +24,8 @@ or reports such an error, the wrapper does so in the [canonical order](order.md)
 still usable. It then resumes the fatal error, or returns for `full_analysis` to raise one. A crate
 that type-checks keeps queueing through the passes after the query, and the `after_analysis`
 callback transforms the queue once they return. Any other unwind out of the query is a crash, which
-the panic hook has already handled. The wrapper resumes that unwind at once.
+the panic hook has already handled. The wrapper resumes that unwind at once. Clippy's late passes
+meet the same limit, so they run only on code that type-checks.
 
 ## Batches
 
