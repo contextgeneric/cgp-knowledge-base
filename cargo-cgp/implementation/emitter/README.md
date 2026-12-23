@@ -30,10 +30,10 @@ The rest of its work has a document for each subject:
 
 - [`src/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter):
   `install.rs` and `cgp_emitter.rs` for the wrapper and its orchestration, `deferred.rs` for the
-  queue of the analysis's diagnostics, `order.rs` for the canonical order, `stage/` and `pipeline/`
-  for the stages, `flush/` for the rendering, `containment.rs`, `fallback.rs`, `output.rs`, and
-  `registry.rs` for panics, `repeats.rs` for repeated errors, `buffer.rs` for the diagnostics held
-  until the flush, and `edit/` for the `DiagInner` edits, with the rustc phrasings they key on in
-  the rustc-free
+  queue of the analysis's diagnostics, `order.rs` for the canonical order, `stage/`, `pipeline/`,
+  and `wiring.rs` for the stages and their order, `flush/` for the rendering, `containment.rs`,
+  `fallback.rs`, `output.rs`, and `registry.rs` for panics, `repeats.rs` for repeated errors,
+  `buffer.rs` for the diagnostics held until the flush, and `edit/` for the `DiagInner` edits, with
+  the rustc phrasings they key on in the rustc-free
   [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs)
   module.

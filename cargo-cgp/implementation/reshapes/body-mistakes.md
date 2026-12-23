@@ -1,12 +1,12 @@
 # Body mistakes
 
-The `magic_body` stage rewords four mistakes in a body that `#[handle_error]` or `#[handle_log]`
-rewrites, `[CGP-E080]` to `[CGP-E083]`. Such a body is lowered by its host, `#[cgp_fn]`,
-`#[cgp_impl]`, or `#[cgp_module]`, into an impl over the generated `__Context__`. rustc's error for
-a mistake there therefore names that parameter or the abstract `Error`, never the magic method or
-macro that fixes it. The stage runs before
-[the `?` cascade stage](../emitter/dropped-suggestions.md#question-mark-cascades), so a
-`?` in such a body is reworded rather than dropped.
+Four stages, one for each mistake, reword the mistakes in a body that `#[handle_error]` or
+`#[handle_log]` rewrites, `[CGP-E080]` to `[CGP-E083]`. Such a body is lowered by its host,
+`#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`, into an impl over the generated `__Context__`.
+rustc's error for a mistake there therefore names that parameter or the abstract `Error`, never the
+magic method or macro that fixes it. The stages run before
+[the `?` cascade stage](../emitter/dropped-suggestions.md#question-mark-cascades), so a `?` in such
+a body is reworded rather than dropped.
 
 Each signal is routed by its code and message, and its detector confirms it structurally. The
 rustc-free `body_mistake` then chooses the code from the signal, whether the caret sits in a host's
@@ -22,7 +22,7 @@ impl, and whether the signal's confirmation holds:
 A host's impl is one that [`is_cgp_definition_impl`](undeclared-traits.md) recognizes, a
 `#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl therefore keeps
 rustc's error (`tests/ui/pass-through/raw_provider_question_mark_on_foreign_error.rs`,
-`tests/ui/pass-through/raw_provider_untyped_raise.rs`). The stage cannot tell which companion
+`tests/ui/pass-through/raw_provider_untyped_raise.rs`). A stage cannot tell which companion
 attribute rewrote an impl, so the helps are worded to hold whether or not the body carries the
 attribute. The `[CGP-E080]` help names `.raise_error()?` as a magic method of `#[handle_error]`, and
 the `[CGP-E083]` help names `#[handle_log]`'s macros.

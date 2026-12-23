@@ -57,21 +57,20 @@ mode adds neither flag, because it stops before analysis.
 **Transform** runs in
 [`CgpEmitter`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs),
 which receives each diagnostic before any inner emitter sees it. A diagnostic that arrives during
-rustc's analysis, where the crate is type-checked, is queued and transformed once the analysis
-ends, with no compiler lock held. One that arrives before or after the analysis, such as name
+rustc's analysis, where the crate is type-checked, is queued and transformed once the analysis ends,
+with no compiler lock held. One that arrives before or after the analysis, such as name
 resolution's, is transformed as it arrives
-([transforming at the end of the analysis](emitter/deferral.md)).
-It tries an ordered list of stages, each recognizing one class of mistake or its consequence. A
-stage claims the diagnostic, to drop it or to reshape it, or leaves it to the next one
+([transforming at the end of the analysis](emitter/deferral.md)). It tries a type-level list of
+stages, each a CGP provider that recognizes one class of mistake or its consequence. A stage claims
+the diagnostic, to drop it or to reshape it, or leaves it to the next one
 ([Diagnostic reshapes](reshapes/README.md)). A diagnostic no stage claims goes to the
 [typed resolver](typed-resolution/README.md), which replaces a wiring failure with its root-cause
-tree. When the resolver declines, a text rewrite names the traits behind any wiring
-notes it recognizes. Either way the [post-processing chain](post-processing.md) then runs, so in a
-crate that loads CGP a diagnostic the tool did not rewrite still shows the constructs the chain
-recognizes in [their surface spelling](resugaring.md). A rewritten diagnostic that repeats one already
-reported is dropped here, which is why one wiring mistake surfacing at many sites shows once, at its
-`check_components!` entry when it has one
-([one order](emitter/order.md)).
+tree. When the resolver declines, a text rewrite names the traits behind any wiring notes it
+recognizes. Either way the [post-processing chain](post-processing.md) then runs, so in a crate that
+loads CGP a diagnostic the tool did not rewrite still shows the constructs the chain recognizes in
+[their surface spelling](resugaring.md). A rewritten diagnostic that repeats one already reported is
+dropped here, which is why one wiring mistake surfacing at many sites shows once, at its
+`check_components!` entry when it has one ([one order](emitter/order.md)).
 
 The name-resolution errors of a wiring entry are the exception to reshaping them as they arrive.
 They arrive before the compiler can read the entries they sit in, so the emitter buffers them as
@@ -99,7 +98,7 @@ the parts above it. These are the top-level modules:
 
 - **`args`, `callbacks`, `run`, `help`, `version`, `config`:** the program: its arguments, the
   compiler callbacks, and the names it compares against.
-- **`emitter`:** the stages, the buffer, the flush, and the containment.
+- **`emitter`:** the stages and their wiring, the buffer, the flush, and the containment.
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk.
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
@@ -200,7 +199,9 @@ The crates are listed above, and these are the entry points into the flow:
 - [`crates/cargo-cgp-driver/src/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/run.rs):
   the driver's entry point, with its flags.
 - [`crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs):
-  the stage list and the buffering.
+  the transform of one diagnostic and the buffering.
+- [`crates/cargo-cgp-driver/src/emitter/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/wiring.rs):
+  the stage list.
 - [`crates/cargo-cgp-driver/src/emitter/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/deferred.rs):
   the queue of the analysis's diagnostics and the code that transforms it.
 - [`crates/cargo-cgp-driver/src/emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):

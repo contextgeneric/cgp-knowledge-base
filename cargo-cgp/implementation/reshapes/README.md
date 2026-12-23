@@ -23,12 +23,28 @@ Three rules hold across the reshapes, and a new one should keep them:
 
 ## The stages
 
-Each stage recognizes one class and returns an `Option<Claim<Reshape>>`. `None` leaves the
-diagnostic to the next stage, `Claim::Drop` drops it, and `Claim::Take` reshapes it. The first claim
-decides, so the order is part of the behaviour. A detector whose class can restate a mistake
-reported elsewhere returns the same type over its model. The stages run in this order, from
-`transform_with` in
-[`cgp_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/cgp_emitter.rs):
+Each stage recognizes one class, or drops the consequences of one, and returns an
+`Option<Claim<Reshape>>`. `None` leaves the diagnostic to the next stage, `Claim::Drop` drops it,
+and `Claim::Take` reshapes it. The first claim decides, so the order is part of the behaviour. A
+detector whose class can restate a mistake reported elsewhere returns the same type over its model.
+
+**A stage is a CGP provider.** It implements the `Stage` component, and the emitter's wiring in
+[`wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/wiring.rs)
+gives `FirstTake` a type-level list of them in the order they run. These rules hold for a stage:
+
+- **It has no state.** What it remembers between diagnostics is a field of the emitter, behind an
+  accessor trait, so two stages can share it. The drop of a macro-less provider's consequences reads
+  what the report of such a provider records.
+- **It may collect first.** `collect_stage` runs over the analysis's queue before any of it is
+  transformed, for every stage in the list's order. A stage uses it when a consequence can arrive
+  before its cause.
+- **It gates before it queries.** The code and the message admit the diagnostic before the stage
+  asks the compiler anything, by the rule above on when an error arrives.
+- **It edits the buffer through `CanEditBuffer`,** which locks the output for one edit. A stage runs
+  its queries before the edit, never inside it.
+
+The first stage only records the span of a variant that a derive rejected, for
+[the resolver's drop](rejected-derives.md). The others run in this order:
 
 1. A misused `#[cgp_impl]`, then a provider header's component key without its parameters, then a
    provider trait named in `#[uses]`:
@@ -65,15 +81,20 @@ and
 - [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui):
   each class's document names the directories that hold its fixtures, and the
   [error classes](../../../cgp/errors/README.md) catalog most of them.
+- [`tests/driver/stages.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/stages.rs):
+  `FirstTake` over lists of stages of the test's own.
 - [`tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
   the wording of each class, without a compiler.
 
 ## Source
 
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
-  the stages, one module each.
+  the stages, one module for each subject.
 - [`emitter/pipeline/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/pipeline):
-  the `Reshape` and `apply_reshape`.
+  the `Stage` component and `FirstTake`, the components a stage reads a diagnostic and edits the
+  buffer through, the `Reshape`, and `apply_reshape`.
+- [`emitter/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/wiring.rs):
+  the list of the stages.
 - [`claim.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs):
   `Claim`.
 - [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect):
