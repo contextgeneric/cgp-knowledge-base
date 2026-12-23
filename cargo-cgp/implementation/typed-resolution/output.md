@@ -5,7 +5,8 @@ note, and the fix `help`s. The wording is decided in the rustc-free crate from t
 and only applied by the emitter. The functions that state a cause run on the emitter's context,
 which [gives each cause its sentence](../causes/README.md#the-leaf-shapes).
 [The anchors](anchors.md) and [the walk](walk.md) find the causes, and
-[the root causes](../causes/README.md) give each one's lead and `help`. [error-code.md](../../error-code.md) catalogs every code with its example.
+[the root causes](../causes/README.md) give each one's lead and `help`.
+[error-code.md](../../error-code.md) catalogs every code with its example.
 
 ## The coded headline
 
