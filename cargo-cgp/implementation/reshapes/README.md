@@ -38,8 +38,9 @@ gives `FirstTake` a type-level list of them in the order they run. These rules h
 - **It may collect first.** `collect_stage` runs over the analysis's queue before any of it is
   transformed, for every stage in the list's order. A stage uses it when a consequence can arrive
   before its cause.
-- **It gates before it queries.** The code and the message admit the diagnostic before the stage
-  asks the compiler anything, by the rule above on when an error arrives.
+- **It gates before it queries.** The code, and the message where the code alone admits too much,
+  admit the diagnostic before the stage asks the compiler anything, by the rule above on when an
+  error arrives.
 - **It edits the buffer through `CanEditBuffer`,** which locks the output for one edit. A stage runs
   its queries before the edit, never inside it.
 
@@ -65,9 +66,10 @@ The first stage only records the span of a variant that a derive rejected, for
 8. [A mistake in a rewritten body](body-mistakes.md), then a
    [`?`-operator cascade](../emitter/dropped-suggestions.md#question-mark-cascades), then
    a later report of a provider impl written without its macro.
-9. The [typed resolver](../typed-resolution/overview.md), whose resolution drops
-   [the follow-on of a rejected derive](rejected-derives.md), then the
-   [text rewrite](text-rewrite.md#component-markers).
+
+A diagnostic that no stage claims goes to the [typed resolver](../typed-resolution/overview.md). A
+resolution that only restates [a rejected derive](rejected-derives.md) is dropped. When the resolver
+declines, the [text rewrite](text-rewrite.md#component-markers) runs.
 
 Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:

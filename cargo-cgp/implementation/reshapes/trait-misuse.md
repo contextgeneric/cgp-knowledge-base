@@ -36,8 +36,8 @@ span connects one to the mistake, so a typo of the program's own in that body is
 appears once the header is fixed. An `E0308` must also name the generated `__Context__`, so a plain
 type error in the body stays
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_mismatch.rs`). The
-stage runs before every other one, so it also drops an error in that impl that a later stage would
-reword, such as the `E0308` of a wrong `.wrap_error()`
+stage is the first that claims a diagnostic, so it also drops an error in that impl that a later
+stage would reword, such as the `E0308` of a wrong `.wrap_error()`
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`). A
 downstream check re-report is dropped when its leaf is the offending provider. A requirement of that
 impl that fails on its own resolves to its own cause and stays

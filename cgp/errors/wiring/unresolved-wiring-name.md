@@ -371,6 +371,9 @@ These fixtures pin the class, one group per shape:
   renamed imports with and without the key imported, and a parameterized key with and without the
   header's argument; its JSON pins `[CGP-E070]`'s fix, which imports a key not in scope and is
   maybe correct for an argument the header does not write.
+- [`wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs):
+  a parameterized key under a provider attribute inside `cfg_attr`; `[CGP-E070]` names the attribute
+  to write in a plain `help`, without a fix.
 - [`wiring/unresolved-wiring-name/provider_header_renamed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_renamed_key.rs):
   a header for a component whose `name:` renames its key; `[CGP-E070]`.
 - [`wiring/unresolved-wiring-name/parameterized_name_default_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/parameterized_name_default_component.rs):

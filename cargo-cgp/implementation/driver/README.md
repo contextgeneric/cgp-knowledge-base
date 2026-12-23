@@ -9,5 +9,5 @@ diagnostics.
   access, and the comparison with Clippy.
 - [The injected flags](flags.md): the trait solver, `--verbose`, and the thread count.
 
-The [typed resolver](../typed-resolution/README.md), the emitter's last stage, has its own
-directory.
+The [typed resolver](../typed-resolution/README.md), which takes the diagnostics that no stage of
+the emitter claims, has its own directory.

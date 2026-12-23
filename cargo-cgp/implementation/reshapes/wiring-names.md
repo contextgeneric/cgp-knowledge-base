@@ -65,6 +65,11 @@ These points need care:
   consumed it and the HIR does not hold it. A key that is not in scope at the header, by name,
   inside a `use` list, or through a glob, gets `CGP-E041`'s `use` line in the same fix. The
   attribute then names it bare (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`).
+  Where the search finds no provider attribute, as for one inside `cfg_attr`, the attribute is a
+  plain `help`
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). The search
+  reads the whole file above the impl. For such an impl, it therefore takes a provider attribute of
+  an earlier impl, or one spelled in a comment, and the fix edits the wrong place.
 - **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes in
   one module therefore overlap when they insert the same `use` line, for two headers or keys missing
   one component. `cargo fix` drops a suggestion that overlaps one it applied, so it needs a second
