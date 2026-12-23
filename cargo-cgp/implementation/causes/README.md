@@ -91,12 +91,12 @@ Some causes carry no `help`. The headline of a mismatched field or variant alrea
 types, and an extractor's state names the variants to handle. An ordinary bound, apart from a
 `UseDyn` field's, and a provider for other arguments have no single entry to name.
 
-Four leaves gain a `help` from the hop above them:
-[a core provider without its attribute](providers.md#helps),
-[a `UseDyn` field's value](bounds.md#helps),
+Several `help`s read a fact from the hop above the leaf, such as those of
+[a type that is not a provider](providers.md#helps), [a `UseDyn` field's value](bounds.md#helps),
 [a dispatched variant's associated type](dispatch.md#helps), and
-[a fieldless variant's missing `Nil` entry](wiring.md#helps). Each of these `help`s stays only when
-every route to the cause names the same fact.
+[a fieldless variant's missing `Nil` entry](wiring.md#helps). Several routes can reach one cause.
+`reconcile_fix` then keeps a fact that a `help` rests on, a near miss or a builder's steps included,
+only when every route gives the same one.
 
 ## Tests
 
