@@ -37,18 +37,33 @@ domain in the table above has a module of such structs. The domain also has an e
 causes, such as `WiringLeaf`, whose variants have the same names, so it widens into `Leaf`. The
 classifiers return a `Leaf` directly.
 
-**Each struct is worded by a provider of its own.** `CanDescribeCause` gives a cause its sentence
-and its code, and `DescribeMissingWiring` provides both for `MissingWiring`. The component carries
-[`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a `Leaf` is worded
-through the provider of the struct it holds. `SharedWordings` wires every provider, and both emitter
-contexts delegate to it. Beside its struct and its variants, a new cause therefore needs a provider
-and a line in that table. Without the line, the contexts' `check_components!` fails with an error
-that names the struct.
+**Each question about a cause is a component, with a provider for the cause's struct.** Each
+component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a
+`Leaf` is answered for by the provider of the struct it holds. These are the questions:
 
-**The facts that only a `help` reads are not part of what identifies a cause.** `Leaf::identity`
+| Component | What it asks |
+| --- | --- |
+| `CanDescribeCause` | the cause's sentence and its code |
+| `CanHelpCause` | its `help`s, and how a headline states it together with others |
+| `CanClearFix` | clearing the facts that only a `help` reads |
+| `CanReconcileCause` | folding those facts from two routes to the cause |
+| `CanOmitStep` | leaving a builder step out of an unset field's `help` |
+| `CanNameFieldlessVariant` | naming the fieldless variant whose `Nil` entry is missing |
+| `CanRecognizeUnimplementedProvider` | whether the cause is that a given type is no provider |
+| `CanRecognizeDataState` | whether the cause is a state of extensible data |
+
+`SharedWordings` wires the providers, and the emitter's contexts and the resolver's each delegate to
+it the components they ask. Where a question does not concern a cause, the table names a shared
+provider, such as `LeaveUnchanged`, `AnswerNo`, or `NoHelp`. Beside its struct and its variants, a
+new cause therefore needs a line for each component in that table. Without one, the
+`check_components!` of a context that asks the question fails with an error that names the struct.
+
+**The facts that only a `help` reads are not part of what identifies a cause.** `cause_identity`
 gives a leaf without them, and two leaves are the same cause when their identities are equal.
-Elsewhere the facts compare like any other field, so a test of a leaf checks them too. `clear_fix`
-names every kind of leaf, so a new one has to say which of its fields are such facts.
+Elsewhere the facts compare like any other field, so a test of a leaf checks them too. Each kind of
+cause keeps its facts in one field. The table names that field for `ResetField`, which clears it.
+Nothing checks that a kind wired to `LeaveUnchanged` has no such field, so a new kind with facts
+also joins the list in `clear_fix.rs`.
 
 ## Labels
 
@@ -88,8 +103,8 @@ none.** A resolved block ends with a `help` for each fix, after the note. The fi
 one owner merge into one `help` with no cap: the fields one struct lacks, the derive it needs, the
 components one context does not wire, the entries one table lacks, the data derives one type needs,
 and the payloads of one enum that lack a dispatched trait. Every other fix is worded whole.
-`fix_help_messages` builds them in the order the causes are listed, for the per-block plan and for
-the emitter's coalesced block alike, so a merged block carries the same fixes.
+`merge_helps` merges them in the order the causes are listed, for the per-block plan and for the
+emitter's coalesced block alike, so a merged block carries the same fixes.
 
 These premises hold in every domain:
 
@@ -120,8 +135,10 @@ Several `help`s read a fact from the hop above the leaf, such as those of
 [a type that is not a provider](providers.md#helps), [a `UseDyn` field's value](bounds.md#helps),
 [a dispatched variant's associated type](dispatch.md#helps), and
 [a fieldless variant's missing `Nil` entry](wiring.md#helps). Several routes can reach one cause.
-`reconcile_fix` then keeps a fact that a `help` rests on, a near miss or a builder's steps included,
-only when every route gives the same one.
+`CanReconcileCause` then keeps a fact that a `help` rests on, a near miss or a builder's steps
+included, only when every route gives the same one. `KeepAgreedField` does so for a cause whose one
+fact names a fix. A cause with several facts, or with one that only confirms a fix, has a provider
+of its own.
 
 ## Tests
 
@@ -132,6 +149,9 @@ this document:
 - [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
 - [`tests/error_processing/clear_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/clear_fix.rs):
   what a leaf's identity drops and keeps, for each kind that carries facts for a `help`.
+- [`tests/error_processing/leaf_operations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/leaf_operations.rs):
+  each question over every kind of cause: the kinds that an operation leaves alone, the kinds that
+  answer yes, and the facts that a merge of two routes keeps.
 - [`tests/error_processing/domain_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/domain_leaves.rs):
   the domains' enums, which together hold every variant of `Leaf`.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
@@ -142,12 +162,19 @@ this document:
 
 - [`diagnosis/leaf/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf):
   `Leaf`, the struct of each cause in a module for its domain, and the decisions over facts.
-- [`diagnosis/describe/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/describe):
-  the provider that words each cause, in a module for its domain.
+- [`diagnosis/cause/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/cause):
+  the components over a cause, and the providers that several kinds share.
+- [`diagnosis/describe/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/describe),
+  [`help/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/help),
+  [`reconcile/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/reconcile),
+  and
+  [`answer/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/answer):
+  the providers of each cause, in a module for its domain: its wording, its `help`s, the merge of
+  two routes to it, and its answers to the narrower questions.
 - [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):
   the table that wires them.
 - [`diagnosis/wording/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/wording):
-  the `help`s of each cause, and the groups of helps and headlines with their wordings.
+  the merging of `help`s, and the groups of helps and headlines with their wordings.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
   the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the
   compiler reads behind the `DelegateComponent` facts.

@@ -184,9 +184,11 @@ method named" (`tests/ui/data/extensible-data/finalize_build_premature.rs`), and
 one variant left rejects the tag as an `E0308`
 (`tests/ui/data/extensible-data/extract_field_twice.rs`). Both are reported while the body is
 type-checked, so the solver may run. An `E0308` is taken only when every cause is a field or variant
-state, since it is otherwise a plain type error. The "no method named" shape is told apart from the
-method-bounds `E0599`, which the same probe builds, by its translatable message's arguments. The
-result is headed `[CGP-E050]`, and the value is named plainly unless it carries wiring.
+state, since it is otherwise a plain type error
+(`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`). The "no method named" shape
+is told apart from the method-bounds `E0599`, which the same probe builds, by its translatable
+message's arguments. The result is headed `[CGP-E050]`, and the value is named plainly unless it
+carries wiring.
 
 ## Calls to a provider's own method
 
