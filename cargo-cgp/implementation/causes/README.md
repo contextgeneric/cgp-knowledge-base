@@ -34,15 +34,16 @@ ordinary bound on a foreign type is itself the cause.
 
 Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
 domain in the table above has a module of such structs. The domain also has an enum of its own
-causes, such as `WiringLeaf`, whose variants have the same names, so it widens into `Leaf`.
+causes, such as `WiringLeaf`, whose variants have the same names, so it widens into `Leaf`. The
+classifiers return a `Leaf` directly.
 
 **Each struct is worded by a provider of its own.** `CanDescribeCause` gives a cause its sentence
 and its code, and `DescribeMissingWiring` provides both for `MissingWiring`. The component carries
 [`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a `Leaf` is worded
 through the provider of the struct it holds. `SharedWordings` wires every provider, and both emitter
-contexts delegate to it. A new cause therefore needs a struct, a variant in `Leaf` and in its
-domain's enum, a provider, and a line in that table. Without the line, the contexts'
-`check_components!` fails with an error that names the struct.
+contexts delegate to it. Beside its struct and its variants, a new cause therefore needs a provider
+and a line in that table. Without the line, the contexts' `check_components!` fails with an error
+that names the struct.
 
 **The facts that only a `help` reads are not part of what identifies a cause.** `Leaf::identity`
 gives a leaf without them, and two leaves are the same cause when their identities are equal.
