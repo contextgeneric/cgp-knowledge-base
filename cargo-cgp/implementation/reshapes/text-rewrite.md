@@ -29,13 +29,15 @@ These points are easy to break:
 
 - **Entries are keyed by the marker's full path,** because rustc prints a marker bare when its name
   is unique and qualified when two share it. When the keys a printed name matches stand for
-  different traits, the lookup declines, so a note never names the other component's trait
-  (`tests/ui/checks/check-trait-failure/resolution/same_name_marker_rename.rs`).
+  different traits, the lookup declines, so a note never names the other component's trait.
 - **The map is lazy and consulted last, after the message parses as a wiring form.** The walk over
   every trait therefore never runs for a diagnostic without a mention of wiring, and the emitter
   does not need an "is this CGP?" pre-check. Its initializer is a plain `fn` pointer reaching the
   `TyCtxt` through thread-local scope, so `ComponentNameMap` itself holds no compiler type. It stays
   valid for the compilation, since the traits and impls it reads are fixed by then.
+- **Only the rewrites that look a name up take the map.** They read it as an implicit argument, from
+  the field `names` of the context they run on, so the emitter's memory holds it and the functions
+  that call them do not pass it.
 - **A header reattaches a generic component's parameters while a note elides them.** The map records
   each component's parameter count, because a one-parameter component whose parameter is a tuple
   arrives in the shape of two parameters (`CanFormatPair<(u32, u64)>`).
@@ -85,7 +87,7 @@ The fixtures cited here are under
 
 - [`tests/error_processing/rewrite/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/rewrite):
   the text rewrite over a hand-built name map, including that the lazy map is not forced when no
-  message matches.
+  message matches, and that a marker name two components share is declined.
 - `tests/ui/checks/check-trait-failure/generic/`: the rewrite's parameters end to end.
 - `tests/ui/wiring/wiring-cycle/`: the overflows, end to end.
 
