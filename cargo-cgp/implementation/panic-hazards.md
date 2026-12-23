@@ -46,7 +46,7 @@ The resolver emits nothing itself, but a query that it forces may emit the first
 computed. These queries are known to:
 
 - **`clauses_of`** on an impl whose `where` clause has a type that fails to lower.
-  `gather_explicit_clauses_of` calls `lower_ty`, and `resolve_type_relative_path` then reports an
+  `gather_explicit_clauses_of` lowers the clause, and `resolve_type_relative_path` reports an
   `E0599` such as `no variant named …`.
 - **`tcx.typeck`** on a body not yet checked, which runs the whole check and emits every error in
   that body.
@@ -79,8 +79,8 @@ that only `typeck` could type is out of the resolver's reach
 
 A call can also take the lock without reporting an error:
 
-- **Trimming paths.** `trimmed_def_paths`, the map by which rustc shortens paths, sets a flag
-  through the diagnostic context (`Session::record_trimmed_def_paths` in
+- **Trimming paths.** `trimmed_def_paths`, the query for the map by which rustc shortens paths, sets
+  a flag through the diagnostic context (`Session::record_trimmed_def_paths` in
   [`rustc_session/src/session.rs`](../../../external/rust/compiler/rustc_session/src/session.rs)).
   Forcing it panics when nothing computed it before. Printing a type with trimmed paths forces it. A
   transform that prints a type for an early error, such as the structural `E0207` reshapes,
@@ -106,8 +106,10 @@ A call can also take the lock without reporting an error:
 - **Reading the HIR too early.** Name resolution emits diagnostics, such as an unused import, before
   the crate is lowered to HIR. A HIR read at that point, such as `hir_node_by_def_id`, forces the
   lowering, which emits. A transform that reads the HIR must run only for a diagnostic from type
-  checking or later. The path strip therefore reads a glob `use`'s target module only for a message
-  that the tool rewrote.
+  checking or later. The path strip therefore reads a glob `use`'s target module only for a
+  rewritten message, which comes from that phase. The one exception, the `E0428` of
+  [a repeated check trait](reshapes/check-tables.md), comes from name resolution. Its stage reads
+  only the spans' expansion data, and the strip reads nothing before the crate store is frozen.
 
 ## Feeding escaping bound variables to inference (`has_escaping_bound_vars`)
 
@@ -140,9 +142,9 @@ variable made in one panics another. These rules keep the contexts apart in the
 - **A leftover inference variable becomes a rigid placeholder.** A parameter that the match left
   open would otherwise cross as a variable. The walk then drops a leaf that depends on such a
   placeholder.
-- **No `SelectionContext`.** Its entry points assert, in a compiler with debug assertions, that the
-  next-generation solver is off. The walk finds an impl by unifying with `fresh_args_for_item`
-  instead.
+- **No `SelectionContext`.** Its search for candidates belongs to the default solver, and
+  debug-asserts that the next-generation solver is off. The walk finds an impl by unifying with
+  `fresh_args_for_item` instead.
 
 ## Freezing the crate store during name resolution (`data should not be frozen`)
 

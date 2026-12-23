@@ -77,7 +77,7 @@ the literal string `"_"` for both, unless `opts.verbose` is set. The type and li
 do the same, pushing `"_"` or `"'_"` for arguments that compare equal.
 
 For ordinary types this is a readable shorthand: `Foo<_, Bar>` says "the first argument is the same
-in both, look at the second". For a CGP `Symbol` it is destructive. The
+in both, look at the second". For a CGP `Symbol` it removes the name. The
 `tests/ui/checks/check-trait-failure/fields/base_area_1.rs` fixture asks for a `height` field on a
 `Rectangle` that only has `width`, so rustc diffs `HasField<Symbol!("height")>` against
 `HasField<Symbol!("width")>`. The two symbols share the character `'h'` (fifth in `height`, last in
@@ -88,9 +88,9 @@ in both, look at the second". For a CGP `Symbol` it is destructive. The
 
 ### Truncated long types
 
-When a type's printed form grows long, rustc does not print it inline; it writes the full form to a
-`long-type-<hash>.txt` file and shows a length-limited version in the diagnostic, ending the note
-with a pointer to the file. The decision is made by `short_string_namespace` in
+When a type's printed form grows long, rustc writes the full form to a `long-type-<hash>.txt` file
+and prints a shortened version, with a note that names the file. `short_string_namespace` decides
+this in
 [`rustc_middle/src/ty/error.rs`](../../../external/rust/compiler/rustc_middle/src/ty/error.rs): it
 truncates when `write_long_types_to_disk` is on (the default) *and* `opts.verbose` is off, and when
 the regular rendering exceeds a fraction of the diagnostic width. Reporting code opts a type into
@@ -98,7 +98,7 @@ this treatment by calling `tcx.short_string(ty, diag.long_ty_path())` rather tha
 directly, which is common in the `E0277` builders.
 
 For CGP this truncation is common, because a `Symbol` for a normal field name or a `Product!` list
-is already long enough to trip the width test. It shows up as the `...` inside a nested type, for
+is already long enough to exceed that width. It shows up as the `...` inside a nested type, for
 instance a similar-impl *candidate list* that reads
 `HasField<Symbol<4, Chars<'m', Chars<'a', Chars<'s', ...>>>>>`, where the tail of the name is
 replaced by `...` and moved to the file. `--verbose` sets `opts.verbose`, so

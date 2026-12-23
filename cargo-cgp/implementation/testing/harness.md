@@ -17,7 +17,7 @@ macros generate:
 
 - **The cgp-stderr pass** runs `cargo-cgp check` and compares its stderr with `<name>.cgp.stderr`.
 - **The rust-stderr pass** runs plain `cargo check` and compares its stderr with
-  `<name>.rust.stderr`. Nothing cross-checks this baseline.
+  `<name>.rust.stderr`. It records what the user would see without the tool.
 - **The expand pass** runs `cargo cgp expand` and compares its **stdout** with `<name>.expand.rs`.
   It is the end-to-end test of [the expand command](../expand-command.md) and of its
   [resugaring](../resugaring.md).

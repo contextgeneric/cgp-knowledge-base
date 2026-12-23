@@ -31,11 +31,11 @@ Each approach reads the same construct in another representation, so no two can 
 [`render_ty`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/render_ty.rs)
 and
 [`decode_symbol`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item/spine.rs)
-serve every label and leaf the [typed resolver](typed-resolution/overview.md) produces. **Identity
-is its asset:** every cell is checked by `DefId` against the crate that defines it, so a type merely
-spelled `Cons` elsewhere is never resugared, and the rules need only describe the shape. It alone
-reads a `Symbol!` character exactly, from the const argument's valtree, and sees a placeholder as
-such. It must link the compiler, so its coverage comes from UI fixtures.
+serve every label and leaf the [typed resolver](typed-resolution/overview.md) produces. **This
+approach alone can check identity.** It checks every cell by `DefId` against the crate that defines
+it, so a type that is only spelled `Cons` elsewhere is never resugared, and the rules need only
+describe the shape. It also reads a `Symbol!` character from the const argument's valtree, and sees
+a placeholder as such. It must link the compiler, so its coverage comes from UI fixtures.
 
 ### The text approach
 
@@ -43,15 +43,15 @@ The
 [`postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/postprocess)
 chain runs over each diagnostic in a crate that uses CGP
 ([what it may change](post-processing.md#where-post-processing-sits-in-the-pipeline)). It exists
-because **by then the types are gone**: rustc records no mapping from a substring of a message back
-to the `Ty` it was printed from, though the compiler is still in the process.
+because **a message no longer has its types.** The compiler is still in the process, but rustc
+records no mapping from a part of a message back to the `Ty` it was printed from.
 
-So it needs two kinds of machinery the typed pass does not:
+So it must do two things that the typed pass need not:
 
-- **Structural parsing by hand:** balancing nesting to find a cell's head and tail, skipping string
-  literals, and tolerating rustc's line breaks.
-- **Name-collision defence:** with no `DefId`, the list pass must check a cell name stands alone, or
-  the `Cons<` at the end of `PathCons<` would read as a list cell.
+- **Parse the structure by hand:** balance the nesting to find a cell's head and tail, skip string
+  literals, and allow rustc's line breaks.
+- **Check that a name stands alone:** without a `DefId`, the list pass would read the `Cons<` at the
+  end of `PathCons<` as a list cell.
 
 rustc also
 [splits a message into styled fragments](post-processing.md#how-the-driver-applies-the-transforms),
@@ -96,11 +96,11 @@ terminator into `Product![]`, and every field name stays raw without a warning. 
 may combine them into one traversal.
 
 **Every form shown is one the programmer could have written,** in a diagnostic and in source alike.
-The test case is an **open-ended path**, ending in a generic "rest of path" parameter rather than
-`Nil`, as every `@`-path key does through the reserved `__Wildcard__`. No `Path!` spelling names
-that type, since `Path!(@foo.bar)` is the closed path. So the `Path!(…)` form declines on an open
-tail, and the list stays raw with its segments resugared. A message the tool rewrites names a key
-rather than a type, so there the tail is left out, as the entry wrote it.
+The hard case is an **open-ended path**, which ends in a generic "rest of path" parameter instead of
+`Nil`. Every `@`-path key ends that way, through the reserved `__Wildcard__`. No `Path!` spelling
+names that type, since `Path!(@foo.bar)` is the closed path. So the `Path!(…)` form declines on an
+open tail, and the list stays raw with its segments resugared. A message the tool rewrites names a
+key rather than a type, so there the tail is left out, as the entry wrote it.
 
 **An empty list is written `Product![]` only where its type is known.** The typed pass writes a
 standalone CGP `Nil` as `Product![]` and `Void` as `Sum![]`, leaving the `Nil` that ends a spine or

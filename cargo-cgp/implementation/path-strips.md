@@ -59,10 +59,10 @@ for that other item (`tests/ui/wiring/wiring-cycle/glob_reexported_provider_name
   `Field`, `Index`, and `HasField`. Some are ambiguous, such as `std::str::Chars`, but in a CGP
   diagnostic they are the encoding that the resugaring folds away.
 
-These are the four outcomes:
+These examples show each outcome, with the reason beside it:
 
 ```text
-cgp::prelude::HasErrorType                →   HasErrorType
+cgp::prelude::HasErrorType                →   HasErrorType                    (CGP's own)
 app::prelude::Chars                       →   Chars                           (encoding)
 finance::QuantityTypeProviderComponent    →   QuantityTypeProviderComponent   (glob-imported)
 std::io::Error                            →   std::io::Error                  (ambiguous)
@@ -82,7 +82,8 @@ target module of each glob `use`. How much it can read depends on the message:
 - **An untransformed message** gets the names alone and treats each glob-imported name as
   unambiguous. Reading the target module needs the HIR, and such a message can arrive during name
   resolution, before the HIR exists ([the hazard](panic-hazards.md#other-ways-to-take-the-lock)).
-- **A message from before the crate store is frozen** gets neither, so every qualifier goes.
+- **A rewritten message from before the crate store is frozen** gets neither, so every qualifier
+  goes.
 
 ## The strip of every qualifier
 

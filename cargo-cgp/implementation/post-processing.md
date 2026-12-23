@@ -79,7 +79,7 @@ all three implementations.
 `` missing field `name` on `Context` `` when the diagnostic also shows the context implementing
 `HasField` for another field. rustc's "similar impl" hint shows that, inline for one other field and
 as a separate note for several. A struct with impls for its other fields derives the trait, so only
-the field can be missing.
+the field can be missing. The new text replaces the inline hint too, and the separate note stays.
 
 The reworded text carries no code, since codes classify only a main message. It appears rarely,
 because the resolver recovers most of these failures first.
@@ -116,8 +116,8 @@ transforms. Keeping them in a rustc-free crate makes them testable without the c
 ## Tests
 
 The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui), and every
-`.cgp.stderr` there holds text that went through this pass. These tests cover this document:
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Their `.cgp.stderr`
+snapshots hold what the pass leaves of each message. These tests cover this document:
 
 - [`tests/error_processing/postprocess/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/postprocess):
   each transform with what it must leave alone, and the `Origin` rule (`chain.rs`).
