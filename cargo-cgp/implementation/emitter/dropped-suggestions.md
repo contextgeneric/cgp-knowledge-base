@@ -93,6 +93,8 @@ The fixtures cited here are under
   twice, and dropped outside an `E0106`.
 - [`tests/driver/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/footers.rs):
   which codes the rebuilt footer keeps.
+- [`tests/driver/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/emitter_core.rs):
+  the spans recorded for the `?` cascade, by a reshaped error and by a repeated one.
 - `tests/ui/hidden/unsatisfied-dependency/`: the `?` cascade.
 - `tests/ui/uncataloged/macro-defects/` and `tests/ui/pass-through/`: the suggestions dropped and
   kept.
