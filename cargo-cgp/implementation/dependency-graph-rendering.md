@@ -50,6 +50,11 @@ into a false diamond
       └─ [CGP-E113] missing wiring for `@ValueBuilderComponent.Right` on `App`
 ```
 
+**The leaf that ends a path carries no fact for a `help`.** One step can reach a cause twice, with
+facts that differ, as when two getters of one name require a missing field with two types. The merge
+of causes clears these facts from the end of each path, so both routes are one path and one node
+(`tests/ui/checks/check-trait-failure/fields/same_named_getters_two_types.rs`).
+
 **Merging is cross-path only.** A linear descent can pass through two hops that render identically
 and mean different things, such as a recursive `RedirectLookup` resolving `Outer` then `Inner`, and
 merging those would fold the spine into a false cycle. So `graph_from_paths` keeps a within-path
@@ -66,11 +71,12 @@ the `help`s all expect each leaf once, and only the rendering reads the extra pa
 **The `Causes` type holds that invariant, so a new construction site cannot break it.** Its field is
 hidden outside its own file, and a cause enters only through `add_cause`, which `from_sub_chains`
 and `union_causes` call. These are functions of the `CanMergeCauses` trait, so a merge runs on a
-context, which reconciles the `help` facts of two routes to one cause. `headed_by` stays a method,
-since a hop above every path changes no leaf. Getting this wrong by hand fails silently in two
-directions. Merging nothing states one mistake once per contributor, so three consumers on one
-underived field would name `name`, `name`, and `name`. Dropping a duplicate's paths loses a chain,
-so a header would name a consumer whose chain appears nowhere in the note.
+context, which tells a cause's identity from its `help` facts and reconciles the facts of two routes
+to one cause. `headed_by` stays a method, since a hop above every path changes no leaf. Getting this
+wrong by hand fails silently in two directions. Merging nothing states one mistake once per
+contributor, so three consumers on one underived field would name `name`, `name`, and `name`.
+Dropping a duplicate's paths loses a chain, so a header would name a consumer whose chain appears
+nowhere in the note.
 
 Coalescing several underived fields on one struct is the one case where a heading's leaf differs
 from its paths' last entries: the heading reads as one fix, and the graph still branches to each
@@ -195,7 +201,8 @@ this document:
 - [`tests/error_processing/node.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/node.rs):
   the label of each kind of hop, and the empty lists below a fieldless variant.
 - [`tests/error_processing/causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/causes.rs):
-  the `Causes` set: grouping, the union's fold and associativity, and `headed_by`.
+  the `Causes` set: grouping, routes that differ in `help` facts alone, the union's fold and
+  associativity, and `headed_by`.
 - [`tests/error_processing/small_leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/small_leaf.rs):
   the merge and the graph over a leaf of the test's own.
 - [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):

@@ -109,6 +109,11 @@ Several `help`s read a fact from the hop above the leaf, such as those of
 `reconcile_fix` then keeps a fact that a `help` rests on, a near miss or a builder's steps included,
 only when every route gives the same one.
 
+**Such a fact is not part of what identifies a cause.** `Leaf::identity` gives the leaf without its
+facts, and two causes are one when their identities are equal. The facts compare like any other
+field elsewhere, so a test of a leaf checks them too. `clear_fix` names every kind of leaf, so a new
+one has to say which of its fields are such facts.
+
 ## Tests
 
 The fixtures cited here are under
@@ -116,6 +121,8 @@ The fixtures cited here are under
 this document:
 
 - [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
+- [`tests/error_processing/clear_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/clear_fix.rs):
+  what a leaf's identity drops and keeps, for each kind that carries facts for a `help`.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
   the `help`s of each cause, the groups that causes share, and the facts that two routes to one
   cause must agree on.
