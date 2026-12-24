@@ -905,8 +905,8 @@ it stale.
 - [panic-hazards.md](cargo-cgp/implementation/panic-hazards.md) — what panics when compiler code runs inside
   the emitter: the diagnostic lock, escaping bound variables, mixed inference contexts, and the
   frozen crate store.
-- [testing/README.md](cargo-cgp/implementation/testing/README.md) — the layers of testing, and the unit tests,
-  one target per crate.
+- [testing/README.md](cargo-cgp/implementation/testing/README.md) — the layers of testing, the unit tests,
+  one target per crate, and the tests that run the compiler in their own process.
 - [testing/fixtures.md](cargo-cgp/implementation/testing/fixtures.md) — a UI fixture's three snapshots, its
   directory and quality, the directives, and the bless workflow.
 - [testing/harness.md](cargo-cgp/implementation/testing/harness.md) — the UI suite's passes and checks, its

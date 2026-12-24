@@ -1,22 +1,22 @@
 # Architecture
 
 `cargo-cgp` is two executables, the library crates behind them, and a test harness, split so that
-only one crate links the compiler and the logic that needs no compiler can be tested on any
-toolchain. This document is the map: the crates, the flow of a diagnostic through the driver, and
-the module layers inside it. Each subsystem's own document holds the detail.
+the logic that needs no compiler sits in crates that can be tested on any toolchain. This document
+is the map: the crates, the flow of a diagnostic through the driver, and the module layers inside
+it. Each subsystem's own document holds the detail.
 
 ## The crates
 
-The crates form a small tree, with the compiler's internal libraries linked only at one node. These
-are the crates and what each one holds:
+Of the crates that ship, the driver alone links the compiler's internal libraries. These are the
+crates and what each one holds:
 
 - **`cargo-cgp`:** the front-end, the cargo subcommand a user runs. It provisions the driver,
   launches cargo with the driver wired in, and forwards cargo's output. It depends on no other crate
   here, so `cargo install` builds it on stable Rust
   ([Executable structure](executable-structure.md), [Distribution](distribution/README.md)).
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
-  real compiler in-process through `rustc_driver`, and it is the one crate that needs the pinned
-  nightly ([The driver](driver/program.md)).
+  real compiler in-process through `rustc_driver`, so it needs the pinned nightly
+  ([The driver](driver/program.md)).
 - **The domain crates, under `crates/domain/`:** one rustc-free crate for each domain of root
   causes, such as the causes in a field, or of classes of mistake, such as the wiring conflicts,
   with their wording ([The domain crates](#the-domain-crates)).
@@ -33,6 +33,9 @@ are the crates and what each one holds:
   of CGP's types from a third.
 - **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped
   ([The UI harness](testing/harness.md)).
+- **`cargo-cgp-rustc-testing`, under `crates/rustc/`:** what the tests of the code that links the
+  compiler share, which is not shipped either. It links the compiler too
+  ([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
 
 The line between the driver and the rustc-free crates follows one rule: compiler state is read into
 an owned, `String`-only model at the edge, and the wording, the plan, and the tree built from that

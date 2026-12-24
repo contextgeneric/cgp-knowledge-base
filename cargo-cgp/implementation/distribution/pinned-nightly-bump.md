@@ -20,8 +20,9 @@ packages as a regular file. It is not named `rust-toolchain.toml`, because docs.
 
 ## What a bump must do by hand
 
-- **Fix the driver against `rustc_private` changes.** That API shifts between nightlies, which is
-  why the pin is an exact date ([The driver](../driver/program.md#accessing-the-rust-compiler-api)).
+- **Fix the crates that link the compiler against `rustc_private` changes:** the driver, and those
+  under `crates/rustc/`. That API shifts between nightlies, which is why the pin is an exact date
+  ([The driver](../driver/program.md#accessing-the-rust-compiler-api)).
 - **Re-bless the UI snapshots and review the diffs,** since a new rustc can reword a diagnostic or
   move a span ([Running and blessing](../testing/fixtures.md#running-and-blessing)).
 - **Run the suite under threads,** with `--threads default --iterations 3` and `--threads 8`, since

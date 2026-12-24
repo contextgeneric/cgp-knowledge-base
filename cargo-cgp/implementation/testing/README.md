@@ -26,8 +26,8 @@ The two levels follow the two kinds of logic in the tool:
 **Each crate builds its unit tests into one test target,** an entry point `tests/<name>_tests.rs`
 over a directory `tests/<name>/` with a module for each subject. This matters most for the driver,
 whose test binary links the compiler's `rustc_driver` library, a link that every further binary
-would repeat. The link needs the `rustc_private` feature, so `driver_tests.rs` has the same
-`#![feature(rustc_private)]` as the driver's binary.
+would repeat. The link needs the `rustc_private` feature, so the entry point of each test target
+that links the compiler has the same `#![feature(rustc_private)]` as the driver's binary.
 
 **A test pins short output with `assert_eq!`, and rendered output of several lines with an inline
 `insta` snapshot,** which shows a dependency tree as it prints. The tests of `cargo-cgp-graph` are
@@ -35,6 +35,26 @@ an example.
 
 Argument handling on both sides of the tool is a typical subject, because it is pure and has corner
 cases that are easy to get wrong. New argument handling should arrive with a test.
+
+## Tests on the compiler
+
+**A test of code that takes the compiler's types gets them from `cargo-cgp-rustc-testing`,** in one
+of two forms:
+
+- **`with_source`** gives a source map that holds one file, and a function that makes a span over a
+  range of its bytes. No compilation runs, so it suits code that only reads or edits a diagnostic.
+- **`with_tcx`** compiles a source in the test's own process and runs a check with its `TyCtxt`, for
+  code that asks the compiler about a program.
+
+**A source of `with_tcx` can use `cgp`,** which the crate has cargo build. It passes the `.rmeta` of
+each library on to the compiler, because the `.rlib` beside it holds only a stub of the metadata.
+The build takes `--frozen`, so a test neither uses the network nor changes `Cargo.lock`.
+
+**The check runs once the analysis has ended, so its source must compile.** The compiler ends before
+that point for a source with an error, and the call then panics. A mistake that the tool reports
+therefore needs a UI fixture, and a reader's test takes a program without one. The compilations of
+one process run one at a time and on one thread, since the compiler and the emitter's queue keep
+state that belongs to the process.
 
 ## Tests
 
@@ -50,6 +70,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   of [the emitter](../emitter/README.md)). `run.rs` is the exception. It runs the driver's binary,
   which compiles a crate in each output format, since cargo asks for JSON and no UI fixture shows
   the human-readable one.
+- [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
+  `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, and that a source with
+  an error and a failed check each fail the test.
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
   each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
@@ -72,3 +95,8 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   the harness's own library ([The UI harness](harness.md#tests)).
 - [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures, which
   the harness runs.
+
+## Source
+
+- [`cargo-cgp-rustc-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing):
+  `with_source` and `with_tcx`.

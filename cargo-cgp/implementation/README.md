@@ -39,6 +39,7 @@ both:
 | Add, run, or bless a fixture | [UI fixtures](testing/fixtures.md) |
 | Change the harness, its passes, or its checks | [The UI harness](testing/harness.md) |
 | Add a unit test | [Testing](testing/README.md#unit-tests) |
+| Test code that reads the compiler | [Tests on the compiler](testing/README.md#tests-on-the-compiler) |
 | Change the installation, `setup`, or `update` | [Provisioning](distribution/provisioning.md), and [the Nix package](distribution/nix-package.md) for the flake |
 | Move the tool to another nightly | [Bumping the pinned nightly](distribution/pinned-nightly-bump.md) |
 | Change what an editor shows | [Rust Analyzer integration](distribution/rust-analyzer-integration.md) |
@@ -111,7 +112,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the plan
   applied.
 
-[Testing](testing/README.md), the layers of testing and the unit tests:
+[Testing](testing/README.md), the layers of testing, the unit tests, and the tests on the compiler:
 
 - [UI fixtures](testing/fixtures.md): a fixture's snapshots, its directory, its directives, and blessing.
 - [The UI harness](testing/harness.md): the passes and checks, the workers, normalization, and the thread modes.
