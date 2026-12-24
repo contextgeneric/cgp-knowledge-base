@@ -32,7 +32,7 @@ Each shape has its own code:
 | --- | --- |
 | `CGP-E010` | A duplicate: the two keys render equal |
 | `CGP-E011` | An overlap: distinct keys that collide, a generic over a specific or a path prefixing another |
-| `CGP-E012` | Multiple namespaces: both keys are blanket forwardings |
+| `CGP-E012` | Multiple namespaces: both keys are blanket forwardings of one context |
 | `CGP-E013` | A redirect collision: an entry and a redirect over one key |
 | `CGP-E014` | A duplicate redirect: both entries redirect |
 
@@ -46,6 +46,11 @@ These points need care:
   so its target is recovered by normalizing `<key as Namespace<Ctx>>::Delegate` for the other
   entry's key. The generic parameter is never named as a provider
   (`tests/ui/wiring/conflicting-wiring/open_prefixed_component.rs`).
+- **Two blanket forwardings inside a namespace are no `CGP-E012`,** which is about the joins of a
+  context. Two bare-key `for` loops there are a duplicate over one table and an overlap over two
+  (`tests/ui/wiring/conflicting-wiring/namespace_loops_over_tables.rs`).
+- **A key that is a generic type outside a path has no wording,** so a conflict over `<T> Wrap<T>`
+  keeps rustc's text (`tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs`).
 - **A redirect collision's fix is in a `help`,** so the headline stays one sentence. A redirect
   appends a generic component's parameters to its path, so the `help` names a generic key rather
   than the bare path the lookup never reads

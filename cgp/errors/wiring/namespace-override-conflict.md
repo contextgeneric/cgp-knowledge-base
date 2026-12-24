@@ -242,6 +242,13 @@ The `.rust.stderr` snapshot pins the raw `E0119` shape and the `.cgp.stderr` the
 - [`wiring/namespace-override-conflict/registration_before_inheriting_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/registration_before_inheriting_namespace.rs):
   the same registration written before the namespace, so rustc names the inheritance blanket as the
   conflicting impl; the `.cgp.stderr` pins the same `[CGP-E013]` headline and `help`.
+- [`wiring/namespace-override-conflict/entry_before_forwarding.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/entry_before_forwarding.rs):
+  a context's path entry and a `#[default_impl]`, each written before the join or the inheritance
+  that covers it; the `.cgp.stderr` pins `[CGP-E011]` headlines that still name the namespace as the
+  one that covers.
+- [`wiring/namespace-override-conflict/type_key_override.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/type_key_override.rs):
+  a context and a child namespace that bind `String` over a namespace's own entry for it; each
+  `[CGP-E011]` words the key as a type.
 - [`wiring/namespace-override-conflict/upstream_namespace_inheritance_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/upstream_namespace_inheritance_overlap.rs):
   a local key registered into an upstream namespace and into the parent it inherits.
 

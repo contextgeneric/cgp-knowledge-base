@@ -126,7 +126,9 @@ The code it stamps distinguishes the shapes this class produces:
   `` conflicting wiring: `App` wires `@cgp.core.error.ErrorTypeProviderComponent` twice ``). A
   collision inside a namespace reads the same way, with the lookup trait standing in for the context
   and an ordinary type key worded as a type: two `#[default_impl]`s on one per-type key give
-  `` conflicting wiring: `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``.
+  `` conflicting wiring: `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``. Two
+  bare-key `for` loops over one table in a `cgp_namespace!` body wire every key twice, which reads
+  `` wires every key forwarded through `TableA` twice ``, and loops over two tables overlap instead.
 - Two distinct keys that overlap become **`[CGP-E011]` overlapping wiring**. The key it names as the
   one that already covers is the one whose pattern matches the other's, whichever entry comes
   first, and a path key covers a longer one:
@@ -150,7 +152,7 @@ The code it stamps distinguishes the shapes this class produces:
   collides with is itself a redirect, and the `help` then names the `@prefix.Component` path the
   registration should have used. For a generic component the `help` names a generic key
   (`@AreaCalculatorComponent.<Shape> Shape`), since the redirect appends the component's parameters
-  to its path.
+  to its path. The `help` is left out when the provider names a generic parameter of the context.
 - The same key redirected twice (two `=>` mappings on a context, an `open` of a component the
   joined namespace already redirects through its `#[prefix]`, one `@`-path registered twice
   inside a `cgp_namespace!` block, or two `#[prefix]` attributes registering one component into one
@@ -187,17 +189,24 @@ only when one of the two impls at the carets is bounded by a dispatch walk, so t
 wrote keep rustc's `E0119`
 ([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs)).
 
+Two forms of `E0119` keep rustc's wording. A key that is a generic type outside a path, such as
+`<T> Wrap<T>` beside `Wrap<u64>`, has no wording of its own, so the `DelegateComponent` conflict
+stays and only its `IsProviderFor` half is dropped. A provider that implements a component and also
+delegates it conflicts on the provider trait and on `IsProviderFor`, and both errors stay, because
+the two items share no other trait whose conflict would restate the second.
+
 One form in this class is a **pass-through** that `cargo-cgp` does not rewrite: the other `E0428`
 name clashes (`duplicate_component_name`, `duplicate_provider_name`) keep `rustc`'s uncoded `E0428`,
 because it already points precisely at the two definitions, and so does a check table whose derived
 check trait collides with a trait the program declares itself
-([`own_trait_named_like_check_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/own_trait_named_like_check_trait.rs)).
-Under the pinned nightly the `E0428` is
-the only error a name clash produces, since the compiler stops before the conflicting impls reach
-coherence checking. Two `#[cgp_impl(P)]` blocks for one provider struct declared once do reach
-coherence checking: `cargo-cgp` keeps the uncoded `E0119` on the provider trait, whose carets cover
-the two blocks, and drops the duplicate `E0119` on the `IsProviderFor` impls they generate. The
-codes are defined in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
+([`own_trait_named_like_check_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/own_trait_named_like_check_trait.rs),
+[`own_trait_after_check_table`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/own_trait_after_check_table.rs)).
+Under the pinned nightly the `E0428` is the only error a name clash produces, since the compiler
+stops before the conflicting impls reach coherence checking. Two `#[cgp_impl(P)]` blocks for one
+provider struct declared once do reach coherence checking: `cargo-cgp` keeps the uncoded `E0119` on
+the provider trait, whose carets cover the two blocks, and drops the duplicate `E0119` on the
+`IsProviderFor` impls they generate. The codes are defined in the
+[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
 ## Resolving it
 
@@ -290,6 +299,15 @@ headline. The conflicts `cargo-cgp` rewrites:
   registers into, so the registration collides with the prefix's own redirect; the `.cgp.stderr`
   pins the `[CGP-E013]` rewrite and the `help` naming the `@app.GreeterComponent` path to register
   under.
+- [`wiring/conflicting-wiring/namespace_loops_over_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/namespace_loops_over_tables.rs):
+  bare-key `for` loops in a `cgp_namespace!` body, over one table twice (`[CGP-E010]`) and over two
+  tables (`[CGP-E011]`).
+- [`wiring/conflicting-wiring/generic_provider_beside_redirect.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_provider_beside_redirect.rs):
+  a generic context that opens a component and wires it to `GreetWith<T>`, a `[CGP-E013]` without a
+  `help`.
+- [`wiring/conflicting-wiring/namespace_provider_beside_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/namespace_provider_beside_open.rs):
+  an `open` of a component that the joined namespace binds to a provider, a `[CGP-E013]` whose
+  `help` names the namespace's provider.
 - [`wiring/conflicting-wiring/duplicate_prefix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_prefix.rs):
   two `#[prefix]` attributes registering one component into one namespace, a `[CGP-E014]` naming
   both paths, both carets on `#[cgp_component]`.
@@ -316,6 +334,9 @@ headline. The conflicts `cargo-cgp` rewrites:
   [`wiring/conflicting-wiring/check_trait_named_twice_across_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_trait_named_twice_across_macros.rs):
   two `delegate_and_check_components!` tables for one context, and a table of each macro given one
   `#[check_trait]` name, each `[CGP-E016]` naming the macros the tables were written with.
+- [`wiring/conflicting-wiring/check_trait_given_derived_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_trait_given_derived_names.rs):
+  check traits given `__Check`, and the `__CanUseShop` that another table derives; each `[CGP-E016]`
+  names the check trait, since neither pair is two tables of one macro over one context.
 
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs):
   a `#[cgp_auto_dispatch]` trait implemented for `Nil`, the payload of a fieldless variant;
@@ -346,6 +367,12 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
 - [`wiring/conflicting-wiring/duplicate_provider_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_provider_impl.rs):
   two `#[cgp_impl(GreetHello)]` blocks for one declared provider struct; the tool keeps the
   provider-trait `E0119` and drops its `IsProviderFor` twin.
+- [`wiring/conflicting-wiring/is_provider_for_conflict_without_companion.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/is_provider_for_conflict_without_companion.rs):
+  a provider that implements a component and delegates it, and a hand-written `IsProviderFor` impl
+  repeated; every `E0119` is kept.
+- [`wiring/conflicting-wiring/generic_type_key_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs):
+  `<T> Wrap<T>` beside `Wrap<u64>`, in a context and in a namespace and in either order; the tool
+  keeps the `E0119` on the lookup trait and drops its `IsProviderFor` half.
 - [`wiring/conflicting-wiring/upstream_namespace_join_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/upstream_namespace_join_overlap.rs):
   a local entry on an upstream context that joins a namespace, for a key the crate also registers
   into that namespace; rustc names the upstream impl only in a note, so both `E0119`s stay as rustc

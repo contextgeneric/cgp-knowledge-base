@@ -84,9 +84,11 @@ compiles. The headline names every parameter the key leaves out (``binds `T` and
 `cgp_namespace!` entry by its namespace (``in the namespace `AppNamespace` ``). The help adapts to
 what uses the parameter: it is only to remove the parameter when nothing in the entry uses it, and
 it points at where the entry uses it when that is not a plain provider, such as the table a `->`
-entry forwards to. One entry gets the wrong code: a `cgp_namespace!` entry that never uses its
-parameter reads as the `[CGP-E018]` of a `#[default_impl]`, below, which the program does not have.
-The fix is still to remove the parameter from the entry.
+entry forwards to. In a `for` loop, the table's bound binds the loop's provider variable wherever
+the key binds its key variable, so an entry's own parameter is named alone. One entry gets the wrong
+code: a `cgp_namespace!` entry that never uses its parameter reads as the `[CGP-E018]` of a
+`#[default_impl]`, below, which the program does not have. The fix is still to remove the parameter
+from the entry.
 
 The `for` loop and the `#[default_impl]` shapes are rewritten too. A loop whose key does not use its
 key variable becomes one **`[CGP-E017]`** in place of rustc's three `E0207`s:
@@ -103,14 +105,21 @@ registers the provider at the key instead:
 All of them drop rustc's suggestion to remove the parameter, which is not the fix. The codes are
 defined in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
-Four shapes keep rustc's errors, and with them suggestions that do not compile. A per-entry lifetime
+A const parameter gets a wrong help. `#[cgp_impl(ShowPadded<N>)]` over `impl<const N: usize>` reads
+as a provider struct that does not use its parameter, so the `[CGP-E018]` asks for `ShowPadded<N>`'s
+impl without `N`. The fix is to register one value, such as `ShowPadded<8>`.
+
+Some shapes keep rustc's errors, and with them suggestions that do not compile. A per-entry lifetime
 that only the provider uses (`<'a> GreeterComponent: GreetRef<'a>`) is unconstrained because the
 entry's `Delegate` names it, but `[CGP-E019]` lists only type and const parameters. A blanket entry
 keyed by its own parameter (`<T, U> T: Wrap<U>`) has no key `[CGP-E019]` can name. And a
 `#[default_impl]` of a provider struct generic over the parameter is beyond `[CGP-E018]`'s fix when
 its key is a path, which gives no type to put in the parameter's place, or when the struct names a
-second parameter the key does not fix. An ordinary impl with an unconstrained parameter in a crate
-that uses CGP is not a CGP error, and keeps rustc's diagnostic as written.
+second parameter the key does not fix. A `for` loop whose key skips its variable keeps them too,
+when the key is a generic type such as `Wrap<U>`, or when the loop is in a `cgp_namespace!` body. A
+`#[default_impl]` whose key binds a parameter that the provider's own impl does not use keeps the
+one `E0207` on that impl, whose caret is on the mistake. An ordinary impl with an unconstrained
+parameter in a crate that uses CGP is not a CGP error, and keeps rustc's diagnostic as written.
 
 ## Resolving it
 
@@ -147,6 +156,11 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   a `for <T, Provider>` loop whose key `@test.ShowImplComponent.String` does not use `T`; the
   `.rust.stderr` pins rustc's three `E0207`s with contradictory helps, and the `.cgp.stderr` the
   single `[CGP-E017]`.
+- [`wiring/unconstrained-generic/for_loop_key_kinds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_key_kinds.rs):
+  loops keyed by a component and by a type, each one `[CGP-E017]`.
+- [`wiring/unconstrained-generic/for_loop_entry_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_entry_generic.rs):
+  a loop whose key uses its variable, around an entry with a parameter of its own; the `[CGP-E019]`
+  names the loop's provider variable only where the entry does not use it.
 - [`wiring/unconstrained-generic/default_impl_generic_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_generic_provider.rs)
   and
   [`wiring/unconstrained-generic/default_impl_explicit_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_explicit_context.rs):
@@ -157,6 +171,17 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   `#[default_impl]` on the impl of a provider struct generic over `T` (`#[cgp_impl(ShowWith<T>)]`);
   the `.rust.stderr` pins the single `E0207`, and the `.cgp.stderr` the `[CGP-E018]` whose help
   registers `ShowWith<String>`.
+- [`wiring/unconstrained-generic/default_impl_path_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_path_key.rs):
+  a `#[default_impl]` at `@app.ShowImplComponent`; the `[CGP-E018]` names the path.
+- [`wiring/unconstrained-generic/default_impl_const_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs):
+  a provider struct generic over a const parameter, whose `[CGP-E018]` has the wrong help
+  (`usability`).
+- [`wiring/unconstrained-generic/entry_generic_kinds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_kinds.rs):
+  a const parameter, a type as the key, and a parameter that is the provider itself, in a context
+  and in a namespace; each is one `[CGP-E019]`.
+- [`wiring/unconstrained-generic/hand_written_entry_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/hand_written_entry_parameters.rs):
+  entries written as impls, whose associated-type bounds bind some parameters; the `[CGP-E019]`
+  names those that nothing binds, and an entry over every key keeps rustc's errors.
 - [`wiring/unconstrained-generic/entry_generic_redirect.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_redirect.rs):
   a per-entry generic only a `=>` redirect uses; the `.cgp.stderr` pins the `[CGP-E019]` whose help
   points at where the entry uses it, without naming the generated `RedirectLookup`.
@@ -169,6 +194,11 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   [`wiring/unconstrained-generic/default_impl_unregistrable_provider_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_unregistrable_provider_struct.rs):
   the shapes that keep rustc's errors, a per-entry lifetime, a blanket key, and the two
   registrations `[CGP-E018]` cannot write the fix for.
+- [`wiring/unconstrained-generic/for_loop_unreported_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs)
+  and
+  [`wiring/unconstrained-generic/default_impl_parameter_in_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_parameter_in_key.rs):
+  the loops that keep rustc's errors, and a registration whose key binds the parameter that the
+  provider's impl leaves out.
 
 ## Related
 

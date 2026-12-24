@@ -436,6 +436,16 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   names only `Rectangle` when an unwired provider serves `Circle`.
 - [`checks/check-trait-failure/providers/generic_check_without_params.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/generic_check_without_params.rs):
   the same in `check_components!`, whose help names `AreaCalculatorComponent: Square`.
+- [`checks/check-trait-failure/checks/check_at_several_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_at_several_parameters.rs):
+  a provider that serves several types; the help lists those the context passes the check at,
+  `ShowerComponent: [String, u8]`.
+- [`checks/check-trait-failure/checks/check_without_a_parameter_to_offer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_without_a_parameter_to_offer.rs)
+  and
+  [`checks/check-trait-failure/checks/check_at_an_unserved_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_at_an_unserved_parameter.rs):
+  a check at `()` whose provider serves `Vec<T>` for every `T`, and a check that names `u8` where
+  the provider serves `String`; both end on the `[CGP-E127]` leaf and not on a `[CGP-E060]`.
+- [`checks/check-trait-failure/checks/check_of_non_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component.rs):
+  a check entry for a type that keys no component; rustc's `E0277` stays (`usability`).
 - [`checks/check-trait-failure/providers/provider_for_other_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_other_context.rs):
   a provider written for `Person` and wired on `Robot`. The component-argument forms are
   [`pipe_handlers_stage_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/pipe_handlers_stage_mismatch.rs)

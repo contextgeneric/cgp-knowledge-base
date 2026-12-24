@@ -219,6 +219,16 @@ reading of the compiler's state the tool does not have:
   impl of the same shape, and the detector of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
   fix is to remove `<T>` from the entry
   (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
+- **A const parameter of a registered provider struct:** the `[CGP-E018]` of `ShowPadded<N>` asks
+  for its impl without `N`, which cannot be written. The detector looks for type parameters alone in
+  the provider, so it takes `N` as unused there. The fix is to register one value, such as
+  `ShowPadded<8>` (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`).
+- **A `for` loop that `[CGP-E017]` cannot report:** a loop whose key skips its variable keeps
+  rustc's `E0207`s when the key is a generic type such as `Wrap<U>`, or when the loop is in a
+  `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).
+- **A check entry that is no component:** `check_components!` over a type that keys no provider
+  trait keeps rustc's `E0277` on the generated `CanUseComponent` bound. Nothing says that the entry
+  is no component's key (`tests/ui/checks/check-trait-failure/checks/check_of_non_component.rs`).
 - **A bare `Error` beside `Self::Error` in one provider:** the tool rewords `Self::Error` as
   `[CGP-E035]`, whose import fixes both uses. That report explains the component's requirement, so
   the emitter never looks for the bare `Error`, and rustc's `E0425` stays with its suggestion to

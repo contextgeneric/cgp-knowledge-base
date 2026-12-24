@@ -149,10 +149,12 @@ The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md)
 [namespace override conflict](../cgp/errors/wiring/namespace-override-conflict.md).
 
 - **`CGP-E010`: duplicate wiring.**
-  `` [CGP-E010] conflicting wiring: `<Context>` wires <key> twice ``: the same key mapped twice. A key
-  is worded as what it is (`` component `<Marker>` ``, `` type `String` ``, or `` `@a.b` ``), and the
-  subject is the namespace lookup trait for a collision inside a namespace
-  (`` `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``). **Fix:** remove one entry.
+  `` [CGP-E010] conflicting wiring: `<Context>` wires <key> twice ``: the same key mapped twice. A
+  key is worded as what it is (`` component `<Marker>` ``, `` type `String` ``, or `` `@a.b` ``),
+  and the subject is the namespace lookup trait for a collision inside a namespace
+  (`` `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``). Two bare-key `for` loops
+  over one table in a namespace wire `` every key forwarded through `<Table>` ``. **Fix:** remove
+  one entry.
 - **`CGP-E011`: overlapping wiring.**
   `` [CGP-E011] conflicting wiring: `<Context>` wires <key>, which <source> already covers ``: two
   distinct keys that overlap, whatever the entries map them to: a generic entry over a specific one, an
@@ -162,8 +164,9 @@ The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md)
   the namespace as subject and the parent as source. **Fix:** remove or narrow the entry.
 - **`CGP-E012`: multiple namespaces.**
   `` [CGP-E012] conflicting wiring: `<Context>` joins both `<A>` and `<B>`, but a target type in `delegate_components!` can join only one namespace ``:
-  two blanket forwardings that each cover every key, from two joins, or a join and a bare-key `for`
-  loop. **Fix:** join one namespace and inherit the others into it, or move a bare `for` key into a path.
+  two blanket forwardings of one context that each cover every key, from two joins, of one namespace
+  or of two, or a join and a bare-key `for` loop. **Fix:** join one namespace and inherit the others
+  into it, or move a bare `for` key into a path.
 - **`CGP-E013`: redirect collision.**
   `` [CGP-E013] conflicting wiring: `<Context>` wires <component> directly, but it is redirected to `<path>` ``:
   a direct entry colliding with an `open` header, a `=>` redirect, a `namespace` join that maps the key
@@ -217,7 +220,8 @@ for `CGP-E060`.
   `` write `<T>` in the key where the type the loop covers goes ``.
 - **`CGP-E018`: a `#[default_impl]` on a generic provider impl.**
   `` [CGP-E018] `#[default_impl]` cannot register `<Provider>` for `<key>`, because the provider's impl is generic over `<T>` ``,
-  from an `E0207`, for a provider generic over a type or written in the explicit-context form. **Help:**
+  from an `E0207`, for a provider generic over a type or a const, or written in the explicit-context
+  form. **Help:**
   `` write `<Provider>`'s impl for `<key>` alone, in the concise `#[cgp_impl]` form without `<T>` ``. A
   provider struct generic over the parameter (`#[cgp_impl(ShowWith<T>)]`) with a type as key gets
   `` write the impl for `<key>` alone, as `#[cgp_impl(<Provider at key>)]` with `<key>` in place of `<T>` ``.

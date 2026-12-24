@@ -118,6 +118,9 @@ reshaping.
   a bare-key `for` loop beside a namespace join; the `.rust.stderr` pins the same generic `E0119`
   pair with the conflicting caret on the loop's `Key: Value` line, the `.cgp.stderr` the
   `[CGP-E012]` headline naming `DefaultNamespace` and the loop's `GreeterTable`.
+- [`wiring/namespace-forwarding-conflict/namespace_joined_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/namespace_joined_twice.rs):
+  one namespace joined in two blocks; the `.cgp.stderr` pins the `[CGP-E012]` headline with `Base`
+  named twice.
 
 ## Related
 
