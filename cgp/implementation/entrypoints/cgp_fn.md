@@ -181,9 +181,8 @@ passes, then the step's marker: `IsFieldBuilderStep<field>` for a field step and
 entries of the same names. The impl adds `__Output__` and requires the
 source trait and the insertion, `BuildField` or `CanBuildFrom`, on `__Context__` or, for an
 initializer, on `<__Context__ as HasBuilder>::Builder` beside `__Context__: HasBuilder`.
-`BlanketTraitBuilder` adds these predicates after its own `#[use_type]` rewrite, so
-`UseTypeAttributes::project_type` first replaces each imported type in the success type with its
-projection, as `<Self as HasDatabaseType>::Database`. The body
+`BlanketTraitBuilder` names an imported type in these predicates through its trait, as
+[its predicates](../asts/cgp_fn.md) describe. The body
 names each trait by its path in `cgp::macro_prelude`, through the `BuildField` and `CanBuildFrom`
 entries of `crate::exports`.
 
@@ -404,7 +403,8 @@ compile of the file is itself the wiring check. The runtime assertions worth cal
   [imported_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/imported_types.rs)
   runs steps whose sources return a type that `#[use_type]` imports: a field step, an initializer, a
   record step, a `#[cgp_module]` step, and steps that import a type `in` another context and a
-  module type with `open`. It also pins the expansion of the field step.
+  module type with `open`. Its composite names an imported type in a step's type arguments. It also
+  pins the expansion of the field step.
 - [implicit_arguments/cgp_fn_pattern_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_pattern_arguments.rs)
   compiles and runs `mut` and tuple argument patterns.
 - The `builder_parsing` target of `cgp-macro-tests` unit-tests the helpers:

@@ -57,6 +57,11 @@ empty, then one carrying `log_bounds` when it is not empty, then the implicit ar
 `HasField` bounds and their getter predicates, then the predicates the `#[use_type]` and
 `#[use_provider]` transforms add, and last the builder's extra predicates.
 
+The extra predicates join the impl after the `#[use_type]` transform has rewritten it. They may
+still name an import by its alias, as a builder step's insertion, a composite's step arguments, and
+a module type's `#[bounds]` do. `UseTypeAttributes::project_predicates` therefore rewrites them
+first, so each names the type through its trait, as `<Self as HasDatabaseType>::Database`.
+
 The ordering is what the snapshots pin: user-declared dependencies come before field requirements,
 and the imported abstract types and higher-order providers come after both.
 

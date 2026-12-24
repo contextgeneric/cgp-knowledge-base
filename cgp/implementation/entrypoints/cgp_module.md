@@ -154,6 +154,8 @@ function's `#[builder]` or its implicit argument in the trait's method.
   a struct over two abstract types, a plain struct, and a type alias, with their associated types.
 - [cgp_modules/expand_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_predicates.rs):
   an implicit argument of a module type and `#[bounds]`, whose impl predicates name the alias.
+- [cgp_modules/bounds_on_imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/bounds_on_imports.rs):
+  `#[bounds]` that name a type the module imports, whose impl predicate names it through its trait.
 - [cgp_modules/expand_private_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_private_functions.rs):
   a public and a private function that call each other, with the private trait and its impl.
 - [cgp_modules/expand_emission.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_emission.rs):
