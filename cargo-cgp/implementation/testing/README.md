@@ -17,7 +17,9 @@ These documents cover the UI suite:
 The two levels follow the two kinds of logic in the tool:
 
 - **Unit tests** guard the decisions: how to invoke the compiler, and what to do with its text. That
-  logic is pure and cheap to test, above all in the rustc-free libraries.
+  logic is pure and cheap to test, above all in the rustc-free libraries. Code that reads the
+  compiler can be tested at this level too, on a small program that the test compiles itself
+  ([Tests on the compiler](#tests-on-the-compiler)).
 - **The UI suite** guards what happens when a real `cargo` drives a real compiler through the
   driver. Only a run of the whole tool shows that.
 
@@ -38,11 +40,11 @@ cases that are easy to get wrong. New argument handling should arrive with a tes
 
 ## Tests on the compiler
 
-**A test of code that takes the compiler's types gets them from `cargo-cgp-rustc-testing`,** in one
-of two forms:
+**`cargo-cgp-rustc-testing` gives a test what only the compiler can build,** in one of two forms:
 
 - **`with_source`** gives a source map that holds one file, and a function that makes a span over a
-  range of its bytes. No compilation runs, so it suits code that only reads or edits a diagnostic.
+  range of its bytes. No compilation runs, so it suits code that reads or edits a diagnostic, which
+  a test builds by hand.
 - **`with_tcx`** compiles a source in the test's own process and runs a check with its `TyCtxt`, for
   code that asks the compiler about a program.
 
@@ -50,11 +52,13 @@ of two forms:
 each library on to the compiler, because the `.rlib` beside it holds only a stub of the metadata.
 The build takes `--frozen`, so a test neither uses the network nor changes `Cargo.lock`.
 
-**The check runs once the analysis has ended, so its source must compile.** The compiler ends before
-that point for a source with an error, and the call then panics. A mistake that the tool reports
-therefore needs a UI fixture, and a reader's test takes a program without one. The compilations of
-one process run one at a time and on one thread, since the compiler and the emitter's queue keep
-state that belongs to the process.
+**The check runs once the analysis has ended without an error, so its source must compile.** The
+call panics for any other source, since a test whose check never ran would pass. A mistake that the
+tool reports therefore needs a UI fixture, and a reader's test takes a program without one.
+
+**The compilations of one process run one at a time,** since the compiler and the emitter's queue
+keep state that belongs to the process. Each runs on one thread, so the runs under threads of the UI
+suite are what covers the parallel front end.
 
 ## Tests
 
@@ -71,8 +75,8 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   which compiles a crate in each output format, since cargo asks for JSON and no UI fixture shows
   the human-readable one.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
-  `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, and that a source with
-  an error and a failed check each fail the test.
+  `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, that it does not run on
+  a source with an error, and that such a source and a failed check each fail the test.
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
   each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
