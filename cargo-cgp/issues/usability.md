@@ -280,6 +280,11 @@ reading of the compiler's state the tool does not have:
   `tests/ui/checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs`,
   `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`,
   `tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`).
+- **A pinned `Delegate` on a provider's own table:** a provider that requires its own table to map a
+  key to one provider, where the table maps it to another, keeps rustc's `E0271`. The tool takes a
+  lookup on a provider with an impl of its own for a dead end. The same mismatch on the context's
+  table gets a `[CGP-E005]` headline
+  (`tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs`).
 - **Path entries beside another blanket entry:** `@cgp.core.log` entries on a context that joins no
   namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
   the namespace help, since a namespace join would overlap the loop's blanket entry
