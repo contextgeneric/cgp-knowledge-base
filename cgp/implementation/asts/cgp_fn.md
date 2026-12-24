@@ -57,11 +57,12 @@ empty, then one carrying `log_bounds` when it is not empty, then the implicit ar
 `HasField` bounds and their getter predicates, then the predicates the `#[use_type]` and
 `#[use_provider]` transforms add, and last the builder's extra predicates.
 
-The last two join the impl after the `#[use_type]` transform has rewritten it, and may still name an
-import by its alias, as a `#[use_provider]` bound, a builder step's insertion, a composite's step
-arguments, and a module type's `#[bounds]` do. Both therefore go through
+The `#[use_provider]` bounds and the extra predicates go through
 [`UseTypeAttributes::add_late_predicates`](attributes/use_type.md#usetypeattributes-and-the-three-step-transform),
-which names each imported type through its trait first.
+which names each imported type in them through its trait. They need this step because they join the
+impl after the `#[use_type]` transform has rewritten it. The extra predicates that may name an
+import by its alias are a builder step's insertion, a composite's step arguments, and a module
+type's `#[bounds]`.
 
 The ordering is what the snapshots pin: user-declared dependencies come before field requirements,
 and the imported abstract types and higher-order providers come after both.

@@ -140,12 +140,12 @@ matching rules are covered under [SubstituteAbstractTypes](#substituteabstractty
   `= T` equality pins and the open pins as associated-type bindings; the pins are impl-side only and
   never reach the trait.
 
-A host may add predicates to an impl after `transform_item_impl` has run, and that transform
-rewrites only the predicates the impl already has. `add_late_predicates` therefore substitutes the
-imports in the later ones before it appends them, so the `Message` of
-`Inner: Encoder<Self, Message>` becomes `<Self as HasMessageType>::Message`. `#[cgp_impl]` passes it
-the `#[use_provider]` bounds, and `BlanketTraitBuilder` passes it those and its extra predicates. An
-open import takes its projection there, not the module's alias.
+`add_late_predicates` appends the predicates that a host adds after `transform_item_impl` has run,
+and substitutes the imports in them first. The transform rewrites only the predicates that the impl
+already has. In a late predicate, the `Message` of `Inner: Encoder<Self, Message>` becomes
+`<Self as HasMessageType>::Message`, and an open import becomes its projection in the same way.
+`#[cgp_impl]` passes the method its `#[use_provider]` bounds. `BlanketTraitBuilder` passes it those
+and its extra predicates.
 
 ## `derive_use_type_predicates` and the equality pins
 

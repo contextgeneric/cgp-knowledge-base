@@ -36,8 +36,8 @@ Inner: AreaCalculator<Self>
 
 `UseProviderAttributes` holds the `Vec<UseProviderAttribute>` a host collected.
 `to_predicates(self_type)` returns each entry's `to_provider_bounds(self_type)` predicate, in order.
-The `self_type` passed in is the impl's context type, which is what fills the inserted leading
-argument. The host adds the predicates through `#[use_type]`'s
+Its `self_type` is the impl's context type, which fills the inserted leading argument. The host adds
+the predicates through `#[use_type]`'s
 [`add_late_predicates`](use_type.md#usetypeattributes-and-the-three-step-transform), so a bound may
 name an imported type, as `#[use_provider(Inner: Encoder<Message>)]`.
 

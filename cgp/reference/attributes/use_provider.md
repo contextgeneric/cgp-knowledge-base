@@ -127,7 +127,7 @@ matching `InnerCalculator: IsProviderFor<…>` bound, which is how a dependency 
 inner provider surfaces through the wrapper.
 
 A bound may name a type that [`#[use_type]`](use_type.md) imports, as
-`#[use_provider(Inner: Encoder<Message>)]`. It then names the type through its trait, as
+`#[use_provider(Inner: Encoder<Message>)]`. The generated bound names the type through its trait, as
 `Inner: Encoder<Self, <Self as HasMessageType>::Message>`.
 
 `#[cgp_fn]` works the same way. Here a function binds a provider and calls it:
