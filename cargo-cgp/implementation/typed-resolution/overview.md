@@ -26,7 +26,7 @@ The [class detectors](../reshapes/README.md) read `IsProviderFor` as well, since
 a provider's macro each generate an impl of it.
 
 The wording and the tree are built from the rustc-free
-[`Resolved`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/resolved.rs)
+[`Resolved`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/resolved.rs)
 model, so they are tested without a compiler. [Architecture](../architecture.md) places that line.
 
 ## A worked example
@@ -227,9 +227,9 @@ The cost grows with the square of the chain depth past about 120 chained hops, a
 ## Further reading
 
 - [The emitter](../emitter/README.md), which this resolver runs in.
-- [The rustc-free crate's modules](../architecture.md#the-rustc-free-crates-modules), which hold the
-  `Resolved` model and the wording of a failure, and
-  [the domain crates](../architecture.md#the-domain-crates), which word each cause.
+- [The model crates](../architecture.md#the-model-crates), which hold the `Resolved` model and the
+  message of a failure, and [the domain crates](../architecture.md#the-domain-crates), which word
+  each cause.
 - [Check traits](../../../cgp/concepts/check-traits.md): why `IsProviderFor` and `CanUseComponent`
   exist.
 - [rustc diagnostic internals](../rustc-diagnostic-internals.md): where rustc drops what the
@@ -256,8 +256,12 @@ directories pin the resolver:
 - `tests/ui/lowering/wrong-component-half/`: the descent into a provider whose header names the
   consumer trait.
 - `tests/ui/pass-through/`: lookalikes left as rustc wrote them.
-- [`tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing),
-  in the error-processing crate: the wording over hand-built `Resolved` values, with no compiler.
+- [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests),
+  [`cargo-cgp-diagnosis-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan/tests),
+  and
+  [`cargo-cgp-leaf/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf/tests):
+  the message of a failure over hand-built `Resolved` values, and the decisions on the model, with
+  no compiler.
 
 ## Source
 
@@ -292,8 +296,9 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
   the overflow walk the `E0275` wording reads.
 - [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):
   the candidate gate, and the plan applied to the diagnostic.
-- [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
-  the rustc-free model, the wording of a failure, and the plan.
+- [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf) and
+  [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):
+  the rustc-free model of a failure, and its message ([The transformed diagnostic](output.md)).
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
   the causes that a leaf holds, with their wording ([Root causes](../causes/README.md)).
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) and

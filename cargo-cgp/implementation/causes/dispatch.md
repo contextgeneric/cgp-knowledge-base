@@ -99,5 +99,5 @@ this document:
   `dispatch_owner.rs` the decision on what gives a variant's type.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
   the `help` on a dispatched variant's associated type.
-- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs):
+- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/bound_leaf_shape.rs):
   the decision between a payload's leaf and an ordinary bound.

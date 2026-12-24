@@ -6,9 +6,9 @@ type than the one required.
 ## Leaves
 
 An ordinary bound gets one more step before it becomes `[CGP-E117]`. The driver reads facts about
-the bound and the hop above it by `DefId`, and `bound_leaf_shape` in `cargo-cgp-error-processing`
-chooses the leaf from them. The facts are [a dispatched payload](dispatch.md#leaves) and
-[a raiser's source error](errors.md#leaves), and a bound that is neither stays `[CGP-E117]`.
+the bound and the hop above it by `DefId`, and `bound_leaf_shape` in `cargo-cgp-leaf` chooses the
+leaf from them. The facts are [a dispatched payload](dispatch.md#leaves) and [a raiser's source
+error](errors.md#leaves), and a bound that is neither stays `[CGP-E117]`.
 
 **An associated type other than a field's `Value` is read by normalizing the projection,** so one
 query covers a `UseType<T>` wiring and a hand-written impl alike. The `abstract type` wording needs
@@ -64,7 +64,7 @@ this document:
 
 - [`cargo-cgp-bounds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds/tests):
   the `help`s and the sentences, over the domain alone.
-- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/bound_leaf_shape.rs):
+- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/bound_leaf_shape.rs):
   an ordinary bound's shape over every combination of its facts.
 - `tests/ui/checks/check-trait-failure/constrained-key/`,
   `tests/ui/checks/check-trait-failure/types/`, `tests/ui/checks/check-trait-failure/field-types/`,
@@ -77,7 +77,7 @@ this document:
   and
   [`classify/fix/dyn_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/dyn_field.rs):
   the leaf that an ordinary bound is, and a `UseDyn` field's hint.
-- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs):
+- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/bound_leaf_shape.rs):
   the shape decision.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
   the causes with their sentences, `help`s, and codes.

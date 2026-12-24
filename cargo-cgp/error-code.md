@@ -982,10 +982,10 @@ code of their own:
 
 The codes are defined in the code, so this catalog tracks them under the
 [synchronization rule](../AGENTS.md#keeping-each-section-in-step-with-its-source). Each
-constant is in the crate that words its message. A resolved failure's class has its code in the
-[`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs)
-module of `cargo-cgp-error-processing`: `CGP-E001`, `CGP-E003` to `CGP-E005`, `CGP-E050`, and
-`CGP-E051`. `CGP-E002` is in
+constant is in the crate that words its message. `CGP-E001`, `CGP-E003` to `CGP-E005`, `CGP-E050`,
+and `CGP-E051`, the classes of a resolved failure, are in
+[`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan).
+`CGP-E002` is in
 [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite),
 which also words it from a message's text, `CGP-E020` and `CGP-E021` are in
 [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow),
@@ -997,8 +997,10 @@ Every other code, of a class of mistake or of a root cause, is in the crate of i
 Each `help` is worded beside its message, from what the driver's `detect` and `resolve` modules
 recover.
 
-A new main-message class takes the next free number in its family's block, and a family that outgrows its
-block takes the next free one; `CGP-E030` to `CGP-E039` is full. A new tree step takes the next
-number from `CGP-E101` to `CGP-E109`, and a new root cause the next from `CGP-E110` onward. Add the constant and
-register the code here in the same change. A rewrite that does not classify its main message goes under
-[uncoded rewrites](#uncoded-rewrites) instead.
+A new main-message class takes the next free number in its family's block, and a family that
+outgrows its block takes the next free one; `CGP-E030` to `CGP-E039` is full. A new tree step takes
+the next number from `CGP-E101` to `CGP-E109`, and a new root cause the next from `CGP-E110` onward.
+Add the constant and register the code here in the same change, and list it in
+[`codes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/codes.rs),
+the test that no two constants share a code. A rewrite that does not classify its main message goes
+under [uncoded rewrites](#uncoded-rewrites) instead.

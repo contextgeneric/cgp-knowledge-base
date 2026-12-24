@@ -148,17 +148,17 @@ The fixtures cited here are under
 this document:
 
 - [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
-- [`tests/error_processing/clear_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/clear_fix.rs):
+- [`clear_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/clear_fix.rs):
   what a leaf's identity drops and keeps, for each kind that carries facts for a `help`.
-- [`tests/error_processing/leaf_operations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/leaf_operations.rs):
+- [`leaf_operations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/leaf_operations.rs):
   each question over every kind of cause: the kinds that an operation leaves alone, the kinds that
   answer yes, and the facts that a merge of two routes keeps.
-- [`tests/error_processing/domain_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/domain_leaves.rs):
+- [`domain_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/domain_leaves.rs):
   the domains' enums, which together hold every variant of `Leaf`.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
   sentences and `help`s of causes in each domain, in the `tests/` directory of its crate, over a
   context that wires that domain alone.
-- [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
+- [`cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis):
   the `help`s of causes of several domains together, the names and wordings of the groups that
   causes share, and the facts that two routes to one cause must agree on.
 - [`cargo-cgp-cause/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause/tests):
@@ -169,11 +169,11 @@ this document:
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
   the crate of each domain: the struct of each cause, its wording, its `help`s, the merge of two
   routes to it, its answers to the narrower questions, and the decisions over facts.
-- [`diagnosis/leaf/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf):
+- [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
   `Leaf`, and the shape of an ordinary bound, whose facts span two domains.
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
   the components over a cause, the providers that several kinds share, and the merging of `help`s.
-- [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):
+- [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
   the table that wires the domains' providers.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
   the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the

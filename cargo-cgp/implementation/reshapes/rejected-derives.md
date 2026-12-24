@@ -34,7 +34,7 @@ The fixtures cited here are under
 
 - [`cargo-cgp-rejected-derives/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives/tests):
   the message of the derive's own error, in both of its shapes.
-- [`tests/error_processing/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/rejected_derive.rs):
+- [`rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/rejected_derive.rs):
   which causes make a failure the follow-on of a rejected derive.
 - `tests/ui/data/extensible-data/`: the `auto_dispatch` fixtures with a rejected variant.
 
@@ -44,3 +44,5 @@ The fixtures cited here are under
   the detector.
 - [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives):
   the match of the derive's message, which the stage that records the variant keys on.
+- [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
+  `follows_rejected_derive`, in `rejected_derive.rs`.

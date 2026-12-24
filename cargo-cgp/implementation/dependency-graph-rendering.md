@@ -81,7 +81,7 @@ nowhere in the note.
 Coalescing several underived fields on one struct is the one case where a heading's leaf differs
 from its paths' last entries: the heading reads as one fix, and the graph still branches to each
 field
-([`coalesce_underived_fields`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/coalesce.rs)).
+([`coalesce_underived_fields`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/coalesce.rs)).
 `#[derive(HasField)]` derives an impl for every field, so several fields present but underived on
 one struct are one mistake, headed by one `[CGP-E111]` lead naming each field. Only a present field
 merges: an absent field is its own fix, so a struct missing several keeps several causes, and a
@@ -200,14 +200,15 @@ this document:
 - [`cargo-cgp-cause/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause/tests):
   the label of each kind of hop, the empty lists below a fieldless variant, and the `Causes` set
   over a leaf of the tests' own: grouping, the union's fold and associativity, and `headed_by`.
-- [`tests/error_processing/causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/causes.rs):
+- [`causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/causes.rs):
   the `Causes` set over the shipped leaf: a lead that names one field once although several
-  consumers read it, and routes that differ in `help` facts alone.
+  consumers read it, the lead and the `help` of coalesced fields, and routes that differ in `help`
+  facts alone.
 - [`cargo-cgp-providers/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests):
   the hop above a type that is no provider.
-- [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
+- [`coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/coalesce.rs):
   merging underived fields while keeping each path.
-- [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
+- [`notes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis/notes.rs):
   the note assembly over the graph.
 - `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`, and the
   fixtures cited above: the graph end to end through the compiler.
@@ -220,7 +221,7 @@ this document:
   about a cause.
 - [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
   `DependencyGraph`, its merge, the root rule, and the elision.
-- [`diagnosis/wording/note.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/wording/note.rs):
+- [`note.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-diagnosis-plan/src/note.rs):
   `cause_notes`.
 - [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
   the `DependencyTree` renderer the graph expands into, and `render_dependency_forest`, which draws

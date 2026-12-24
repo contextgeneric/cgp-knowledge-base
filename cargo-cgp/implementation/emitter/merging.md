@@ -100,7 +100,7 @@ this document:
   the ledger's keys.
 - [`cargo-cgp-coded-header/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-coded-header/tests):
   which headlines carry a class's code.
-- [`tests/error_processing/group.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/group.rs):
+- [`group.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-diagnosis-plan/tests/diagnosis_plan/group.rs):
   the groups of failures that share a cause, also with different facts for a `help`, and the context
   that keys an ordinary bound.
 - `tests/ui/checks/verbose-cascade/`: one cause at several sites.
@@ -113,5 +113,8 @@ this document:
   and
   [`emitter/buffer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/buffer.rs):
   the grouping, the rendering, and the diagnostics held until then.
+- [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):
+  the groups of failures that share a cause (`group.rs`), the signature of a failure
+  (`signature.rs`), and the headline of a merged block (`headline.rs`).
 - [`emitter/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/repeats.rs):
   the merge of rustc's own repeats.

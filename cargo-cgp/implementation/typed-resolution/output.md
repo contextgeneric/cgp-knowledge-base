@@ -154,9 +154,8 @@ shown, and the flush coalesces the blocks that share a root cause, as
 
 - [Typed root-cause resolution](overview.md): the pipeline overview and the tests and source
   catalogs.
-- [The rustc-free crate's modules](../architecture.md#the-rustc-free-crates-modules), which hold the
-  wording of a failure, and [the domain crates](../architecture.md#the-domain-crates), which word
-  each cause.
+- [The model crates](../architecture.md#the-model-crates), which hold the message of a failure, and
+  [the domain crates](../architecture.md#the-domain-crates), which word each cause.
 - [The emitter](../emitter/README.md): its de-duplication ledger, and when it prints.
 
 ## Tests
@@ -164,11 +163,13 @@ shown, and the flush coalesces the blocks that share a root cause, as
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
-- [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
-  the class headers, the displayed headlines (`headline.rs`), the notes, and the `help`s of causes
-  together (`helps.rs`), over hand-built inputs with no compiler. The sentences and `help`s of each
-  domain alone are tested in [its crate](../causes/README.md#tests).
-- [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
+- [`cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis):
+  the headers that a plan chooses, the displayed headlines (`headline.rs`), the notes, and the
+  `help`s of causes together (`helps.rs`), over hand-built inputs with no compiler. The sentences
+  and `help`s of each domain alone are tested in [its crate](../causes/README.md#tests).
+- [`failure_class.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-diagnosis-plan/tests/diagnosis_plan/failure_class.rs):
+  the class sentences, over a context that words no cause.
+- [`coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/coalesce.rs):
   the underived-field coalescing and its boundaries.
 - [`cargo-cgp-graph/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph/tests)
   and
@@ -178,9 +179,14 @@ The fixtures cited here are under
 
 ## Source
 
-- [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
-  the model (`leaf/`, `resolved.rs`), the wording of a whole failure (`wording/`), the coalescing
-  (`coalesce.rs`), and the plan (`plan/`).
+- [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
+  the model (`leaf.rs`, `resolved.rs`), and the coalescing (`coalesce.rs`).
+- [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):
+  the class sentences (`failure_class.rs`), the displayed headline (`headline.rs`), the note
+  (`note.rs`), and the plan (`diagnosis_plan.rs`), with the choice of its header
+  (`categorized_header.rs`).
+- [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
+  the provider of each class sentence, and of each cause.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
   the sentence of each cause, its `help`s, and the headline it shares, in the crate of its domain.
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) and

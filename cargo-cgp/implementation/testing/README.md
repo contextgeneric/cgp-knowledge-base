@@ -50,9 +50,10 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   of [the emitter](../emitter/README.md)). `run.rs` is the exception. It runs the driver's binary,
   which compiles a crate in each output format, since cargo asks for JSON and no UI fixture shows
   the human-readable one.
-- [`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
-  the wording and the plan of a resolved failure, over hand-built values. Each file is named after
-  the module or the operation that it tests.
+- [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
+  what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
+  each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
+  code.
 - [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text),
   [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model), and
   [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the

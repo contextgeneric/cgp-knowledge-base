@@ -119,5 +119,5 @@ and
   the models and their wording, in the crate of each class's domain.
 - [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
   `ClassPlan`, the `CanPlanClass` component, and the planner of a class beside a fix.
-- [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):
+- [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
   the planner that each class is wired to.
