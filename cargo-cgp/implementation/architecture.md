@@ -334,12 +334,13 @@ resolve](reshapes/wiring-names.md), those on [a misused trait](reshapes/trait-mi
 [a missing entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
 type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), those on [extensible
 data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), and the
-one on [a source error](causes/errors.md#leaves). The decision on [a body mistake](reshapes/body-mistakes.md) takes a
-struct that the driver fills. The orphan decision asks for the name of a definition, the bytes of a
-span, and the description of a key from `cargo-cgp-facts`, and for the program's registrations from
-its own crate. A reader that the driver's other code calls as well is a function over the compiler's
-types, which its provider calls. `cargo-cgp-facts` also has components that no decision asks, for
-the readers that the driver's code for several domains calls.
+one on [a source error](causes/errors.md#leaves). The decision on [a body
+mistake](reshapes/body-mistakes.md) takes a struct that the driver fills. The orphan decision asks
+for the name of a definition, the bytes of a span, and the description of a key from
+`cargo-cgp-facts`, and for the program's registrations from its own crate. A reader that the
+driver's other code calls as well is a function over the compiler's types, which its provider calls.
+`cargo-cgp-facts` also has components that no decision asks, for the readers that the driver's code
+for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. Two more print a type alone,
