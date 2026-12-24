@@ -16,8 +16,9 @@ An unmet `DelegateComponent` needs real judgment, since it depends on who owns t
 | A provider with its own impl, otherwise | Dropped as a routing dead-end |
 
 The choice among these rows runs without the compiler. `delegate_leaf_shape` in
-`cargo-cgp-providers` picks the shape of an `UnmetLookup`, and asks its context for
-[each fact](../architecture.md#the-compilers-context) that a row turns on:
+`cargo-cgp-providers` picks the shape of an `UnmetLookup`. The lookup itself says whether its owner
+is the context, and which obligation is above it. The decision asks its context for
+[each other fact](../architecture.md#the-compilers-context) that a row turns on:
 
 - whether the key is a path (`CanSplitPath`),
 - whether the lookup is a blanket dead-end (`CanRecognizeBlanketDeadEnd`),
