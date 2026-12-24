@@ -59,7 +59,8 @@ tool reports therefore needs a UI fixture, and a reader's test takes a program w
 **The compilations of one process run one at a time,** since the compiler and the emitter's queue
 keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
 the process whether it runs on threads. A compilation on one thread would panic in a process where a
-test has set the thread-safe mode, as the driver's test of the emitter's registry does. The check
+test has set the thread-safe mode, as the driver's test of the emitter's registry does. For the same
+reason, a test that needs the other mode cannot share a process with a call of `with_tcx`. The check
 itself runs on one thread, so the runs under threads of the UI suite are what covers the emitter
 under the parallel front end.
 
@@ -78,8 +79,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
   human-readable one. `symbols.rs` decodes types that `with_tcx` built.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
-  `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, that it does not run on
-  a source with an error, and that such a source and a failed check each fail the test.
+  `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
+  the thread-safe mode, that it does not run on a source with an error, and that such a source and a
+  failed check each fail the test.
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
   each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`

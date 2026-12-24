@@ -303,13 +303,16 @@ and what the resolver asks about a cause: the reconciling of two routes, whether
 without the required impl, and the omission of a builder step from its `help`.
 
 **`RustcCx` answers the facts that a decision asks for.** A fact is one question about the program,
-such as which name a type-level string spells, and `cargo-cgp-facts` has a component for each. The
-decision names the component, and an abstract type for each compiler value that it only passes on,
-so it links no compiler and a test can answer it from plain values. `RustcCx` wires the abstract
-types to the compiler's own, and each component to a provider that reads the compiler. Such a
-provider takes the handle through `HasTcx`, which any context with a `tcx` field has, so it does not
-name `RustcCx`. `CanDecodeSymbol`, answered by `decode_symbol`, is the one fact with a component.
-The other readers are functions over the `TyCtxt`.
+such as which name a type-level string spells. A decision asks for it through a component of
+`cargo-cgp-facts`, and names an abstract type for each compiler value that it only passes on, so it
+links no compiler and a test can answer it from plain values. `RustcCx` wires the abstract types to
+the compiler's own, and each component to a provider that reads the compiler. Such a provider takes
+the handle through `HasTcx`, which any context with a `tcx` field has, so it does not name
+`RustcCx`.
+
+The crate has one component, `CanDecodeSymbol`, which `DecodeSymbolFromTy` answers with the reader
+`decode_symbol`. The driver's own code calls that reader, and every other one, as a function over
+the `TyCtxt`.
 
 A step that never reads the cache, such as a detector, takes the `TyCtxt` alone.
 
