@@ -81,11 +81,10 @@ These points need care:
   attribute, after the `#[cgp_impl]` provider or as the provider attribute's argument, and the
   trait's name unchanged. The attribute is found in the source text above the impl, since the macro
   consumed it and the HIR does not hold it. `attribute_naming` makes that search over the text
-  alone. A key that is not in scope at the header, by name,
-  inside a `use` list, or through a glob, gets `CGP-E041`'s `use` line in the same fix. The
-  attribute then names it bare (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`).
-  Where the search finds no provider attribute, as for one inside `cfg_attr`, the attribute is a
-  plain `help`
+  alone. A key that is not in scope at the header, by name, inside a `use` list, or through a glob,
+  gets `CGP-E041`'s `use` line in the same fix. The attribute then names it bare
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`). Where the search finds no
+  provider attribute, as for one inside `cfg_attr`, the attribute is a plain `help`
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). The search
   reads the whole file above the impl. For such an impl, it therefore takes a provider attribute of
   an earlier impl, or one spelled in a comment, and the fix edits the wrong place
@@ -105,8 +104,8 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names/tests):
-  each mistake's wording, when it has a note or a `help`, the texts of the fixes, and two rustc
-  phrasings about an unresolved name. The plan, the decisions on a header and on a key, the fixes,
+  each mistake's wording, when it has a note or a `help`, the texts of the fixes, and the rustc
+  phrasings about a wrong name. The plan, the decisions on a header and on a key, the fixes,
   and the stages run over a program given as lists. The search for an attribute and the overflows
   that count as an entry's consequence run over text.
 - [`tests/driver/wiring_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/wiring_names.rs):

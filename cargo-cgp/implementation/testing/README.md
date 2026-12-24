@@ -64,9 +64,9 @@ compiler prints, and only a source that does not expand makes that call panic.
 keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
 the process whether it runs on threads. A compilation on one thread would panic in a process where a
 test has set the thread-safe mode, as the driver's test of the emitter's registry does. For the same
-reason, a test that needs the other mode cannot share a process with either call. The check
-itself runs on one thread, so the runs under threads of the UI suite are what covers the emitter
-under the parallel front end.
+reason, a test that needs the other mode cannot share a process with either call. The check itself
+runs on one thread, so the runs under threads of the UI suite are what covers the emitter under the
+parallel front end.
 
 ## Tests
 
@@ -83,11 +83,10 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
   human-readable one. A module on a fact, such as `symbols.rs`, asks the compiler's context about a
   program that `with_tcx` built, and `wiring_names.rs` one that `with_expanded_tcx` built. One on a
-  reader, such as `provider_fixes.rs`, calls the reader over
-  such a program, for the cases that no UI fixture shows, and `routes.rs` and `near_misses.rs` run a
-  domain's decision there. A module on causes, such as `data_causes.rs`, classifies an unmet
-  obligation over such a program. Each uses the helper in `causes.rs`, which builds the obligation
-  from the names of its trait and types.
+  reader, such as `provider_fixes.rs`, calls the reader over such a program, for the cases that no
+  UI fixture shows, and `routes.rs` and `near_misses.rs` run a domain's decision there. A module on
+  causes, such as `data_causes.rs`, classifies an unmet obligation over such a program. Each uses
+  the helper in `causes.rs`, which builds the obligation from the names of its trait and types.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
