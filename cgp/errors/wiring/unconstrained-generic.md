@@ -84,11 +84,12 @@ compiles. The headline names every parameter the key leaves out (``binds `T` and
 `cgp_namespace!` entry by its namespace (``in the namespace `AppNamespace` ``). The help adapts to
 what uses the parameter: it is only to remove the parameter when nothing in the entry uses it, and
 it points at where the entry uses it when that is not a plain provider, such as the table a `->`
-entry forwards to. In a `for` loop, the table's bound binds the loop's provider variable wherever
-the key binds its key variable, so an entry's own parameter is named alone. One entry gets the wrong
-code: a `cgp_namespace!` entry that never uses its parameter reads as the `[CGP-E018]` of a
-`#[default_impl]`, below, which the program does not have. The fix is still to remove the parameter
-from the entry.
+entry forwards to. In a `for` loop whose key binds its key variable, the table's bound binds the
+provider variable of an entry that uses it, so the entry's own parameter is named alone. Around an
+entry with a fixed provider, nothing binds the provider variable, and the headline names both. One
+entry gets the wrong code: a `cgp_namespace!` entry that never uses its parameter reads as the
+`[CGP-E018]` of a `#[default_impl]`, below, which the program does not have. The fix is still to
+remove the parameter from the entry.
 
 The `for` loop and the `#[default_impl]` shapes are rewritten too. A loop whose key does not use its
 key variable becomes one **`[CGP-E017]`** in place of rustc's three `E0207`s:
@@ -107,7 +108,8 @@ defined in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
 A const parameter gets a wrong help. `#[cgp_impl(ShowPadded<N>)]` over `impl<const N: usize>` reads
 as a provider struct that does not use its parameter, so the `[CGP-E018]` asks for `ShowPadded<N>`'s
-impl without `N`. The fix is to register one value, such as `ShowPadded<8>`.
+impl without `N`. The fix is to register one value, such as `ShowPadded<8>`. The `[CGP-E019]` of an
+entry finds the parameter, and its help asks for a concrete type where a value belongs.
 
 Some shapes keep rustc's errors, and with them suggestions that do not compile. A per-entry lifetime
 that only the provider uses (`<'a> GreeterComponent: GreetRef<'a>`) is unconstrained because the
@@ -118,8 +120,10 @@ its key is a path, which gives no type to put in the parameter's place, or when 
 second parameter the key does not fix. A `for` loop whose key skips its variable keeps them too,
 when the key is a generic type such as `Wrap<U>`, or when the loop is in a `cgp_namespace!` body. A
 `#[default_impl]` whose key binds a parameter that the provider's own impl does not use keeps the
-one `E0207` on that impl, whose caret is on the mistake. An ordinary impl with an unconstrained
-parameter in a crate that uses CGP is not a CGP error, and keeps rustc's diagnostic as written.
+one `E0207` on that impl, whose caret is on the mistake. So does a hand-written entry whose bound
+asks the entry itself for the parameter, which binds nothing, though the tool counts the bound. An
+ordinary impl with an unconstrained parameter in a crate that uses CGP is not a CGP error, and keeps
+rustc's diagnostic as written.
 
 ## Resolving it
 
@@ -199,6 +203,8 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   [`wiring/unconstrained-generic/default_impl_parameter_in_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_parameter_in_key.rs):
   the loops that keep rustc's errors, and a registration whose key binds the parameter that the
   provider's impl leaves out.
+- [`wiring/unconstrained-generic/entry_bound_on_itself.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs):
+  a hand-written entry whose bound asks for its own `Delegate`; rustc's `E0207` stays (`usability`).
 
 ## Related
 

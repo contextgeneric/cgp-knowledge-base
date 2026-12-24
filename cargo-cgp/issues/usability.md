@@ -222,7 +222,18 @@ reading of the compiler's state the tool does not have:
 - **A const parameter of a registered provider struct:** the `[CGP-E018]` of `ShowPadded<N>` asks
   for its impl without `N`, which cannot be written. The detector looks for type parameters alone in
   the provider, so it takes `N` as unused there. The fix is to register one value, such as
-  `ShowPadded<8>` (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`).
+  `ShowPadded<8>` (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`). The
+  `[CGP-E019]` of an entry asks for a concrete type in place of a const parameter, where a value
+  belongs (`tests/ui/wiring/unconstrained-generic/entry_generic_kinds.rs`).
+- **A bound on the entry itself:** a hand-written entry whose bound asks for its own `Delegate`
+  keeps rustc's `E0207`, since the tool counts a bound that rustc leaves out
+  (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).
+- **Entries that a program's own macro writes:** they share one caret. The tool does not recognize a
+  conflict between two of them, and one with an entry elsewhere can name another context that the
+  macro wires (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`).
+- **A repeated entry under `#[check_providers]`:** rustc's `E0119` stays, which names the generated
+  check trait and puts both carets on the table
+  (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`).
 - **A `for` loop that `[CGP-E017]` cannot report:** a loop whose key skips its variable keeps
   rustc's `E0207`s when the key is a generic type such as `Wrap<U>`, or when the loop is in a
   `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).

@@ -33,6 +33,10 @@ These corners need care:
   each kept only when `CanUseComponent` holds in the check impl's environment. Without any, the
   detector declines. It runs before the resolver, which declines the unit-parameter obligation
   (`tests/ui/checks/check-trait-failure/checks/generic_component_unit_params.rs`).
+- **A `#[check_providers]` table is out of reach.** Its check trait asserts `IsProviderFor` on the
+  provider, and both `CGP-E015` and `CGP-E060` look for `CanUseComponent`
+  (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`,
+  `tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs`).
 
 ## Tests
 

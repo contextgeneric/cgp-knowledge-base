@@ -51,6 +51,10 @@ These points need care:
   (`tests/ui/wiring/conflicting-wiring/namespace_loops_over_tables.rs`).
 - **A key that is a generic type outside a path has no wording,** so a conflict over `<T> Wrap<T>`
   keeps rustc's text (`tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs`).
+- **The first entry at a caret is taken,** in the compiler's order of the impls. Entries that one
+  macro of the program writes share a range, so the entry can be another context's, and two of them
+  in conflict leave no second caret
+  (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`).
 - **A redirect collision's fix is in a `help`,** so the headline stays one sentence. A redirect
   appends a generic component's parameters to its path, so the `help` names a generic key rather
   than the bare path the lookup never reads

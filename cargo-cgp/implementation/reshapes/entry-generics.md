@@ -26,6 +26,15 @@ These corners need care:
   An `E0207` comes before any type was printed with trimmed paths. The first such print records
   itself on the diagnostic context, whose lock the emitter holds. The name drops a qualifier, so a
   key written `std::io::Error` reads `Error` in these messages.
+- **`CGP-E018` counts type parameters alone,** so a const parameter of the provider struct reads as
+  unused (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`). `CGP-E019`
+  counts both.
+- **`CGP-E019` counts a bound on the entry's own impl,** which rustc does not. A parameter that only
+  such a bound names keeps rustc's error
+  (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).
+- **A loop in a `cgp_namespace!` body keeps rustc's errors.** `CGP-E017` reads a context's entries
+  alone, and `CGP-E019` leaves a loop's own variable
+  (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).
 
 ## Tests
 

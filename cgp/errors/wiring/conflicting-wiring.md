@@ -189,11 +189,18 @@ only when one of the two impls at the carets is bounded by a dispatch walk, so t
 wrote keep rustc's `E0119`
 ([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs)).
 
-Two forms of `E0119` keep rustc's wording. A key that is a generic type outside a path, such as
-`<T> Wrap<T>` beside `Wrap<u64>`, has no wording of its own, so the `DelegateComponent` conflict
-stays and only its `IsProviderFor` half is dropped. A provider that implements a component and also
-delegates it conflicts on the provider trait and on `IsProviderFor`, and both errors stay, because
-the two items share no other trait whose conflict would restate the second.
+Some conflicts between entries keep rustc's `E0119`, as the pass-through fixtures below show. A key
+that is a generic type outside a path, such as `<T> Wrap<T>` beside `Wrap<u64>`, has no wording of
+its own, so the `DelegateComponent` conflict stays and only its `IsProviderFor` half is dropped. A
+provider that implements a component and also delegates it conflicts on the provider trait and on
+`IsProviderFor`, and both errors stay, because the two items share no other trait whose conflict
+would restate the second. A repeated entry of a `#[check_providers]` table keeps it too, with both
+carets on the table, because `[CGP-E015]` recognizes the checks of a context alone.
+
+Entries that a program's own macro writes share one caret, which the tool cannot tell apart. A macro
+that wires one context twice keeps both of rustc's `E0119`s. When the macro wires several contexts
+and one of them conflicts with an entry elsewhere, the `[CGP-E010]` can name another context than
+the one in conflict.
 
 One form in this class is a **pass-through** that `cargo-cgp` does not rewrite: the other `E0428`
 name clashes (`duplicate_component_name`, `duplicate_provider_name`) keep `rustc`'s uncoded `E0428`,
@@ -373,6 +380,12 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
 - [`wiring/conflicting-wiring/generic_type_key_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs):
   `<T> Wrap<T>` beside `Wrap<u64>`, in a context and in a namespace and in either order; the tool
   keeps the `E0119` on the lookup trait and drops its `IsProviderFor` half.
+- [`wiring/conflicting-wiring/check_providers_entry_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs):
+  an entry listed twice under `#[check_providers]`; rustc's `E0119` names the generated `__CheckApp`
+  (`usability`).
+- [`wiring/conflicting-wiring/entries_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs):
+  a macro that wires `App` twice, which keeps both `E0119`s, and a macro that wires `Shop` and
+  `Mall`, whose `[CGP-E010]` names `Shop` for the conflict of `Mall` (`usability`).
 - [`wiring/conflicting-wiring/upstream_namespace_join_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/upstream_namespace_join_overlap.rs):
   a local entry on an upstream context that joins a namespace, for a key the crate also registers
   into that namespace; rustc names the upstream impl only in a note, so both `E0119`s stay as rustc
