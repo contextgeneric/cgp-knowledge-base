@@ -37,13 +37,22 @@ dead-end, through `CanRecognizeDeadEndLookup` of `cargo-cgp-facts`.
 
 **An obligation is read as a place for a provider only when every type in it is known.** The
 decisions on the other arguments, and on [the fixes](#helps) for a type that is no provider, start
-from such a `ProviderSlot`. A type that a call leaves open, a parameter, or a projection that does
-not reduce gives none, since a fix that the solver confirms there would be confirmed for a guess.
+from such a `ProviderSlot`. A type that a call leaves open and a parameter give none, since a fix
+that the solver confirms there would be confirmed for a guess. An associated type gives none either,
+also where the program settles it, since the obligation does not hold the type that it stands for.
 
 **The other arguments are judged one position at a time,** over all the impls that the provider's
 type has of the trait. An argument is rejected when no impl takes it, whatever else those impls
 take, and the cause is named only when exactly one is. Two impls that accept one argument each
-therefore name nothing, although neither fits.
+therefore name nothing, although neither fits. An impl whose header names an associated type
+accepts any type there, so a mismatch with it is not named.
+
+**An empty table that the provider's type does not hold is taken for a wired type.** A provider can
+look a key up in a table that its context names by an associated type. Such a table is neither the
+context nor a part of the provider, and without an entry nothing shows that it is a table. The leaf
+is then `[CGP-E115]` on the table, where an entry is missing. Its fixes are found for the provider
+above the lookup, so a `help` can credit the table with a component that this provider provides
+(`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
 
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type
@@ -132,6 +141,8 @@ this document:
 - [`tests/driver/unmet_lookups.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unmet_lookups.rs):
   a dead-end, a lookup in a provider's table, and the other arguments, over programs that the
   compiler built.
+- [`tests/driver/provider_slots.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/provider_slots.rs):
+  which obligations are a place for a provider, and what is read of one.
 - [`tests/driver/provider_fixes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/provider_fixes.rs)
   and
   [`hand_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/hand_wiring.rs):

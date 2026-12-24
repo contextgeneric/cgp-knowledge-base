@@ -242,9 +242,9 @@ well, since no crate below the table can wire every domain.
 The crates under [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain) hold
 the root causes and the classes of mistake, one crate for each domain, so the wording of one domain
 can change and be tested without the others. None depends on another domain of classes, and none
-links the compiler. Of the domains of causes, `cargo-cgp-providers` alone depends on another, on
-`cargo-cgp-wiring`, since an unmet lookup can be a cause of either. They follow the form of the text
-crates.
+links the compiler. Two domains of causes depend on another: `cargo-cgp-providers` on
+`cargo-cgp-wiring`, since an unmet lookup can be a cause of either, and `cargo-cgp-dispatch` on
+`cargo-cgp-bounds`. They follow the form of the text crates.
 
 **A [domain of causes](causes/README.md#the-domains)** holds its causes as plain structs with an
 enum over them, the providers that word and help with them, their codes, and the domain's decisions

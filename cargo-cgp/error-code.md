@@ -830,7 +830,10 @@ These codes are the root causes:
   other way out is to feed the stage a type the table covers.
 - **`CGP-E115`: not a provider.** `` `<X>` is not a provider of `<T>` ``: a type in a provider slot that
   does not implement the provider trait, such as a request type where a handler belongs. The owner is not a
-  table missing an entry, so the fix is an actual provider. **Helps,** each when the program supports it:
+  table missing an entry, so the fix is an actual provider. One table reads this way by mistake: an
+  empty one that the context names by an associated type
+  ([usability issues](issues/usability.md#errors-needing-new-classes-or-walks)). **Helps,** each when
+  the program supports it:
   - **Adapter:** ``wire `WithProvider<ReadDisplayName>` in place of `ReadDisplayName` ``, with the `use`
     it needs when the prelude does not export it. Any impl of the provider trait whose `Self` is a type over
     one bounded parameter counts, when the solver confirms it, and no adapter is named by its name.

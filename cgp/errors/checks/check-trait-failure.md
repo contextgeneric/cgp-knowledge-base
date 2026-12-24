@@ -623,6 +623,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   `[CGP-E001]` with a `[CGP-E115]` cause.
 - [`checks/check-trait-failure/providers/provider_for_other_context_and_input.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_other_context_and_input.rs):
   a provider written for another context and another input, wired and checked.
+- [`checks/check-trait-failure/providers/table_from_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs):
+  a provider that looks a key up in a table which its context names by an associated type, where the
+  table has no entry.
 - [`checks/check-trait-failure/providers/use_delegate_parameterless_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_delegate_parameterless_component.rs):
   `UseDelegate` wired to a component that takes no parameters.
 - [`checks/check-trait-failure/providers/use_delegate_without_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_delegate_without_derive.rs):

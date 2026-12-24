@@ -280,6 +280,11 @@ reading of the compiler's state the tool does not have:
   `tests/ui/checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs`,
   `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`,
   `tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`).
+- **An empty table that the context names by an associated type:** a provider that looks a key up in
+  `Self::Table` reads as if the table were wired as a provider. The `[CGP-E115]` says that the table
+  is no provider, where an entry for the key is missing. Its `help` can credit the table with a
+  component that the real provider provides
+  (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
 - **A pinned `Delegate` on a provider's own table:** a provider that requires its own table to map a
   key to one provider, where the table maps it to another, keeps rustc's `E0271`. The tool takes a
   lookup on a provider with an impl of its own for a dead end. The same mismatch on the context's
