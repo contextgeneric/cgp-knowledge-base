@@ -175,7 +175,8 @@ The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md)
   `` wire the provider `<Provider>` with the key `<path>` ``. A redirect appends a component's type
   parameters to the path, so a generic component's key takes a generic segment for each:
   `` wire the provider `UseDelegate<AreaTable>` with the key `@AreaCalculatorComponent.<Shape> Shape` ``.
-  The `help` is omitted when the direct entry names no provider a reader wrote.
+  The `help` is omitted when the direct entry names no provider a reader wrote, and when it is an
+  impl for every key that the program writes without a bound on the key.
 - **`CGP-E014`: duplicate redirect.**
   `` [CGP-E014] conflicting wiring: `<Context>` redirects <component> twice, to `<path>` and to `<path>` ``,
   or `` twice, both times to `<path>` ``: two `open`s or `=>` mappings, an `open` of a component the

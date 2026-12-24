@@ -23,7 +23,7 @@ blocks never reach this, since rustc stops at the `E0428`
 **The entries are read from the impls at the carets.** The macro re-spans each entry onto its key
 token, so the caret finds the impl. The impl is matched by source range, since the pair's two halves
 differ in syntax context. rustc labels the other impl only when it is local. With an upstream one,
-the classifier cannot say what the entry collides with, and declines
+the decision cannot say what the entry collides with, and declines
 (`tests/ui/wiring/conflicting-wiring/upstream_namespace_join_overlap.rs`).
 
 Each shape has its own code:
@@ -47,7 +47,10 @@ These points need care:
 - **A blanket forwarding's target needs the solver.** A `namespace` join has a generic `Delegate`,
   so its target is recovered by normalizing `<key as Namespace<Ctx>>::Delegate` for the other
   entry's key. The generic parameter is never named as a provider
-  (`tests/ui/wiring/conflicting-wiring/open_prefixed_component.rs`).
+  (`tests/ui/wiring/conflicting-wiring/open_prefixed_component.rs`). An entry for every key that a
+  program writes as an impl, without a bound on the key, has no namespace to look the key up in. It
+  collides with a redirect without a `help`, and beside a provider the error keeps rustc's text
+  (`tests/ui/wiring/conflicting-wiring/hand_written_entry_for_every_key.rs`).
 - **Two blanket forwardings inside a namespace are no `CGP-E012`,** which is about the joins of a
   context. Two bare-key `for` loops there are a duplicate over one table and an overlap over two
   (`tests/ui/wiring/conflicting-wiring/namespace_loops_over_tables.rs`).
@@ -66,7 +69,7 @@ These points need care:
   provider trait's blanket keys on it, so a per-type default's `String` reads as a type.
 
 **A conflict inside a namespace names neither trait.** It falls on the namespace's own lookup trait,
-so the classifier recognizes it by the impls at the carets. Four constructs emit such an impl: a
+so the decision recognizes it by the impls at the carets. Four constructs emit such an impl: a
 `cgp_namespace!` entry, a `#[prefix]` route, a `#[default_impl]` registration, and an inheritance
 blanket (`tests/ui/wiring/conflicting-wiring/namespace_duplicate_path_key.rs`,
 `tests/ui/wiring/conflicting-wiring/duplicate_default_impl.rs`,

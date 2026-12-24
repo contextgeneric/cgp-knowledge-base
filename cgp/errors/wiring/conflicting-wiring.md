@@ -191,11 +191,13 @@ wrote keep rustc's `E0119`
 
 Some conflicts between entries keep rustc's `E0119`, as the pass-through fixtures below show. A key
 that is a generic type outside a path, such as `<T> Wrap<T>` beside `Wrap<u64>`, has no wording of
-its own, so the `DelegateComponent` conflict stays and only its `IsProviderFor` half is dropped. A
-provider that implements a component and also delegates it conflicts on the provider trait and on
-`IsProviderFor`, and both errors stay, because the two items share no other trait whose conflict
-would restate the second. A repeated entry of a `#[check_providers]` table keeps it too, with both
-carets on the table, because `[CGP-E015]` recognizes the checks of a context alone.
+its own, so the `DelegateComponent` conflict stays and only its `IsProviderFor` half is dropped. An
+`impl<Key> DelegateComponent<Key>` that a program writes without a bound on the key names no
+namespace, so its conflict with a provider stays too. A provider that implements a component and
+also delegates it conflicts on the provider trait and on `IsProviderFor`, and both errors stay,
+because the two items share no other trait whose conflict would restate the second. A repeated entry
+of a `#[check_providers]` table keeps it too, with both carets on the table, because `[CGP-E015]`
+recognizes the checks of a context alone.
 
 Entries that a program's own macro writes share one caret, which the tool cannot tell apart. A macro
 that wires one context twice keeps both of rustc's `E0119`s. When the macro wires several contexts
@@ -380,6 +382,10 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
 - [`wiring/conflicting-wiring/generic_type_key_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs):
   `<T> Wrap<T>` beside `Wrap<u64>`, in a context and in a namespace and in either order; the tool
   keeps the `E0119` on the lookup trait and drops its `IsProviderFor` half.
+- [`wiring/conflicting-wiring/hand_written_entry_for_every_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/hand_written_entry_for_every_key.rs):
+  an `impl<Key> DelegateComponent<Key>` that the program writes, beside an `open` of a component and
+  beside a provider of one, and such an impl of a namespace; the `[CGP-E013]` at a redirect has no
+  `help`, and the `E0119` beside a provider keeps rustc's text.
 - [`wiring/conflicting-wiring/check_providers_entry_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs):
   an entry listed twice under `#[check_providers]`; rustc's `E0119` names the generated `__CheckApp`
   (`usability`).

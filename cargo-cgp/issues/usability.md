@@ -85,7 +85,7 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **A conflict with a namespace another crate joins or inherits:** a local key wired on an upstream
   context that joins a namespace, or registered into an upstream namespace and the parent it
   inherits, overlaps a blanket impl in the other crate. rustc names that impl only in a note, so the
-  conflict classifier finds no local entry to compare with, and each `E0119` keeps rustc's wording
+  decision on the conflict finds no local entry to compare with, so each `E0119` keeps rustc's text
   (`tests/ui/wiring/conflicting-wiring/upstream_namespace_join_overlap.rs`,
   `tests/ui/wiring/namespace-override-conflict/upstream_namespace_inheritance_overlap.rs`).
 - **A check that carries a generic parameter:** `check_components! { <T> App<T> { … } }` keeps
