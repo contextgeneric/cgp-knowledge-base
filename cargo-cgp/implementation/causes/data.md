@@ -95,6 +95,9 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
+- [`cargo-cgp-data/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data/tests):
+  the sentence of each cause, the `help`s, and the step that a `help` leaves out, over the domain
+  alone.
 - `tests/ui/data/extensible-data/`: the domain's causes.
 
 ## Source
@@ -105,5 +108,7 @@ this document:
   and
   [`classify/fix/near_miss.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/near_miss.rs):
   the leaf, and a similar variant.
+- [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data):
+  the causes with their sentences, `help`s, and codes.
 - [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial):
   the words for a builder or an extractor.

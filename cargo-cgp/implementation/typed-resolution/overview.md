@@ -292,7 +292,9 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
 - [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):
   the candidate gate, and the plan applied to the diagnostic.
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
-  the rustc-free model, the wording, and the plan.
+  the rustc-free model, the wording of a failure, and the plan.
+- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
+  the causes that a leaf holds, with their wording ([Root causes](../causes/README.md)).
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) and
   [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
   the causes with their chains, and the graph

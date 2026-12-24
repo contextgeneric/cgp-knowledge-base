@@ -1,7 +1,7 @@
 # Typed resolution: the transformed diagnostic
 
 A resolved failure's diagnostic is rebuilt from three parts: a coded headline, one `root cause:`
-note, and the fix `help`s. The wording is decided in the rustc-free crate from the `Resolved` model
+note, and the fix `help`s. The wording is decided in the rustc-free crates from the `Resolved` model
 and only applied by the emitter. The functions that state a cause or a class run on the emitter's
 context, which [gives each cause its sentence](../causes/README.md#the-leaf-shapes). [The
 anchors](anchors.md) and [the walk](walk.md) find the causes, and
@@ -164,8 +164,9 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
-  the class headers, the displayed headlines (`headline.rs`), the notes, and the `help`s
-  (`helps.rs`), over hand-built inputs with no compiler.
+  the class headers, the displayed headlines (`headline.rs`), the notes, and the `help`s of causes
+  together (`helps.rs`), over hand-built inputs with no compiler. The sentences and `help`s of each
+  domain alone are tested in [its crate](../causes/README.md#tests).
 - [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
   the underived-field coalescing and its boundaries.
 - [`cargo-cgp-graph/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph/tests)
@@ -177,9 +178,10 @@ The fixtures cited here are under
 ## Source
 
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
-  the model (`leaf/`, `resolved.rs`), the sentence of each cause (`describe/`), its `help`s and the
-  headline it shares (`help/`), the rest of the wording (`wording/`), the coalescing
+  the model (`leaf/`, `resolved.rs`), the wording of a whole failure (`wording/`), the coalescing
   (`coalesce.rs`), and the plan (`plan/`).
+- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
+  the sentence of each cause, its `help`s, and the headline it shares, in the crate of its domain.
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) and
   [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
   the nodes of a chain, the causes, and the graph.

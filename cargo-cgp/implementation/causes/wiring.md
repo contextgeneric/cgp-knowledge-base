@@ -110,9 +110,11 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`routing_hint.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/routing_hint.rs):
+- [`helps.rs` and `describe.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring/tests/wiring):
+  the `help`s of a missing entry, a key that gets none, and the sentences, over the domain alone.
+- [`routing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-wiring/tests/wiring/routing.rs):
   a missing component's route over every combination of its facts, and which keys lie on a path.
-- [`key_segment_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/key_segment_fix.rs):
+- [`key_segment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-wiring/tests/wiring/key_segment.rs):
   a near miss's generic key over every near miss of a one- and two-parameter path and every set of
   concretely wired positions, and the position at which a wired key holds a concrete type of its
   own, over every sequence of up to three compared segments.
@@ -126,9 +128,8 @@ this document:
   the compiler reads behind the `DelegateComponent` facts.
 - [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
   `routing`, `key_segment`, and `near_miss`.
-- [`routing_hint.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/routing_hint.rs)
-  and
-  [`key_segment_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/key_segment_fix.rs):
-  the decisions.
+- [`cargo-cgp-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring):
+  the causes with their sentences, `help`s, and codes, and the decisions in `routing_hint.rs`
+  and `key_segment_fix.rs`.
 - [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
   whether a key can be pasted as an entry.

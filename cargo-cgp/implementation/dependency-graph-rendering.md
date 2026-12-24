@@ -202,8 +202,9 @@ this document:
   over a leaf of the tests' own: grouping, the union's fold and associativity, and `headed_by`.
 - [`tests/error_processing/causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/causes.rs):
   the `Causes` set over the shipped leaf: a lead that names one field once although several
-  consumers read it, routes that differ in `help` facts alone, and the hop above a type that is no
-  provider.
+  consumers read it, and routes that differ in `help` facts alone.
+- [`cargo-cgp-providers/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests):
+  the hop above a type that is no provider.
 - [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
   merging underived fields while keeping each path.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):

@@ -44,7 +44,9 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/error_kind_fix.rs):
+- [`helps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-errors/tests/errors/helps.rs):
+  the lead, the `help`s, and what a merge of two routes keeps, over the domain alone.
+- [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-errors/tests/errors/error_kind_fix.rs):
   a source error's error-kind fixes over every combination of their facts.
 - `tests/ui/checks/check-trait-failure/errors/`: most snapshots of the domain's cause.
 
@@ -52,5 +54,5 @@ this document:
 
 - [`classify/error_kind.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/error_kind.rs):
   the facts of the source and of its route.
-- [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/error_kind_fix.rs):
-  the decision.
+- [`cargo-cgp-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-errors):
+  the cause with its sentence, `help`s, and code, and in `error_kind_fix.rs` the decision.

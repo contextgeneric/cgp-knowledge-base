@@ -17,8 +17,8 @@ An unmet `DelegateComponent` needs real judgment, since it depends on who owns t
 
 The choice among these rows runs without the compiler. The driver answers the yes-or-no facts the
 table turns on, such as whether the owner is the context or the key is a path, through the
-`DelegateLeafFacts` trait. `delegate_leaf_shape` in `cargo-cgp-error-processing` then picks the
-shape, and the driver names it from the compiler's types. The order of the rows is therefore tested
+`DelegateLeafFacts` trait. `delegate_leaf_shape` in `cargo-cgp-providers` then picks the shape, and
+the driver names it from the compiler's types. The order of the rows is therefore tested
 without a compiler. The driver keeps the reads, since they compare types, scan impls, and run the
 trait solver, and a stand-in that answered those queries would amount to a second solver. The facts
 are methods, not fields, because the finder of the other arguments runs the trait solver, and the
@@ -92,7 +92,9 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/delegate_leaf_shape.rs):
+- [`helps.rs`, `describe.rs`, and `hops.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests/providers):
+  the `help`s, the sentences, and the step above a not-a-provider leaf, over the domain alone.
+- [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-providers/tests/providers/delegate_leaf_shape.rs):
   the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
   fact read only on a blanket dead-end.
 - `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
@@ -106,5 +108,6 @@ this document:
   and
   [`classify/known.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/known.rs):
   a dead-end, and an obligation known well enough to confirm a fix.
-- [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/delegate_leaf_shape.rs):
-  the facts trait and the shape decision.
+- [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers):
+  the causes with their sentences, `help`s, and codes, and in `delegate_leaf_shape.rs` the facts
+  trait and the shape decision.

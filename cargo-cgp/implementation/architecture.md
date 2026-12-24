@@ -17,8 +17,12 @@ are the crates and what each one holds:
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, and it is the one crate that needs the pinned
   nightly ([The driver](driver/program.md)).
-- **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: each root cause and each
-  class of mistake, with its wording ([its modules](#the-rustc-free-crates-modules)).
+- **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: the message of a
+  resolved failure, and each class of mistake with its wording
+  ([its modules](#the-rustc-free-crates-modules)).
+- **The domain crates, under `crates/domain/`:** one rustc-free crate for each domain of root
+  causes, such as the causes in a field, with their wording
+  ([The domain crates](#the-domain-crates)).
 - **The model crates, under `crates/model/`:** small rustc-free crates that several causes or
   classes share, such as the chain of a cause, the dependency graph, and the plan of a class
   ([The model crates](#the-model-crates)).
@@ -148,15 +152,16 @@ internals, so it builds and its tests run on any toolchain. A unit test words a 
 without cargo or a `cargo-cgp` process. The driver calls the crate from its emitter, and the crate
 depends on neither executable. Move logic out of the driver when a plain-data boundary allows it:
 into a [text crate](#the-text-crates) when it is a subject of its own over text, into a
-[model crate](#the-model-crates) when several causes or classes share it, and here otherwise.
+[model crate](#the-model-crates) when several causes or classes share it, into a
+[domain crate](#the-domain-crates) when it concerns the causes of one domain, and here otherwise.
 
 These are its modules:
 
 | Module | Holds | Documented in |
 | --- | --- | --- |
-| [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the shape decision of a `DelegateComponent` leaf, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |
+| [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the enum `Leaf` of every root cause, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |
 | [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings that a single stage keys on or reads names out of | Below this table |
-| [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants, apart from those of the crates that word them: `CGP-E002`, `CGP-E020`, `CGP-E021`, and `CGP-E101` to `CGP-E105` | [error-code.md](../error-code.md#maintaining-this-catalog) |
+| [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants, apart from those of the crates that word them: `CGP-E002`, `CGP-E020`, `CGP-E021`, `CGP-E101` to `CGP-E105`, and the codes of the root causes from `CGP-E110` onward | [error-code.md](../error-code.md#maintaining-this-catalog) |
 
 **Each dependence on rustc's phrasing is one pure function.** The phrasings that the emitter
 matches or reads a name out of are in `signals` when a single stage or pass needs them, apart from
@@ -217,6 +222,28 @@ its own. They follow the form of the text crates, and none links the compiler:
 | [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph) | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow) | Why a wiring lookup never resolves, with its header and its `help` | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
+
+## The domain crates
+
+The crates under [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain) hold
+the root causes, one crate for each [domain](causes/README.md#the-domains), so the wording of one
+domain can change and be tested without the others. Each holds its causes as plain structs with an
+enum over them, the providers that word and help with them, their codes, and the domain's decisions
+over facts that the driver reads. None names the enum `Leaf`, which holds the causes of every
+domain, and none links the compiler. They follow the form of the text crates:
+
+| Crate | Holds | Documented in |
+| --- | --- | --- |
+| [`cargo-cgp-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring) | An entry that a context or a table lacks, and what its fix names | [Missing wiring](causes/wiring.md) |
+| [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers) | A wired type that does not provide its component, and the shape of an unmet `DelegateComponent` | [Provider problems](causes/providers.md) |
+| [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds) | An unmet bound, and an associated type of the wrong type | [Unmet bounds](causes/bounds.md) |
+| [`cargo-cgp-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields) | A field that is absent, underived, of another type, or not `Copy` | [Fields](causes/fields.md) |
+| [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data) | The state of a builder or an extractor, an enum's variants, and a missing data derive | [Extensible data](causes/data.md) |
+| [`cargo-cgp-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch) | A dispatched variant's payload without the trait, and what gives a variant's associated type | [Dispatched payloads](causes/dispatch.md) |
+| [`cargo-cgp-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-errors) | A source error without an error kind | [Source errors](causes/errors.md) |
+
+`SharedWordings` in `cargo-cgp-error-processing` wires each provider to its cause, so a domain's
+crate leaves that choice to the context.
 
 ## The resolve context
 

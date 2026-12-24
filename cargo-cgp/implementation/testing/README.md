@@ -55,11 +55,13 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   or the class of mistake that it tests. Two say less in their names:
   `class_plan.rs` holds that a class's plan has a note or a `help` only where the class states one,
   and `signals.rs` holds the similar message that each match of rustc's phrasing must refuse.
-- [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text) and
-  [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model):
-  the subject of each [text crate](../architecture.md#the-text-crates) and of each
-  [model crate](../architecture.md#the-model-crates), in the crate's `tests/` directory. The example
-  in such a crate's README runs as a documentation test. It is the only test of two of them:
+- [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text),
+  [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model), and
+  [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
+  the subject of each [text crate](../architecture.md#the-text-crates), of each
+  [model crate](../architecture.md#the-model-crates), and of each
+  [domain crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. The
+  example in such a crate's README runs as a documentation test. It is the only test of two of them:
   `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the
   driver's `stages.rs` tests over stages.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):

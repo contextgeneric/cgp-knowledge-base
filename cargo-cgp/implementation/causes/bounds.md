@@ -62,6 +62,8 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
+- [`cargo-cgp-bounds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds/tests):
+  the `help`s and the sentences, over the domain alone.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/bound_leaf_shape.rs):
   an ordinary bound's shape over every combination of its facts.
 - `tests/ui/checks/check-trait-failure/constrained-key/`,
@@ -77,3 +79,5 @@ this document:
   the leaf that an ordinary bound is, and a `UseDyn` field's hint.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/bound_leaf_shape.rs):
   the shape decision.
+- [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
+  the causes with their sentences, `help`s, and codes.
