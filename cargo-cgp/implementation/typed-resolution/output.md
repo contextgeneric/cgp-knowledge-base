@@ -168,7 +168,8 @@ The fixtures cited here are under
   `help`s of causes together (`helps.rs`), over hand-built inputs with no compiler. The sentences
   and `help`s of each domain alone are tested in [its crate](../causes/README.md#tests).
 - [`failure_class.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-diagnosis-plan/tests/diagnosis_plan/failure_class.rs):
-  the class sentences, over a context that words no cause.
+  the class sentences of consumer traits, of other traits, and of builder steps, over a context that
+  words no cause.
 - [`coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/coalesce.rs):
   the underived-field coalescing and its boundaries.
 - [`cargo-cgp-graph/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph/tests)
