@@ -37,7 +37,7 @@ domain in the table above has a [crate](../architecture.md#the-domain-crates) of
 crate also has an enum of its own causes, such as `WiringLeaf`, whose variants have the same names,
 so it widens into `Leaf`. No domain's crate names `Leaf`. A decision that ends in the causes of two
 domains, as [the one on an unmet lookup](providers.md#leaves) does, gives the abstract leaf of its
-context. The classifiers that are still in the driver return a `Leaf` directly.
+context. `classify_leaf` holds the order in which the domains' decisions are asked.
 
 **Each question about a cause is a component, with a provider for the cause's struct.** Each
 component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a
@@ -183,7 +183,7 @@ this document:
   of each domain: the struct of each cause, its wording, its `help`s, the merge of two routes to it,
   its answers to the narrower questions, and the decisions over facts.
 - [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
-  `Leaf`, and the shape of an ordinary bound, whose facts span two domains.
+  `Leaf`, the one enum over the causes of every domain, and the model of a whole failure.
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
   the components over a cause, the providers that several kinds share, and the merging of `help`s.
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):

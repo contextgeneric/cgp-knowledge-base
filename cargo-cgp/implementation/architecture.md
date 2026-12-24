@@ -231,7 +231,7 @@ table, and only the last names the providers that word a cause:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
-| [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf) | The enum `Leaf` of every root cause, the `Resolved` model of a failure with its class, the shape of an ordinary bound, and the coalescing of underived fields | [Root causes](causes/README.md#the-leaf-shapes), [Dependency-graph rendering](dependency-graph-rendering.md#one-cause-per-distinct-leaf) |
+| [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf) | The enum `Leaf` of every root cause, the `Resolved` model of a failure with its class, and the coalescing of underived fields | [Root causes](causes/README.md#the-leaf-shapes), [Dependency-graph rendering](dependency-graph-rendering.md#one-cause-per-distinct-leaf) |
 | [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan) | The message of a failure: its class sentence and code, its headline, its `help`s, its note, and the groups of failures that share a cause | [The transformed diagnostic](typed-resolution/output.md), [De-duplicating and coalescing](emitter/merging.md#groups-by-shared-cause) |
 | [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring) | `SharedWordings`, the table that gives each cause, each class of mistake, and each class of failure its provider | [Root causes](causes/README.md#the-leaf-shapes), [Diagnostic reshapes](reshapes/README.md) |
 
@@ -325,13 +325,15 @@ through components: the one on [an orphan
 registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [an unmet
 `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
 entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
-type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), and those on
-[extensible data](causes/data.md#leaves). The domains' other decisions over facts take a struct that
-the driver fills. The orphan decision asks for the name of a definition, the bytes of a span, and
-the description of a key from `cargo-cgp-facts`, and for the program's registrations from its own
-crate. A reader that the driver's other code calls as well is a function over the compiler's types,
-which its provider calls. `cargo-cgp-facts` also has components that no decision asks, for the
-readers that the driver's code for several domains calls.
+type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), those on [extensible
+data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), and the
+one on [a source error](causes/errors.md#leaves). The decision on [a body
+mistake](reshapes/body-mistakes.md) takes a struct that the driver fills. The orphan decision asks
+for the name of a definition, the bytes of a span, and the description of a key from
+`cargo-cgp-facts`, and for the program's registrations from its own crate. A reader that the
+driver's other code calls as well is a function over the compiler's types, which its provider calls.
+`cargo-cgp-facts` also has components that no decision asks, for the readers that the driver's code
+for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. Only the second is safe on an

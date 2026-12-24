@@ -242,6 +242,8 @@ The fixtures cited here are under
   and [`projections.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/projections.rs):
   when a requirement holds, with and without the bounds of a definition, and what an associated type
   resolves to.
+- [`tests/driver/impl_obligations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/impl_obligations.rs):
+  the bounds of the impl behind a requirement, with their order, and a parameter that stays open.
 
 ## Source
 

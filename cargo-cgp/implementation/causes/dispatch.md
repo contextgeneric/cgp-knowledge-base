@@ -5,14 +5,15 @@ is a payload that lacks the trait or gives another associated type.
 
 ## Leaves
 
-`bound_leaf_shape` decides a payload's leaf, as [Unmet bounds](bounds.md#leaves) describes. Its
-first fact is a `#[cgp_auto_dispatch]` walk's step directly above the bound, which holds under these
-conditions:
+`payload_cause` in `cargo-cgp-dispatch` names a payload's leaf. It asks its context for
+[each fact](../architecture.md#the-compilers-context), so it needs no compiler. A bound is on a
+payload when a `#[cgp_auto_dispatch]` walk's step is directly above it, under these conditions:
 
 - **The step:** the parent is a dispatch walk's step, and the bound's trait is a
   `#[cgp_auto_dispatch]` trait.
 - **The payload:** the bound's `Self` is the step's payload, which has no impl of the trait beside
-  the macro's blanket impl.
+  the macro's blanket impl. An impl for the payload's struct with other arguments counts as one, and
+  so does an impl for another reference where the payload is a reference.
 
 The leaf is then `[CGP-E130]`, which names the variant and its payload, or the fieldless variant
 whose payload is `Nil`
@@ -46,10 +47,11 @@ that fails directly below a dispatch walk's step, and the kind of dispatch decid
   (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_associated_type_mismatch.rs`).
 - **`#[cgp_auto_dispatch]`:** the payload's impl of the dispatched trait gives the type.
 
-The rustc-free `dispatch_mismatch_shape` and `wiring_hop` decide the case and each hop. The
-[decision on the mismatch](bounds.md#leaves) asks for the result through `CanFindDispatchedOwner`. A
-failed search keeps `UseContext` without a `help`. Any other trait's type comes from the enum, such
-as a payload's `HasErrorType` under receiver dispatch, so it gets no dispatch `help`
+The provider `SearchDispatchedOwner` in `cargo-cgp-dispatch` decides the case, and `wired_owner`
+follows the search, which ends after eight impls. The [decision on the mismatch](bounds.md#leaves)
+asks for the result through `CanFindDispatchedOwner`. A failed search keeps `UseContext` without a
+`help`. Any other trait's type comes from the enum, such as a payload's `HasErrorType` under
+receiver dispatch, so it gets no dispatch `help`
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs`).
 
 ## Leads
@@ -86,11 +88,15 @@ this document:
 - [`helps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/helps.rs):
   the `help`s of local payloads, over the domain alone.
 - [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/dispatch_owner.rs):
-  the owner of a dispatched variant's associated type, and each hop of its search, over every
-  combination of their facts.
+  the owner of a dispatched variant's associated type, and the search for it, over a program given
+  as lists.
+- [`payload_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/payload_cause.rs):
+  the cause of a payload without its trait, and each bound that is passed on, over such lists.
 - [`tests/driver/dispatch_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_causes.rs):
   the cause of a payload without its trait, and the search for that owner, over walks and wiring
   that the compiler built.
+- [`tests/driver/dispatch_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_facts.rs):
+  what the compiler answers about a bound, a dispatched trait, a payload, and a provider's context.
 - `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/checks/check-trait-failure/dispatch/`: the
   domain's causes.
 
@@ -99,11 +105,10 @@ this document:
 - [`classify/dispatch_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/dispatch_payload.rs)
   and
   [`classify/fix/dispatch_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/dispatch_mismatch.rs):
-  the facts of a payload, and of a dispatched type's owner.
+  what the compiler answers about a payload, and about the start of a search.
 - [`cargo-cgp-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch):
-  the causes with their sentences, `help`s, and code, the step of a walk, and in
-  `dispatch_owner.rs` the decision on what gives a variant's type.
+  the causes with their sentences, `help`s, and code, the decision on a payload in
+  `payload_cause.rs`, and the one on what gives a variant's type in `dispatch_owner.rs` and
+  `wired_owner.rs`.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
   the question of what gives a dispatched variant's associated type, and the `help` on it.
-- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/bound_leaf_shape.rs):
-  the decision between a payload's leaf and an ordinary bound.

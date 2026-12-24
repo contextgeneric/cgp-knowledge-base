@@ -5,10 +5,10 @@ type than the one required.
 
 ## Leaves
 
-An ordinary bound gets one more step before it becomes `[CGP-E117]`. The driver reads facts about
-the bound and the hop above it by `DefId`, and `bound_leaf_shape` in `cargo-cgp-leaf` chooses the
-leaf from them. The facts are [a dispatched payload](dispatch.md#leaves) and [a raiser's source
-error](errors.md#leaves), and a bound that is neither stays `[CGP-E117]`.
+Two bounds look like an ordinary one and have a cause of their own, which the hop above tells. The
+classifier asks first whether a bound is on [a dispatched payload](dispatch.md#leaves), and then
+whether it is on [a raiser's source error](errors.md#leaves). A bound that is neither is an ordinary
+one, `[CGP-E117]`.
 
 The causes `[CGP-E116]` and `[CGP-E117]` are named without the compiler. `ordinary_bound` and
 `assoc_type_mismatch` in `cargo-cgp-bounds` ask their context for
@@ -80,8 +80,6 @@ this document:
   the `help`s and the sentences, over the domain alone. `ordinary_bound.rs` and `assoc_type.rs`
   hold what each decision names, over a program given as lists: the hint for a `UseDyn` field with
   each case that gets none, and the two types of a mismatch with the key that chooses one.
-- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/bound_leaf_shape.rs):
-  an ordinary bound's shape over every combination of its facts.
 - [`tests/driver/bound_hints.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/bound_hints.rs):
   the hint for a `UseDyn` field, each bound that gets none, and the facts behind them, over programs
   that the compiler built.
@@ -94,14 +92,10 @@ this document:
 
 ## Source
 
-- [`classify/bound_leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/bound_leaf.rs):
-  the facts of the shape decision, and the leaf of each shape.
 - [`classify/printed_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/printed_bound.rs)
   and
   [`classify/fix/dyn_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/dyn_field.rs):
   what the compiler answers about a bound's text, an obligation on `UseDyn`, and a dyn trait.
-- [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/bound_leaf_shape.rs):
-  the shape decision.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
   the causes with their sentences, `help`s, and codes, and the decisions that name them, in
   `ordinary_bound.rs`, `dyn_field.rs`, and `assoc_type.rs`.
