@@ -91,8 +91,8 @@ The fixtures cited here are under
 - [`cargo-cgp-rewrite/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite/tests):
   the text rewrite over a hand-built name map, including that the lazy map is not forced when no
   message matches, and that a marker name two components share is declined.
-- [`tests/error_processing/overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/overflow.rs):
-  the wording of a cycle and of a lookup that grows.
+- [`cargo-cgp-wiring-overflow/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow/tests):
+  the wording of a cycle and of a lookup that grows, and rustc's advice on the recursion limit.
 - [`cargo-cgp-signals/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals/tests):
   the trait that a requirement names.
 - [`tests/driver/rewrite_diagnostic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rewrite_diagnostic.rs):
@@ -106,5 +106,5 @@ The fixtures cited here are under
   and
   [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite):
   the name map and the string rewrite.
-- [`diagnosis/overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/overflow.rs):
+- [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow):
   the wording of an overflow.

@@ -168,7 +168,7 @@ The fixtures cited here are under
   (`helps.rs`), over hand-built inputs with no compiler.
 - [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
   the underived-field coalescing and its boundaries.
-- [`tests/error_processing/graph.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/graph.rs)
+- [`cargo-cgp-graph/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph/tests)
   and
   [`cargo-cgp-tree/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree/tests):
   the graph and the renderer.
@@ -177,9 +177,12 @@ The fixtures cited here are under
 ## Source
 
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
-  the model (`leaf/`, `resolved.rs`), the nodes and graph (`node.rs`, `graph.rs`), the sentence
-  of each cause (`describe/`), its `help`s and the headline it shares (`help/`), the rest of the
-  wording (`wording/`), the coalescing (`coalesce.rs`), and the plan (`plan/`).
+  the model (`leaf/`, `resolved.rs`), the sentence of each cause (`describe/`), its `help`s and the
+  headline it shares (`help/`), the rest of the wording (`wording/`), the coalescing
+  (`coalesce.rs`), and the plan (`plan/`).
+- [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) and
+  [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
+  the nodes of a chain, the causes, and the graph.
 - [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
   the renderer the graph expands into.
 - [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):

@@ -30,7 +30,7 @@ node with several parents, and a subsumed consumer is both a path head and anoth
 
 **Nodes are structured data rather than rendered strings, so identity can be faithful where a label
 is not.** A
-[`ChainNode`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/node.rs)
+[`ChainNode`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-cause/src/node.rs)
 is a hop or a leaf, and a hop's `DepNode` variant carries the names its `CGP-E1xx` label renders
 from, with generics included. A consumer, provider, or trait hop also holds its subject, which is
 either a type or a partial value, a builder or an extractor that the label names in words. Identity
@@ -64,7 +64,7 @@ the canonical one.
 ## One cause per distinct leaf
 
 A
-[`Cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/resolved.rs)
+[`Cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-cause/src/causes.rs)
 is a leaf and every path that reaches it. The de-duplication signature, the consumer coalescing, and
 the `help`s all expect each leaf once, and only the rendering reads the extra paths.
 
@@ -184,8 +184,7 @@ one tree inside another, which is simpler. The
 
 - [Typed root-cause resolution](typed-resolution/overview.md): the resolver whose walk fills the
   paths.
-- [The rustc-free crate's modules](architecture.md#the-rustc-free-crates-modules), which hold the
-  renderer.
+- [The model crates](architecture.md#the-model-crates), which hold the causes and the graph.
 - [De-duplicating and coalescing](emitter/merging.md): how the emitter builds the coalesced block's
   note.
 
@@ -195,16 +194,15 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`tests/error_processing/graph.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/graph.rs):
-  every shape as `insta` inline snapshots, with no compiler, including a within-path repeat, a
-  cyclic input, and the cross-block elision.
-- [`tests/error_processing/node.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/node.rs):
-  the label of each kind of hop, and the empty lists below a fieldless variant.
+- [`cargo-cgp-graph/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph/tests):
+  every shape as `insta` inline snapshots over a leaf of the tests' own, including a within-path
+  repeat, a cyclic input, and the cross-block elision.
+- [`cargo-cgp-cause/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause/tests):
+  the label of each kind of hop, the empty lists below a fieldless variant, and the `Causes` set
+  over a leaf of the tests' own: grouping, the union's fold and associativity, and `headed_by`.
 - [`tests/error_processing/causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/causes.rs):
-  the `Causes` set: grouping, routes that differ in `help` facts alone, the union's fold and
-  associativity, and `headed_by`.
-- [`tests/error_processing/small_leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/small_leaf.rs):
-  the merge and the graph over a leaf of the test's own.
+  the `Causes` set over the shipped leaf: routes that differ in `help` facts alone, and the hop
+  above a type that is no provider.
 - [`tests/error_processing/coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/coalesce.rs):
   merging underived fields while keeping each path.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
@@ -214,14 +212,12 @@ this document:
 
 ## Source
 
-- [`diagnosis/node.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/node.rs):
-  the structured nodes and their label templates.
-- [`diagnosis/graph.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/graph.rs):
+- [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
+  the structured nodes and their label templates in `node.rs`, `Cause` and `Causes` with the
+  functions that merge them in `causes.rs`, the abstract leaf type, and what a context is asked
+  about a cause.
+- [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
   `DependencyGraph`, its merge, the root rule, and the elision.
-- [`diagnosis/resolved.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/resolved.rs):
-  `Cause` and `Causes`, with the functions that merge them.
-- [`diagnosis/cause/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/cause):
-  the abstract leaf type, and what a context is asked about a cause.
 - [`diagnosis/wording/note.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/wording/note.rs):
   `cause_notes`.
 - [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):

@@ -59,7 +59,7 @@ this document:
   `contain`, both fallbacks with a panicking step, and the recognition of a closed stdout's panic.
 - [`tests/driver/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/transform.rs):
   a panic in a stage, which costs no diagnostic.
-- [`tests/error_processing/internal_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/internal_error.rs):
+- [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the note after a contained panic.
 - [`tests/driver/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/registry.rs):
   a registration found from another thread while rustc runs thread-safe, replaced by a later one,

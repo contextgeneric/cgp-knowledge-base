@@ -99,23 +99,25 @@ and
   `FirstTake` over lists of stages of the test's own.
 - [`tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
   the wording of each class, without a compiler.
+- [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
+  the plan of a class beside a fix, over a class of the test's own.
 
 ## Source
 
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
   the stages, one module for each subject.
 - [`emitter/pipeline/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/pipeline):
-  the `Stage` component and `FirstTake`, the components a stage reads a diagnostic and edits the
-  buffer through, the `Reshape`, and `apply_reshape`.
+  the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
+  stage reads a diagnostic and edits the buffer through, the `Reshape`, and `apply_reshape`.
 - [`emitter_context/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs):
   the list of the stages.
-- [`claim.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs):
-  `Claim`.
+- [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim):
+  `Claim` and `FirstTake`.
 - [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect):
   the class detectors, which fill the rustc-free models.
 - [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
   the models and their wording.
-- [`diagnosis/class_plan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/class_plan.rs):
+- [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
   `ClassPlan`, the `CanPlanClass` component, and the planner of a class beside a fix.
 - [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):
   the planner that each class is wired to.

@@ -30,8 +30,8 @@ would repeat. The link needs the `rustc_private` feature, so `driver_tests.rs` h
 `#![feature(rustc_private)]` as the driver's binary.
 
 **A test pins short output with `assert_eq!`, and rendered output of several lines with an inline
-`insta` snapshot,** which shows a dependency tree as it prints. The error-processing crate's
-`graph.rs` is an example.
+`insta` snapshot,** which shows a dependency tree as it prints. The tests of `cargo-cgp-graph` are
+an example.
 
 Argument handling on both sides of the tool is a typical subject, because it is pure and has corner
 cases that are easy to get wrong. New argument handling should arrive with a test.
@@ -51,14 +51,17 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   which compiles a crate in each output format, since cargo asks for JSON and no UI fixture shows
   the human-readable one.
 - [`crates/cargo-cgp-error-processing/tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
-  the wording, the plan, and the graph, over hand-built values. Each file is named after the module
+  the wording and the plan, over hand-built values. Each file is named after the module
   or the class of mistake that it tests. Two say less in their names:
   `class_plan.rs` holds that a class's plan has a note or a `help` only where the class states one,
   and `signals.rs` holds the similar message that each match of rustc's phrasing must refuse.
-- [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text):
-  each [text crate](../architecture.md#the-text-crates)'s own subject, in the crate's `tests/`
-  directory. The example in a text crate's README runs as a documentation test, which is the only
-  test of `cargo-cgp-item-names`, since it holds constants alone.
+- [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text) and
+  [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model):
+  the subject of each [text crate](../architecture.md#the-text-crates) and of each
+  [model crate](../architecture.md#the-model-crates), in the crate's `tests/` directory. The example
+  in such a crate's README runs as a documentation test. It is the only test of two of them:
+  `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the
+  driver's `stages.rs` tests over stages.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):

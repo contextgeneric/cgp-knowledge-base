@@ -156,15 +156,17 @@ this document:
 - [`tests/error_processing/domain_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/domain_leaves.rs):
   the domains' enums, which together hold every variant of `Leaf`.
 - [`tests/error_processing/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing/diagnosis):
-  the `help`s of each cause, the groups that causes share, and the facts that two routes to one
-  cause must agree on.
+  the `help`s of each cause, the names and wordings of the groups that causes share, and the facts
+  that two routes to one cause must agree on.
+- [`cargo-cgp-cause/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause/tests):
+  the merging of `help`s by their group, and the list that a merged headline cuts off.
 
 ## Source
 
 - [`diagnosis/leaf/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf):
   `Leaf`, the struct of each cause in a module for its domain, and the decisions over facts.
-- [`diagnosis/cause/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/cause):
-  the components over a cause, and the providers that several kinds share.
+- [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
+  the components over a cause, the providers that several kinds share, and the merging of `help`s.
 - [`diagnosis/describe/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/describe),
   [`help/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/help),
   [`reconcile/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/reconcile),
@@ -175,7 +177,7 @@ this document:
 - [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):
   the table that wires them.
 - [`diagnosis/wording/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis/wording):
-  the merging of `help`s, and the groups of helps and headlines with their wordings.
+  the groups of helps and headlines, with their wordings.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
   the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the
   compiler reads behind the `DelegateComponent` facts.

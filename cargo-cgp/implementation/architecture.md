@@ -17,9 +17,11 @@ are the crates and what each one holds:
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, and it is the one crate that needs the pinned
   nightly ([The driver](driver/program.md)).
-- **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: the root-cause model,
-  its wording, and the dependency graph ([its modules](#the-rustc-free-crates-modules),
-  [Dependency-graph rendering](dependency-graph-rendering.md)).
+- **`cargo-cgp-error-processing`:** the rustc-free half of the diagnostics: each root cause and each
+  class of mistake, with its wording ([its modules](#the-rustc-free-crates-modules)).
+- **The model crates, under `crates/model/`:** small rustc-free crates that several causes or
+  classes share, such as the chain of a cause, the dependency graph, and the plan of a class
+  ([The model crates](#the-model-crates)).
 - **The text crates, under `crates/text/`:** small rustc-free crates of one subject each, such as
   the text transforms, the tree's renderer, and the names of CGP's items
   ([The text crates](#the-text-crates)).
@@ -145,19 +147,20 @@ is a crate of its own so that its logic can be tested without the compiler. It l
 internals, so it builds and its tests run on any toolchain. A unit test words a hand-built failure,
 without cargo or a `cargo-cgp` process. The driver calls the crate from its emitter, and the crate
 depends on neither executable. Move logic out of the driver when a plain-data boundary allows it:
-into a [text crate](#the-text-crates) when it is a subject of its own over text, and here otherwise.
+into a [text crate](#the-text-crates) when it is a subject of its own over text, into a
+[model crate](#the-model-crates) when several causes or classes share it, and here otherwise.
 
 These are its modules:
 
 | Module | Holds | Documented in |
 | --- | --- | --- |
 | [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis) | The `Resolved` model, its wording, the shape decision of a `DelegateComponent` leaf, and the plan and models of each reshape | [The transformed diagnostic](typed-resolution/output.md), [Root causes](causes/README.md), [Diagnostic reshapes](reshapes/README.md) |
-| [`claim`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/claim.rs) | `Claim`, what a stage or a detector makes of an input that is its own | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`signals`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/signals.rs) | The stable rustc phrasings that a single stage keys on or reads names out of | Below this table |
-| [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants, apart from the text rewrite's `CGP-E002` | [error-code.md](../error-code.md) |
+| [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs) | The `CGP-E` constants, apart from those of the crates that word them: `CGP-E002`, `CGP-E020`, `CGP-E021`, and `CGP-E101` to `CGP-E105` | [error-code.md](../error-code.md#maintaining-this-catalog) |
 
 **Each dependence on rustc's phrasing is one pure function.** The phrasings that the emitter
-matches or reads a name out of are in `signals` when a single stage or pass needs them. Those that
+matches or reads a name out of are in `signals` when a single stage or pass needs them, apart from
+rustc's advice on the recursion limit, which is in `cargo-cgp-wiring-overflow`. Those that
 the edits of a diagnostic or more than one stage read are in the text crate `cargo-cgp-signals`,
 beside the readers of the component or the trait that a message names. The footer lines that the
 emitter writes back are in `cargo-cgp-explain-footer`, and the heading of the
@@ -196,6 +199,24 @@ the names it publishes:
 | [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field) | The missing-field reword | [Post-processing](post-processing.md#the-missing-field-reword) |
 | [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess) | The post-processing of a message over its context, and `HasMessageCx`, which builds that context | [Post-processing](post-processing.md) |
 | [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
+
+## The model crates
+
+The crates under [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model) hold what
+several causes or classes of mistake share, so a cause or a class can be read and tested without the
+others. None names a concrete cause or class, except for the endless lookup, which is one subject of
+its own. They follow the form of the text crates, and none links the compiler:
+
+| Crate | Holds | Documented in |
+| --- | --- | --- |
+| [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim) | `Claim`, what a stage or a detector makes of an input that is its own, and `FirstTake`, which names a list of providers to try in order | [Diagnostic reshapes](reshapes/README.md#the-stages) |
+| [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan) | `ClassPlan` and the component that asks for it, which of rustc's spans stay, the kind of a diagnostic, the label of a coalesced site, and the note on an internal error | [Diagnostic reshapes](reshapes/README.md) |
+| [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key) | `WiringKey`, and whether a key can be pasted as an entry | [Wiring conflicts](reshapes/wiring-conflicts.md) |
+| [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps) |
+| [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor, named in words | [Extensible data](causes/data.md) |
+| [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
+| [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph) | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
+| [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow) | Why a wiring lookup never resolves, with its header and its `help` | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
 
 ## The resolve context
 

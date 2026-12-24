@@ -984,8 +984,12 @@ The codes are defined in the code, so this catalog tracks them under the
 [synchronization rule](../AGENTS.md#keeping-each-section-in-step-with-its-source). The constants
 live in the
 [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs)
-module, apart from `CGP-E002`, which is in the crate that also words it from a message's text,
-[`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite).
+module, apart from those that a smaller crate words. `CGP-E002` is in
+[`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite),
+which also words it from a message's text, `CGP-E020` and `CGP-E021` are in
+[`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow),
+and `CGP-E101` to `CGP-E105` in
+[`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause).
 The other coded messages, and every `help`, are worded in the rustc-free
 [`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis)
 module, from what the driver's `detect` and `resolve` modules recover.
