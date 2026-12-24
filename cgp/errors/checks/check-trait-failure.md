@@ -596,6 +596,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a forwarding entry for a component with a type parameter, into a table that lacks the key.
 - [`checks/check-trait-failure/missing-wiring/missing_normal_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/missing_normal_bound.rs):
   a checked dependency chain that ends in an ordinary trait bound the context lacks.
+- [`checks/check-trait-failure/missing-wiring/near_miss_component_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/near_miss_component_key.rs):
+  a missing `HttpClientComponent` on a context that wires `HTTPClientComponent`, which a help names.
 - [`checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs):
   a missing entry in an aggregate provider's own `open` table.
 - [`checks/check-trait-failure/missing-wiring/parallel_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/parallel_missing_wiring.rs):
@@ -662,6 +664,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   an abstract type a provider pins to a *projection* through another abstract type, which the context binds to something else.
 - [`checks/check-trait-failure/types/computer_result_error_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/computer_result_error_mismatch.rs):
   a `#[cgp_computer]` function returning `Result<u64, String>`, called through `try_compute` on a context whose abstract error type is `()` rather than `String`.
+- [`checks/check-trait-failure/types/delegate_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs):
+  a provider that pins what a table maps a key to. `[CGP-E116]` names the mismatch on the context,
+  and the one on the provider's own table keeps rustc's `E0271` (`usability`).
 - [`checks/check-trait-failure/types/has_fields_shape_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/has_fields_shape_mismatch.rs):
   a provider bound on the context's whole shape, wired on a context whose field type differs.
 - [`checks/check-trait-failure/types/plain_assoc_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs):
@@ -683,6 +688,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs):
   a `UseDyn` field that holds the consumer trait, `Arc<dyn CanGreet>`; the `[CGP-E117]` leaf names
   `dyn CanGreet: DynGreeter<App>`, with a help that the field must hold `dyn DynGreeter<App>`.
+- [`checks/check-trait-failure/field-types/use_dyn_tuple_field_of_consumer_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_tuple_field_of_consumer_trait.rs):
+  the same through `UseDyn<Index<0>>`, on a tuple field; `[CGP-E117]` has no help, since the tag
+  spells no name.
 - [`checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs):
   a `UseDyn` field that holds a `u32`; rustc's headline states `u32: Deref`, over the tree, without
   a help, since the bound's trait is not the generated dyn trait.

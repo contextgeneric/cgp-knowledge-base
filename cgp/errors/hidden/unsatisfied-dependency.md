@@ -198,6 +198,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `context.greet()` in `fn run<Context>(context: &Context)` without the bound: `[CGP-E129]`.
 - [`hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs):
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
+- [`hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs):
+  such an impl that the program's own macro writes: `[CGP-E128]` without the help to replace it.
 - [`hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs):
   such impls on several contexts; each help names the context's own delegate, apart from the one for
   `Service<u16>`, which names the delegate of `Service<u8>` (`usability`).

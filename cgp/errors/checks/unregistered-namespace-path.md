@@ -147,6 +147,9 @@ forgot a `#[default_impl]` or body entry". The `[CGP-E113]` `help` names the ent
 - [`checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs):
   a provider whose own bound looks `@app.EmptyLabel.Nil` up in `DefaultNamespace`, below the
   dispatch of a variant without fields, on a context that wires a near miss.
+- [`checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs):
+  a provider whose own bound looks `@app.Label` up in `DefaultNamespace` for the table `Labels`,
+  which is not its context: the `[CGP-E114]` leaf.
 - [`checks/unregistered-namespace-path/near_miss_in_another_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs):
   two contexts miss `@app.GreeterComponent`, and only `Other` wires the near miss `@App.GreeterComponent`.
 - [`checks/unregistered-namespace-path/near_miss_in_another_instance.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs):

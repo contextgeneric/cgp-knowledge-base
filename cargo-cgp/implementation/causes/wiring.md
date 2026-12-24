@@ -34,7 +34,9 @@ showing the same), so a user's namespace is caught and a lookalike is not. For a
 context lacks, the walk ends at the context's own lookup, before the namespaces it joins. A lookup
 bound on the context is therefore a leaf only where the program writes the bound itself, as in a
 provider's `where` clause
-(`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`).
+(`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`). Such a bound
+can also name another table, and the leaf is then an entry missing from that one
+(`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`).
 
 ## Leads
 
@@ -118,6 +120,13 @@ this document:
   a near miss's generic key over every near miss of a one- and two-parameter path and every set of
   concretely wired positions, and the position at which a wired key holds a concrete type of its
   own, over every sequence of up to three compared segments.
+- [`tests/driver/routes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/routes.rs)
+  and
+  [`near_misses.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/near_misses.rs):
+  the statement that a table's wiring lacks, and the near miss of a key, over tables that the
+  compiler built.
+- [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
+  the leaf of a key that is no component's, and of a lookup in a namespace that takes no table.
 - `tests/ui/checks/check-trait-failure/missing-wiring/`,
   `tests/ui/checks/unregistered-namespace-path/`, and `tests/ui/hidden/unsatisfied-dependency/`:
   most snapshots of the domain's causes.

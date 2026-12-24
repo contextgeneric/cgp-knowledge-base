@@ -13,18 +13,23 @@ error](errors.md#leaves), and a bound that is neither stays `[CGP-E117]`.
 **An associated type other than a field's `Value` is read by normalizing the projection,** so one
 query covers a `UseType<T>` wiring and a hand-written impl alike. The `abstract type` wording needs
 all three things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, because it
-offers `UseType<T>` as the fix.
+offers `UseType<T>` as the fix. A mismatch on the `Delegate` of `DelegateComponent` is a leaf only
+where [an unmet lookup](providers.md#leaves) would be one, so the one on a provider's own table is
+dropped (`tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs`).
 
 [The call-site anchor](../typed-resolution/call-site.md#the-receiver-and-the-candidate-traits) reports an
 unbounded type parameter, `[CGP-E129]`, without a walk.
 
 An ordinary bound under `UseDyn<Tag>`'s impl, whose trait has an impl for `AsDyn`, is the field's
 value lacking the trait that `#[derive_dyn]` generates. The hop above the leaf gives the `help` that
-names the field and that trait. The impl's other bounds, such as the value's `Deref`, get none
+names the field and that trait. The impl's other bounds, such as the value's `Deref`, get none, and
+neither does a field that `Tag` gives by its position, as `Index<0>` does
 (`tests/ui/checks/check-trait-failure/field-types/use_dyn_field_of_consumer_trait.rs`,
-`tests/ui/checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs`). On a partial
-value's context, the `help` says that dyn providers are not supported there, since the field's trait
-object is over the struct (`tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs`).
+`tests/ui/checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs`,
+`tests/ui/checks/check-trait-failure/field-types/use_dyn_tuple_field_of_consumer_trait.rs`).
+On a partial value's context, the `help` says that dyn providers are not supported there, since the
+field's trait object is over the struct
+(`tests/ui/data/extensible-data/builder_step_use_dyn_on_partial.rs`).
 
 ## Leads
 
@@ -66,6 +71,8 @@ this document:
   the `help`s and the sentences, over the domain alone.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/bound_leaf_shape.rs):
   an ordinary bound's shape over every combination of its facts.
+- [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
+  an associated type that the compiler cannot reduce, which reads as `_`.
 - `tests/ui/checks/check-trait-failure/constrained-key/`,
   `tests/ui/checks/check-trait-failure/types/`, `tests/ui/checks/check-trait-failure/field-types/`,
   `tests/ui/checks/check-trait-failure/dispatch/`, `tests/ui/checks/ordinary-trait-bound/`, and

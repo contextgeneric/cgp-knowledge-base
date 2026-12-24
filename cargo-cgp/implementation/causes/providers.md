@@ -53,7 +53,10 @@ the `IsProviderFor` impl, for the component or for every key, is left alone, sin
 then at fault
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs`). The impl of
 another instance of a generic context counts as well, and hides the cause
-(`tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`).
+(`tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`). Where the
+program's own macro wrote the `DelegateComponent` impl, the leaf has no `help`, since the source has
+no impl to replace
+(`tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`).
 
 ## Leads
 
@@ -110,6 +113,11 @@ this document:
 - [`tests/driver/unmet_lookups.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unmet_lookups.rs):
   what the compiler's context answers to the three questions of this domain, over programs that the
   compiler built.
+- [`tests/driver/provider_fixes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/provider_fixes.rs)
+  and
+  [`hand_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/hand_wiring.rs):
+  which adapters, components, and core providers a `help` names, and which requirement on the
+  context is behind `[CGP-E128]`, over the same kind of programs.
 - `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 
