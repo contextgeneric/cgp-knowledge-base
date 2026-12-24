@@ -254,7 +254,7 @@ over facts. None names the enum `Leaf`, which holds the causes of every domain:
 | --- | --- | --- |
 | [`cargo-cgp-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring) | An entry that a context or a table lacks, and what its fix names | [Missing wiring](causes/wiring.md) |
 | [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers) | A wired type that does not provide its component, what its fix names, and the cause of an unmet `DelegateComponent` | [Provider problems](causes/providers.md) |
-| [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds) | An unmet bound, and an associated type of the wrong type | [Unmet bounds](causes/bounds.md) |
+| [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds) | An unmet bound, what the field of a `UseDyn` component must hold, and an associated type of the wrong type | [Unmet bounds](causes/bounds.md) |
 | [`cargo-cgp-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields) | A field that is absent, underived, of another type, or not `Copy` | [Fields](causes/fields.md) |
 | [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data) | The state of a builder or an extractor, an enum's variants, and a missing data derive | [Extensible data](causes/data.md) |
 | [`cargo-cgp-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch) | A dispatched variant's payload without the trait, and what gives a variant's associated type | [Dispatched payloads](causes/dispatch.md) |
@@ -319,15 +319,16 @@ the handle through `HasTcx`, which any context with a `tcx` field has, so it doe
 `RustcCx`.
 
 A question that only one domain asks has its component in that domain's crate. These decisions ask
-through components: the one on
-[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations), those on
-[an unmet `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), and those
-on [a missing entry](causes/wiring.md#helps). The domains' other decisions over facts take a struct
-that the driver fills. The orphan decision asks for the name of a definition, the bytes of a span,
-and the description of a key from `cargo-cgp-facts`, and for the program's registrations from its
-own crate. Each provider calls a reader that is a function over the compiler's types, and the
-driver's other code calls the readers themselves. `cargo-cgp-facts` therefore also has components
-that no decision asks, for the readers that the driver's code for several domains calls.
+through components: the one on [an orphan
+registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [an unmet
+`DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
+entry](causes/wiring.md#helps), and those on [an ordinary bound and an associated
+type](causes/bounds.md#leaves). The domains' other decisions over facts take a struct that the
+driver fills. The orphan decision asks for the name of a definition, the bytes of a span, and the
+description of a key from `cargo-cgp-facts`, and for the program's registrations from its own crate.
+Each provider calls a reader that is a function over the compiler's types, and the driver's other
+code calls the readers themselves. `cargo-cgp-facts` therefore also has components that no decision
+asks, for the readers that the driver's code for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. Only the second is safe on an

@@ -44,9 +44,10 @@ that fails directly below a dispatch walk's step, and the kind of dispatch decid
   (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_associated_type_mismatch.rs`).
 - **`#[cgp_auto_dispatch]`:** the payload's impl of the dispatched trait gives the type.
 
-The rustc-free `dispatch_mismatch_shape` and `wiring_hop` decide the case and each hop. A failed
-search keeps `UseContext` without a `help`. Any other trait's type comes from the enum, such as a
-payload's `HasErrorType` under receiver dispatch, so it gets no dispatch `help`
+The rustc-free `dispatch_mismatch_shape` and `wiring_hop` decide the case and each hop. The
+[decision on the mismatch](bounds.md#leaves) asks for the result through `CanFindDispatchedOwner`. A
+failed search keeps `UseContext` without a `help`. Any other trait's type comes from the enum, such
+as a payload's `HasErrorType` under receiver dispatch, so it gets no dispatch `help`
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs`).
 
 ## Leads
@@ -98,6 +99,6 @@ this document:
   the causes with their sentences, `help`s, and code, the step of a walk, and in
   `dispatch_owner.rs` the decision on what gives a variant's type.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
-  the `help` on a dispatched variant's associated type.
+  the question of what gives a dispatched variant's associated type, and the `help` on it.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/bound_leaf_shape.rs):
   the decision between a payload's leaf and an ordinary bound.
