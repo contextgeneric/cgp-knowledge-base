@@ -111,7 +111,7 @@ three.
 
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
   the stages, one module for each subject, apart from those of a wiring conflict and of an orphan
-  registration, which are in `cargo-cgp-wiring-conflicts`, of two mistakes in a check table, which
+  registration, which are in `cargo-cgp-wiring-conflicts`, of the mistakes in a check table, which
   are in `cargo-cgp-check-tables`, of the mistakes in an entry's generic parameters, which are in
   `cargo-cgp-entry-generics`, of a wrong wiring name, which are in `cargo-cgp-wiring-names`, and of
   a misused trait, which are in `cargo-cgp-trait-misuse`.

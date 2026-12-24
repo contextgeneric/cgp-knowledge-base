@@ -267,11 +267,10 @@ over facts. None names the enum `Leaf`, which holds the causes of every domain:
 after name resolution recognizes before the resolver runs. Each class is a plain struct with a
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read. `cargo-cgp-rejected-derives` holds such a match alone, since its stage only records
-what it finds. `cargo-cgp-wiring-conflicts`, `cargo-cgp-entry-generics`, `cargo-cgp-wiring-names`,
-and `cargo-cgp-trait-misuse` also hold the stages of their classes with their decisions, which
-[ask the compiler through facts](#the-compilers-context). `cargo-cgp-check-tables` holds two of its
-three stages in this way. The other stages and the detectors are in the driver, since they read the
-compiler themselves:
+what it finds. `cargo-cgp-wiring-conflicts`, `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`,
+`cargo-cgp-wiring-names`, and `cargo-cgp-trait-misuse` also hold the stages of their classes with
+their decisions, which [ask the compiler through facts](#the-compilers-context). The other stages
+and the detectors are in the driver, since they read the compiler themselves:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -326,8 +325,8 @@ the handle through `HasTcx`, which any context with a `tcx` field has, so it doe
 A question that only one domain asks has its component in that domain's crate. These decisions ask
 through components: those on [two entries that
 conflict](reshapes/wiring-conflicts.md#duplicate-keys) and on [an orphan
-registration](reshapes/wiring-conflicts.md#orphan-registrations), the one on [a check that names no
-parameters](reshapes/check-tables.md), those on [an entry's generic
+registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [a mistake in a check
+table](reshapes/check-tables.md), those on [an entry's generic
 parameters](reshapes/entry-generics.md), those on [a wiring name that does not
 resolve](reshapes/wiring-names.md), those on [a misused trait](reshapes/trait-misuse.md), those on
 [an unmet `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on
@@ -344,9 +343,10 @@ for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. Two more print a type alone,
-and two describe a namespace, in the same two ways. Only the printing by its own name is safe on an
-error whose message names no type, because
-[the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock) takes the
+and two describe a namespace, in the same two ways. `CanPrintTy`, the one by the shortest path,
+erases the lifetimes, so [a repeated check entry](reshapes/check-tables.md) asks a third, which
+keeps them. Only the printing by its own name is safe on an error whose message names no type,
+because [the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock) takes the
 diagnostic context's lock.
 
 **A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract

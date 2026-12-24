@@ -28,6 +28,13 @@ These corners need care:
 - **An entry listed three times is reported once.** rustc gives an `E0119` for each check impl after
   the first, and the stage drops a mistake that it already reported
   (`tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs`).
+- **The first check impl at the caret is taken,** in the order of the crate's items. The macro can
+  put the checks of a list of parameters on one key, so the entry that is named can be another of
+  the list. When one macro of the program's own writes the tables of several contexts, each error
+  reads as the first context's, and the later ones are dropped as repeats
+  (`tests/ui/wiring/conflicting-wiring/check_entries_at_one_place.rs`).
+- **`CGP-E015` prints each type with its lifetimes,** as `&'static str` or `Borrowed<'a>`
+  (`tests/ui/wiring/conflicting-wiring/check_entry_twice_type_forms.rs`).
 - **`CGP-E016` compares the macro's last path segment,** so `cgp::prelude::check_components!` counts
   and a crate's own `table_check_components!` does not
   (`tests/ui/pass-through/own_check_components_macro.rs`). It reads both definitions' macros, from
@@ -55,12 +62,12 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables/tests):
-  each mistake's wording, and where the name of a check trait comes from. The decision on an entry
-  without parameters runs over programs given as lists, and the stages of `CGP-E016` and
-  `CGP-E060` over a diagnostic of the test's own.
+  each mistake's wording, and where the name of a check trait comes from. The decisions on a
+  repeated entry and on one without parameters run over programs given as lists, and the three
+  stages over a diagnostic of the test's own.
 - [`tests/driver/check_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/check_tables.rs):
-  which check stands at a place, which macro wrote a definition, and the parameters at which a check
-  would pass.
+  which check stands at a place or is given by an impl, which macro wrote a definition or an impl,
+  and the parameters at which a check would pass.
 - `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
   mistakes, end to end.
 
@@ -68,8 +75,5 @@ The fixtures cited here are under
 
 - [`detect/check_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/check_tables.rs):
   the readers of the facts that the decisions ask for.
-- [`detect/structural/duplicate_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/structural/duplicate_check.rs):
-  the detector of an entry that is listed twice.
 - [`cargo-cgp-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables):
-  the classes, their wording, and their codes, with the decisions and the stages of `CGP-E016` and
-  `CGP-E060`.
+  the classes, their wording, and their codes, with the decisions and the stages.

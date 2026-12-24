@@ -333,6 +333,13 @@ headline. The conflicts `cargo-cgp` rewrites:
 - [`wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs):
   one entry listed twice in a `delegate_and_check_components!` table, reported once as
   `[CGP-E010]`.
+- [`wiring/conflicting-wiring/check_entry_twice_type_forms.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_twice_type_forms.rs):
+  one entry listed twice where the context or the parameters hold a lifetime, a path, or a list of
+  types; each `[CGP-E015]` prints them with their lifetimes and the list as its macro.
+- [`wiring/conflicting-wiring/check_entries_at_one_place.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entries_at_one_place.rs):
+  one entry listed twice, once in a list of parameters, whose `[CGP-E015]` names another parameter
+  of the list; and two tables that one macro of the program's own writes, whose two `E0119`s become
+  one `[CGP-E015]` (`usability`).
 - [`wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs):
   one entry listed twice under each check macro imported by another name; a `[CGP-E015]` for
   `check_components!`, and a `[CGP-E010]` with a second `[CGP-E015]` for

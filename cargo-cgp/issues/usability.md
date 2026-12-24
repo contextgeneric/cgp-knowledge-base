@@ -293,6 +293,11 @@ reading of the compiler's state the tool does not have:
 - **A repeated entry under `#[check_providers]`:** rustc's `E0119` stays, which names the generated
   check trait and puts both carets on the table
   (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`).
+- **A repeated entry beside other checks at one place:** the tool reads the first check at the
+  caret. For an entry of a list of parameters, the `[CGP-E015]` can name a parameter that is listed
+  once. When one macro of the program's own writes the tables of several contexts, one `[CGP-E015]`
+  names the first context, and the errors on the others are dropped
+  (`tests/ui/wiring/conflicting-wiring/check_entries_at_one_place.rs`).
 - **A repeated entry under a renamed `delegate_and_check_components!`:** the tool knows the macro by
   the name in its call. Under another name, a `[CGP-E015]` that blames `check_components!` follows
   the `[CGP-E010]` on the same entry
