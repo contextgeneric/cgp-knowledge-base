@@ -5,6 +5,13 @@ type, or when a read by value needs a `Copy` that its type lacks.
 
 ## Leaves
 
+These causes are named without the compiler. `field_cause` in `cargo-cgp-fields` decides the one of
+a requirement on a field, and `copied_field_not_copy` and `copied_field_type_mismatch` those of a
+read by value. They ask their context for [each fact](../architecture.md#the-compilers-context).
+This domain alone asks about the fields of a type, such as which ones a struct declares and what a
+type dereferences to. It alone also asks which type an impl requires of a field, and which field a
+getter reads by value.
+
 **A field name is decoded from the type,** so the replacement never needs the `--verbose` un-eliding
 the [text path depends on](../driver/flags.md#un-eliding-the-diagnostic).
 
@@ -114,12 +121,19 @@ this document:
 
 - [`cargo-cgp-fields/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields/tests):
   the `help`s, the sentences, and what a merge of two routes keeps, over the domain alone.
+  `field_cause.rs` and `copied_field.rs` hold what each decision names, over a program given as
+  lists: the nearest type that declares a field, the facts that a missing field has for its `help`s,
+  and the read that states a cause.
 - [`tests/driver/borrow_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/borrow_shapes.rs):
   which types have a borrowed form of their own.
 - [`tests/driver/field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/field_causes.rs)
   and [`copied_field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/copied_field_causes.rs):
   the cause and the fix facts of a field and of a read by value, over structs that the compiler
   built.
+- [`tests/driver/field_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/field_facts.rs)
+  and [`owned_reads.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/owned_reads.rs):
+  the facts about a field and about a getter that those decisions ask for, over types that the
+  compiler built.
 - `tests/ui/checks/check-trait-failure/fields/`, `tests/ui/checks/check-trait-failure/field-types/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 
@@ -128,10 +142,13 @@ this document:
 - [`classify/field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/field.rs)
   and
   [`classify/copied_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/copied_field.rs):
-  the state of a field, and a read by value.
+  what the compiler answers about a struct's fields, about a type's `Deref` target, and about a read
+  by value.
 - [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
-  `required_type` and `near_miss`.
+  the type that an impl requires of a field, in `required_type.rs`, and a similar field and a tuple
+  field's `Index`, in `near_miss.rs`.
 - [`cargo-cgp-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields):
-  the causes with their sentences, `help`s, and codes.
+  the causes with their sentences, `help`s, and codes, and the decisions that name them, in
+  `field_cause.rs`, `find_issue.rs`, and `copied_field.rs`.
 - [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
   the borrowed form that the `help` on a copied field names.

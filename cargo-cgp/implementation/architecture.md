@@ -322,13 +322,13 @@ A question that only one domain asks has its component in that domain's crate. T
 through components: the one on [an orphan
 registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [an unmet
 `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
-entry](causes/wiring.md#helps), and those on [an ordinary bound and an associated
-type](causes/bounds.md#leaves). The domains' other decisions over facts take a struct that the
-driver fills. The orphan decision asks for the name of a definition, the bytes of a span, and the
-description of a key from `cargo-cgp-facts`, and for the program's registrations from its own crate.
-Each provider calls a reader that is a function over the compiler's types, and the driver's other
-code calls the readers themselves. `cargo-cgp-facts` therefore also has components that no decision
-asks, for the readers that the driver's code for several domains calls.
+entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
+type](causes/bounds.md#leaves), and those on [a field](causes/fields.md#leaves). The domains' other
+decisions over facts take a struct that the driver fills. The orphan decision asks for the name of a
+definition, the bytes of a span, and the description of a key from `cargo-cgp-facts`, and for the
+program's registrations from its own crate. A reader that the driver's other code calls as well is a
+function over the compiler's types, which its provider calls. `cargo-cgp-facts` also has components
+that no decision asks, for the readers that the driver's code for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. Only the second is safe on an
