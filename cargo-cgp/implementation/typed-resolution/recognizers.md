@@ -108,9 +108,9 @@ this document:
 - [`tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   what each recognizer accepts and declines, over programs that the compiler built. `components.rs`
   holds a component's traits, its key, and an abstract type, `namespaces.rs` the namespaces,
-  `builder_steps.rs` and `dispatch_walks.rs` the traits of extensible data, `call_traits.rs` the
-  blanket traits beside the consumer traits, and `wiring_entries.rs` and `delegates.rs` the entries
-  of a table.
+  `local_types.rs` the program's own types, `builder_steps.rs` and `dispatch_walks.rs` the traits of
+  extensible data, `call_traits.rs` the blanket traits beside the consumer traits, and
+  `wiring_entries.rs` and `delegates.rs` the entries of a table.
 
 ## Source
 

@@ -92,6 +92,8 @@ The fixtures cited here are under
   phrasings about an unresolved name.
 - [`tests/driver/unresolved_overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unresolved_overflow.rs):
   which overflows count as a wiring entry's consequence.
+- [`tests/driver/import_paths.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/import_paths.rs):
+  the path that an import fix writes, for an item of the program and of another crate.
 - `tests/ui/wiring/unresolved-wiring-name/`: each position, end to end.
 
 ## Source

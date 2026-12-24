@@ -244,11 +244,11 @@ needs, since the data traits are not in the prelude
 The tree names a builder or an extractor in words, as in
 ``trait impl `BuildField<Symbol!("host")>` for the builder of `Config` with `host` and `port` set``,
 and so do a consumer hop and a provider hop whose context is one. A provider step whose input is a
-partial value still shows its generated type, and the
-defaulted finalize's chain names the internal `TransformMapDefault` transform. A matcher's provider
-method called directly through its path takes the provider class, as
-``[CGP-E002] variant `Rectangle` of `Shape` is not extracted``. The lifetime shape passes through as
-rustc wrote it.
+partial value still shows its generated type, and so does a step on the builder of a struct without
+fields, which has no marker to read. The defaulted finalize's chain names the internal
+`TransformMapDefault` transform. A matcher's provider method called directly through its path takes
+the provider class, as ``[CGP-E002] variant `Rectangle` of `Shape` is not extracted``. The lifetime
+shape passes through as rustc wrote it.
 
 A builder step's call takes `[CGP-E051]`. The tool recognizes the step by the marker supertrait
 that `#[builder]` and `#[cgp_builder]` give its trait. It types the builder a chain produces and
@@ -429,6 +429,9 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/builder_step_before_its_field_qualified.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs):
   the same step called through its trait path; the same `[CGP-E051]` over the unset field, with the
   same help.
+- [`data/extensible-data/builder_step_on_struct_without_fields.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs):
+  a step that sets `config` on a struct that declares no field; `[CGP-E051]` names the generated
+  builder type and its unmet `UpdateField` bound, not the missing field (`usability`).
 - [`data/extensible-data/builder_step_field_built_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_field_built_twice.rs):
   two steps that build `config`; ``[CGP-E051] field `config` of `App` is already set``, with the
   help that names both steps.

@@ -68,8 +68,8 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `__Components__` (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`). One such
   registration beside a legal one for `Box<Local>` or `dyn LocalTrait` keeps it too, since the tool
   counts both (`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`).
-- **An orphan registration whose key holds a type parameter:** the tool has no wording for such a
-  key, so an impl such as `impl<T> AppNamespace<()> for Vec<T>` keeps rustc's `E0117`
+- **An orphan registration for a type with a type parameter inside it:** the tool has no wording for
+  such a key, so an impl such as `impl<T> AppNamespace<()> for Vec<T>` keeps rustc's `E0117`
   (`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
 - **`delegate_components!` on a foreign type:** rustc's `E0117` says the type is not local, and its
   `E0210` beside it names `__Context__`
@@ -158,6 +158,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
   but takes an `E0308` only for the state of a field or a variant, since a mismatched argument is
   usually a plain type error
   (`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`).
+- **A builder step on a struct without fields:** the tool knows a builder by its marker parameters,
+  and the builder of such a struct has none. The step's error names the generated type
+  `__PartialApp` and its unmet `UpdateField` bound, where a struct with another field reads
+  ``missing field `config` on `App` ``
+  (`tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs`).
 - **A consumer method out of scope on an unbounded type parameter:** rustc's "no method named"
   `E0599` goes only to the data-call anchor, so the call-site anchor does not read it, and the error
   keeps its bound on the consumer trait, which the module does not import (the tool drops the bound

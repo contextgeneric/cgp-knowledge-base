@@ -238,6 +238,10 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [The resolver's fixture directories](overview.md#tests), which pin the walk.
+- [`tests/driver/solver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/solver.rs)
+  and [`projections.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/projections.rs):
+  when a requirement holds, with and without the bounds of a definition, and what an associated type
+  resolves to.
 
 ## Source
 

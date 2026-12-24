@@ -106,6 +106,8 @@ this document:
 
 - [`cargo-cgp-fields/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields/tests):
   the `help`s, the sentences, and what a merge of two routes keeps, over the domain alone.
+- [`tests/driver/borrow_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/borrow_shapes.rs):
+  which types have a borrowed form of their own.
 - `tests/ui/checks/check-trait-failure/fields/`, `tests/ui/checks/check-trait-failure/field-types/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 

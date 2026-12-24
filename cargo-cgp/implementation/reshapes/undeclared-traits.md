@@ -44,6 +44,8 @@ The fixtures cited here are under
 
 - [`cargo-cgp-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits/tests):
   each mistake's wording, and when its report has a `help`.
+- [`tests/driver/macro_impls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/macro_impls.rs):
+  which impls come from a definition that takes `#[uses]`, over the impls of each macro and by hand.
 - `tests/ui/lowering/undeclared-dependency/`: the class, end to end.
 
 ## Source

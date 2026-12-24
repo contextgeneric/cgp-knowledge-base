@@ -103,7 +103,8 @@ but the scan looks through references alone
 The key prints by its own name, for the reason [the `E0207` detectors](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
 own generated parameter decides which fix is worded, and an impl without one gets the fix of a
-registration. A key that holds a type parameter has no wording, so its error keeps rustc's text
+registration. An ordinary type with a type parameter inside it, such as `Vec<T>`, has no wording as
+a key, so its error keeps rustc's text
 (`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
 
 ## Tests

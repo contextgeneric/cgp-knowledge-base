@@ -14,7 +14,10 @@ on the builder reach the target's wiring through the
 
 **A partial value's state comes from its definition.** A data derive's generated type stores each
 member as `<M as MapType>::Map<…>`, which pairs every marker with its member, so the leaf can name
-the target struct or enum rather than the generated type.
+the target struct or enum rather than the generated type. The builder of a struct without fields and
+the extractor of an enum without variants have no marker, so the reader takes neither for a partial
+value. A failed step on such a builder therefore names the generated type
+(`tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs`).
 
 A `HasField` on a builder reads its marker for the field before the field leaf. A builder that does
 not hold the field gives `[CGP-E119]` on the target struct. The partial record carries a field of
