@@ -16,7 +16,15 @@ These corners need care:
 - **`CGP-E015` is a `check_components!` table's.** A `delegate_and_check_components!` table that
   lists an entry twice wires it twice too. The check impls' `E0119` then restates the `[CGP-E010]`
   and is dropped. The impl's macro is read from its span
-  (`tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`).
+  (`tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`), by the name in the call.
+  Under another name, the `[CGP-E015]` is therefore reported beside the `[CGP-E010]`
+  (`tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`).
+- **`CGP-E015` needs a check impl that a check macro of CGP's wrote,** which the macro's definition
+  tells. A table under a renaming import counts. A check trait of the program's own that is
+  implemented twice keeps rustc's error, also when a macro of the program's own named
+  `check_components!` writes the impls
+  (`tests/ui/pass-through/own_check_trait_implemented_twice.rs`). Such a trait can lack the
+  parameters that a generated one has, so nothing reads them before this test.
 - **An entry listed three times is reported once.** rustc gives an `E0119` for each check impl after
   the first, and the stage drops a mistake that it already reported
   (`tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs`).

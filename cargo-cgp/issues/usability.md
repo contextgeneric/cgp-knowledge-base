@@ -293,6 +293,10 @@ reading of the compiler's state the tool does not have:
 - **A repeated entry under `#[check_providers]`:** rustc's `E0119` stays, which names the generated
   check trait and puts both carets on the table
   (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`).
+- **A repeated entry under a renamed `delegate_and_check_components!`:** the tool knows the macro by
+  the name in its call. Under another name, a `[CGP-E015]` that blames `check_components!` follows
+  the `[CGP-E010]` on the same entry
+  (`tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`).
 - **A `for` loop that `[CGP-E017]` cannot report:** a loop whose key skips its variable keeps
   rustc's `E0207`s when the key is a generic type such as `Wrap<U>`, or when the loop is in a
   `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`). It

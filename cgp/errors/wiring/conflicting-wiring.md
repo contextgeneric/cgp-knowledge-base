@@ -197,7 +197,9 @@ namespace, so its conflict with a provider stays too. A provider that implements
 also delegates it conflicts on the provider trait and on `IsProviderFor`, and both errors stay,
 because the two items share no other trait whose conflict would restate the second. A repeated entry
 of a `#[check_providers]` table keeps it too, with both carets on the table, because `[CGP-E015]`
-recognizes the checks of a context alone.
+recognizes the checks of a context alone. So does a check trait of the program's own that is
+implemented twice for one context, since no check table is at fault
+([`own_check_trait_implemented_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/own_check_trait_implemented_twice.rs)).
 
 Entries that a program's own macro writes share one caret, which the tool cannot tell apart. A macro
 that wires one context twice keeps both of rustc's `E0119`s. When the macro wires several contexts
@@ -331,6 +333,10 @@ headline. The conflicts `cargo-cgp` rewrites:
 - [`wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs):
   one entry listed twice in a `delegate_and_check_components!` table, reported once as
   `[CGP-E010]`.
+- [`wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs):
+  one entry listed twice under each check macro imported by another name; a `[CGP-E015]` for
+  `check_components!`, and a `[CGP-E010]` with a second `[CGP-E015]` for
+  `delegate_and_check_components!` (`usability`).
 - [`wiring/conflicting-wiring/check_twice_same_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_twice_same_context.rs)
   and
   [`wiring/conflicting-wiring/check_trait_named_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_trait_named_twice.rs):
