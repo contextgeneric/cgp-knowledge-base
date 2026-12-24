@@ -41,9 +41,9 @@ The line between the driver and the rustc-free crates follows one rule: compiler
 an owned, `String`-only model at the edge, and the wording, the plan, and the tree built from that
 model live outside the compiler's linkage. The wording of an error therefore gets unit tests that need
 no compiler, while whole-program fixtures pin the code that reads the compiler. A decision can cross
-the line the same way when its inputs reduce to plain answers: the driver answers them through a
-trait, and the decision lives in a rustc-free crate, as the shape of a `DelegateComponent` leaf
-does ([Provider problems](causes/providers.md#leaves)).
+the line the same way when its inputs reduce to plain answers. It then lives in a rustc-free crate
+and asks for each answer as [a fact](#the-compilers-context), as the shape of a `DelegateComponent`
+leaf does ([Provider problems](causes/providers.md#leaves)).
 
 ## The flow of a diagnostic
 
