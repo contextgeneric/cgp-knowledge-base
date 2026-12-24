@@ -397,7 +397,7 @@ headline.
 A `UseDispatch` or `UseDyn` entry for a component without `#[derive_dispatch]` or `#[derive_dyn]`
 ends at the `[CGP-E115]` leaf. Its `help` adds the attribute to the component's consumer trait. A
 `UseDyn` field whose value lacks the trait `#[derive_dyn]` generates ends at a `[CGP-E117]` leaf.
-Its `help` names the trait object the field must hold, as
+For a field with a name, its `help` names the trait object the field must hold, as
 ``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``.
 
 ## Resolving it

@@ -54,8 +54,8 @@ then at fault
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs`). The impl of
 another instance of a generic context counts as well, and hides the cause
 (`tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`). Where the
-program's own macro wrote the `DelegateComponent` impl, the leaf has no `help`, since the source has
-no impl to replace
+program's own macro wrote the `DelegateComponent` impl, the leaf has no `help`, since the source
+holds a call of the macro in place of the impl
 (`tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`).
 
 ## Leads

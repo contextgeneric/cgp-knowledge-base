@@ -119,10 +119,10 @@ These premises hold in every domain:
   so a slip that a context of another type wires is never named
   (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs`). A name is similar
   when it matches ignoring case, or when its edit distance is at most `(len / 3).clamp(1, 2)` for a
-  target of length `len`. A key is similar when one of its segments differs in its case alone, when
-  one symbol segment is similar as a name is, or when it has one prefix segment more or fewer. Two
-  type segments that differ otherwise name two types, so they never count
-  (`tests/ui/checks/check-trait-failure/missing-wiring/near_miss_component_key.rs`).
+  target of length `len`. A key is similar when one of its segments differs in its case alone
+  (`tests/ui/checks/check-trait-failure/missing-wiring/near_miss_component_key.rs`), when one symbol
+  segment is similar as a name is, or when it has one prefix segment more or fewer. Two type
+  segments that differ otherwise name two types, so they never count.
 - **The wiring of a context is read by its struct or enum,** without its type arguments. A fix for
   `Store<u8>` therefore also reads the entries of `Store<u16>`, and its `help` can be wrong. This
   holds for a near miss, a missing `open` or namespace join, the segment that a key lacks, the route

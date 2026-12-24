@@ -71,6 +71,9 @@ this document:
   the `help`s and the sentences, over the domain alone.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/bound_leaf_shape.rs):
   an ordinary bound's shape over every combination of its facts.
+- [`tests/driver/bound_hints.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/bound_hints.rs):
+  the hint for a `UseDyn` field, and each bound that gets none, over programs that the compiler
+  built.
 - [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
   an associated type that the compiler cannot reduce, which reads as `_`.
 - `tests/ui/checks/check-trait-failure/constrained-key/`,

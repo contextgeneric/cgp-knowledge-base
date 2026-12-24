@@ -858,9 +858,9 @@ These codes are the root causes:
   `#[cgp_auto_dispatch]` payload without its trait as `CGP-E130`, and a source error without an
   error kind below an error raiser as `CGP-E132`. **Help,** for the bound of a
   `UseDyn` component on its field's value, when the bound's trait is the one `#[derive_dyn]`
-  generates:
+  generates and the tag spells the field's name:
   ``the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` ``.
-  On a builder's partial context it reads
+  On a builder's partial context, whatever the tag, it reads
   ``dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set``.
 - **`CGP-E118`: field already set.** `` field `<f>` of `<T>` is already set ``: a builder operation needs the
   field unset, as a second `build_field`, a second merge source, or a second builder step does.
@@ -904,7 +904,7 @@ These codes are the root causes:
   a hand-written `DelegateComponent` impl without the `IsProviderFor` impl `delegate_components!` writes beside
   each entry. A check passes, since it needs only the delegate's impl, but every consumer call fails. **Help:**
   `` replace the hand-written `DelegateComponent` impl with `delegate_components! { <X> { <C>: <P> } }` ``, when
-  the program wrote the impl.
+  the source holds the impl. An impl that a macro writes gets none.
 - **`CGP-E129`: unbounded type parameter.** `` the type parameter `<T>` of `<f>` is not bounded by `<Trait>` ``:
   a consumer method called on a value of a type parameter without the bound. rustc's advice to use
   associated-function syntax is dropped. **Help:** `` add the bound `<T>: <Trait>` to `<f>` ``.

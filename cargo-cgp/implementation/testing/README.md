@@ -78,7 +78,8 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   of [the emitter](../emitter/README.md)). Other modules do compile. `run.rs` runs the driver's
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
   human-readable one. A module on a fact, such as `symbols.rs`, asks the compiler's context about a
-  program that `with_tcx` built.
+  program that `with_tcx` built. One on a reader, such as `routes.rs`, calls the reader over such a
+  program, for the cases that no UI fixture shows.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
