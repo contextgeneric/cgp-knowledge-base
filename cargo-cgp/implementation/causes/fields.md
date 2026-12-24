@@ -8,9 +8,8 @@ type, or when a read by value needs a `Copy` that its type lacks.
 These causes are named without the compiler. `field_cause` in `cargo-cgp-fields` decides the one of
 a requirement on a field, and `copied_field_not_copy` and `copied_field_type_mismatch` those of a
 read by value. They ask their context for [each fact](../architecture.md#the-compilers-context).
-This domain alone asks about the fields of a type, such as which ones a struct declares and what a
-type dereferences to. It alone also asks which type an impl requires of a field, and which field a
-getter reads by value.
+Many of the questions are this domain's own, such as which fields a struct declares, what a type
+dereferences to, which type an impl requires of a field, and which field a getter reads by value.
 
 **A field name is decoded from the type,** so the replacement never needs the `--verbose` un-eliding
 the [text path depends on](../driver/flags.md#un-eliding-the-diagnostic).
