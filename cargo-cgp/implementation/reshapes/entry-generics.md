@@ -40,6 +40,10 @@ These corners need care:
 - **`CGP-E017` reads the first entry of a loop alone,** since the entries share the place of the
   loop's variables. When that entry uses the variable and a later one skips it, rustc's errors stay
   (`tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs`).
+- **A loop over a table that the tool takes for no namespace reads as an entry.** A program's
+  namespace is known by an entry for a component or a path. A loop over one that has entries for
+  types alone therefore gets a `CGP-E019`, which names the loop's variables
+  (`tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs`).
 - **A loop in a `cgp_namespace!` body keeps rustc's errors.** `CGP-E017` reads a context's entries
   alone, and `CGP-E019` leaves a loop's own variable
   (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).

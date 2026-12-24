@@ -247,6 +247,11 @@ reading of the compiler's state the tool does not have:
   also keeps them when the first entry of the loop uses the variable and a later one skips it, since
   the tool reads the first entry alone
   (`tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs`).
+- **A `for` loop over a namespace with entries for types alone:** the tool knows a program's
+  namespace by an entry for a component or a path, so it takes this one for an ordinary trait. A
+  loop whose key skips its variable then gets the `[CGP-E019]` of an entry, whose help says to
+  remove the loop's variables. The fix is to write the variable in the key
+  (`tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs`).
 - **A check entry that is no component:** `check_components!` over a type that keys no provider
   trait keeps rustc's `E0277` on the generated `CanUseComponent` bound. Nothing says that the entry
   is no component's key (`tests/ui/checks/check-trait-failure/checks/check_of_non_component.rs`).

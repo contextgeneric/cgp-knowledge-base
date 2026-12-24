@@ -107,6 +107,10 @@ registers the provider at the key instead:
 All of them drop rustc's suggestion to remove the parameter, which is not the fix. The codes are
 defined in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
+A loop over a namespace whose entries are all for types gets the wrong code. The tool does not
+recognize such a namespace, so the `[CGP-E019]` of an entry names the loop's variables, and its
+`help:` says to remove them. The fix is still to write the loop's key variable in the key.
+
 A const parameter gets a wrong help. `#[cgp_impl(ShowPadded<N>)]` over `impl<const N: usize>` reads
 as a provider struct that does not use its parameter, so the `[CGP-E018]` asks for `ShowPadded<N>`'s
 impl without `N`. The fix is to register one value, such as `ShowPadded<8>`. The `[CGP-E019]` of an
@@ -172,6 +176,9 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
 - [`wiring/unconstrained-generic/for_loop_several_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs):
   loops with two entries, whose `[CGP-E017]` names the first; rustc's errors stay when only the
   second key skips the variable (`usability`).
+- [`wiring/unconstrained-generic/for_loop_table_of_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs):
+  a loop over a namespace with an entry for a type alone, whose `[CGP-E019]` names the loop's
+  variables (`usability`).
 - [`wiring/unconstrained-generic/for_loop_entry_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_entry_generic.rs):
   a loop whose key uses its variable, around an entry with a parameter of its own; the `[CGP-E019]`
   names the loop's provider variable only where the entry does not use it.
