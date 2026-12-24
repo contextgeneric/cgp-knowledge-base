@@ -102,8 +102,8 @@ three.
   `FirstTake` over lists of stages of the test's own.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
   wording of each class, in the tests of its domain's crate, without a compiler, and the stages of
-  `cargo-cgp-wiring-conflicts`, `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`, and
-  `cargo-cgp-wiring-names` with their decisions.
+  `cargo-cgp-wiring-conflicts`, `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`,
+  `cargo-cgp-wiring-names`, and `cargo-cgp-trait-misuse` with their decisions.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the plan of a class beside a fix, over a class of the test's own.
 
@@ -113,7 +113,8 @@ three.
   the stages, one module for each subject, apart from those of a wiring conflict and of an orphan
   registration, which are in `cargo-cgp-wiring-conflicts`, of two mistakes in a check table, which
   are in `cargo-cgp-check-tables`, of the mistakes in an entry's generic parameters, which are in
-  `cargo-cgp-entry-generics`, and of a wrong wiring name, which are in `cargo-cgp-wiring-names`.
+  `cargo-cgp-entry-generics`, of a wrong wiring name, which are in `cargo-cgp-wiring-names`, and of
+  a misused trait, which are in `cargo-cgp-trait-misuse`.
 - [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):
   the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
   stage reads a diagnostic, edits the buffer, and builds its fact context through, and the

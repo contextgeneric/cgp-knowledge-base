@@ -88,17 +88,20 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse/tests):
-  each mistake's wording.
+  each mistake's wording. The decisions run over a program given as lists, and the stages over a
+  buffer of the test's own, which shows the errors that each drops.
 - `tests/ui/lowering/wrong-component-half/` and `tests/ui/lowering/provider-impl-without-macro/`:
   the classes, end to end.
+- [`tests/driver/trait_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/trait_misuse.rs):
+  what the compiler answers about the impls of a program that it rejects.
 - [`tests/driver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/cgp_impl_misuse.rs):
-  what the `#[cgp_impl]` stage claims once it has detected a mistake.
+  which resolved failures only restate a `#[cgp_impl]` mistake.
 
 ## Source
 
-- [`detect/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/cgp_impl_misuse.rs),
-  [`detect/uses_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/uses_misuse.rs),
-  and [`detect/macro_less_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/macro_less_provider.rs):
-  the detectors.
 - [`cargo-cgp-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse):
-  the classes, their wording, and their codes.
+  the classes, their wording, their codes, the decisions, and the stages.
+- [`detect/trait_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/trait_misuse.rs):
+  the readers that answer the decisions' facts.
+- [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):
+  `restates_cgp_impl_misuse`, which drops a check re-report of a mistake.

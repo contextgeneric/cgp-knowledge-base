@@ -267,8 +267,8 @@ over facts. None names the enum `Leaf`, which holds the causes of every domain:
 after name resolution recognizes before the resolver runs. Each class is a plain struct with a
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read. `cargo-cgp-rejected-derives` holds such a match alone, since its stage only records
-what it finds. `cargo-cgp-wiring-conflicts`, `cargo-cgp-entry-generics`, and
-`cargo-cgp-wiring-names` also hold the stages of their classes with their decisions, which
+what it finds. `cargo-cgp-wiring-conflicts`, `cargo-cgp-entry-generics`, `cargo-cgp-wiring-names`,
+and `cargo-cgp-trait-misuse` also hold the stages of their classes with their decisions, which
 [ask the compiler through facts](#the-compilers-context). `cargo-cgp-check-tables` holds two of its
 three stages in this way. The other stages and the detectors are in the driver, since they read the
 compiler themselves:
@@ -329,12 +329,12 @@ conflict](reshapes/wiring-conflicts.md#duplicate-keys) and on [an orphan
 registration](reshapes/wiring-conflicts.md#orphan-registrations), the one on [a check that names no
 parameters](reshapes/check-tables.md), those on [an entry's generic
 parameters](reshapes/entry-generics.md), those on [a wiring name that does not
-resolve](reshapes/wiring-names.md), those on [an unmet `DelegateComponent` and the fixes for
-its provider](causes/providers.md#leaves), those on [a missing entry](causes/wiring.md#helps), those
-on [an ordinary bound and an associated type](causes/bounds.md#leaves), those on [a
-field](causes/fields.md#leaves), those on [extensible data](causes/data.md#leaves), those on [a
-dispatched variant](causes/dispatch.md#leaves), and the one on [a source
-error](causes/errors.md#leaves). The decision on [a body mistake](reshapes/body-mistakes.md) takes a
+resolve](reshapes/wiring-names.md), those on [a misused trait](reshapes/trait-misuse.md), those on
+[an unmet `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on
+[a missing entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
+type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), those on [extensible
+data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), and the
+one on [a source error](causes/errors.md#leaves). The decision on [a body mistake](reshapes/body-mistakes.md) takes a
 struct that the driver fills. The orphan decision asks for the name of a definition, the bytes of a
 span, and the description of a key from `cargo-cgp-facts`, and for the program's registrations from
 its own crate. A reader that the driver's other code calls as well is a function over the compiler's

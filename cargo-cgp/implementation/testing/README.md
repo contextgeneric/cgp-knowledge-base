@@ -82,11 +82,12 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   of [the emitter](../emitter/README.md)). Other modules do compile. `run.rs` runs the driver's
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
   human-readable one. A module on a fact, such as `symbols.rs`, asks the compiler's context about a
-  program that `with_tcx` built, and `wiring_names.rs` one that `with_expanded_tcx` built. One on a
-  reader, such as `provider_fixes.rs`, calls the reader over such a program, for the cases that no
-  UI fixture shows, and `routes.rs` and `near_misses.rs` run a domain's decision there. A module on
-  causes, such as `data_causes.rs`, classifies an unmet obligation over such a program. Each uses
-  the helper in `causes.rs`, which builds the obligation from the names of its trait and types.
+  program that `with_tcx` built, and `wiring_names.rs` and `trait_misuse.rs` one that
+  `with_expanded_tcx` built. One on a reader, such as `provider_fixes.rs`, calls the reader over
+  such a program, for the cases that no UI fixture shows, and `routes.rs` and `near_misses.rs` run a
+  domain's decision there. A module on causes, such as `data_causes.rs`, classifies an unmet
+  obligation over such a program. Each uses the helper in `causes.rs`, which builds the obligation
+  from the names of its trait and types.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
@@ -105,12 +106,12 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   domain of classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only
   where the class states one, and `signals.rs` holds the similar message that each match of the
   compiler's or a derive's phrasing must refuse. `cargo-cgp-wiring-conflicts`,
-  `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`, and `cargo-cgp-wiring-names` also run their
-  decisions and stages over contexts that answer their facts from lists. `cargo-cgp-wiring`,
-  `cargo-cgp-providers`, `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`,
-  `cargo-cgp-dispatch`, and `cargo-cgp-errors` each run their decisions over such a context.
-  `cargo-cgp-providers` runs one of them over every combination of its facts too. The example in
-  such a crate's README runs as a documentation test. It is the only test of two of them:
+  `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`, `cargo-cgp-wiring-names`, and
+  `cargo-cgp-trait-misuse` also run their decisions and stages over contexts that answer their facts
+  from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`, `cargo-cgp-bounds`, `cargo-cgp-fields`,
+  `cargo-cgp-data`, `cargo-cgp-dispatch`, and `cargo-cgp-errors` each run their decisions over such
+  a context. `cargo-cgp-providers` runs one of them over every combination of its facts too. The
+  example in such a crate's README runs as a documentation test. It is the only test of two of them:
   `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the
   tests of `cargo-cgp-stage` run over stages.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
