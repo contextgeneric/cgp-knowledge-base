@@ -26,9 +26,10 @@ is the context, and which obligation is above it. The decision asks its context 
 - whether the lookup reads a table inside the provider above it (`CanRecognizeDispatchLookup`),
 - whether the owner wires some other key (`CanFindOwnerImpl`).
 
-The order of the rows is therefore tested without a compiler, and the driver names the shape from
-the compiler's types. The finder of the other arguments runs the trait solver, so the decision asks
-for it at most once, and only on a blanket dead-end.
+The order of the rows is therefore tested without a compiler, and
+[the crate of missing wiring](wiring.md#leaves) names the first two. The driver names the others
+from the compiler's types. The finder of the other arguments runs the trait solver, so the decision
+asks for it at most once, and only on a blanket dead-end.
 
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type
