@@ -126,6 +126,10 @@ component's own provider trait, [`#[cgp_provider]`](../macros/cgp_provider.md) a
 matching `InnerCalculator: IsProviderFor<…>` bound, which is how a dependency missing inside the
 inner provider surfaces through the wrapper.
 
+A bound may name a type that [`#[use_type]`](use_type.md) imports, as
+`#[use_provider(Inner: Encoder<Message>)]`. It then names the type through its trait, as
+`Inner: Encoder<Self, <Self as HasMessageType>::Message>`.
+
 `#[cgp_fn]` works the same way. Here a function binds a provider and calls it:
 
 ```rust
@@ -217,8 +221,8 @@ These constructs are the ones `#[use_provider]` works with:
   [crates/macros/cgp-macro-core/src/types/attributes/use_provider/attribute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/use_provider/attribute.rs);
   its `to_type_param_bounds` inserts the context type as each trait's first argument, and
   `to_provider_bounds` builds the `where` predicate.
-- Bound insertion: `add_type_param_bounds` in `attributes.rs`, which appends one predicate per
-  attribute.
+- Bound insertion: `to_predicates` in `attributes.rs`, which builds one predicate per attribute, and
+  `add_late_predicates` of `#[use_type]`, which appends them.
 - Collection and application: collected for `#[cgp_impl]` in
   `types/attributes/cgp_impl_attributes.rs` and for `#[cgp_fn]` in `types/attributes/function.rs`,
   and applied in `types/cgp_impl/item.rs` and `types/blanket_trait/builder.rs`.

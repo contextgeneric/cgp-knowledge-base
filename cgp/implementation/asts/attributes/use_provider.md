@@ -34,11 +34,12 @@ Inner: AreaCalculator<Self>
 
 ## `UseProviderAttributes`
 
-`UseProviderAttributes` holds the `Vec<UseProviderAttribute>` a host collected and applies them
-through its `AddTypeParamBounds` impl. `add_type_param_bounds(self_type, generics)` returns early
-when there are no entries, otherwise pushes each entry's `to_provider_bounds(self_type)` predicate
-onto the impl generics' `where` clause. The `self_type` passed in is the impl's context type, which
-is what fills the inserted leading argument.
+`UseProviderAttributes` holds the `Vec<UseProviderAttribute>` a host collected.
+`to_predicates(self_type)` returns each entry's `to_provider_bounds(self_type)` predicate, in order.
+The `self_type` passed in is the impl's context type, which is what fills the inserted leading
+argument. The host adds the predicates through `#[use_type]`'s
+[`add_late_predicates`](use_type.md#usetypeattributes-and-the-three-step-transform), so a bound may
+name an imported type, as `#[use_provider(Inner: Encoder<Message>)]`.
 
 ## What the hosts inject
 
@@ -58,6 +59,8 @@ The behavioral tests exercise both hosts and a full higher-order provider:
   pins the `#[cgp_impl]` form.
 - [higher_order_providers/scaled_area.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/scaled_area.rs)
   wires a full higher-order provider through it.
+- [abstract_types/use_type_in_use_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_in_use_provider.rs)
+  pins and runs a bound that names a `#[use_type]` import, on both hosts.
 
 The rejection cases pin the one-provider-per-attribute rule, which is what makes this modifier the
 exception to the comma-separated convention its siblings follow:
@@ -72,6 +75,6 @@ exception to the comma-separated convention its siblings follow:
 - The `use_provider/` submodule in
   [cgp-macro-core/src/types/attributes/use_provider/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/use_provider/):
   `attribute.rs` holds `UseProviderAttribute` and the bound completion, `attributes.rs` holds
-  `UseProviderAttributes` and its `AddTypeParamBounds` impl.
+  `UseProviderAttributes` and its `to_predicates`.
 - The hosts that drive it: [entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md) and
   [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).

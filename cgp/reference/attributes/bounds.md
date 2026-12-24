@@ -41,7 +41,8 @@ The grammar covers the tokens inside `#[bounds(...)]`:
 BoundsArgs -> TypeParamBound ( `,` TypeParamBound )* `,`?
 ```
 
-`TypeParamBound` is Rust's bound, a trait or a lifetime.
+`TypeParamBound` is Rust's bound, a trait or a lifetime. It may name a type that the module imports
+with [`#[use_type]`](use_type.md), as `#[bounds(PartialEq<Currency>)]`.
 
 ## Expansion
 
