@@ -78,10 +78,12 @@ of a function-like macro's call, a valid edit
 ## The explain footer
 
 **The `rustc --explain` footer is rebuilt for every flush.** rustc builds it from every code it
-registered, a superset of what survives the emitter's drops and merges. `rebuild_explain_footers`
-filters the footer's own codes rather than building a fresh set, since rustc lists only codes with
-an extended explanation. If it parses no code from any footer line, rustc reworded them, so it
-leaves the footer as written. A stale footer is a smaller fault than a deleted one.
+registered, a superset of what survives the emitter's drops and merges. `rebuild_footer`, in
+`cargo-cgp-explain-footer`, decides what each line becomes from the lines and the codes still shown,
+and the flush writes the result. It filters the footer's own codes rather than building a fresh set,
+since rustc lists only codes with an extended explanation. If it parses no code from any footer
+line, rustc reworded them, so the footer stays as written. A stale footer is a smaller fault than a
+deleted one.
 
 ## Tests
 
@@ -92,7 +94,7 @@ The fixtures cited here are under
   an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative, and
   twice, and dropped outside an `E0106`.
 - [`tests/driver/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/footers.rs):
-  which codes the rebuilt footer keeps.
+  the footer rebuilt in a list of diagnostics, whose errors stay.
 - [`tests/driver/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/emitter_core.rs):
   the spans recorded for the `?` cascade, by a reshaped error and by a repeated one.
 - [`tests/driver/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/transform.rs):
@@ -100,7 +102,8 @@ The fixtures cited here are under
 - [`cargo-cgp-macro-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names/tests):
   which names count as generated, and the text with a generated lifetime elided.
 - [`cargo-cgp-explain-footer/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer/tests):
-  the footer lines read and written, and a reworded footer, which gives no code.
+  the footer lines read and written, which lines and codes the rebuilt footer keeps, and a reworded
+  footer, which gives no code.
 - `tests/ui/hidden/unsatisfied-dependency/`: the `?` cascade.
 - `tests/ui/uncataloged/macro-defects/` and `tests/ui/pass-through/`: the suggestions dropped and
   kept.

@@ -24,8 +24,10 @@ keys:
   first is held, and the flush drops it once a resolved report recorded its headline, so the two
   show one block in either order.
 
-A headline counts as a key only with a `[CGP-E0` prefix, a main-message code, so a header rustc kept
-is never a key. The rendered-text key is computed only for a report with no recovered cause.
+A headline counts as a key only when it carries a class's code, `[CGP-E0xx]`, so neither a header
+rustc kept nor one with the code of a chain's step is a key. `carries_class_code`, in
+`cargo-cgp-coded-header`, is the one test of it. The rendered-text key is computed only for a report
+with no recovered cause.
 
 ## The flush
 
@@ -88,13 +90,16 @@ this document:
 - [`tests/driver/pending.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/pending.rs):
   the flush's drop of a `?` cascade and of a declined report, in either arrival order.
 - [`tests/driver/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/emitter_core.rs):
-  the class headline that a resolved report records, and the drop of a repeated one.
+  the class headline that a resolved report records, the drop of a repeated one, and which declined
+  reports are held.
 - [`tests/driver/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/repeats.rs):
   each condition of `merge_repeats`.
 - [`tests/driver/flush.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/flush.rs):
   grouping, a merged block's shape, elision across blocks, and a note's place before the `help`s.
 - [`cargo-cgp-dedup/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup/tests):
   the ledger's keys.
+- [`cargo-cgp-coded-header/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-coded-header/tests):
+  which headlines carry a class's code.
 - [`tests/error_processing/group.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/group.rs):
   the groups of failures that share a cause, also with different facts for a `help`, and the context
   that keys an ordinary bound.

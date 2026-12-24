@@ -71,6 +71,9 @@ cannot tell them apart. The anchor therefore reads the diagnostic's own message 
 `IsProviderFor<Component, …>` bound it names, and takes that entry's impl. A caret that carries one
 entry falls back to the first entry that resolves
 (`tests/ui/checks/check-trait-failure/providers/check_providers_two_components.rs`).
+rustc writes a component with its module when another one shares its name, so the match accepts any
+ending of the component's path
+(`tests/ui/checks/check-trait-failure/providers/check_providers_module_components.rs`).
 
 ## The impl anchors
 
@@ -251,6 +254,8 @@ The fixtures cited here are under
 - [The resolver's fixture directories](overview.md#tests), which pin the anchors.
 - [`tests/driver/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/anchors.rs):
   the list's order and gates, and the data-call entry's acceptance.
+- [`cargo-cgp-signals/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals/tests):
+  which component a message names.
 
 ## Source
 

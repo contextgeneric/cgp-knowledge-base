@@ -56,8 +56,11 @@ associated function syntax" suggestion is wrong, and the unmet bound sits in a l
 ### Wiring overflows
 
 **An `E0275` is worded by why the lookup never resolves, which its text does not say.** The emitter
-walks the consumer obligation at the caret first, a check entry's or a consumer-method call's, and
-the walk reports how it was cut:
+walks the consumer obligation at the caret first, a check entry's or a consumer-method call's. Of
+the traits that have the called method, it takes the one that the overflow's requirement names, also
+when rustc writes that trait with its module
+(`tests/ui/wiring/wiring-cycle/use_context_cycle_call_module_trait.rs`). The walk reports how it was
+cut:
 
 - **A cycle** (`[CGP-E020]`, "the lookup leads back to itself"): an obligation met again among its
   ancestors (`tests/ui/wiring/wiring-cycle/use_context_cycle.rs`,
@@ -90,6 +93,8 @@ The fixtures cited here are under
   message matches, and that a marker name two components share is declined.
 - [`tests/error_processing/overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/overflow.rs):
   the wording of a cycle and of a lookup that grows.
+- [`cargo-cgp-signals/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals/tests):
+  the trait that a requirement names.
 - [`tests/driver/rewrite_diagnostic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rewrite_diagnostic.rs):
   the rewrite over a whole diagnostic, whose children never take a code.
 - `tests/ui/checks/check-trait-failure/generic/`: the rewrite's parameters end to end.
