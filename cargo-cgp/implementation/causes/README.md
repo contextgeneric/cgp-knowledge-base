@@ -177,9 +177,9 @@ this document:
 
 ## Source
 
-- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
-  the crate of each domain: the struct of each cause, its wording, its `help`s, the merge of two
-  routes to it, its answers to the narrower questions, and the decisions over facts.
+- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the crate
+  of each domain: the struct of each cause, its wording, its `help`s, the merge of two routes to it,
+  its answers to the narrower questions, and the decisions over facts.
 - [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
   `Leaf`, and the shape of an ordinary bound, whose facts span two domains.
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
@@ -187,7 +187,7 @@ this document:
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
   the table that wires the domains' providers.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
-  the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` holds the
-  compiler reads behind the `DelegateComponent` facts.
+  the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` tries them in
+  order, and `fact_wiring.rs` wires what a domain's decision asks of the compiler.
 - [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
   each hop, and the list resugaring.

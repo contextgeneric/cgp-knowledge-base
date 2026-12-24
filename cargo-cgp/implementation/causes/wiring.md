@@ -38,6 +38,12 @@ provider's `where` clause
 can also name another table, and the leaf is then an entry missing from that one
 (`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`).
 
+**The causes are named without the compiler.** `cargo-cgp-wiring` builds each cause of this
+document. It asks its context for what it needs to know of the program, as
+[the compiler's context](../architecture.md#the-compilers-context) describes. Its own questions are
+how a path is spelled, how two segments of a key compare, which namespace an entry joins, which path
+a component registers, and whether a bound looks a key up in a namespace.
+
 ## Leads
 
 The leads read as follows:
@@ -68,10 +74,10 @@ The fixtures are `tests/ui/checks/check-trait-failure/resolution/foreign_getter_
 `tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`.
 
 A context may wire entries for a component that no lookup reaches. The missing-wiring leaf then
-carries, for its `help`, the statement that the context's wiring lacks. The driver reads the
-context's path entries, the namespace it joins, and the path the component registers in
-`DefaultNamespace`. The rustc-free `routing_hint` then chooses the join, the inheritance, or the
-`open` statement. A join is a blanket entry bounded by a namespace over the context alone. Any other
+carries, for its `help`, the statement that the context's wiring lacks. The decision `missing_route`
+reads the context's path entries, the namespace it joins, and the path the component registers in
+`DefaultNamespace`. From these, `routing_hint` chooses the join, the inheritance, or the `open`
+statement. A join is a blanket entry bounded by a namespace over the context alone. Any other
 blanket entry, such as a bare-key `for` loop over `DefaultImpls1<Component>`, leaves out every
 routing hint, since a join beside it would overlap it
 (`tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`,
@@ -97,10 +103,9 @@ These keys take another `help`, or none:
   `@ComputerComponent.Shape` for a missing `@ComputerComponent.Area.Shape`, names the parameter and
   the generic key in place of the near miss:
   `` the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape` ``.
-  The rustc-free `key_segment_fix` leaves it out when the context keys the input under a concrete
-  value at that position, which the generic key would overlap. The rustc-free `concrete_position`
-  finds such a position for each wired key
-  (`tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`,
+  `key_segment_fix` leaves it out when the context keys the input under a concrete value at that
+  position, which the generic key would overlap. `concrete_position` finds such a position for each
+  wired key (`tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`,
   `tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs`).
 - **A fieldless variant's missing `Nil` entry** (`CGP-E113`) gets
   ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``,
@@ -120,11 +125,14 @@ this document:
   a near miss's generic key over every near miss of a one- and two-parameter path and every set of
   concretely wired positions, and the position at which a wired key holds a concrete type of its
   own, over every sequence of up to three compared segments.
+- [`similar_wired_key.rs`, `missing_segment.rs`, `missing_route.rs`, `missing_entry.rs`, and `namespace_lookup.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring/tests/wiring):
+  which entries of a program each decision counts, and what each cause names, over a context that
+  answers from lists.
 - [`tests/driver/routes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/routes.rs)
   and
   [`near_misses.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/near_misses.rs):
-  the statement that a table's wiring lacks, and the near miss of a key, over tables that the
-  compiler built.
+  the statement that a table's wiring lacks, the near miss of a key, and its lacking segment, over
+  tables that the compiler built.
 - [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
   the leaf of a key that is no component's, and of a lookup in a namespace that takes no table.
 - `tests/ui/checks/check-trait-failure/missing-wiring/`,
@@ -134,11 +142,12 @@ this document:
 ## Source
 
 - [`classify/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/leaf.rs):
-  the compiler reads behind the `DelegateComponent` facts.
+  which cause an unmet `DelegateComponent` or a namespace lookup is.
 - [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
-  `routing`, `key_segment`, and `near_miss`.
+  `routing` and `key_segment`, what the compiler answers on a table's join, a component's
+  registration, and a key's segments.
 - [`cargo-cgp-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring):
-  the causes with their sentences, `help`s, and codes, and the decisions in `routing_hint.rs`
-  and `key_segment_fix.rs`.
+  the causes with their sentences, `help`s, and codes, and the decisions that name them.
+  `routing_hint.rs` and `key_segment_fix.rs` hold the choices over plain facts.
 - [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
   whether a key can be pasted as an entry.
