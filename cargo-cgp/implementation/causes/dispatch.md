@@ -12,8 +12,9 @@ payload when a `#[cgp_auto_dispatch]` walk's step is directly above it, under th
 - **The step:** the parent is a dispatch walk's step, and the bound's trait is a
   `#[cgp_auto_dispatch]` trait.
 - **The payload:** the bound's `Self` is the step's payload, which has no impl of the trait beside
-  the macro's blanket impl. An impl for the payload's struct with other arguments counts as one, and
-  so does an impl for another reference where the payload is a reference.
+  the macro's blanket impl. An impl counts for the kind of its type: one for the payload's struct
+  with other arguments counts, and so does one for another shared reference where the payload is a
+  shared reference.
 
 The leaf is then `[CGP-E130]`, which names the variant and its payload, or the fieldless variant
 whose payload is `Nil`
