@@ -24,10 +24,10 @@ keys:
   first is held, and the flush drops it once a resolved report recorded its headline, so the two
   show one block in either order.
 
-A headline counts as a key only when it carries a class's code, `[CGP-E0xx]`, so neither a header
-rustc kept nor one with the code of a chain's step is a key. `carries_class_code`, in
-`cargo-cgp-coded-header`, is the one test of it. The rendered-text key is computed only for a report
-with no recovered cause.
+A headline counts as a key only when it carries a class's code, `[CGP-E0xx]`. A header that rustc
+kept is therefore never a key, nor is one with the code of a chain's step or root cause.
+`carries_class_code`, in `cargo-cgp-coded-header`, is the one test of it. The rendered-text key is
+computed only for a report with no recovered cause.
 
 ## The flush
 

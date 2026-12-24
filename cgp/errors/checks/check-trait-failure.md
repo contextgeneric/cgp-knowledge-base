@@ -684,7 +684,7 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a help, since the bound's trait is not the generated dyn trait.
 - [`checks/check-trait-failure/providers/check_providers_module_components.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_module_components.rs):
   `#[check_providers]` over two components whose markers rustc names by their module, since another
-  module declares markers of the same names.
+  module declares types of the same names.
 - [`checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs):
   `#[check_providers]` over the providers a `UseDyn` field may hold, one of which reads a field the
   context lacks; `[CGP-E002]` with the field as its root cause.

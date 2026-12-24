@@ -71,8 +71,8 @@ cannot tell them apart. The anchor therefore reads the diagnostic's own message 
 `IsProviderFor<Component, …>` bound it names, and takes that entry's impl. A caret that carries one
 entry falls back to the first entry that resolves
 (`tests/ui/checks/check-trait-failure/providers/check_providers_two_components.rs`).
-rustc writes a component with its module when another one shares its name, so the match accepts any
-ending of the component's path
+rustc writes a component's marker with its module when another type shares the marker's name, so the
+match accepts any ending of the marker's path
 (`tests/ui/checks/check-trait-failure/providers/check_providers_module_components.rs`).
 
 ## The impl anchors
