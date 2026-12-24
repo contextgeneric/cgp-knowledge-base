@@ -135,7 +135,8 @@ Inside `resolve`, a module imports only modules earlier in this order:
 1. `query`, `cache`, and `ctx`: the compiler readers and solver helpers, the cache, and `RustcCx`.
 2. `data`: the extensible-data traits and the partial-value reader.
 3. `label`: the structured node for each obligation.
-4. `classify`: each leaf's decision and its fix facts.
+4. `classify`: the order in which the decisions on a leaf are tried, those decisions that no
+   [domain's crate](#the-domain-crates) makes, and what the others ask of the compiler.
 5. `walk`: the descent to the leaves.
 6. `call_site`: the anchors that re-read a failing call.
 7. `anchor`: the span-matching anchors.
