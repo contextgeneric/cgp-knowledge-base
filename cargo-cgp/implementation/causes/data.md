@@ -6,8 +6,8 @@ data derive, and the leaf names the struct or enum at fault.
 ## Leaves
 
 These causes are named without the compiler. `data_cause` in `cargo-cgp-data` decides the one of a
-requirement on extensible data. `unknown_field_update` names the field that an update puts into a
-state and the struct lacks, which is [a missing field](fields.md#leads), and `unset_field_read` a
+requirement on extensible data. `unknown_field_update` names a field that an operation sets or takes
+although the struct lacks it, which is [a missing field](fields.md#leads), and `unset_field_read` a
 field that is read before the builder holds it. They ask their context for [each
 fact](../architecture.md#the-compilers-context). Among this domain's own questions are which
 operation a requirement is for, which state an update needs a field to be in, which builder steps
@@ -96,9 +96,10 @@ list holds each local trait with a builder-step marker that sets the field:
   `BuildField`, which lacks a marker
   (`tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs`).
 
-A step is also listed when its value or record field holds a type parameter, a type that cannot be
-compared. When the walk's seed is itself a builder step, `compute_leaves` leaves that step out of
-each unset field's list. The step's own call fails, so the step cannot set the field first
+A step is also listed when its value or record field holds a parameter of the step, a constant or a
+lifetime included, since such a type cannot be compared. When the walk's seed is itself a builder
+step, `compute_leaves` leaves that step out of each unset field's list. The step's own call fails,
+so the step cannot set the field first
 (`tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs`).
 
 Routes to one cause that name different steps keep none of the step `help`s. A field that a builder
