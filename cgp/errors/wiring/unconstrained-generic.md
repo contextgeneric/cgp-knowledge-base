@@ -120,12 +120,12 @@ this `[CGP-E018]` too.
 Some shapes keep rustc's errors, and with them suggestions that do not compile. In a context's
 wiring, a per-entry lifetime that only the provider uses (`<'a> GreeterComponent: GreetRef<'a>`) is
 unconstrained because the entry's `Delegate` names it, but `[CGP-E019]` lists only type and const
-parameters. A blanket entry
-keyed by its own parameter (`<T, U> T: Wrap<U>`) has no key `[CGP-E019]` can name. And a
-`#[default_impl]` of a provider struct generic over the parameter is beyond `[CGP-E018]`'s fix when
-its key is a path, which gives no type to put in the parameter's place, or when the struct names a
-second parameter the key does not fix. A `for` loop whose key skips its variable keeps them too,
-when the key is a generic type such as `Wrap<U>`, or when the loop is in a `cgp_namespace!` body. A
+parameters. A blanket entry keyed by its own parameter (`<T, U> T: Wrap<U>`) has no key `[CGP-E019]`
+can name. And a `#[default_impl]` of a provider struct generic over the parameter is beyond
+`[CGP-E018]`'s fix when its key is a path, which gives no type to put in the parameter's place, or
+when the struct names a second parameter the key does not fix. A `for` loop whose key skips its
+variable keeps them too, when the key is a generic type such as `Wrap<U>`, when the loop is in a
+`cgp_namespace!` body, or when the first of the loop's entries does use the variable. A
 `#[default_impl]` whose key binds a parameter that the provider's own impl does not use keeps the
 one `E0207` on that impl, whose caret is on the mistake. So does a hand-written entry whose bound
 asks the entry itself for the parameter, which binds nothing, though the tool counts the bound. An
@@ -169,6 +169,9 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   single `[CGP-E017]`.
 - [`wiring/unconstrained-generic/for_loop_key_kinds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_key_kinds.rs):
   loops keyed by a component and by a type, each one `[CGP-E017]`.
+- [`wiring/unconstrained-generic/for_loop_several_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs):
+  loops with two entries, whose `[CGP-E017]` names the first; rustc's errors stay when only the
+  second key skips the variable (`usability`).
 - [`wiring/unconstrained-generic/for_loop_entry_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_entry_generic.rs):
   a loop whose key uses its variable, around an entry with a parameter of its own; the `[CGP-E019]`
   names the loop's provider variable only where the entry does not use it.

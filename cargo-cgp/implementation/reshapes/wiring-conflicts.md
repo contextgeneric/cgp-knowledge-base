@@ -114,7 +114,7 @@ or for a local trait's object counts as a candidate too. The orphan rule takes s
 but the scan looks through references alone
 (`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`).
 
-The key prints by its own name, for the reason [the `E0207` detectors](entry-generics.md) do: an
+The key prints by its own name, for the reason [the `E0207` decisions](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
 own generated parameter decides which fix is worded, and an impl without one gets the fix of a
 registration. An ordinary type with a type parameter inside it, such as `Vec<T>`, has no wording as

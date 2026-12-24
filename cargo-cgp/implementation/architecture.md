@@ -119,9 +119,9 @@ the parts above it. These are the top-level modules:
   [the passes over name resolution's errors](reshapes/README.md).
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk. For a wiring conflict, an orphan
-  registration, and two of the mistakes in a check table, the module holds only the readers of the
-  facts that the decision asks for, since [the decision is in its domain's
-  crate](#the-domain-crates).
+  registration, two of the mistakes in a check table, and those in an entry's generic parameters,
+  the module holds only the readers of the facts that the decision asks for, since [the decision is
+  in its domain's crate](#the-domain-crates).
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
@@ -267,10 +267,10 @@ over facts. None names the enum `Leaf`, which holds the causes of every domain:
 after name resolution recognizes before the resolver runs. Each class is a plain struct with a
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read. `cargo-cgp-rejected-derives` holds such a match alone, since its stage only records
-what it finds. `cargo-cgp-wiring-conflicts` also holds the stages of its classes and their
-decisions, which [ask the compiler through facts](#the-compilers-context). `cargo-cgp-check-tables`
-holds two of its three stages in this way. The other stages and the detectors are in the driver,
-since they read the compiler themselves:
+what it finds. `cargo-cgp-wiring-conflicts` and `cargo-cgp-entry-generics` also hold the stages of
+their classes with their decisions, which [ask the compiler through facts](#the-compilers-context).
+`cargo-cgp-check-tables` holds two of its three stages in this way. The other stages and the
+detectors are in the driver, since they read the compiler themselves:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -326,9 +326,10 @@ A question that only one domain asks has its component in that domain's crate. T
 through components: those on [two entries that
 conflict](reshapes/wiring-conflicts.md#duplicate-keys) and on [an orphan
 registration](reshapes/wiring-conflicts.md#orphan-registrations), the one on [a check that names no
-parameters](reshapes/check-tables.md), those on [an unmet `DelegateComponent` and the fixes for its
-provider](causes/providers.md#leaves), those on [a missing entry](causes/wiring.md#helps), those on
-[an ordinary bound and an associated type](causes/bounds.md#leaves), those on [a
+parameters](reshapes/check-tables.md), those on [an entry's generic
+parameters](reshapes/entry-generics.md), those on [an unmet `DelegateComponent` and the fixes for
+its provider](causes/providers.md#leaves), those on [a missing entry](causes/wiring.md#helps), those
+on [an ordinary bound and an associated type](causes/bounds.md#leaves), those on [a
 field](causes/fields.md#leaves), those on [extensible data](causes/data.md#leaves), those on [a
 dispatched variant](causes/dispatch.md#leaves), and the one on [a source
 error](causes/errors.md#leaves). The decision on [a body mistake](reshapes/body-mistakes.md) takes a
@@ -339,10 +340,11 @@ types, which its provider calls. `cargo-cgp-facts` also has components that no d
 the readers that the driver's code for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
-prints by its shortest path in one and by its own name in the other. Two more print a type alone, in
-the same two ways. Only the printing by its own name is safe on an error whose message names no
-type, because [the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock)
-takes the diagnostic context's lock.
+prints by its shortest path in one and by its own name in the other. Two more print a type alone,
+and two describe a namespace, in the same two ways. Only the printing by its own name is safe on an
+error whose message names no type, because
+[the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock) takes the
+diagnostic context's lock.
 
 **A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract
 handle, and the emitter's contexts answer with a `RustcCx` over the handle and the resolver's cache.

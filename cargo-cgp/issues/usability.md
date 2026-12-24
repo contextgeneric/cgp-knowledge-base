@@ -216,7 +216,7 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs`).
 - **An unused parameter of a `cgp_namespace!` entry:** `<T> GreeterComponent: GreetHello` reads as
   the `[CGP-E018]` of a `#[default_impl]`, which the program does not have. The entry lowers to an
-  impl of the same shape, and the detector of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
+  impl of the same shape, and the stage of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
   fix is to remove `<T>` from the entry
   (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`). For a redirect, the
   message also names the generated `RedirectLookup` as the provider
@@ -243,7 +243,10 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`).
 - **A `for` loop that `[CGP-E017]` cannot report:** a loop whose key skips its variable keeps
   rustc's `E0207`s when the key is a generic type such as `Wrap<U>`, or when the loop is in a
-  `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).
+  `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`). It
+  also keeps them when the first entry of the loop uses the variable and a later one skips it, since
+  the tool reads the first entry alone
+  (`tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs`).
 - **A check entry that is no component:** `check_components!` over a type that keys no provider
   trait keeps rustc's `E0277` on the generated `CanUseComponent` bound. Nothing says that the entry
   is no component's key (`tests/ui/checks/check-trait-failure/checks/check_of_non_component.rs`).

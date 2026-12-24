@@ -94,14 +94,14 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text),
   [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model), and
   [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
-  subject of each [text crate](../architecture.md#the-text-crates), of each [model
-  crate](../architecture.md#the-model-crates), and of each [domain
-  crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. Where a domain of
-  classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only where the
-  class states one, and `signals.rs` holds the similar message that each match of the compiler's or
-  a derive's phrasing must refuse. `cargo-cgp-wiring-conflicts` and
-  `cargo-cgp-check-tables` also run their decisions and stages over contexts that answer their facts
-  from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`,
+  subject of each [text crate](../architecture.md#the-text-crates), of each
+  [model crate](../architecture.md#the-model-crates), and of each
+  [domain crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. Where a
+  domain of classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only
+  where the class states one, and `signals.rs` holds the similar message that each match of the
+  compiler's or a derive's phrasing must refuse. `cargo-cgp-wiring-conflicts`,
+  `cargo-cgp-check-tables`, and `cargo-cgp-entry-generics` also run their decisions and stages over
+  contexts that answer their facts from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`,
   `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`, `cargo-cgp-dispatch`, and
   `cargo-cgp-errors` each run their decisions over such a context. `cargo-cgp-providers` runs one of
   them over every combination of its facts too. The example in such a crate's README runs as a
