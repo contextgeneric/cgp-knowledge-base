@@ -374,6 +374,9 @@ for `CGP-E060`.
   sibling errors and the downstream re-report are dropped. A requirement of the impl that fails on its
   own, such as a field the context lacks, is a separate mistake and stays beside this error, as
   `[CGP-E001]` or `[CGP-E004]`.
+- **Left as rustc wrote it:** a header that names its context, as
+  `impl<Context> CanGreet for Context` does, one that a `macro_rules!` macro writes, and one for a
+  provider that is an alias or is not declared.
 - **Fix (in the `help`):**
   `` change the impl header to target the provider trait: `impl <Provider>` (not `impl <Consumer>`) ``.
   For a component with parameters, each trait carries the arguments the header wrote, without the
@@ -404,7 +407,8 @@ for `CGP-E060`.
   argument, so `Inner: CanCalculateArea<Self>` gives the consumer trait one argument too many.
 - **From:** the `E0107` on the bound. The `E0308` body cascade that mentions `__Context__` is dropped.
 - **Left as rustc wrote it:** a consumer trait given the wrong number of arguments in `#[uses]`,
-  whose bound is on the context rather than on an inner provider, so the `E0107` is an arity slip.
+  whose bound is on the context rather than on an inner provider, so the `E0107` is an arity slip,
+  and a bound on an impl whose header names its context.
 - **Fix (in the `help`):**
   `` name the provider trait in the bound, idiomatically `#[use_provider(… : <Provider>)]` (not the consumer trait `<Consumer>`) ``.
   For a component with parameters, the provider trait carries the arguments the bound wrote, as in
@@ -462,7 +466,7 @@ for `CGP-E060`.
   the component's parameter. The `E0599` on the body's call of the consumer trait, which that form
   adds, is dropped, since the one fix clears both.
 - **Left as rustc wrote it:** a provider trait given any other number of type arguments, which is an
-  arity mistake of its own.
+  arity mistake of its own, and a dependency of an impl whose header names its context.
 - **Fix (in the `help`):**
   `` name the consumer trait instead: `#[uses(<Consumer>)]` (not the provider trait `<Provider>`) ``.
   For a component with parameters, the consumer trait carries the arguments the attribute wrote, as
@@ -480,7 +484,8 @@ for `CGP-E060`.
 - **From:** an `E0425` from name resolution on the `Self` of an impl declaring `__Context__`. The `E0425`
   of a wiring value naming the same provider, and the `E0275` a call then reports, are dropped.
 - **Left as rustc wrote it:** a provider some module of the crate or a public module of a dependency
-  declares, which is not in scope rather than undeclared, so rustc's import suggestion stands.
+  declares, which is not in scope rather than undeclared, so rustc's import suggestion stands. An
+  undeclared provider with arguments, or under a header that names its context, stays as well.
 - **Fix (in the `help`):** `` declare it with `#[cgp_impl(new <Provider>)]` ``, or declare the struct.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 

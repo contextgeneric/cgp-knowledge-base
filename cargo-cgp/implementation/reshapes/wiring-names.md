@@ -40,6 +40,11 @@ These points need care:
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics
   to take it.
+- **The requirement is recorded before the name is judged.** A value that is declared elsewhere, or
+  that is a component to import, keeps its own report, and the overflow is dropped all the same
+  (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`). A key records none, so
+  the overflow after one stays
+  (`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`).
 - **A repeat at the same span is dropped,** while a diagnostic outside the entries stays, repeats
   included.
 - **Entries that one macro of the program writes share a place,** so a name in them is read as one
@@ -81,7 +86,8 @@ These points need care:
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). The search
   reads the whole file above the impl. For such an impl, it therefore takes a provider attribute of
   an earlier impl, or one spelled in a comment, and the fix edits the wrong place
-  (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`).
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`).
 - **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes in
   one module therefore overlap when they insert the same `use` line, for two headers or keys missing
   one component. `cargo fix` drops a suggestion that overlaps one it applied, so it needs a second

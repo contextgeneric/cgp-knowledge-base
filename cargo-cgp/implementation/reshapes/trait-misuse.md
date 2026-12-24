@@ -41,8 +41,10 @@ type error in the body stays
 stage is the first that claims a diagnostic, so it also drops an error in that impl that a later
 stage would reword, such as the `E0308` of a wrong `.wrap_error()`
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`). A
-downstream check re-report is dropped when its leaf is the offending provider. A requirement of that
-impl that fails on its own resolves to its own cause and stays
+downstream check re-report is dropped when its leaf is the offending provider. The leaf is compared
+by the provider's name, so a report on a provider with arguments stays
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`). A requirement
+of that impl that fails on its own resolves to its own cause and stays
 ([the walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
 
 **The reshape is deliberately specific to `#[cgp_impl]`.** Without the reserved `__Context__`,

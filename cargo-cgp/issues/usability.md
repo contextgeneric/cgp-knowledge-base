@@ -145,6 +145,15 @@ These errors keep the compiler's output because nothing in the tool starts from 
   a macro writes the entry for two contexts, the overflow of one of them stays
   (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`,
   `tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`).
+- **An overflow after a key that is not imported:** the tool expects an overflow only from an
+  entry's value. A call on the context therefore keeps its `E0275` beside the `[CGP-E041]`
+  (`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`).
+- **A key whose only parameter is a lifetime:** the header derives the key without the lifetime, and
+  rustc's `E0726` suggests `impl Reader<'_><'a>`. Nothing says that the attribute should name the
+  key (`tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`).
+- **A generic provider whose header names the consumer trait:** a call that fails for that alone
+  stays beside the `[CGP-E032]`, since the tool compares the provider's name without its arguments
+  (`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`).
 - **A misused `#[cgp_impl]` that names its context, or that a macro writes:** the detectors of
   `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]` know the impl by the context parameter that the macro
   inserts. A header such as `impl<Context> CanGreet for Context` lacks it, so rustc's errors
@@ -240,8 +249,9 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`).
 - **The fix of `[CGP-E070]` on another impl's attribute:** the tool looks for the attribute to edit
   in the source above the impl. When the impl's own stands inside `cfg_attr`, the search takes the
-  provider attribute of an earlier impl, and the fix names the component there
-  (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`).
+  provider attribute of an earlier impl, or one that a comment spells, and the fix names the
+  component there (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`).
 - **The fix of `[CGP-E070]` for a key imported under another name:** a `use` that renames the key
   counts as an import of it, so the fix names the key by the name that the module lacks
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`).

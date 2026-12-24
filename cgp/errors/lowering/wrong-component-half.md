@@ -160,14 +160,16 @@ carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are def
   `` `CanCalculateArea` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `AreaCalculator` ``,
   and
   ``help: change the impl header to target the provider trait: `impl AreaCalculator` (not `impl CanCalculateArea`)``.
-  For a component with parameters, each trait the help names carries the arguments the header
-  wrote, without the context the macro inserts: `impl AreaCalculator<Rectangle>` for
+  For a component with parameters, each trait the help names carries the arguments the header wrote,
+  without the context the macro inserts: `impl AreaCalculator<Rectangle>` for
   `impl CanCalculateArea<Rectangle>`, and `impl Reader<'a, Text>` for `impl<'a> CanRead<'a, Text>`.
   The sibling `E0425`, `E0186`, and `E0207` and the downstream check report are dropped. So is an
   `E0308` in the impl that names the generated `__Context__`, while any other `E0308` there stays. A
   requirement of the impl that fails on its own, such as a field the context lacks, is a second
   mistake, so it is reported beside the `[CGP-E032]` as the error the program gives once the header
-  is fixed: `[CGP-E001]` for a missing field, `[CGP-E004]` for a field of the wrong type.
+  is fixed: `[CGP-E001]` for a missing field, `[CGP-E004]` for a field of the wrong type. For a
+  provider with arguments, such as `GreetWith<u32>`, the downstream report stays too, since the tool
+  compares the provider's name alone.
 - **`[CGP-E033]`** for a trait that is not a component:
   `` `#[cgp_impl]` can only implement a CGP component's provider trait, but `Greet` is not a CGP component ``,
   with a `help` to make `Greet` a component, as in `#[cgp_component(GreetProvider)]`, and implement
@@ -294,6 +296,9 @@ These fixtures pin the class, one group per shape:
   a provider trait second in `#[uses]`, on a `#[cgp_module]`, and in a bound on `Self`;
   `[CGP-E037]`, with the `E0107` left for a wrong count and for a header that names its context
   (`usability`).
+- [`lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs):
+  a consumer trait in the header of a provider with a parameter, wired and called; the call keeps a
+  `[CGP-E001]` beside the `[CGP-E032]` (`usability`).
 
 ## Related
 

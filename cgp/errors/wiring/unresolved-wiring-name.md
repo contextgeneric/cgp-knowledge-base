@@ -319,6 +319,14 @@ keep `rustc`'s output:
   Entries that one macro writes for two contexts share a place, and the overflow is expected of one
   of them ([`values_wired_by_one_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs),
   [`paths_wired_by_one_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs)).
+- **An overflow after a key:** only an entry's value leaves an overflow to expect, so a call on a
+  context whose key is not imported keeps its own beside the `[CGP-E041]`
+  ([`component_not_imported_called`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs)).
+- **A key whose only parameter is a lifetime:** a header that derives the key without it gets an
+  `E0726`, which the tool does not take. `rustc` then suggests `impl Reader<'_><'a>`, which is no
+  Rust. The fix is the attribute's form with the key,
+  `#[cgp_impl(new ReadText: ReaderComponent<'a>)]`
+  ([`provider_header_lifetime_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs)).
 - **A trait that is no consumer trait, or in another place than a key:** only a consumer trait as a
   key is `[CGP-E040]`
   ([`trait_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs)).
@@ -463,6 +471,18 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs):
   a parameterized key under `cfg_attr`, below an impl with its own `#[cgp_provider]`; the fix of
   `[CGP-E070]` edits that impl's attribute (`usability`).
+- [`wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs):
+  the same key under `cfg_attr`, below a doc comment that spells `#[cgp_provider]`; the fix of
+  `[CGP-E070]` edits the comment (`usability`).
+- [`wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs):
+  headers for a key with a lifetime and a type, and with a lifetime alone; `[CGP-E070]` for the
+  first, with rustc's `E0726` left on both (`usability`).
+- [`wiring/unresolved-wiring-name/names_not_imported_used.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs):
+  a provider, a component, and a type of a path that are declared elsewhere, in the values of
+  contexts that are called or checked; each overflow is dropped, whatever becomes of the name.
+- [`wiring/unresolved-wiring-name/component_not_imported_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs):
+  a key that is not imported, on a context that is called; `[CGP-E041]`, beside the call's overflow
+  (`usability`).
 
 ## Related
 
