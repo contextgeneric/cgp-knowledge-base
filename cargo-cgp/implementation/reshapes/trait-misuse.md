@@ -80,6 +80,8 @@ and one whose entry has [a mistake of its own](check-tables.md)
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse/tests):
+  each mistake's wording.
 - `tests/ui/lowering/wrong-component-half/` and `tests/ui/lowering/provider-impl-without-macro/`:
   the classes, end to end.
 - [`tests/driver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/cgp_impl_misuse.rs):
@@ -91,3 +93,5 @@ The fixtures cited here are under
   [`detect/uses_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/uses_misuse.rs),
   and [`detect/macro_less_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/macro_less_provider.rs):
   the detectors.
+- [`cargo-cgp-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse):
+  the classes, their wording, and their codes.

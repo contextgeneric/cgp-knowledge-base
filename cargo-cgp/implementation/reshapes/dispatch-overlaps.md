@@ -38,9 +38,13 @@ impl whose `Self` is another kind of type, such as a reference or a tuple, keeps
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-dispatch-overlaps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps/tests):
+  the wording for each kind of type.
 - `tests/ui/wiring/conflicting-wiring/`: the `auto_dispatch` fixtures.
 
 ## Source
 
 - [`detect/auto_dispatch_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/auto_dispatch_overlap.rs):
   the detector.
+- [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps):
+  the class, its wording, and its code.

@@ -56,6 +56,8 @@ associated type, or one that the name misspells. When two traits share the name,
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements/tests):
+  each mistake's wording, the help on a misspelled import, and the rustc phrasing that names it.
 - `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
   classes, end to end.
 
@@ -67,3 +69,5 @@ The fixtures cited here are under
   the detectors.
 - [`emitter/use_type_misspelling.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/use_type_misspelling.rs):
   the pass after name resolution.
+- [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements):
+  the classes, their wording, their codes, and the reader of an unknown associated type's message.

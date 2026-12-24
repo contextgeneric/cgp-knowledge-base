@@ -39,6 +39,8 @@ These corners need care:
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables/tests):
+  each mistake's wording.
 - `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
   mistakes, end to end.
 
@@ -46,3 +48,5 @@ The fixtures cited here are under
 
 - [`detect/structural/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/structural):
   the detectors `duplicate_check`, `duplicate_check_trait`, and `unit_parameters`.
+- [`cargo-cgp-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables):
+  the classes, their wording, and their codes.

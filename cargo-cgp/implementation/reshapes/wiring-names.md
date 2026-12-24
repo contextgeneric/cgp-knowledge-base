@@ -86,6 +86,8 @@ lowers the impl's header, with a `TyCtxt` in scope, so the emitter recognizes it
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names/tests):
+  each mistake's wording, the texts of the fixes, and two rustc phrasings about an unresolved name.
 - [`tests/driver/unresolved_overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unresolved_overflow.rs):
   which overflows count as a wiring entry's consequence.
 - `tests/ui/wiring/unresolved-wiring-name/`: each position, end to end.
@@ -96,3 +98,5 @@ The fixtures cited here are under
   the pass after name resolution.
 - [`detect/wiring_name/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/wiring_name):
   the detectors, and the choice of an action for each name.
+- [`cargo-cgp-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names):
+  the classes, their wording, their codes, and what reads two of rustc's messages about a name.

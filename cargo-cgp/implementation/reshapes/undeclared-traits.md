@@ -42,6 +42,8 @@ plain-string help.
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits/tests):
+  the wording, and which of the two classes' reports has a `help`.
 - `tests/ui/lowering/undeclared-dependency/`: the class, end to end.
 
 ## Source
@@ -49,3 +51,5 @@ The fixtures cited here are under
 - [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs) and
   [`detect/missing_use_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/missing_use_provider.rs):
   the detectors.
+- [`cargo-cgp-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits):
+  the classes, their wording, and their codes.

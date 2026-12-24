@@ -104,6 +104,8 @@ own generated parameter decides which fix is worded.
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts/tests):
+  each conflict's wording for each kind of key, and the rustc phrasing of an orphan-rule error.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
 - `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.
@@ -115,3 +117,5 @@ The fixtures cited here are under
   the detectors.
 - [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
   `WiringKey`, the key that a conflict names.
+- [`cargo-cgp-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts):
+  the classes, their wording, their codes, and the match of an orphan-rule error's message.

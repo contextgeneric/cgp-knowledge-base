@@ -24,9 +24,13 @@ read from the impl's span, so an impl of the same shape written by hand keeps ru
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes/tests):
+  the wording.
 - `tests/ui/lowering/undeclared-dependency/`: the `cgp_builder` fixtures.
 
 ## Source
 
 - [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs):
   the detector, beside the undeclared traits'.
+- [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes):
+  the class, its wording, and its code.

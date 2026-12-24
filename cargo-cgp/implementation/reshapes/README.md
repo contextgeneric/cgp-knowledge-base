@@ -15,8 +15,8 @@ Three rules hold across the reshapes, and a new one should keep them:
   resolution, can re-enter the diagnostic context and
   [abort the compiler](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held).
   So each detector reads only what is safe at its error's phase, and several read only HIR.
-- **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in
-  [the rustc-free crate](../architecture.md#the-rustc-free-crates-modules) words it, with a `*_help`
+- **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in the
+  crate of the class's [domain](../architecture.md#the-domain-crates) words it, with a `*_help`
   beside it for most classes. The wording is therefore tested without a compiler. A mistake with a
   code of its own has a struct, functions, and a planner of its own.
 
@@ -97,8 +97,8 @@ and
   [error classes](../../../cgp/errors/README.md) catalog most of them.
 - [`tests/driver/stages.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/stages.rs):
   `FirstTake` over lists of stages of the test's own.
-- [`tests/error_processing/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/tests/error_processing):
-  the wording of each class, without a compiler.
+- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
+  the wording of each class, in the tests of its domain's crate, without a compiler.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the plan of a class beside a fix, over a class of the test's own.
 
@@ -115,8 +115,8 @@ and
   `Claim` and `FirstTake`.
 - [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect):
   the class detectors, which fill the rustc-free models.
-- [`cargo-cgp-error-processing/src/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis):
-  the models and their wording.
+- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
+  the models and their wording, in the crate of each class's domain.
 - [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
   `ClassPlan`, the `CanPlanClass` component, and the planner of a class beside a fix.
 - [`diagnosis/shared_wordings.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/shared_wordings.rs):

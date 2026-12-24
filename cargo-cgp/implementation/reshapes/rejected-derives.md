@@ -32,6 +32,8 @@ form (`tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-rejected-derives/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives/tests):
+  the message of the derive's own error, in both of its shapes.
 - [`tests/error_processing/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/rejected_derive.rs):
   which causes make a failure the follow-on of a rejected derive.
 - `tests/ui/data/extensible-data/`: the `auto_dispatch` fixtures with a rejected variant.
@@ -40,3 +42,5 @@ The fixtures cited here are under
 
 - [`detect/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/rejected_derive.rs):
   the detector.
+- [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives):
+  the match of the derive's message, which the stage that records the variant keys on.

@@ -69,8 +69,9 @@ These points need care:
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
-- [`tests/error_processing/body_mistake.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/tests/error_processing/body_mistake.rs):
-  the code of a body mistake over every combination of its facts, and each mistake's wording.
+- [`cargo-cgp-body-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes/tests):
+  the code of a body mistake over every combination of its facts, each mistake's wording, and two of
+  the rustc phrasings.
 - `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the mistakes,
   end to end.
 - `tests/ui/lowering/undeclared-dependency/`: the untyped `.raise_error()` fixtures.
@@ -79,3 +80,5 @@ The fixtures cited here are under
 
 - [`detect/body_mistake.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/body_mistake.rs):
   the detector.
+- [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes):
+  `body_mistake`, the wording, the codes, and the rustc phrasings that the stages key on.

@@ -32,9 +32,13 @@ These corners need care:
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-entry-generics/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-entry-generics/tests):
+  each mistake's wording.
 - `tests/ui/wiring/unconstrained-generic/`: the mistakes, end to end.
 
 ## Source
 
 - [`detect/structural/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/structural):
   the detectors `loop_key`, `default_impl`, and `entry_parameters`.
+- [`cargo-cgp-entry-generics`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-entry-generics):
+  the classes, their wording, and their codes.

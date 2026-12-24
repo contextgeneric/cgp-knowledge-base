@@ -31,6 +31,8 @@ the getter. The return type is read from the trait's method
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
+- [`cargo-cgp-getters/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters/tests):
+  the wording, and the rustc phrasing of an unmet `Copy` bound.
 - `tests/ui/uncataloged/implicit-arguments/`: the getters, end to end.
 
 ## Source
@@ -39,3 +41,5 @@ The fixtures cited here are under
   the detector.
 - [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
   the borrowed form that the `help` names.
+- [`cargo-cgp-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters):
+  the class, its wording, its code, and the match of an unmet `Copy` bound's message.

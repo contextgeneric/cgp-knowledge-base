@@ -981,23 +981,21 @@ code of their own:
 ## Maintaining this catalog
 
 The codes are defined in the code, so this catalog tracks them under the
-[synchronization rule](../AGENTS.md#keeping-each-section-in-step-with-its-source). The constants
-live in the
+[synchronization rule](../AGENTS.md#keeping-each-section-in-step-with-its-source). Each
+constant is in the crate that words its message. A resolved failure's class has its code in the
 [`code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/code.rs)
-module, apart from those that a smaller crate words. `CGP-E002` is in
+module of `cargo-cgp-error-processing`: `CGP-E001`, `CGP-E003` to `CGP-E005`, `CGP-E050`, and
+`CGP-E051`. `CGP-E002` is in
 [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite),
 which also words it from a message's text, `CGP-E020` and `CGP-E021` are in
 [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow),
-`CGP-E101` to `CGP-E105` are in
-[`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause),
-and each root cause's code, from `CGP-E110` onward, is in the crate of its
-[domain](implementation/causes/README.md#the-domains), under
+and `CGP-E101` to `CGP-E105` are in
+[`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause).
+Every other code, of a class of mistake or of a root cause, is in the crate of its
+[domain](implementation/architecture.md#the-domain-crates), under
 [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain).
-The other coded messages are worded in the rustc-free
-[`diagnosis`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-error-processing/src/diagnosis)
-module, from what the driver's `detect` and `resolve` modules recover. Each `help` is worded beside
-its message, so that of `CGP-E020` and `CGP-E021` is in their crate too, and those of a root cause
-in its domain's.
+Each `help` is worded beside its message, from what the driver's `detect` and `resolve` modules
+recover.
 
 A new main-message class takes the next free number in its family's block, and a family that outgrows its
 block takes the next free one; `CGP-E030` to `CGP-E039` is full. A new tree step takes the next
