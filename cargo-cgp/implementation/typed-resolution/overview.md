@@ -228,7 +228,8 @@ The cost grows with the square of the chain depth past about 120 chained hops, a
 
 - [The emitter](../emitter/README.md), which this resolver runs in.
 - [The rustc-free crate's modules](../architecture.md#the-rustc-free-crates-modules), which hold the
-  `Resolved` model and the wording.
+  `Resolved` model and the wording of a failure, and
+  [the domain crates](../architecture.md#the-domain-crates), which word each cause.
 - [Check traits](../../../cgp/concepts/check-traits.md): why `IsProviderFor` and `CanUseComponent`
   exist.
 - [rustc diagnostic internals](../rustc-diagnostic-internals.md): where rustc drops what the
