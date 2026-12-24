@@ -105,3 +105,5 @@ this document:
   and
   [`classify/fix/near_miss.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/near_miss.rs):
   the leaf, and a similar variant.
+- [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial):
+  the words for a builder or an extractor.

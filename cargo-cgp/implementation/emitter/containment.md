@@ -78,3 +78,5 @@ this document:
   and
   [`emitter/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/registry.rs):
   the containment, the fallbacks, and the buffer that the panic hook finds.
+- [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
+  the note after a contained panic.

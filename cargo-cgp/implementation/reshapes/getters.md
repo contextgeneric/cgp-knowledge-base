@@ -37,3 +37,5 @@ The fixtures cited here are under
 
 - [`detect/getter_copy.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/getter_copy.rs):
   the detector.
+- [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
+  the borrowed form that the `help` names.

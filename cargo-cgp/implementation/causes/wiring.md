@@ -130,3 +130,5 @@ this document:
   and
   [`key_segment_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-error-processing/src/diagnosis/leaf/key_segment_fix.rs):
   the decisions.
+- [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
+  whether a key can be pasted as an entry.

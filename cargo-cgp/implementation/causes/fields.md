@@ -115,3 +115,5 @@ this document:
   the state of a field, and a read by value.
 - [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
   `required_type` and `near_miss`.
+- [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
+  the borrowed form that the `help` on a copied field names.
