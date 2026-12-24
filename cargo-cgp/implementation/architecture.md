@@ -129,8 +129,7 @@ resolver's step, and the passes after expansion call `detect` and `resolve` by n
 
 Inside `resolve`, a module imports only modules earlier in this order:
 
-1. `query`, `cache`, and `ctx`: the compiler readers and solver helpers, the cache, and
-   `ResolveCtx`.
+1. `query`, `cache`, and `ctx`: the compiler readers and solver helpers, the cache, and `RustcCx`.
 2. `data`: the extensible-data traits and the partial-value reader.
 3. `label`: the structured node for each obligation.
 4. `classify`: each leaf's decision and its fix facts.
@@ -217,6 +216,7 @@ the endless lookup, which is one subject of its own:
 | [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan) | `ClassPlan` and the component that asks for it, which of rustc's spans stay, the kind of a diagnostic, the label of a coalesced site, and the note on an internal error | [Diagnostic reshapes](reshapes/README.md) |
 | [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key) | `WiringKey`, and whether a key can be pasted as an entry | [Wiring conflicts](reshapes/wiring-conflicts.md), [Wiring](causes/wiring.md) |
 | [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
+| [`cargo-cgp-facts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-facts) | What a decision can ask of the compiler: the abstract types of the compiler's values, and a component for each question | [The compiler's context](#the-compilers-context) |
 | [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor, named in words | [Extensible data](causes/data.md) |
 | [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph) | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
@@ -279,9 +279,9 @@ what it finds. The stages and the detectors stay in the driver, since they read 
 `SharedWordings` in `cargo-cgp-wording-wiring` wires each provider to its cause or its class, so a
 domain's crate leaves that choice to the context.
 
-## The resolve context
+## The compiler's context
 
-`ResolveCtx` carries the compiler handle and a borrow of the [dependency
+`RustcCx` carries the compiler handle and a borrow of the [dependency
 cache](cached-dependency-resolution.md) through the anchors and the walk as one value, and its
 lifetimes explain its shape. The emitter's context is built at session setup, before any `TyCtxt`
 exists, so it cannot name `'tcx`. During emission the compiler handle is reachable only through
@@ -290,17 +290,26 @@ forbids storing it. The state therefore splits in two:
 
 - **`ResolveCache`:** owned, free of compiler lifetimes, and kept on the emitter for the whole
   compilation.
-- **`ResolveCtx`:** a `Copy` value holding the `TyCtxt` and a borrow of the cache, built per diagnostic
+- **`RustcCx`:** a `Copy` value holding the `TyCtxt` and a borrow of the cache, built per diagnostic
   inside the closure.
 
 Reusing the cache across closures is sound because one crate's compilation has one `GlobalCtxt`, so
 every entry yields a handle to the same compiler state, and the cache's keys are compiler-free and
 its values owned.
 
-`ResolveCtx` is also the context on which the resolver
+`RustcCx` is also the context on which the resolver
 [merges causes](dependency-graph-rendering.md#one-cause-per-distinct-leaf). It wires the leaf type
 and what the resolver asks about a cause: the reconciling of two routes, whether the cause is a type
 without the required impl, and the omission of a builder step from its `help`.
+
+**`RustcCx` answers the facts that a decision asks for.** A fact is one question about the program,
+such as which name a type-level string spells, and `cargo-cgp-facts` has a component for each. The
+decision names the component, and an abstract type for each compiler value that it only passes on,
+so it links no compiler and a test can answer it from plain values. `RustcCx` wires the abstract
+types to the compiler's own, and each component to a provider that reads the compiler. Such a
+provider takes the handle through `HasTcx`, which any context with a `tcx` field has, so it does not
+name `RustcCx`. `CanDecodeSymbol`, answered by `decode_symbol`, is the one fact with a component.
+The other readers are functions over the `TyCtxt`.
 
 A step that never reads the cache, such as a detector, takes the `TyCtxt` alone.
 
@@ -341,4 +350,4 @@ The crates are listed above, and these are the entry points into the flow:
 - [`crates/cargo-cgp-driver/src/resolve/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchors.rs):
   the anchor list.
 - [`crates/cargo-cgp-driver/src/resolve/ctx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/ctx.rs):
-  `ResolveCtx`.
+  `RustcCx`.

@@ -57,8 +57,11 @@ call panics for any other source, since a test whose check never ran would pass.
 tool reports therefore needs a UI fixture, and a reader's test takes a program without one.
 
 **The compilations of one process run one at a time,** since the compiler and the emitter's queue
-keep state that belongs to the process. Each runs on one thread, so the runs under threads of the UI
-suite are what covers the parallel front end.
+keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
+the process whether it runs on threads. A compilation on one thread would panic in a process where a
+test has set the thread-safe mode, as the driver's test of the emitter's registry does. The check
+itself runs on one thread, so the runs under threads of the UI suite are what covers the emitter
+under the parallel front end.
 
 ## Tests
 
@@ -71,9 +74,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   the driver's arguments, the containment of a panic, the flush, and other code that needs the
   compiler's types but no compilation ([The driver](../driver/program.md#tests), and each document
-  of [the emitter](../emitter/README.md)). `run.rs` is the exception. It runs the driver's binary,
-  which compiles a crate in each output format, since cargo asks for JSON and no UI fixture shows
-  the human-readable one.
+  of [the emitter](../emitter/README.md)). Two modules do compile. `run.rs` runs the driver's binary
+  on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
+  human-readable one. `symbols.rs` decodes types that `with_tcx` built.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, that it does not run on
   a source with an error, and that such a source and a failed check each fail the test.

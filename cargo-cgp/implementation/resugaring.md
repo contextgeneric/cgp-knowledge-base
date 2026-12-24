@@ -38,7 +38,8 @@ serve every label and leaf the [typed resolver](typed-resolution/overview.md) pr
 approach alone can check identity.** It checks every cell by `DefId` against the crate that defines
 it, so a type that is only spelled `Cons` elsewhere is never resugared, and the rules need only
 describe the shape. It also reads a `Symbol!` character from the const argument's valtree, and sees
-a placeholder as such. It must link the compiler, so its coverage comes from UI fixtures.
+a placeholder as such. It must link the compiler, so its coverage comes from UI fixtures, and for
+`decode_symbol` also from [tests on the compiler](testing/README.md#tests-on-the-compiler).
 
 ### The text approach
 
@@ -377,8 +378,8 @@ checking a rule: [`Symbol!`](../../cgp/reference/macros/symbol.md),
 ## Tests
 
 **What is not guarded:** the typed implementation needs the compiler, so no test compares it with
-the other two directly, and its agreement rests on the fixtures below and this document. A rule only
-it can break is its reading of a path segment, in
+the other two directly, and its agreement rests on its own tests, the fixtures below, and this
+document. A rule only it can break is its reading of a path segment, in
 [`render_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/keys.rs),
 which `tests/ui/wiring/conflicting-wiring/qualified_path_segment.rs` pins for a qualifier.
 
@@ -390,6 +391,8 @@ this document:
   the text implementations, with every decline above.
 - [`cargo-cgp-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape/tests):
   the shared spelling rules.
+- [`symbols.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/symbols.rs):
+  the typed reading of a `Symbol!`, with its declines, on types that the compiler built.
 - [`tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
   the syntax-tree implementation through the driver's whole pipeline, including both `Nil` overlap
   hazards.

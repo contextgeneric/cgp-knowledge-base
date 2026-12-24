@@ -799,7 +799,7 @@ it stale.
 - [improving-errors.md](cargo-cgp/implementation/improving-errors.md) — the loop that turns a real
   failing CGP project into a UI fixture and a better rewrite.
 - [architecture.md](cargo-cgp/implementation/architecture.md) — the map of the tool: the crates, the flow of a diagnostic, the
-  driver's module layers, and `ResolveCtx`.
+  driver's module layers, and `RustcCx`.
 - [executable-structure.md](cargo-cgp/implementation/executable-structure.md) — the two-executable
   split, the cargo wrapping, and the environment contract between front-end and driver.
 - [driver/README.md](cargo-cgp/implementation/driver/README.md) — the driver as a program,

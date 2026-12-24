@@ -141,8 +141,8 @@ sub-cause of an earlier one and the ledger keeps both blocks.
 
 `ResolveCache` sits in the `EmitterMemory` of the emitter's context, beside the core that holds the
 ledger. It is created once per driver invocation over one crate, so no incremental database can
-change beneath it. The [resolve context](architecture.md#the-resolve-context) built per diagnostic
-borrows it.
+change beneath it. The [compiler's context](architecture.md#the-compilers-context) built per
+diagnostic borrows it.
 
 **The memo must never hold the `RefCell` borrow across the compute,** in a codebase whose
 [compiler hazards](panic-hazards.md) are about a lock that panics on re-entry. It
@@ -153,7 +153,7 @@ checks and releases, computes with no borrow held, then borrows again to insert.
 
 - [Typed root-cause resolution](typed-resolution/overview.md) and
   [its walk](typed-resolution/walk.md): the descent being cached.
-- [Architecture](architecture.md#the-resolve-context): the `ResolveCtx` that carries the cache.
+- [Architecture](architecture.md#the-compilers-context): the `RustcCx` that carries the cache.
 
 ## Tests
 
@@ -182,4 +182,4 @@ bug. The first two fixtures below each fail when their guard is removed.
   `node.rs` memoizes each node and applies both guards, and `entry.rs` folds the root's result into
   a `Resolved`.
 - [`emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):
-  `memory.rs`, which holds the store, and `resolver.rs`, which builds the resolve context.
+  `memory.rs`, which holds the store, and `resolver.rs`, which builds the compiler's context.
