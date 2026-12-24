@@ -120,6 +120,8 @@ The fixtures cited here are under
 - [`tests/driver/keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/keys.rs):
   how the compiler's context describes a key, with each type by its own name or by its shortest
   path, over types that the compiler built.
+- [`tests/driver/delegates.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/delegates.rs):
+  what an entry maps its key to, and what the join of a namespace maps one key to.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
 - `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.
