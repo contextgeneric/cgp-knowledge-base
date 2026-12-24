@@ -241,8 +241,8 @@ for `CGP-E060`.
   (`<I> FooKeyComponent<I>`). **Help:**
   `` check it at the parameters its provider implements: `#[check_params(<P>)]` `` for
   `delegate_and_check_components!`, or `` `<entry>: <P>` `` (`` `<entry>: [<P1>, <P2>]` `` for several)
-  for `check_components!`. It offers only parameters the context passes the check at, and without one
-  the error is not reworded this way.
+  for `check_components!`. It offers only parameters the context passes the check at, a lifetime as
+  `Life<'a>`, and without one the error is not reworded this way.
 - **`CGP-E061`: reserved and unused.** The code names nothing. `#[cgp_auto_dispatch]` names each
   method's hidden walk after its trait and the method, so two dispatch traits in one module may
   share a method name.

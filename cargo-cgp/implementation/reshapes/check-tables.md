@@ -3,8 +3,7 @@
 The compiler rejects a mistake in the shape of a `check_components!` or
 `delegate_and_check_components!` table through the items that the macro generates. Its error
 therefore names those items and offers a fix that does not apply. Each mistake is recognized from
-the generated items at the caret, by a detector under
-[`detect::structural`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/structural):
+the generated items at the caret:
 
 | Code | Mistake | Error, and what makes it safe |
 | --- | --- | --- |
@@ -27,12 +26,16 @@ These corners need care:
   the caret and from rustc's earlier-definition label. A table colliding with a trait the program
   wrote therefore keeps rustc's error (`tests/ui/pass-through/own_trait_named_like_check_trait.rs`).
   The message names each table's macro. A name is read as derived only when both tables come from
-  one macro and it carries that macro's prefix, `__Check` or `__CanUse`.
+  one macro and it carries that macro's prefix, `__Check` or `__CanUse`. The struct of a nested
+  table, such as `UseDelegate<new AreaComponents { … }>`, stands on the name that the program
+  writes. Two tables that each define it therefore keep rustc's error.
 - **`CGP-E060`'s help offers only parameters that hold.** They are the `Params` of each
   `IsProviderFor` impl unifying with the check's component and context, fully resolved and not `()`,
-  each kept only when `CanUseComponent` holds in the check impl's environment. Without any, the
-  detector declines. It runs before the resolver, which declines the unit-parameter obligation
-  (`tests/ui/checks/check-trait-failure/checks/generic_component_unit_params.rs`).
+  each kept only when `CanUseComponent` holds in the check impl's environment. A lifetime counts
+  too: a provider for `'static` alone gives `Life<'static>`, and one for every lifetime gives
+  nothing (`tests/ui/checks/check-trait-failure/checks/check_at_a_lifetime_parameter.rs`). Without
+  any, the decision declines. It runs before the resolver, which declines the unit-parameter
+  obligation (`tests/ui/checks/check-trait-failure/checks/generic_component_unit_params.rs`).
 - **A `#[check_providers]` table is out of reach.** Its check trait asserts `IsProviderFor` on the
   provider, and both `CGP-E015` and `CGP-E060` look for `CanUseComponent`
   (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`,
@@ -44,13 +47,21 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables/tests):
-  each mistake's wording.
+  each mistake's wording, and where the name of a check trait comes from. The decision on an entry
+  without parameters runs over programs given as lists, and the stages of `CGP-E016` and
+  `CGP-E060` over a diagnostic of the test's own.
+- [`tests/driver/check_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/check_tables.rs):
+  which check stands at a place, which macro wrote a definition, and the parameters at which a check
+  would pass.
 - `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
   mistakes, end to end.
 
 ## Source
 
-- [`detect/structural/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/structural):
-  the detectors `duplicate_check`, `duplicate_check_trait`, and `unit_parameters`.
+- [`detect/check_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/check_tables.rs):
+  the readers of the facts that the decisions ask for.
+- [`detect/structural/duplicate_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/structural/duplicate_check.rs):
+  the detector of an entry that is listed twice.
 - [`cargo-cgp-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables):
-  the classes, their wording, and their codes.
+  the classes, their wording, and their codes, with the decisions and the stages of `CGP-E016` and
+  `CGP-E060`.

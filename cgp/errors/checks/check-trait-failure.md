@@ -439,6 +439,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/checks/check_at_several_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_at_several_parameters.rs):
   a provider that serves several types; the help lists those the context passes the check at,
   `ShowerComponent: [String, u8]`.
+- [`checks/check-trait-failure/checks/check_at_a_lifetime_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_at_a_lifetime_parameter.rs):
+  a component whose one parameter is a lifetime, with a provider for `'static` alone; the help names
+  `ReaderComponent: Life<'static>`.
 - [`checks/check-trait-failure/checks/check_without_a_parameter_to_offer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_without_a_parameter_to_offer.rs)
   and
   [`checks/check-trait-failure/checks/check_at_an_unserved_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_at_an_unserved_parameter.rs):
