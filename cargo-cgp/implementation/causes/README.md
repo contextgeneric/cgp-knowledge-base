@@ -35,7 +35,9 @@ ordinary bound on a foreign type is itself the cause.
 Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
 domain in the table above has a [crate](../architecture.md#the-domain-crates) of such structs. The
 crate also has an enum of its own causes, such as `WiringLeaf`, whose variants have the same names,
-so it widens into `Leaf`. No domain's crate names `Leaf`. The classifiers return a `Leaf` directly.
+so it widens into `Leaf`. No domain's crate names `Leaf`. A decision that ends in the causes of two
+domains, as [the one on an unmet lookup](providers.md#leaves) does, gives the abstract leaf of its
+context. The classifiers that are still in the driver return a `Leaf` directly.
 
 **Each question about a cause is a component, with a provider for the cause's struct.** Each
 component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a

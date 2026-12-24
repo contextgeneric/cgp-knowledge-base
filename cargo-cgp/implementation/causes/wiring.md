@@ -142,8 +142,8 @@ this document:
 ## Source
 
 - [`classify/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/leaf.rs):
-  which cause an unmet `DelegateComponent` is. `namespace_lookup.rs` reads a bound as a namespace
-  lookup.
+  the order in which a bound is tried as each kind of cause. `namespace_lookup.rs` reads a bound as
+  a namespace lookup.
 - [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
   `routing` and `key_segment`, what the compiler answers on a table's join, a component's
   registration, and a key's segments.

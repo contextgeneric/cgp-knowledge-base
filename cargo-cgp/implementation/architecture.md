@@ -242,7 +242,9 @@ well, since no crate below the table can wire every domain.
 The crates under [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain) hold
 the root causes and the classes of mistake, one crate for each domain, so the wording of one domain
 can change and be tested without the others. None depends on another domain of classes, and none
-links the compiler. They follow the form of the text crates.
+links the compiler. Of the domains of causes, `cargo-cgp-providers` alone depends on another, on
+`cargo-cgp-wiring`, since an unmet lookup can be a cause of either. They follow the form of the text
+crates.
 
 **A [domain of causes](causes/README.md#the-domains)** holds its causes as plain structs with an
 enum over them, the providers that word and help with them, their codes, and the domain's decisions
@@ -251,7 +253,7 @@ over facts. None names the enum `Leaf`, which holds the causes of every domain:
 | Crate | Holds | Documented in |
 | --- | --- | --- |
 | [`cargo-cgp-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring) | An entry that a context or a table lacks, and what its fix names | [Missing wiring](causes/wiring.md) |
-| [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers) | A wired type that does not provide its component, and the shape of an unmet `DelegateComponent` | [Provider problems](causes/providers.md) |
+| [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers) | A wired type that does not provide its component, what its fix names, and the cause of an unmet `DelegateComponent` | [Provider problems](causes/providers.md) |
 | [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds) | An unmet bound, and an associated type of the wrong type | [Unmet bounds](causes/bounds.md) |
 | [`cargo-cgp-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields) | A field that is absent, underived, of another type, or not `Copy` | [Fields](causes/fields.md) |
 | [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data) | The state of a builder or an extractor, an enum's variants, and a missing data derive | [Extensible data](causes/data.md) |
@@ -318,9 +320,9 @@ the handle through `HasTcx`, which any context with a `tcx` field has, so it doe
 
 A question that only one domain asks has its component in that domain's crate. These decisions ask
 through components: the one on
-[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations), the one on
-[the shape of an unmet `DelegateComponent`](causes/providers.md#leaves), and those on
-[a missing entry](causes/wiring.md#helps). The domains' other decisions over facts take a struct
+[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations), those on
+[an unmet `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), and those
+on [a missing entry](causes/wiring.md#helps). The domains' other decisions over facts take a struct
 that the driver fills. The orphan decision asks for the name of a definition, the bytes of a span,
 and the description of a key from `cargo-cgp-facts`, and for the program's registrations from its
 own crate. Each provider calls a reader that is a function over the compiler's types, and the

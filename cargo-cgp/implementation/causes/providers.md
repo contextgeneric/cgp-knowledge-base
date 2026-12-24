@@ -26,10 +26,24 @@ is the context, and which obligation is above it. The decision asks its context 
 - whether the lookup reads a table inside the provider above it (`CanRecognizeDispatchLookup`),
 - whether the owner wires some other key (`CanFindOwnerImpl`).
 
-The order of the rows is therefore tested without a compiler, and
-[the crate of missing wiring](wiring.md#leaves) names the first two. The driver names the others
-from the compiler's types. The finder of the other arguments runs the trait solver, so the decision
-asks for it at most once, and only on a blanket dead-end.
+The order of the rows is therefore tested without a compiler. The finder of the other arguments runs
+the trait solver, so the decision asks for it at most once, and only on a blanket dead-end.
+
+**`unmet_lookup_cause` names the cause that a shape is.** The causes of the first two rows come from
+[the crate of missing wiring](wiring.md#leaves), and those of the others from this domain. The
+function gives the context's own leaf, since the causes of two domains fit no enum of one. A
+[mismatch on the `Delegate` of an entry](bounds.md#leaves) asks only whether the lookup is a
+dead-end, through `CanRecognizeDeadEndLookup` of `cargo-cgp-facts`.
+
+**An obligation is read as a place for a provider only when every type in it is known.** The
+decisions on the other arguments, and on [the fixes](#helps) for a type that is no provider, start
+from such a `ProviderSlot`. A type that a call leaves open, a parameter, or a projection that does
+not reduce gives none, since a fix that the solver confirms there would be confirmed for a guess.
+
+**The other arguments are judged one position at a time,** over all the impls that the provider's
+type has of the trait. An argument is rejected when no impl takes it, whatever else those impls
+take, and the cause is named only when exactly one is. Two impls that accept one argument each
+therefore name nothing, although neither fits.
 
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type
@@ -111,25 +125,31 @@ this document:
 - [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-providers/tests/providers/delegate_leaf_shape.rs):
   the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
   fact read only on a blanket dead-end.
+- [`unmet_lookup_cause.rs`, `other_arguments.rs`, `adapters.rs`, `provided_components.rs`, `core_provider.rs`, and `hand_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests/providers):
+  what each decision names, over a program given as lists: the cause of a lookup, the one rejected
+  argument, the fixes for a type that is no provider with their limits and order, and the entry
+  written by hand.
 - [`tests/driver/unmet_lookups.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unmet_lookups.rs):
-  what the compiler's context answers to the three questions of this domain, over programs that the
+  a dead-end, a lookup in a provider's table, and the other arguments, over programs that the
   compiler built.
 - [`tests/driver/provider_fixes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/provider_fixes.rs)
   and
   [`hand_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/hand_wiring.rs):
-  which adapters, components, and core providers a `help` names, and which requirement on the
-  context is behind `[CGP-E128]`, over the same kind of programs.
+  the same decisions on the fixes and on `[CGP-E128]`, over programs that the compiler built.
 - `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 
 ## Source
 
 - [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
-  `adapter`, `core_provider`, `hand_wiring`, `other_arguments`, and `provided_components`.
+  `adapter`, `core_provider`, `hand_wiring`, `other_arguments`, and `provided_components`, what the
+  compiler answers to the decision of the same subject.
 - [`classify/reportable.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/reportable.rs)
   and
   [`classify/known.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/known.rs):
-  a dead-end, a lookup in a provider's table, and an obligation known well enough to confirm a fix.
+  the reading of an unmet lookup with its two shapes off the context, and of an obligation known
+  well enough to confirm a fix.
 - [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers):
-  the causes with their sentences, `help`s, and codes. `delegate_leaf_shape.rs` holds the shape
-  decision, and `unmet_lookup.rs` what it asks that no other domain does.
+  the causes with their sentences, `help`s, and codes, and the decisions that name them.
+  `delegate_leaf_shape.rs` holds the shape decision, and `unmet_lookup.rs` what it asks that no
+  other domain does.
