@@ -118,8 +118,8 @@ the parts above it. These are the top-level modules:
   diagnostic. The module's `run_after_expansion` runs
   [the passes over name resolution's errors](reshapes/README.md).
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
-  and fills a rustc-free model, without the resolver's walk. For an orphan registration, the module
-  holds only the readers of the facts that the decision asks for, since
+  and fills a rustc-free model, without the resolver's walk. For a wiring conflict and an orphan
+  registration, the module holds only the readers of the facts that the decision asks for, since
   [the decision is in its domain's crate](#the-domain-crates).
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
 - **`component_map`:** the name map behind the text rewrite.
@@ -266,8 +266,8 @@ over facts. None names the enum `Leaf`, which holds the causes of every domain:
 after name resolution recognizes before the resolver runs. Each class is a plain struct with a
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read. `cargo-cgp-rejected-derives` holds such a match alone, since its stage only records
-what it finds. `cargo-cgp-wiring-conflicts` also holds the stage of an orphan registration and its
-decision, which [ask the compiler through facts](#the-compilers-context). The other stages and the
+what it finds. `cargo-cgp-wiring-conflicts` also holds the stages of its classes and their
+decisions, which [ask the compiler through facts](#the-compilers-context). The other stages and the
 detectors are in the driver, since they read the compiler themselves:
 
 | Crate | Holds | Documented in |
@@ -321,7 +321,8 @@ the handle through `HasTcx`, which any context with a `tcx` field has, so it doe
 `RustcCx`.
 
 A question that only one domain asks has its component in that domain's crate. These decisions ask
-through components: the one on [an orphan
+through components: those on [two entries that
+conflict](reshapes/wiring-conflicts.md#duplicate-keys) and on [an orphan
 registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [an unmet
 `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
 entry](causes/wiring.md#helps), those on [an ordinary bound and an associated

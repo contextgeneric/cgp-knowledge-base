@@ -41,7 +41,9 @@ These points need care:
 - **An overlap's covering key is found by unification,** with the impl's parameters fresh, whichever
   entry comes first. When neither covers the other, the key they share is named
   (`tests/ui/wiring/conflicting-wiring/specific_before_generic_overlap.rs`,
-  `tests/ui/wiring/conflicting-wiring/path_generic_segment_overlap.rs`).
+  `tests/ui/wiring/conflicting-wiring/path_generic_segment_overlap.rs`). That key has no wording
+  when the earlier entry is the longer path, so the error keeps rustc's text
+  (`tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`).
 - **A blanket forwarding's target needs the solver.** A `namespace` join has a generic `Delegate`,
   so its target is recovered by normalizing `<key as Namespace<Ctx>>::Delegate` for the other
   entry's key. The generic parameter is never named as a provider
@@ -123,26 +125,28 @@ The fixtures cited here are under
 
 - [`cargo-cgp-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts/tests):
   each class's wording, how each kind of key is worded in a conflict, when a redirect collision has
-  a `help`, and the rustc phrasing of an orphan-rule error. The choice of the registration that a
-  caret is about runs over programs given as lists, and its stage over a diagnostic of the test's
-  own.
+  a `help`, and the rustc phrasing of an orphan-rule error. The choice of the conflict or the
+  registration that an error is about runs over programs given as lists, and each stage over a
+  diagnostic of the test's own.
 - [`tests/driver/keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/keys.rs):
   how the compiler's context describes a key, with each type by its own name or by its shortest
   path, over types that the compiler built.
 - [`tests/driver/delegates.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/delegates.rs):
   what an entry maps its key to, and what the join of a namespace maps one key to.
+- [`tests/driver/conflicts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/conflicts.rs):
+  which impls share a place, how a namespace reads, and which of two keys covers the other.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
 - `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.
 
 ## Source
 
-- [`detect/conflict/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/conflict):
-  the detector of the conflicts.
-- [`detect/orphan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/orphan.rs):
-  the readers of the facts that the decision on an orphan registration asks for.
+- [`detect/conflict.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/conflict.rs)
+  and
+  [`detect/orphan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/orphan.rs):
+  the readers of the facts that the decisions on a conflict and on an orphan registration ask for.
 - [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
   `WiringKey`, the key that a conflict names.
 - [`cargo-cgp-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts):
-  the classes, their wording, and their codes, and for an orphan registration also the match of the
-  error's message, the decision, and the stage.
+  the classes, their wording, and their codes, with the match of each error's message, the
+  decisions, and the stages.
