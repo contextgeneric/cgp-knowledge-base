@@ -73,8 +73,8 @@ normalizing the parent's for an inheritance blanket
 Registering wiring into a namespace lowers to `impl<Param> Namespace<Param> for Key`. A crate that
 owns neither the namespace nor the key therefore gets an `E0210` or `E0117`. The `E0210` names a
 generated parameter (`__Components__`, `__Table__`), and both errors present a wiring decision as a
-bare coherence rule. The reshape `[CGP-E022]` names the namespace and the key, keeps the caret on
-the macro alone, and adds the ownership fix.
+bare coherence rule. The reshape `[CGP-E022]` names the namespace and the key, keeps rustc's caret
+without its labels, and adds the ownership fix.
 
 An `E0210` must name the generated parameter before the impl scan runs. The rarer `E0117` names none
 and goes to the scan directly, so a plain Rust orphan reaches the scan too. An impl that a program
@@ -95,7 +95,10 @@ condition, an unrelated `impl Display for Vec<u8>` would read as the registratio
 (`tests/ui/wiring/orphan-rule/orphan_registration_beside_plain_orphan.rs`,
 `tests/ui/pass-through/plain_orphan_beside_type_registration.rs`). Two orphan registrations in one
 crate leave the choice ambiguous, so both keep rustc's `E0210`
-(`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`).
+(`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`). A legal registration for `Box<Local>`
+or for a local trait's object counts as a candidate too. The orphan rule takes such a key as local,
+but the scan looks through references alone
+(`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`).
 
 The key prints by its own name, for the reason [the `E0207` detectors](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's

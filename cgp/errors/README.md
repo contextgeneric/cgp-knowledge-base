@@ -208,8 +208,9 @@ Structural wiring errors, in [wiring/](wiring/):
   redefining an inherited entry, or either binding a prefixed component by its bare marker), an
   `E0119` on a concrete key.
 - [Orphan-rule violation](wiring/orphan-rule.md): a generated impl registering into a foreign
-  namespace with no local type (`E0210`, or `E0117`), as when a `#[default_impl]` or a
-  `cgp_namespace!` re-open targets a namespace and key the crate does not own.
+  namespace with no local type (`E0210`, or `E0117` on an impl written by hand), as when a
+  `#[default_impl]` or a `cgp_namespace!` re-open targets a namespace and key the crate does not
+  own.
 - [Wiring cycle](wiring/wiring-cycle.md): a delegation that chases its own tail: an `E0275` overflow
   when forced through a check, but the hidden `E0599` when reached by a plain method call.
 - [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md): namespaces whose parent

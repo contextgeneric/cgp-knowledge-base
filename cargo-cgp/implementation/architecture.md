@@ -316,11 +316,12 @@ the handle through `HasTcx`, which any context with a `tcx` field has, so it doe
 `RustcCx`.
 
 A question that only one domain asks has its component in that domain's crate. The decision on
-[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations) is the only one over
-facts. It asks for the name of a definition, the bytes of a span, and the description of a key from
-`cargo-cgp-facts`, and for the program's registrations from its own crate. Each provider calls a
-reader that is a function over the compiler's types, and the driver's other code calls the readers
-themselves.
+[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations) is the only one that
+asks through such components. The domains' other decisions over facts take a struct or a trait that
+the driver fills. The orphan decision asks for the name of a definition, the bytes of a span, and
+the description of a key from `cargo-cgp-facts`, and for the program's registrations from its own
+crate. Each provider calls a reader that is a function over the compiler's types, and the driver's
+other code calls the readers themselves.
 
 **A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract
 handle, and the emitter's contexts answer with a `RustcCx` over the handle and the resolver's cache.

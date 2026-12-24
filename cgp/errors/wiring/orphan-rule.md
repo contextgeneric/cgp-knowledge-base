@@ -56,12 +56,12 @@ foreign does the impl become an orphan.
 This section describes what plain `cargo check` prints; `cargo-cgp` reshapes this class into a
 CGP-framed message (see [How cargo-cgp presents it](#how-cargo-cgp-presents-it)), so what follows is
 the raw baseline the tool starts from. The compiler reports **`E0210`**, "type parameter `…` must be
-used as the type parameter for some local type", naming the impl's uncovered table parameter, with
-two explanatory notes: "implementing a foreign trait is only possible if at least one of the types
-for which it is implemented is local," and "only traits defined in the current crate can be
-implemented for a type parameter." Which parameter is named, and where the caret lands, follows the
-construct that generated the impl: a `#[default_impl]` names **`__Components__`**, lands the caret
-on the `#[cgp_impl]` attribute, and attributes the error to the `cgp_impl` macro; a `cgp_namespace!`
+used as an argument to some local type", naming the impl's uncovered table parameter, with two
+explanatory notes: "implementing a foreign trait is only possible if at least one of the types for
+which it is implemented is local," and "only traits defined in the current crate can be implemented
+for a type parameter." Which parameter is named, and where the caret lands, follows the construct
+that generated the impl: a `#[default_impl]` names **`__Components__`**, lands the caret on the
+`#[cgp_impl]` attribute, and attributes the error to the `cgp_impl` macro; a `cgp_namespace!`
 re-open names **`__Table__`** (the namespace table parameter), lands the caret on the whole
 `cgp_namespace!` block, and attributes the error to the `cgp_namespace` macro. The parameter differs
 only because the two constructs name their table parameter differently; the violation is identical.
@@ -100,10 +100,10 @@ rather than the machinery parameter. The header reads
 `` cannot register the foreign <key> into the foreign namespace `<Namespace>` ``, where `<key>` is
 `` component `GreeterComponent` `` for a bare marker, `` type `String` `` for a per-type default, or
 `` path `@app.AnnouncerComponent` `` for a prefix path (resugared from its `PathCons<Symbol<…>>`
-list), and the raw coherence notes are
-replaced by one `help` carrying the ownership-based fix from [Resolving it](#resolving-it) below.
-The caret still points at the offending `#[cgp_impl]` attribute or `cgp_namespace!` block, and the
-Rust code stays `E0210`/`E0117`, kept alongside the `[CGP-E022]` tag.
+list), and the raw coherence notes are replaced by one `help` carrying the ownership-based fix from
+[Resolving it](#resolving-it) below. The caret still points at the offending `#[cgp_impl]`
+attribute, `cgp_namespace!` block, or hand-written impl, and the Rust code stays `E0210`/`E0117`,
+kept alongside the `[CGP-E022]` tag.
 
 The tool recovers what it names from the compiler, not the error text: it finds the offending impl
 at the caret, confirms it is a foreign namespace trait (recognized by the single-`Delegate`
@@ -112,7 +112,8 @@ implemented for a foreign key, and reads the trigger off the impl's own paramete
 `cgp_namespace!` re-open, `__Components__` for a `#[default_impl]`/`#[prefix]` registration) so the
 `help` names the fix that fits: keying the registration on a local component (or registering it from
 the namespace's crate) for a registration, and inheriting the namespace into a new local one for a
-re-open. The triggers and key shapes are pinned by the fixtures under
+re-open. An impl written by hand has neither parameter, and gets the `help` of a registration. The
+triggers and key shapes are pinned by the fixtures under
 [`wiring/orphan-rule/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring/orphan-rule);
 `[CGP-E022]` is catalogued in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
@@ -143,8 +144,8 @@ the value the rewrite adds is the translation, not the extraction.
 
 ## Backing fixtures
 
-Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the reshaped
-`[CGP-E022]` output and its `.rust.stderr` the raw `E0210` baseline.
+Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the output of
+`cargo-cgp` and its `.rust.stderr` the raw baseline, an `E0210` unless its entry says otherwise.
 
 - [`wiring/orphan-rule/default_impl_foreign_prefix_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_prefix_path.rs):
   a downstream crate registering a `#[default_impl]` for an upstream *prefixed* component into the
@@ -171,6 +172,9 @@ Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the 
   `E0117`.
 - [`wiring/orphan-rule/two_orphan_registrations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/two_orphan_registrations.rs):
   two registrations in one crate, which both keep rustc's `E0210`.
+- [`wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs):
+  a registration beside a legal one for `Box<Local>`, which `cargo-cgp` counts as a second orphan,
+  so the error keeps rustc's `E0210`.
 - [`wiring/orphan-rule/reopen_foreign_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/reopen_foreign_namespace.rs):
   a `cgp_namespace!` block without `new` re-opening a foreign namespace; its `__Table__` trigger
   selects the inherit-a-new-namespace `help`, with the caret on the whole `cgp_namespace!` block.

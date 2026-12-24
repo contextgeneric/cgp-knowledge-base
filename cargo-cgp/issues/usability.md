@@ -65,7 +65,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
 
 - **Two orphan registrations in one crate:** each `#[default_impl]` caret sits on its attribute and
   each impl on its key, so neither caret picks a registration, and both keep rustc's `E0210` naming
-  `__Components__` (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`).
+  `__Components__` (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`). One such
+  registration beside a legal one for `Box<Local>` or `dyn LocalTrait` keeps it too, since the tool
+  counts both (`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`).
 - **An orphan registration whose key holds a type parameter:** the tool has no wording for such a
   key, so an impl such as `impl<T> AppNamespace<()> for Vec<T>` keeps rustc's `E0117`
   (`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
