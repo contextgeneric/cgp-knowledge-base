@@ -65,9 +65,11 @@ on the `#[cgp_impl]` attribute, and attributes the error to the `cgp_impl` macro
 re-open names **`__Table__`** (the namespace table parameter), lands the caret on the whole
 `cgp_namespace!` block, and attributes the error to the `cgp_namespace` macro. The parameter differs
 only because the two constructs name their table parameter differently; the violation is identical.
-Depending on the exact shape of the generated impl, the sibling orphan error **`E0117`** ("only
-traits defined in the current crate can be implemented for arbitrary types") can appear instead;
-both are the orphan rule rejecting the same foreign-trait-for-foreign-type impl.
+An impl that a program writes by hand can name a foreign type in place of the table parameter, as
+`impl AppNamespace<()> for GreeterComponent` does. It has no uncovered parameter, so it gets the
+sibling orphan error **`E0117`** ("only traits defined in the current crate can be implemented for
+types defined outside of the crate"), with the caret on the impl. Both are the orphan rule rejecting
+the same foreign-trait-for-foreign-type impl.
 
 The rule the compiler is enforcing here is coherence, and understanding it explains why the error
 frames the fix as a matter of *ownership*. Coherence requires that for any trait and type there is
@@ -172,6 +174,9 @@ Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the 
 - [`wiring/orphan-rule/reopen_foreign_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/reopen_foreign_namespace.rs):
   a `cgp_namespace!` block without `new` re-opening a foreign namespace; its `__Table__` trigger
   selects the inherit-a-new-namespace `help`, with the caret on the whole `cgp_namespace!` block.
+- [`wiring/orphan-rule/hand_written_orphan_registrations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs):
+  three impls written by hand, whose raw error is `E0117`. Two are reshaped, each at its own caret,
+  and one whose key holds a type parameter keeps rustc's text.
 
 The orphan-*safe* counterpart is the positive fixture
 [`ok/cross_crate_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/cross_crate_wiring.rs),

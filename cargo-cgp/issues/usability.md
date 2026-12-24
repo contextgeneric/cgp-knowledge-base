@@ -66,6 +66,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **Two orphan registrations in one crate:** each `#[default_impl]` caret sits on its attribute and
   each impl on its key, so neither caret picks a registration, and both keep rustc's `E0210` naming
   `__Components__` (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`).
+- **An orphan registration whose key holds a type parameter:** the tool has no wording for such a
+  key, so an impl such as `impl<T> AppNamespace<()> for Vec<T>` keeps rustc's `E0117`
+  (`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
 - **`delegate_components!` on a foreign type:** rustc's `E0117` says the type is not local, and its
   `E0210` beside it names `__Context__`
   (`tests/ui/wiring/orphan-rule/orphan_registration_beside_foreign_table.rs`).

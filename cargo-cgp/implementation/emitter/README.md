@@ -64,11 +64,11 @@ The rest of its work has a document for each subject:
   `deferring_emitter.rs` for the emitter that the session holds, `transform.rs` and
   `flush_diagnostics.rs` for the orchestration, `emitter_core.rs` for the shared state,
   `edit_buffer.rs` for a stage's edits of the buffer, `deferred.rs` for the queue of the analysis's
-  diagnostics, `order.rs` for the canonical order, `stage/` and `pipeline/` for the stages, `flush/`
-  for the rendering, `containment.rs`, `fallback.rs`, `output.rs`, and `registry.rs` for panics,
-  `repeats.rs` for repeated errors, `buffer.rs` for the diagnostics held until the flush,
-  `placement.rs` for how each is held, and `edit/` for the `DiagInner` edits, with the rustc
-  phrasings they key on in the rustc-free
+  diagnostics, `order.rs` for the canonical order, `stage/` for the stages, `pipeline/` for what
+  reads and writes rustc's diagnostic for them, `flush/` for the rendering, `containment.rs`,
+  `fallback.rs`, `output.rs`, and `registry.rs` for panics, `repeats.rs` for repeated errors,
+  `buffer.rs` for the diagnostics held until the flush, `placement.rs` for how each is held, and
+  `edit/` for the `DiagInner` edits, with the rustc phrasings they key on in the rustc-free
   [`cargo-cgp-signals`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals)
   and in the crate of each class's domain, under
   [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain).

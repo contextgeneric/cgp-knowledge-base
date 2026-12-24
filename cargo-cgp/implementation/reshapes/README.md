@@ -47,7 +47,8 @@ gives `FirstTake` a type-level list of them in the order they run. These rules h
   before its cause.
 - **It gates before it queries.** The code, and the message where the code alone admits too much,
   admit the diagnostic before the stage asks the compiler anything, by the rule above on when an
-  error arrives.
+  error arrives. A stage whose decision runs over [facts](../architecture.md#the-compilers-context)
+  builds their context only then.
 - **It edits the buffer through `CanEditBuffer`,** which locks the output for one edit. A stage runs
   its queries before the edit, never inside it.
 - **It returns its edits as data.** A `Reshape` holds the class's wording, the spans that stay, and
@@ -92,23 +93,28 @@ and
 
 ## Tests
 
-- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui):
-  each class's document names the directories that hold its fixtures, and the
+- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): each class's
+  document names the directories that hold its fixtures, and the
   [error classes](../../../cgp/errors/README.md) catalog most of them.
-- [`tests/driver/stages.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/stages.rs):
+- [`cargo-cgp-stage/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage/tests):
   `FirstTake` over lists of stages of the test's own.
-- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
-  the wording of each class, in the tests of its domain's crate, without a compiler.
+- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
+  wording of each class, in the tests of its domain's crate, without a compiler, and the stage of an
+  orphan registration with its decision.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the plan of a class beside a fix, over a class of the test's own.
 
 ## Source
 
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
-  the stages, one module for each subject.
-- [`emitter/pipeline/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/pipeline):
+  the stages, one module for each subject, apart from the orphan registration's, which is in
+  `cargo-cgp-wiring-conflicts`.
+- [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):
   the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
-  stage reads a diagnostic and edits the buffer through, the `Reshape`, and `apply_reshape`.
+  stage reads a diagnostic, edits the buffer, and builds its fact context through, and the
+  `Reshape`.
+- [`emitter/pipeline/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/pipeline):
+  `ReadDiagInner`, which reads rustc's diagnostic for a stage, and `apply_reshape`.
 - [`emitter_context/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs):
   the list of the stages.
 - [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim):

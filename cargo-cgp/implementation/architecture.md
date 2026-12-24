@@ -112,12 +112,15 @@ the parts above it. These are the top-level modules:
   the context that holds the emitter's state.
 - **`emitter_context`:** the contexts, `JsonCgpEmitter` and `HumanCgpEmitter`, one for each output
   format, with the memory and the wiring that they share. The wiring lists the stages in order. The
-  module also holds their installation on the compiler session, the providers of what the emitter
-  asks the compiler, and two smaller contexts. `NamePassCx` serves
+  module also holds their installation on the compiler session, the provider that builds
+  [the context of a stage's facts](#the-compilers-context), the providers of what the emitter asks
+  the compiler, and two smaller contexts. `NamePassCx` serves
   [the pass over name resolution's errors](reshapes/wiring-names.md), and `MessageCx` the
   [post-processing](post-processing.md) of one diagnostic.
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
-  and fills a rustc-free model, without the resolver's walk.
+  and fills a rustc-free model, without the resolver's walk. For an orphan registration, the module
+  holds only the readers of the facts that the decision asks for, since
+  [the decision is in its domain's crate](#the-domain-crates).
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
@@ -140,9 +143,8 @@ Inside `resolve`, a module imports only modules earlier in this order:
 9. `anchors`: the ordered list of anchors `resolve` tries.
 
 The detectors import the `query` layer and one another, never the rest of the resolver, so a
-detector cannot depend on the walk. A detector that builds a fix also imports the emitter's
-`Suggestion`, the type of a structured suggestion. No test in the repository enforces these orders,
-so a reviewer must check a new import against them.
+detector cannot depend on the walk. No test in the repository enforces these orders, so a reviewer
+must check a new import against them.
 
 ## The rustc-free crates
 
@@ -217,6 +219,7 @@ the endless lookup, which is one subject of its own:
 | [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key) | `WiringKey`, and whether a key can be pasted as an entry | [Wiring conflicts](reshapes/wiring-conflicts.md), [Wiring](causes/wiring.md) |
 | [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
 | [`cargo-cgp-facts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-facts) | What a decision can ask of the compiler: the abstract types of the compiler's values, and a component for each question | [The compiler's context](#the-compilers-context) |
+| [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage) | The component of a stage, the traits by which one reads a diagnostic, edits the buffer, and asks for its facts, the `Reshape` that it returns, and the impls that let `FirstTake` run a list of stages | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor, named in words | [Extensible data](causes/data.md) |
 | [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph) | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
@@ -259,7 +262,9 @@ facts that the driver reads. None names the enum `Leaf`, which holds the causes 
 after name resolution recognizes before the resolver runs. Each class is a plain struct with a
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read. `cargo-cgp-rejected-derives` holds such a match alone, since its stage only records
-what it finds. The stages and the detectors stay in the driver, since they read the compiler:
+what it finds. `cargo-cgp-wiring-conflicts` also holds the stage of an orphan registration and its
+decision, which [ask the compiler through facts](#the-compilers-context). The other stages and the
+detectors are in the driver, since they read the compiler themselves:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -310,9 +315,17 @@ the compiler's own, and each component to a provider that reads the compiler. Su
 the handle through `HasTcx`, which any context with a `tcx` field has, so it does not name
 `RustcCx`.
 
-The crate has one component, `CanDecodeSymbol`, which `DecodeSymbolFromTy` answers with the reader
-`decode_symbol`. The driver's own code calls that reader, and every other one, as a function over
-the `TyCtxt`.
+A question that only one domain asks has its component in that domain's crate. The decision on
+[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations) is the only one over
+facts. It asks for the name of a definition, the bytes of a span, and the description of a key from
+`cargo-cgp-facts`, and for the program's registrations from its own crate. Each provider calls a
+reader that is a function over the compiler's types, and the driver's other code calls the readers
+themselves.
+
+**A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract
+handle, and the emitter's contexts answer with a `RustcCx` over the handle and the resolver's cache.
+The stage and its decision therefore name neither the `TyCtxt` nor `RustcCx`. A test gives them a
+diagnostic and a list of facts of its own.
 
 A step that never reads the cache, such as a detector, takes the `TyCtxt` alone.
 

@@ -288,9 +288,9 @@ for `CGP-E060`.
 - **Means:** the crate registers wiring into a namespace it does not own, keyed on something it does not
   own either. A registration lowers to `impl Namespace<_> for Key`, and the orphan rule rejects a
   foreign-trait impl with no local type covering it.
-- **From:** an `E0210`, or its sibling `E0117`, on a `#[default_impl(… in Namespace)]` or
-  `#[prefix(… in Namespace)]` registration (naming `__Components__`), or on a `cgp_namespace!` block
-  re-opening a foreign namespace (naming `__Table__`).
+- **From:** an `E0210` on a `#[default_impl(… in Namespace)]` or `#[prefix(… in Namespace)]`
+  registration (naming `__Components__`), or on a `cgp_namespace!` block re-opening a foreign
+  namespace (naming `__Table__`), or an `E0117` on such an impl that the program wrote by hand.
 - **Fix (in the `help`):** own one end. For a registration,
   `` own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `<Namespace>` ``.
   For a re-open,

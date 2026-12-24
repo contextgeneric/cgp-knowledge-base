@@ -75,9 +75,10 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   the driver's arguments, the containment of a panic, the flush, and other code that needs the
   compiler's types but no compilation ([The driver](../driver/program.md#tests), and each document
-  of [the emitter](../emitter/README.md)). Two modules do compile. `run.rs` runs the driver's binary
-  on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
-  human-readable one. `symbols.rs` decodes types that `with_tcx` built.
+  of [the emitter](../emitter/README.md)). Three modules do compile. `run.rs` runs the driver's
+  binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
+  human-readable one. `symbols.rs` and `keys.rs` ask the compiler's context about types that
+  `with_tcx` built.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
@@ -94,10 +95,11 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   [domain crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. Where a
   domain of classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only
   where the class states one, and `signals.rs` holds the similar message that each match of the
-  compiler's or a derive's phrasing must refuse. The example in such a crate's README runs as a
-  documentation test. It is the only test of two of them: `cargo-cgp-item-names`, which holds
-  constants alone, and `cargo-cgp-claim`, whose `FirstTake` the driver's `stages.rs` tests over
-  stages.
+  compiler's or a derive's phrasing must refuse. `cargo-cgp-wiring-conflicts` also runs a decision
+  and a stage over a context that answers their facts from lists. The example in such a crate's
+  README runs as a documentation test. It is the only test of two of them: `cargo-cgp-item-names`,
+  which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the tests of
+  `cargo-cgp-stage` run over stages.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):

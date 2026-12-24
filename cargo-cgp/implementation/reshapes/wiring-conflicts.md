@@ -77,11 +77,13 @@ bare coherence rule. The reshape `[CGP-E022]` names the namespace and the key, k
 the macro alone, and adds the ownership fix.
 
 An `E0210` must name the generated parameter before the impl scan runs. The rarer `E0117` names none
-and goes to the scan directly, so a plain Rust orphan reaches the scan too. rustc emits these errors
-only for a genuine orphan. The confirmation is therefore a caret on a local impl of a foreign
-namespace trait for a foreign key, without a local type among the trait's arguments.
-`DelegateComponent` has a namespace trait's shape, but its `Self` is a wiring table rather than a
-key. `delegate_components!` on a foreign type therefore keeps rustc's errors
+and goes to the scan directly, so a plain Rust orphan reaches the scan too. An impl that a program
+writes by hand, with a foreign type in place of the generated parameter, gets the `E0117`
+(`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`). rustc emits these errors only
+for a genuine orphan. The confirmation is therefore a caret on a local impl of a foreign namespace
+trait for a foreign key, without a local type among the trait's arguments. `DelegateComponent` has a
+namespace trait's shape, but its `Self` is a wiring table rather than a key. `delegate_components!`
+on a foreign type therefore keeps rustc's errors
 (`tests/ui/wiring/orphan-rule/orphan_registration_beside_foreign_table.rs`).
 
 A `#[default_impl]`'s caret is the `#[cgp_impl]` attribute while its impl is spanned on the key. The
@@ -97,7 +99,9 @@ crate leave the choice ambiguous, so both keep rustc's `E0210`
 
 The key prints by its own name, for the reason [the `E0207` detectors](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
-own generated parameter decides which fix is worded.
+own generated parameter decides which fix is worded, and an impl without one gets the fix of a
+registration. A key that holds a type parameter has no wording, so its error keeps rustc's text
+(`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
 
 ## Tests
 
@@ -106,17 +110,23 @@ The fixtures cited here are under
 
 - [`cargo-cgp-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts/tests):
   each class's wording, how each kind of key is worded in a conflict, when a redirect collision has
-  a `help`, and the rustc phrasing of an orphan-rule error.
+  a `help`, and the rustc phrasing of an orphan-rule error. The choice of the registration that a
+  caret is about runs over programs given as lists, and its stage over a diagnostic of the test's
+  own.
+- [`tests/driver/keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/keys.rs):
+  how the compiler's context describes a key by its own name, over types that the compiler built.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
 - `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.
 
 ## Source
 
-- [`detect/conflict/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/conflict) and
-  [`detect/orphan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/orphan.rs):
-  the detectors.
+- [`detect/conflict/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/conflict):
+  the detector of the conflicts.
+- [`detect/orphan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/orphan.rs):
+  the readers of the facts that the decision on an orphan registration asks for.
 - [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
   `WiringKey`, the key that a conflict names.
 - [`cargo-cgp-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts):
-  the classes, their wording, their codes, and the match of an orphan-rule error's message.
+  the classes, their wording, and their codes, and for an orphan registration also the match of the
+  error's message, the decision, and the stage.
