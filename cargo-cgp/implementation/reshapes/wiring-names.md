@@ -14,9 +14,11 @@ pass collects them under the output's lock and plans with the lock released, sin
 can emit a diagnostic that takes the same lock. It then takes the lock again, checks that the
 candidates are where they were, and rewrites them. Planning reads each name's position back from the
 HIR. A name inside any other larger type, such as a provider's type argument, is not an entry's key
-or value, and stays as rustc wrote it. The session owns the emitter's context, so the pass words a
-name through [the compiler's context](../architecture.md#the-compilers-context), which has the same
-[planners](README.md).
+or value, and stays as rustc wrote it. The session owns the emitter's context, so the pass plans and
+words a name through [the compiler's context](../architecture.md#the-compilers-context), which has
+the same [planners](README.md). The plan is a decision over facts, such as where in the wiring a
+name is and which components exist. It carries one value through all of its names, which remembers
+the answers that search the whole program and the types that a path has reported already.
 
 | Position | Code | Reading |
 | --- | --- | --- |
@@ -78,7 +80,8 @@ These points need care:
 - **`CGP-E070`'s attribute is a fix too,** built like `CGP-E041`'s: an insertion into the header's
   attribute, after the `#[cgp_impl]` provider or as the provider attribute's argument, and the
   trait's name unchanged. The attribute is found in the source text above the impl, since the macro
-  consumed it and the HIR does not hold it. A key that is not in scope at the header, by name,
+  consumed it and the HIR does not hold it. `attribute_naming` makes that search over the text
+  alone. A key that is not in scope at the header, by name,
   inside a `use` list, or through a glob, gets `CGP-E041`'s `use` line in the same fix. The
   attribute then names it bare (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`).
   Where the search finds no provider attribute, as for one inside `cfg_attr`, the attribute is a
@@ -103,9 +106,11 @@ The fixtures cited here are under
 
 - [`cargo-cgp-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names/tests):
   each mistake's wording, when it has a note or a `help`, the texts of the fixes, and two rustc
-  phrasings about an unresolved name.
-- [`tests/driver/unresolved_overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unresolved_overflow.rs):
-  which overflows count as a wiring entry's consequence.
+  phrasings about an unresolved name. The plan, the decisions on a header and on a key, the fixes,
+  and the stages run over a program given as lists. The search for an attribute and the overflows
+  that count as an entry's consequence run over text.
+- [`tests/driver/wiring_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/wiring_names.rs):
+  what the compiler answers about a name, over programs whose names do not all resolve.
 - [`tests/driver/import_paths.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/import_paths.rs):
   the path that an import fix writes, for an item of the program and of another crate.
 - `tests/ui/wiring/unresolved-wiring-name/`: each position, end to end.
@@ -115,6 +120,7 @@ The fixtures cited here are under
 - [`emitter/name_resolution.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/name_resolution.rs):
   the pass after name resolution.
 - [`detect/wiring_name/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/wiring_name):
-  the detectors, and the choice of an action for each name.
+  the readers that answer the decisions' facts.
 - [`cargo-cgp-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names):
-  the classes, their wording, their codes, and what reads two of rustc's messages about a name.
+  the classes, their wording, their codes, the choice of an action for each name, the fixes, the
+  stages, and what reads rustc's messages about a name.

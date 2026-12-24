@@ -40,27 +40,31 @@ cases that are easy to get wrong. New argument handling should arrive with a tes
 
 ## Tests on the compiler
 
-**`cargo-cgp-rustc-testing` gives a test what only the compiler can build,** in one of two forms:
+**`cargo-cgp-rustc-testing` gives a test what only the compiler can build,** in one of these forms:
 
 - **`with_source`** gives a source map that holds one file, and a function that makes a span over a
   range of its bytes. No compilation runs, so it suits code that reads or edits a diagnostic, which
   a test builds by hand.
 - **`with_tcx`** compiles a source in the test's own process and runs a check with its `TyCtxt`, for
   code that asks the compiler about a program.
+- **`with_expanded_tcx`** does so up to the end of name resolution, for code that asks about a name
+  that does not resolve.
 
-**A source of `with_tcx` can use `cgp`,** which the crate has cargo build. It passes the `.rmeta` of
-each library on to the compiler, because the `.rlib` beside it holds only a stub of the metadata.
-The build takes `--frozen`, so a test neither uses the network nor changes `Cargo.lock`.
+**A source of either compilation can use `cgp`,** which the crate has cargo build. It passes the
+`.rmeta` of each library on to the compiler, because the `.rlib` beside it holds only a stub of the
+metadata. The build takes `--frozen`, so a test neither uses the network nor changes `Cargo.lock`.
 
-**The check runs once the analysis has ended without an error, so its source must compile.** The
-call panics for any other source, since a test whose check never ran would pass. A mistake that the
-tool reports therefore needs a UI fixture, and a reader's test takes a program without one.
+**The check of `with_tcx` runs once the analysis has ended without an error, so its source must
+compile.** The call panics for any other source, since a test whose check never ran would pass. A
+mistake that the tool reports therefore needs a UI fixture, and a reader's test takes a program
+without one. The check of `with_expanded_tcx` runs beside the errors of name resolution, which the
+compiler prints, and only a source that does not expand makes that call panic.
 
 **The compilations of one process run one at a time,** since the compiler and the emitter's queue
 keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
 the process whether it runs on threads. A compilation on one thread would panic in a process where a
 test has set the thread-safe mode, as the driver's test of the emitter's registry does. For the same
-reason, a test that needs the other mode cannot share a process with a call of `with_tcx`. The check
+reason, a test that needs the other mode cannot share a process with either call. The check
 itself runs on one thread, so the runs under threads of the UI suite are what covers the emitter
 under the parallel front end.
 
@@ -78,7 +82,8 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   of [the emitter](../emitter/README.md)). Other modules do compile. `run.rs` runs the driver's
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
   human-readable one. A module on a fact, such as `symbols.rs`, asks the compiler's context about a
-  program that `with_tcx` built. One on a reader, such as `provider_fixes.rs`, calls the reader over
+  program that `with_tcx` built, and `wiring_names.rs` one that `with_expanded_tcx` built. One on a
+  reader, such as `provider_fixes.rs`, calls the reader over
   such a program, for the cases that no UI fixture shows, and `routes.rs` and `near_misses.rs` run a
   domain's decision there. A module on causes, such as `data_causes.rs`, classifies an unmet
   obligation over such a program. Each uses the helper in `causes.rs`, which builds the obligation
@@ -86,7 +91,8 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
-  failed check each fail the test.
+  failed check each fail the test. `with_expanded_tcx`: that a check runs beside a name that does
+  not resolve, and that a source with a syntax error fails the test.
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
   each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
@@ -100,14 +106,14 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   domain of classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only
   where the class states one, and `signals.rs` holds the similar message that each match of the
   compiler's or a derive's phrasing must refuse. `cargo-cgp-wiring-conflicts`,
-  `cargo-cgp-check-tables`, and `cargo-cgp-entry-generics` also run their decisions and stages over
-  contexts that answer their facts from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`,
-  `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`, `cargo-cgp-dispatch`, and
-  `cargo-cgp-errors` each run their decisions over such a context. `cargo-cgp-providers` runs one of
-  them over every combination of its facts too. The example in such a crate's README runs as a
-  documentation test. It is the only test of two of them: `cargo-cgp-item-names`, which holds
-  constants alone, and `cargo-cgp-claim`, whose `FirstTake` the tests of `cargo-cgp-stage` run over
-  stages.
+  `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`, and `cargo-cgp-wiring-names` also run their
+  decisions and stages over contexts that answer their facts from lists. `cargo-cgp-wiring`,
+  `cargo-cgp-providers`, `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`,
+  `cargo-cgp-dispatch`, and `cargo-cgp-errors` each run their decisions over such a context.
+  `cargo-cgp-providers` runs one of them over every combination of its facts too. The example in
+  such a crate's README runs as a documentation test. It is the only test of two of them:
+  `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the
+  tests of `cargo-cgp-stage` run over stages.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):
@@ -118,4 +124,4 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 ## Source
 
 - [`cargo-cgp-rustc-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing):
-  `with_source` and `with_tcx`.
+  `with_source`, `with_tcx`, and `with_expanded_tcx`.
