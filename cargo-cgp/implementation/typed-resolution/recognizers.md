@@ -78,6 +78,24 @@ carries wiring, whether it is local or not. A struct that is the `Self` of a pro
 the crate is a provider, and the [use-site anchors](anchors.md#the-use-site-anchors) never take it
 for the context.
 
+## The entries of a table
+
+**One reader lists the entries of a wiring table,** for the resolver and for the detectors. An entry
+is an impl of `DelegateComponent`, and the reader gives its impl, its table, and its key. It has two
+forms, which `CanListWiringEntries` in `cargo-cgp-facts` describes:
+
+- **`wiring_entries`** lists the entries on the struct or enum of one table, those of other crates
+  included. It ignores the arguments of a generic context, so it lists the entries of `Store<u16>`
+  for `Store<u8>` too. [The fixes](../causes/README.md#the-fix-helps) read this list as it is. The
+  [use-site anchor](anchors.md#the-use-site-anchors) re-checks only the entries whose whole table is
+  its context.
+- **`local_wiring_entries`** lists every entry that the crate wrote, for the forwarding-entry anchor
+  and for [the wiring conflicts](../reshapes/wiring-conflicts.md), which start from a caret.
+
+Entries come in the compiler's order, in which this crate's entries on one table are in written
+order, after those of other crates. The reader leaves out an entry's `Delegate`. Reading it has the
+compiler lower the type, so a function that needs it reads it from the impl.
+
 ## Tests
 
 The fixtures cited here are under
@@ -87,10 +105,14 @@ this document:
 - `tests/ui/pass-through/`: the lookalikes that keep rustc's report.
 - `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/data/extensible-data/`: the blanket traits
   and builder steps that a call or a bound names.
+- [`tests/driver/wiring_entries.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/wiring_entries.rs):
+  which entries each form lists and in which order, over programs that the compiler built.
 
 ## Source
 
 - [`resolve/query/cgp_item/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item):
   the recognizers, with a file for each kind of item.
+- [`resolve/query/wiring_entries.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/wiring_entries.rs):
+  the reader of a table's entries.
 - [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names):
   the crate and trait names that they match.
