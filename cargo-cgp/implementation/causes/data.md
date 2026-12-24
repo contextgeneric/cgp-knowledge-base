@@ -98,6 +98,10 @@ this document:
 - [`cargo-cgp-data/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data/tests):
   the sentence of each cause, the `help`s, and the step that a `help` leaves out, over the domain
   alone.
+- [`tests/driver/partial_reads.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/partial_reads.rs)
+  and [`data_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_traits.rs):
+  what a builder or an extractor holds, read from the types that the derives generate, and which
+  traits and derives belong to extensible data.
 - `tests/ui/data/extensible-data/`: the domain's causes.
 
 ## Source
@@ -111,4 +115,4 @@ this document:
 - [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data):
   the causes with their sentences, `help`s, and codes.
 - [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial):
-  the words for a builder or an extractor.
+  the state of each field or variant of a builder or an extractor, and the words for the value.

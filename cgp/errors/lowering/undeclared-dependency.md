@@ -412,6 +412,9 @@ These fixtures pin the class, one group per shape:
   one gets `[CGP-E035]`, and the other `[CGP-E036]`.
 - [`lowering/undeclared-dependency/supertrait_missing_uses.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses.rs):
   a provider omitting the `HasName` a component's `#[extend]` requires; `[CGP-E036]`.
+- [`lowering/undeclared-dependency/supertrait_beside_declared_one.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_beside_declared_one.rs):
+  a component requiring `HasName` and `HasAge`, of which the provider declares `HasName`; the
+  `[CGP-E036]` names `HasAge` alone.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs):
   the same for a component with a lifetime parameter; `[CGP-E036]`.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_generic.rs):

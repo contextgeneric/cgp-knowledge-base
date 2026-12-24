@@ -220,7 +220,7 @@ the endless lookup, which is one subject of its own:
 | [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
 | [`cargo-cgp-facts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-facts) | What a decision can ask of the compiler: the abstract types of the compiler's values, and a component for each question | [The compiler's context](#the-compilers-context) |
 | [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage) | The component of a stage, the traits by which one reads a diagnostic, edits the buffer, and asks for its facts, the `Reshape` that it returns, and the impls that let `FirstTake` run a list of stages | [Diagnostic reshapes](reshapes/README.md#the-stages) |
-| [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor, named in words | [Extensible data](causes/data.md) |
+| [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor: the state of each field or variant, the component that reads them from its type, and its name in words | [Extensible data](causes/data.md) |
 | [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph) | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow) | Why a wiring lookup never resolves, with its header and its `help` | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
@@ -323,7 +323,15 @@ through components: the one on
 decisions over facts take a struct that the driver fills. The orphan decision asks for the name of a
 definition, the bytes of a span, and the description of a key from `cargo-cgp-facts`, and for the
 program's registrations from its own crate. Each provider calls a reader that is a function over the
-compiler's types, and the driver's other code calls the readers themselves.
+compiler's types, and the driver's other code calls the readers themselves. `cargo-cgp-facts`
+therefore also has components that no decision asks, for the readers that the driver's code for
+several domains calls.
+
+**The contract of a fact says how it prints.** Two components describe a wiring key, since a type
+prints by its shortest path in one and by its own name in the other. Only the second is safe on an
+error whose message names no type, because
+[the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock) takes the
+diagnostic context's lock.
 
 **A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract
 handle, and the emitter's contexts answer with a `RustcCx` over the handle and the resolver's cache.

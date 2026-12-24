@@ -117,7 +117,8 @@ The fixtures cited here are under
   caret is about runs over programs given as lists, and its stage over a diagnostic of the test's
   own.
 - [`tests/driver/keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/keys.rs):
-  how the compiler's context describes a key by its own name, over types that the compiler built.
+  how the compiler's context describes a key, with each type by its own name or by its shortest
+  path, over types that the compiler built.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
 - `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.

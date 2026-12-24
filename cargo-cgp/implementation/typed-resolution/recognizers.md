@@ -105,8 +105,12 @@ this document:
 - `tests/ui/pass-through/`: the lookalikes that keep rustc's report.
 - `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/data/extensible-data/`: the blanket traits
   and builder steps that a call or a bound names.
-- [`tests/driver/wiring_entries.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/wiring_entries.rs):
-  which entries each form lists and in which order, over programs that the compiler built.
+- [`tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
+  what each recognizer accepts and declines, over programs that the compiler built. `components.rs`
+  holds a component's traits, its key, and an abstract type, `namespaces.rs` the namespaces,
+  `builder_steps.rs` and `dispatch_walks.rs` the traits of extensible data, `call_traits.rs` the
+  blanket traits beside the consumer traits, and `wiring_entries.rs` and `delegates.rs` the entries
+  of a table.
 
 ## Source
 

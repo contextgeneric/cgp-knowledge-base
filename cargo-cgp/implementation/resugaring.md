@@ -393,6 +393,9 @@ this document:
   the shared spelling rules.
 - [`symbols.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/symbols.rs):
   the typed reading of a `Symbol!`, with its declines, on types that the compiler built.
+- [`rendered_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rendered_types.rs)
+  and [`redirects.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/redirects.rs):
+  the typed rendering of lists, tuples, and empty lists, and of a path.
 - [`tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
   the syntax-tree implementation through the driver's whole pipeline, including both `Nil` overlap
   hazards.
