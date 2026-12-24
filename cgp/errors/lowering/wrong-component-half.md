@@ -215,6 +215,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl.rs):
   the same beside a field the context lacks, reported as a `[CGP-E001]` block beside the
   `[CGP-E032]`.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_borrowed_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_borrowed_field.rs):
+  the same beside a missing field that the provider borrows; the `[CGP-E001]` block's help names the
+  field's type as well.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_call_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_call_missing_field.rs):
   the same reached by a call on the context rather than a check.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_field_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_field_type.rs):

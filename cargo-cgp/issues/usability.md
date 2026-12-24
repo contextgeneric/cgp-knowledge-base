@@ -163,6 +163,15 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `__PartialApp` and its unmet `UpdateField` bound, where a struct with another field reads
   ``missing field `config` on `App` ``
   (`tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs`).
+- **A builder step on an optional builder:** a step needs its field unset, and `to_optional` holds
+  every field as optional. The headline names the `Mapper` of `UpdateField` on the generated type
+  `__PartialApp`, where a field that is set reads ``field `port` of `App` is already set``
+  (`tests/ui/data/extensible-data/builder_step_on_optional_builder.rs`).
+- **A missing field on an enum:** a provider that reads a field of a context which is an enum makes
+  the tool panic. The emitter contains the panic, so rustc's error stays, with a note that asks the
+  user to report a bug in the tool. The code that offers the `Index` of a tuple field asks the
+  compiler for the fields of the one variant that a struct has, before it checks the kind of the
+  type (`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`).
 - **A consumer method out of scope on an unbounded type parameter:** rustc's "no method named"
   `E0599` goes only to the data-call anchor, so the call-site anchor does not read it, and the error
   keeps its bound on the consumer trait, which the module does not import (the tool drops the bound

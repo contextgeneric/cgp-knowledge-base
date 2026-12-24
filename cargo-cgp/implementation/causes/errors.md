@@ -48,6 +48,9 @@ this document:
   the lead, the `help`s, and what a merge of two routes keeps, over the domain alone.
 - [`error_kind_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-errors/tests/errors/error_kind_fix.rs):
   a source error's error-kind fixes over every combination of their facts.
+- [`tests/driver/error_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/error_causes.rs):
+  the formats and the route that the driver reads for a source, over wiring that the compiler
+  collected.
 - `tests/ui/checks/check-trait-failure/errors/`: most snapshots of the domain's cause.
 
 ## Source

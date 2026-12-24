@@ -103,6 +103,9 @@ A call can also take the lock without reporting an error:
   argument after `Self`, never by raw position ([the labels' rule](causes/README.md#labels);
   `tests/ui/checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs`).
+  `AdtDef::non_enum_variant` asserts that the type is a struct or a union, so a reader has to check
+  the kind before the call. The reader of a tuple field's position does not
+  (`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`).
 - **Reading the HIR too early.** Name resolution emits diagnostics, such as an unused import, before
   the crate is lowered to HIR. A HIR read at that point, such as `hir_node_by_def_id`, forces the
   lowering, which emits. A transform that reads the HIR must run only for a diagnostic from type

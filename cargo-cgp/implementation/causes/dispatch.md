@@ -86,6 +86,9 @@ this document:
 - [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/dispatch_owner.rs):
   the owner of a dispatched variant's associated type, and each hop of its search, over every
   combination of their facts.
+- [`tests/driver/dispatch_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_causes.rs):
+  the cause of a payload without its trait, and the search for that owner, over walks and wiring
+  that the compiler built.
 - `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/checks/check-trait-failure/dispatch/`: the
   domain's causes.
 

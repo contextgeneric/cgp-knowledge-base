@@ -79,6 +79,10 @@ The derive goes on the struct that holds the field, which can be a `Deref` targe
 `tests/ui/checks/check-trait-failure/fields/missing_dependency.rs`,
 `tests/ui/checks/check-trait-failure/fields/getter_use_field_typo.rs`, and those cited below.
 
+**A missing field on an enum has no report of its own.** The reader of the tuple position panics on
+an enum, so rustc's error stays, with the note on [a contained panic](../emitter/containment.md)
+(`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`).
+
 A missing field (`CGP-E110`) gets a `help` only where adding the field would work. Its struct has
 named fields and derives `HasField` for another field. A tuple struct cannot gain a named field
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`). When the name is
@@ -108,6 +112,10 @@ this document:
   the `help`s, the sentences, and what a merge of two routes keeps, over the domain alone.
 - [`tests/driver/borrow_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/borrow_shapes.rs):
   which types have a borrowed form of their own.
+- [`tests/driver/field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/field_causes.rs)
+  and [`copied_field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/copied_field_causes.rs):
+  the cause and the fix facts of a field and of a read by value, over structs that the compiler
+  built.
 - `tests/ui/checks/check-trait-failure/fields/`, `tests/ui/checks/check-trait-failure/field-types/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 

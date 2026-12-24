@@ -19,6 +19,10 @@ the extractor of an enum without variants have no marker, so the reader takes ne
 value. A failed step on such a builder therefore names the generated type
 (`tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs`).
 
+An operation that needs a field unset gets no data leaf on a builder that holds the field as
+optional. The cause is then the mismatch of the `Mapper` on the generated type, `[CGP-E116]`
+(`tests/ui/data/extensible-data/builder_step_on_optional_builder.rs`).
+
 A `HasField` on a builder reads its marker for the field before the field leaf. A builder that does
 not hold the field gives `[CGP-E119]` on the target struct. The partial record carries a field of
 that name, so the struct inspection would otherwise claim it present without the derive
@@ -105,6 +109,10 @@ this document:
   and [`data_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_traits.rs):
   what a builder or an extractor holds, read from the types that the derives generate, and which
   traits and derives belong to extensible data.
+- [`tests/driver/data_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_causes.rs)
+  and [`builder_steps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/builder_steps.rs):
+  the cause of each unmet operation, over partial values that the compiler built, and the steps that
+  set a field.
 - `tests/ui/data/extensible-data/`: the domain's causes.
 
 ## Source

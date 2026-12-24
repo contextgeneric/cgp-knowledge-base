@@ -432,6 +432,9 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/builder_step_on_struct_without_fields.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs):
   a step that sets `config` on a struct that declares no field; `[CGP-E051]` names the generated
   builder type and its unmet `UpdateField` bound, not the missing field (`usability`).
+- [`data/extensible-data/builder_step_on_optional_builder.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_on_optional_builder.rs):
+  a step that sets `port` on a builder that holds it as optional; `[CGP-E051]` names the generated
+  builder type and its `Mapper`, not the field (`usability`).
 - [`data/extensible-data/builder_step_field_built_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_field_built_twice.rs):
   two steps that build `config`; ``[CGP-E051] field `config` of `App` is already set``, with the
   help that names both steps.

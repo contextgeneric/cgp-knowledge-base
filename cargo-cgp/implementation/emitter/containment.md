@@ -44,10 +44,11 @@ instead, as the front-end's `expand` does.
 
 ## Testing the fallbacks
 
-**No input is known to make the emitter panic, so the fallback is tested through its own
-functions.** `transform_or_original` and `render_or_untransformed` take the step as a closure, and
-the unit tests pass one that panics. The shipped driver carries no switch that makes it panic, and
-must not gain one.
+**The fallback is tested through its own functions, since a program that makes the emitter panic is
+a defect to fix.** One such program is known, a missing field on an enum
+(`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`). `transform_or_original` and
+`render_or_untransformed` take the step as a closure, and the unit tests pass one that panics. The
+shipped driver carries no switch that makes it panic, and must not gain one.
 
 ## Tests
 
