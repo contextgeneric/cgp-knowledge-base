@@ -181,6 +181,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_fn]` whose generic output a provider bound pins, reached by the call-site anchor.
 - [`hidden/unsatisfied-dependency/field_access_receiver_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs):
   a consumer called on a field access, recovered by the use-site anchor.
+- [`hidden/unsatisfied-dependency/use_site_beside_another_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/use_site_beside_another_context.rs):
+  the same call beside a context that wires another component, which the anchor does not re-check.
 - [`hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs):
   a generic consumer called on a field access, which declines.
 - [`hidden/unsatisfied-dependency/method_own_bound_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/method_own_bound_call.rs):
@@ -196,6 +198,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   `context.greet()` in `fn run<Context>(context: &Context)` without the bound: `[CGP-E129]`.
 - [`hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs):
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
+- [`hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs):
+  such impls on several contexts; each help names the context's own delegate, apart from the one for
+  `Service<u16>`, which names the delegate of `Service<u8>` (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs):
   a [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md) call where one of an enum's payloads
   lacks the trait, leading with `[CGP-E003]` over the walk's `[CGP-E105]` step for the variant and

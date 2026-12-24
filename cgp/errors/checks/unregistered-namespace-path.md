@@ -149,6 +149,9 @@ forgot a `#[default_impl]` or body entry". The `[CGP-E113]` `help` names the ent
   dispatch of a variant without fields, on a context that wires a near miss.
 - [`checks/unregistered-namespace-path/near_miss_in_another_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs):
   two contexts miss `@app.GreeterComponent`, and only `Other` wires the near miss `@App.GreeterComponent`.
+- [`checks/unregistered-namespace-path/near_miss_in_another_instance.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs):
+  `Store<u8>` misses `@app.GreeterComponent`, and `Store<u16>` wires the near miss; the `help`
+  places it in the wiring of `Store<u8>` (`usability`).
 - [`checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs):
   two prefixed components left unwired, the second with a slipped path, whose near miss comes
   before the merged wiring `help`.

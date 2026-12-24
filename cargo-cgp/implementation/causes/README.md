@@ -116,11 +116,20 @@ These premises hold in every domain:
 - **A near miss** comes before its cause's fix, also when that fix merges into a `help` an earlier
   cause opened (`tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs`). Its
   candidates are only the struct's own fields, the enum's own variants, or the context's own wiring,
-  so a slip another context wires is never named
+  so a slip that a context of another type wires is never named
   (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs`). A name is similar
   when it matches ignoring case, or when its edit distance is at most `(len / 3).clamp(1, 2)` for a
   target of length `len`. A key is similar when one symbol segment is, or when it has one prefix
   segment more or fewer. Two type segments that differ name two types, so they never count.
+- **The wiring of a context is read by its struct or enum,** without its type arguments. A fix for
+  `Store<u8>` therefore also reads the entries of `Store<u16>`, and its `help` can be wrong. This
+  holds for a near miss, a missing `open` or namespace join, the segment that a key lacks, the route
+  of an error raiser, and the delegate of a hand-written impl
+  (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,
+  `tests/ui/checks/check-trait-failure/dispatch/entries_without_open_in_another_context.rs`,
+  `tests/ui/checks/check-trait-failure/dispatch/short_key_beside_concrete_key_elsewhere.rs`,
+  `tests/ui/checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`).
 
 Some causes carry no `help`. The headline of a mismatched field or variant already states both
 types, and an extractor's state names the variants to handle. An ordinary bound, apart from a

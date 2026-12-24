@@ -490,6 +490,10 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/errors/user_error_routed_through_redirect_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_routed_through_redirect_path.rs):
   the same type under a raiser key redirected to `@app.errors`; the route help names
   `@app.errors.ConfigError`.
+- [`checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs):
+  the same type on contexts that wire the raiser by a bare key and under `open`; each route help
+  follows its context's entry, apart from the one for `Service<u16>`, which follows the entry of
+  `Service<u8>` (`usability`).
 - [`checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs):
   the same type raised through `UseBoxedStdError` in `DefaultNamespace`; the impl help alone.
 - [`checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs):
@@ -739,6 +743,14 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_entries_without_open.rs):
   encoder entries and a `UseDispatch` entry without `open EncoderComponent;`; `[CGP-E113]` reports
   the component as unwired, with a help to add the `open` statement before its entries.
+- [`checks/check-trait-failure/dispatch/entries_without_open_in_another_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/entries_without_open_in_another_context.rs):
+  two contexts without wiring, where another context and another instance wire per-type entries
+  without `open`; the instance's entries give `Store<u8>` a wrong help to add the statement
+  (`usability`).
+- [`checks/check-trait-failure/dispatch/short_key_beside_concrete_key_elsewhere.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/short_key_beside_concrete_key_elsewhere.rs):
+  an entry without the segment for `Style`, where another table keys the shape under a concrete
+  `Style`; the help writes the generic key for `App`, and names only the similar key for
+  `Canvas<u8>`, since `Canvas<u16>` holds the concrete key.
 
 ## Related
 

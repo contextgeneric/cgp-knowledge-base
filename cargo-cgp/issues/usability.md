@@ -264,6 +264,14 @@ reading of the compiler's state the tool does not have:
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile. Only the tool's error names `DynGreeter<App>`, in its help
   (`tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs`).
+- **A fix for one instance of a generic context:** the tool reads the wiring of `Store<u8>` from
+  every table of the struct `Store`. The `help` for `Store<u8>` can therefore name a near miss that
+  only `Store<u16>` wires, or ask for an `open` statement that only the entries of `Store<u16>`
+  need. The route of an error raiser and the delegate of a hand-written impl can come from the other
+  instance too (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,
+  `tests/ui/checks/check-trait-failure/dispatch/entries_without_open_in_another_context.rs`,
+  `tests/ui/checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`).
 - **Path entries beside another blanket entry:** `@cgp.core.log` entries on a context that joins no
   namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
   the namespace help, since a namespace join would overlap the loop's blanket entry
