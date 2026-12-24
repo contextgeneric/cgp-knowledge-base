@@ -5,6 +5,14 @@ data derive, and the leaf names the struct or enum at fault.
 
 ## Leaves
 
+These causes are named without the compiler. `data_cause` in `cargo-cgp-data` decides the one of a
+requirement on extensible data. `unknown_field_update` names the field that an update puts into a
+state and the struct lacks, which is [a missing field](fields.md#leads), and `unset_field_read` a
+field that is read before the builder holds it. They ask their context for [each
+fact](../architecture.md#the-compilers-context). Among this domain's own questions are which
+operation a requirement is for, which state an update needs a field to be in, which builder steps
+set a field, and which call takes a partial value.
+
 An extensible-data bound is read off the partial value's presence markers, and names the field or
 variant at fault: `[CGP-E118]` to `[CGP-E122]`, `[CGP-E124]`, and `[CGP-E125]`. A missing derive is
 `[CGP-E123]`, and a builder or extractor given where its struct or enum belongs is `[CGP-E126]`. A
@@ -104,7 +112,9 @@ this document:
 
 - [`cargo-cgp-data/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data/tests):
   the sentence of each cause, the `help`s, and the step that a `help` leaves out, over the domain
-  alone.
+  alone. `builder_cause.rs`, `variant_cause.rs`, and `missing_trait.rs` hold what each decision
+  names, over a program given as lists: every pair of a required state and a found one, the variants
+  that are missing, ruled out, or left, and the derive or the call that a `help` names.
 - [`tests/driver/partial_reads.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/partial_reads.rs)
   and [`data_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_traits.rs):
   what a builder or an extractor holds, read from the types that the derives generate, and which
@@ -113,6 +123,9 @@ this document:
   and [`builder_steps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/builder_steps.rs):
   the cause of each unmet operation, over partial values that the compiler built, and the steps that
   set a field.
+- [`tests/driver/data_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_facts.rs):
+  the facts that those decisions ask for: the operation of a requirement, the name of a tag, the
+  state that an update needs, a similar variant, and the calls that a program could make instead.
 - `tests/ui/data/extensible-data/`: the domain's causes.
 
 ## Source
@@ -122,8 +135,12 @@ this document:
 - [`classify/data.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/data.rs)
   and
   [`classify/fix/near_miss.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/near_miss.rs):
-  the leaf, and a similar variant.
+  what the compiler answers about a requirement, about the calls that could take its place, and
+  about a similar variant.
+- [`query/cgp_item/builder_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item/builder_step.rs):
+  the builder steps that set a field.
 - [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data):
-  the causes with their sentences, `help`s, and codes.
+  the causes with their sentences, `help`s, and codes, and the decisions that name them, in
+  `data_cause.rs`, `builder_cause.rs`, `variant_cause.rs`, and `missing_trait.rs`.
 - [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial):
   the state of each field or variant of a builder or an extractor, and the words for the value.

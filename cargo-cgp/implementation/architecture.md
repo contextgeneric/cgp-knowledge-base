@@ -243,9 +243,10 @@ well, since no crate below the table can wire every domain.
 The crates under [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain) hold
 the root causes and the classes of mistake, one crate for each domain, so the wording of one domain
 can change and be tested without the others. None depends on another domain of classes, and none
-links the compiler. Two domains of causes depend on another: `cargo-cgp-providers` on
-`cargo-cgp-wiring`, since an unmet lookup can be a cause of either, and `cargo-cgp-dispatch` on
-`cargo-cgp-bounds`. They follow the form of the text crates.
+links the compiler. Three domains of causes depend on another: `cargo-cgp-providers` on
+`cargo-cgp-wiring`, since an unmet lookup can be a cause of either, `cargo-cgp-data` on
+`cargo-cgp-fields`, since the update of a field that the struct lacks is a missing field, and
+`cargo-cgp-dispatch` on `cargo-cgp-bounds`. They follow the form of the text crates.
 
 **A [domain of causes](causes/README.md#the-domains)** holds its causes as plain structs with an
 enum over them, the providers that word and help with them, their codes, and the domain's decisions
@@ -324,12 +325,13 @@ through components: the one on [an orphan
 registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [an unmet
 `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
 entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
-type](causes/bounds.md#leaves), and those on [a field](causes/fields.md#leaves). The domains' other
-decisions over facts take a struct that the driver fills. The orphan decision asks for the name of a
-definition, the bytes of a span, and the description of a key from `cargo-cgp-facts`, and for the
-program's registrations from its own crate. A reader that the driver's other code calls as well is a
-function over the compiler's types, which its provider calls. `cargo-cgp-facts` also has components
-that no decision asks, for the readers that the driver's code for several domains calls.
+type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), and those on
+[extensible data](causes/data.md#leaves). The domains' other decisions over facts take a struct that
+the driver fills. The orphan decision asks for the name of a definition, the bytes of a span, and
+the description of a key from `cargo-cgp-facts`, and for the program's registrations from its own
+crate. A reader that the driver's other code calls as well is a function over the compiler's types,
+which its provider calls. `cargo-cgp-facts` also has components that no decision asks, for the
+readers that the driver's code for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. Only the second is safe on an
