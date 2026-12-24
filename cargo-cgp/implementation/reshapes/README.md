@@ -110,7 +110,8 @@ three.
 
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
   the stages, one module for each subject, apart from those of a wiring conflict and of an orphan
-  registration, which are in `cargo-cgp-wiring-conflicts`.
+  registration, which are in `cargo-cgp-wiring-conflicts`, and of two mistakes in a check table,
+  which are in `cargo-cgp-check-tables`.
 - [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):
   the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
   stage reads a diagnostic, edits the buffer, and builds its fact context through, and the
