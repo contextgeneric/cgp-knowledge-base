@@ -43,7 +43,7 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits/tests):
-  the wording, and which of the two classes' reports has a `help`.
+  each mistake's wording, and when its report has a `help`.
 - `tests/ui/lowering/undeclared-dependency/`: the class, end to end.
 
 ## Source

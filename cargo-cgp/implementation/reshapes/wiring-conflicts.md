@@ -105,7 +105,8 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts/tests):
-  each conflict's wording for each kind of key, and the rustc phrasing of an orphan-rule error.
+  each class's wording, how each kind of key is worded in a conflict, when a redirect collision has
+  a `help`, and the rustc phrasing of an orphan-rule error.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
 - `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.

@@ -58,12 +58,13 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
   subject of each [text crate](../architecture.md#the-text-crates), of each
   [model crate](../architecture.md#the-model-crates), and of each
-  [domain crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. In a
-  domain of classes, `plan.rs` holds that a class's plan has a note or a `help` only where the class
-  states one, and `signals.rs` holds the similar message that a match of rustc's phrasing must
-  refuse. The example in such a crate's README runs as a documentation test. It is the only test of
-  two of them: `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose
-  `FirstTake` the driver's `stages.rs` tests over stages.
+  [domain crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. Where a
+  domain of classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only
+  where the class states one, and `signals.rs` holds the similar message that each match of the
+  compiler's or a derive's phrasing must refuse. The example in such a crate's README runs as a
+  documentation test. It is the only test of two of them: `cargo-cgp-item-names`, which holds
+  constants alone, and `cargo-cgp-claim`, whose `FirstTake` the driver's `stages.rs` tests over
+  stages.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):

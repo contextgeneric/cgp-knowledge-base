@@ -70,8 +70,8 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-body-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes/tests):
-  the code of a body mistake over every combination of its facts, each mistake's wording, and two of
-  the rustc phrasings.
+  the code of a body mistake over every combination of its facts, each mistake's wording, when a log
+  field's report has a `help`, and the rustc phrasings.
 - `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the mistakes,
   end to end.
 - `tests/ui/lowering/undeclared-dependency/`: the untyped `.raise_error()` fixtures.

@@ -87,7 +87,8 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names/tests):
-  each mistake's wording, the texts of the fixes, and two rustc phrasings about an unresolved name.
+  each mistake's wording, when it has a note or a `help`, the texts of the fixes, and two rustc
+  phrasings about an unresolved name.
 - [`tests/driver/unresolved_overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unresolved_overflow.rs):
   which overflows count as a wiring entry's consequence.
 - `tests/ui/wiring/unresolved-wiring-name/`: each position, end to end.
