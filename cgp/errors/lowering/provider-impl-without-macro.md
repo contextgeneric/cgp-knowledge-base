@@ -72,6 +72,9 @@ declares the provider struct with `new` and keeps `self` for the context.
   the impl alone; one `[CGP-E039]`.
 - [`lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs):
   the same wired and checked; the check's `E0277` is dropped as the mistake's consequence.
+- [`lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs):
+  the same wired by an entry and through a namespace, and called on each context; each call keeps
+  rustc's `E0599`, which names the provider's missing `IsProviderFor`.
 - [`lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs):
   the impl beside a check that fails on another provider; the check keeps a `[CGP-E002]` of its own.
 - [`lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs):

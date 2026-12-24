@@ -268,10 +268,13 @@ reading of the compiler's state the tool does not have:
   every table of the struct `Store`. The `help` for `Store<u8>` can therefore name a near miss that
   only `Store<u16>` wires, or ask for an `open` statement that only the entries of `Store<u16>`
   need. The route of an error raiser and the delegate of a hand-written impl can come from the other
-  instance too (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,
+  instance too. A call on `Store<u16>`, wired by a hand-written impl, keeps rustc's `E0599` where
+  `delegate_components!` wires the component on `Store<u8>`
+  (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,
   `tests/ui/checks/check-trait-failure/dispatch/entries_without_open_in_another_context.rs`,
   `tests/ui/checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs`,
-  `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`).
+  `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`).
 - **Path entries beside another blanket entry:** `@cgp.core.log` entries on a context that joins no
   namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
   the namespace help, since a namespace join would overlap the loop's blanket entry

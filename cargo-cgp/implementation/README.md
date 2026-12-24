@@ -107,7 +107,8 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Anchoring the starting obligation](typed-resolution/anchors.md): the obligation behind a span.
 - [The call-site anchor](typed-resolution/call-site.md): the obligation behind a failing call.
 - [The expression typer](typed-resolution/expression-typer.md): an expression's type without type checking.
-- [Recognizing CGP's items](typed-resolution/recognizers.md): CGP's traits told from lookalikes.
+- [Recognizing CGP's items](typed-resolution/recognizers.md): CGP's traits told from lookalikes, and
+  the entries of a wiring table.
 - [Walking to the root cause](typed-resolution/walk.md): the descent to each unmet bound.
 - [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the plan
   applied.

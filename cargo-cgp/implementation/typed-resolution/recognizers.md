@@ -88,7 +88,7 @@ forms, which `CanListWiringEntries` in `cargo-cgp-facts` describes:
   included. It ignores the arguments of a generic context, so it lists the entries of `Store<u16>`
   for `Store<u8>` too. [The fixes](../causes/README.md#the-fix-helps) read this list as it is. The
   [use-site anchor](anchors.md#the-use-site-anchors) re-checks only the entries whose whole table is
-  its context.
+  its context (`tests/ui/hidden/unsatisfied-dependency/use_site_beside_another_context.rs`).
 - **`local_wiring_entries`** lists every entry that the crate wrote, for the forwarding-entry anchor
   and for [the wiring conflicts](../reshapes/wiring-conflicts.md), which start from a caret.
 

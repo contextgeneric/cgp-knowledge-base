@@ -43,7 +43,11 @@ a hand-written `DelegateComponent` impl does not. A context with such an impl th
 check of the component, yet fails at a call. When only scaffolding fails, and the context has no
 `IsProviderFor` impl for the component, the leaf is `[CGP-E128]`
 (`tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`). A context that has
-the `IsProviderFor` impl is left alone, since the delegate is then at fault.
+the `IsProviderFor` impl, for the component or for every key, is left alone, since the delegate is
+then at fault
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs`). The impl of
+another instance of a generic context counts as well, and hides the cause
+(`tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`).
 
 ## Leads
 

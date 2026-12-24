@@ -868,7 +868,7 @@ it stale.
   parameters, and the placeholders that stand for the unknown ones.
 - [typed-resolution/recognizers.md](cargo-cgp/implementation/typed-resolution/recognizers.md) — how a
   component's traits, a blanket trait, a builder step, a dispatch walk, a namespace, and a context
-  are told from lookalikes.
+  are told from lookalikes, and which entries a wiring table has.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
   terminal unmet bound, and the class that a walk gives its diagnostic.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how
