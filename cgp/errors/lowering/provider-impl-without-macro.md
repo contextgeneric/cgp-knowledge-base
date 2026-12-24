@@ -52,13 +52,14 @@ impl, and its implementor list points at nothing the reader can use.
 ## How cargo-cgp presents it
 
 `cargo-cgp` words the `E0277` as `[CGP-E039]`, with the headline
-``the impl of `Greeter` for `GreetHello` is written without `#[cgp_provider]` ``, adds a `help` to add
-`#[cgp_provider]` to the impl or write the provider with `#[cgp_impl]`, and drops the implementor
-list. The tool recognizes it structurally
-(the failing span is the `Self` type of a local impl the user wrote of a CGP provider trait, and no
-`IsProviderFor` impl exists for that struct and component) and drops the check's `E0277` on the same
-provider as its consequence. A check entry that names no parameters for a component that takes some
-has a mistake of its own, which keeps its `[CGP-E060]`. The codes are in the
+``the impl of `Greeter` for `GreetHello` is written without `#[cgp_provider]` ``, adds a `help` to
+add `#[cgp_provider]` to the impl or write the provider with `#[cgp_impl]`, and drops the
+implementor list. The tool recognizes it structurally (the failing span is the `Self` type of a
+local impl the user wrote of a CGP provider trait, and no `IsProviderFor` impl exists for that
+struct and component) and drops the check's `E0277` on the same provider as its consequence. A check
+entry that names no parameters for a component that takes some has a mistake of its own, which keeps
+its `[CGP-E060]`. A check of a provider with arguments, such as `GreetWith<u32>`, stays too, because
+the tool compares the provider's name alone. The codes are in the
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
 ## Resolving it
@@ -87,6 +88,13 @@ declares the provider struct with `new` and keeps `self` for the context.
 - [`lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs):
   the impl written by a `macro_rules!` macro, which the detector does not take; the error falls to
   the `[CGP-E002]` text rewrite over rustc's implementor list (`usability`).
+- [`lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs):
+  the impl for an enum and for a provider of another component, which are `[CGP-E039]`, and for a
+  tuple, `u32`, and an alias, which fall to `[CGP-E002]`, as does an ordinary trait with
+  `IsProviderFor` as its supertrait (`usability`).
+- [`lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs):
+  a provider with a parameter, wired and checked; the check keeps a `[CGP-E002]`, since it names
+  `GreetWith<u32>` (`usability`).
 
 ## Related
 

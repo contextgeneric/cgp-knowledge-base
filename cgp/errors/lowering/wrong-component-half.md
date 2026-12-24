@@ -191,6 +191,17 @@ without the `help:` that adds the generated `__Context__`. A consumer trait give
 of arguments in `#[uses]` keeps it too, since that bound is on the context, not on an inner
 provider.
 
+These impls keep `rustc`'s errors as well, because the tool does not know them as the program's own
+`#[cgp_impl]`:
+
+- **A header that names its context,** as `impl<Context> CanGreet for Context` does. The tool knows
+  a `#[cgp_impl]` by the context parameter that the macro inserts, for a bound as for a header.
+- **A provider that is an alias or is not declared.** Only a struct, an enum, or a union of the
+  program counts
+  ([`consumer_trait_in_provider_impl_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs)).
+- **A header that a `macro_rules!` macro writes**
+  ([`consumer_trait_in_provider_impl_from_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_from_macro.rs)).
+
 ## Resolving it
 
 Name the half the position expects:
@@ -267,6 +278,22 @@ These fixtures pin the class, one group per shape:
   stays, without its help, which adds the generated `__Context__` (`usability`).
 - [`lowering/wrong-component-half/consumer_trait_in_inner_provider_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_inner_provider_impl.rs):
   an inner provider written with the consumer trait in its `#[cgp_impl]` header, under an outer provider that needs a field the context lacks.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs):
+  a consumer trait in the header for an enum, an alias, and an undeclared provider, and in a header
+  that names its context; `[CGP-E032]` for the enum alone, with rustc's burst left on the others
+  (`usability`).
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_from_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_from_macro.rs):
+  the header written by a `macro_rules!` macro; rustc's burst is left (`usability`).
+- [`lowering/wrong-component-half/consumer_trait_in_header_and_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_header_and_bound.rs):
+  a consumer trait in the header and in the `#[use_provider]` bound of one impl; `[CGP-E032]` beside
+  `[CGP-E034]`.
+- [`lowering/wrong-component-half/consumer_trait_in_inner_bound_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_inner_bound_shapes.rs):
+  a consumer trait as the second trait of an inner bound, and in a `where` clause with the context;
+  `[CGP-E034]`, with the `E0107` of three bounds of another shape left (`usability`).
+- [`lowering/wrong-component-half/uses_provider_trait_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/uses_provider_trait_shapes.rs):
+  a provider trait second in `#[uses]`, on a `#[cgp_module]`, and in a bound on `Self`;
+  `[CGP-E037]`, with the `E0107` left for a wrong count and for a header that names its context
+  (`usability`).
 
 ## Related
 

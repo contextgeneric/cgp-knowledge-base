@@ -21,7 +21,9 @@ there keeps rustc's error. An impl without a `#[cgp_impl]` mistake keeps its own
 
 **Three structural conditions select the user's impl and exclude every generated one,** which also
 carries `__Context__`: it has the inserted `__Context__`, its `Self` is a concrete local struct or
-enum, and its header trait reference is a token the user wrote.
+enum, and its header trait reference is a token the user wrote. A header that names its context, as
+`impl<Context> CanGreet for Context` does, lacks the inserted parameter and keeps rustc's errors
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs`).
 
 **A help names each trait with the arguments the program wrote,** so the reader can type it as it
 stands. The detector reads each argument and constraint of the trait reference from its source and
@@ -73,7 +75,10 @@ impl's error (`tests/ui/lowering/provider-impl-without-macro/provider_impl_witho
 checks stay: one that names another provider
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs`),
 and one whose entry has [a mistake of its own](check-tables.md)
-(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`).
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`). A
+check of a provider with arguments stays as well, since the message is compared by the provider's
+name alone
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs`).
 
 ## Tests
 

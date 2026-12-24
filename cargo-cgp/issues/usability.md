@@ -131,7 +131,29 @@ These errors keep the compiler's output because nothing in the tool starts from 
   arguments (`UseDelegate<Missing>`) keep rustc's `E0425`s, whose suggestions of a similarly named
   item or a type parameter do not fit a wiring entry
   (`tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`).
+  `tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`). So do a key that no
+  rule explains (`tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs`), an undeclared
+  provider with arguments or under a header that names its context
+  (`tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`), the entries of a
+  namespace (`tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs`), a type in a
+  tuple of an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), and a
+  trait that is not a consumer trait as a key, or any trait in another place, whose `E0782` suggests
+  `dyn` (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
+- **An overflow beside an undeclared provider:** the tool drops the `E0275` that follows from an
+  entry by the context as the entry writes it. One on `App<u32>` therefore stays beside an entry of
+  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`). When
+  a macro writes the entry for two contexts, the overflow of one of them stays
+  (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`).
+- **A misused `#[cgp_impl]` that names its context, or that a macro writes:** the detectors of
+  `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]` know the impl by the context parameter that the macro
+  inserts. A header such as `impl<Context> CanGreet for Context` lacks it, so rustc's errors
+  on the generated code stay. They stay as well for a provider that is an alias or is not declared,
+  and for a header from a `macro_rules!` macro
+  (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs`,
+  `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_from_macro.rs`,
+  `tests/ui/lowering/wrong-component-half/consumer_trait_in_inner_bound_shapes.rs`,
+  `tests/ui/lowering/wrong-component-half/uses_provider_trait_shapes.rs`).
 - **A provider header whose derived key is another struct:** a component with `name: AreaKey<Shape>`
   leaves the name `AreaCalculatorComponent` free, and the program may give it to a struct of its
   own. A header `impl AreaCalculator<Square>` then reaches that struct. When the struct takes a
@@ -145,7 +167,12 @@ These errors keep the compiler's output because nothing in the tool starts from 
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs`). A provider
   whose `IsProviderFor` impl covers fewer contexts than its provider-trait impl falls to the same
   text rewrite
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs`).
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs`), and so
+  does a provider that is a tuple, a primitive, or an alias
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). For
+  a provider with arguments, the impl is `[CGP-E039]`, and a failing check of it stays beside the
+  report
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs`).
 - **A data operation's tag with a computed index:** the data-call anchor reads a const argument only
   when it is a literal, bare or in braces, since evaluating a constant from inside the emitter could
   report into the diagnostic it is rewriting. A `build_field` set twice through `Index<{ 0 + 1 }>`
@@ -211,6 +238,21 @@ reading of the compiler's state the tool does not have:
 - **A misspelled name in the body of a misused `#[cgp_impl]`:** the `[CGP-E032]` drops the body's
   errors by their spans, so the typo appears only once the header is fixed
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`).
+- **The fix of `[CGP-E070]` on another impl's attribute:** the tool looks for the attribute to edit
+  in the source above the impl. When the impl's own stands inside `cfg_attr`, the search takes the
+  provider attribute of an earlier impl, and the fix names the component there
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`).
+- **The fix of `[CGP-E070]` for a key imported under another name:** a `use` that renames the key
+  counts as an import of it, so the fix names the key by the name that the module lacks
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`).
+- **The key of an `@`-path entry in `[CGP-E043]`:** the message quotes the source at the key, and
+  the macro gives a path key the span of its whole call. The message then reads
+  ``wired for `delegate_components! { … }` ``
+  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`).
+- **A component whose key is private in a dependency:** no path imports the key, and the tool does
+  not say so. The header and a wiring key keep rustc's `E0425`, and a segment of an `@`-path reads
+  as a type that is not declared
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_private.rs`).
 - **A qualified key in a structural code:** `[CGP-E019]` and its neighbours print a key's type by
   its own name, so `std::io::Error` reads `Error`, and only the caret tells it from a local `Error`
   (`tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs`).

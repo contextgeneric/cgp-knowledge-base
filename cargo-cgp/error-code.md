@@ -491,7 +491,8 @@ for `CGP-E060`.
 - **Means:** a plain `impl` implements a provider trait. The trait has `IsProviderFor` as a supertrait,
   and only `#[cgp_provider]` or `#[cgp_impl]` writes the provider's impl of it.
 - **From:** an `E0277` naming `IsProviderFor` on the `Self` of the impl. rustc's implementor list is
-  dropped, and so is a later `E0277` on the same bound, such as the failing check of a context wiring it.
+  dropped, and so is a later `E0277` on the same bound, such as the failing check of a context
+  wiring it, unless the provider takes arguments.
 - **Fix (in the `help`):**
   `` add `#[cgp_provider]` to the impl of `<Trait>`, or write the provider with `#[cgp_impl]` ``.
 - **Class:** [provider impl without the macro](../cgp/errors/lowering/provider-impl-without-macro.md).
@@ -552,8 +553,10 @@ for `CGP-E060`.
 - **Means:** a wiring value names a provider struct nothing declares, often a misspelling.
 - **From:** an `E0425` from name resolution on a value. rustc's suggestion of a similarly named trait is
   dropped, and so is the `E0275` on the requirement the entry leaves unprovable, whatever parameters the
-  component takes.
-- **Left as rustc wrote it:** a provider declared elsewhere but not in scope, as for `CGP-E038`.
+  component takes, on the context as the entry writes it. An overflow on `App<u32>` stays beside an
+  entry of `App<T>`.
+- **Left as rustc wrote it:** a provider declared elsewhere but not in scope, as for `CGP-E038`, and
+  an undeclared provider with arguments, which rustc reports at its name alone.
 - **Fix:** declare the provider or name one that exists. A `help` appears only for a near miss among the
   component's providers, `` a provider of `<Key>` with a similar name exists: `<Provider>` ``.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
@@ -624,20 +627,23 @@ for `CGP-E060`.
   component has another name, or an `E0107` "missing generics" there for a key with parameters. rustc
   suggests nothing for the first, and an argument after the trait's name for the second, which does not
   reach the key.
-- **Fix (a suggestion):** `name the component in the attribute`, which binds the component explicitly
-  in the header's own attribute: `: <Component>` after the provider of `#[cgp_impl(...)]`, as
-  `#[cgp_impl(new UnitArea: AreaComponent)]`, or `(<Component>)` after a provider attribute, as
-  `#[cgp_provider(GreeterComponent)]`. A key with parameters takes the header's arguments in their
-  place, as `#[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]`. A key the module does
-  not import is imported by the same fix, `import the component and name it in the attribute`, with
-  the `use` line of [`CGP-E041`](#cgp-e041-component-not-in-scope). A last part keeps the trait's
-  name unchanged, so an editor offers the fix there. The fix is machine-applicable when the header
-  writes an argument for each of the key's parameters and one path imports a key it imports, and
-  maybe correct otherwise, as for `impl AreaCalculator` under a key `AreaCalculatorComponent<Shape>`,
+- **Fix (a suggestion):** `name the component in the attribute`, which binds the component
+  explicitly in the header's own attribute: `: <Component>` after the provider of
+  `#[cgp_impl(...)]`, as `#[cgp_impl(new UnitArea: AreaComponent)]`, or `(<Component>)` after a
+  provider attribute, as `#[cgp_provider(GreeterComponent)]`. A key with parameters takes the
+  header's arguments in their place, as
+  `#[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]`. A key the module does not import
+  is imported by the same fix, `import the component and name it in the attribute`, with the `use`
+  line of [`CGP-E041`](#cgp-e041-component-not-in-scope). A last part keeps the trait's name
+  unchanged, so an editor offers the fix there. The fix is machine-applicable when the header writes
+  an argument for each of the key's parameters and one path imports a key it imports, and maybe
+  correct otherwise, as for `impl AreaCalculator` under a key `AreaCalculatorComponent<Shape>`,
   which keeps the parameter's name. A module without a place for the `use` line gets the fix with
-  the key written by its path, and an attribute the tool cannot find in the source gets a `help`,
-  `` name the component in the attribute: `<attribute>` ``. For a renamed import beside an import of the component, a `note` explains why rustc calls
-  that import unused.
+  the key written by its path. An attribute that the tool cannot find in the source gets a `help`,
+  `` name the component in the attribute: `<attribute>` ``, unless an earlier impl has a provider
+  attribute, which the fix then
+  [edits by mistake](issues/usability.md#errors-needing-new-classes-or-walks). For a renamed import
+  beside an import of the component, a `note` explains why rustc calls that import unused.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 
 ### `CGP-E071`: getter returns a non-`Copy` field by value

@@ -34,12 +34,19 @@ These points need care:
   `E0425` then stays, and rustc's import suggestion is the fix.
 - **A value leaves its requirement unprovable,** which later overflows. The pass records it beside
   the buffer, and the emitter drops that `E0275` as the entry's consequence, in the consumer form
-  for a call and the `CanUseComponent` form for a check.
+  for a call and the `CanUseComponent` form for a check. The context reads as the entry writes it,
+  so an overflow on `App<u32>` stays beside an entry of `App<T>`
+  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics
   to take it.
 - **A repeat at the same span is dropped,** while a diagnostic outside the entries stays, repeats
   included.
+- **Entries that one macro of the program writes share a place,** so a name in them is read as one
+  entry's. The first entry counts for a key or a value, and the last for a type in a path. The
+  overflow of the other context therefore stays
+  (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`).
 - **`CGP-E041`'s import is a fix an editor applies,** not a `help` note. A check's fix appears in
   Rust Analyzer's menu only on the fix's own spans, and rustc's import sits on the module's first
   `use` line. The suggestion therefore inserts the `use` line there and keeps the name at the caret
@@ -73,7 +80,8 @@ These points need care:
   plain `help`
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). The search
   reads the whole file above the impl. For such an impl, it therefore takes a provider attribute of
-  an earlier impl, or one spelled in a comment, and the fix edits the wrong place.
+  an earlier impl, or one spelled in a comment, and the fix edits the wrong place
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`).
 - **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes in
   one module therefore overlap when they insert the same `use` line, for two headers or keys missing
   one component. `cargo fix` drops a suggestion that overlaps one it applied, so it needs a second
