@@ -12,9 +12,9 @@ error](errors.md#leaves), and a bound that is neither stays `[CGP-E117]`.
 
 The causes `[CGP-E116]` and `[CGP-E117]` are named without the compiler. `ordinary_bound` and
 `assoc_type_mismatch` in `cargo-cgp-bounds` ask their context for
-[each fact](../architecture.md#the-compilers-context): how a bound prints, what an obligation on
-`UseDyn` holds, and what gives the associated type of a dispatched variant, beside those that other
-domains ask too.
+[each fact](../architecture.md#the-compilers-context). This domain alone asks how a bound prints,
+what an obligation on `UseDyn` holds, whether `#[derive_dyn]` generated a trait, and what gives the
+associated type of a dispatched variant.
 
 **An associated type other than a field's `Value` is read by normalizing the projection,** so one
 query covers a `UseType<T>` wiring and a hand-written impl alike. The `abstract type` wording needs
@@ -83,8 +83,8 @@ this document:
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/bound_leaf_shape.rs):
   an ordinary bound's shape over every combination of its facts.
 - [`tests/driver/bound_hints.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/bound_hints.rs):
-  the hint for a `UseDyn` field, and each bound that gets none, over programs that the compiler
-  built.
+  the hint for a `UseDyn` field, each bound that gets none, and the facts behind them, over programs
+  that the compiler built.
 - [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
   an associated type that the compiler cannot normalize.
 - `tests/ui/checks/check-trait-failure/constrained-key/`,
@@ -99,7 +99,7 @@ this document:
 - [`classify/printed_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/printed_bound.rs)
   and
   [`classify/fix/dyn_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/dyn_field.rs):
-  what the compiler answers about a bound's text, and about an obligation on `UseDyn`.
+  what the compiler answers about a bound's text, an obligation on `UseDyn`, and a dyn trait.
 - [`bound_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/bound_leaf_shape.rs):
   the shape decision.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
