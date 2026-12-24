@@ -682,6 +682,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/use_dyn_field_without_deref.rs):
   a `UseDyn` field that holds a `u32`; rustc's headline states `u32: Deref`, over the tree, without
   a help, since the bound's trait is not the generated dyn trait.
+- [`checks/check-trait-failure/providers/check_providers_module_components.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_module_components.rs):
+  `#[check_providers]` over two components whose markers rustc names by their module, since another
+  module declares markers of the same names.
 - [`checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs):
   `#[check_providers]` over the providers a `UseDyn` field may hold, one of which reads a field the
   context lacks; `[CGP-E002]` with the field as its root cause.

@@ -182,6 +182,9 @@ neither shape terminates at any depth, so no limit is high enough.
 - [`wiring/wiring-cycle/use_context_cycle_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_call.rs):
   the same wiring reached by a method call, an `E0275` on `Person: CanGreet` that the tool rewrites
   to the same `[CGP-E020]` with the `help:` naming `UseContext`, the caret on the method name.
+- [`wiring/wiring-cycle/use_context_cycle_call_module_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_call_module_trait.rs):
+  the same call where another module declares a trait of the same name, so the `E0275` is on
+  `Person: greeting::CanGreet`; the tool prints the same `[CGP-E020]`.
 - [`wiring/wiring-cycle/use_context_cycle_check_and_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_check_and_call.rs):
   the same wiring reached by a check and a call; the compiler reports both overflows, and the tool
   prints one `[CGP-E020]` at the check entry, dropping the call's as a repeat of the same mistake.
