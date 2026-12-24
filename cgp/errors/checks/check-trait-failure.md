@@ -514,6 +514,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   own.
 - [`checks/check-trait-failure/field-types/field_type_mismatch_modules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_modules.rs):
   two `Rectangle` contexts in different modules, whose `height` fields have different wrong types, each reported against its own struct.
+- [`checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs):
+  a tuple field, read by `Index<0>`, of another type than the provider requires; the tool says that
+  the `HasField` bound is not satisfied and drops both types (`hidden`).
 - [`checks/check-trait-failure/fields/abstract_field_type_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/abstract_field_type_missing.rs):
   a provider reads a field whose required type goes through an abstract type, on a context that lacks the field.
 - [`checks/check-trait-failure/fields/base_area_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_1.rs):

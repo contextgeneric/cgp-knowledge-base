@@ -24,10 +24,12 @@ payload with an impl of its own that fails deeper keeps `[CGP-E117]`, since impl
 is then not the fix
 (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`). The leaf
 carries the enum when the walk's context is the enum that declares the variant, and the local
-payloads' `help` names it. That `help` needs the payload to be a type of the checked crate, behind
-any `#[fundamental]` wrapper, so that an impl of the trait for it cannot conflict with the blanket
-impl (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs`,
-`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs`).
+payloads' `help` names it. That `help` needs the payload to be a type of the checked crate, also in
+a `#[fundamental]` struct such as `Box`, so that an impl of the trait for it cannot conflict with
+the blanket impl (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs`,
+`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs`). A reference
+to such a type is fundamental too, but the leaf counts it as foreign, so its `help` is wrong
+(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs`).
 
 The hop above an associated type's mismatch says what gives the type. The mismatch is a projection
 that fails directly below a dispatch walk's step, and the kind of dispatch decides the case:

@@ -920,7 +920,8 @@ These codes are the root causes:
   impl. A payload whose own impl fails deeper keeps `CGP-E117`. Several payloads that lack one
   trait read as `` the payloads `<P>` and `<Q>` do not implement `<Trait>` ``.
   **Help,** by the payload:
-  - **A payload of the checked crate,** behind any `#[fundamental]` wrapper such as `Box`:
+  - **A payload of the checked crate,** also in a `#[fundamental]` struct such as `Box`, but not
+    behind a reference, which counts as foreign:
     `` implement `<Trait>` for `<P>`: `#[cgp_auto_dispatch]` implements it for `<Enum>` by calling each variant's payload ``,
     one help naming every such payload.
   - **A foreign payload:**

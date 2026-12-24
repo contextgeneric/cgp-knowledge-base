@@ -227,6 +227,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs):
   a `String` payload without the trait; `[CGP-E130]`, with the help that holds the string in a
   payload struct, since an impl for `String` would conflict with the blanket impl.
+- [`hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs):
+  a `&'static Square` payload without the trait; `[CGP-E130]`, with the help for a foreign type,
+  whose struct does not compile and whose conflict does not exist (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs):
   a payload whose own impl of the trait needs a bound its argument lacks; the leaf stays
   `[CGP-E117]` on the payload, without a help, and loses rustc's `Opaque: Display` (`hidden`).

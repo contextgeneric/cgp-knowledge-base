@@ -31,6 +31,14 @@ Two are `#[cgp_auto_dispatch]` calls:
   `Opaque: Display`
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`).
 
+One is a mismatch that the tool misnames:
+
+- **A tuple field of another type:** a provider requires `HasField<Index<0>, Value = u64>` of a
+  struct whose first field is a `u32`. The field causes read a field that a `Symbol!` names, so the
+  tool takes the requirement for an ordinary bound. It says that `Pair: HasField<Index<0>>` is not
+  satisfied, although it is, and drops both types from rustc's `E0271`
+  (`tests/ui/checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs`).
+
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).
 

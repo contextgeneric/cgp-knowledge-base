@@ -16,6 +16,10 @@ and its `Deref` chain to separate an absent field, a field present without the d
 on one is a missing field
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs`).
 
+A field that an `Index<N>` tag names gets no field leaf at all. Its requirement is an ordinary
+bound, `[CGP-E117]`, also where the field is there with another type
+(`tests/ui/checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs`).
+
 **A read by value needs `Copy`.** A bare owned `#[implicit]` argument reads its field through
 `CopyField<UseContext>`, whose `ValueGetter` impl requires the field's type to be `Copy`. When that
 `Copy` clause is the impl's only failing clause, the `ValueGetter` node states the cause itself,
