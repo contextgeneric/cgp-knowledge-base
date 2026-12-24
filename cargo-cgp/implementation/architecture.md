@@ -114,9 +114,9 @@ the parts above it. These are the top-level modules:
   format, with the memory and the wiring that they share. The wiring lists the stages in order. The
   module also holds their installation on the compiler session, the provider that builds
   [the context of a stage's facts](#the-compilers-context), the providers of what the emitter asks
-  the compiler, and two smaller contexts. `NamePassCx` serves
-  [the pass over name resolution's errors](reshapes/wiring-names.md), and `MessageCx` the
-  [post-processing](post-processing.md) of one diagnostic.
+  the compiler, and `MessageCx`, the context for the [post-processing](post-processing.md) of one
+  diagnostic. The module's `run_after_expansion` runs
+  [the passes over name resolution's errors](reshapes/README.md).
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
   and fills a rustc-free model, without the resolver's walk. For an orphan registration, the module
   holds only the readers of the facts that the decision asks for, since
@@ -296,7 +296,8 @@ forbids storing it. The state therefore splits in two:
 - **`ResolveCache`:** owned, free of compiler lifetimes, and kept on the emitter for the whole
   compilation.
 - **`RustcCx`:** a `Copy` value holding the `TyCtxt` and a borrow of the cache, built per diagnostic
-  inside the closure.
+  inside the closure. The passes after expansion get the `TyCtxt` from the callback, and build one
+  over a cache of their own.
 
 Reusing the cache across closures is sound because one crate's compilation has one `GlobalCtxt`, so
 every entry yields a handle to the same compiler state, and the cache's keys are compiler-free and
@@ -315,13 +316,14 @@ the compiler's own, and each component to a provider that reads the compiler. Su
 the handle through `HasTcx`, which any context with a `tcx` field has, so it does not name
 `RustcCx`.
 
-A question that only one domain asks has its component in that domain's crate. The decision on
-[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations) is the only one that
-asks through such components. The domains' other decisions over facts take a struct or a trait that
-the driver fills. The orphan decision asks for the name of a definition, the bytes of a span, and
-the description of a key from `cargo-cgp-facts`, and for the program's registrations from its own
-crate. Each provider calls a reader that is a function over the compiler's types, and the driver's
-other code calls the readers themselves.
+A question that only one domain asks has its component in that domain's crate. Two decisions ask
+through components: the one on
+[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations), and the one on
+[the shape of an unmet `DelegateComponent`](causes/providers.md#leaves). The domains' other
+decisions over facts take a struct that the driver fills. The orphan decision asks for the name of a
+definition, the bytes of a span, and the description of a key from `cargo-cgp-facts`, and for the
+program's registrations from its own crate. Each provider calls a reader that is a function over the
+compiler's types, and the driver's other code calls the readers themselves.
 
 **A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract
 handle, and the emitter's contexts answer with a `RustcCx` over the handle and the resolver's cache.

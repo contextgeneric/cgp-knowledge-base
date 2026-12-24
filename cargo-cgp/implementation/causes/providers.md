@@ -15,14 +15,19 @@ An unmet `DelegateComponent` needs real judgment, since it depends on who owns t
 | A provider with its own impl, one argument explaining the mismatch | Provider for other arguments (`[CGP-E127]`) |
 | A provider with its own impl, otherwise | Dropped as a routing dead-end |
 
-The choice among these rows runs without the compiler. The driver answers the yes-or-no facts the
-table turns on, such as whether the owner is the context or the key is a path, through the
-`DelegateLeafFacts` trait. `delegate_leaf_shape` in `cargo-cgp-providers` then picks the shape, and
-the driver names it from the compiler's types. The order of the rows is therefore tested
-without a compiler. The driver keeps the reads, since they compare types, scan impls, and run the
-trait solver, and a stand-in that answered those queries would amount to a second solver. The facts
-are methods, not fields, because the finder of the other arguments runs the trait solver, and the
-decision asks for it only on a blanket dead-end.
+The choice among these rows runs without the compiler. `delegate_leaf_shape` in
+`cargo-cgp-providers` picks the shape of an `UnmetLookup`, and asks its context for
+[each fact](../architecture.md#the-compilers-context) that a row turns on:
+
+- whether the key is a path (`CanSplitPath`),
+- whether the lookup is a blanket dead-end (`CanRecognizeBlanketDeadEnd`),
+- which other arguments the provider takes (`CanFindOtherArguments`),
+- whether the lookup reads a table inside the provider above it (`CanRecognizeDispatchLookup`),
+- whether the owner wires some other key (`CanFindOwnerImpl`).
+
+The order of the rows is therefore tested without a compiler, and the driver names the shape from
+the compiler's types. The finder of the other arguments runs the trait solver, so the decision asks
+for it at most once, and only on a blanket dead-end.
 
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type
@@ -101,6 +106,9 @@ this document:
 - [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-providers/tests/providers/delegate_leaf_shape.rs):
   the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
   fact read only on a blanket dead-end.
+- [`tests/driver/unmet_lookups.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unmet_lookups.rs):
+  what the compiler's context answers to the three questions of this domain, over programs that the
+  compiler built.
 - `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 
@@ -111,7 +119,7 @@ this document:
 - [`classify/reportable.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/reportable.rs)
   and
   [`classify/known.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/known.rs):
-  a dead-end, and an obligation known well enough to confirm a fix.
+  a dead-end, a lookup in a provider's table, and an obligation known well enough to confirm a fix.
 - [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers):
-  the causes with their sentences, `help`s, and codes, and in `delegate_leaf_shape.rs` the facts
-  trait and the shape decision.
+  the causes with their sentences, `help`s, and codes. `delegate_leaf_shape.rs` holds the shape
+  decision, and `unmet_lookup.rs` what it asks that no other domain does.

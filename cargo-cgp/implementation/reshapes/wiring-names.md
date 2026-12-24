@@ -15,7 +15,8 @@ can emit a diagnostic that takes the same lock. It then takes the lock again, ch
 candidates are where they were, and rewrites them. Planning reads each name's position back from the
 HIR. A name inside any other larger type, such as a provider's type argument, is not an entry's key
 or value, and stays as rustc wrote it. The session owns the emitter's context, so the pass words a
-name through a context of its own, `NamePassCx`, which has the same [planners](README.md).
+name through [the compiler's context](../architecture.md#the-compilers-context), which has the same
+[planners](README.md).
 
 | Position | Code | Reading |
 | --- | --- | --- |

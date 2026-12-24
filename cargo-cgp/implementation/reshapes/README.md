@@ -90,6 +90,8 @@ Three passes run after name resolution rather than as stages, because they need 
 [a suggestion naming a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers),
 and
 [the help on a misspelled `#[use_type]` import](undeclared-requirements.md#misspelled-imports).
+`run_after_expansion` builds one [`RustcCx`](../architecture.md#the-compilers-context) and runs all
+three.
 
 ## Tests
 
