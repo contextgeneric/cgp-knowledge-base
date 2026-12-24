@@ -108,10 +108,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   a tuple struct keeps rustc's `E0277`, whose labels list the `Index<0>` and `Index<1>` tags the
   struct implements; the same tag reached through a check is a missing field with an `Index<0>` help
   (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct.rs`).
-- **An unconstrained parameter the structural codes do not word:** a per-entry lifetime the provider
-  uses, a blanket entry keyed by its own parameter, and a `#[default_impl]` of a generic provider
-  struct at a path key or with a second parameter keep rustc's `E0207`s, whose suggestions (adding
-  the parameter to the context, or removing it) do not compile
+- **An unconstrained parameter the structural codes do not word:** a lifetime of a context's entry
+  that the provider uses, a blanket entry keyed by its own parameter, and a `#[default_impl]` of a
+  generic provider struct at a path key or with a second parameter keep rustc's `E0207`s, whose
+  suggestions (adding the parameter to the context, or removing it) do not compile
   (`tests/ui/wiring/unconstrained-generic/entry_lifetime_not_in_key.rs`,
   `tests/ui/wiring/unconstrained-generic/entry_generic_blanket_key.rs`,
   `tests/ui/wiring/unconstrained-generic/default_impl_unregistrable_provider_struct.rs`).
@@ -218,13 +218,20 @@ reading of the compiler's state the tool does not have:
   the `[CGP-E018]` of a `#[default_impl]`, which the program does not have. The entry lowers to an
   impl of the same shape, and the detector of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
   fix is to remove `<T>` from the entry
-  (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
+  (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`). For a redirect, the
+  message also names the generated `RedirectLookup` as the provider
+  (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`).
 - **A const parameter of a registered provider struct:** the `[CGP-E018]` of `ShowPadded<N>` asks
   for its impl without `N`, which cannot be written. The detector looks for type parameters alone in
   the provider, so it takes `N` as unused there. The fix is to register one value, such as
   `ShowPadded<8>` (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`). The
   `[CGP-E019]` of an entry asks for a concrete type in place of a const parameter, where a value
   belongs (`tests/ui/wiring/unconstrained-generic/entry_generic_kinds.rs`).
+- **A lifetime parameter of a registered provider struct:** the `[CGP-E018]` of `ShowRef<'a>` asks
+  for its impl without `'a`, for the same reason as with a const parameter. The fix is to register
+  one lifetime, such as `ShowRef<'static>`. A `cgp_namespace!` entry whose provider alone uses its
+  lifetime gets this message too
+  (`tests/ui/wiring/unconstrained-generic/default_impl_lifetime_parameter.rs`).
 - **A bound on the entry itself:** a hand-written entry whose bound asks for its own `Delegate`
   keeps rustc's `E0207`, since the tool counts a bound that rustc leaves out
   (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).

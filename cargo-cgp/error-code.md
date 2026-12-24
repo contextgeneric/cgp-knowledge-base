@@ -221,8 +221,8 @@ for `CGP-E060`.
   `` write `<T>` in the key where the type the loop covers goes ``.
 - **`CGP-E018`: a `#[default_impl]` on a generic provider impl.**
   `` [CGP-E018] `#[default_impl]` cannot register `<Provider>` for `<key>`, because the provider's impl is generic over `<T>` ``,
-  from an `E0207`, for a provider generic over a type or a const, or written in the explicit-context
-  form. **Help:**
+  from an `E0207`, for a provider generic over a type, a const, or a lifetime, or written in the
+  explicit-context form. **Help:**
   `` write `<Provider>`'s impl for `<key>` alone, in the concise `#[cgp_impl]` form without `<T>` ``. A
   provider struct generic over the parameter (`#[cgp_impl(ShowWith<T>)]`) with a type as key gets
   `` write the impl for `<key>` alone, as `#[cgp_impl(<Provider at key>)]` with `<key>` in place of `<T>` ``.

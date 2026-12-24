@@ -26,9 +26,15 @@ These corners need care:
   An `E0207` comes before any type was printed with trimmed paths. The first such print records
   itself on the diagnostic context, whose lock the emitter holds. The name drops a qualifier, so a
   key written `std::io::Error` reads `Error` in these messages.
-- **`CGP-E018` counts type parameters alone,** so a const parameter of the provider struct reads as
-  unused (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`). `CGP-E019`
-  counts both.
+- **`CGP-E018` counts type parameters alone,** so a const parameter or a lifetime of the provider
+  struct reads as unused
+  (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`,
+  `tests/ui/wiring/unconstrained-generic/default_impl_lifetime_parameter.rs`). `CGP-E019` counts
+  type and const parameters, and leaves an entry's lifetime to rustc.
+- **`CGP-E018` takes a redirect for a provider** when a namespace entry never uses its parameter
+  (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`). `CGP-E019` tells
+  the two apart, and leaves the lifetimes out of the provider that it names
+  (`tests/ui/wiring/unconstrained-generic/entry_provider_lifetime.rs`).
 - **`CGP-E019` counts a bound on the entry's own impl,** which rustc does not. A parameter that only
   such a bound names keeps rustc's error
   (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).

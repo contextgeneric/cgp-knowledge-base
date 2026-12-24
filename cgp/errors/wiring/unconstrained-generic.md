@@ -88,7 +88,8 @@ entry forwards to. In a `for` loop whose key binds its key variable, the table's
 provider variable of an entry that uses it, so the entry's own parameter is named alone. Around an
 entry with a fixed provider, nothing binds the provider variable, and the headline names both. One
 entry gets the wrong code: a `cgp_namespace!` entry that never uses its parameter reads as the
-`[CGP-E018]` of a `#[default_impl]`, below, which the program does not have. The fix is still to
+`[CGP-E018]` of a `#[default_impl]`, below, which the program does not have. When the entry is a
+redirect, that message names the generated `RedirectLookup` as the provider. The fix is still to
 remove the parameter from the entry.
 
 The `for` loop and the `#[default_impl]` shapes are rewritten too. A loop whose key does not use its
@@ -111,9 +112,15 @@ as a provider struct that does not use its parameter, so the `[CGP-E018]` asks f
 impl without `N`. The fix is to register one value, such as `ShowPadded<8>`. The `[CGP-E019]` of an
 entry finds the parameter, and its help asks for a concrete type where a value belongs.
 
-Some shapes keep rustc's errors, and with them suggestions that do not compile. A per-entry lifetime
-that only the provider uses (`<'a> GreeterComponent: GreetRef<'a>`) is unconstrained because the
-entry's `Delegate` names it, but `[CGP-E019]` lists only type and const parameters. A blanket entry
+A lifetime parameter gets the same wrong help. The `[CGP-E018]` of `#[cgp_impl(ShowRef<'a>)]` over
+`impl<'a>` asks for `ShowRef<'a>`'s impl without `'a`, where the fix is to register one lifetime,
+such as `ShowRef<'static>`. A `cgp_namespace!` entry whose provider alone uses its lifetime reads as
+this `[CGP-E018]` too.
+
+Some shapes keep rustc's errors, and with them suggestions that do not compile. In a context's
+wiring, a per-entry lifetime that only the provider uses (`<'a> GreeterComponent: GreetRef<'a>`) is
+unconstrained because the entry's `Delegate` names it, but `[CGP-E019]` lists only type and const
+parameters. A blanket entry
 keyed by its own parameter (`<T, U> T: Wrap<U>`) has no key `[CGP-E019]` can name. And a
 `#[default_impl]` of a provider struct generic over the parameter is beyond `[CGP-E018]`'s fix when
 its key is a path, which gives no type to put in the parameter's place, or when the struct names a
@@ -180,6 +187,9 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
 - [`wiring/unconstrained-generic/default_impl_const_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs):
   a provider struct generic over a const parameter, whose `[CGP-E018]` has the wrong help
   (`usability`).
+- [`wiring/unconstrained-generic/default_impl_lifetime_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_lifetime_parameter.rs):
+  a lifetime that only the provider names, in a `#[default_impl]` and in a `cgp_namespace!` entry,
+  whose `[CGP-E018]`s have the wrong help (`usability`).
 - [`wiring/unconstrained-generic/entry_generic_kinds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_kinds.rs):
   a const parameter, a type as the key, and a parameter that is the provider itself, in a context
   and in a namespace; each is one `[CGP-E019]`.
@@ -189,6 +199,13 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
 - [`wiring/unconstrained-generic/entry_generic_redirect.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_redirect.rs):
   a per-entry generic only a `=>` redirect uses; the `.cgp.stderr` pins the `[CGP-E019]` whose help
   points at where the entry uses it, without naming the generated `RedirectLookup`.
+- [`wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs):
+  two redirects in a `cgp_namespace!` body; the one that never uses its parameter pins a
+  `[CGP-E018]` that names `RedirectLookup` (`usability`), and the one whose path uses it a
+  `[CGP-E019]`.
+- [`wiring/unconstrained-generic/entry_provider_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_provider_lifetime.rs):
+  a per-entry generic beside lifetimes; the `[CGP-E019]` names the context with its lifetime, and
+  the provider given as `Named<'static, T>` as `Named<'_, T>`.
 - [`wiring/unconstrained-generic/entry_generic_qualified_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs):
   a key written `std::io::Error` beside a local `Error`; the `[CGP-E019]` reads `Error`, and the caret
   on the entry says which.
