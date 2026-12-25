@@ -283,7 +283,7 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
   each hop as a rustc-free `DepNode`, and list types resugared.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
   the compiler readers and solver helpers more than one stage uses. It decides no resolution, so the
-  stages and the class detectors in
+  resolver's other modules and the readers in
   [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect)
   import it and it imports none of them. `query/cgp_item/` holds the structural trait recognition,
   and `impl_match.rs` the one impl match. The rest are the solver queries the walk and the

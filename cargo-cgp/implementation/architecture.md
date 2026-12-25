@@ -117,18 +117,19 @@ the parts above it. These are the top-level modules:
   the compiler, and `MessageCx`, the context for the [post-processing](post-processing.md) of one
   diagnostic. The module's `run_after_expansion` runs
   [the passes over name resolution's errors](reshapes/README.md).
-- **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
-  and fills a rustc-free model, without the resolver's walk. For a class whose [decision is in its
-  domain's crate](#the-domain-crates), the module holds only the readers of the facts that the
-  decision asks for.
-- **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
+- **`detect`:** the readers of the facts that the decisions on each class of mistake ask for,
+  without the resolver's walk. The decisions are in [the crate of the class's
+  domain](#the-domain-crates).
+- **`resolve`:** the typed resolver, and the `query` layer that the readers in `detect` share with
+  it.
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
 
 The emitter asks what it needs to know of the crate, of a check entry, and of a diagnostic's root
 causes through CGP components of its own: `CanReadCrateFacts`, `CanPreferCheckEntry`, and
-`CanResolveDiagnostic`. A test can therefore answer them without a compiler. Only the stages, the
-resolver's step, and the passes after expansion call `detect` and `resolve` by name.
+`CanResolveDiagnostic`. A test can therefore answer them without a compiler. Only `emitter_context`
+names the readers in `detect`. It names `resolve` too, as the resolver's step and the passes after
+expansion do.
 
 Inside `resolve`, a module imports only modules earlier in this order:
 
@@ -143,8 +144,8 @@ Inside `resolve`, a module imports only modules earlier in this order:
 8. `overflow`: the `E0275` analysis.
 9. `anchors`: the ordered list of anchors `resolve` tries.
 
-The detectors import the `query` layer and one another, never the rest of the resolver, so a
-detector cannot depend on the walk. No test in the repository enforces these orders, so a reviewer
+The readers in `detect` import the `query` layer and one another, never the rest of the resolver, so
+none of them can depend on the walk. No test in the repository enforces these orders, so a reviewer
 must check a new import against them.
 
 ## The rustc-free crates
@@ -152,8 +153,8 @@ must check a new import against them.
 The text, the model, and the domain crates hold the driver's logic apart from the compiler, so that
 it can be tested without one. They link no compiler internals, so they build and their tests run on
 any toolchain. A unit test words a hand-built failure, without cargo or a `cargo-cgp` process. The
-driver calls the crates from its emitter, its detectors, and its resolver, and they depend on
-neither executable. Move logic out of the driver when a plain-data boundary allows it:
+driver calls the crates from its emitter, its readers, and its resolver, and they depend on neither
+executable. Move logic out of the driver when a plain-data boundary allows it:
 
 - **A [text crate](#the-text-crates)** takes a subject of its own over text.
 - **A [model crate](#the-model-crates)** takes what several causes or classes share, or what a
@@ -357,7 +358,8 @@ diagnostic and a list of facts of its own. The stage of [two check tables that s
 name](reshapes/check-tables.md) builds none, since its error comes from name resolution. It asks the
 emitter's context which macro wrote a definition, which the span alone answers.
 
-A step that never reads the cache, such as a detector, takes the `TyCtxt` alone.
+A step that never reads the cache, such as the search for names that two types share, takes the
+`TyCtxt` alone.
 
 ## Comparison with Clippy
 
