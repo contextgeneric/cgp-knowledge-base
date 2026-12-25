@@ -136,8 +136,8 @@ Inside `resolve`, a module imports only modules earlier in this order:
 1. `query`, `cache`, and `ctx`: the compiler readers and solver helpers, the cache, and `RustcCx`.
 2. `data`: the extensible-data traits and the partial-value reader.
 3. `label`: the structured node for each obligation.
-4. `classify`: the order in which the decisions on a leaf are tried, those decisions that no
-   [domain's crate](#the-domain-crates) makes, and what the others ask of the compiler.
+4. `classify`: the order in which [the cases](causes/README.md#the-order-of-the-cases) of the
+   [domains](#the-domain-crates) are asked, and what the domains' decisions ask of the compiler.
 5. `walk`: the descent to the leaves, and the readers of what it alone asks of the compiler.
 6. `call_site`: the anchors that re-read a failing call.
 7. `anchor`: the span-matching anchors.
@@ -225,6 +225,7 @@ the endless lookup, which is one subject of its own:
 | [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage) | The component of a stage, the traits by which one reads a diagnostic, edits the buffer, and asks for its facts, the `Reshape` that it returns, and the impls that let `FirstTake` run a list of stages | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor: the state of each field or variant, the component that reads them from its type, and its name in words | [Extensible data](causes/data.md) |
 | [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
+| [`cargo-cgp-leaf-case`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case) | The component of one case of the leaf classifier, and the impls that let `FirstTake` ask a list of cases | [Root causes](causes/README.md#the-order-of-the-cases) |
 | [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph) | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow) | Why a wiring lookup never resolves, with its header and its `help` | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
 
@@ -251,8 +252,8 @@ links the compiler. Three domains of causes depend on another: `cargo-cgp-provid
 `cargo-cgp-dispatch` on `cargo-cgp-bounds`. They follow the form of the text crates.
 
 **A [domain of causes](causes/README.md#the-domains)** holds its causes as plain structs with an
-enum over them, the providers that word and help with them, their codes, and the domain's decisions
-over facts. None names the enum `Leaf`, which holds the causes of every domain:
+enum over them, the providers that word and help with them, their codes, the domain's decisions over
+facts, and its [cases](causes/README.md#the-order-of-the-cases) of the leaf classifier. None names the enum `Leaf`, which holds the causes of every domain:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |

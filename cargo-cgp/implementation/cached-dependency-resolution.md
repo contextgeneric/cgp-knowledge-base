@@ -102,11 +102,12 @@ modules differ (`tests/ui/checks/check-trait-failure/resolution/same_name_compon
 of the type's name could not be the identity for that reason. A collision is not impossible, but it
 would produce a wrong message on an already-failing build, a risk rustc accepts for its own caches.
 
-**The root context is an input because rendering depends on it.** `label_for` and `classify_leaf`
-compare a node's `Self` against the context: an unmet `DelegateComponent` is a missing wiring only
-when its owner is that context. So the same obligation under another context renders differently and
-must miss. A consumer obligation on another context is re-rooted there, which keys it identically to
-that context's own walk, so the two share an entry
+**The root context is an input because rendering depends on it.** The label of a hop and [the cases
+of the leaf classifier](causes/README.md#the-order-of-the-cases) compare a node's `Self` against the
+context: an unmet `DelegateComponent` is a missing wiring only when its owner is that context. So
+the same obligation under another context renders differently and must miss. A consumer obligation
+on another context is re-rooted there, which keys it identically to that context's own walk, so the
+two share an entry
 (`tests/ui/checks/check-trait-failure/resolution/cross_context_node_key.rs`).
 
 **The parameter environment is not in the key, which holds only while the walk's environment stays

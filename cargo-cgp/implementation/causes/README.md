@@ -28,16 +28,17 @@ their `help`s:
 
 ## The leaf shapes
 
-`classify_leaf` turns a terminal obligation into the rustc-free `Leaf` the emitter words, or drops
-it. Most shapes are the plain cause they look like: an unmet `HasField` is the field leaf, and an
-ordinary bound on a foreign type is itself the cause.
+The leaf classifier turns a terminal obligation into the rustc-free `Leaf` the emitter words, or
+drops it. Most shapes are the plain cause they look like: an unmet `HasField` is the field leaf, and
+an ordinary bound on a foreign type is itself the cause. [The order of the
+cases](#the-order-of-the-cases) says how it chooses among them.
 
 Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
 domain in the table above has a [crate](../architecture.md#the-domain-crates) of such structs. The
 crate also has an enum of its own causes, such as `WiringLeaf`, whose variants have the same names,
 so it widens into `Leaf`. No domain's crate names `Leaf`. A decision that ends in the causes of two
 domains, as [the one on an unmet lookup](providers.md#leaves) does, gives the abstract leaf of its
-context. `classify_leaf` holds the order in which the domains' decisions are asked.
+context.
 
 **Each question about a cause is a component, with a provider for the cause's struct.** Each
 component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a
@@ -67,6 +68,43 @@ cause keeps its facts in one field. The table names that field for `ResetField`,
 The compiler accepts `LeaveUnchanged` for a kind that has such a field. The author of a new kind has
 to say whether it has one: the tests over every kind fail until it joins the leaves with facts, in
 `clear_fix.rs`, or those without, in `leaf_operations.rs`.
+
+## The order of the cases
+
+**Each kind of cause that the classifier can name is a case, and the first case that claims an
+obligation decides it.** A case is a provider of the component `CanClassifyLeafCase`, in the crate
+of its domain. `None` leaves the obligation to the next case, `Claim::Take` holds the cause, and
+`Claim::Drop` says that the obligation is no cause, which ends the search as well. The wiring of
+`RustcCx` lists the cases for `FirstTake`, so the list is the order. An obligation can fail for its
+trait, or for an associated type alone, which the cases call a mismatch:
+
+| Case | Takes |
+| --- | --- |
+| `ClassifyUnknownField` | an update of a field that the struct lacks |
+| `ClassifyDataBound` | the state of a builder or an extractor, a variant, or a missing derive |
+| `ClassifyCopiedField` | a mismatch on the getter that reads a field by value |
+| `ClassifyAssocType` | any other mismatch, except on `HasField` |
+| `ClassifyUnmetLookup` | a lookup in a wiring table |
+| `ClassifyNamespaceLookup` | a lookup in a namespace |
+| `ClassifyUnsetField` | a read of a field that a builder does not hold |
+| `ClassifyField` | a requirement on a field that its tag names, with a mismatch too |
+| `ClassifyPayload` | a dispatched payload without the trait |
+| `ClassifySource` | a source error without an error kind |
+| `ClassifyOrdinaryBound` | anything else |
+
+Some obligations fit two cases, so these places in the order are fixed:
+
+- **A mismatch that a domain words comes before `ClassifyAssocType`:** the state of a field that is
+  updated, the payload of a variant, and the type of a field that is read by value.
+- **A mismatch comes before the reasons why a trait is not met.** The trait is met there. A payload
+  that is a dispatched enum itself has no impl of its own, for example, so `ClassifyPayload` would
+  say that it lacks the trait.
+- **A lookup in a table comes before one in a namespace.** CGP's `DelegateComponent` has the form of
+  a namespace. A [dead-end](providers.md#leaves) is therefore dropped, and not passed on.
+- **A field that is not set comes before one that is missing.** The struct declares it.
+
+`ClassifyAssocType` and `ClassifyUnmetLookup` are the only cases that drop an obligation. A mismatch
+on a field by its position, whose tag spells no name, goes on to `ClassifyOrdinaryBound`.
 
 ## Labels
 
@@ -167,6 +205,11 @@ this document:
 - [`leaf_operations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/leaf_operations.rs):
   each question over every kind of cause: the kinds that an operation leaves alone, the kinds that
   answer yes, and the facts that a merge of two routes keeps.
+- [`tests/driver/leaf_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaf_order.rs):
+  the obligations that two cases would each take. The tests of each domain's causes beside it hold
+  the other neighbours.
+- [`cargo-cgp-leaf-case/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case/tests):
+  the first claim of a list decides, over cases of the test's own.
 - [`domain_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/domain_leaves.rs):
   the domains' enums, which together hold every variant of `Leaf`.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
@@ -187,10 +230,13 @@ this document:
   `Leaf`, the one enum over the causes of every domain, and the model of a whole failure.
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
   the components over a cause, the providers that several kinds share, and the merging of `help`s.
+- [`cargo-cgp-leaf-case`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case):
+  the component of a case, and the impls that let `FirstTake` ask a list of cases. The cases are in
+  `leaf_cases.rs` of each domain's crate.
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
   the table that wires the domains' providers.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
-  the leaf classifiers, and in `fix/` the finders of what a `help` names; `leaf.rs` tries them in
-  order, and `fact_wiring.rs` wires what a domain's decision asks of the compiler.
+  what the compiler answers to the domains' decisions, and in `fix/` the finders of what a `help`
+  names; `leaf.rs` lists the cases in their order, and `fact_wiring.rs` wires the answers.
 - [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
   each hop, and the list resugaring.

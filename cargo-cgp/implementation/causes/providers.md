@@ -31,9 +31,9 @@ the trait solver, so the decision asks for it at most once, and only on a blanke
 
 **`unmet_lookup_cause` names the cause that a shape is.** The causes of the first two rows come from
 [the crate of missing wiring](wiring.md#leaves), and those of the others from this domain. The
-function gives the context's own leaf, since the causes of two domains fit no enum of one. A
-[mismatch on the `Delegate` of an entry](bounds.md#leaves) asks only whether the lookup is a
-dead-end, through `CanRecognizeDeadEndLookup` of `cargo-cgp-facts`.
+function gives the context's own leaf, since the causes of two domains fit no enum of one, or drops
+the lookup as a dead-end. A [mismatch on the `Delegate` of an entry](bounds.md#leaves) asks only
+whether the lookup is a dead-end, through `CanRecognizeDeadEndLookup` of `cargo-cgp-facts`.
 
 **An obligation is read as a place for a provider only when every type in it is known.** The
 decisions on the other arguments, and on [the fixes](#helps) for a type that is no provider, start
