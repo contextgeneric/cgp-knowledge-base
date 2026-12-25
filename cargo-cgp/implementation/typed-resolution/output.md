@@ -131,8 +131,8 @@ from the kind of leaf.
 The emitter maps the rustc code to a rustc-free `DiagKind` (`E0271` a projection mismatch, `E0599` a
 use-site method, anything else a plain check) and calls `plan_resolved`, which returns the displayed
 header (or `None` to keep rustc's), the class header, the `help`s, and an unrendered note. A
-resolution anchored at the call plans as a use-site failure whatever its code, except an `E0271`, so
-its class is the trait the call needs.
+resolution anchored at the call, or at a forwarding entry, plans as a use-site failure whatever its
+code, except an `E0271`, so its class is the trait that the call or the entry needs.
 
 `transform_resolved` then edits rustc's `DiagInner`. With a header it replaces the main message and
 collapses the span to the primary caret, since the original labels restate the replaced message. In
