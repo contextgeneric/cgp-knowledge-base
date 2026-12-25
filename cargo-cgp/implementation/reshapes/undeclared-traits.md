@@ -72,7 +72,7 @@ The fixtures cited here are under
 - [`cargo-cgp-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits/tests):
   each mistake's wording, and when its report has a `help`. The decisions run over a program given
   as lists, and the stages over a diagnostic of the test's own.
-- [`tests/driver/undeclared_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/undeclared_traits.rs):
+- [`cargo-cgp-rustc-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-traits/tests):
   what the compiler answers about the receiver and the arguments of a call and about a trait.
 - [`cargo-cgp-rustc-bodies/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies/tests)
   and [`cargo-cgp-rustc-method-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits/tests):
@@ -85,6 +85,6 @@ The fixtures cited here are under
 
 - [`cargo-cgp-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits):
   the classes, their wording, their codes, the decisions, and the stages.
-- [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs):
-  the readers that answer the decisions' facts, apart from those of
-  [the reader crates](../architecture.md#the-reader-crates), such as `cargo-cgp-rustc-bodies`.
+- [`cargo-cgp-rustc-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-traits):
+  the readers that answer the facts of these decisions alone. Those that other decisions ask too are
+  in other [reader crates](../architecture.md#the-reader-crates), such as `cargo-cgp-rustc-bodies`.

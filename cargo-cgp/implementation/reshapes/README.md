@@ -104,6 +104,9 @@ three.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
   wording of each class, in the tests of its domain's crate, without a compiler. So are the stages
   with their decisions.
+- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
+  what the compiler answers to the decisions of each class, in the tests of the crate that reads for
+  its domain.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the plan of a class beside a fix, over a class of the test's own.
 
@@ -122,8 +125,10 @@ three.
   the list of the stages.
 - [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim):
   `Claim` and `FirstTake`.
+- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
+  the readers that answer the facts of the stages' decisions, in a crate for each class's domain.
 - [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect):
-  the readers that answer the facts of the stages' decisions.
+  those of the wiring names and the undeclared requirements.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
   the models and their wording, in the crate of each class's domain, and the stages with their
   decisions.

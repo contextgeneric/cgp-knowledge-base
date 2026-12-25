@@ -41,7 +41,7 @@ The fixtures cited here are under
 - [`cargo-cgp-rejected-derives/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives/tests):
   the message of the derive's own error, in both of its shapes. The decision on the rejected enums
   runs over a program given as a list, and the stage over a diagnostic of the test's own.
-- [`tests/driver/local_enums.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/local_enums.rs):
+- [`cargo-cgp-rustc-rejected-derives/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-rejected-derives/tests):
   the enums that a program declares, with the places of their variants, also of those whose names a
   macro takes.
 - [`rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/rejected_derive.rs):
@@ -50,7 +50,7 @@ The fixtures cited here are under
 
 ## Source
 
-- [`detect/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/rejected_derive.rs):
+- [`cargo-cgp-rustc-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-rejected-derives):
   the reader that lists the program's enums.
 - [`emitter/stage/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/rejected_derive.rs):
   the drop, which reads the resolver's causes.

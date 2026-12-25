@@ -99,8 +99,9 @@ A call can also take the lock without reporting an error:
   which emits a diagnostic whenever a `TyCtxt` is in scope. The panic then names the lock and not
   the bug. An assertion in a compiler accessor is enough: `GenericArgs::type_at` raises `bug!` when
   the argument at its index is a region. A provider trait takes its component's lifetime parameters
-  ahead of the context, so the resolver and the readers in `detect` take the context as the first
-  type argument after `Self`, never by raw position ([the labels' rule](causes/README.md#labels);
+  ahead of the context, so the resolver and the readers for the classes take the context as the
+  first type argument after `Self`, never by raw position
+  ([the labels' rule](causes/README.md#labels);
   `tests/ui/checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs`).
   `AdtDef::non_enum_variant` asserts that the type is a struct or a union, so a reader has to check

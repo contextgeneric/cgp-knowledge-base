@@ -124,7 +124,7 @@ The fixtures cited here are under
 - [`cargo-cgp-body-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes/tests):
   each mistake's wording, when a log field's report has a `help`, and the rustc phrasings. The
   decisions run over programs given as lists, and the stages over a diagnostic of the test's own.
-- [`cargo-cgp-driver/tests/driver/body_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/body_mistakes.rs):
+- [`cargo-cgp-rustc-body-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-body-mistakes/tests):
   the `?`s, the calls, the log fields, and the types that the readers find, on the compiler.
 - `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the mistakes,
   end to end.
@@ -132,7 +132,7 @@ The fixtures cited here are under
 
 ## Source
 
-- [`detect/body_mistake.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/body_mistake.rs):
+- [`cargo-cgp-rustc-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-body-mistakes):
   the readers that answer the decisions' facts.
 - [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies)
   and [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs):

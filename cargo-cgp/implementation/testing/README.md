@@ -53,7 +53,9 @@ cases that are easy to get wrong. New argument handling should arrive with a tes
 - **`with_resolved_tcx`** compiles up to the end of name resolution, for code that reads a program
   with a type error, such as a failing call.
 - **`with_expanded_tcx`** compiles as far, for code that asks about a name that does not resolve.
-- **`place_of`** finds the place of a text in a program, for code that reads a caret.
+- **`place_of`** finds the place of a text in a program, for code that reads a caret, and
+  **`last_place_of`** that of a text that stands several times. **`definition_of`** finds a
+  definition by its path.
 
 **A source of any of these compilations can use `cgp`,** which the crate has cargo build. It passes
 the `.rmeta` of each library on to the compiler, because the `.rlib` beside it holds only a stub of
@@ -89,8 +91,8 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   compiler's types but no compilation ([The driver](../driver/program.md#tests), and each document
   of [the emitter](../emitter/README.md)). Other modules do compile. `run.rs` runs the driver's
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
-  human-readable one. A module on a fact, such as `conflicts.rs`, asks the compiler's context about
-  a program that `with_tcx` built, and `wiring_names.rs` and `trait_misuse.rs` one that
+  human-readable one. A module on a fact asks the compiler's context about a program,
+  `undeclared_requirements.rs` about one that `with_tcx` built and `wiring_names.rs` about one that
   `with_expanded_tcx` built. A module on causes, such as `data_causes.rs`, classifies an unmet
   obligation over such a program. Each uses the helper in `causes.rs`, which builds the obligation
   from the names of its trait and types.
@@ -107,8 +109,10 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
   failed check each fail the test. `with_expanded_tcx`: that a check runs beside a name that does
   not resolve, and that a source with a syntax error fails the test. `with_resolved_tcx`: that a
-  check runs beside a type error, and that an unknown name fails the test. `place_of`: that a place
-  holds its text, and that a text that stands twice fails the test.
+  check runs beside a type error, and that an unknown name fails the test. `place_of` and
+  `last_place_of`: that a place holds its text, and that a text that stands twice fails the test of
+  the first. `definition_of`: that the whole path tells a definition from another of its name, and
+  that an unknown path fails the test.
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
   each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
@@ -142,5 +146,5 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 ## Source
 
 - [`cargo-cgp-rustc-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing):
-  `with_source`, `with_tcx`, `with_subject`, `with_resolved_tcx`, `with_expanded_tcx`, and
-  `place_of`.
+  `with_source`, `with_tcx`, `with_subject`, `with_resolved_tcx`, `with_expanded_tcx`, `place_of`,
+  `last_place_of`, and `definition_of`.

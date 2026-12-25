@@ -1,8 +1,8 @@
 # Recognizing CGP's items
 
 The [reader crates](../architecture.md#the-reader-crates) tell CGP's traits and types from
-lookalikes by their shape, or by the crate that defines them, for the resolver and the readers in
-`detect`. A name alone never decides.
+lookalikes by their shape, or by the crate that defines them, for the resolver and the readers for
+each class of mistake. A name alone never decides.
 
 **An item that CGP's own crates define is matched by its name and its crate.** `DelegateComponent`,
 `HasField`, and the others are found this way, so a same-named trait elsewhere does not count. The

@@ -60,13 +60,13 @@ The fixtures cited here are under
 - [`cargo-cgp-dispatch-overlaps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps/tests):
   the wording for each kind of type. The decision runs over programs given as lists, and the stage
   over a diagnostic of the test's own.
-- [`cargo-cgp-driver/tests/driver/dispatch_overlaps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_overlaps.rs):
+- [`cargo-cgp-rustc-dispatch-overlaps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-overlaps/tests):
   which impls have a bound on a walk, on the compiler.
 - `tests/ui/wiring/conflicting-wiring/`: the `auto_dispatch` fixtures.
 
 ## Source
 
-- [`detect/auto_dispatch_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/auto_dispatch_overlap.rs):
+- [`cargo-cgp-rustc-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-overlaps):
   the provider of the fact on an impl's bounds.
 - [`cargo-cgp-rustc-dispatch-walks`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-walks):
   the reader of those bounds, and what makes a trait a walk.

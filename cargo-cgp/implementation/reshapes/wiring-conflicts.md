@@ -136,17 +136,18 @@ The fixtures cited here are under
   path, and how a namespace reads, over types that the compiler built.
 - [`cargo-cgp-rustc-wiring-entries/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries/tests):
   what an entry maps its key to, and what the join of a namespace maps one key to.
-- [`tests/driver/conflicts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/conflicts.rs):
-  which impls share a place, how a namespace reads, and which of two keys covers the other.
+- [`cargo-cgp-rustc-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-conflicts/tests):
+  how a namespace reads, which of two keys covers the other, which orphan registrations a program
+  has, and which construct or macro wrote one.
+- [`cargo-cgp-rustc-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impls/tests):
+  which impls share a place, and in which order.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
   `tests/ui/wiring/orphan-rule/`: the classes, end to end.
 - `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.
 
 ## Source
 
-- [`detect/conflict.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/conflict.rs)
-  and
-  [`detect/orphan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/orphan.rs):
+- [`cargo-cgp-rustc-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-conflicts):
   the readers of the facts that the decisions on a conflict and on an orphan registration ask for.
 - [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
   `WiringKey`, the key that a conflict names.

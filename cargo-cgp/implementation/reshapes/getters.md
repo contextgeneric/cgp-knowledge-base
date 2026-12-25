@@ -53,13 +53,13 @@ The fixtures cited here are under
 - [`cargo-cgp-getters/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters/tests):
   the wording, and the rustc phrasing of an unmet `Copy` bound. The decision runs over a program
   given as lists, and the stage over a diagnostic of the test's own.
-- [`tests/driver/getter_copies.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/getter_copies.rs):
+- [`cargo-cgp-rustc-getters/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-getters/tests):
   which methods copy their return in what a macro call wrote, and which types are `Copy`.
 - `tests/ui/uncataloged/implicit-arguments/`: the getters, end to end.
 
 ## Source
 
-- [`detect/getter_copy.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/getter_copy.rs):
+- [`cargo-cgp-rustc-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-getters):
   the readers that answer the decision's facts.
 - [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies):
   the search through a program's bodies.

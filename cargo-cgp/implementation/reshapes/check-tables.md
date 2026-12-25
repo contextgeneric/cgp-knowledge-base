@@ -71,9 +71,9 @@ The fixtures cited here are under
   each mistake's wording, and where the name of a check trait comes from. The decisions on a
   repeated entry and on one without parameters run over programs given as lists, and the three
   stages over a diagnostic of the test's own.
-- [`tests/driver/check_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/check_tables.rs):
-  which check stands at a place or is given by an impl, which macro wrote a definition or an impl,
-  and the parameters at which a check would pass.
+- [`cargo-cgp-rustc-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables/tests):
+  which check stands at a place or is given by an impl, the first of several at one place, which
+  macro wrote a definition or an impl, and the parameters at which a check would pass.
 - [`cargo-cgp-rustc-check-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls/tests):
   the check at the place of an entry, and which traits are a check's.
 - `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
@@ -81,7 +81,7 @@ The fixtures cited here are under
 
 ## Source
 
-- [`detect/check_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/check_tables.rs):
+- [`cargo-cgp-rustc-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables):
   the readers of the facts that the decisions ask for.
 - [`cargo-cgp-rustc-check-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls):
   the search for the check at a place.

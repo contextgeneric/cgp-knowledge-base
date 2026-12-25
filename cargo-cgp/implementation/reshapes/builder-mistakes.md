@@ -42,7 +42,7 @@ The fixtures cited here are under
 - [`cargo-cgp-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes/tests):
   the wording. The decision runs over a program given as lists, and the stage over a diagnostic of
   the test's own.
-- [`tests/driver/composite_steps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/composite_steps.rs):
+- [`cargo-cgp-rustc-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-mistakes/tests):
   which impls `#[cgp_builder]` wrote, which traits give a type in an impl's bounds, and the order of
   a composite's bounds.
 - [`cargo-cgp-rustc-bodies/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies/tests):
@@ -51,8 +51,8 @@ The fixtures cited here are under
 
 ## Source
 
-- [`detect/composite_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/composite_step.rs):
+- [`cargo-cgp-rustc-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-mistakes):
   the readers that answer the facts of this decision alone. Those that it shares with the undeclared
-  traits are in the [reader crates](../architecture.md#the-reader-crates).
+  traits are in other [reader crates](../architecture.md#the-reader-crates).
 - [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes):
   the class, its wording, its code, the decision, and the stage.

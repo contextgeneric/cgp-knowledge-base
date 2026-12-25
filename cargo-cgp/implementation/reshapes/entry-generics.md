@@ -56,14 +56,14 @@ The fixtures cited here are under
 - [`cargo-cgp-entry-generics/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-entry-generics/tests):
   each mistake's wording, and which parameters of an impl nothing binds. The three decisions run
   over programs given as lists, and the stages over a diagnostic of the test's own.
-- [`tests/driver/entry_generics.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/entry_generics.rs):
-  which impls declare a parameter at a place, what bounds and binds the parameters of an impl, and
-  how a namespace reads by the own names of its types.
+- [`cargo-cgp-rustc-entry-generics/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-entry-generics/tests):
+  which impls declare a parameter at a place and in which order, what bounds and binds the
+  parameters of an impl, and how a namespace reads by the own names of its types.
 - `tests/ui/wiring/unconstrained-generic/`: the mistakes, end to end.
 
 ## Source
 
-- [`detect/entry_generics.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/entry_generics.rs):
+- [`cargo-cgp-rustc-entry-generics`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-entry-generics):
   the readers of the facts that the decisions ask for.
 - [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys)
   and [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
