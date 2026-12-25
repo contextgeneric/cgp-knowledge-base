@@ -103,8 +103,8 @@ three.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
   wording of each class, in the tests of its domain's crate, without a compiler, and the stages of
   `cargo-cgp-wiring-conflicts`, `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`,
-  `cargo-cgp-wiring-names`, `cargo-cgp-trait-misuse`, and `cargo-cgp-undeclared-traits` with their
-  decisions.
+  `cargo-cgp-wiring-names`, `cargo-cgp-trait-misuse`, `cargo-cgp-undeclared-traits`, and
+  `cargo-cgp-undeclared-requirements` with their decisions.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the plan of a class beside a fix, over a class of the test's own.
 
@@ -115,8 +115,9 @@ three.
   registration, which are in `cargo-cgp-wiring-conflicts`, of the mistakes in a check table, which
   are in `cargo-cgp-check-tables`, of the mistakes in an entry's generic parameters, which are in
   `cargo-cgp-entry-generics`, of a wrong wiring name, which are in `cargo-cgp-wiring-names`, of a
-  misused trait, which are in `cargo-cgp-trait-misuse`, and of an undeclared trait and an unimported
-  inner provider, which are in `cargo-cgp-undeclared-traits`.
+  misused trait, which are in `cargo-cgp-trait-misuse`, of an undeclared trait and an unimported
+  inner provider, which are in `cargo-cgp-undeclared-traits`, and of an undeclared requirement and
+  an unimported abstract type, which are in `cargo-cgp-undeclared-requirements`.
 - [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):
   the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
   stage reads a diagnostic, edits the buffer, and builds its fact context through, and the

@@ -388,14 +388,17 @@ reading of the compiler's state the tool does not have:
 - **A misspelled `#[use_type]` import without the right help:** a use in an associated type keeps
   rustc's help, which respells the use and leaves the import wrong. A name without a near miss gets
   no help when the trait declares several types or none. A trait imported under another name keeps
-  rustc's help too, and so does one that its crate makes public under a new name alone. A qualified
-  path that a macro writes gets a help about an import that is not there
+  rustc's help too, and so does one that its crate makes public under a new name alone. When the
+  trait has a method that returns an `impl Trait` or is an `async fn`, the tool panics on it and
+  leaves rustc's help on every misspelled import of the crate. A qualified path that a macro writes
+  gets a help about an import that is not there
   (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs`,
   `tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs`,
-  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`).
+  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`,
+  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_beside_returned_impl.rs`).
 - **A matcher where a handler or an enum belongs:** a value matcher wired as a `Handler` names its
   expansion, `MatchWithHandlers<Product![ExtractFieldAndHandle<…>, …]>`, as the type that is not a
   provider, and one applied to a struct ends at a bound on the internal `HasFieldHandlers` trait.

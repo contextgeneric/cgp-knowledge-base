@@ -69,23 +69,36 @@ one that the program knows by another name, from an import or a re-export, keeps
 (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`). The
 header stays the compiler's, without a code.
 
+**A trait with a method that returns an `impl Trait` ends the pass,** a known defect. The compiler
+gives such a trait [a type without a name](../panic-hazards.md#asking-an-item-without-a-name), on
+which the reader of a trait's types panics. The panic is contained, and every misspelled import of
+the crate keeps the compiler's help
+(`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_beside_returned_impl.rs`).
+
+The decisions [ask the compiler through facts](../architecture.md#the-compilers-context). An
+`E0220` arrives while the compiler works out the definition, so the facts that its decision asks are
+answered from the program's source and from other definitions.
+
 ## Tests
 
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements/tests):
-  each mistake's wording, the help on a misspelled import, and the rustc phrasing that names it.
+  each mistake's wording, the help on a misspelled import, and the rustc phrasing that names it. The
+  decisions run over a program given as lists, and the stages over a diagnostic and a buffer of the
+  test's own.
+- [`tests/driver/undeclared_requirements.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/undeclared_requirements.rs):
+  what the compiler answers about a definition, a component's requirements, and a trait's types.
 - `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
   classes, end to end.
 
 ## Source
 
-- [`detect/requirement.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/requirement.rs),
-  [`detect/unimported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/unimported.rs),
-  and [`detect/use_type_misspelling.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/use_type_misspelling.rs):
-  the detectors.
+- [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements):
+  the classes, their wording, their codes, the decisions, the two stages with the memory that they
+  share, and the reader of an unknown associated type's message.
+- [`detect/definition.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/definition.rs):
+  the readers that answer the decisions' facts.
 - [`emitter/use_type_misspelling.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/use_type_misspelling.rs):
   the pass after name resolution.
-- [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements):
-  the classes, their wording, their codes, and the reader of an unknown associated type's message.

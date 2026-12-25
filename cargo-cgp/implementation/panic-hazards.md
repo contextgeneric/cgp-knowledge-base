@@ -166,6 +166,16 @@ a trait from another crate (`trait_impls_of` in
 [`rustc_middle/src/ty/trait_def.rs`](../../../external/rust/compiler/rustc_middle/src/ty/trait_def.rs)),
 and every CGP trait is from another crate.
 
+## Asking an item without a name
+
+**An associated item can lack a name, and `AssocItem::name` panics on it.** The compiler gives a
+trait one associated type for each method that returns an `impl Trait` or is an `async fn`.
+`opt_name` answers `None` for such a type
+([`rustc_middle/src/ty/assoc.rs`](../../../external/rust/compiler/rustc_middle/src/ty/assoc.rs)). A
+reader that lists the types of any trait must ask by `opt_name`, or only ask of traits without such
+a method. The reader behind the help on
+[a misspelled import](reshapes/undeclared-requirements.md#misspelled-imports) does neither yet.
+
 ## The safe interaction
 
 **The resolver may run the trait solver on a fresh `InferCtxt`,** even while a diagnostic is being
@@ -186,6 +196,8 @@ this document:
   `bug!` under the lock.
 - `tests/ui/checks/check-trait-failure/resolution/higher_ranked_descent.rs`: a higher-ranked
   obligation, which panics the generalizer unless its binder is instantiated.
+- `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_beside_returned_impl.rs`: a
+  trait with a type that has no name, on which the pass over misspelled imports panics.
 
 ## Source
 
