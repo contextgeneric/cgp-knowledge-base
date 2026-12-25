@@ -8,11 +8,11 @@ names the getter and the type, with a `help` that returns a reference
 
 The macro writes its `copy_value` calls with the attribute's span, so the caret and the calls share
 one expansion. The stage runs only for an `E0277` on an unmet `Copy` bound, so other errors skip the
-walk of the crate's bodies. The detector takes each local call of `copy_value`, by `DefId`, whose
+walk of the crate's bodies. The decision takes each local call of `copy_value`, by `DefId`, whose
 span comes from the caret's expansion. The method that holds the call gives a getter. A getter whose
 return type is `Copy` is left out
 (`tests/ui/uncataloged/implicit-arguments/getter_trait_mixed_owned_returns.rs`). These neighbours
-bound the detector:
+bound the class:
 
 - **Two getter traits:** each error names the getters of the trait at its caret alone
   (`tests/ui/uncataloged/implicit-arguments/getter_traits_two_owned_returns.rs`).

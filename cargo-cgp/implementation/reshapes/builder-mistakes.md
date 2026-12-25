@@ -6,12 +6,12 @@ the steps.
 **A composite step called out of order (`[CGP-E072]`)** is an `E0599` in an impl that
 `#[cgp_builder]` lowered. The `#[use_builder]` chain becomes the impl's `where` clauses, such as
 `Self: BuildConfig<Output = WithConfig>` and `WithConfig: BuildDatabase<Output = Built>`. So a call
-of `build_database` on `self` fails. The detector looks for a clause that bounds some type by the
+of `build_database` on `self` fails. The decision looks for a clause that bounds some type by the
 called method's trait. It pairs that clause with one that makes the type a builder step's `Output`.
 That step is the one to call first
 (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs`,
 `tests/ui/lowering/undeclared-dependency/cgp_builder_body_skips_a_step.rs`). A step that the chains
-lack leaves the detector without a pair. Its `E0599` keeps rustc's wording
+lack leaves the decision without a pair. Its `E0599` keeps rustc's wording
 (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`). The called method's
 trait must carry a builder-step marker. A composite's own `where` clause can bound an output by
 another trait, whose method is not a step

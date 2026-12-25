@@ -2,9 +2,9 @@
 
 The expression typer, `ExprTyper`, gives the type of an expression without type checking. A call's
 arguments then fix its callee's parameters, and a parameter that the call does not fix becomes a
-placeholder. The [anchors at a call](call-site.md) read a failing call this way. The detectors of
-[undeclared traits](../reshapes/undeclared-traits.md) and
-[body mistakes](../reshapes/body-mistakes.md) read their expressions through it too.
+placeholder. The [anchors at a call](call-site.md) read a failing call this way. The readers behind
+the decisions on [undeclared traits](../reshapes/undeclared-traits.md) and [body
+mistakes](../reshapes/body-mistakes.md) read their expressions through it too.
 
 ## Reading without type checking
 
@@ -83,9 +83,9 @@ unknown. A provider often destructures its input on a tuple, and its impl then m
 Collapsing `(Vec::new(), Vec::new())` to one unknown would leave that impl unmatched and hide a
 field its branch reads (`tests/ui/hidden/unsatisfied-dependency/call_site_tuple_input.rs`).
 
-**The detectors that name an undeclared trait's arguments read one shape more** (`argument_ty`): a
-function parameter whose written type the typer does not lower, such as a type parameter. They take
-its type from the enclosing function's signature.
+**The reader that names an undeclared trait's arguments reads one shape more** (`argument_ty`): a
+function parameter whose written type the typer does not lower, such as a type parameter. It takes
+the type from the enclosing function's signature.
 
 ## Unknown parameters
 
@@ -112,7 +112,7 @@ this document:
 
 - `tests/ui/hidden/unsatisfied-dependency/`: the shapes a call writes, and the unknown ones.
 - `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the types that
-  the body detectors read.
+  the readers of a rewritten body ask for.
 
 ## Source
 

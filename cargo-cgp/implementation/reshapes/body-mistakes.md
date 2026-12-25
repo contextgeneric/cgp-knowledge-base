@@ -44,12 +44,17 @@ These points need care:
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_undeclared_source.rs`). Only
   a clause that the impl states itself counts, over the type as it is written there. A source that a
   supertrait declares, or that is written as an associated type, is named at the call
-  (`tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`).
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`). So is one in
+  a bound over every lifetime, such as `for<'a> CanRaiseErrorWithContext<Misread<'a>>`.
 - **A type behind an associated type is not resolved.** A function that names its `Result` that way
   keeps rustc's `E0277`
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`), and so does
   a log field whose type is an associated type of a concrete one
   (`tests/ui/uncataloged/log-fields/log_field_projected_values.rs`).
+- **No help fits an error that borrows from an argument.** Each writes the type as `Misread<'_>`,
+  which compiles neither at the call nor in the attribute. Such an error takes a bound over every
+  lifetime and a `.raise_error()` without a type
+  (`tests/ui/uncataloged/handle-error-bodies/foreign_error_with_lifetime.rs`).
 - **CGP's traits are known by their crate.** A program's own `HasErrorType` or `CanRaiseError` keeps
   rustc's errors (`tests/ui/pass-through/error_traits_of_the_programs_own.rs`).
 - **A concrete error is plain Rust.** A function whose error type is concrete, such as
@@ -88,15 +93,22 @@ These points need care:
 - **The first `match` that overlaps the call gives the source.** An untyped `.raise_error()` in an
   arm of the program's own `match` reads that one's scrutinee
   (`tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`).
-- **The first key at the field's position names the field.** The keys are looked up by the outermost
-  macro call too. When one macro of the program writes several log calls, the key can be another
-  call's (`tests/ui/uncataloged/log-fields/log_two_calls_by_one_macro.rs`).
+- **The first key at the field's position names the field.** The keys are looked up by the place of
+  the log call, as the fields are. When one macro of the program writes several log calls, they
+  share that place, so the key can be another call's
+  (`tests/ui/uncataloged/log-fields/log_two_calls_by_one_macro.rs`).
 - **Only a `?` asks for a context that is a type parameter.** In a provider for a concrete context,
   an untyped `.raise_error()` and a `.wrap_error()` on a foreign error are reworded all the same
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`).
-- **A log field of a `dyn` type makes the tool panic.** It builds the bound on the bare trait
-  object, whose lifetime is still bound. The panic is contained, and rustc's error stays with a note
-  on an internal error.
+- **A log field whose type holds a lifetime of the function makes the tool panic.** The type of a
+  parameter holds one inside it where the function leaves the lifetime out, as in `Option<&str>`,
+  `&[&str]`, `Name<'_>`, and the trait object of a `&dyn Debug`, and where a method declares it. The
+  tool builds the bound on that type, whose lifetime is still bound. The panic is contained, and
+  rustc's error stays with a note on an internal error. The tool checks each field of the call, so
+  one that can be logged, such as an `Arguments<'_>`, makes it panic beside one that cannot. Any
+  other lifetime is erased. A local value that borrows, a `Box<dyn Debug>`, and a
+  `&(dyn Debug + 'static)` are therefore reported
+  (`tests/ui/uncataloged/log-fields/log_field_with_lifetime.rs`).
 - **Incremental compilation hides `[CGP-E083]`.** The compiler then marks each span of a body with
   the item that holds it. The readers compare whole spans, and the expansion's keys are in a const
   item of their own, so they find no key, and rustc's error stays. Cargo compiles incrementally by

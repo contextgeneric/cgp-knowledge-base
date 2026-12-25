@@ -1,7 +1,7 @@
 # Recognizing CGP's items
 
-The resolver and the class detectors tell CGP's traits and types from lookalikes by their shape, or
-by the crate that defines them. A name alone never decides.
+The resolver and the readers in `detect` tell CGP's traits and types from lookalikes by their shape,
+or by the crate that defines them. A name alone never decides.
 
 **An item that CGP's own crates define is matched by its name and its crate.** `DelegateComponent`,
 `HasField`, and the others are found this way, so a same-named trait elsewhere does not count. The
@@ -80,9 +80,9 @@ for the context.
 
 ## The entries of a table
 
-**One reader lists the entries of a wiring table,** for the resolver and for the detectors. An entry
-is an impl of `DelegateComponent`, and the reader gives its impl, its table, and its key. It has two
-forms, which `CanListWiringEntries` in `cargo-cgp-facts` describes:
+**One reader lists the entries of a wiring table,** for the resolver and for the decisions on the
+classes of mistakes. An entry is an impl of `DelegateComponent`, and the reader gives its impl, its
+table, and its key. It has two forms, which `CanListWiringEntries` in `cargo-cgp-facts` describes:
 
 - **`wiring_entries`** lists the entries on the struct or enum of one table, those of other crates
   included. It ignores the arguments of a generic context, so it lists the entries of `Store<u16>`

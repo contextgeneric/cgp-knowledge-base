@@ -4,11 +4,11 @@ The error of a definition that lacks an abstract type's import, or of a provider
 requirement of its component, is reworded over the `#[use_type]` or `#[uses]` it needs.
 
 **An unimported abstract type (`[CGP-E035]`)** is `Self::Error` without `#[use_type]`, an `E0220`
-emitted while the compiler lowers the definition's types. So the detector reads only HIR and trait
-definitions, never the item being lowered, and takes the type from the diagnostic's arguments. The
-trait to import is the one abstract-type component declaring that name. A second such trait makes
-the import ambiguous, so rustc's error stays. The help writes that trait by the name of its
-declaration, also where its crate makes it public under a new name alone, which the import would
+emitted while the compiler lowers the definition's types. So the readers use only HIR and trait
+definitions, never the item being lowered, and the stage takes the type from the diagnostic's
+arguments. The trait to import is the one abstract-type component declaring that name. A second such
+trait makes the import ambiguous, so rustc's error stays. The help writes that trait by the name of
+its declaration, also where its crate makes it public under a new name alone, which the import would
 need (`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`). The error stays too
 for a use outside a method and for a context that the provider names itself
 (`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
@@ -16,12 +16,12 @@ for a use outside a method and for a context that the provider names itself
 
 **An undeclared requirement (`[CGP-E036]`)** comes from a component's `#[extend]`, `#[use_type]`,
 supertrait, or `where` clause, which each put a bound on the provider trait. A provider that does
-not declare it fails with an `E0277` on `__Context__`. The detector finds the provider impl holding
+not declare it fails with an `E0277` on `__Context__`. The decision finds the provider impl holding
 the caret outside its method bodies, since a body's errors are not about what the impl declares. It
 evaluates each clause in the impl's own `param_env`. The first report per impl is reworded, with the
 caret moved to the macro's call site, and the later ones dropped, whatever bound they are about
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`). Each
-report lists every unmet clause, which the detector evaluates itself, so the message is the same
+report lists every unmet clause, which the tool evaluates itself, so the message is the same
 whichever report arrives first. The compiler prints a requirement, so a trait of another crate has
 its public name there, which the attribute can write
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`). An abstract

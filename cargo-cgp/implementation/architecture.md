@@ -216,7 +216,7 @@ the endless lookup, which is one subject of its own:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
-| [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim) | `Claim`, what a stage or a detector makes of an input that is its own, and `FirstTake`, which names a list of providers to try in order | [Diagnostic reshapes](reshapes/README.md#the-stages) |
+| [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim) | `Claim`, what a stage or a decision makes of an input that is its own, and `FirstTake`, which names a list of providers to try in order | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan) | `ClassPlan` and the component that asks for it, which of rustc's spans stay, the kind of a diagnostic, the label of a coalesced site, and the note on an internal error | [Diagnostic reshapes](reshapes/README.md) |
 | [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key) | `WiringKey`, and whether a key can be pasted as an entry | [Wiring conflicts](reshapes/wiring-conflicts.md), [Wiring](causes/wiring.md) |
 | [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |

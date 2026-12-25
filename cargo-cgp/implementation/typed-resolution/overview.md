@@ -22,8 +22,8 @@ parts of the resolver still read the scaffolding:
 - **The [text rewrite](../reshapes/text-rewrite.md#component-markers)** of a declined diagnostic
   reads both names in rustc's rendered output.
 
-The [class detectors](../reshapes/README.md) read `IsProviderFor` as well, since a wiring entry and
-a provider's macro each generate an impl of it.
+The readers behind [the classes of mistakes](../reshapes/README.md) look for `IsProviderFor` as
+well, since a wiring entry and a provider's macro each generate an impl of it.
 
 The wording and the tree are built from the rustc-free
 [`Resolved`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/src/resolved.rs)

@@ -11,13 +11,13 @@ covers an abstract type and a component's requirement, and [Builder mistakes](bu
 composite's steps.
 
 **An undeclared trait (`[CGP-E030]`)** fails with an `E0599`, as `self.method(…)` or
-`Self::method(…)`. The detector confirms that the call sits in an impl that a `#[cgp_fn]`,
+`Self::method(…)`. The decision confirms that the call sits in an impl that a `#[cgp_fn]`,
 `#[cgp_impl]`, or `#[cgp_module]` lowered, over a bare type-parameter context. It walks up from the
 call's body owner, since an impl's item span does not reliably cover the call. The macro is read
 from the impl's spans, since the explicit-context form of `#[cgp_impl]` declares no reserved
 `__Context__`. The macro is known by the name in its call, so a macro imported under another name is
 not recognized (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`).
-The detector also confirms that the call is on that context, names a function of a CGP consumer or
+The decision also confirms that the call is on that context, names a function of a CGP consumer or
 blanket trait, and that no bound of the impl names the trait yet. A bound on another type counts
 too, so `where Friend: CanGreet` hides an undeclared `CanGreet` on the context
 (`tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`). A
@@ -48,7 +48,7 @@ so it keeps rustc's error
 
 **An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
 no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the
-consumer trait, the wrong fix for a higher-order provider. The detector takes only the
+consumer trait, the wrong fix for a higher-order provider. The stage takes only the
 unbounded-type-parameter shape, a component's own parameter included
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`). That shape
 is reported during typeck, where the queries are cached, unlike the resolution-class `E0599`. Its

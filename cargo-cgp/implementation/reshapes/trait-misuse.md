@@ -26,26 +26,25 @@ enum, and its header trait reference is a token the user wrote. A header that na
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs`).
 
 **A help names each trait with the arguments the program wrote,** so the reader can type it as it
-stands. The detector reads each argument and constraint of the trait reference from its source and
+stands. The tool reads each argument and constraint of the trait reference from its source and
 leaves out the inserted `__Context__`, which follows any lifetimes
 (`CanRead<'a, __Context__, Text>`). An argument whose source cannot be read leaves the help naming
 the bare trait.
 
-**Only the `E0107` triggers detection,** because the detector's queries would re-enter the
-diagnostic lock during the earlier `E0425`. The siblings are suppressed by their spans against the
-impl body and the macro's call site, and one that arrived first is purged from the buffer. Only a
-span connects one to the mistake, so a typo of the program's own in that body is dropped too. It
-appears once the header is fixed. An `E0308` must also name the generated `__Context__`, so a plain
-type error in the body stays
-(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_mismatch.rs`). The
-stage is the first that claims a diagnostic, so it also drops an error in that impl that a later
+**Only the `E0107` starts the search,** because its queries would re-enter the diagnostic lock
+during the earlier `E0425`. The siblings are suppressed by their spans against the impl body and the
+macro's call site, and one that arrived first is purged from the buffer. Only a span connects one to
+the mistake, so a typo of the program's own in that body is dropped too. It appears once the header
+is fixed. An `E0308` must also name the generated `__Context__`, so a plain type error in the body
+stays (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_mismatch.rs`).
+The stage is the first that claims a diagnostic, so it also drops an error in that impl that a later
 stage would reword, such as the `E0308` of a wrong `.wrap_error()`
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`). A
 downstream check re-report is dropped when its leaf is the offending provider. The leaf is compared
 by the provider's name, so a report on a provider with arguments stays
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`). A requirement
-of that impl that fails on its own resolves to its own cause and stays
-([the walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
+of that impl that fails on its own resolves to its own cause and stays ([the
+walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
 
 **The reshape is deliberately specific to `#[cgp_impl]`.** Without the reserved `__Context__`,
 `impl<Ctx> SomeConsumer<Ctx> for ConcreteType` from `#[cgp_provider]` cannot be told from a
@@ -67,7 +66,7 @@ into the running query.
 
 A provider trait has `IsProviderFor` as a supertrait, and `#[cgp_provider]` writes that impl. A
 hand-written provider-trait impl lacks it, so the compiler rejects the impl with an `E0277` at its
-`Self` and lists every unrelated implementor. The detector confirms the caret is the `Self` of a
+`Self` and lists every unrelated implementor. The decision confirms the caret is the `Self` of a
 local impl of a CGP provider trait the user named, on a struct, enum, or union with no
 `IsProviderFor` impl for that marker. It words `[CGP-E039]`, and a failing check of a context wiring
 the provider is dropped as the same mistake. Before the analysis's queue is transformed, a collect
@@ -77,9 +76,9 @@ impl's error (`tests/ui/lowering/provider-impl-without-macro/provider_impl_witho
 checks stay: one that names another provider
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs`),
 and one whose entry has [a mistake of its own](check-tables.md)
-(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`). A
-check of a provider with arguments stays as well, since the message is compared by the provider's
-name alone
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`). A check
+of a provider with arguments stays as well, since the message is compared by the provider's name
+alone
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs`).
 
 ## Tests

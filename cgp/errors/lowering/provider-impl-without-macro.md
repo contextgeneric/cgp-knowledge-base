@@ -86,8 +86,8 @@ declares the provider struct with `new` and keeps `self` for the context.
   context; not `[CGP-E039]`, since the provider has a marker impl, so the error falls to the
   `[CGP-E002]` text rewrite (`usability`).
 - [`lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs):
-  the impl written by a `macro_rules!` macro, which the detector does not take; the error falls to
-  the `[CGP-E002]` text rewrite over rustc's implementor list (`usability`).
+  the impl written by a `macro_rules!` macro, which the tool does not take; the error falls to the
+  `[CGP-E002]` text rewrite over rustc's implementor list (`usability`).
 - [`lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs):
   the impl for an enum and for a provider of another component, which are `[CGP-E039]`, and for a
   tuple, `u32`, and an alias, which fall to `[CGP-E002]`, as does an ordinary trait with

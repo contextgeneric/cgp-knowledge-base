@@ -154,11 +154,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **A generic provider whose header names the consumer trait:** a call that fails for that alone
   stays beside the `[CGP-E032]`, since the tool compares the provider's name without its arguments
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`).
-- **A misused `#[cgp_impl]` that names its context, or that a macro writes:** the detectors of
+- **A misused `#[cgp_impl]` that names its context, or that a macro writes:** the decisions on
   `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]` know the impl by the context parameter that the macro
-  inserts. A header such as `impl<Context> CanGreet for Context` lacks it, so rustc's errors
-  on the generated code stay. They stay as well for a provider that is an alias or is not declared,
-  and for a header from a `macro_rules!` macro
+  inserts. A header such as `impl<Context> CanGreet for Context` lacks it, so rustc's errors on the
+  generated code stay. They stay as well for a provider that is an alias or is not declared, and for
+  a header from a `macro_rules!` macro
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs`,
   `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_from_macro.rs`,
   `tests/ui/lowering/wrong-component-half/consumer_trait_in_inner_bound_shapes.rs`,
@@ -169,17 +169,17 @@ These errors keep the compiler's output because nothing in the tool starts from 
   parameter, rustc's `E0107` says so and stays. A second error names `AreaKey<Square>` inside an
   `IsProviderFor` bound, and nothing says that the attribute should name that key
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`).
-- **A provider impl a macro writes without `#[cgp_provider]`:** the `[CGP-E039]` detector takes only
-  an impl whose trait reference the program wrote, so an impl a `macro_rules!` macro writes falls to
-  the `[CGP-E002]` text rewrite, which calls the impl's parameter a context, over rustc's list of
+- **A provider impl a macro writes without `#[cgp_provider]`:** the `[CGP-E039]` covers only an impl
+  whose trait reference the program wrote, so an impl a `macro_rules!` macro writes falls to the
+  `[CGP-E002]` text rewrite, which calls the impl's parameter a context, over rustc's list of
   `IsProviderFor` implementors
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs`). A provider
   whose `IsProviderFor` impl covers fewer contexts than its provider-trait impl falls to the same
   text rewrite
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs`), and so
   does a provider that is a tuple, a primitive, or an alias
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). For
-  a provider with arguments, the impl is `[CGP-E039]`, and a failing check of it stays beside the
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). For a
+  provider with arguments, the impl is `[CGP-E039]`, and a failing check of it stays beside the
   report
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs`).
 - **A data operation's tag with a computed index:** the data-call anchor reads a const argument only
@@ -315,8 +315,8 @@ reading of the compiler's state the tool does not have:
   message also names the generated `RedirectLookup` as the provider
   (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`).
 - **A const parameter of a registered provider struct:** the `[CGP-E018]` of `ShowPadded<N>` asks
-  for its impl without `N`, which cannot be written. The detector looks for type parameters alone in
-  the provider, so it takes `N` as unused there. The fix is to register one value, such as
+  for its impl without `N`, which cannot be written. The tool looks for type parameters alone in the
+  provider, so it takes `N` as unused there. The fix is to register one value, such as
   `ShowPadded<8>` (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`). The
   `[CGP-E019]` of an entry asks for a concrete type in place of a const parameter, where a value
   belongs (`tests/ui/wiring/unconstrained-generic/entry_generic_kinds.rs`).
@@ -505,6 +505,10 @@ reading of the compiler's state the tool does not have:
   receiver, so rustc's `E0308` "expected associated type, found `ParseIntError`" stays. Nothing
   names `.raise_and_wrap_error`
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs`).
+- **A log field whose type leaves out a lifetime of the function:** for a parameter such as
+  `names: &[&str]` or `nick: Option<&str>`, the tool panics on a check of its own. rustc's error
+  stays, with a note that asks to report a bug in the tool. No fixture shows it, since the note
+  names a line of the driver.
 - **Two log fields that are not `LogValue`s in one call:** for two fields of one type, rustc reports
   one `E0277` at the call's caret, and for two types one each. The tool keeps them, since an error
   does not say which field it stands for (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`,
@@ -540,8 +544,11 @@ reading of the compiler's state the tool does not have:
   traits by hand are worded as magic methods, and an untyped `.raise_and_wrap_error()` as
   `.raise_error()`, whose help would lose the message. For a concrete context, a `[CGP-E082]` speaks
   of an abstract `Error` that is a concrete type. For functions that one macro writes twice, each
-  error names the first one's source
-  (`tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
+  error names the first one's source. The type of an error that borrows from an argument is written
+  as `Misread<'_>`, which does not compile in any of the helps, and a bound over every lifetime does
+  not count as declaring it
+  (`tests/ui/uncataloged/handle-error-bodies/foreign_error_with_lifetime.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
   `tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`,

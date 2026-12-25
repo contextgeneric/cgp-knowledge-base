@@ -8,14 +8,15 @@ wiring failures no stage here claims.
 Three rules hold across the reshapes, and a new one should keep them:
 
 - **Recover the mistake from the compiler, not from the error text.** Text may route or pre-filter a
-  diagnostic, but a detector confirms it structurally. CGP's traits are matched by `DefId` or by
-  their generated shape, so a same-named trait cannot cause a rewrite. A detector that cannot
-  confirm declines, and rustc's error stands.
+  diagnostic, but a decision confirms it structurally. CGP's traits are matched by `DefId` or by
+  their generated shape, so a same-named trait cannot cause a rewrite. A decision that cannot
+  confirm the mistake declines, and rustc's error stands.
 - **Mind when the error arrives.** A query run while the compiler is lowering types, or during name
-  resolution, can re-enter the diagnostic context and
-  [abort the compiler](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held).
-  So each detector reads only what is safe at its error's phase, and several read only HIR.
-- **Keep the wording rustc-free.** A detector fills an owned model, and a `plan_*` function in the
+  resolution, can re-enter the diagnostic context and [abort the
+  compiler](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held). So each
+  decision asks only what is safe to read at its error's phase, and several are answered from HIR
+  alone.
+- **Keep the wording rustc-free.** A decision fills an owned model, and a `plan_*` function in the
   crate of the class's [domain](../architecture.md#the-domain-crates) words it, with a `*_help`
   beside it for most classes. The wording is therefore tested without a compiler. A mistake with a
   code of its own has a struct, functions, and a planner of its own.
@@ -23,7 +24,7 @@ Three rules hold across the reshapes, and a new one should keep them:
 A **planner** is a provider of the `CanPlanClass` component, beside the functions that word its
 class. It gathers the class's header, notes, and `help`s into one `ClassPlan`, and says which of
 rustc's spans stay. An enum such as `WiringConflict` only wraps the structs that one stage or
-detector chooses among, and `SharedWordings` sends it to the planner of its variant's struct. That
+decision chooses among, and `SharedWordings` sends it to the planner of its variant's struct. That
 table names the planner of every class, so a new class needs a line there. Without one, the
 `check_components!` of the emitter's contexts fails, because it checks the list of stages and each
 stage needs the planner of its class.
@@ -33,7 +34,7 @@ stage needs the planner of its class.
 Each stage recognizes one class, or drops the consequences of one, and returns an
 `Option<Claim<Reshape>>`. `None` leaves the diagnostic to the next stage, `Claim::Drop` drops it,
 and `Claim::Take` reshapes it. The first claim decides, so the order is part of the behaviour. A
-detector whose class can restate a mistake reported elsewhere returns the same type over its model.
+decision whose class can restate a mistake reported elsewhere returns the same type over its model.
 
 **A stage is a CGP provider.** It implements the `Stage` component, and the emitter's wiring in
 [`wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs)

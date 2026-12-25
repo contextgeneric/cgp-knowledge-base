@@ -77,10 +77,11 @@ to say whether it has one: the tests over every kind fail until it joins the lea
   provider is dropped too, since that provider would print as `_`. The hop's children stay
   (`tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`).
 - **The context is found by type position,** here and in every reader of a provider trait's
-  arguments, the fix finders and the detectors included. A component's lifetime parameters sort
-  ahead of it, so indexing by raw position lands on a region. That raises a compiler bug inside the
-  emitter. The panic is contained, so rustc's error stays, but the reshaping is lost
-  ([the lock hazards](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)).
+  arguments, the fix finders and the readers of the classes of mistakes included. A component's
+  lifetime parameters sort ahead of it, so indexing by raw position lands on a region. That raises a
+  compiler bug inside the emitter. The panic is contained, so rustc's error stays, but the reshaping
+  is lost ([the lock
+  hazards](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)).
 - **A redirect hop names its own table,** not the walk's context, so a hop inside an aggregate
   provider names the aggregate.
 - **"Context" is used only for a type with wiring of its own.** A builder or an extractor in a
