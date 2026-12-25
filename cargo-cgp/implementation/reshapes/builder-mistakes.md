@@ -36,12 +36,19 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes/tests):
-  the wording.
+  the wording. The decision runs over a program given as lists, and the stage over a diagnostic of
+  the test's own.
+- [`tests/driver/composite_steps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/composite_steps.rs):
+  which impls `#[cgp_builder]` wrote, which traits give a type in an impl's bounds, and the order of
+  a composite's bounds.
+- [`tests/driver/undeclared_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/undeclared_traits.rs):
+  the calls at a place and their order.
 - `tests/ui/lowering/undeclared-dependency/`: the `cgp_builder` fixtures.
 
 ## Source
 
-- [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs):
-  the detector, beside the readers for the undeclared traits.
+- [`detect/composite_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/composite_step.rs):
+  the readers that answer the facts of this decision alone. Those that it shares with the undeclared
+  traits are in the `query` layer.
 - [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes):
-  the class, its wording, and its code.
+  the class, its wording, its code, the decision, and the stage.

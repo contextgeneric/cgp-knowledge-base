@@ -26,9 +26,10 @@ bound the detector:
   (`tests/ui/uncataloged/implicit-arguments/getter_traits_under_renamed_macros.rs`).
 - **A program's own call:** a call that no macro wrote keeps the program's span, so rustc's error
   stays (`tests/ui/pass-through/copy_value_called_by_hand.rs`). A program's own macro that calls
-  `copy_value` counts as a getter's in a method of a trait
+  `copy_value` counts as a getter's in the method of an impl of a trait
   (`tests/ui/pass-through/getter_return_copied_by_program_macro.rs`), and is left
-  elsewhere (`tests/ui/pass-through/copy_value_called_by_macro.rs`).
+  elsewhere (`tests/ui/pass-through/copy_value_called_by_macro.rs`). One in the default that a
+  trait gives does not count.
 - **Several traits by one macro call:** the calls are compared by their outermost macro call, so
   each error names the getters of all of them
   (`tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
@@ -49,14 +50,18 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-getters/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters/tests):
-  the wording, and the rustc phrasing of an unmet `Copy` bound.
+  the wording, and the rustc phrasing of an unmet `Copy` bound. The decision runs over a program
+  given as lists, and the stage over a diagnostic of the test's own.
+- [`tests/driver/getter_copies.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/getter_copies.rs):
+  which methods copy their return in what a macro call wrote, and which types are `Copy`.
 - `tests/ui/uncataloged/implicit-arguments/`: the getters, end to end.
 
 ## Source
 
 - [`detect/getter_copy.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/getter_copy.rs):
-  the detector.
+  the readers that answer the decision's facts.
 - [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
   the borrowed form that the `help` names.
 - [`cargo-cgp-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters):
-  the class, its wording, its code, and the match of an unmet `Copy` bound's message.
+  the class, its wording, its code, the match of an unmet `Copy` bound's message, the decision, and
+  the stage.

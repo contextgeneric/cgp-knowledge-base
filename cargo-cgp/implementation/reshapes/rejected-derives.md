@@ -14,7 +14,7 @@ code-less error that `is_rejected_variant_text` matches. The text is `cgp`'s own
 rewording of that message would stop the drop. The derive's error arrives during expansion, before
 any failure it causes.
 
-**The drop is confirmed structurally.** `rejected_derive_enums` names each local enum with a variant
+**The drop is confirmed structurally.** `rejected_enums` names each local enum with a variant
 whose name a recorded span covers. A resolved failure is dropped when `follows_rejected_derive`
 finds that each of its causes is a data trait missing from one of those enums. A cause of any other
 kind keeps the whole failure
@@ -37,7 +37,10 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-rejected-derives/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives/tests):
-  the message of the derive's own error, in both of its shapes.
+  the message of the derive's own error, in both of its shapes. The decision on the rejected enums
+  runs over a program given as a list, and the stage over a diagnostic of the test's own.
+- [`tests/driver/local_enums.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/local_enums.rs):
+  the enums that a program declares, with the places of their variants.
 - [`rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/rejected_derive.rs):
   which causes make a failure the follow-on of a rejected derive.
 - `tests/ui/data/extensible-data/`: the `auto_dispatch` fixtures with a rejected variant.
@@ -45,8 +48,11 @@ The fixtures cited here are under
 ## Source
 
 - [`detect/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/rejected_derive.rs):
-  the detector.
+  the reader that lists the program's enums.
+- [`emitter/stage/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/rejected_derive.rs):
+  the drop, which reads the resolver's causes.
 - [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives):
-  the match of the derive's message, which the stage that records the variant keys on.
+  the match of the derive's message, the stage that records the variant's place, and the decision on
+  which enums were rejected.
 - [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
   `follows_rejected_derive`, in `rejected_derive.rs`.

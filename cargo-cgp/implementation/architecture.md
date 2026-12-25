@@ -118,10 +118,9 @@ the parts above it. These are the top-level modules:
   diagnostic. The module's `run_after_expansion` runs
   [the passes over name resolution's errors](reshapes/README.md).
 - **`detect`:** the class detectors the stages call. Each confirms one mistake from compiler state
-  and fills a rustc-free model, without the resolver's walk. For a wiring conflict, an orphan
-  registration, two of the mistakes in a check table, and those in an entry's generic parameters,
-  the module holds only the readers of the facts that the decision asks for, since [the decision is
-  in its domain's crate](#the-domain-crates).
+  and fills a rustc-free model, without the resolver's walk. For a class whose [decision is in its
+  domain's crate](#the-domain-crates), the module holds only the readers of the facts that the
+  decision asks for.
 - **`resolve`:** the typed resolver, and the `query` layer the detectors share with it.
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
@@ -266,12 +265,10 @@ over facts. None names the enum `Leaf`, which holds the causes of every domain:
 **A domain of classes** holds the mistakes that [a stage](reshapes/README.md#the-stages) or a pass
 after name resolution recognizes before the resolver runs. Each class is a plain struct with a
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
-passes read. `cargo-cgp-rejected-derives` holds such a match alone, since its stage only records
-what it finds. `cargo-cgp-wiring-conflicts`, `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`,
-`cargo-cgp-wiring-names`, `cargo-cgp-trait-misuse`, `cargo-cgp-undeclared-traits`, and
-`cargo-cgp-undeclared-requirements` also hold the stages of their classes with their decisions,
-which [ask the compiler through facts](#the-compilers-context). The other stages and the detectors
-are in the driver, since they read the compiler themselves:
+passes read, and the stages of its classes with their decisions, which [ask the compiler through
+facts](#the-compilers-context). `cargo-cgp-rejected-derives` has no class, since its stage only
+records what it finds. The stages and the detectors of `cargo-cgp-dispatch-overlaps` and
+`cargo-cgp-body-mistakes` are in the driver, since they read the compiler themselves:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -284,7 +281,7 @@ are in the driver, since they read the compiler themselves:
 | [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements) | A requirement or an abstract type that a definition does not declare, and the help on a misspelled import | [Undeclared requirements](reshapes/undeclared-requirements.md) |
 | [`cargo-cgp-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters) | A getter that returns a field by value whose type is not `Copy` | [Getters](reshapes/getters.md) |
 | [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes) | A composite builder's step called out of order | [Builder mistakes](reshapes/builder-mistakes.md) |
-| [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives) | The message by which a rejected data derive is recognized | [Rejected derives](reshapes/rejected-derives.md) |
+| [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives) | The message by which a rejected data derive is recognized, the stage that records its place, and the decision on which enums it rejected | [Rejected derives](reshapes/rejected-derives.md) |
 | [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps) | An impl that overlaps a dispatched trait's blanket impl | [Dispatch overlaps](reshapes/dispatch-overlaps.md) |
 | [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes) | The mistakes in a body that `#[handle_error]` or `#[handle_log]` rewrites, and the decision on their kind | [Body mistakes](reshapes/body-mistakes.md) |
 
@@ -331,8 +328,10 @@ table](reshapes/check-tables.md), those on [an entry's generic
 parameters](reshapes/entry-generics.md), those on [a wiring name that does not
 resolve](reshapes/wiring-names.md), those on [a misused trait](reshapes/trait-misuse.md), those on
 [an undeclared trait or inner provider](reshapes/undeclared-traits.md), those on [an undeclared
-requirement or type](reshapes/undeclared-requirements.md), those on [an unmet `DelegateComponent`
-and the fixes for its provider](causes/providers.md#leaves), those on [a missing
+requirement or type](reshapes/undeclared-requirements.md), the one on [a getter's owned
+return](reshapes/getters.md), the one on [a composite's step](reshapes/builder-mistakes.md), the one
+on [the enums of a rejected derive](reshapes/rejected-derives.md), those on [an unmet
+`DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
 entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
 type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), those on [extensible
 data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), and the
@@ -348,10 +347,10 @@ for several domains calls.
 prints by its shortest path in one and by its own name in the other. The own name leaves the path
 out, and for a type of another crate it is the public name that a re-export can give. Two more print
 a type alone, and two describe a namespace, in the same two ways. `CanPrintTy`, the one by the
-shortest path, erases the lifetimes, so [a repeated check entry](reshapes/check-tables.md) asks a
-third, which keeps them. Only the printing by its own name is safe on an error whose message names
-no type, because [the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock)
-takes the diagnostic context's lock.
+shortest path, erases the lifetimes, so [a repeated check entry](reshapes/check-tables.md) and [a
+composite's step](reshapes/builder-mistakes.md) ask a third, which keeps them. Only the printing by
+its own name is safe on an error whose message names no type, because [the first print of a shortest
+path](panic-hazards.md#other-ways-to-take-the-lock) takes the diagnostic context's lock.
 
 **A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract
 handle, and the emitter's contexts answer with a `RustcCx` over the handle and the resolver's cache.
