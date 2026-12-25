@@ -205,6 +205,8 @@ suite, since installing a provisioned driver is out of scope for the source-tree
   the wrapped command and the preflight.
 - [`crates/cargo-cgp-front-end/src/update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/update):
   `update`.
+- [`crates/cargo-cgp-front-end/src/effect/index.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/effect/index.rs):
+  the request for the crates.io index.
 - [`crates/cargo-cgp-driver/src/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/version.rs):
   the values of the driver's `--version` record.
 - [`crates/cargo-cgp-handshake/src/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-handshake/src/version.rs):

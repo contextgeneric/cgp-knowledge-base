@@ -80,6 +80,11 @@ components to `UseAnyhowError` of
 [`cgp-error-anyhow`](../../projects/error/cgp-error-anyhow/README.md), which makes `anyhow::Error`
 the context's error type.
 
+Both crates take the workspace's version, so the version that the front-end compares with the
+driver's is `cargo-cgp`'s too.
+
+### The front-end's effects
+
 Each function that asks something of the operating system, such as to start a program or to read a
 variable, runs on a context, and the context chooses who answers. So a test can run a whole
 subcommand on a context that answers from its own fields, without a toolchain or a network.
@@ -96,13 +101,11 @@ wires, which asks the operating system itself:
 - **`CanFetchIndex`** reads a crate's entry in the crates.io index.
 - **`CanTellUser`** prints a message on stderr, or an answer on stdout.
 
-An effect that can fail returns the operating system's own error, because `setup` and the toolchain
-query tell a missing rustup from another failure by its kind. The index is the exception: its
-provider words the two ways that a request can fail. The functions return `anyhow::Result`, and the
-binary prints an error with `error_report`.
-
-Both crates take the workspace's version, so the version that the front-end compares with the
-driver's is `cargo-cgp`'s too.
+An effect that can fail returns an `io::Error`, and the function that asked for it words the failure
+or goes on without the answer. For a program that does not start, that is the operating system's own
+error, whose kind tells `setup` and the toolchain query whether rustup is missing. The index is the
+exception: its provider words the two ways that a request can fail. The functions return
+`anyhow::Result`, and the binary prints an error with `error_report`.
 
 ## The driver
 

@@ -11,8 +11,8 @@ Of the crates that ship, the driver, the reader crates, and the emitter crates l
 internal libraries. These are the crates and what each one holds:
 
 - **`cargo-cgp`:** the front-end's binary, the cargo subcommand a user runs, with the CGP context
-  that chooses the front-end's error type and how it reaches the outside ([The front-end's
-  crates](executable-structure.md#the-front-ends-crates)).
+  that chooses the front-end's error type and the provider of each of [its
+  effects](executable-structure.md#the-front-ends-effects).
 - **`cargo-cgp-front-end`:** the subcommands that the binary runs. It provisions the driver,
   launches cargo with the driver wired in, and forwards cargo's output. Of the crates here, it
   depends only on `cargo-cgp-handshake`, so `cargo install` builds both on stable Rust
