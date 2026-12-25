@@ -118,4 +118,6 @@ this document:
 
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
   the typer in `expr_ty/`, with a file for each kind of shape; the lowering of a written type in
-  `lower.rs`; the unification in `unify_call_inputs.rs`; and the placeholders in `unknowns.rs`.
+  `lower.rs`; and the unification in `unify_call_inputs.rs`.
+- [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):
+  the placeholders for what a call leaves open, in `unknowns.rs`.

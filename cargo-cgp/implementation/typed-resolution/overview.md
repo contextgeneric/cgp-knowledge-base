@@ -285,16 +285,18 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
 - [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):
   the extensible-data traits, and a partial value read back into its target.
 - [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
-  each hop as a rustc-free `DepNode`, and list types resugared.
+  each hop as a rustc-free `DepNode`.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
-  the compiler readers and solver helpers more than one stage uses. It decides no resolution, so the
-  resolver's other modules and the readers in
+  the compiler readers that more than one stage uses. It decides no resolution, so the resolver's
+  other modules and the readers in
   [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect)
-  import it and it imports none of them. `query/cgp_item/` holds the structural trait recognition,
-  and `impl_match.rs` the one impl match. The rest are the solver queries the walk and the
-  classifiers ask, the readers of an impl's clauses, the unification of a call's arguments with its
-  callee's inputs, the renderings of a wiring key, the syntactic type reads, the source ranges, and
-  the lookups several stages make.
+  import it and it imports none of them. It holds the unification of a call's arguments with its
+  callee's inputs, the renderings of a wiring key, the syntactic type reads, and the lookups several
+  stages make.
+- [The reader crates](../architecture.md#the-reader-crates):
+  the structural recognition of CGP's traits, the one impl match and the solver queries that the
+  walk and the classifiers ask, the readers of a program's impls, and the writing of a type with its
+  lists resugared.
 - [`resolve/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/cache.rs):
   what the walk's memo is keyed by ([Cached dependency
   resolution](../cached-dependency-resolution.md)).

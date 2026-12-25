@@ -251,4 +251,6 @@ this document:
   what the compiler answers to the domains' decisions, and in `fix/` the finders of what a `help`
   names; `leaf.rs` lists the cases in their order, and `fact_wiring.rs` wires the answers.
 - [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
-  each hop, and the list resugaring.
+  each hop.
+- [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render):
+  the list resugaring.

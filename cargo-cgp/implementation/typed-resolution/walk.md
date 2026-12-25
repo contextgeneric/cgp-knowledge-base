@@ -309,12 +309,14 @@ The fixtures cited here are under
 - [`tests/driver/walk_*.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   what the compiler answers to the walk's own questions, the hop each requirement reads as, and a
   walk to each guard and to a cause over programs that the compiler collected.
-- [`tests/driver/solver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/solver.rs)
-  and [`projections.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/projections.rs):
-  when a requirement holds, with and without the bounds of a definition, and what an associated type
-  resolves to.
-- [`tests/driver/impl_obligations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/impl_obligations.rs):
-  the bounds of the impl behind a requirement, with their order, and a parameter that stays open.
+- [`cargo-cgp-rustc-solver/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver/tests):
+  when a requirement holds, with and without the bounds of a definition, what an associated type
+  resolves to, and the bounds of the impl behind a requirement, with their order and a parameter
+  that stays open.
+- [`cargo-cgp-rustc-wired-types/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wired-types/tests):
+  which types can be a context.
+- [`cargo-cgp-rustc-misdirected-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls/tests):
+  what a provider needs whose impl names the consumer trait.
 
 ## Source
 
@@ -324,7 +326,7 @@ The fixtures cited here are under
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
   the recursion in `node.rs`, the choice of what a node goes into in `children.rs`, the rules that
   both share in `vocabulary.rs`, and the components of those facts, with what each one promises.
-- [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
+- [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):
   the solver queries the walk and the classifiers share.
 - [`resolve/label/predicate_label.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/predicate_label.rs):
   the wording of each hop, apart from a dispatch walk's step, which `dispatch_step.rs` in the walk's

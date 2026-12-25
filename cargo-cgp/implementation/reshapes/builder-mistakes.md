@@ -53,6 +53,6 @@ The fixtures cited here are under
 
 - [`detect/composite_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/composite_step.rs):
   the readers that answer the facts of this decision alone. Those that it shares with the undeclared
-  traits are in the `query` layer.
+  traits are in the `query` layer and the [reader crates](../architecture.md#the-reader-crates).
 - [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes):
   the class, its wording, its code, the decision, and the stage.

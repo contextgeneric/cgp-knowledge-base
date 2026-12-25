@@ -105,20 +105,22 @@ this document:
 - `tests/ui/pass-through/`: the lookalikes that keep rustc's report.
 - `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/data/extensible-data/`: the blanket traits
   and builder steps that a call or a bound names.
+- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
+  what each recognizer accepts and declines, in the `tests/` directory of its crate, over programs
+  that the compiler built. The crates are those that Source lists.
 - [`tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
-  what each recognizer accepts and declines, over programs that the compiler built. `components.rs`
-  holds a component's traits, its key, and an abstract type, `namespaces.rs` the namespaces,
-  `local_types.rs` the program's own types, `type_names.rs` what a type is called,
-  `builder_steps.rs` and `dispatch_walks.rs` the traits of extensible data, `dispatch_facts.rs` a
-  trait that `#[cgp_auto_dispatch]` dispatches, `call_traits.rs` the blanket traits beside the
-  consumer traits, `undeclared_traits.rs` how far the bounds of a blanket trait are followed,
-  `paths.rs` a path and the empty list that ends it, and `wiring_entries.rs` and `delegates.rs` the
-  entries of a table.
+  `call_traits.rs` has the blanket traits beside the consumer traits, and `wiring_entries.rs` and
+  `delegates.rs` the entries of a table.
 
 ## Source
 
-- [`resolve/query/cgp_item/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item):
-  the recognizers, with a file for each kind of item.
+- [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
+  `name_anchor.rs`, which matches an item by its name and its crate.
+- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
+  the recognizers, with a crate for each kind of item: `cargo-cgp-rustc-components`,
+  `cargo-cgp-rustc-blanket-traits`, `cargo-cgp-rustc-builder-steps`,
+  `cargo-cgp-rustc-dispatch-walks`, `cargo-cgp-rustc-namespaces`, and `cargo-cgp-rustc-wired-types`
+  for the contexts.
 - [`resolve/query/wiring_entries.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/wiring_entries.rs):
   the reader of a table's entries.
 - [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names):

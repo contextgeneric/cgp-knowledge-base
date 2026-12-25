@@ -214,9 +214,8 @@ this document:
 
 - [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):
   `try_resolve`, the gate that declines a resolution-class `E0599`.
-- [`resolve/query/cgp_item/cgp_crates.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item/cgp_crates.rs):
-  `crate_uses_cgp`.
-- [`resolve/query/impl_match.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/impl_match.rs)
-  and
-  [`resolve/query/unknowns.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/unknowns.rs):
-  the binder instantiated before a match relates it, and the placeholders for leftover variables.
+- [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
+  `crate_uses_cgp`, in `cgp_crates.rs`.
+- [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):
+  the binder instantiated before a match relates it, in `impl_match.rs`, and the placeholders for
+  leftover variables, in `unknowns.rs`.

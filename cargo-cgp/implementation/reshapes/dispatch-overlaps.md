@@ -67,6 +67,8 @@ The fixtures cited here are under
 ## Source
 
 - [`detect/auto_dispatch_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/auto_dispatch_overlap.rs):
-  the reader of an impl's bounds.
+  the provider of the fact on an impl's bounds.
+- [`cargo-cgp-rustc-dispatch-walks`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-walks):
+  the reader of those bounds, and what makes a trait a walk.
 - [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps):
   the class with its wording and its code, the decision on the two impls, and the stage.

@@ -78,7 +78,7 @@ The driver links the compiler's internal crates through `rustc_private`, and thr
 crate:
 
 - **The compiler crates come through `extern crate` in `lib.rs`,** never `[dependencies]`. The only
-  Cargo dependencies are `cgp` and the tool's own rustc-free crates
+  Cargo dependencies are `cgp` and the tool's own library crates
   ([The crates](../architecture.md#the-crates)).
 - **The feature gate sits on both the library and the binary,** because the binary links the
   compiler dylib, and that link needs the linking crate to opt in.

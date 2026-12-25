@@ -31,15 +31,15 @@ All three read the names of CGP's types from
 
 ### The typed approach
 
-[`render_ty`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/render_ty.rs)
+[`render_ty`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render)
 and
-[`decode_symbol`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item/spine.rs)
+[`decode_symbol`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine)
 serve every label and leaf the [typed resolver](typed-resolution/overview.md) produces. **This
 approach alone can check identity.** It checks every cell by `DefId` against the crate that defines
 it, so a type that is only spelled `Cons` elsewhere is never resugared, and the rules need only
 describe the shape. It also reads a `Symbol!` character from the const argument's valtree, and sees
-a placeholder as such. It must link the compiler, so its coverage comes from UI fixtures, and for
-`decode_symbol` also from [tests on the compiler](testing/README.md#tests-on-the-compiler).
+a placeholder as such. It must link the compiler, so its coverage comes from UI fixtures and
+from [tests on the compiler](testing/README.md#tests-on-the-compiler).
 
 ### The text approach
 
@@ -391,9 +391,9 @@ this document:
   the text implementations, with every decline above.
 - [`cargo-cgp-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape/tests):
   the shared spelling rules.
-- [`symbols.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/symbols.rs):
+- [`cargo-cgp-rustc-spine/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine/tests):
   the typed reading of a `Symbol!`, with its declines, on types that the compiler built.
-- [`rendered_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rendered_types.rs)
+- [`cargo-cgp-rustc-render/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render/tests)
   and [`redirects.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/redirects.rs):
   the typed rendering of lists, tuples, and empty lists, and of a path.
 - [`tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
@@ -418,9 +418,10 @@ this document:
 
 ## Source
 
-- [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label)
+- [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render),
+  [`cargo-cgp-rustc-spine`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine),
   and
-  [`resolve/query/cgp_item/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item):
+  [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
   the typed pass, its symbol decode, and its `DefId` anchor.
 - [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape):
   the shared `Struct!` and `Enum!` rules.

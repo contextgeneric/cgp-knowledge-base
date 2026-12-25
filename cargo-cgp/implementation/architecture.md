@@ -7,8 +7,8 @@ it. Each subsystem's own document holds the detail.
 
 ## The crates
 
-Of the crates that ship, the driver alone links the compiler's internal libraries. These are the
-crates and what each one holds:
+Of the crates that ship, the driver and the reader crates link the compiler's internal libraries.
+These are the crates and what each one holds:
 
 - **`cargo-cgp`:** the front-end, the cargo subcommand a user runs. It provisions the driver,
   launches cargo with the driver wired in, and forwards cargo's output. It depends on no other crate
@@ -17,6 +17,9 @@ crates and what each one holds:
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, so it needs the pinned nightly
   ([The driver](driver/program.md)).
+- **The reader crates, under `crates/rustc/`:** small crates of one subject each that link the
+  compiler and answer what the tool asks it, such as which traits belong to a component
+  ([The reader crates](#the-reader-crates)).
 - **The domain crates, under `crates/domain/`:** one rustc-free crate for each domain of root
   causes, such as the causes in a field, or of classes of mistake, such as the wiring conflicts,
   with their wording ([The domain crates](#the-domain-crates)).
@@ -33,17 +36,18 @@ crates and what each one holds:
   of CGP's types from a third.
 - **`cargo-cgp-ui-tests`:** the snapshot harness, which is not shipped
   ([The UI harness](testing/harness.md)).
-- **`cargo-cgp-rustc-testing`, under `crates/rustc/`:** what the tests of the code that links the
-  compiler share, which is not shipped either. It links the compiler too
+- **`cargo-cgp-rustc-testing`, also under `crates/rustc/`:** what the tests of the code that links
+  the compiler share, which is not shipped either. It links the compiler too
   ([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
 
-The line between the driver and the rustc-free crates follows one rule: compiler state is read into
-an owned, `String`-only model at the edge, and the wording, the plan, and the tree built from that
-model live outside the compiler's linkage. The wording of an error therefore gets unit tests that need
-no compiler, while whole-program fixtures pin the code that reads the compiler. A decision can cross
-the line the same way when its inputs reduce to plain answers. It then lives in a rustc-free crate
-and asks for each answer as [a fact](#the-compilers-context), as the shape of a `DelegateComponent`
-leaf does ([Provider problems](causes/providers.md#leaves)).
+The line between the crates that link the compiler and the rustc-free ones follows one rule:
+compiler state is read into an owned, `String`-only model at the edge, and the wording, the plan,
+and the tree built from that model live outside the compiler's linkage. The wording of an error
+therefore gets unit tests that need no compiler, while whole-program fixtures pin the code that
+reads the compiler. A decision can cross the line the same way when its inputs reduce to plain
+answers. It then lives in a rustc-free crate and asks for each answer as
+[a fact](#the-compilers-context), as the shape of a `DelegateComponent` leaf does
+([Provider problems](causes/providers.md#leaves)).
 
 ## The flow of a diagnostic
 
@@ -133,7 +137,8 @@ expansion do.
 
 Inside `resolve`, a module imports only modules earlier in this order:
 
-1. `query`, `cache`, and `ctx`: the compiler readers and solver helpers, the cache, and `RustcCx`.
+1. `query`, `cache`, and `ctx`: the readers that the resolver shares with `detect`, the cache, and
+   `RustcCx`.
 2. `data`: the extensible-data traits and the partial-value reader.
 3. `label`: the structured node for each obligation.
 4. `classify`: the order in which [the cases](causes/README.md#the-order-of-the-cases) of the
@@ -148,7 +153,8 @@ Inside `resolve`, a module imports only modules earlier in this order:
 
 The readers in `detect` import the `query` layer and one another, never the rest of the resolver, so
 none of them can depend on the walk. No test in the repository enforces these orders, so a reviewer
-must check a new import against them.
+must check a new import against them. All of these modules can use
+[the reader crates](#the-reader-crates), whose manifests keep them from importing the driver.
 
 ## The rustc-free crates
 
@@ -293,6 +299,35 @@ records what it finds:
 `SharedWordings` in `cargo-cgp-wording-wiring` wires each provider to its cause or its class, so a
 domain's crate leaves that choice to the context.
 
+## The reader crates
+
+The crates under
+[`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc) read the
+compiler. Each links it, holds one subject, and imports nothing of the driver, so a reader can be
+read and tested without the rest of the tool. They follow the form of the text crates. A test
+compiles a small program, and asks a provider through a context of its own, which holds the handle
+and little else ([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
+
+**A reader is a function over the compiler's types, with a provider beside it** when
+[a decision asks for it as a fact](#the-compilers-context). The readers that the driver still holds,
+in the `query` layer and in `detect`, have the same form. These are the crates:
+
+| Crate | Holds | Documented in |
+| --- | --- | --- |
+| [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle) | The compiler handle that a provider takes from its context, the test of whether an item is CGP's, and the facts that the handle answers alone | [Recognizers](typed-resolution/recognizers.md) |
+| [`cargo-cgp-rustc-spine`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine) | The names, paths, and positions that CGP writes as types, read back | [Resugaring](resugaring.md) |
+| [`cargo-cgp-rustc-components`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-components) | The two traits and the key of a component, each found from the others | [Recognizers](typed-resolution/recognizers.md#a-components-traits) |
+| [`cargo-cgp-rustc-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impls) | The impls of a program, and what one implements and bounds | [The walk](typed-resolution/walk.md) |
+| [`cargo-cgp-rustc-macro-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-macro-impls) | Which macro of CGP wrote an impl | [Undeclared traits](reshapes/undeclared-traits.md) |
+| [`cargo-cgp-rustc-builder-steps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-steps) | The steps that the builder macros write, and those that set a field | [Recognizers](typed-resolution/recognizers.md#builder-steps) |
+| [`cargo-cgp-rustc-dispatch-walks`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-walks) | The hidden trait that goes through an enum's variants | [Recognizers](typed-resolution/recognizers.md#dispatch-walks) |
+| [`cargo-cgp-rustc-blanket-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-blanket-traits) | The trait of a `#[cgp_fn]` or `#[blanket_trait]` | [Recognizers](typed-resolution/recognizers.md#blanket-traits) |
+| [`cargo-cgp-rustc-namespaces`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-namespaces) | The trait that `cgp_namespace!` writes | [Recognizers](typed-resolution/recognizers.md#namespaces) |
+| [`cargo-cgp-rustc-wired-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wired-types) | Which type is a context, and which a provider | [Recognizers](typed-resolution/recognizers.md#contexts) |
+| [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver) | Whether a requirement holds, what its impl requires, and what an associated type is | [The walk](typed-resolution/walk.md) |
+| [`cargo-cgp-rustc-misdirected-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls) | What a provider needs whose impl names the consumer trait | [The walk](typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait) |
+| [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render) | A type with CGP's lists as the macros that make them | [Resugaring](resugaring.md#the-typed-approach) |
+
 ## The compiler's context
 
 `RustcCx` carries the compiler handle and a borrow of the [dependency
@@ -323,9 +358,9 @@ such as which name a type-level string spells. A decision asks for it through a 
 `cargo-cgp-facts`, and names an abstract type for each compiler value that it only passes on, so it
 links no compiler and a test can answer it from plain values. `RustcCx` wires the abstract types to
 the compiler's own, and each component to a provider that reads the compiler. Such a provider takes
-the handle through `HasTcx`, which any context with a `tcx` field has, so it does not name
-`RustcCx`. The anchors, the functions that start the walk, and the walk of an overflow are written
-over their context in the same way.
+the handle through the `HasTcx` of `cargo-cgp-rustc-handle`, which any context with a `tcx` field
+has, so it does not name `RustcCx`. The anchors, the functions that start the walk, and the walk of
+an overflow are written over their context in the same way.
 
 A question that only one domain asks has its component in that domain's crate, and one that [the
 walk](typed-resolution/walk.md#what-the-walk-asks-the-compiler) alone asks is in `cargo-cgp-walk`.

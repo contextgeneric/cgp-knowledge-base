@@ -74,7 +74,7 @@ The fixtures cited here are under
   as lists, and the stages over a diagnostic of the test's own.
 - [`tests/driver/undeclared_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/undeclared_traits.rs):
   what the compiler answers about the calls of a body and the traits that they mean.
-- [`tests/driver/macro_impls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/macro_impls.rs):
+- [`cargo-cgp-rustc-macro-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-macro-impls/tests):
   which impls come from a definition that takes `#[uses]`, over the impls of each macro and by hand.
 - `tests/ui/lowering/undeclared-dependency/`: the class, end to end.
 
@@ -83,4 +83,5 @@ The fixtures cited here are under
 - [`cargo-cgp-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits):
   the classes, their wording, their codes, the decisions, and the stages.
 - [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs):
-  the readers that answer the decisions' facts.
+  the readers that answer the decisions' facts, apart from those of
+  [the reader crates](../architecture.md#the-reader-crates), such as `cargo-cgp-rustc-macro-impls`.

@@ -120,10 +120,10 @@ this document:
   and [`data_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_traits.rs):
   what a builder or an extractor holds, read from the types that the derives generate, and which
   traits and derives belong to extensible data.
-- [`tests/driver/data_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_causes.rs)
-  and [`builder_steps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/builder_steps.rs):
-  the cause of each unmet operation, over partial values that the compiler built, and the steps that
-  set a field.
+- [`tests/driver/data_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_causes.rs):
+  the cause of each unmet operation, over partial values that the compiler built.
+- [`cargo-cgp-rustc-builder-steps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-steps/tests):
+  the steps that set a field.
 - [`tests/driver/data_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_facts.rs):
   the facts that those decisions ask for: the operation of a requirement, the name of a tag, the
   state that an update needs, a similar variant, and the calls that a program could make instead.
@@ -138,7 +138,7 @@ this document:
   [`classify/fix/near_miss.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/near_miss.rs):
   what the compiler answers about a requirement, about the calls that could take its place, and
   about a similar variant.
-- [`query/cgp_item/builder_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/cgp_item/builder_step.rs):
+- [`cargo-cgp-rustc-builder-steps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-steps):
   the builder steps that set a field.
 - [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data):
   the causes with their sentences, `help`s, and codes, and the decisions that name them, in
