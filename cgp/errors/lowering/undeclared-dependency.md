@@ -298,6 +298,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
 - **A context that the provider names itself:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps its `E0277` and an unimported `Self::Error` its `E0220`, since the
   tool looks for the generated `__Context__`.
+- **A macro under another name:** with `cgp_impl as provider_impl`, an undeclared trait and an
+  unimported inner provider keep rustc's `E0599`, since the tool knows the macro by the name in its
+  call.
 - **An abstract type outside a method:** `Self::Error` in a provider's associated type or `where`
   clause keeps its `E0220`.
 - **A composite step that the chains lack:** rustc's `E0599` and its help stay when a body calls
@@ -340,6 +343,10 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs):
   the context reached through a clone, a reborrow, a closure's parameter, and a `let` annotated `&_`
   in a provider; `rustc`'s `E0599`s stay (`usability`).
+- [`lowering/undeclared-dependency/undeclared_uses_trait_captured_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_captured_receiver.rs):
+  `self` behind `&mut`, captured by a closure and called as an argument; `[CGP-E030]`.
+- [`lowering/undeclared-dependency/undeclared_uses_trait_in_cgp_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_in_cgp_module.rs):
+  the public and private functions of a `#[cgp_module]`; `[CGP-E030]` in each.
 - [`lowering/undeclared-dependency/undeclared_trait_shared_method_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_method_name.rs):
   two CGP traits declaring `describe`, of which rustc's notes point at neither; the `[CGP-E030]`
   names the consumer trait `CanDescribe`, although only the `#[cgp_fn]` trait `Describe` is
@@ -348,6 +355,15 @@ These fixtures pin the class, one group per shape:
   the same names, where a note points at `Describe` and the `[CGP-E030]` names it;
   `Self::describe(self)`, which names the consumer trait; and a function that declares one of the
   two (`usability`).
+- [`lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs):
+  two components that declare `describe`; the `[CGP-E030]` names the one in scope for a method call,
+  and the first of the two for `Self::describe(self)` (`usability`).
+- [`lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs):
+  a trait imported as `Counted`, which the `[CGP-E030]` writes by its own name, `GetCount`
+  (`usability`).
+- [`lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs):
+  `cgp_fn` and `cgp_impl` imported under other names; an undeclared trait and an inner provider keep
+  `rustc`'s `E0599`, and the other two kinds get their codes (`usability`).
 - [`lowering/undeclared-dependency/undeclared_lifetime_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_lifetime_trait.rs):
   a consumer trait with a lifetime parameter, whose `[CGP-E030]` has no help.
 - [`lowering/undeclared-dependency/undeclared_const_generic_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_const_generic_trait.rs):

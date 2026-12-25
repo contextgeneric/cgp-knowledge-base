@@ -140,6 +140,9 @@ post-codegen error class, and its mechanics are in the
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs):
   two traits of one name, imported by their paths; the help names the rename for the one that a note
   points at, and the other gets no help (`usability`).
+- [`lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs):
+  a trait imported as `HasNumber`, whose own name the message does not give, so the compiler's
+  `help:` stays (`usability`).
 - [`lowering/unresolved-imported-type/qualified_path_unknown_assoc.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc.rs):
   a qualified path the program wrote itself in a `#[cgp_fn]`, `<Self as HasScalarType>::Scalr`,
   whose compiler `help:` respells it in place and is kept.

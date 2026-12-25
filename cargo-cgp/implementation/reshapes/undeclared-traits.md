@@ -15,10 +15,12 @@ composite's steps.
 `#[cgp_impl]`, or `#[cgp_module]` lowered, over a bare type-parameter context. It walks up from the
 call's body owner, since an impl's item span does not reliably cover the call. The macro is read
 from the impl's spans, since the explicit-context form of `#[cgp_impl]` declares no reserved
-`__Context__`. The detector also confirms that the call is on that context, names a function of a
-CGP consumer or blanket trait, and that the trait is no `where` bound yet. A hand-written impl, with
-or without `#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`, so it keeps rustc's
-error (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.rs`).
+`__Context__`. The macro is known by the name in its call, so a macro imported under another name is
+not recognized (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`).
+The detector also confirms that the call is on that context, names a function of a CGP consumer or
+blanket trait, and that the trait is no `where` bound yet. A hand-written impl, with or without
+`#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`, so it keeps rustc's error
+(`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.rs`).
 
 - **A call on any other parameter is left alone** where a signature or a `let`'s annotation gives
   the receiver's type, since `#[uses]` cannot bound it. A receiver without such a type is left in a
