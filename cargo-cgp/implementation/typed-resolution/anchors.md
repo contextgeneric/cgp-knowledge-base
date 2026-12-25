@@ -76,8 +76,8 @@ provider class `[CGP-E002]`, and its tree starts at the listed layer
 over several components generates impls whose errors share a caret. Their spans differ only in
 syntax context, which the compiler reuses when it does not compile incrementally, so the caret alone
 cannot tell them apart. The anchor therefore reads the diagnostic's own message for the
-`IsProviderFor<Component, …>` bound it names, and takes that entry's impl. A caret that carries one
-entry falls back to the first entry that resolves
+`IsProviderFor<Component, …>` bound it names, and takes that entry's impl. When the message names no
+entry whose walk finds a cause, the first entry with one is taken
 (`tests/ui/checks/check-trait-failure/providers/check_providers_two_components.rs`).
 rustc writes a component's marker with its module when another type shares the marker's name, so the
 match accepts any ending of the marker's path
@@ -134,6 +134,8 @@ These limits keep the anchor to impls that it can explain:
 - **Only an impl on a context gets the supertrait recovery:** a local struct or enum, or a foreign
   type that carries its own wiring (`is_context_adt`,
   `tests/ui/hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs`).
+- **An impl on a context can fall to the wrapper-chain anchor,** when only a further impl leads from
+  its supertrait to the CGP trait. The class sentence then names the context plainly.
 - **A provider-trait impl is skipped,** because its only supertrait is `IsProviderFor`. Routing
   through it would print `__Context__` in the tree.
 - **A check impl is skipped,** because it is the check anchor's, and heading a tree with it would
