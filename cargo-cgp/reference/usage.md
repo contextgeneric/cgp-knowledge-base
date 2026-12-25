@@ -238,7 +238,7 @@ nix run /path/to/the/local/cargo-cgp -- check   # local checkout, which reflects
 Only when no local checkout is available, fall back to the published flake:
 
 ```sh
-nix run github:contextgeneric/cargo-cgp/v0.1.0 -- check
+nix run github:contextgeneric/cargo-cgp/v0.2.0 -- check
 ```
 
 Either way this builds (or reuses a cached) `cargo-cgp` and `cargo-cgp-driver` under the pinned
@@ -290,7 +290,7 @@ with no arguments prints a short description of the driver and these same flags 
 `built-against-rustc:` compiler it was actually built with:
 
 ```text
-cargo-cgp-driver 0.1.0
+cargo-cgp-driver 0.2.0
 pinned-toolchain: nightly-2026-12-18
 built-against-rustc: rustc 1.102.0-nightly (781473635 2026-12-17)
 ```

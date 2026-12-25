@@ -212,7 +212,7 @@ If the driver runs but reports a version or a build identity that does not match
 lockstep: a partial upgrade, or a stale binary earlier on `PATH`:
 
 ```text
-error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) is version 0.0.9, but this cargo-cgp is 0.1.0 (the two are out of lockstep)
+error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) is version 0.0.9, but this cargo-cgp is 0.2.0 (the two are out of lockstep)
 
 help: run `cargo cgp setup`
 ```

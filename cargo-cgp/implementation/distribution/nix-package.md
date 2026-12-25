@@ -11,6 +11,8 @@ build-time fact, and a user upgrades by updating the flake input.
 
 - **The toolchain cannot drift.** `rust-overlay` reads the same `rust-toolchain.toml` as the build
   scripts, so the driver embeds the compiler whose sysroot it is later handed.
+- **The version cannot drift either.** The flake reads the package's version from the workspace's
+  `Cargo.toml`.
 - **Two wrappers replace what rustup would arrange:** the front-end's selects unmanaged mode and the
   toolchain, and the driver's finds `librustc_driver`, so it also loads when run directly.
 - **The source input is narrowed** to what the build reads, so editing a fixture or a document keeps

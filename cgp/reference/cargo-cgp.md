@@ -53,7 +53,7 @@ cargo cgp setup                    # provisions the pinned nightly + driver, in 
 With **Nix** (pinning the release tag for a reproducible install):
 
 ```sh
-nix profile install github:contextgeneric/cargo-cgp/v0.1.0
+nix profile install github:contextgeneric/cargo-cgp/v0.2.0
 ```
 
 The full matrix of installing from source, updating, and uninstalling is in cargo-cgp's
@@ -67,7 +67,7 @@ project directory, pinning the tag:
 
 ```sh
 cd /path/to/a/cgp/project
-nix run github:contextgeneric/cargo-cgp/v0.1.0 -- check
+nix run github:contextgeneric/cargo-cgp/v0.2.0 -- check
 ```
 
 Everything after `--` is forwarded to `cargo check`. This needs no rustup and leaves the project's
@@ -233,12 +233,14 @@ them with a `check_components!` at the wiring site to make it appear.
 
 ## Version compatibility
 
-This documentation is written for **`cgp` v0.8.0** and **`cargo-cgp` v0.1.0**. The driver recognizes
+This documentation is written for **`cgp` v0.9.0** and **`cargo-cgp` v0.2.0**. The driver recognizes
 CGP's constructs by the names of the crates that define them and of the items inside them, so it is
-built for the `cgp` v0.8 line. Code on another `cgp` compiles under the tool as it would under
-`cargo check`, but whether its errors are recognized has not been tested. If the tool is older than
-this, recommend updating it (`cargo cgp update`, or refresh the Nix flake); the `/cgp` skill records
-the versions it was written against and how to reconcile a mismatch.
+built for the `cgp` v0.9 line. Code on another `cgp` compiles under the tool as it would under
+`cargo check`, but
+[only some of its errors are recognized](../../cargo-cgp/reference/installation.md#platforms-and-cgp-versions).
+If the tool is older than this, recommend updating it (`cargo cgp update`, or refresh the Nix
+flake); the `/cgp` skill records the versions it was written against and how to reconcile a
+mismatch.
 
 ## Further reading
 

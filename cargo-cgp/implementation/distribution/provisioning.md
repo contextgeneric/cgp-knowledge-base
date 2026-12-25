@@ -99,8 +99,10 @@ reach the real compiler for cargo's probing, so the driver answers only when run
 ([The driver](../driver/program.md#preparing-the-argument-vector)).
 
 Strict equality is sound only because the crates are released in lockstep: they share one version,
-and a release publishes them all, by hand ([Known limitations](#known-limitations)). The checks catch
-what drifts after a correct install.
+and a release publishes them all, by hand ([Known limitations](#known-limitations)). Each crate also
+requires the tool's others at exactly that version, because their APIs may change in any release. An
+install without `--locked` therefore cannot mix two releases. The checks catch what drifts after a
+correct install.
 
 ### Updating with `cargo cgp update`
 

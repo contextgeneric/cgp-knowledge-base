@@ -34,8 +34,10 @@ treat both as untested rather than unsupported.
 
 The driver recognizes CGP's constructs by the names of the crates that define them (`cgp_component`,
 `cgp_type`, `cgp_field`, `cgp_base_types`) and of the items inside them, so it is built for the
-`cgp` v0.8 line. Code on an older `cgp` compiles under the tool as it would under `cargo check`, but
-whether its errors are recognized has not been tested.
+`cgp` v0.9 line, the only one that its test suite runs on. Code on an older `cgp` compiles under the
+tool as it would under `cargo check`, and only some of its errors are recognized. In a trial with a
+context that lacks a field, the tool names the missing field on `cgp` v0.8.0, and only the unmet
+`HasField` bound on v0.7.0.
 
 ## Installing with Nix
 
@@ -48,26 +50,26 @@ this are in [The Nix package](../implementation/distribution/nix-package.md).
 To install the tool onto your `PATH` so `cargo cgp check` works like any other cargo subcommand:
 
 ```sh
-nix profile install github:contextgeneric/cargo-cgp/v0.1.0
+nix profile install github:contextgeneric/cargo-cgp/v0.2.0
 ```
 
 This puts both `cargo-cgp` and `cargo-cgp-driver` in your Nix profile, side by side as the front-end
-requires. The `/v0.1.0` tag pins the documented release, which is the form to prefer for a
+requires. The `/v0.2.0` tag pins the documented release, which is the form to prefer for a
 reproducible install. To run the tool once without installing it (for example in CI or to try it on
 a project), run the flake's default app from the project directory instead:
 
 ```sh
 cd /path/to/your/project     # a cargo package or workspace that uses `cgp`
-nix run github:contextgeneric/cargo-cgp/v0.1.0 -- check
+nix run github:contextgeneric/cargo-cgp/v0.2.0 -- check
 ```
 
-The `/v0.1.0` suffix pins the flake to that Git tag; drop it
+The `/v0.2.0` suffix pins the flake to that Git tag; drop it
 (`github:contextgeneric/cargo-cgp`) to track the default branch instead.
 
 To pin the tool in another project's own flake, add it as an input and take its `packages.default`:
 
 ```nix
-inputs.cargo-cgp.url = "github:contextgeneric/cargo-cgp/v0.1.0";
+inputs.cargo-cgp.url = "github:contextgeneric/cargo-cgp/v0.2.0";
 # then, in a devShell or CI derivation:
 #   packages = [ cargo-cgp.packages.${system}.default ];
 ```
