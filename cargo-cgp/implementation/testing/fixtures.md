@@ -31,8 +31,8 @@ changes, never when its message improves:
 - **`uncataloged/<class>/`** holds mistakes that the catalog lacks.
 - **`ok/`** holds programs that compile.
 - **`pass-through/`** holds plain Rust errors that the tool must leave alone.
-- **`robustness/`** holds how the tool degrades when the compilation fails under it. A panic in the
-  driver's own emitter is pinned by its unit tests instead
+- **`robustness/`** holds how the tool degrades when the compilation fails under it. The unit
+  tests of `cargo-cgp-emitter` pin a panic of the tool's own instead
   ([Contained panics](../emitter/containment.md)).
 
 Every fixture name is unique across the tree. `cgp`'s own tests leave the compile failures after

@@ -526,7 +526,7 @@ reading of the compiler's state the tool does not have:
 - **A log field whose type leaves out a lifetime of the function:** for a parameter such as
   `names: &[&str]` or `nick: Option<&str>`, the tool panics on a check of its own. rustc's error
   stays, with a note that asks to report a bug in the tool. No fixture shows it, since the note
-  names a line of the driver.
+  names a line of the tool's source.
 - **Two log fields that are not `LogValue`s in one call:** for two fields of one type, rustc reports
   one `E0277` at the call's caret, and for two types one each. The tool keeps them, since an error
   does not say which field it stands for (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`,

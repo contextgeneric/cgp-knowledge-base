@@ -25,6 +25,8 @@ packages as a regular file. It is not named `rust-toolchain.toml`, because docs.
   pin is an exact date ([The driver](../driver/program.md#accessing-the-rust-compiler-api)).
 - **Re-bless the UI snapshots and review the diffs,** since a new rustc can reword a diagnostic or
   move a span ([Running and blessing](../testing/fixtures.md#running-and-blessing)).
+- **Compare each phrasing that the tool matches with the new compiler's,**
+  [as below](#finding-the-matches-of-rustcs-phrasings).
 - **Run the suite under threads,** with `--threads default --iterations 3` and `--threads 8`, since
   a new rustc can change how its front end splits work between threads, and with it the order
   diagnostics arrive in ([parallel runs](../testing/harness.md#parallel-runs)).
@@ -32,6 +34,36 @@ packages as a regular file. It is not named `rust-toolchain.toml`, because docs.
 
 A released tool reaches users through `setup` and `update`, which install whatever nightly the
 release pins.
+
+## Finding the matches of rustc's phrasings
+
+The tool recognizes some errors by rustc's wording, so a reworded message can turn off a rewrite
+without a compile error. The unit test of a match does not show it, because the test holds the old
+wording too. A changed snapshot does, where a fixture reaches the match.
+
+Each function that recognizes a message, or reads a name out of one, takes the `text` and has a name
+that ends in `_text`. This search, from the root of the `cargo-cgp` checkout, lists them:
+
+```sh
+git grep -nE 'fn \w+_text\(text: &str' -- 'crates/*.rs' ':!*/tests/*'
+```
+
+A few crates match a text inside a larger function or under another name, so read these as well:
+
+- **`cargo-cgp-missing-field`:** the clause on an unmet `HasField` bound, and the lines that list
+  similar impls.
+- **`cargo-cgp-rewrite`:** the "required for" note, and the headline on a trait bound that is not
+  satisfied.
+- **`cargo-cgp-candidate-list`:** the heading of the list of a trait's implementors, and its form.
+- **`cargo-cgp-explain-footer`:** the codes in the two footer lines.
+- **`cargo-cgp-trait-misuse`:** the `IsProviderFor` bound of a provider in a headline, which the
+  stage `DropMacrolessConsequence` finds as rustc prints it.
+- **`cargo-cgp-emitter`:** the panic of the standard library on a closed stdout, in
+  `is_closed_stdout_panic`. A test in the driver's `run.rs` closes a real pipe.
+
+Two of the functions that the search lists do not match rustc's wording. `is_rejected_variant_text`
+matches the error of `#[derive(CgpData)]`, which `cgp` words, and `mentions_wiring_text` looks for
+the names of CGP's traits.
 
 ## Updating the Nix packages for a new nightly
 

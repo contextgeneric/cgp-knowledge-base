@@ -2,8 +2,8 @@
 
 `cargo-cgp` is two executables, the library crates behind them, and a test harness, split so that
 the logic that needs no compiler sits in crates that can be tested on any toolchain. This document
-is the map: the crates, the flow of a diagnostic through the driver, and the module layers inside
-it. Each subsystem's own document holds the detail.
+is the map: the crates, the flow of a diagnostic through the driver, and what each group of crates
+holds. Each subsystem's own document has the detail.
 
 ## The crates
 
@@ -178,7 +178,8 @@ the text crate `cargo-cgp-signals`, beside the readers of the component or the t
 names. The footer lines that the emitter writes back are in `cargo-cgp-explain-footer`, and the
 heading of the implementor list is in `cargo-cgp-candidate-list`. The two text transforms that
 reword a sentence of rustc's, `cargo-cgp-missing-field` and `cargo-cgp-rewrite`, each match it
-themselves. When a nightly rewords a message, the fix and its test are in that one place.
+themselves. When a nightly rewords a message, the fix and its test are in that one place, which
+[a search finds](distribution/pinned-nightly-bump.md#finding-the-matches-of-rustcs-phrasings).
 
 ## The text crates
 

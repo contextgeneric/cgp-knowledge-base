@@ -197,8 +197,8 @@ These differences are deliberate:
 - **More than one snapshot.** Clippy only adds lints, so plain rustc's output is not worth pinning
   there, and it has no `expand` command.
 
-No test runs `cargo-cgp` on this repository's own crates. The driver's emitter is wired with CGP,
-but a crate that compiles gives the tool no error to explain.
+No test runs `cargo-cgp` on this repository's own crates. Many of them use CGP, but a crate that
+compiles gives the tool no error to explain.
 
 ## Further reading
 
