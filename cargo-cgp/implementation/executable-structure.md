@@ -80,10 +80,11 @@ components to `UseAnyhowError` of
 [`cgp-error-anyhow`](../../projects/error/cgp-error-anyhow/README.md), which makes `anyhow::Error`
 the context's error type.
 
-Each function that does something outside its own process runs on a context, and the context chooses
-how that is done. So a test can run a whole subcommand on a context that answers from its own
-fields, without a toolchain or a network. `cargo-cgp-front-end` holds a component for each kind of
-effect, beside the provider that `CargoCgp` wires, which asks the operating system:
+Each function that asks something of the operating system, such as to start a program or to read a
+variable, runs on a context, and the context chooses who answers. So a test can run a whole
+subcommand on a context that answers from its own fields, without a toolchain or a network.
+`cargo-cgp-front-end` holds a component for each kind of effect, beside the provider that `CargoCgp`
+wires, which asks the operating system itself:
 
 - **`CanRunProcess`** runs another program. The request and the answer are plain data, so a test
   can read which program would run, with its arguments and its variables.
