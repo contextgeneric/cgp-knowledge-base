@@ -274,10 +274,10 @@ that another decision asks too, such as whether a requirement holds, is a compon
   the consumer trait,
 - what a node reads as in the chain, and how a trait with its arguments reads.
 
-The context also sets the depth at which the walk gives up, which is `MAX_DEPTH` in the driver, and
-keeps the [results of the nodes](../cached-dependency-resolution.md). Which cause a node ends in is
-the question of [the cases](../causes/README.md#the-order-of-the-cases) and of the two components
-beside them.
+The context also sets the depth at which the walk gives up, and the driver's takes `MAX_DEPTH` from
+`cargo-cgp-walk`. It keeps the [results of the nodes](../cached-dependency-resolution.md) too. Which
+cause a node ends in is the question of [the cases](../causes/README.md#the-order-of-the-cases) and
+of the two components beside them. A requirement for which none of these has a cause is left out.
 
 **A question to the trait solver is one fact, however much it does inside,** because no inference
 variable may leave [the context that made
