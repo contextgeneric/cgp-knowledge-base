@@ -16,8 +16,9 @@ bound the detector:
 
 - **Two getter traits:** each error names the getters of the trait at its caret alone
   (`tests/ui/uncataloged/implicit-arguments/getter_traits_two_owned_returns.rs`).
-- **A getter component:** `#[cgp_getter]` writes its call in a `UseFields` impl, whose provider
-  trait's method names the getter
+- **A getter component:** `#[cgp_getter]` writes its call in the impl of each provider that it gives
+  the getter: `UseFields`, and for a trait with one getter `UseField` and `WithProvider`. The method
+  of the provider trait names the getter, which is reported once
   (`tests/ui/uncataloged/implicit-arguments/getter_component_owned_string.rs`). A context that wires
   and checks the component gets no error of its own
   (`tests/ui/uncataloged/implicit-arguments/getter_component_owned_string_wired.rs`).
