@@ -110,9 +110,13 @@ Some obligations fit two cases, so these places in the order are fixed:
 on a field by its position, whose tag spells no name, goes on to `ClassifyOrdinaryBound`.
 
 A new kind of cause needs a case, or a place in the decision of one. For each obligation that
-another case takes too, it also needs a test in `leaf_order.rs`. The causes that a node states
-itself, such as [a copied field that is not `Copy`](fields.md#leaves), come from the walk instead,
-and have no case.
+another case takes too, it also needs a test in `leaf_order.rs`.
+
+**Two causes have no case, since they show in what an impl lacks, and not in what the obligation
+asks for.** The walk asks for each at its own point, through a component beside the one of a case:
+`CanFindOwnCause` for [a copied field that is not `Copy`](fields.md#leaves), once it knows which
+clauses of an impl fail, and `CanExplainFailedCheck` for [an entry without
+`IsProviderFor`](providers.md#wiring-without-isproviderfor), where only scaffolding fails.
 
 ## Labels
 
@@ -239,8 +243,8 @@ this document:
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
   the components over a cause, the providers that several kinds share, and the merging of `help`s.
 - [`cargo-cgp-leaf-case`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case):
-  the component of a case, and the impls that let `FirstTake` ask a list of cases. The cases are in
-  `leaf_cases.rs` of each domain's crate.
+  the component of a case, the impls that let `FirstTake` ask a list of cases, and the components of
+  the two causes without one. The providers are in `leaf_cases.rs` of each domain's crate.
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
   the table that wires the domains' providers.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):

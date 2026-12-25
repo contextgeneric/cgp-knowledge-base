@@ -125,8 +125,8 @@ under different environments would collide.
   [merged graph](dependency-graph-rendering.md#known-limits) rather than from the walk this cache
   memoizes.
 - **The depth cut's flag shows in no output:** `divergent_wiring` reaches `MAX_DEPTH`, but its
-  overflow is worded from the cut's reason rather than from the flag. A test on the compiler,
-  `tests/driver/walk_guards.rs`, pins the flag.
+  overflow is worded from the cut's reason rather than from the flag. The tests of `cargo-cgp-walk`
+  pin the flag.
 
 ## Relation to the de-duplication ledger
 
@@ -140,9 +140,10 @@ sub-cause of an earlier one and the ledger keeps both blocks.
 ## Where the cache lives
 
 `ResolveCache` sits in the `EmitterMemory` of the emitter's context, beside the core that holds the
-ledger. It is created once per driver invocation over one crate, so no incremental database can
-change beneath it. The [compiler's context](architecture.md#the-compilers-context) built per
-diagnostic borrows it.
+ledger. It is generic over the types that it keeps, and the driver's `RustcWalkTypes` names them
+without a lifetime of the compiler. It is created once per driver invocation over one crate, so no
+incremental database can change beneath it. The
+[compiler's context](architecture.md#the-compilers-context) built per diagnostic borrows it.
 
 **The memo must never hold the `RefCell` borrow across the compute,** in a codebase whose
 [compiler hazards](panic-hazards.md) are about a lock that panics on re-entry. It
@@ -173,16 +174,20 @@ bug. The first two fixtures below each fail when their guard is removed.
   resolves, reporting the missing field down the other branch.
 - `tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs`: an interior hit is
   output-preserving.
-- [`tests/driver/walk_guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/walk_guards.rs):
-  which nodes of a walk the cache holds, and that neither a cut one nor a terminal leaf is among
-  them.
+- [`cargo-cgp-walk/tests/walk/guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-walk/tests/walk/guards.rs):
+  which nodes of a walk the cache holds, that neither a cut one nor a terminal leaf is among them,
+  and below which obligations a kept result is used, over a context without a compiler.
+- [`tests/driver/walk_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/walk_facts.rs):
+  what the key and the fingerprint tell apart.
 
 ## Source
 
 - [`resolve/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/cache.rs):
-  the key, the owned values, and the store.
-- [`resolve/walk/leaves/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/walk/leaves):
-  `node.rs` memoizes each node and applies both guards, and `entry.rs` folds the root's result into
-  a `Resolved`.
+  the key, the fingerprint, and the types of the store.
+- [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
+  `sub_result.rs` has the owned values, `node_cache.rs` the store, and `node.rs` memoizes each node
+  and applies both guards.
+- [`resolve/walk/entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/walk/entry.rs):
+  the fold of the root's result into a `Resolved`.
 - [`emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):
   `memory.rs`, which holds the store, and `resolver.rs`, which builds the compiler's context.

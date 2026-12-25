@@ -256,10 +256,12 @@ The guards also decide what may be cached: a subtree they cut is never stored, a
 
 ## What the walk asks the compiler
 
-**The functions that resolve a node ask the compiler only through facts.** `resolve_node`,
-`select_children`, and what they call take the [compiler's
-context](../architecture.md#the-compilers-context), and pass its types on without looking inside. A
-question that another decision asks too, such as whether a requirement holds, is a component of
+**The walk asks the compiler only through facts, so it links no compiler.** `resolve_node`,
+`select_children`, and what they call are modules of `cargo-cgp-walk` over any context that answers
+their questions. In the driver it is the [compiler's
+context](../architecture.md#the-compilers-context), whose types they pass on without looking inside.
+The entry points stay in the driver, since they read a class and a name off the seed. A question
+that another decision asks too, such as whether a requirement holds, is a component of
 `cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-walk`:
 
 - which traits are CGP's own machinery: a look-up in a table, a check of a provider, and an access
@@ -271,6 +273,11 @@ question that another decision asks too, such as whether a requirement holds, is
 - which associated type keeps an impl from applying, and what a provider needs whose header names
   the consumer trait,
 - what a node reads as in the chain, and how a trait with its arguments reads.
+
+The context also sets the depth at which the walk gives up, which is `MAX_DEPTH` in the driver, and
+keeps the [results of the nodes](../cached-dependency-resolution.md). Which cause a node ends in is
+the question of [the cases](../causes/README.md#the-order-of-the-cases) and of the two components
+beside them.
 
 **A question to the trait solver is one fact, however much it does inside,** because no inference
 variable may leave [the context that made
@@ -294,10 +301,14 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [The resolver's fixture directories](overview.md#tests), which pin the walk.
+- [`cargo-cgp-walk/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk/tests):
+  each rule of the walk over a context that answers from a small program without a compiler: the
+  guards and what is kept, the context of a node, the requirements that it follows and the order in
+  which it looks for its cause, the variant that a dispatch walk's step names, and the step that a
+  cut names.
 - [`tests/driver/walk_*.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
-  the walk's rules over programs that the compiler collected: its guards and what it caches, the
-  context of a node, the children it follows, the hop each requirement reads as, and the step that a
-  cut names. `walk_facts.rs` holds what the compiler answers to the walk's own questions.
+  what the compiler answers to the walk's own questions, the hop each requirement reads as, and a
+  walk to each guard and to a cause over programs that the compiler collected.
 - [`tests/driver/solver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/solver.rs)
   and [`projections.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/projections.rs):
   when a requirement holds, with and without the bounds of a definition, and what an associated type
@@ -308,11 +319,13 @@ The fixtures cited here are under
 ## Source
 
 - [`resolve/walk/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/walk):
-  the recursion, what it walks into, and the readers of the facts that it alone asks, which
-  `fact_wiring.rs` wires.
+  the entry points, and the readers of the facts that the walk alone asks, which `fact_wiring.rs`
+  wires.
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
-  the components of those facts, with what each one promises.
+  the recursion in `node.rs`, the choice of what a node goes into in `children.rs`, the rules that
+  both share in `vocabulary.rs`, and the components of those facts, with what each one promises.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
   the solver queries the walk and the classifiers share.
 - [`resolve/label/predicate_label.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/predicate_label.rs):
-  the wording of each hop, a dispatch walk's step included.
+  the wording of each hop, apart from a dispatch walk's step, which `dispatch_step.rs` in the walk's
+  crate names.

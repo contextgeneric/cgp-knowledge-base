@@ -221,11 +221,11 @@ the endless lookup, which is one subject of its own:
 | [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key) | `WiringKey`, and whether a key can be pasted as an entry | [Wiring conflicts](reshapes/wiring-conflicts.md), [Wiring](causes/wiring.md) |
 | [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
 | [`cargo-cgp-facts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-facts) | What a decision can ask of the compiler: the abstract types of the compiler's values, and a component for each question | [The compiler's context](#the-compilers-context) |
-| [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk) | What the walk to a failure's causes alone asks of the compiler, as a component for each question | [The walk](typed-resolution/walk.md#what-the-walk-asks-the-compiler) |
+| [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk) | The walk to a failure's causes with the cache of its results, and a component for each question that it alone asks of the compiler | [The walk](typed-resolution/walk.md), [Cached dependency resolution](cached-dependency-resolution.md) |
 | [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage) | The component of a stage, the traits by which one reads a diagnostic, edits the buffer, and asks for its facts, the `Reshape` that it returns, and the impls that let `FirstTake` run a list of stages | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor: the state of each field or variant, the component that reads them from its type, and its name in words | [Extensible data](causes/data.md) |
 | [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
-| [`cargo-cgp-leaf-case`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case) | The component of one case of the leaf classifier, and the impls that let `FirstTake` ask a list of cases | [Root causes](causes/README.md#the-order-of-the-cases) |
+| [`cargo-cgp-leaf-case`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case) | The component of one case of the leaf classifier, the impls that let `FirstTake` ask a list of cases, and the components of the causes that a requirement states by what its impl lacks | [Root causes](causes/README.md#the-order-of-the-cases) |
 | [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph) | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
 | [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow) | Why a wiring lookup never resolves, with its header and its `help` | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
 
@@ -300,8 +300,9 @@ exists, so it cannot name `'tcx`. During emission the compiler handle is reachab
 `rustc_middle::ty::tls::with_opt`, for a lifetime bounded by that closure, so the borrow checker
 forbids storing it. The state therefore splits in two:
 
-- **`ResolveCache`:** owned, free of compiler lifetimes, and kept on the emitter for the whole
-  compilation.
+- **`RustcCache`:** owned, free of compiler lifetimes, and kept on the emitter for the whole
+  compilation. It is the `ResolveCache` of `cargo-cgp-walk` over the types that `RustcWalkTypes`
+  names, a marker that stands for the context where no lifetime may.
 - **`RustcCx`:** a `Copy` value holding the `TyCtxt` and a borrow of the cache, built per diagnostic
   inside the closure. The passes after expansion get the `TyCtxt` from the callback, and build one
   over a cache of their own.
