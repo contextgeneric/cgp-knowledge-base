@@ -197,10 +197,11 @@ The Cargo Book states the protocol the front-end drives and the driver decodes i
 
 ## Tests
 
-The front-end's helpers are tested directly, and the UI snapshot suite exercises the end-to-end
-wrapping, since it runs every fixture through the real front-end
-([The UI harness](testing/harness.md)). `preflight.rs`, `setup.rs`, and `update.rs` belong to
-[Distribution](distribution/provisioning.md#tests), and `expand.rs` to
+The front-end's helpers are tested directly, and each subcommand is tested on a mock context, which
+runs no program and needs no network. The UI snapshot suite exercises the end-to-end wrapping, since
+it runs every fixture through the real front-end ([The UI harness](testing/harness.md)). The files
+for the preflight, `setup`, and `update` belong to
+[Distribution](distribution/provisioning.md#tests), and those for `expand` to
 [The expand command](expand-command.md#tests). These are the files under
 [`crates/cargo-cgp-front-end/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/tests/front_end):
 
@@ -208,8 +209,8 @@ wrapping, since it runs every fixture through the real front-end
   non-Unicode argument reported by position.
 - [`command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/command.rs): the target directory, read
   from `cargo metadata` under the forwarded configuration.
-- [`dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dispatch.rs): the side-effect-free
-  routes, including `setup` and `update` refusing arguments.
+- [`dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dispatch.rs): the answers that the
+  front-end gives itself, and the arguments that it refuses.
 - [`driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/driver_path.rs): the order of the
   driver's locations.
 - [`dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dylib.rs): the sysroot library first, and a
@@ -225,6 +226,8 @@ wrapping, since it runs every fixture through the real front-end
 - [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/help.rs): what the help texts list.
 - [`invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/invocation.rs): the order of a wrapped
   command's arguments, with one separator.
+- [`mock.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/mock.rs): the mock, which logs the programs
+  that a subcommand runs and what it prints, in order.
 - [`process.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/process.rs): the
   provider that starts a real program, with its output captured and passed through.
 - [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/report.rs): the message forms.
@@ -234,6 +237,9 @@ wrapping, since it runs every fixture through the real front-end
   stderr quoted in its error, and the query through `rustup run` under a forced toolchain.
 - [`workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/workspace_wrapper.rs): the
   warning for a replaced wrapper, and silence when it is unset, empty, or already the driver.
+- [`wrapped_launch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/wrapped_launch.rs): the cargo that
+  `check` starts, managed and unmanaged, and what the front-end does when a question before it has
+  no answer.
 
 One test runs the binary itself, in the crate that holds it:
 

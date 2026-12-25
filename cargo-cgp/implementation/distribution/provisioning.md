@@ -179,19 +179,27 @@ These limits of the managed path are accepted:
 
 ## Tests
 
-Pure logic is unit-tested, with process spawning at the edges. The managed path is not in the UI
-suite, since installing a provisioned driver is out of scope for the source-tree test loop.
+Pure logic is unit-tested, and the order of the steps is tested on a
+[mock](../executable-structure.md#the-front-ends-effects), which runs no program. The managed path is
+not in the UI suite, since installing a provisioned driver is out of scope for the source-tree test
+loop. No test covers the request for the crates.io index, which needs a network.
 
 - [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/preflight.rs):
   the preflight's verdicts and messages.
+- [`front_end/preflight_run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/preflight_run.rs):
+  the order of the preflight's questions, and the report of each answer that stops a run.
 - [`cargo-cgp-handshake/tests/handshake/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-handshake/tests/handshake/version.rs):
   the front-end reads back each version record that the driver writes, and refuses another shape.
 - [`front_end/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/driver_path.rs):
   the driver lookup.
 - [`front_end/update.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/update.rs):
   the channel rule, without a network call.
+- [`front_end/update_run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/update_run.rs):
+  the order of an update's steps, and what each failure stops.
 - [`front_end/setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/setup.rs):
   the driver's install arguments.
+- [`front_end/setup_run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/setup_run.rs):
+  the two installs of `setup`, and what each failure stops.
 - [`front_end/dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dispatch.rs):
   `setup` and `update` refusing arguments.
 - The [UI snapshot suite](../testing/fixtures.md): the end-to-end proof that the driver runs as the compiler,

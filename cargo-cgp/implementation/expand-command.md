@@ -289,8 +289,9 @@ Two references explain mechanisms the design relies on:
 
 ## Tests
 
-The resugaring is pure text-to-text, so unit tests pin it without a compiler, and the UI suite
-covers the launching and printing halves.
+The resugaring is pure text-to-text, so unit tests pin it without a compiler. The launching and
+printing halves are tested on a [mock](executable-structure.md#the-front-ends-effects), and the UI
+suite runs them for real.
 
 - [`crates/cargo-cgp-expand/tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
   each construct and its decline cases, the overlap hazards, the outermost-first fold, the spacing,
@@ -305,6 +306,8 @@ covers the launching and printing halves.
 - [`crates/cargo-cgp-front-end/tests/front_end/expand.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/expand.rs): the exit code, the
   profile detection, the output directory, and the `--item` extraction; `stdout.rs` holds the
   closed-pipe rule the expansion is written with.
+- [`crates/cargo-cgp-front-end/tests/front_end/expand_run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/expand_run.rs): the
+  cargo that the command starts, the expansion that it prints, and each failure.
 - [`crates/cargo-cgp-front-end/tests/front_end/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/invocation.rs): the
   marker flags after one `--`.
 - [`crates/cargo-cgp-front-end/tests/front_end/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/help.rs): what the expand help
