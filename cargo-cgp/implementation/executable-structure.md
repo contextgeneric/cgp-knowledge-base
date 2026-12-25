@@ -108,11 +108,12 @@ exception: its provider words the two ways that a request can fail.
 
 ### The front-end's errors
 
-The context also chooses the type of the front-end's errors. Each function that can fail raises an
-error into that type, or wraps one with a message, through
+The context also chooses the type of the front-end's errors. A function whose failure can end the
+run raises an error into that type, or wraps one with a message, through
 [`#[handle_error]`](../../cgp/reference/attributes/handle_error.md), so none of them names the type.
-A function that fails without asking for an effect, such as the reading of `--item`, takes no
-receiver, and a test calls it on a context's type alone.
+One that fails without asking for an effect, such as the reading of `--item`, takes no receiver, and
+a test calls it on a context's type alone. The toolchain query and the decisions of the preflight
+return a failure of their own instead, which the preflight words and raises.
 
 The binary words an error with `CanReportError`. Its provider, `ReportAnyhowChain`, prints the
 message and each cause of an `anyhow::Error`. It is the only part of `cargo-cgp-front-end` that
