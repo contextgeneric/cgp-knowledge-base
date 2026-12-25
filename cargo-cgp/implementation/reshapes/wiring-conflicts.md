@@ -43,7 +43,8 @@ These points need care:
   (`tests/ui/wiring/conflicting-wiring/specific_before_generic_overlap.rs`,
   `tests/ui/wiring/conflicting-wiring/path_generic_segment_overlap.rs`). That key has no wording
   when the earlier entry is the longer path, so the error keeps rustc's text
-  (`tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`).
+  (`tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`). A constant
+  parameter that both entries leave open reads as `_` in it, as in `[u8; _]`.
 - **A blanket forwarding's target needs the solver.** A `namespace` join has a generic `Delegate`,
   so its target is recovered by normalizing `<key as Namespace<Ctx>>::Delegate` for the other
   entry's key. The generic parameter is never named as a provider
@@ -112,7 +113,8 @@ crate leave the choice ambiguous, so both keep rustc's `E0210`
 (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`). A legal registration for `Box<Local>`
 or for a local trait's object counts as a candidate too. The orphan rule takes such a key as local,
 but the scan looks through references alone
-(`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`).
+(`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`). A legal impl with
+such a type among the namespace's arguments counts for the same reason.
 
 The key prints by its own name, for the reason [the `E0207` decisions](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
