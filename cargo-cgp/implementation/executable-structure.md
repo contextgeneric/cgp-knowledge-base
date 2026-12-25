@@ -78,8 +78,27 @@ wires it. `cargo-cgp-front-end` holds the subcommands and everything they use. `
 user installs, holds the binary and `CargoCgp`, a CGP context. Its table wires CGP's error
 components to `UseAnyhowError` of
 [`cgp-error-anyhow`](../../projects/error/cgp-error-anyhow/README.md), which makes `anyhow::Error`
-the context's error type. The subcommands do not use the context: their functions return
-`anyhow::Result`, and the binary prints an error with `error_report`.
+the context's error type.
+
+Each function that does something outside its own process runs on a context, and the context chooses
+how that is done. So a test can run a whole subcommand on a context that answers from its own
+fields, without a toolchain or a network. `cargo-cgp-front-end` holds a component for each kind of
+effect, beside the provider that `CargoCgp` wires, which asks the operating system:
+
+- **`CanRunProcess`** runs another program. The request and the answer are plain data, so a test
+  can read which program would run, with its arguments and its variables.
+- **`CanReadEnv`** reads a variable of the front-end's environment.
+- **`CanLocateSelf`** finds the running executable.
+- **`CanFindFile`** tells whether a file exists, for the driver lookup.
+- **`CanStoreExpansion`** creates the private directory of an
+  [expansion](expand-command.md) and reads the driver's file back.
+- **`CanFetchIndex`** reads a crate's entry in the crates.io index.
+- **`CanTellUser`** prints a message on stderr, or an answer on stdout.
+
+An effect that can fail returns the operating system's own error, because `setup` and the toolchain
+query tell a missing rustup from another failure by its kind. The index is the exception: its
+provider words the two ways that a request can fail. The functions return `anyhow::Result`, and the
+binary prints an error with `error_report`.
 
 Both crates take the workspace's version, so the version that the front-end compares with the
 driver's is `cargo-cgp`'s too.
@@ -178,6 +197,8 @@ wrapping, since it runs every fixture through the real front-end
   driver's locations.
 - [`dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dylib.rs): the sysroot library first, and a
   directory holding the list separator reported instead of panicking.
+- [`environment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/environment.rs): a
+  variable read as text, and the default for one that is unset or not valid Unicode.
 - [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/exit.rs): an exit code passed through, and a
   signal turned into 128 plus its number.
 - [`forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/forwarded_flag.rs): reading a flag
@@ -185,6 +206,8 @@ wrapping, since it runs every fixture through the real front-end
 - [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/help.rs): what the help texts list.
 - [`invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/invocation.rs): the order of a wrapped
   command's arguments, with one separator.
+- [`process.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/process.rs): the
+  provider that starts a real program, with its output captured and passed through.
 - [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/report.rs): the message forms.
 - [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/stdout.rs): a closed
   pipe accepted as the end of the output.
@@ -209,8 +232,8 @@ These are the front-end's modules, which sit under
 - [`run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/run.rs), [`args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/args.rs),
   [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/help.rs):
   the entry point, the normalization, the dispatch, and the help texts.
-- [`launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/command.rs): the wrapped cargo command
-  both reading subcommands run.
+- [`launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/command.rs): the request for
+  the wrapped cargo command that both reading subcommands run.
 - [`launch/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/invocation.rs),
   [`launch/forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/forwarded_flag.rs): its arguments,
   and the one scan that reads a flag from the forwarded ones.
@@ -227,6 +250,8 @@ These are the front-end's modules, which sit under
 - [`toolchain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/toolchain.rs),
   [`setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/setup.rs),
   [`update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/update): toolchain resolution and provisioning.
+- [`effect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/effect):
+  the components for the effects, each with its provider.
 - [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/exit.rs), [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/report.rs),
   [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/stdout.rs):
   the exit code, the message forms, and the writes to stdout.
