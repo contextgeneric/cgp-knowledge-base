@@ -33,7 +33,11 @@ blanket trait, and that the trait is no `where` bound yet. A hand-written impl, 
 - **The help writes the trait with the arguments the call fixes,** by unifying
   [what can be read without typeck](../typed-resolution/expression-typer.md). A parameter left
   unknown, or holding a lifetime or a generic parameter, stays named for the reader to replace, and
-  a trait with a lifetime or const parameter gets no help.
+  a trait with a lifetime or const parameter gets no help. The compiler prints the bound, so a last
+  argument that equals its parameter's default is left out
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`), and a trait
+  that its crate makes public under a new name has that name
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`).
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
 
@@ -43,7 +47,14 @@ consumer trait, the wrong fix for a higher-order provider. The detector takes on
 unbounded-type-parameter shape, a component's own parameter included
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`). That shape
 is reported during typeck, where the queries are cached, unlike the resolution-class `E0599`. Its
-main message is a Fluent one, so it is recognized by its plain-string help.
+main message is a Fluent one, so it is recognized by its plain-string help. When several calls share
+the caret, the last one whose qualifier names a definition decides. The provider trait to import is
+the enclosing impl's own when it declares the called function, and otherwise the only provider trait
+that does.
+
+Both decisions [ask the compiler through facts](../architecture.md#the-compilers-context). A fact
+that needs the call's expressions takes the call's identity, an abstract type, so the arguments and
+the receiver are read only once a decision asks for them.
 
 ## Tests
 
@@ -51,15 +62,17 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits/tests):
-  each mistake's wording, and when its report has a `help`.
+  each mistake's wording, and when its report has a `help`. The decisions run over a program given
+  as lists, and the stages over a diagnostic of the test's own.
+- [`tests/driver/undeclared_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/undeclared_traits.rs):
+  what the compiler answers about the calls of a body and the traits that they mean.
 - [`tests/driver/macro_impls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/macro_impls.rs):
   which impls come from a definition that takes `#[uses]`, over the impls of each macro and by hand.
 - `tests/ui/lowering/undeclared-dependency/`: the class, end to end.
 
 ## Source
 
-- [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs) and
-  [`detect/missing_use_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/missing_use_provider.rs):
-  the detectors.
 - [`cargo-cgp-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits):
-  the classes, their wording, and their codes.
+  the classes, their wording, their codes, the decisions, and the stages.
+- [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs):
+  the readers that answer the decisions' facts.

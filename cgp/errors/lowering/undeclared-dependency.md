@@ -361,6 +361,12 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs):
   a trait imported as `Counted`, which the `[CGP-E030]` writes by its own name, `GetCount`
   (`usability`).
+- [`lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs):
+  a trait that another crate makes public under a new name alone; the `[CGP-E030]` has the name of
+  its declaration, and the help the public one.
+- [`lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs):
+  blanket traits whose parameters have defaults; the help leaves out a last argument that equals
+  one.
 - [`lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs):
   `cgp_fn` and `cgp_impl` imported under other names; an undeclared trait and an inner provider keep
   `rustc`'s `E0599`, and the other two kinds get their codes (`usability`).

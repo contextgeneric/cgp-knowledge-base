@@ -350,7 +350,8 @@ for `CGP-E060`.
 - **Fix (in the `help`):** `` declare it as a dependency with `#[uses(<Trait><Args>)]` ``, with the
   arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read stays
   as the trait's parameter, and the `help` adds `` , with the type the call uses in place of `<Param>` ``.
-  A trait with a lifetime or const parameter gets no `help`.
+  A last argument that equals its parameter's default is left out. A trait with a lifetime or const
+  parameter gets no `help`.
 - **Dropped:** a call whose trait the impl declares under its provider trait, one argument short, as
   [`CGP-E037`](#cgp-e037-provider-trait-in-uses) reports on the bound.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).

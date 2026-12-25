@@ -31,6 +31,6 @@ The fixtures cited here are under
 ## Source
 
 - [`detect/undeclared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/undeclared.rs):
-  the detector, beside the undeclared traits'.
+  the detector, beside the readers for the undeclared traits.
 - [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes):
   the class, its wording, and its code.

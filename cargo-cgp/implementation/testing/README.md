@@ -106,14 +106,15 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   domain of classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only
   where the class states one, and `signals.rs` holds the similar message that each match of the
   compiler's or a derive's phrasing must refuse. `cargo-cgp-wiring-conflicts`,
-  `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`, `cargo-cgp-wiring-names`, and
-  `cargo-cgp-trait-misuse` also run their decisions and stages over contexts that answer their facts
-  from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`, `cargo-cgp-bounds`, `cargo-cgp-fields`,
-  `cargo-cgp-data`, `cargo-cgp-dispatch`, and `cargo-cgp-errors` each run their decisions over such
-  a context. `cargo-cgp-providers` runs one of them over every combination of its facts too. The
-  example in such a crate's README runs as a documentation test. It is the only test of two of them:
-  `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the
-  tests of `cargo-cgp-stage` run over stages.
+  `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`, `cargo-cgp-wiring-names`,
+  `cargo-cgp-trait-misuse`, and `cargo-cgp-undeclared-traits` also run their decisions and stages
+  over contexts that answer their facts from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`,
+  `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`, `cargo-cgp-dispatch`, and
+  `cargo-cgp-errors` each run their decisions over such a context. `cargo-cgp-providers` runs one of
+  them over every combination of its facts too. The example in such a crate's README runs as a
+  documentation test. It is the only test of two of them: `cargo-cgp-item-names`, which holds
+  constants alone, and `cargo-cgp-claim`, whose `FirstTake` the tests of `cargo-cgp-stage` run over
+  stages.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):

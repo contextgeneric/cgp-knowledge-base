@@ -268,9 +268,10 @@ after name resolution recognizes before the resolver runs. Each class is a plain
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read. `cargo-cgp-rejected-derives` holds such a match alone, since its stage only records
 what it finds. `cargo-cgp-wiring-conflicts`, `cargo-cgp-check-tables`, `cargo-cgp-entry-generics`,
-`cargo-cgp-wiring-names`, and `cargo-cgp-trait-misuse` also hold the stages of their classes with
-their decisions, which [ask the compiler through facts](#the-compilers-context). The other stages
-and the detectors are in the driver, since they read the compiler themselves:
+`cargo-cgp-wiring-names`, `cargo-cgp-trait-misuse`, and `cargo-cgp-undeclared-traits` also hold the
+stages of their classes with their decisions, which [ask the compiler through
+facts](#the-compilers-context). The other stages and the detectors are in the driver, since they
+read the compiler themselves:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -329,8 +330,9 @@ registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [a mi
 table](reshapes/check-tables.md), those on [an entry's generic
 parameters](reshapes/entry-generics.md), those on [a wiring name that does not
 resolve](reshapes/wiring-names.md), those on [a misused trait](reshapes/trait-misuse.md), those on
-[an unmet `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on
-[a missing entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
+[an undeclared trait or inner provider](reshapes/undeclared-traits.md), those on [an unmet
+`DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
+entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
 type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), those on [extensible
 data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), and the
 one on [a source error](causes/errors.md#leaves). The decision on [a body
