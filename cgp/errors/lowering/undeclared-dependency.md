@@ -364,6 +364,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs):
   a trait that another crate makes public under a new name alone; the `[CGP-E030]` has the name of
   its declaration, and the help the public one.
+- [`lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs):
+  a trait that another crate makes public under two names, of which the help writes the one that the
+  program does not import (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs):
   blanket traits whose parameters have defaults; the help leaves out a last argument that equals
   one.

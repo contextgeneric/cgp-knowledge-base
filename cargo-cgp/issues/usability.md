@@ -341,8 +341,10 @@ reading of the compiler's state the tool does not have:
   `String` or on a clone of another parameter counts as a call on the context. A component's own
   parameter, or one of a nested function, counts as an inner provider. A trait that is not in scope
   can be named in place of the imported one of the same method. A trait imported under another name
-  is written by its own, which the module lacks. Of two calls that a macro writes at one place, the
-  last one decides for both. `Self::method(self, value)` leaves the type of `value` for the reader
+  is written by its own, which the module lacks. A trait that another crate makes public under two
+  names is written by the one on the shorter path, whichever the module imports. Of two calls that a
+  macro writes at one place, the last one decides for both. `Self::method(self, value)` leaves the
+  type of `value` for the reader
   (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`,
@@ -350,7 +352,8 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`).
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`).
 - **A mistake in a provider that names its own context:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps rustc's `E0277`, whose suggestion writes a `HasField` bound out, and
   an unimported `Self::Error` keeps its `E0220`

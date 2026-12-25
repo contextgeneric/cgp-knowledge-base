@@ -35,9 +35,11 @@ blanket trait, and that the trait is no `where` bound yet. A hand-written impl, 
   unknown, or holding a lifetime or a generic parameter, stays named for the reader to replace, and
   a trait with a lifetime or const parameter gets no help. The compiler prints the bound, so a last
   argument that equals its parameter's default is left out
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`), and a trait
-  that its crate makes public under a new name has that name
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`).
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`). A trait of
+  another crate has the name on the shortest public path to it, which a re-export can change
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`). The help then
+  names a trait that is not in scope when the program imports it by another name
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`).
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
 

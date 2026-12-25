@@ -111,8 +111,9 @@ this document:
   `local_types.rs` the program's own types, `type_names.rs` what a type is called,
   `builder_steps.rs` and `dispatch_walks.rs` the traits of extensible data, `dispatch_facts.rs` a
   trait that `#[cgp_auto_dispatch]` dispatches, `call_traits.rs` the blanket traits beside the
-  consumer traits, `paths.rs` a path and the empty list that ends it, and `wiring_entries.rs` and
-  `delegates.rs` the entries of a table.
+  consumer traits, `undeclared_traits.rs` how far the bounds of a blanket trait are followed,
+  `paths.rs` a path and the empty list that ends it, and `wiring_entries.rs` and `delegates.rs` the
+  entries of a table.
 
 ## Source
 
