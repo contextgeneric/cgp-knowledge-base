@@ -44,7 +44,8 @@ entry, as `@cgp.core.error: UseAnyhowError`:
 
 `cgp-error-anyhow` is the one the ecosystem uses: [hypershell](../hypershell/README.md), the
 [cgp-serde](../cgp-serde/README.md) tests, and the [cgp-examples](../cgp-examples/README.md)
-`builder` crate all wire it, as do three worked examples. No project in the ecosystem wires
+`builder` crate all wire it, as do the front-end of [`cargo-cgp`](../../cargo-cgp/README.md) and
+three worked examples. No project in the ecosystem wires
 `cgp-error-eyre` or `cgp-error-std`, so their only users are the tests.
 
 ## Which revision these documents describe

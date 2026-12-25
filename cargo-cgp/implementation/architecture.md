@@ -10,16 +10,19 @@ it. Each subsystem's own document holds the detail.
 Of the crates that ship, the driver, the reader crates, and the emitter crates link the compiler's
 internal libraries. These are the crates and what each one holds:
 
-- **`cargo-cgp`:** the front-end, the cargo subcommand a user runs. It provisions the driver,
+- **`cargo-cgp`:** the front-end's binary, the cargo subcommand a user runs, with the CGP context
+  that chooses the front-end's error type ([The front-end's
+  crates](executable-structure.md#the-front-ends-crates)).
+- **`cargo-cgp-front-end`:** the subcommands that the binary runs. It provisions the driver,
   launches cargo with the driver wired in, and forwards cargo's output. Of the crates here, it
-  depends only on `cargo-cgp-handshake`, so `cargo install` builds it on stable Rust
+  depends only on `cargo-cgp-handshake`, so `cargo install` builds both on stable Rust
   ([Executable structure](executable-structure.md), [Distribution](distribution/README.md)).
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, so it needs the pinned nightly
   ([The driver](driver/program.md)).
-- **`cargo-cgp-handshake`:** what those two agree on: the names that the tool made up for what one
-  tells the other, and the record that the driver prints for `--version`. It also names the variable
-  that the front-end shares with the UI harness, and it has no dependencies
+- **`cargo-cgp-handshake`:** what the front-end and the driver agree on: the names that the tool
+  made up for what one tells the other, and the record that the driver prints for `--version`. It
+  also names the variable that the front-end shares with the UI harness, and it has no dependencies
   ([The environment contract](executable-structure.md#the-environment-contract)).
 - **The reader crates, under `crates/rustc/`:** small crates of one subject each that link the
   compiler and answer what the tool asks it, such as which traits belong to a component
@@ -476,7 +479,7 @@ output the whole tool, front-end and driver printed. Each subsystem's document l
 
 The crates are listed above, and these are the entry points into the flow:
 
-- [`crates/cargo-cgp/src/launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/command.rs):
+- [`crates/cargo-cgp-front-end/src/launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/command.rs):
   the wrapped cargo command.
 - [`crates/cargo-cgp-driver/src/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/run.rs):
   the driver's entry point, with its flags.

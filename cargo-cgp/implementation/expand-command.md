@@ -123,7 +123,7 @@ and leaves the front-end relaying output without parsing it.
 Each layer reports what it knows, and the front-end only says that nothing came back, because it
 sees only an absent expansion. Guessing at a cause would contradict cargo's correct explanation
 when, say, a package with several targets needs `--lib`. The exit code keeps any failure in cargo's,
-and a run with nothing to print is never 0. [`expansion_exit_code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/expand/command.rs)
+and a run with nothing to print is never 0. [`expansion_exit_code`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/expand/command.rs)
 decides it, and running each case gave:
 
 | Run | Expansion printed | Exit code |
@@ -302,12 +302,12 @@ covers the launching and printing halves.
   selection rules, a path matching nothing, the path parser, and an unnamed constant's block.
 - [`crates/cargo-cgp-driver/tests/driver/expand.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/expand.rs): the
   marker flags recovered and stripped, and a stray item flag never reaching the compiler.
-- [`crates/cargo-cgp/tests/front_end/expand.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/expand.rs): the exit code, the
+- [`crates/cargo-cgp-front-end/tests/front_end/expand.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/expand.rs): the exit code, the
   profile detection, the output directory, and the `--item` extraction; `stdout.rs` holds the
   closed-pipe rule the expansion is written with.
-- [`crates/cargo-cgp/tests/front_end/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/invocation.rs): the
+- [`crates/cargo-cgp-front-end/tests/front_end/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/invocation.rs): the
   marker flags after one `--`.
-- [`crates/cargo-cgp/tests/front_end/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/help.rs): what the expand help
+- [`crates/cargo-cgp-front-end/tests/front_end/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/help.rs): what the expand help
   documents.
 - The [UI suite](testing/harness.md#three-passes-per-fixture) expands **every fixture**, comparing with its
   `<name>.expand.rs` and requiring the command to fail exactly when it reported an error. The
@@ -316,9 +316,9 @@ covers the launching and printing halves.
 
 ## Source
 
-- [`crates/cargo-cgp/src/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/expand): the subcommand, the `--item` extraction, the
+- [`crates/cargo-cgp-front-end/src/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/expand): the subcommand, the `--item` extraction, the
   private directory, and the profile decision.
-- [`crates/cargo-cgp/src/launch/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/launch): the launch both reading subcommands share.
+- [`crates/cargo-cgp-front-end/src/launch/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/launch): the launch both reading subcommands share.
 - [`crates/cargo-cgp-driver/src/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/expand): the marker flags, and printing
   the expanded crate.
 - [`crates/cargo-cgp-driver/src/callbacks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/callbacks.rs): the

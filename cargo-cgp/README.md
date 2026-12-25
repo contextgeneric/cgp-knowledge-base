@@ -20,7 +20,8 @@ class the tool recognizes or should.
 
 `cargo-cgp` integrates with two moving targets (cargo's subcommand and wrapper protocol, and the
 compiler's unstable `rustc_driver` API) and neither is self-documenting from the source alone.
-Reading [`crates/cargo-cgp`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp)
+Reading
+[`crates/cargo-cgp-front-end`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end)
 and
 [`crates/cargo-cgp-driver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver)
 tells you *what* each function does, but not why the two-executable split exists, why the front-end

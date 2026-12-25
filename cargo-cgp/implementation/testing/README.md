@@ -83,10 +83,12 @@ front end.
 
 Each crate has one target of unit tests, and the UI suite has a target of its own:
 
-- [`crates/cargo-cgp/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/tests/front_end):
+- [`crates/cargo-cgp-front-end/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/tests/front_end):
   the front-end's helpers ([Executable structure](../executable-structure.md#tests),
   [Provisioning](../distribution/provisioning.md#tests),
   [The expand command](../expand-command.md#tests)).
+- [`crates/cargo-cgp/tests/binary/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/tests/binary):
+  the front-end's binary on a pipe whose reader has closed it.
 - [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   the driver's arguments, its help, and the request of expand mode. `run.rs` runs the driver's
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the

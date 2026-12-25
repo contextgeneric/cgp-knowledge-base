@@ -8,8 +8,9 @@ presenting an ordinary cargo subcommand to the user.
 
 The tool is split because only one binary may link the compiler internals, and isolating that linkage
 keeps the other small and ordinary. The **front-end**
-([`crates/cargo-cgp`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp)) is the cargo subcommand a user invokes, and it
-has no compiler linkage. The **driver**
+([`crates/cargo-cgp`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp) and
+[`crates/cargo-cgp-front-end`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end))
+is the cargo subcommand a user invokes, and it has no compiler linkage. The **driver**
 ([`crates/cargo-cgp-driver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver)) is a `rustc` replacement that links
 the compiler's unstable libraries under the `rustc_private` feature. In one binary, the front-end would
 carry the compiler dylib and LLVM behind every invocation, and `cargo install` could not build it on
@@ -69,6 +70,19 @@ Another program's output, such as rustup's reason a toolchain is missing, is quo
 so its own `error:` lines read as part of the quote. The help and version texts go to stdout, as cargo's
 do, and so does an expansion. A reader that closes stdout early, as `head` does, got what it wanted,
 so the front-end then ends successfully rather than with a panic or an error.
+
+### The front-end's crates
+
+The front-end is two crates, so that the code of its subcommands does not depend on the context that
+wires it. `cargo-cgp-front-end` holds the subcommands and everything they use. `cargo-cgp`, which a
+user installs, holds the binary and `CargoCgp`, a CGP context. Its table wires CGP's error
+components to `UseAnyhowError` of
+[`cgp-error-anyhow`](../../projects/error/cgp-error-anyhow/README.md), which makes `anyhow::Error`
+the context's error type. The subcommands do not use the context: their functions return
+`anyhow::Result`, and the binary prints an error with `error_report`.
+
+Both crates take the workspace's version, so the version that the front-end compares with the
+driver's is `cargo-cgp`'s too.
 
 ## The driver
 
@@ -152,66 +166,72 @@ wrapping, since it runs every fixture through the real front-end
 ([The UI harness](testing/harness.md)). `preflight.rs`, `setup.rs`, and `update.rs` belong to
 [Distribution](distribution/provisioning.md#tests), and `expand.rs` to
 [The expand command](expand-command.md#tests). These are the files under
-[`crates/cargo-cgp/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/tests/front_end):
+[`crates/cargo-cgp-front-end/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/tests/front_end):
 
-- [`args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/args.rs): the invocation forms, and a
+- [`args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/args.rs): the invocation forms, and a
   non-Unicode argument reported by position.
-- [`command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/command.rs): the target directory, read
+- [`command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/command.rs): the target directory, read
   from `cargo metadata` under the forwarded configuration.
-- [`dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/dispatch.rs): the side-effect-free
+- [`dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dispatch.rs): the side-effect-free
   routes, including `setup` and `update` refusing arguments.
-- [`driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/driver_path.rs): the order of the
+- [`driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/driver_path.rs): the order of the
   driver's locations.
-- [`dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/dylib.rs): the sysroot library first, and a
+- [`dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dylib.rs): the sysroot library first, and a
   directory holding the list separator reported instead of panicking.
-- [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/exit.rs): an exit code passed through, and a
+- [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/exit.rs): an exit code passed through, and a
   signal turned into 128 plus its number.
-- [`forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/forwarded_flag.rs): reading a flag
+- [`forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/forwarded_flag.rs): reading a flag
   from the forwarded arguments, in either form and only before a separator.
-- [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/help.rs): what the help texts list.
-- [`invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/invocation.rs): the order of a wrapped
+- [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/help.rs): what the help texts list.
+- [`invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/invocation.rs): the order of a wrapped
   command's arguments, with one separator.
-- [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/report.rs): the message forms.
-- [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/stdout.rs): a closed
-  pipe accepted as the end of the output, and each of the front-end's answers ending successfully on
-  one.
-- [`sysroot.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/sysroot.rs): a failed sysroot probe's
+- [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/report.rs): the message forms.
+- [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/stdout.rs): a closed
+  pipe accepted as the end of the output.
+- [`sysroot.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/sysroot.rs): a failed sysroot probe's
   stderr quoted in its error, and the query through `rustup run` under a forced toolchain.
-- [`workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/workspace_wrapper.rs): the
+- [`workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/workspace_wrapper.rs): the
   warning for a replaced wrapper, and silence when it is unset, empty, or already the driver.
+
+One test runs the binary itself, in the crate that holds it:
+
+- [`crates/cargo-cgp/tests/binary/stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/binary/stdout.rs):
+  each of the front-end's answers ending successfully on a closed pipe.
 
 ## Source
 
 These are the front-end's modules, which sit under
-[`crates/cargo-cgp/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src); the driver's are in
+[`crates/cargo-cgp-front-end/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src); the driver's are in
 [its Source section](driver/program.md#source).
 
-- [`run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/run.rs), [`args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/args.rs),
-  [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/help.rs):
+- [`crates/cargo-cgp/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp): the binary, and the context
+  in `src/context.rs`.
+- [`run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/run.rs), [`args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/args.rs),
+  [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/help.rs):
   the entry point, the normalization, the dispatch, and the help texts.
-- [`launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/command.rs): the wrapped cargo command
+- [`launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/command.rs): the wrapped cargo command
   both reading subcommands run.
-- [`launch/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/invocation.rs),
-  [`launch/forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/forwarded_flag.rs): its arguments,
+- [`launch/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/invocation.rs),
+  [`launch/forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/forwarded_flag.rs): its arguments,
   and the one scan that reads a flag from the forwarded ones.
-- [`launch/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/driver_path.rs),
-  [`launch/workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/workspace_wrapper.rs): locating
+- [`launch/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/driver_path.rs),
+  [`launch/workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/workspace_wrapper.rs): locating
   the driver, and the warning for a replaced wrapper.
-- [`launch/target_dir.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/target_dir.rs): the isolated directory.
-- [`launch/sysroot.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/sysroot.rs),
-  [`launch/dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/launch/dylib.rs): the sysroot and the search path.
-- [`launch/preflight/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/launch/preflight): the read-only pre-check
+- [`launch/target_dir.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/target_dir.rs): the isolated directory.
+- [`launch/sysroot.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/sysroot.rs),
+  [`launch/dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/dylib.rs): the sysroot and the search path.
+- [`launch/preflight/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/launch/preflight): the read-only pre-check
   ([Distribution](distribution/provisioning.md)).
-- [`check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/check.rs), [`expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/expand):
+- [`check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/check.rs), [`expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/expand):
   the two reading subcommands.
-- [`toolchain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/toolchain.rs),
-  [`setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/setup.rs),
-  [`update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/update): toolchain resolution and provisioning.
-- [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/exit.rs), [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/report.rs),
-  [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/stdout.rs):
+- [`toolchain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/toolchain.rs),
+  [`setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/setup.rs),
+  [`update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/update): toolchain resolution and provisioning.
+- [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/exit.rs), [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/report.rs),
+  [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/stdout.rs):
   the exit code, the message forms, and the writes to stdout.
 - [`crates/cargo-cgp-handshake/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-handshake):
   the names and the version record that the front-end shares with the driver.
-- [`config.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/config.rs),
-  [`build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/build.rs): the front-end's other names, and the baked-in
+- [`config.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/config.rs),
+  [`build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/build.rs): the front-end's other names, and the baked-in
   `PINNED_TOOLCHAIN` read from `rust-toolchain.toml`.

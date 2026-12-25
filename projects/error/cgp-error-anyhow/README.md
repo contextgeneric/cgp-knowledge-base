@@ -71,7 +71,7 @@ pins that a raised `std::io::Error` still downcasts after wrapping.
 
 ## Who uses it
 
-Three projects wire it, each documented in its own section:
+Four projects wire it, each documented in its own section:
 
 - **hypershell**: its namespace sets `UseAnyhowError`, the type provider's name in the 0.8.0 release
   it takes, raises standard errors with `RaiseAnyhowError` and two non-standard ones with
@@ -83,6 +83,9 @@ Three projects wire it, each documented in its own section:
   [wiring a context](../../cgp-serde/guides/wiring-a-context.md).
 - **cgp-examples**: every `builder` context wires the same two; see
   [builder contexts](../../cgp-examples/builder/reference/builder-contexts.md).
+- **cargo-cgp**: the context of its front-end wires the aggregate `UseAnyhowError` to every error
+  component; see
+  [the front-end's crates](../../../cargo-cgp/implementation/executable-structure.md#the-front-ends-crates).
 
 The worked examples [modular serialization](../../../examples/modular-serialization.md),
 [application builder](../../../examples/application-builder.md), and

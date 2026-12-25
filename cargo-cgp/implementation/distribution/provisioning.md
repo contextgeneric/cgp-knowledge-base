@@ -65,11 +65,11 @@ part of that second command has a reason:
   whose output the expand snapshots pin.
 - **`--root` places the driver beside the front-end,** where the lookup finds it.
 
-Each published crate's `LICENSE` is a symlink to the workspace file, as each binary's
-`pinned-toolchain.toml` is to `rust-toolchain.toml`, and cargo packages the file it points to. So
-keep them symlinks rather than copies. The front-end's `README.md` is a symlink to the repository's
-for the same reason, since its crate documentation includes the file and a package has no
-repository above it.
+Each published crate's `LICENSE` is a symlink to the workspace file, and cargo packages the file it
+points to. The `pinned-toolchain.toml` of `cargo-cgp-front-end` and of the driver is one to
+`rust-toolchain.toml`. So keep them symlinks rather than copies. The `README.md` of `cargo-cgp` is a
+symlink to the repository's for the same reason, since its crate documentation includes the
+file and a package has no repository above it.
 
 ## Provisioning and verification
 
@@ -99,7 +99,7 @@ reach the real compiler for cargo's probing, so the driver answers only when run
 ([The driver](../driver/program.md#preparing-the-argument-vector)).
 
 Strict equality is sound only because the crates are released in lockstep: they share one version,
-and a release publishes both, by hand ([Known limitations](#known-limitations)). The checks catch
+and a release publishes them all, by hand ([Known limitations](#known-limitations)). The checks catch
 what drifts after a correct install.
 
 ### Updating with `cargo cgp update`
@@ -182,28 +182,28 @@ These limits of the managed path are accepted:
 Pure logic is unit-tested, with process spawning at the edges. The managed path is not in the UI
 suite, since installing a provisioned driver is out of scope for the source-tree test loop.
 
-- [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/preflight.rs):
+- [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/preflight.rs):
   the preflight's verdicts and messages.
 - [`cargo-cgp-handshake/tests/handshake/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-handshake/tests/handshake/version.rs):
   the front-end reads back each version record that the driver writes, and refuses another shape.
-- [`front_end/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/driver_path.rs):
+- [`front_end/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/driver_path.rs):
   the driver lookup.
-- [`front_end/update.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/update.rs):
+- [`front_end/update.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/update.rs):
   the channel rule, without a network call.
-- [`front_end/setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/setup.rs):
+- [`front_end/setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/setup.rs):
   the driver's install arguments.
-- [`front_end/dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/dispatch.rs):
+- [`front_end/dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dispatch.rs):
   `setup` and `update` refusing arguments.
 - The [UI snapshot suite](../testing/fixtures.md): the end-to-end proof that the driver runs as the compiler,
   run unmanaged.
 
 ## Source
 
-- [`crates/cargo-cgp/src/setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/setup.rs):
+- [`crates/cargo-cgp-front-end/src/setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/setup.rs):
   provisioning.
-- [`crates/cargo-cgp/src/launch/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/launch):
+- [`crates/cargo-cgp-front-end/src/launch/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/launch):
   the wrapped command and the preflight.
-- [`crates/cargo-cgp/src/update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/update):
+- [`crates/cargo-cgp-front-end/src/update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/update):
   `update`.
 - [`crates/cargo-cgp-driver/src/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/version.rs):
   the values of the driver's `--version` record.

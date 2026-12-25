@@ -15,9 +15,10 @@ build-time fact, and a user upgrades by updating the flake input.
   toolchain, and the driver's finds `librustc_driver`, so it also loads when run directly.
 - **The source input is narrowed** to what the build reads, so editing a fixture or a document keeps
   the built binaries cached. A file the build starts reading must be added to that list.
-- **A Git dependency needs a hash.** `Cargo.lock` names the revision of `cgp` but holds no hash of
-  its source, so the flake gives one under `outputHashes`. One entry covers every crate of the
-  source. When the revision changes, `nix build` fails and prints the new hash.
+- **A Git dependency needs a hash.** `Cargo.lock` names the revisions of `cgp` and of `cgp-crates`,
+  which holds the front-end's error backend, but no hash of their sources. So the flake gives one
+  for each source under `outputHashes`, which covers every crate of that source. When a revision
+  changes, `nix build` fails and prints the new hash.
 
 ## A library collision the front-end wrapper prevents
 

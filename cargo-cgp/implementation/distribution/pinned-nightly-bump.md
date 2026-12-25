@@ -7,9 +7,9 @@ follow-ups in the same change.
 
 ## What derives from the pin
 
-Both crates' build scripts bake the channel into `PINNED_TOOLCHAIN`, the driver records the compiler
-that actually built it, and the Nix flake reads the same file. A test fails when the constant drifts
-from the file.
+The build scripts of `cargo-cgp-front-end` and of the driver bake the channel into
+`PINNED_TOOLCHAIN`, the driver records the compiler that actually built it, and the Nix flake reads
+the same file. A test fails when the constant drifts from the file.
 
 One detail is easy to break. Each build script reads the pin from a copy in its own crate, never
 through a workspace-relative path, because `cargo install` builds from a package tarball with no
@@ -41,7 +41,7 @@ change, and confirm with `nix build` and `nix flake check`.
 
 ## Tests
 
-- [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/preflight.rs):
+- [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/preflight.rs):
   the constant matches the file.
 - The [UI snapshot suite](../testing/fixtures.md): fails on any diagnostic a new compiler words differently.
 
@@ -49,7 +49,7 @@ change, and confirm with `nix build` and `nix flake check`.
 
 - [`rust-toolchain.toml`](https://github.com/contextgeneric/cargo-cgp/blob/main/rust-toolchain.toml):
   the pin.
-- [`crates/cargo-cgp/build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/build.rs)
+- [`crates/cargo-cgp-front-end/build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/build.rs)
   and
   [`crates/cargo-cgp-driver/build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/build.rs):
   read it.
