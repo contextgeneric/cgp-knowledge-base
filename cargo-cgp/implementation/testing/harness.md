@@ -113,8 +113,9 @@ looks like an ordinary outdated snapshot. A directive that names no stored crate
 
 Normalization makes the output independent of the machine:
 
-- **Paths** become `$CGP`, `$CGP_CRATES`, `$DIR`, and `$SYSROOT`. The `cgp-crates` checkout is
-  replaced before `cgp`, whose path is a prefix of it.
+- **Paths** become `$CGP`, `$CGP_CRATES`, `$DIR`, `$AUX`, and `$SYSROOT`. `$AUX` is the directory
+  of the auxiliary crates, which stands beside the throwaway crate that `$DIR` names. The
+  `cgp-crates` checkout is replaced before `cgp`, whose path is a prefix of it.
 - **A crash report's** thread id, host, and driver version become `$TID`, `$HOST`, and `$VERSION`.
   Its rustc version stays, so a new toolchain needs a re-bless.
 - **Two compiler flags** leave a crash report, because they record how the harness ran. Cargo passes
