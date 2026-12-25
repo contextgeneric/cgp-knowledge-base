@@ -277,3 +277,6 @@ The fixtures cited here are under
   one file per anchor, except `use_site_consumer.rs`, which holds the by-consumer anchor and the
   by-blanket-trait one, with `seed.rs` building the obligations and `spans.rs` finding the items a
   diagnostic's spans land on.
+- [`cargo-cgp-rustc-check-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls)
+  and [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
+  the search for the check at a place, and the entries of a wiring table.

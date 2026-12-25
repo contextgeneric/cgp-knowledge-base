@@ -110,5 +110,7 @@ The fixtures cited here are under
   share, and the reader of an unknown associated type's message.
 - [`detect/definition.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/definition.rs):
   the readers that answer the decisions' facts.
+- [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits):
+  the search for the traits that declare an item of a name.
 - [`emitter/use_type_misspelling.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/use_type_misspelling.rs):
   the pass after name resolution.

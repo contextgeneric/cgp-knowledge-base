@@ -111,7 +111,8 @@ The fixtures cited here are under
 - [`tests/driver/wiring_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/wiring_names.rs):
   what the compiler answers about a name, over programs whose names do not all resolve.
 - [`cargo-cgp-rustc-import-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-import-paths/tests):
-  the path that an import fix writes, for an item of the program and of another crate.
+  the path that an import fix writes, for an item of the program and of another crate, and whether
+  the item has another path.
 - `tests/ui/wiring/unresolved-wiring-name/`: each position, end to end.
 
 ## Source

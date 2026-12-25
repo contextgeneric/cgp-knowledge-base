@@ -134,6 +134,9 @@ The fixtures cited here are under
 
 - [`detect/body_mistake.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/body_mistake.rs):
   the readers that answer the decisions' facts.
+- [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies)
+  and [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs):
+  the search through a program's bodies, and the type of an expression.
 - [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes):
   the classes with their wording and their codes, the rustc phrasings that the stages key on, the
   decisions, and the stages.

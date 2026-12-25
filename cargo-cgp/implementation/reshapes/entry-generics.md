@@ -65,5 +65,8 @@ The fixtures cited here are under
 
 - [`detect/entry_generics.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/entry_generics.rs):
   the readers of the facts that the decisions ask for.
+- [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys)
+  and [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
+  the text of a key, a type, and a namespace, and what an entry maps its key to.
 - [`cargo-cgp-entry-generics`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-entry-generics):
   the classes, their wording, and their codes, with the decisions and the stages.
