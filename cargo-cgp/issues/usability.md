@@ -373,7 +373,8 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`).
 - **A requirement that the report leaves out:** a `[CGP-E036]` drops the impl's later errors on the
   context, also those of another bound, which show once the first is fixed. For two providers that
-  one macro writes, in one call or in two, it names the first alone. For
+  one macro writes, in one call or in two, it names the first alone. With two calls, the caret can
+  be on the second one, and under threads it differs between runs. For
   `#[extend(HasErrorType<Error = String>)]` it leaves out the `String`. A provider written with
   `#[cgp_new_provider]` over `__Context__` gets a help that this attribute does not take
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`,

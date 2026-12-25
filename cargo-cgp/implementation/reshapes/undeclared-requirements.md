@@ -47,8 +47,9 @@ does not search the buffer
 (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
 
 **A place is its bytes in the source.** Two calls of one macro therefore share each place that the
-macro writes. Of two providers written that way, the first gets the report, and the error on the
-second is dropped as a repeat
+macro writes. The errors on two providers written that way count as one mistake: the first to arrive
+is reported, for the first provider, and the other is dropped as a repeat. Under threads,
+[either can arrive first](../emitter/order.md)
 (`tests/ui/lowering/undeclared-dependency/self_error_by_two_macro_calls.rs`,
 `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`).
 

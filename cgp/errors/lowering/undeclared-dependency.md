@@ -475,7 +475,7 @@ These fixtures pin the class, one group per shape:
   two providers that one `macro_rules!` macro writes; one `[CGP-E035]` at the use they share.
 - [`lowering/undeclared-dependency/self_error_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_by_two_macro_calls.rs):
   two calls of one macro that each write such a provider; one `[CGP-E035]` for both, since the uses
-  are at one place in the macro.
+  are at one place in the macro. The call that it shows can differ between runs on several threads.
 - [`lowering/undeclared-dependency/self_type_reexported_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs):
   an abstract type whose trait another crate makes public under a new name alone; the help writes
   the name of the trait's declaration, which the program cannot import (`usability`).
@@ -541,8 +541,8 @@ These fixtures pin the class, one group per shape:
   two providers that one `macro_rules!` macro writes; the `[CGP-E036]` names the first alone
   (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs):
-  two calls of one macro that each write such a provider; the `[CGP-E036]` names the first alone
-  (`usability`).
+  two calls of one macro that each write such a provider; the `[CGP-E036]` names the first alone,
+  at a call that can differ between runs on several threads (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs):
   a component of another crate, whose required traits and provider trait are public under new names
   alone; the `[CGP-E036]` writes the public names of the requirements, and the name of the provider

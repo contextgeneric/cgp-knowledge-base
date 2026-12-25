@@ -172,7 +172,11 @@ output that depends on timing may differ on only some runs. A bless runs once.
 rustc reports an `E0391` query cycle from whichever item a thread reached first, so the cycle's text
 differs whatever the tool does. A parallel run skips the `.cgp.stderr` and `.cgp.json` comparisons
 of such a fixture and keeps every check. The run on one thread still compares them.
-`tests/ui/robustness/fatal_after_buffered_diagnostic.rs` is the only one.
+`tests/ui/robustness/fatal_after_buffered_diagnostic.rs` declares it for such a cycle. Two more
+declare it for errors that [tie in the canonical order](../emitter/order.md), which keep the order
+that rustc's threads give them:
+`tests/ui/lowering/undeclared-dependency/self_error_by_two_macro_calls.rs` and
+`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`.
 
 CI runs the suite on one thread in its UI job, and with `--threads default --iterations 3` in a
 second job.

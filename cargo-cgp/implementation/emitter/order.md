@@ -18,12 +18,19 @@ read off each diagnostic's primary span:
   read within its file (the driver's
   [`emitter/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/order.rs)
   lists them). Two reports at one span with one code and message, such as two `E0207`s of which only
-  one carries the macro's span label, then still have one order, and only reports that print the
-  same tie.
+  one carries the macro's span label, then still have one order.
 - **No span last:** a diagnostic without a span comes after those with one. Within a batch of the
   queue, rustc's threads produce such diagnostics in any order, so they are ordered by their code,
   message, and the rest of their content. The flush keeps the order they reached its buffer in, so
   rustc's closing lines, such as the "For more information" footer, stay last in theirs.
+
+**Two errors from two calls of one macro can tie,** a known defect. The key reads each span as its
+bytes in the file, and leaves out the call that the span's expansion comes from. Two calls of a
+`macro_rules!` macro give errors at the same bytes, which print differently only by the call that
+rustc shows below them. Such errors keep the order in which they arrive, and under threads that
+order differs between runs. When the tool reports one of them and drops the other as a repeat, the
+call that it shows differs too
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`).
 
 ## Where the order applies
 
