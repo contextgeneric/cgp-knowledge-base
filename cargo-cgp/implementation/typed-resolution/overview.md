@@ -274,7 +274,7 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
 - [`resolve/call_site/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/call_site):
   the five anchors that re-read a call from HIR.
 - [`resolve/walk/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/walk):
-  the recursion, its guards, and what it descends into.
+  the recursion, its guards, what it descends into, and what it alone asks of the compiler.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
   a terminal bound turned into a `Leaf`, and in `fix/` the finders of what a `help` names.
 - [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):

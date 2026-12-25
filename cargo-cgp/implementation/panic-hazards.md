@@ -132,6 +132,11 @@ bound lifetime, such as `<&'a Value as IntoIterator>::Item`, normalizes against 
 stalls against an inference one. The placeholders therefore also let a *nested* higher-ranked hop
 resolve.
 
+A trait reference that keeps such a lifetime cannot become an obligation again either:
+`Binder::dummy` asserts that it has none. The walk breaks this rule for an associated type that is
+required over every lifetime, so [such an error](typed-resolution/walk.md#an-impl-whose-trait-clauses-all-hold)
+keeps rustc's report.
+
 ## Contaminating one inference context with another's variables
 
 **A predicate that moves between inference contexts must carry no variable of the one it leaves.**

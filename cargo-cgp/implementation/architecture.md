@@ -138,7 +138,7 @@ Inside `resolve`, a module imports only modules earlier in this order:
 3. `label`: the structured node for each obligation.
 4. `classify`: the order in which the decisions on a leaf are tried, those decisions that no
    [domain's crate](#the-domain-crates) makes, and what the others ask of the compiler.
-5. `walk`: the descent to the leaves.
+5. `walk`: the descent to the leaves, and the readers of what it alone asks of the compiler.
 6. `call_site`: the anchors that re-read a failing call.
 7. `anchor`: the span-matching anchors.
 8. `overflow`: the `E0275` analysis.
@@ -221,6 +221,7 @@ the endless lookup, which is one subject of its own:
 | [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key) | `WiringKey`, and whether a key can be pasted as an entry | [Wiring conflicts](reshapes/wiring-conflicts.md), [Wiring](causes/wiring.md) |
 | [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
 | [`cargo-cgp-facts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-facts) | What a decision can ask of the compiler: the abstract types of the compiler's values, and a component for each question | [The compiler's context](#the-compilers-context) |
+| [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk) | What the walk to a failure's causes alone asks of the compiler, as a component for each question | [The walk](typed-resolution/walk.md#what-the-walk-asks-the-compiler) |
 | [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage) | The component of a stage, the traits by which one reads a diagnostic, edits the buffer, and asks for its facts, the `Reshape` that it returns, and the impls that let `FirstTake` run a list of stages | [Diagnostic reshapes](reshapes/README.md#the-stages) |
 | [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial) | A builder or an extractor: the state of each field or variant, the component that reads them from its type, and its name in words | [Extensible data](causes/data.md) |
 | [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
@@ -320,8 +321,9 @@ the compiler's own, and each component to a provider that reads the compiler. Su
 the handle through `HasTcx`, which any context with a `tcx` field has, so it does not name
 `RustcCx`.
 
-A question that only one domain asks has its component in that domain's crate. These decisions ask
-through components: those on [two entries that
+A question that only one domain asks has its component in that domain's crate, and one that [the
+walk](typed-resolution/walk.md#what-the-walk-asks-the-compiler) alone asks is in `cargo-cgp-walk`.
+Beside the walk, these decisions ask through components: those on [two entries that
 conflict](reshapes/wiring-conflicts.md#duplicate-keys) and on [an orphan
 registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [a mistake in a check
 table](reshapes/check-tables.md), those on [an entry's generic

@@ -110,9 +110,10 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`, `cargo-cgp-dispatch`, and
   `cargo-cgp-errors` each run their decisions over such a context.
   `cargo-cgp-providers` runs one of them over every combination of its facts too. The example in
-  such a crate's README runs as a documentation test. It is the only test of two of them:
-  `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the
-  tests of `cargo-cgp-stage` run over stages.
+  such a crate's README runs as a documentation test. It is the only test of four of them:
+  `cargo-cgp-item-names`, which holds constants alone, `cargo-cgp-claim`, whose `FirstTake` the
+  tests of `cargo-cgp-stage` run over stages, and `cargo-cgp-facts` and `cargo-cgp-walk`, whose
+  questions the driver's tests ask the compiler.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):

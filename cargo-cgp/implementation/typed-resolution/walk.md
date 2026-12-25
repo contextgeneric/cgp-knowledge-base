@@ -176,6 +176,12 @@ another as the wrong type reports the missing field alone
 provider whose header names the consumer trait follows the same order
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`).
 
+The search has one limit. An associated type that is required over every lifetime, as in
+`Self: for<'a> HasPart<&'a str, Part = u8>`, leaves the lifetime in what the search finds. Making an
+obligation of that panics
+([Panic hazards](../panic-hazards.md#feeding-escaping-bound-variables-to-inference-has_escaping_bound_vars)),
+so the error keeps rustc's report, with a note on the internal error.
+
 ## A provider whose header names the consumer trait
 
 A provider whose `#[cgp_impl]` header names the consumer trait (`[CGP-E032]`) has no provider-trait
@@ -239,6 +245,34 @@ whose walk is not cut keeps rustc's wording. These points are worth attention:
 The guards also decide what may be cached: a subtree they cut is never stored, as
 [Cached dependency resolution](../cached-dependency-resolution.md) explains.
 
+## What the walk asks the compiler
+
+**The functions that resolve a node ask the compiler only through facts.** `resolve_node`,
+`select_children`, and what they call take the [compiler's
+context](../architecture.md#the-compilers-context), and pass its types on without looking inside. A
+question that another decision asks too, such as whether a requirement holds, is a component of
+`cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-walk`:
+
+- which traits are CGP's own machinery: a look-up in a table, a check of a provider, an access to a
+  field, and the provider that looks an entry up along a path,
+- when two nodes are the same one, and by which key a result is kept,
+- whether an obligation holds a type that the call leaves open, or a `{type error}`,
+- whether a type can be a context,
+- by which key the program would write an entry that is missing,
+- which associated type keeps an impl from applying, and what a provider needs whose header names
+  the consumer trait,
+- what a node reads as in the chain, and how a trait with its arguments reads.
+
+**A question to the trait solver is one fact, however much it does inside,** because no inference
+variable may leave [the context that made
+it](../panic-hazards.md#contaminating-one-inference-context-with-anothers-variables). Two rules
+bind the caller:
+
+- **Drop `CanUseComponent` first.** Its impl has the shape of a provider trait's, so
+  `component_key_of` answers for it as well.
+- **Ask for an associated type last.** A missing trait is the cause before it, and the search runs
+  the solver once for each associated type that the impl requires.
+
 ## Further reading
 
 - [Typed root-cause resolution](overview.md): the pipeline overview, with the tests and source.
@@ -254,7 +288,7 @@ The fixtures cited here are under
 - [`tests/driver/walk_*.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
   the walk's rules over programs that the compiler collected: its guards and what it caches, the
   context of a node, the children it follows, the hop each requirement reads as, and the step that a
-  cut names.
+  cut names. `walk_facts.rs` holds what the compiler answers to the walk's own questions.
 - [`tests/driver/solver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/solver.rs)
   and [`projections.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/projections.rs):
   when a requirement holds, with and without the bounds of a definition, and what an associated type
@@ -265,7 +299,10 @@ The fixtures cited here are under
 ## Source
 
 - [`resolve/walk/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/walk):
-  the recursion, and what it walks into.
+  the recursion, what it walks into, and the readers of the facts that it alone asks, which
+  `fact_wiring.rs` wires.
+- [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
+  the components of those facts, with what each one promises.
 - [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
   the solver queries the walk and the classifiers share.
 - [`resolve/label/predicate_label.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/predicate_label.rs):
