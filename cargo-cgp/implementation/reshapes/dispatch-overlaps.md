@@ -20,10 +20,11 @@ detector does not depend on which impl comes first in source order
 (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`). The macro writes a walk
 for each method, so the blanket impl of a trait without a method has no such bound, and rustc's
 error stays (`tests/ui/wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs`). It also
-stays when the program's own impl names the walk
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`). Two impls the program
-wrote, such as its own blanket impl over `HasFields` beside an impl for an extensible enum, keep
-rustc's error (`tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs`).
+stays when the program's own impl beside the blanket one names the walk
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`). Such an impl beside
+another impl of the program is taken for the macro's, and the `[CGP-E023]` is then wrong. Two impls
+the program wrote, such as its own blanket impl over `HasFields` beside an impl for an extensible
+enum, keep rustc's error (`tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs`).
 
 **The fix follows the impl's `Self`.** The detector reads that type, a struct, an enum, or a union,
 in this order:
@@ -44,8 +45,10 @@ read as the impl writes it, so an associated type that is the enum keeps it too
 exactly two local impls at the carets. So an impl of another crate's trait keeps rustc's error
 (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`), and so do several
 impls that one macro call writes
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`). A provider impl for
-`UseDispatch` beside the one that `#[derive_dispatch]` writes keeps it as well, since
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`). Two calls of a macro
+that writes the trait with an impl keep it too, since the impls of both share their places
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs`). A provider impl
+for `UseDispatch` beside the one that `#[derive_dispatch]` writes keeps it as well, since
 `#[cgp_component]` puts more impls at that place
 (`tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
 

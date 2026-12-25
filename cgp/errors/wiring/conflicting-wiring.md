@@ -49,7 +49,8 @@ duplicated under a `namespace` header, a duplicate `cgp_namespace!` entry, a
 `#[cgp_component]`-derived marker clashing with a hand-declared type, a duplicate `#[default_impl]`
 key, or a duplicate `check_components!` entry. A hand-written impl of a `#[cgp_auto_dispatch]`
 trait overlaps the macro's blanket impl in the same way, when the impl is for `Nil`, for a foreign
-payload, or for the extensible enum itself.
+payload, or for the extensible enum itself. So does a provider impl for `UseDispatch` beside the one
+that `#[derive_dispatch]` writes, when its dispatched type is one of these.
 
 Two namespace collisions that also produce `E0119` are documented separately, because their mistake
 is not a duplicate declaration but a namespace usage: two blanket forwardings that overlap (joining
@@ -247,6 +248,9 @@ For an impl beside a `#[cgp_auto_dispatch]` blanket impl, the fix follows the im
 - **The enum:** remove the impl, since the macro already implements the trait for the enum, or use
   `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads'.
 
+For a provider impl for `UseDispatch` beside `#[derive_dispatch]`'s, give the type a provider of its
+own, and wire that provider to the type.
+
 ## Backing fixtures
 
 The `.rust.stderr` snapshot pins the raw `E0119`/`E0428` shape and the `.cgp.stderr` the reshaped
@@ -404,6 +408,9 @@ headline. The conflicts `cargo-cgp` rewrites:
 - [`wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs):
   impls that the program's macros write; two from one call keep rustc's `E0119`s, and a single one
   gets a `[CGP-E023]` (`usability`).
+- [`wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs):
+  a trait and an impl for `String` by one macro of the program, called twice; rustc's `E0119`s stay,
+  since the impls of both calls share their places (`usability`).
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs):
   an impl for the extensible enum through `<App as HasShapeType>::Shape`; rustc's `E0119` stays
   (`usability`).

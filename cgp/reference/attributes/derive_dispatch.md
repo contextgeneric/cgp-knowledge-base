@@ -496,6 +496,13 @@ for an empty enum. The check then fails on the helper's bound, as the
 [check-trait failure class](../../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch)
 describes.
 
+**A provider impl for `UseDispatch` by hand conflicts with the generated one.** The generated impl
+covers every extensible type, and an upstream crate may yet make a foreign type such as `String`
+extensible. So a `#[cgp_impl(UseDispatch)]` block for `Encoder<String>` fails with `E0119`, as one
+for an extensible enum does. `cargo cgp check` keeps rustc's words for it
+([`derive_dispatch_impl_beside_use_dispatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs)).
+Give the type a provider of its own, and wire it as `@EncoderComponent.String: EncodeText`.
+
 **A return type that hides its lifetime cannot be dispatched.** A return type such as `Cow<str>` in
 `fn name(#[dispatch] &self) -> Cow<str>` carries a lifetime parameter without writing it. The walk
 then lacks a lifetime to name, and its method lacks a borrowed input for the lifetime to come from.

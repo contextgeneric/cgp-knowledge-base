@@ -242,14 +242,16 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`).
 - **An impl beside `#[cgp_auto_dispatch]` that `[CGP-E023]` does not cover:** an impl for a number,
   a tuple, a reference, a type parameter, or an enum behind an associated type, an impl of another
-  crate's trait or of a trait without a method, and several impls that one macro call writes keep
-  rustc's `E0119`, which names neither the macro nor a fix. So does an impl whose own bound names
-  the macro's hidden walk, and a provider impl for `UseDispatch` beside `#[derive_dispatch]`'s
+  crate's trait or of a trait without a method, several impls that one macro call writes, and a
+  trait with its impl that a macro called twice writes keep rustc's `E0119`, which names neither the
+  macro nor a fix. So does an impl whose own bound names the macro's hidden walk, and a provider
+  impl for `UseDispatch` beside `#[derive_dispatch]`'s
   (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`,
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs`,
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`,
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs`,
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`,
+  `tests/ui/wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs`,
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`,
   `tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
 - **A getter's owned return that `[CGP-E071]` does not cover:** a tuple, and a type that depends on
