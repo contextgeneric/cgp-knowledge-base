@@ -118,8 +118,8 @@ this document:
   the readers of a rewritten body ask for.
 - [`cargo-cgp-rustc-exprs/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs/tests):
   what the typer reads of each kind of expression, beside the type that the compiler's own type
-  checker gives it, what the lowering of a written type takes and declines, and what a call's
-  arguments fix.
+  checker gives it, what the lowering of a written type takes and declines, what declares a
+  variable, and what a call's arguments fix.
 
 ## Source
 

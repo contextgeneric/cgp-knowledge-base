@@ -133,7 +133,7 @@ The fixtures cited here are under
   diagnostic of the test's own.
 - [`cargo-cgp-rustc-keys/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys/tests):
   how the compiler's context describes a key, with each type by its own name or by its shortest
-  path, over types that the compiler built.
+  path, and how a namespace reads, over types that the compiler built.
 - [`cargo-cgp-rustc-wiring-entries/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries/tests):
   what an entry maps its key to, and what the join of a namespace maps one key to.
 - [`tests/driver/conflicts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/conflicts.rs):
