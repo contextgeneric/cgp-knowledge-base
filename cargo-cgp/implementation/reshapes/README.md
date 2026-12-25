@@ -102,17 +102,16 @@ three.
   `FirstTake` over lists of stages of the test's own.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
   wording of each class, in the tests of its domain's crate, without a compiler. So are the stages
-  with their decisions, apart from those of `cargo-cgp-dispatch-overlaps` and
-  `cargo-cgp-body-mistakes`.
+  with their decisions, apart from those of `cargo-cgp-body-mistakes`.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the plan of a class beside a fix, over a class of the test's own.
 
 ## Source
 
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
-  the stages of a dispatch overlap, of a mistake in a rewritten body, and of a `?`-operator cascade,
-  with the resolver's step and the drop of a failure that restates a rejected derive's error. The
-  other stages are in the crate of each class's domain.
+  the stages of a mistake in a rewritten body and of a `?`-operator cascade, with the resolver's
+  step and the drop of a failure that restates a rejected derive's error. The other stages are in
+  the crate of each class's domain.
 - [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):
   the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
   stage reads a diagnostic, edits the buffer, and builds its fact context through, and the

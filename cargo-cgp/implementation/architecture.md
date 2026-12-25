@@ -267,8 +267,8 @@ after name resolution recognizes before the resolver runs. Each class is a plain
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read, and the stages of its classes with their decisions, which [ask the compiler through
 facts](#the-compilers-context). `cargo-cgp-rejected-derives` has no class, since its stage only
-records what it finds. The stages and the detectors of `cargo-cgp-dispatch-overlaps` and
-`cargo-cgp-body-mistakes` are in the driver, since they read the compiler themselves:
+records what it finds. The stages and the detectors of `cargo-cgp-body-mistakes` are in the driver,
+since they read the compiler themselves:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |

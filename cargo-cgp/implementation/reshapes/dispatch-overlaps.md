@@ -55,12 +55,15 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-dispatch-overlaps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps/tests):
-  the wording for each kind of type.
+  the wording for each kind of type. The decision runs over programs given as lists, and the stage
+  over a diagnostic of the test's own.
+- [`cargo-cgp-driver/tests/driver/dispatch_overlaps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_overlaps.rs):
+  which impls have a bound on a walk, on the compiler.
 - `tests/ui/wiring/conflicting-wiring/`: the `auto_dispatch` fixtures.
 
 ## Source
 
 - [`detect/auto_dispatch_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/auto_dispatch_overlap.rs):
-  the detector.
+  the reader of an impl's bounds.
 - [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps):
-  the class, its wording, and its code.
+  the class with its wording and its code, the decision on the two impls, and the stage.

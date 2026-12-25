@@ -106,10 +106,10 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only where the
   class states one, and `signals.rs` holds the similar message that each match of the compiler's or
   a derive's phrasing must refuse. Each domain of classes also runs its decisions and stages over
-  contexts that answer their facts from lists, apart from `cargo-cgp-dispatch-overlaps` and
-  `cargo-cgp-body-mistakes`, whose stages are in the driver. `cargo-cgp-wiring`,
-  `cargo-cgp-providers`, `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`,
-  `cargo-cgp-dispatch`, and `cargo-cgp-errors` each run their decisions over such a context.
+  contexts that answer their facts from lists, apart from `cargo-cgp-body-mistakes`, whose stages
+  are in the driver. `cargo-cgp-wiring`, `cargo-cgp-providers`, `cargo-cgp-bounds`,
+  `cargo-cgp-fields`, `cargo-cgp-data`, `cargo-cgp-dispatch`, and `cargo-cgp-errors` each run their
+  decisions over such a context.
   `cargo-cgp-providers` runs one of them over every combination of its facts too. The example in
   such a crate's README runs as a documentation test. It is the only test of two of them:
   `cargo-cgp-item-names`, which holds constants alone, and `cargo-cgp-claim`, whose `FirstTake` the
