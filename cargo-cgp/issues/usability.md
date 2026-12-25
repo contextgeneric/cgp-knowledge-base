@@ -261,14 +261,19 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `tests/ui/uncataloged/implicit-arguments/getter_traits_generic_returns.rs`,
   `tests/ui/uncataloged/implicit-arguments/getter_trait_generic_beside_concrete.rs`).
 - **A mistake in a `#[handle_error]` or `#[handle_log]` body that the tool does not read:** a `?` in
-  an `async` function or on a closure's result, a source that is a type parameter, a `.wrap_error()`
-  on such a source, a log field that is a struct's field, and every mistake under a renamed host
-  macro keep rustc's errors
+  an `async` function or on a closure's result, a `?` in a function that names its `Result` through
+  an associated type, a source that is a type parameter or its associated type, a `.wrap_error()` on
+  such a source, a log field that is a struct's field, that a pattern takes from a parameter, or
+  whose type is an associated type of a concrete one, and every mistake under a renamed host macro
+  keep rustc's errors
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_async_bodies.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_unread_operand.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_other_receivers.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_under_renamed_macro.rs`,
+  `tests/ui/uncataloged/log-fields/log_field_projected_values.rs`,
   `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`).
 - **A composite's body that calls on `self` a method its `where` clause bounds an output by:**
   rustc's `E0599` on `__Context__` stays, without its help. The output never says that the method

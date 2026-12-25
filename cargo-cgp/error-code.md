@@ -727,11 +727,12 @@ for `CGP-E060`.
   whose caret is the `?`. The function's return type is `cgp-error`'s `HasErrorType::Error` on the
   impl's context, and the expression typer reads the `?`'s operand as a `Result` of `<Source>`.
   rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider, a function
-  with a concrete error, and a `?` inside a closure or an `async` function keep rustc's error.
+  with a concrete error, a function that names its `Result` through an associated type, and a `?`
+  inside a closure or an `async` function keep rustc's error.
 - **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``. When the impl
-  declares no raise bound for the source, the help writes `.raise_error::<Source>()?`, since an
-  untyped call would fail next. The help names the attribute, so it holds whether or not the body
-  carries it.
+  itself states no raise bound for the source, the help writes `.raise_error::<Source>()?`, since an
+  untyped call fails next where nothing else declares the source. The help names the attribute, so
+  it holds whether or not the body carries it.
 - **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
 
 ### `CGP-E081`: untyped raise without a declared source
@@ -778,7 +779,8 @@ for `CGP-E060`.
 - **From:** an `E0277` "the trait bound `<T>: LogValue` is not satisfied" at the macro's call. The
   tool finds the expansion's cast of each field's value to `&dyn LogValue` by the trait's `DefId`,
   and the field's name in the expansion's keys const. One error that stands for several failing
-  fields keeps rustc's output. So does every ordinary call under incremental compilation, as
+  fields keeps rustc's output, and so does a field whose type is an associated type of a concrete
+  one. So does every ordinary call under incremental compilation, as
   [the body mistakes](implementation/reshapes/body-mistakes.md) describe.
 - **Fix:** for a concrete type, the help logs the field with `#[handle_log]`'s macros through
   `Debug`, as `?<field>`, or through `Display`, as `%<field>`. It names each form only when the type

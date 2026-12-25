@@ -41,7 +41,17 @@ These points need care:
 - **A declared source changes the `[CGP-E080]` help.** When a clause of the impl bounds the context
   by one of `cgp-error`'s raise traits over the source, the help writes `.raise_error()?`, and
   otherwise `.raise_error::<ParseIntError>()?`, since an untyped call would fail next
-  (`tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_undeclared_source.rs`).
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_question_mark_undeclared_source.rs`). Only
+  a clause that the impl states itself counts, over the type as it is written there. A source that a
+  supertrait declares, or that is written as an associated type, is named at the call
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`).
+- **A type behind an associated type is not resolved.** A function that names its `Result` that way
+  keeps rustc's `E0277`
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`), and so does
+  a log field whose type is an associated type of a concrete one
+  (`tests/ui/uncataloged/log-fields/log_field_projected_values.rs`).
+- **CGP's traits are known by their crate.** A program's own `HasErrorType` or `CanRaiseError` keeps
+  rustc's errors (`tests/ui/pass-through/error_traits_of_the_programs_own.rs`).
 - **A concrete error is plain Rust.** A function whose error type is concrete, such as
   `Result<u16, String>`, keeps rustc's `E0277` on a `?`
   (`tests/ui/pass-through/cgp_fn_question_mark_into_concrete_error.rs`), and an `E0308` at
