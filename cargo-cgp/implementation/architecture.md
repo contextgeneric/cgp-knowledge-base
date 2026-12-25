@@ -178,8 +178,9 @@ the text crate `cargo-cgp-signals`, beside the readers of the component or the t
 names. The footer lines that the emitter writes back are in `cargo-cgp-explain-footer`, and the
 heading of the implementor list is in `cargo-cgp-candidate-list`. The two text transforms that
 reword a sentence of rustc's, `cargo-cgp-missing-field` and `cargo-cgp-rewrite`, each match it
-themselves. When a nightly rewords a message, the fix and its test are in that one place, which
-[a search finds](distribution/pinned-nightly-bump.md#finding-the-matches-of-rustcs-phrasings).
+themselves. When a nightly rewords a message, the fix and its test are in that one place, and
+[the guide to a bump](distribution/pinned-nightly-bump.md#finding-the-matches-of-rustcs-phrasings)
+says how to find it.
 
 ## The text crates
 

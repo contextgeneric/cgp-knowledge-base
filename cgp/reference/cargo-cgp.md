@@ -236,11 +236,10 @@ them with a `check_components!` at the wiring site to make it appear.
 This documentation is written for **`cgp` v0.9.0** and **`cargo-cgp` v0.2.0**. The driver recognizes
 CGP's constructs by the names of the crates that define them and of the items inside them, so it is
 built for the `cgp` v0.9 line. Code on another `cgp` compiles under the tool as it would under
-`cargo check`, but
-[only some of its errors are recognized](../../cargo-cgp/reference/installation.md#platforms-and-cgp-versions).
-If the tool is older than this, recommend updating it (`cargo cgp update`, or refresh the Nix
-flake); the `/cgp` skill records the versions it was written against and how to reconcile a
-mismatch.
+`cargo check`, but the rewriting of its errors
+[is not tested](../../cargo-cgp/reference/installation.md#platforms-and-cgp-versions). If the tool
+is older than this, recommend updating it (`cargo cgp update`, or refresh the Nix flake); the `/cgp`
+skill records the versions it was written against and how to reconcile a mismatch.
 
 ## Further reading
 

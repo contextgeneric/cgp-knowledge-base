@@ -35,9 +35,9 @@ treat both as untested rather than unsupported.
 The driver recognizes CGP's constructs by the names of the crates that define them (`cgp_component`,
 `cgp_type`, `cgp_field`, `cgp_base_types`) and of the items inside them, so it is built for the
 `cgp` v0.9 line, the only one that its test suite runs on. Code on an older `cgp` compiles under the
-tool as it would under `cargo check`, and only some of its errors are recognized. In a trial with a
-context that lacks a field, the tool names the missing field on `cgp` v0.8.0, and only the unmet
-`HasField` bound on v0.7.0.
+tool as it would under `cargo check`, but the rewriting of its errors is not tested. In a trial of
+one mistake, a context without a field that its provider reads, the tool named the missing field on
+`cgp` v0.8.0, and only the unmet `HasField` bound on v0.7.0.
 
 ## Installing with Nix
 

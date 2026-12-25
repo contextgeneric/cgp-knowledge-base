@@ -41,30 +41,32 @@ The tool recognizes some errors by rustc's wording, so a reworded message can tu
 without a compile error. The unit test of a match does not show it, because the test holds the old
 wording too. A changed snapshot does, where a fixture reaches the match.
 
-Each function that recognizes a message, or reads a name out of one, takes the `text` and has a name
-that ends in `_text`. This search, from the root of the `cargo-cgp` checkout, lists them:
+Each function whose only work is to recognize rustc's wording, or to read a name out of it, takes
+the `text` and has a name that ends in `_text`. This search, from the root of the `cargo-cgp`
+checkout, lists them:
 
 ```sh
 git grep -nE 'fn \w+_text\(text: &str' -- 'crates/*.rs' ':!*/tests/*'
 ```
 
-A few crates match a text inside a larger function or under another name, so read these as well:
+A few crates match a wording inside a larger function or under another name, so read these as well:
 
 - **`cargo-cgp-missing-field`:** the clause on an unmet `HasField` bound, and the lines that list
   similar impls.
 - **`cargo-cgp-rewrite`:** the "required for" note, and the headline on a trait bound that is not
   satisfied.
-- **`cargo-cgp-candidate-list`:** the heading of the list of a trait's implementors, and its form.
+- **`cargo-cgp-candidate-list`:** the heading of the list of a trait's implementors, and the indent
+  of its lines.
 - **`cargo-cgp-explain-footer`:** the codes in the two footer lines.
-- **`cargo-cgp-trait-misuse`:** the `IsProviderFor` bound of a provider in a headline, which the
-  stage `DropMacrolessConsequence` finds as rustc prints it.
 - **`cargo-cgp-emitter`:** the panic of the standard library on a closed stdout, in
   `is_closed_stdout_panic`. The driver's test on a closed pipe does not reach this panic, since
   rustc's own print fails first.
 
-Two of the functions that the search lists do not match rustc's wording. `is_rejected_variant_text`
-matches the error of `#[derive(CgpData)]`, which `cgp` words, and `mentions_wiring_text` looks for
-the names of CGP's traits.
+**A match of a name alone does not depend on rustc's wording.** Several places look in a message for
+a name that CGP or one of its macros writes, such as `conflict_trait_of` for the trait of a
+conflict. They hold as long as rustc prints the name, and some of them the bound around it, as in
+`Provider: IsProviderFor<…>`. The search lists one of them, `mentions_wiring_text`. It also lists
+`is_rejected_variant_text`, whose text comes from `#[derive(CgpData)]` and changes with `cgp`.
 
 ## Updating the Nix packages for a new nightly
 
