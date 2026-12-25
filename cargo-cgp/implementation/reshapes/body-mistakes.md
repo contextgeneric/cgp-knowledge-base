@@ -8,9 +8,9 @@ magic method or macro that fixes it. The stages run before
 [the `?` cascade stage](../emitter/dropped-suggestions.md#question-mark-cascades), so a `?` in such
 a body is reworded rather than dropped.
 
-Each signal is routed by its code and message, and its detector confirms it structurally. The
-rustc-free `body_mistake` then chooses the code from the signal, whether the caret sits in a host's
-impl, and whether the signal's confirmation holds:
+Each stage takes the errors of one code and message, and its decision confirms the mistake. The
+error has to be in a host's impl, and what the table's third column gives has to hold. The decisions
+[ask the compiler through facts](../architecture.md#the-compilers-context):
 
 | Mistake | Signal | Confirmed by | Code |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ These points need care:
 - **The source type comes from [the expression typer](../typed-resolution/expression-typer.md).**
   `[CGP-E080]` reads the `?`'s operand, and `[CGP-E081]` and `[CGP-E082]` the scrutinee of the
   `match` that the magic method lowers to. The macro spans that `match` on the method's `.`, so the
-  detector takes the `match` in the same body that overlaps the call. The typer reads a method's
+  reader takes the first `match` in the same body that overlaps the call. The typer reads a method's
   turbofish and a primitive's inherent methods, so `raw.parse::<u16>()` reads as
   `Result<u16, ParseIntError>`. `[CGP-E081]` writes `E` for a receiver the typer does not read, such
   as a closure's call (`tests/ui/lowering/undeclared-dependency/untyped_raise_unread_source.rs`).
@@ -81,6 +81,10 @@ These points need care:
   in a nested function over a parameter of its own, gets a `[CGP-E080]` whose help does not fit
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn.rs`).
+- **One of several decides.** Of the `?`s that end at the caret, the first one does, and of the
+  calls that overlap it, the shortest, since the calls of a chain lie inside one another. Of two
+  equal ones, as a macro can write them, the first counts
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
 - **The first `match` that overlaps the call gives the source.** An untyped `.raise_error()` in an
   arm of the program's own `match` reads that one's scrutinee
   (`tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`).
@@ -90,12 +94,12 @@ These points need care:
 - **Only a `?` asks for a context that is a type parameter.** In a provider for a concrete context,
   an untyped `.raise_error()` and a `.wrap_error()` on a foreign error are reworded all the same
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`).
-- **A log field of a `dyn` type makes the detector panic.** It builds the bound on the bare trait
+- **A log field of a `dyn` type makes the tool panic.** It builds the bound on the bare trait
   object, whose lifetime is still bound. The panic is contained, and rustc's error stays with a note
   on an internal error.
 - **Incremental compilation hides `[CGP-E083]`.** The compiler then marks each span of a body with
-  the item that holds it. The detector compares whole spans, and the expansion's keys are in a const
-  item of their own, so it finds no key, and rustc's error stays. Cargo compiles incrementally by
+  the item that holds it. The readers compare whole spans, and the expansion's keys are in a const
+  item of their own, so they find no key, and rustc's error stays. Cargo compiles incrementally by
   default in the `dev` profile. A call in the program's own macro is found, since both spans lead to
   that macro's call. The UI suite sets `CARGO_INCREMENTAL=0`, so its snapshots do not show this.
 
@@ -105,8 +109,10 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-body-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes/tests):
-  the code of a body mistake over every combination of its facts, each mistake's wording, when a log
-  field's report has a `help`, and the rustc phrasings.
+  each mistake's wording, when a log field's report has a `help`, and the rustc phrasings. The
+  decisions run over programs given as lists, and the stages over a diagnostic of the test's own.
+- [`cargo-cgp-driver/tests/driver/body_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/body_mistakes.rs):
+  the `?`s, the calls, the log fields, and the types that the readers find, on the compiler.
 - `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the mistakes,
   end to end.
 - `tests/ui/lowering/undeclared-dependency/`: the untyped `.raise_error()` fixtures.
@@ -114,6 +120,7 @@ The fixtures cited here are under
 ## Source
 
 - [`detect/body_mistake.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/body_mistake.rs):
-  the detector.
+  the readers that answer the decisions' facts.
 - [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes):
-  `body_mistake`, the wording, the codes, and the rustc phrasings that the stages key on.
+  the classes with their wording and their codes, the rustc phrasings that the stages key on, the
+  decisions, and the stages.

@@ -102,16 +102,15 @@ three.
   `FirstTake` over lists of stages of the test's own.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
   wording of each class, in the tests of its domain's crate, without a compiler. So are the stages
-  with their decisions, apart from those of `cargo-cgp-body-mistakes`.
+  with their decisions.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the plan of a class beside a fix, over a class of the test's own.
 
 ## Source
 
 - [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
-  the stages of a mistake in a rewritten body and of a `?`-operator cascade, with the resolver's
-  step and the drop of a failure that restates a rejected derive's error. The other stages are in
-  the crate of each class's domain.
+  the stage of a `?`-operator cascade, with the resolver's step and the drop of a failure that
+  restates a rejected derive's error. The other stages are in the crate of each class's domain.
 - [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):
   the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
   stage reads a diagnostic, edits the buffer, and builds its fact context through, and the
@@ -123,10 +122,10 @@ three.
 - [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim):
   `Claim` and `FirstTake`.
 - [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect):
-  the class detectors, which fill the rustc-free models.
+  the readers that answer the facts of the stages' decisions.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
-  the models and their wording, in the crate of each class's domain, and most of the stages with
-  their decisions.
+  the models and their wording, in the crate of each class's domain, and the stages with their
+  decisions.
 - [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
   `ClassPlan`, the `CanPlanClass` component, and the planner of a class beside a fix.
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):

@@ -267,8 +267,7 @@ after name resolution recognizes before the resolver runs. Each class is a plain
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read, and the stages of its classes with their decisions, which [ask the compiler through
 facts](#the-compilers-context). `cargo-cgp-rejected-derives` has no class, since its stage only
-records what it finds. The stages and the detectors of `cargo-cgp-body-mistakes` are in the driver,
-since they read the compiler themselves:
+records what it finds:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -283,7 +282,7 @@ since they read the compiler themselves:
 | [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes) | A composite builder's step called out of order | [Builder mistakes](reshapes/builder-mistakes.md) |
 | [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives) | The message by which a rejected data derive is recognized, the stage that records its place, and the decision on which enums it rejected | [Rejected derives](reshapes/rejected-derives.md) |
 | [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps) | An impl that overlaps a dispatched trait's blanket impl | [Dispatch overlaps](reshapes/dispatch-overlaps.md) |
-| [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes) | The mistakes in a body that `#[handle_error]` or `#[handle_log]` rewrites, and the decision on their kind | [Body mistakes](reshapes/body-mistakes.md) |
+| [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes) | The mistakes in a body that `#[handle_error]` or `#[handle_log]` rewrites | [Body mistakes](reshapes/body-mistakes.md) |
 
 `SharedWordings` in `cargo-cgp-wording-wiring` wires each provider to its cause or its class, so a
 domain's crate leaves that choice to the context.
@@ -334,14 +333,13 @@ on [the enums of a rejected derive](reshapes/rejected-derives.md), those on [an 
 `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
 entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
 type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), those on [extensible
-data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), and the
-one on [a source error](causes/errors.md#leaves). The decision on [a body
-mistake](reshapes/body-mistakes.md) takes a struct that the driver fills. The orphan decision asks
-for the name of a definition, the bytes of a span, and the description of a key from
-`cargo-cgp-facts`, and for the program's registrations from its own crate. A reader that the
-driver's other code calls as well is a function over the compiler's types, which its provider calls.
-`cargo-cgp-facts` also has components that no decision asks, for the readers that the driver's code
-for several domains calls.
+data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), the one on
+[a source error](causes/errors.md#leaves), and those on [the mistakes in a rewritten
+body](reshapes/body-mistakes.md). The orphan decision asks for the name of a definition, the bytes
+of a span, and the description of a key from `cargo-cgp-facts`, and for the program's registrations
+from its own crate. A reader that the driver's other code calls as well is a function over the
+compiler's types, which its provider calls. `cargo-cgp-facts` also has components that no decision
+asks, for the readers that the driver's code for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. The own name leaves the path
