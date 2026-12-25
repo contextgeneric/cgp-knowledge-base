@@ -887,8 +887,9 @@ These codes are the root causes:
   other way out is to feed the stage a type the table covers.
 - **`CGP-E115`: not a provider.** `` `<X>` is not a provider of `<T>` ``: a type in a provider slot that
   does not implement the provider trait, such as a request type where a handler belongs. The owner is not a
-  table missing an entry, so the fix is an actual provider. One table reads this way by mistake: an
-  empty one that the context names by an associated type
+  table missing an entry, so the fix is an actual provider. Two types without an entry read this way
+  by mistake: an empty table that the context names by an associated type, and a context that is
+  required over every lifetime
   ([usability issues](issues/usability.md#errors-needing-new-classes-or-walks)). **Helps,** each when
   the program supports it:
   - **Adapter:** ``wire `WithProvider<ReadDisplayName>` in place of `ReadDisplayName` ``, with the `use`

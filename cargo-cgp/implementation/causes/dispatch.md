@@ -97,7 +97,9 @@ this document:
   the cause of a payload without its trait, and the search for that owner, over walks and wiring
   that the compiler built.
 - [`tests/driver/dispatch_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_facts.rs):
-  what the compiler answers about a bound, a dispatched trait, a payload, and a provider's context.
+  what the compiler answers about a dispatched trait and a payload.
+- [`tests/driver/bounds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/bounds.rs):
+  what it answers about a bound and a provider's context, which the walk asks too.
 - `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/checks/check-trait-failure/dispatch/`: the
   domain's causes.
 
@@ -106,7 +108,9 @@ this document:
 - [`classify/dispatch_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/dispatch_payload.rs)
   and
   [`classify/fix/dispatch_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/dispatch_mismatch.rs):
-  what the compiler answers about a payload, and about the start of a search.
+  what the compiler answers about a payload, and which provider stands for the context.
+- [`resolve/query/bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/bound.rs):
+  what it answers about a bound, from which the search for a variant's type starts.
 - [`cargo-cgp-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch):
   the causes with their sentences, `help`s, and code, the decision on a payload in
   `payload_cause.rs`, and the one on what gives a variant's type in `dispatch_owner.rs` and

@@ -599,6 +599,12 @@ reading of the compiler's state the tool does not have:
   is no provider, where an entry for the key is missing. Its `help` can credit the table with a
   component that the real provider provides
   (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
+- **A context that is required over every lifetime:** a provider that requires
+  `for<'a> View<'a>: CanGreet` keeps the lifetime in the context, and the requirements below have
+  theirs erased, so the tool does not take the two for one type. A `View` without the wiring reads
+  as "not a provider", `[CGP-E115]`, where an entry is missing
+  (`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs`). Any other
+  cause below such a context is right, and the chain shows the context's own wiring as a step.
 - **A pinned `Delegate` on a provider's own table:** a provider that requires its own table to map a
   key to one provider, where the table maps it to another, keeps rustc's `E0271`. The tool takes a
   lookup on a provider with an impl of its own for a dead end. The same mismatch on the context's

@@ -54,6 +54,10 @@ is then `[CGP-E115]` on the table, where an entry is missing. Its fixes are foun
 above the lookup, so a `help` can credit the table with a component that this provider provides
 (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
 
+A context that is [required over every lifetime](../typed-resolution/walk.md#re-rooting-at-another-context)
+is not recognized as the context either, so its missing wiring reads as `[CGP-E115]` too
+(`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs`).
+
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type
 (`tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs`).

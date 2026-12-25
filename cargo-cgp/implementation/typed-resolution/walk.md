@@ -88,6 +88,14 @@ would be labeled and classified against `Outer`, which turns its routing hop int
 its getter leaf into an opaque foreign bound. Re-rooting also lets the node share its
 [cache](../cached-dependency-resolution.md) entry with `Inner`'s own walk.
 
+A context that is required over every lifetime, as in `for<'a> View<'a>: CanGreet`, is not
+recognized below its own node. The walk keeps the lifetime in the context, and the requirements
+below have theirs erased, so the two types differ. The chain then shows the context's delegation
+routing as a step
+(`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs`), and a
+context without the wiring reads as "not a provider"
+(`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs`).
+
 A partial value forwards every component to the struct or enum it builds or matches, so the walk
 re-roots there too. A consumer call on a builder or an extractor looks its provider up in the
 target's wiring. The lookup yields a provider-trait obligation on the target, with the partial value
@@ -191,9 +199,10 @@ its impl still states what it needs, and a need that fails outlives the header f
 `__Context__`, when the provider is local, has no provider-trait impl, and has exactly one such impl
 with no other type parameter. The walk then reports the cause the program gives once the header is
 fixed, and the emitter keeps it beside the `[CGP-E032]`. When every clause holds, the emitter drops
-the not-a-provider leaf. `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl.rs`
-and its siblings pin a missing field, a call with no check, a wrong field type, and the header
-alone.
+the not-a-provider leaf. The arguments of the two traits are not compared, so an impl of
+`CanShow<u8>` answers for `CanShow<u16>` too, which the corrected provider would not serve.
+`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl.rs` and its siblings pin a
+missing field, a call with no check, a wrong field type, and the header alone.
 
 ## The class of a walk
 

@@ -668,6 +668,12 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a cross-context dependency, one context's wiring depending on a *concrete* other context, the shape that needs the resolution cache's per-context node key.
 - [`checks/check-trait-failure/resolution/diamond_shared_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs):
   one shared trait reached from two independent branches of a single dependency tree.
+- [`checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs):
+  a provider that requires another context as `for<'a> View<'a>: CanGreet`, where that context
+  lacks a field; the chain also shows the step to the context's own wiring.
+- [`checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs):
+  the same without the wiring; `[CGP-E115]` says that the context is not a provider, where an entry
+  is missing.
 - [`checks/check-trait-failure/resolution/fallback_shape_resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/fallback_shape_resugar.rs):
   a diagnostic the resolver *declines* still gets its field lists resugared to CGP's `Struct!`/`Enum!` shapes by the fallback post-processing chain.
 - [`checks/check-trait-failure/resolution/fallback_spine_resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/fallback_spine_resugar.rs):
