@@ -134,7 +134,7 @@ stem is `rustc` and drop it; both inject `--sysroot` only when one is absent; an
 with `rustc_driver::compiler_entrypoint` inside `catch_with_exit_code`. Read
 [`external/rust/src/tools/clippy/src/driver.rs`](../../../external/rust/src/tools/clippy/src/driver.rs) and
 [`external/rust/src/tools/clippy/src/main.rs`](../../../external/rust/src/tools/clippy/src/main.rs) beside
-the two crates.
+the front-end and the driver.
 
 The sysroot is the structural difference, and it follows from not being a rustup component.
 `clippy-driver` ships inside the toolchain, next to `rustc`, so the compiler infers the sysroot from the

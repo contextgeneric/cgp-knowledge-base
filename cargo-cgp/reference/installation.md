@@ -174,6 +174,6 @@ a new release of the flake, so updating the input is all that is needed.
 ## Further reading
 
 - [Distribution](../implementation/distribution/provisioning.md): the design behind installation: why the
-  toolchain is pinned, how `setup`/`update`/the preflight work, how the two crates stay in lockstep,
+  toolchain is pinned, how `setup`/`update`/the preflight work, how the crates stay in lockstep,
   and the Nix packaging.
 - [Usage](usage.md): how to run the tool once it is installed.

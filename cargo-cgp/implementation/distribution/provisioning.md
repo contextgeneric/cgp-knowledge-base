@@ -68,8 +68,8 @@ part of that second command has a reason:
 Each published crate's `LICENSE` is a symlink to the workspace file, and cargo packages the file it
 points to. The `pinned-toolchain.toml` of `cargo-cgp-front-end` and of the driver is one to
 `rust-toolchain.toml`. So keep them symlinks rather than copies. The `README.md` of `cargo-cgp` is a
-symlink to the repository's for the same reason, since its crate documentation includes the
-file and a package has no repository above it.
+symlink to the repository's for the same reason, since its crate documentation includes the file
+and a package has no repository above it.
 
 ## Provisioning and verification
 
