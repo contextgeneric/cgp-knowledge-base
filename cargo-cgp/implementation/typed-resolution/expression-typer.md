@@ -52,6 +52,9 @@ lookup reads it. The candidates are the inherent impls' functions of the name, a
 - **The output** of a candidate is normalized in a fresh inference context. A candidate whose output
   keeps an unknown part, or does not reduce, does not apply.
 
+A type-relative call is read only where its path writes the arguments of a generic type, so
+`Vec::<u8>::new()` has a type and `Vec::new()` has none.
+
 The first applicable candidates decide, and they must agree: candidates whose outputs differ give no
 type. Of two traits in scope that declare `make`, only `MakeApp` holds for `AppFactory`, so
 `AppFactory.make()` reads as `App`
@@ -113,10 +116,14 @@ this document:
 - `tests/ui/hidden/unsatisfied-dependency/`: the shapes a call writes, and the unknown ones.
 - `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the types that
   the readers of a rewritten body ask for.
+- [`cargo-cgp-rustc-exprs/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs/tests):
+  what the typer reads of each kind of expression, beside the type that the compiler's own type
+  checker gives it, what the lowering of a written type takes and declines, and what a call's
+  arguments fix.
 
 ## Source
 
-- [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
+- [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs):
   the typer in `expr_ty/`, with a file for each kind of shape; the lowering of a written type in
   `lower.rs`; and the unification in `unify_call_inputs.rs`.
 - [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):

@@ -123,14 +123,13 @@ this document:
   `field_cause.rs` and `copied_field.rs` hold what each decision names, over a program given as
   lists: the nearest type that declares a field, the facts that a missing field has for its `help`s,
   and the read that states a cause.
-- [`tests/driver/borrow_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/borrow_shapes.rs):
+- [`cargo-cgp-rustc-borrow-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape/tests):
   which types have a borrowed form of their own.
 - [`tests/driver/field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/field_causes.rs)
   and [`copied_field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/copied_field_causes.rs):
   the cause and the fix facts of a field and of a read by value, over structs that the compiler
   built.
-- [`tests/driver/field_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/field_facts.rs)
-  and [`owned_reads.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/owned_reads.rs):
+- [`cargo-cgp-rustc-fields/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-fields/tests):
   the facts about a field and about a getter that those decisions ask for, over types that the
   compiler built.
 - `tests/ui/checks/check-trait-failure/fields/`, `tests/ui/checks/check-trait-failure/field-types/`,
@@ -138,16 +137,14 @@ this document:
 
 ## Source
 
-- [`classify/field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/field.rs)
-  and
-  [`classify/copied_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/copied_field.rs):
-  what the compiler answers about a struct's fields, about a type's `Deref` target, and about a read
-  by value.
-- [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
-  the type that an impl requires of a field, in `required_type.rs`, and a similar field and a tuple
-  field's `Index`, in `near_miss.rs`.
+- [`cargo-cgp-rustc-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-fields):
+  what the compiler answers about a struct's fields and a type's `Deref` target, in `field.rs`,
+  about a read by value, in `copied_field.rs`, about the type that an impl requires of a field, in
+  `required_type.rs`, and about a similar field and a tuple field's `Index`, in `near_miss.rs`.
 - [`cargo-cgp-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields):
   the causes with their sentences, `help`s, and codes, and the decisions that name them, in
   `field_cause.rs`, `find_issue.rs`, and `copied_field.rs`.
 - [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
   the borrowed form that the `help` on a copied field names.
+- [`cargo-cgp-rustc-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape):
+  the reading of that form from a type.

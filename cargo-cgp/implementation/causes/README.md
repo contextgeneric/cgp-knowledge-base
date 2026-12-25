@@ -248,9 +248,11 @@ this document:
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
   the table that wires the domains' providers.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
-  what the compiler answers to the domains' decisions, and in `fix/` the finders of what a `help`
-  names; `leaf.rs` lists the cases in their order, and `fact_wiring.rs` wires the answers.
-- [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
+  `leaf.rs` lists the cases in their order, and `fact_wiring.rs` wires what they ask.
+- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
+  what the compiler answers to the decisions of each domain, in a crate that is named after it, such
+  as `cargo-cgp-rustc-wiring`.
+- [`cargo-cgp-rustc-labels`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels):
   each hop.
 - [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render):
   the list resugaring.

@@ -80,7 +80,7 @@ this document:
   the `help`s and the sentences, over the domain alone. `ordinary_bound.rs` and `assoc_type.rs`
   hold what each decision names, over a program given as lists: the hint for a `UseDyn` field with
   each case that gets none, and the two types of a mismatch with the key that chooses one.
-- [`tests/driver/bound_hints.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/bound_hints.rs):
+- [`cargo-cgp-rustc-bounds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bounds/tests):
   the hint for a `UseDyn` field, each bound that gets none, and the facts behind them, over programs
   that the compiler built.
 - [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
@@ -92,9 +92,7 @@ this document:
 
 ## Source
 
-- [`classify/printed_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/printed_bound.rs)
-  and
-  [`classify/fix/dyn_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/dyn_field.rs):
+- [`cargo-cgp-rustc-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bounds):
   what the compiler answers about a bound's text, an obligation on `UseDyn`, and a dyn trait.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
   the causes with their sentences, `help`s, and codes, and the decisions that name them, in

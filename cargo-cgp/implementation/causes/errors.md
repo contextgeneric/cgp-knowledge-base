@@ -52,13 +52,13 @@ this document:
 - [`tests/driver/error_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/error_causes.rs):
   the formats and the route that the driver reads for a source, over wiring that the compiler
   collected.
-- [`tests/driver/error_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/error_facts.rs):
+- [`cargo-cgp-rustc-errors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-errors/tests):
   what the compiler answers about a source, its raiser, and an entry of the raiser's key.
 - `tests/ui/checks/check-trait-failure/errors/`: most snapshots of the domain's cause.
 
 ## Source
 
-- [`classify/error_kind.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/error_kind.rs):
+- [`cargo-cgp-rustc-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-errors):
   what the compiler answers about the source and its raiser.
 - [`cargo-cgp-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-errors):
   the cause with its sentence, `help`s, and code, and the decision in `source_cause.rs` and

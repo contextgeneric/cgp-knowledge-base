@@ -63,6 +63,8 @@ The fixtures cited here are under
   the readers that answer the decision's facts.
 - [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
   the borrowed form that the `help` names.
+- [`cargo-cgp-rustc-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape):
+  the reading of that form from a type.
 - [`cargo-cgp-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters):
   the class, its wording, its code, the match of an unmet `Copy` bound's message, the decision, and
   the stage.

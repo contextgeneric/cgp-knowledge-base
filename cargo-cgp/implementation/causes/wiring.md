@@ -128,11 +128,9 @@ this document:
 - [`similar_wired_key.rs`, `missing_segment.rs`, `missing_route.rs`, `missing_entry.rs`, and `namespace_lookup.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring/tests/wiring):
   which entries of a program each decision counts, and what each cause names, over a context that
   answers from lists.
-- [`tests/driver/routes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/routes.rs)
-  and
-  [`near_misses.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/near_misses.rs):
-  the statement that a table's wiring lacks, the near miss of a key, and its lacking segment, over
-  tables that the compiler built.
+- [`cargo-cgp-rustc-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring/tests):
+  the statement that a table's wiring lacks, the near miss of a key, its lacking segment, and a
+  bound read as a namespace lookup, over programs that the compiler built.
 - [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
   the leaf of a key that is no component's, and of a lookup in a namespace that takes no table.
 - `tests/ui/checks/check-trait-failure/missing-wiring/`,
@@ -142,11 +140,10 @@ this document:
 ## Source
 
 - [`classify/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/leaf.rs):
-  the order in which a bound is tried as each kind of cause. `namespace_lookup.rs` reads a bound as
-  a namespace lookup.
-- [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
-  `routing` and `key_segment`, what the compiler answers on a table's join, a component's
-  registration, and a key's segments.
+  the order in which a bound is tried as each kind of cause.
+- [`cargo-cgp-rustc-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring):
+  what the compiler answers on a table's join, a component's registration, a key's segments, and a
+  namespace lookup.
 - [`cargo-cgp-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring):
   the causes with their sentences, `help`s, and codes, and the decisions that name them.
   `routing_hint.rs` and `key_segment_fix.rs` hold the choices over plain facts.

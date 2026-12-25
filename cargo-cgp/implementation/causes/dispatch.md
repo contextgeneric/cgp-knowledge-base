@@ -100,7 +100,7 @@ this document:
 - [`tests/driver/dispatch_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_causes.rs):
   the cause of a payload without its trait, and the search for that owner, over walks and wiring
   that the compiler built.
-- [`tests/driver/dispatch_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/dispatch_facts.rs):
+- [`cargo-cgp-rustc-dispatch/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch/tests):
   what the compiler answers about a payload.
 - [`cargo-cgp-rustc-dispatch-walks/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-walks/tests):
   which traits are dispatched, and what a walk and its steps are read as.
@@ -113,9 +113,7 @@ this document:
 
 ## Source
 
-- [`classify/dispatch_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/dispatch_payload.rs)
-  and
-  [`classify/fix/dispatch_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/dispatch_mismatch.rs):
+- [`cargo-cgp-rustc-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch):
   what the compiler answers about a payload, and which provider stands for the context.
 - [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
   in `bound.rs`, what it answers about a bound, from which the search for a variant's type starts.

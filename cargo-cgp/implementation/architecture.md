@@ -125,8 +125,7 @@ the parts above it. These are the top-level modules:
 - **`detect`:** the readers of the facts that the decisions on each class of mistake ask for,
   without the resolver's walk. The decisions are in [the crate of the class's
   domain](#the-domain-crates).
-- **`resolve`:** the typed resolver, and the `query` layer that the readers in `detect` share with
-  it.
+- **`resolve`:** the typed resolver.
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
 
@@ -138,24 +137,22 @@ expansion do.
 
 Inside `resolve`, a module imports only modules earlier in this order:
 
-1. `query`, `cache`, and `ctx`: the readers that the resolver shares with `detect`, the cache, and
-   `RustcCx`.
-2. `data`: the extensible-data traits and the partial-value reader.
-3. `label`: the structured node for each obligation.
-4. `classify`: the order in which [the cases](causes/README.md#the-order-of-the-cases) of the
-   [domains](#the-domain-crates) are asked, and what the domains' decisions ask of the compiler.
-5. `walk`: the descent to the leaves, and the readers of what it alone asks of the compiler.
-6. `anchors`: what an anchor reads and states, and how a list of anchors is tried.
-7. `call_site`: the anchors that re-read a failing call.
-8. `anchor`: the span-matching anchors.
-9. `overflow`: the `E0275` analysis.
-10. `anchor_list`: the anchors in
-    [their order](typed-resolution/anchors.md#the-order-of-the-anchors), wired on `RustcCx`.
+1. `cache` and `ctx`: the cache, and `RustcCx`.
+2. `classify`: the order in which [the cases](causes/README.md#the-order-of-the-cases) of the
+   [domains](#the-domain-crates) are asked, and the wiring of what the domains' decisions ask of the
+   compiler.
+3. `walk`: the descent to the leaves, and the readers of what it alone asks of the compiler.
+4. `anchors`: what an anchor reads and states, and how a list of anchors is tried.
+5. `call_site`: the anchors that re-read a failing call.
+6. `anchor`: the span-matching anchors.
+7. `overflow`: the `E0275` analysis.
+8. `anchor_list`: the anchors in
+   [their order](typed-resolution/anchors.md#the-order-of-the-anchors), wired on `RustcCx`.
 
-The readers in `detect` import the `query` layer and one another, never the rest of the resolver, so
-none of them can depend on the walk. No test in the repository enforces these orders, so a reviewer
-must check a new import against them. All of these modules can use
-[the reader crates](#the-reader-crates), whose manifests keep them from importing the driver.
+The readers in `detect` import one another and never the resolver, so none of them can depend on the
+walk. No test in the repository enforces these orders, so a reviewer must check a new import against
+them. All of these modules can use [the reader crates](#the-reader-crates), whose manifests keep
+them from importing the driver.
 
 ## The rustc-free crates
 
@@ -311,7 +308,9 @@ and little else ([Tests on the compiler](testing/README.md#tests-on-the-compiler
 
 **A reader is a function over the compiler's types, with a provider beside it** when
 [a decision asks for it as a fact](#the-compilers-context). The readers that the driver still holds,
-in the `query` layer and in `detect`, have the same form. These are the crates:
+in `detect` and beside the walk, have the same form. The crates from `cargo-cgp-rustc-wiring` to
+`cargo-cgp-rustc-errors` each read for the decisions of one domain of causes, and take their names
+from it. These are the crates:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -328,6 +327,25 @@ in the `query` layer and in `detect`, have the same form. These are the crates:
 | [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver) | Whether a requirement holds, what its impl requires, and what an associated type is | [The walk](typed-resolution/walk.md) |
 | [`cargo-cgp-rustc-misdirected-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls) | What a provider needs whose impl names the consumer trait | [The walk](typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait) |
 | [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render) | A type with CGP's lists as the macros that make them | [Resugaring](resugaring.md#the-typed-approach) |
+| [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys) | A wiring key, a path, a redirect, and a type, written as the program or the compiler writes them | [Wiring conflicts](reshapes/wiring-conflicts.md) |
+| [`cargo-cgp-rustc-data-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data-traits) | Which traits belong to extensible data, and which derive implements one | [Extensible data](causes/data.md) |
+| [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies) | The expressions in the bodies of a program, and the calls at a place | [Undeclared traits](reshapes/undeclared-traits.md) |
+| [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs) | The type of an expression without type checking, and what a call's arguments fix | [The expression typer](typed-resolution/expression-typer.md) |
+| [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits) | The traits of CGP that a method call can mean | [The call-site anchor](typed-resolution/call-site.md#the-receiver-and-the-candidate-traits) |
+| [`cargo-cgp-rustc-import-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-import-paths) | The path by which a program can import an item | [Wiring names](reshapes/wiring-names.md) |
+| [`cargo-cgp-rustc-ambiguous-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-ambiguous-names) | The names that a program imports with a `*`, and the items behind them | [Path strips](path-strips.md#what-the-driver-reads-for-a-strip) |
+| [`cargo-cgp-rustc-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-partial) | The state of a builder or an extractor, read from its type | [Extensible data](causes/data.md) |
+| [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries) | The entries of a wiring table, and what each maps its key to | [Recognizers](typed-resolution/recognizers.md#the-entries-of-a-table) |
+| [`cargo-cgp-rustc-check-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls) | The impl that a check macro writes for an entry, found by the entry's place | [Check tables](reshapes/check-tables.md) |
+| [`cargo-cgp-rustc-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape) | How a type is borrowed in place of a copy | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
+| [`cargo-cgp-rustc-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring) | What the decisions on a missing entry ask of the compiler | [Missing wiring](causes/wiring.md) |
+| [`cargo-cgp-rustc-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-providers) | What the decisions on a provider that does not serve its component ask of the compiler | [Provider problems](causes/providers.md) |
+| [`cargo-cgp-rustc-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bounds) | What the decisions on an ordinary bound ask of the compiler | [Unmet bounds](causes/bounds.md) |
+| [`cargo-cgp-rustc-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-fields) | What the decisions on a field ask of the compiler | [Fields](causes/fields.md) |
+| [`cargo-cgp-rustc-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data) | What the decisions on an operation of extensible data ask of the compiler | [Extensible data](causes/data.md) |
+| [`cargo-cgp-rustc-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch) | What the decisions on a dispatched variant ask of the compiler | [Dispatched payloads](causes/dispatch.md) |
+| [`cargo-cgp-rustc-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-errors) | What the decisions on a source error ask of the compiler | [Source errors](causes/errors.md) |
+| [`cargo-cgp-rustc-labels`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels) | A requirement as a step of the chain to a cause | [Root causes](causes/README.md#labels) |
 
 ## The compiler's context
 

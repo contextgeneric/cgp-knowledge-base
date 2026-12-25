@@ -280,3 +280,8 @@ The fixtures cited here are under
   one file per step: `find_call.rs`, `receiver.rs`, `unbounded.rs`, and `seed.rs` for the call-site
   and the dispatch-call anchors, `data_call.rs` for the data-call anchor, and `provider_call.rs` and
   `bound_call.rs`.
+- [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies),
+  [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs),
+  and
+  [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits):
+  the search for a call, the typer, and the search for the traits of a method.

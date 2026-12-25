@@ -107,10 +107,12 @@ this document:
 - [`cargo-cgp-strip-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/tests):
   the paths that a strip collapses and those it leaves (`strip_modules.rs`), and the ambiguous names
   (`ambiguous.rs`).
+- [`cargo-cgp-rustc-ambiguous-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-ambiguous-names/tests):
+  which names of a program need their module, with and without the items behind each `*`.
 
 ## Source
 
 - [`cargo-cgp-strip-paths/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/src):
   the two strips (`strip_modules.rs`), and `AmbiguousNames` (`ambiguous.rs`).
-- [`detect/ambiguous_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/ambiguous_names.rs):
+- [`cargo-cgp-rustc-ambiguous-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-ambiguous-names):
   what the driver reads from the compiler.

@@ -116,26 +116,26 @@ this document:
   alone. `builder_cause.rs`, `variant_cause.rs`, and `missing_trait.rs` hold what each decision
   names, over a program given as lists: every pair of a required state and a found one, the variants
   that are missing, ruled out, or left, and the derive or the call that a `help` names.
-- [`tests/driver/partial_reads.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/partial_reads.rs)
-  and [`data_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_traits.rs):
+- [`cargo-cgp-rustc-partial/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-partial/tests)
+  and [`cargo-cgp-rustc-data-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data-traits/tests):
   what a builder or an extractor holds, read from the types that the derives generate, and which
   traits and derives belong to extensible data.
 - [`tests/driver/data_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_causes.rs):
   the cause of each unmet operation, over partial values that the compiler built.
 - [`cargo-cgp-rustc-builder-steps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-steps/tests):
   the steps that set a field.
-- [`tests/driver/data_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/data_facts.rs):
+- [`cargo-cgp-rustc-data/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data/tests):
   the facts that those decisions ask for: the operation of a requirement, the name of a tag, the
-  state that an update needs, a similar variant, and the calls that a program could make instead.
+  state that an update needs, a similar variant, the calls that a program could make instead, and
+  the types that a derive applies to.
 - `tests/ui/data/extensible-data/`: the domain's causes.
 
 ## Source
 
-- [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):
-  the extensible-data traits and `read_partial`.
-- [`classify/data.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/data.rs)
-  and
-  [`classify/fix/near_miss.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/fix/near_miss.rs):
+- [`cargo-cgp-rustc-data-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data-traits)
+  and [`cargo-cgp-rustc-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-partial):
+  the extensible-data traits, and `read_partial`.
+- [`cargo-cgp-rustc-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data):
   what the compiler answers about a requirement, about the calls that could take its place, and
   about a similar variant.
 - [`cargo-cgp-rustc-builder-steps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-steps):

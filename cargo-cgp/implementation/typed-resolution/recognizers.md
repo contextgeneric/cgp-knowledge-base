@@ -109,9 +109,6 @@ this document:
 - [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
   what each recognizer accepts and declines, in the `tests/` directory of its crate, over programs
   that the compiler built. The crates are those that Source lists.
-- [`tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
-  `call_traits.rs` has the blanket traits beside the consumer traits, and `wiring_entries.rs` and
-  `delegates.rs` the entries of a table.
 
 ## Source
 
@@ -122,7 +119,9 @@ this document:
   `cargo-cgp-rustc-blanket-traits`, `cargo-cgp-rustc-builder-steps`,
   `cargo-cgp-rustc-dispatch-walks`, `cargo-cgp-rustc-namespaces`, and `cargo-cgp-rustc-wired-types`
   for the contexts.
-- [`resolve/query/wiring_entries.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/wiring_entries.rs):
-  the reader of a table's entries.
+- [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
+  the reader of a table's entries, and what each maps its key to.
+- [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits):
+  the consumer and the blanket traits that declare a method.
 - [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names):
   the crate and trait names that they match.

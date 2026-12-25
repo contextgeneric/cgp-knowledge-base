@@ -307,8 +307,10 @@ The fixtures cited here are under
   which it looks for its cause, the variant that a dispatch walk's step names, and the step that a
   cut names.
 - [`tests/driver/walk_*.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
-  what the compiler answers to the walk's own questions, the hop each requirement reads as, and a
-  walk to each guard and to a cause over programs that the compiler collected.
+  what the compiler answers to the walk's own questions, and a walk to each guard and to a cause
+  over programs that the compiler collected.
+- [`cargo-cgp-rustc-labels/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels/tests):
+  the hop that each requirement reads as.
 - [`cargo-cgp-rustc-solver/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver/tests):
   when a requirement holds, with and without the bounds of a definition, and when it could hold for
   a type that a call leaves open; what an associated type resolves to, and which one is another type
@@ -333,6 +335,6 @@ The fixtures cited here are under
 - [`cargo-cgp-rustc-wired-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wired-types)
   and [`cargo-cgp-rustc-misdirected-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls):
   which types can be a context, and what a provider needs whose impl names the consumer trait.
-- [`resolve/label/predicate_label.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/label/predicate_label.rs):
+- [`cargo-cgp-rustc-labels`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels):
   the wording of each hop, apart from a dispatch walk's step, which `dispatch_step.rs` in the walk's
   crate names.

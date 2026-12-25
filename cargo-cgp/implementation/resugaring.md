@@ -380,7 +380,7 @@ checking a rule: [`Symbol!`](../../cgp/reference/macros/symbol.md),
 **What is not guarded:** the typed implementation needs the compiler, so no test compares it with
 the other two directly, and its agreement rests on its own tests, the fixtures below, and this
 document. A rule only it can break is its reading of a path segment, in
-[`render_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/query/keys.rs),
+[`render_path`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys),
 which `tests/ui/wiring/conflicting-wiring/qualified_path_segment.rs` pins for a qualifier.
 
 The fixtures cited here are under
@@ -394,7 +394,7 @@ this document:
 - [`cargo-cgp-rustc-spine/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine/tests):
   the typed reading of a `Symbol!`, with its declines, on types that the compiler built.
 - [`cargo-cgp-rustc-render/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render/tests)
-  and [`redirects.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/redirects.rs):
+  and [`cargo-cgp-rustc-keys/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys/tests):
   the typed rendering of lists, tuples, and empty lists, and of a path.
 - [`tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
   the syntax-tree implementation through the driver's whole pipeline, including both `Nil` overlap
@@ -420,9 +420,10 @@ this document:
 
 - [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render),
   [`cargo-cgp-rustc-spine`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine),
+  [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys),
   and
   [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
-  the typed pass, its symbol decode, and its `DefId` anchor.
+  the typed pass, its symbol decode, the spelling of a path, and its `DefId` anchor.
 - [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape):
   the shared `Struct!` and `Enum!` rules.
 - [`cargo-cgp-resugar-text/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/src):

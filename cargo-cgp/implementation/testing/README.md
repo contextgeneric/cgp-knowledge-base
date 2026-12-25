@@ -84,17 +84,16 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   compiler's types but no compilation ([The driver](../driver/program.md#tests), and each document
   of [the emitter](../emitter/README.md)). Other modules do compile. `run.rs` runs the driver's
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
-  human-readable one. A module on a fact, such as `keys.rs`, asks the compiler's context about a
-  program that `with_tcx` built, and `wiring_names.rs` and `trait_misuse.rs` one that
-  `with_expanded_tcx` built. One on a reader, such as `provider_fixes.rs`, calls the reader over
-  such a program, for the cases that no UI fixture shows, and `routes.rs` and `near_misses.rs` run a
-  domain's decision there. A module on causes, such as `data_causes.rs`, classifies an unmet
+  human-readable one. A module on a fact, such as `conflicts.rs`, asks the compiler's context about
+  a program that `with_tcx` built, and `wiring_names.rs` and `trait_misuse.rs` one that
+  `with_expanded_tcx` built. A module on causes, such as `data_causes.rs`, classifies an unmet
   obligation over such a program. Each uses the helper in `causes.rs`, which builds the obligation
   from the names of its trait and types.
 - [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
   what each [reader crate](../architecture.md#the-reader-crates) answers, in its `tests/` directory,
   over programs that the compiler built. Where a test asks a provider, `support.rs` wires a context
-  that holds the compiler handle, with the providers that the crate's tests need.
+  that holds the compiler handle, with the providers that the crate's tests need. A test there can
+  run a domain's decision over the compiler too, as `routes.rs` of `cargo-cgp-rustc-wiring` does.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a

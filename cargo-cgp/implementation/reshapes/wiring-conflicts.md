@@ -131,10 +131,10 @@ The fixtures cited here are under
   a `help`, and the rustc phrasing of an orphan-rule error. The choice of the conflict or the
   registration that an error is about runs over programs given as lists, and each stage over a
   diagnostic of the test's own.
-- [`tests/driver/keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/keys.rs):
+- [`cargo-cgp-rustc-keys/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys/tests):
   how the compiler's context describes a key, with each type by its own name or by its shortest
   path, over types that the compiler built.
-- [`tests/driver/delegates.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/delegates.rs):
+- [`cargo-cgp-rustc-wiring-entries/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries/tests):
   what an entry maps its key to, and what the join of a namespace maps one key to.
 - [`tests/driver/conflicts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/conflicts.rs):
   which impls share a place, how a namespace reads, and which of two keys covers the other.
@@ -150,6 +150,9 @@ The fixtures cited here are under
   the readers of the facts that the decisions on a conflict and on an orphan registration ask for.
 - [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
   `WiringKey`, the key that a conflict names.
+- [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys)
+  and [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
+  the description of a key, and the entries of a table with what each maps its key to.
 - [`cargo-cgp-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts):
   the classes, their wording, and their codes, with the match of each error's message, the
   decisions, and the stages.

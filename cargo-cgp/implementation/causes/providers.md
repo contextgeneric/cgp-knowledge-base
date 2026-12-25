@@ -142,28 +142,20 @@ this document:
   what each decision names, over a program given as lists: the cause of a lookup, the one rejected
   argument, the fixes for a type that is no provider with their limits and order, and the entry
   written by hand.
-- [`tests/driver/unmet_lookups.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/unmet_lookups.rs):
-  a dead-end, a lookup in a provider's table, and the other arguments, over programs that the
-  compiler built.
-- [`tests/driver/provider_slots.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/provider_slots.rs):
-  which obligations are a place for a provider, and what is read of one.
-- [`tests/driver/provider_fixes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/provider_fixes.rs)
-  and
-  [`hand_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/hand_wiring.rs):
-  the same decisions on the fixes and on `[CGP-E128]`, over programs that the compiler built.
+- [`cargo-cgp-rustc-providers/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-providers/tests):
+  over programs that the compiler built: a dead-end, a lookup in a table, and the other arguments,
+  which obligations are a place for a provider, and the same decisions on the fixes and on
+  `[CGP-E128]`.
 - `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 
 ## Source
 
-- [`classify/fix/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify/fix):
+- [`cargo-cgp-rustc-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-providers):
   `adapter`, `core_provider`, `hand_wiring`, `other_arguments`, and `provided_components`, what the
-  compiler answers to the decision of the same subject.
-- [`classify/reportable.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/reportable.rs)
-  and
-  [`classify/known.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/known.rs):
-  the reading of an unmet lookup with its two shapes off the context, and of an obligation known
-  well enough to confirm a fix.
+  compiler answers to the decision of the same subject, `reportable`, the reading of an unmet lookup
+  with its two shapes off the context, and `known`, that of an obligation known well enough to
+  confirm a fix.
 - [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers):
   the causes with their sentences, `help`s, and codes, and the decisions that name them.
   `delegate_leaf_shape.rs` holds the shape decision, and `unmet_lookup.rs` what it asks that no

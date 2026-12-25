@@ -281,22 +281,12 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
   the recursion, its guards, what it descends into, and the memo of its results, without the
   compiler.
 - [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
-  a terminal bound turned into a `Leaf`, and in `fix/` the finders of what a `help` names.
-- [`resolve/data/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/data):
-  the extensible-data traits, and a partial value read back into its target.
-- [`resolve/label/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/label):
-  each hop as a rustc-free `DepNode`.
-- [`resolve/query/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/query):
-  the compiler readers that more than one stage uses. It decides no resolution, so the resolver's
-  other modules and the readers in
-  [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect)
-  import it and it imports none of them. It holds the unification of a call's arguments with its
-  callee's inputs, the renderings of a wiring key, the syntactic type reads, and the lookups several
-  stages make.
+  the order of the cases that turn a terminal bound into a `Leaf`, and the wiring of what they ask.
 - [The reader crates](../architecture.md#the-reader-crates):
   the structural recognition of CGP's traits, the one impl match and the solver queries that the
-  walk and the classifiers ask, the readers of a program's impls, and the writing of a type with its
-  lists resugared.
+  walk and the classifiers ask, the readers of a program's impls and bodies, the types of
+  expressions, a partial value read back into its target, what the decision on each kind of cause
+  asks, and each hop as a rustc-free `DepNode`. They decide no resolution.
 - [`resolve/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/cache.rs):
   what the walk's memo is keyed by ([Cached dependency
   resolution](../cached-dependency-resolution.md)).
