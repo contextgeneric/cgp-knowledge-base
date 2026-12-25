@@ -473,6 +473,12 @@ These fixtures pin the class, one group per shape:
   the same type in two providers, which each need the import; one `[CGP-E035]` for each.
 - [`lowering/undeclared-dependency/self_error_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_by_one_macro.rs):
   two providers that one `macro_rules!` macro writes; one `[CGP-E035]` at the use they share.
+- [`lowering/undeclared-dependency/self_error_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_by_two_macro_calls.rs):
+  two calls of one macro that each write such a provider; one `[CGP-E035]` for both, since the uses
+  are at one place in the macro.
+- [`lowering/undeclared-dependency/self_type_reexported_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs):
+  an abstract type whose trait another crate makes public under a new name alone; the help writes
+  the name of the trait's declaration, which the program cannot import (`usability`).
 - [`lowering/undeclared-dependency/self_error_outside_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs):
   `Self::Error` in a provider's associated type and `where` clause, whose `E0220`s stay as `rustc`
   wrote them (`usability`).
@@ -534,6 +540,13 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_one_macro.rs):
   two providers that one `macro_rules!` macro writes; the `[CGP-E036]` names the first alone
   (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs):
+  two calls of one macro that each write such a provider; the `[CGP-E036]` names the first alone
+  (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs):
+  a component of another crate, whose required traits and provider trait are public under new names
+  alone; the `[CGP-E036]` writes the public names of the requirements, and the name of the provider
+  trait's declaration.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs):
   providers whose associated type needs `HasName` of the context; the error stays, or is dropped
   beside a `[CGP-E036]` on another trait (`usability`).

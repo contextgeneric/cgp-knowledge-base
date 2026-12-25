@@ -449,6 +449,8 @@ for `CGP-E060`.
   requirement explains or that stands beside a `Self::Error` in the same provider, which keeps
   rustc's suggestion to import `std::error::Error`.
 - **Fix (in the `help`):** `` import it with `#[use_type(<Trait>.<Type>)]` ``, and write the type bare.
+- **Limit:** the `help` for a `Self::<Type>` names the trait by its declaration, also where another
+  crate makes it public under a new name alone.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
 ### `CGP-E036`: requirement not declared
@@ -468,7 +470,8 @@ for `CGP-E060`.
 - **Left as rustc wrote it:** the requirement of a provider that names its own context
   (`impl<Context> … for Context`), and one over every lifetime (`for<'a> CanBorrow<'a>`).
 - **Dropped:** each later `E0277` on `__Context__` in the same impl outside its method bodies, also
-  one that another bound causes.
+  one that another bound causes. Two providers that one macro writes count as the same impl, in one
+  call or in two, since they stand at one place in the macro.
 - **Fix (in the `help`s):** `` declare it as a dependency with `#[uses(<Trait>)]` `` for a trait, and
   `` import it with `#[use_type(<Trait>.<Type>)]` `` for an abstract-type component. Several read
   `` declare them as dependencies with `#[uses(<A>, <B>)]` `` and `` import them with `#[use_type(…)]` ``.

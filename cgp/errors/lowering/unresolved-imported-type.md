@@ -131,6 +131,8 @@ post-codegen error class, and its mechanics are in the
   (`usability`).
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_in_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_in_traits.rs):
   the misspelling on a component and on a getter trait; the help names the rename at each use.
+- [`lowering/unresolved-imported-type/use_type_unknown_assoc_in_cgp_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_in_cgp_module.rs):
+  the misspelling on a `#[cgp_module]`; the help names the rename at each use in its functions.
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs):
   the misspelled name in a provider's associated type, where the compiler's `help:` stays, and in
   its method, where the tool replaces it (`usability`).
@@ -143,6 +145,9 @@ post-codegen error class, and its mechanics are in the
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs):
   a trait imported as `HasNumber`, whose own name the message does not give, so the compiler's
   `help:` stays (`usability`).
+- [`lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs):
+  a trait that another crate makes public under a new name alone, which the message gives, so the
+  compiler's `help:` stays (`usability`).
 - [`lowering/unresolved-imported-type/qualified_path_unknown_assoc.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc.rs):
   a qualified path the program wrote itself in a `#[cgp_fn]`, `<Self as HasScalarType>::Scalr`,
   whose compiler `help:` respells it in place and is kept.

@@ -7,8 +7,10 @@ requirement of its component, is reworded over the `#[use_type]` or `#[uses]` it
 emitted while the compiler lowers the definition's types. So the detector reads only HIR and trait
 definitions, never the item being lowered, and takes the type from the diagnostic's arguments. The
 trait to import is the one abstract-type component declaring that name. A second such trait makes
-the import ambiguous, so rustc's error stays. It stays too for a use outside a method and for a
-context that the provider names itself
+the import ambiguous, so rustc's error stays. The help writes that trait by the name of its
+declaration, also where its crate makes it public under a new name alone, which the import would
+need (`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`). The error stays too
+for a use outside a method and for a context that the provider names itself
 (`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
 `tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
 
@@ -20,10 +22,13 @@ impl's own `param_env`. The first report per impl is reworded, with the caret mo
 call site, and the later ones dropped, whatever bound they are about
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`). Each
 report lists every unmet clause, which the detector evaluates itself, so the message is the same
-whichever report arrives first. An abstract type that an `E0220` reports as unimported is collected
-from the analysis's queue before any of it is transformed. The requirement that its import satisfies
-is therefore left out even when the requirement's `E0277` comes first. The collected type counts for
-its own provider alone, so another provider that lacks the same requirement still gets its report
+whichever report arrives first. The compiler prints a requirement, so a trait of another crate has
+its public name there, which the attribute can write
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`). An abstract
+type that an `E0220` reports as unimported is collected from the analysis's queue before any of it
+is transformed. The requirement that its import satisfies is therefore left out even when the
+requirement's `E0277` comes first. The collected type counts for its own provider alone, so another
+provider that lacks the same requirement still gets its report
 (`tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`).
 
 **The two abstract-type paths meet.** A bare `Error` in a provider of a component that imports it is
@@ -41,6 +46,12 @@ provider writes `Self::Error` as well. Its `E0220` already explains the requirem
 does not search the buffer
 (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
 
+**A place is its bytes in the source.** Two calls of one macro therefore share each place that the
+macro writes. Of two providers written that way, the first gets the report, and the error on the
+second is dropped as a repeat
+(`tests/ui/lowering/undeclared-dependency/self_error_by_two_macro_calls.rs`,
+`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`).
+
 ## Misspelled imports
 
 `#[use_type(HasScalarType.Scalr)]` rewrites each bare `Scalr` to `<Self as HasScalarType>::Scalr`,
@@ -53,7 +64,10 @@ The fix runs from the `after_expansion` hook, with the same collect, plan, and r
 of an item a CGP macro generated and the source writes the name bare. A path that the program
 qualified itself is respelled where it stands, so rustc's help is right for it. The type meant is
 the trait's only associated type, or one that the name misspells. When two traits share the name,
-the compiler's "defined here" note says which. The header stays the compiler's, without a code.
+the compiler's "defined here" note says which. The trait is found by the name of its declaration, so
+one that the program knows by another name, from an import or a re-export, keeps the compiler's help
+(`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`). The
+header stays the compiler's, without a code.
 
 ## Tests
 

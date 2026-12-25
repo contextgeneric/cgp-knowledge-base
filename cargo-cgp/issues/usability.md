@@ -367,13 +367,18 @@ reading of the compiler's state the tool does not have:
   no abstract-type trait declares
   (`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
   `tests/ui/lowering/undeclared-dependency/self_type_without_abstract_type.rs`).
+- **An import that the program cannot write:** a `[CGP-E035]` on `Self::Freight` names the trait of
+  the abstract type by its declaration. A crate can make that trait public under another name alone,
+  which the import then needs
+  (`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`).
 - **A requirement that the report leaves out:** a `[CGP-E036]` drops the impl's later errors on the
-  context, also those of another bound, which show once the first is fixed. For two providers of one
-  macro call it names the first alone, and for `#[extend(HasErrorType<Error = String>)]` it leaves
-  out the `String`. A provider written with `#[cgp_new_provider]` over `__Context__` gets a help
-  that this attribute does not take
+  context, also those of another bound, which show once the first is fixed. For two providers that
+  one macro writes, in one call or in two, it names the first alone. For
+  `#[extend(HasErrorType<Error = String>)]` it leaves out the `String`. A provider written with
+  `#[cgp_new_provider]` over `__Context__` gets a help that this attribute does not take
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_one_macro.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs`).
 - **An unmet bound on the context that is no provider's requirement:** a requirement over every
@@ -382,13 +387,15 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/unmet_bound_on_generated_context.rs`).
 - **A misspelled `#[use_type]` import without the right help:** a use in an associated type keeps
   rustc's help, which respells the use and leaves the import wrong. A name without a near miss gets
-  no help when the trait declares several types or none, and a trait imported under another name
-  keeps rustc's help too. A qualified path that a macro writes gets a help about an import that is
-  not there (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs`,
+  no help when the trait declares several types or none. A trait imported under another name keeps
+  rustc's help too, and so does one that its crate makes public under a new name alone. A qualified
+  path that a macro writes gets a help about an import that is not there
+  (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs`,
   `tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`,
-  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs`).
+  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs`,
+  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`).
 - **A matcher where a handler or an enum belongs:** a value matcher wired as a `Handler` names its
   expansion, `MatchWithHandlers<Product![ExtractFieldAndHandle<…>, …]>`, as the type that is not a
   provider, and one applied to a struct ends at a bound on the internal `HasFieldHandlers` trait.
