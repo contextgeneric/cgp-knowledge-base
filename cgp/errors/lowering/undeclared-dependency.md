@@ -108,11 +108,11 @@ impl Greeter {
 ```
 
 The component's [`#[extend(HasName)]`](../../reference/attributes/extend.md), like a component's
-`#[use_type(HasErrorType.Error)]`, lowers to a `where` clause on the provider trait,
-`trait Greeter<__Context__> where __Context__: HasName`. A provider impl must satisfy that clause
-from its own declarations, so `GreetHello` fails even though its body never calls `HasName`. A
-[`UseDefault`](../../reference/providers/use_default.md) provider written with
-`#[cgp_impl(UseDefault)]` fails the same way.
+`#[use_type(HasErrorType.Error)]`, its supertraits, and its own `where Self: HasName`, lowers to a
+`where` clause on the provider trait, `trait Greeter<__Context__> where __Context__: HasName`. A
+provider impl must satisfy that clause from its own declarations, so `GreetHello` fails even though
+its body never calls `HasName`. A [`UseDefault`](../../reference/providers/use_default.md) provider
+written with `#[cgp_impl(UseDefault)]` fails the same way.
 
 ### A builder step a composite's chain does not declare
 
@@ -302,6 +302,12 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
 - **A context that the provider names itself:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps its `E0277` and an unimported `Self::Error` its `E0220`, since the
   tool looks for the generated `__Context__`.
+- **A requirement over every lifetime:** a `[CGP-E036]` on another requirement of the component
+  lists `for<'b> CanBorrow<'b>` too, as `CanBorrow<'b>`. Its `#[uses(CanBorrow<'b>)]` names a
+  lifetime that the provider does not declare, where `#[uses(for<'b> CanBorrow<'b>)]` compiles.
+  rustc's `E0277` on that requirement stays beside it.
+- **A requirement written twice:** a component that names `HasName` in its `where` clause and in
+  `#[extend]` gets a `[CGP-E036]` that lists it twice.
 - **A macro under another name:** with `cgp_impl as provider_impl`, an undeclared trait and an
   unimported inner provider keep rustc's `E0599`, since the tool knows the macro by the name in its
   call.
@@ -532,6 +538,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_several.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_several.rs):
   a component with three requirements, all of them undeclared; one `[CGP-E036]` lists them, without
   an abstract type that a `[CGP-E035]` reports.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs):
+  requirements in a `where` clause, as a supertrait, and in `#[extend]`, listed in that order; one
+  that a component writes in all three places is listed three times (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_explicit_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_explicit_context.rs):
   a provider in the explicit-context form, whose `E0277` on `Context` stays (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs):
@@ -562,6 +571,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs):
   a requirement with a lifetime, written as the provider names it; one over every lifetime keeps
   `rustc`'s `E0277` (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs):
+  a requirement over every lifetime beside another one; the `[CGP-E036]` lists both, and leaves out
+  the `for<'b>` (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_self_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_self_argument.rs):
   the requirement's argument is the context, written `CanCompareWith<Self>` rather than with the
   generated `__Context__`.

@@ -14,12 +14,12 @@ for a use outside a method and for a context that the provider names itself
 (`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
 `tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
 
-**An undeclared requirement (`[CGP-E036]`)** comes from a component's `#[extend]` or `#[use_type]`,
-which puts a `where` clause on the provider trait. A provider that does not declare it fails with an
-`E0277` on `__Context__`. The detector finds the provider impl holding the caret outside its method
-bodies, since a body's errors are not about what the impl declares. It evaluates each clause in the
-impl's own `param_env`. The first report per impl is reworded, with the caret moved to the macro's
-call site, and the later ones dropped, whatever bound they are about
+**An undeclared requirement (`[CGP-E036]`)** comes from a component's `#[extend]`, `#[use_type]`,
+supertrait, or `where` clause, which each put a bound on the provider trait. A provider that does
+not declare it fails with an `E0277` on `__Context__`. The detector finds the provider impl holding
+the caret outside its method bodies, since a body's errors are not about what the impl declares. It
+evaluates each clause in the impl's own `param_env`. The first report per impl is reworded, with the
+caret moved to the macro's call site, and the later ones dropped, whatever bound they are about
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`). Each
 report lists every unmet clause, which the detector evaluates itself, so the message is the same
 whichever report arrives first. The compiler prints a requirement, so a trait of another crate has
@@ -30,6 +30,14 @@ is transformed. The requirement that its import satisfies is therefore left out 
 requirement's `E0277` comes first. The collected type counts for its own provider alone, so another
 provider that lacks the same requirement still gets its report
 (`tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`).
+
+**The report lists the requirements in the order of the provider trait.** The bounds of the
+component's `where` clause come first there, then its supertraits, and then the bounds of
+`#[extend]`. Two flaws in the list are known. A trait that the component requires in two places is
+listed twice (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs`). A
+requirement over every lifetime is listed beside the others without its `for<'b>`, so the help names
+a lifetime that the provider does not declare
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`).
 
 **The two abstract-type paths meet.** A bare `Error` in a provider of a component that imports it is
 an `E0425` from name resolution, before anything can say which trait declares it. The emitter

@@ -436,9 +436,8 @@ for `CGP-E060`.
 - **Message:** `` [CGP-E035] the abstract type `<Type>` is used but not imported ``.
 - **Means:** a CGP definition, such as a `#[cgp_fn]`, a `#[cgp_impl]`, a `#[cgp_component]`, a
   `#[cgp_module]`, or a `#[cgp_builder]`, names an abstract type of the context, as `Self::Error` or
-  a bare `Error`, without
-  [`#[use_type]`](../cgp/reference/attributes/use_type.md), which adds the bound and rewrites the bare
-  name.
+  a bare `Error`, without [`#[use_type]`](../cgp/reference/attributes/use_type.md), which adds the
+  bound and rewrites the bare name.
 - **From:** an `E0220` "associated type `Error` not found", reported once per definition for each
   type, when exactly one abstract-type component declares the name. A bare `Error` is an `E0425`
   from name resolution, before anything says which trait declares it, so it takes this code only
@@ -458,11 +457,12 @@ for `CGP-E060`.
 
 - **Message:**
   `` [CGP-E036] the provider trait `<ProviderTrait>` requires `<Trait>` of the context, but the provider `<Provider>` does not declare it ``
-  (`them` for several, in the component's order).
+  (`them` for several, in the order of the provider trait: the bounds of the component's `where`
+  clause, its supertraits, and then those of `#[extend(…)]`).
 - **Means:** a component requires a trait of every context, through
-  [`#[extend(…)]`](../cgp/reference/attributes/extend.md) or `#[use_type(…)]`, which lowers to a `where`
-  clause on the provider trait. A `#[cgp_impl]` provider must satisfy it from its own declarations, even
-  when its body never uses the trait.
+  [`#[extend(…)]`](../cgp/reference/attributes/extend.md), `#[use_type(…)]`, a supertrait, or a
+  `where` clause, which lowers to a `where` clause on the provider trait. A `#[cgp_impl]` provider
+  must satisfy it from its own declarations, even when its body never uses the trait.
 - **From:** an `E0277` on `__Context__: <Trait>` at the attribute or a method signature, checked with the
   solver in the impl's environment. It is reported once per provider, without rustc's note that the error
   originates in the macro. An abstract type the provider also uses unimported is
@@ -470,6 +470,9 @@ for `CGP-E060`.
   writes it as `Self`.
 - **Left as rustc wrote it:** the requirement of a provider that names its own context
   (`impl<Context> … for Context`), and one over every lifetime (`for<'a> CanBorrow<'a>`).
+- **Limit:** beside another requirement, the report lists one over every lifetime too, without its
+  `for<'a>`, so the `help` names a lifetime that the provider does not declare. A trait that the
+  component requires in two places is named twice.
 - **Dropped:** each later `E0277` on `__Context__` in the same impl outside its method bodies, also
   one that another bound causes. Two providers that one macro writes count as the same impl, in one
   call or in two, since they stand at one place in the macro.

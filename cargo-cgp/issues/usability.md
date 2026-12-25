@@ -382,9 +382,16 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs`).
-- **An unmet bound on the context that is no provider's requirement:** a requirement over every
-  lifetime, and a bound that a type in a signature needs, keep rustc's `E0277`s on the generated
-  `__Context__` (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs`,
+- **A requirement that the report writes wrongly:** a `[CGP-E036]` lists a requirement over every
+  lifetime beside another one, and leaves out its `for<'b>`. The help `#[uses(CanBorrow<'b>)]` then
+  names a lifetime that the provider does not declare. A trait that the component requires in two
+  places, such as a `where` clause and `#[extend]`, is named twice in the message and the help
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs`).
+- **An unmet bound on the context that is no provider's requirement:** the error on a requirement
+  over every lifetime, and one on a bound that a type in a signature needs, stay as rustc wrote
+  them, on the generated `__Context__`
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs`,
   `tests/ui/lowering/undeclared-dependency/unmet_bound_on_generated_context.rs`).
 - **A misspelled `#[use_type]` import without the right help:** a use in an associated type keeps
   rustc's help, which respells the use and leaves the import wrong. A name without a near miss gets
