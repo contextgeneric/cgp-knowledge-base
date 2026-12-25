@@ -17,8 +17,9 @@ internal libraries. These are the crates and what each one holds:
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, so it needs the pinned nightly
   ([The driver](driver/program.md)).
-- **`cargo-cgp-handshake`:** what those two agree on, namely the names that both use and the record
-  that the driver prints for `--version`. It has no dependencies
+- **`cargo-cgp-handshake`:** what those two agree on: the names that the tool made up for what one
+  tells the other, and the record that the driver prints for `--version`. It also names the variable
+  that the front-end shares with the UI harness, and it has no dependencies
   ([The environment contract](executable-structure.md#the-environment-contract)).
 - **The reader crates, under `crates/rustc/`:** small crates of one subject each that link the
   compiler and answer what the tool asks it, such as which traits belong to a component
