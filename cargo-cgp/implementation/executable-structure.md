@@ -113,7 +113,8 @@ run raises an error into that type, or wraps one with a message, through
 [`#[handle_error]`](../../cgp/reference/attributes/handle_error.md), so none of them names the type.
 One that fails without asking for an effect, such as the reading of `--item`, takes no receiver, and
 a test calls it on a context's type alone. The toolchain query and the decisions of the preflight
-return a failure of their own instead, which the preflight words and raises.
+return a failure of their own instead. The preflight words and raises it, unless it already holds
+the context's error, which then keeps its own message.
 
 The binary words an error with `CanReportError`. Its provider, `ReportAnyhowChain`, prints the
 message and each cause of an `anyhow::Error`. It is the only part of `cargo-cgp-front-end` that
@@ -215,6 +216,8 @@ wrapping, since it runs every fixture through the real front-end
   directory holding the list separator reported instead of panicking.
 - [`environment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/environment.rs): a
   variable read as text, and the default for one that is unset or not valid Unicode.
+- [`error_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/error_type.rs): the
+  front-end run on a context whose errors are plain text.
 - [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/exit.rs): an exit code passed through, and a
   signal turned into 128 plus its number.
 - [`forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/forwarded_flag.rs): reading a flag
