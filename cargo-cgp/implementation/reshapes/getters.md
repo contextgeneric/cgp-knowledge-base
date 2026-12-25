@@ -22,7 +22,7 @@ bound the detector:
 - **A program's own call:** a call that no macro wrote keeps the program's span, so rustc's error
   stays (`tests/ui/pass-through/copy_value_called_by_hand.rs`). A program's own macro that calls
   `copy_value` counts as a getter's in a method of a trait
-  (`tests/ui/uncataloged/implicit-arguments/getter_return_copied_by_program_macro.rs`), and is left
+  (`tests/ui/pass-through/getter_return_copied_by_program_macro.rs`), and is left
   elsewhere (`tests/ui/pass-through/copy_value_called_by_macro.rs`).
 - **Several traits by one macro call:** the calls are compared by their outermost macro call, so
   each error names the getters of all of them

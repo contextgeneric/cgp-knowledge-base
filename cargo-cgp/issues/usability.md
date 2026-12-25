@@ -499,11 +499,9 @@ reading of the compiler's state the tool does not have:
   program writes count as one call (`tests/ui/uncataloged/log-fields/log_fields_by_one_macro.rs`).
 - **A `[CGP-E071]` whose help does not fit:** the help writes every getter with `&self` alone, also
   one that takes `&mut self` or a value of another type. For getter traits that one macro call
-  writes, each error names the getters of all. A `copy_value` call by the program's own macro in a
-  trait's method counts as a getter
+  writes, each error names the getters of all
   (`tests/ui/uncataloged/implicit-arguments/getter_traits_other_receivers.rs`,
-  `tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`,
-  `tests/ui/uncataloged/implicit-arguments/getter_return_copied_by_program_macro.rs`).
+  `tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
 - **A `[CGP-E072]` whose step is not the one to call first:** the tool takes the first bound that
   explains the step. That can be one of the composite's own `where` clause, of another chain, or of
   another composite whose call stands at the same place. A step in a nested function counts as the
