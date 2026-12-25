@@ -520,6 +520,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/field-types/field_type_mismatch_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_1.rs):
   a field whose name matches but whose type does not, read by value through `CopyField`, the
   shorter-chain counterpart of `field_type_mismatch`; `[CGP-E004]` over `[CGP-E112]`.
+- [`checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs):
+  a provider that lacks one field and reads another as the wrong type; the `[CGP-E001]` names the
+  missing field alone, and the other mistake shows once the field is added.
 - [`checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs):
   the same through `#[implicit(CloneField)]`; `[CGP-E004]` names the `label` field.
 - [`checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs):

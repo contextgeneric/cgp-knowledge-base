@@ -161,13 +161,20 @@ An unmet obligation whose impl's trait clauses all hold is failing on an associa
 resolver therefore searches the impl for an unmet projection (`projection_mismatch`) and ends the
 branch there. A `HasField` value is the [field-type mismatch](../causes/fields.md), and any other is
 the [abstract-type mismatch](../causes/bounds.md). `HasField` wins when an impl carries both,
-because its leaf names a field to fix.
+because its leaf names a field to fix. Among several others, the first that the program wrote is
+reported.
 
 This search prefers the concrete impl too, since the delegation blanket carries no projection. A
 blanket is deferred, not skipped: a getter trait's only impl is a blanket, and it carries the
 projection. A branch with no projection yields nothing, unless the failing scaffolding is itself the
 cause, the
 [wiring-without-`IsProviderFor` leaf](../causes/providers.md#wiring-without-isproviderfor).
+
+An impl with an unmet trait clause is not searched, so a provider that lacks one field and reads
+another as the wrong type reports the missing field alone
+(`tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`). A
+provider whose header names the consumer trait follows the same order
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`).
 
 ## A provider whose header names the consumer trait
 

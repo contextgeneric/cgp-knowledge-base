@@ -286,8 +286,8 @@ for `CGP-E060`.
   same note and advice are dropped, since no limit ends a lookup that grows.
 - **Fix (in the `help`):**
   `` wire a provider in place of `<Provider>`, which provides `<Provider trait>` for `<Context>` by requiring `<Requirement>` on `<Type>`, a larger type at every step ``,
-  or `` wire the component to a provider whose requirements do not grow with each step `` when no wiring
-  entry chose that provider.
+  or `` wire the component to a provider whose requirements do not grow with each step `` when the
+  walk finds no provider above that requirement that a wiring entry chose.
 - **Class:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md).
 
 ### `CGP-E022`: orphan-rule namespace registration

@@ -473,6 +473,11 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs`). When the check is for
   another type of the same component, the help says to replace that type's provider, which is sound
   (`tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs`).
+- **A field of the wrong type beside a missing one:** the walk searches a provider's impl for a
+  mismatch only once every trait that it asks for is there, so the missing field is reported alone,
+  and the other mistake shows in the next run
+  (`tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`,
+  `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`).
 - **A cycle through a plain blanket trait across two contexts:** the walk reads a plain bound on
   another type as a leaf, so the cycle is not named: merged with a missing field, it is reported as
   that bound, `Outer: Linked`, beside the field
