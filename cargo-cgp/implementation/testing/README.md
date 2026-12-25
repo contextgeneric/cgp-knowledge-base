@@ -136,8 +136,7 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   such a crate's README runs as a documentation test. It is the only test of three of them:
   `cargo-cgp-item-names`, which holds constants alone, `cargo-cgp-claim`, whose `FirstTake` the
   tests of `cargo-cgp-stage` and `cargo-cgp-leaf-case` run over lists of their own, and
-  `cargo-cgp-facts`, whose questions the tests of the reader crates ask the
-  compiler.
+  `cargo-cgp-facts`, whose questions the tests of the reader crates ask the compiler.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):

@@ -50,8 +50,7 @@ this document:
   the cause with its format and its route, and each bound that is passed on, over a program given as
   lists.
 - [`cargo-cgp-rustc-context/tests/rustc_context/error_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/error_causes.rs):
-  the formats and the route that are read for a source, over wiring that the compiler
-  collected.
+  the formats and the route that are read for a source, over wiring that the compiler collected.
 - [`cargo-cgp-rustc-errors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-errors/tests):
   what the compiler answers about a source, its raiser, and an entry of the raiser's key.
 - `tests/ui/checks/check-trait-failure/errors/`: most snapshots of the domain's cause.
