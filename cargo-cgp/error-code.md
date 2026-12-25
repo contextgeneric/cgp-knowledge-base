@@ -200,9 +200,12 @@ for `CGP-E060`.
 
 - **`CGP-E015`: a check entry listed twice.**
   `` [CGP-E015] `check_components!` checks `<entry>` twice for `<Context>` ``, from an `E0119`, with
-  rustc's carets kept. **Help:** `` remove one of the two `<entry>` entries ``. A
-  `delegate_and_check_components!` table that lists an entry twice also wires it twice, so it is
-  reported as `CGP-E010` alone, and the check impls' `E0119` is dropped.
+  rustc's carets kept. **Help:** `` remove one of the two `<entry>` entries ``. The `<entry>` has
+  each type as rustc prints it, with its lifetimes. A `delegate_and_check_components!` table that
+  lists an entry twice also wires it twice, so it is reported as `CGP-E010` alone, and the check
+  impls' `E0119` is dropped. In some programs the code names an entry that is there once, or
+  follows the `CGP-E010` under a renamed macro. [The usability issues](issues/usability.md) list
+  them.
 - **`CGP-E016`: two check tables sharing a check-trait name.**
   `` [CGP-E016] two `<macro>` tables in one module check `<Context>` ``, where `<macro>` is
   `check_components!` or `delegate_and_check_components!`, or
@@ -214,7 +217,8 @@ for `CGP-E060`.
   `` merge the two tables, or give one of them another `#[check_trait(...)]` name ``, or
   `` give one of the tables another `#[check_trait(...)]` name `` for tables of different macros.
 - **Left as rustc wrote it:** a check table whose derived check trait collides with a trait the
-  program declares itself, which is no pair of tables.
+  program declares itself, which is no pair of tables, and a check trait of the program's own that
+  it implements twice for one context, which is no table's entry.
 - **`CGP-E017`: a `for` loop whose key skips its variable.**
   `` [CGP-E017] the `for` loop in the wiring of `<Context>` binds `<T>`, but its key `<key>` does not use it ``,
   one block in place of rustc's `E0207`s, with the caret on the variable. **Help:**

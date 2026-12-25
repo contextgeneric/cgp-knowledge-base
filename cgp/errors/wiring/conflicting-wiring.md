@@ -163,10 +163,13 @@ The code it stamps distinguishes the shapes this class produces:
 - A `check_components!` table that lists one entry twice generates two identical check impls,
   which become **`[CGP-E015]`**:
   `` [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App` ``, with a `help:`
-  to remove one of the two entries. An entry with parameters is named as the table wrote it
-  (`` `ShowerComponent: u32` ``). A `delegate_and_check_components!` table that lists an entry
-  twice also wires it twice, so the `[CGP-E010]` for the wiring is the one report, and the check
-  impls' `E0119` is dropped.
+  to remove one of the two entries. An entry with parameters is named with them
+  (`` `ShowerComponent: u32` ``), and a type that the table writes by its path reads by its name. A
+  `delegate_and_check_components!` table that lists an entry twice also wires it twice, so the
+  `[CGP-E010]` for the wiring is the one report, and the check impls' `E0119` is dropped. Two
+  entries that only overlap, such as `ShowerComponent: T` and `ShowerComponent: u8`, get a
+  `[CGP-E015]` that says that one of them is there twice. So does an entry whose check trait the
+  program also implements by hand.
 
 Two check tables in one module whose check traits share a name produce an `E0428` on the generated
 check trait, which becomes **`[CGP-E016]`**, naming the macro each table was written with:
@@ -340,6 +343,12 @@ headline. The conflicts `cargo-cgp` rewrites:
   one entry listed twice, once in a list of parameters, whose `[CGP-E015]` names another parameter
   of the list; and two tables that one macro of the program's own writes, whose two `E0119`s become
   one `[CGP-E015]` (`usability`).
+- [`wiring/conflicting-wiring/check_entries_that_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entries_that_overlap.rs):
+  two entries of one table that overlap by a type parameter or a lifetime, each a `[CGP-E015]` that
+  says that the entry at the caret is there twice (`usability`).
+- [`wiring/conflicting-wiring/check_entry_beside_impl_by_hand.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_beside_impl_by_hand.rs):
+  a check entry beside an impl of the table's check trait that the program writes, a `[CGP-E015]`
+  that says that the entry is there twice (`usability`).
 - [`wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs):
   one entry listed twice under each check macro imported by another name; a `[CGP-E015]` for
   `check_components!`, and a `[CGP-E010]` with a second `[CGP-E015]` for

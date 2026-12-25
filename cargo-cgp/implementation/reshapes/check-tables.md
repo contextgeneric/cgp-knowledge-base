@@ -28,6 +28,12 @@ These corners need care:
 - **An entry listed three times is reported once.** rustc gives an `E0119` for each check impl after
   the first, and the stage drops a mistake that it already reported
   (`tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs`).
+- **`CGP-E015` reads the check impl at the caret alone.** The other impl of the conflict can be of
+  another entry that only overlaps, as `ShowerComponent: T` beside `ShowerComponent: u8`
+  (`tests/ui/wiring/conflicting-wiring/check_entries_that_overlap.rs`). It can also be one that the
+  program writes by hand of a check trait that `#[check_trait]` names
+  (`tests/ui/wiring/conflicting-wiring/check_entry_beside_impl_by_hand.rs`). The message then says
+  that the table lists the entry twice, though it is there once.
 - **The first check impl at the caret is taken,** in the order of the crate's items. The macro can
   put the checks of a list of parameters on one key, so the entry that is named can be another of
   the list. When one macro of the program's own writes the tables of several contexts, each error
