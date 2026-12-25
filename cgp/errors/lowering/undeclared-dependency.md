@@ -574,6 +574,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs):
   a requirement over every lifetime beside another one; the `[CGP-E036]` lists both, and leaves out
   the `for<'b>` (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs):
+  a provider that writes `<Self as HasErrorType>::Error` without the import; two of `rustc`'s errors
+  with the same cause stay beside the `[CGP-E036]` (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_self_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_self_argument.rs):
   the requirement's argument is the context, written `CanCompareWith<Self>` rather than with the
   generated `__Context__`.

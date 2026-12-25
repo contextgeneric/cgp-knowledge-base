@@ -32,11 +32,12 @@ provider that lacks the same requirement still gets its report
 (`tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`).
 
 **The report lists the requirements in the order of the provider trait.** The bounds of the
-component's `where` clause come first there, then its supertraits, and then the bounds of
-`#[extend]`. Two flaws in the list are known. A trait that the component requires in two places is
-listed twice (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs`). A
-requirement over every lifetime is listed beside the others without its `for<'b>`, so the help names
-a lifetime that the provider does not declare
+component's `where` clause come first there, then its supertraits, the bounds of `#[extend]`, and
+those of `#[use_type]`. Two flaws in the list are known. A trait that the component requires in two
+places is listed twice
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs`). A requirement over
+every lifetime is listed beside the others without its `for<'b>`, so the help names a lifetime that
+the provider does not declare
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`).
 
 **The two abstract-type paths meet.** A bare `Error` in a provider of a component that imports it is

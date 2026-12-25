@@ -458,7 +458,7 @@ for `CGP-E060`.
 - **Message:**
   `` [CGP-E036] the provider trait `<ProviderTrait>` requires `<Trait>` of the context, but the provider `<Provider>` does not declare it ``
   (`them` for several, in the order of the provider trait: the bounds of the component's `where`
-  clause, its supertraits, and then those of `#[extend(…)]`).
+  clause, its supertraits, those of `#[extend(…)]`, and those of `#[use_type(…)]`).
 - **Means:** a component requires a trait of every context, through
   [`#[extend(…)]`](../cgp/reference/attributes/extend.md), `#[use_type(…)]`, a supertrait, or a
   `where` clause, which lowers to a `where` clause on the provider trait. A `#[cgp_impl]` provider
