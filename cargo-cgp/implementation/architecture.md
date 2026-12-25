@@ -252,8 +252,9 @@ links the compiler. Three domains of causes depend on another: `cargo-cgp-provid
 `cargo-cgp-dispatch` on `cargo-cgp-bounds`. They follow the form of the text crates.
 
 **A [domain of causes](causes/README.md#the-domains)** holds its causes as plain structs with an
-enum over them, the providers that word and help with them, their codes, the domain's decisions over
-facts, and its [cases](causes/README.md#the-order-of-the-cases) of the leaf classifier. None names the enum `Leaf`, which holds the causes of every domain:
+enum over them, the providers that word and help with them, and their codes. It also has the
+domain's decisions over facts, and its [cases](causes/README.md#the-order-of-the-cases) of the leaf
+classifier. None names the enum `Leaf`, which holds the causes of every domain:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |

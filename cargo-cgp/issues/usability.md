@@ -213,6 +213,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
   lifetime and takes the name of the type inside. It also says that an impl for `&Square` conflicts
   with the macro's blanket impl, where an impl for `&'static Square` compiles
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs`).
+- **A dispatched payload that is a dispatched enum itself:** where the inner enum gives an
+  associated type another type than the first variant, the `help` says to make the inner enum's
+  impl give the required one. `#[cgp_auto_dispatch]` writes that impl, and takes the type from the
+  inner enum's own first variant, which the `help` does not name
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`).
 - **A consumer method out of scope on an unbounded type parameter:** rustc's "no method named"
   `E0599` goes only to the data-call anchor, so the call-site anchor does not read it, and the error
   keeps its bound on the consumer trait, which the module does not import (the tool drops the bound

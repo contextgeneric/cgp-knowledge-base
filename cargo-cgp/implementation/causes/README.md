@@ -96,15 +96,23 @@ Some obligations fit two cases, so these places in the order are fixed:
 
 - **A mismatch that a domain words comes before `ClassifyAssocType`:** the state of a field that is
   updated, the payload of a variant, and the type of a field that is read by value.
-- **A mismatch comes before the reasons why a trait is not met.** The trait is met there. A payload
-  that is a dispatched enum itself has no impl of its own, for example, so `ClassifyPayload` would
-  say that it lacks the trait.
+- **A mismatch comes before the reasons why a trait is not met.** The trait is met there. The cases
+  of a lookup, a payload, and a source error rely on this place, and do not look at the mismatch.
+  They would say that an entry is missing, that a payload lacks the trait, or that a source has no
+  kind (`tests/ui/checks/check-trait-failure/types/namespace_delegate_type_mismatch.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`,
+  `tests/ui/checks/check-trait-failure/errors/error_kind_mismatch_in_raiser.rs`).
 - **A lookup in a table comes before one in a namespace.** CGP's `DelegateComponent` has the form of
   a namespace. A [dead-end](providers.md#leaves) is therefore dropped, and not passed on.
 - **A field that is not set comes before one that is missing.** The struct declares it.
 
 `ClassifyAssocType` and `ClassifyUnmetLookup` are the only cases that drop an obligation. A mismatch
 on a field by its position, whose tag spells no name, goes on to `ClassifyOrdinaryBound`.
+
+A new kind of cause needs a case, or a place in the decision of one. For each obligation that
+another case takes too, it also needs a test in `leaf_order.rs`. The causes that a node states
+itself, such as [a copied field that is not `Copy`](fields.md#leaves), come from the walk instead,
+and have no case.
 
 ## Labels
 

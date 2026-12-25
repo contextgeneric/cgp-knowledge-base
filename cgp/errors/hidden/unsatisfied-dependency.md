@@ -111,7 +111,8 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
   the `[CGP-E130]` leaf states. Its help implements the trait for a local payload, holds a foreign
   payload in a payload struct, or gives a fieldless variant a payload struct. A payload with another
   associated type ends at a `[CGP-E116]` leaf behind the same step. Its help says that dispatch
-  takes the type from the first variant, so the payload's impl must give it.
+  takes the type from the first variant, so the payload's impl must give it. For a payload that is
+  a dispatched enum itself, the macro writes that impl, and its own first variant gives the type.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
   `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
 - **A hand-written `DelegateComponent` impl** without `IsProviderFor` beside it, which passes a check but fails every
@@ -214,6 +215,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_auto_dispatch]` call where two payloads give the trait's associated type different types,
   leading with `[CGP-E003]` over the `[CGP-E116]` mismatch for the second payload, with a help that
   dispatch takes the type from the first variant.
+- [`hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs):
+  the same mismatch on a payload that is a dispatched enum itself; the help says to change an impl
+  that the macro writes (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs):
   a `#[cgp_auto_dispatch]` call whose enum has two payloads without the trait; one `[CGP-E003]`
   headline over both `[CGP-E130]` causes, each behind its variant's `[CGP-E105]` step, and one

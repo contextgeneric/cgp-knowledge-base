@@ -515,6 +515,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs):
   an `ErrorImplKind` bound that a program's own provider writes; `[CGP-E117]` names the bound,
   without the error-kind helps.
+- [`checks/check-trait-failure/errors/error_kind_mismatch_in_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_mismatch_in_raiser.rs):
+  a source error whose kind is `IsImplemented`, below a raiser that takes only `IsUnimplemented`;
+  `[CGP-E116]` names the mismatch of `Kind`, without the error-kind helps.
 - [`checks/check-trait-failure/errors/stripped_error_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/stripped_error_path.rs):
   an error raiser that pins the abstract error to a concrete type named `Error` from another module.
 - [`checks/check-trait-failure/field-types/field_type_mismatch_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_1.rs):
@@ -701,6 +704,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/types/delegate_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs):
   a provider that pins what a table maps a key to. `[CGP-E116]` names the mismatch on the context,
   and the one on the provider's own table keeps rustc's `E0271` (`usability`).
+- [`checks/check-trait-failure/types/namespace_delegate_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/namespace_delegate_type_mismatch.rs):
+  a provider that pins what a namespace maps a path to; `[CGP-E116]` names the mismatch, and no
+  entry reads as missing.
 - [`checks/check-trait-failure/types/has_fields_shape_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/has_fields_shape_mismatch.rs):
   a provider bound on the context's whole shape, wired on a context whose field type differs.
 - [`checks/check-trait-failure/types/plain_assoc_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs):

@@ -80,6 +80,10 @@ The payloads of the checked crate share one `help`. A foreign payload and a fiel
 get a payload struct named after the variant instead, since an impl for the foreign type or for
 `Nil` would conflict with the macro's blanket impl.
 
+A payload that is a dispatched enum itself gets the last `help` as well, although the macro writes
+its impl and its own first variant gives the type
+(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`).
+
 ## Tests
 
 The fixtures cited here are under
