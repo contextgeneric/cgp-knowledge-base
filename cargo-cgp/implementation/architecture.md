@@ -344,12 +344,13 @@ driver's other code calls as well is a function over the compiler's types, which
 for several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
-prints by its shortest path in one and by its own name in the other. Two more print a type alone,
-and two describe a namespace, in the same two ways. `CanPrintTy`, the one by the shortest path,
-erases the lifetimes, so [a repeated check entry](reshapes/check-tables.md) asks a third, which
-keeps them. Only the printing by its own name is safe on an error whose message names no type,
-because [the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock) takes the
-diagnostic context's lock.
+prints by its shortest path in one and by its own name in the other. The own name leaves the path
+out, and for a type of another crate it is the public name that a re-export can give. Two more print
+a type alone, and two describe a namespace, in the same two ways. `CanPrintTy`, the one by the
+shortest path, erases the lifetimes, so [a repeated check entry](reshapes/check-tables.md) asks a
+third, which keeps them. Only the printing by its own name is safe on an error whose message names
+no type, because [the first print of a shortest path](panic-hazards.md#other-ways-to-take-the-lock)
+takes the diagnostic context's lock.
 
 **A stage gets this context from its own.** It asks for one through `HasFactCx`, over an abstract
 handle, and the emitter's contexts answer with a `RustcCx` over the handle and the resolver's cache.

@@ -292,6 +292,10 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   clone, a reborrow, or a closure's parameter keeps rustc's `E0599`. A `#[cgp_fn]` body gets a
   `[CGP-E030]` for every such receiver, also for a `String` or another parameter, where `#[uses]` is
   not the fix.
+- **A bound on another type:** `where Friend: CanGreet` counts as the declaration of `CanGreet`, so
+  an undeclared `self.greet()` in the same impl keeps rustc's `E0599`.
+- **A provider trait that is re-exported under a new name:** the `[CGP-E031]` help writes the name
+  of its declaration, which the program cannot import.
 - **A component's parameter called by path:** `Value::describe(value)` reads as the call of an inner
   provider when one provider trait declares the function. Its `[CGP-E031]` names an import, where
   the fix is a bound on `Value`.
@@ -370,6 +374,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs):
   blanket traits whose parameters have defaults; the help leaves out a last argument that equals
   one.
+- [`lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs):
+  a trait called on the context while `where Friend: CanGreet` bounds a parameter by it, which keeps
+  `rustc`'s `E0599` (`usability`).
 - [`lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs):
   `cgp_fn` and `cgp_impl` imported under other names; an undeclared trait and an inner provider keep
   `rustc`'s `E0599`, and the other two kinds get their codes (`usability`).
@@ -440,6 +447,10 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs):
   `Value::describe(value)` on the component's own parameter, which gets a `[CGP-E031]` with a wrong
   help, since one provider trait declares `describe` (`usability`).
+- [`lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs):
+  a provider trait and an argument that another crate makes public under new names alone; the
+  `[CGP-E031]` writes the public name of the argument, and the name of the trait's declaration,
+  which the program cannot import (`usability`).
 - [`lowering/undeclared-dependency/missing_use_provider_in_cgp_fn.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_in_cgp_fn.rs):
   an inner provider of a `#[cgp_fn]`; `[CGP-E031]`, without a help for a generic component.
 - [`lowering/undeclared-dependency/missing_use_provider_explicit_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_explicit_context.rs):

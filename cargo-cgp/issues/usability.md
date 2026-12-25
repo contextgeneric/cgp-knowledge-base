@@ -329,14 +329,15 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
 - **An undeclared call that the tool does not recognize:** a function passed as a value
   (`.map_err(Self::raise_error)`), a call in a component's default method, a method of an ordinary
-  trait, a receiver that only type checking could tell, and a body under a renamed macro
-  (`cgp_impl as provider_impl`) keep rustc's `E0599`, which names the generated `__Context__` and
-  not the missing `#[uses]`
+  trait, a receiver that only type checking could tell, a body under a renamed macro
+  (`cgp_impl as provider_impl`), and a trait that the impl bounds another type by keep rustc's
+  `E0599`, which names the generated `__Context__` and not the missing `#[uses]`
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_method_of_plain_trait.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`).
+  `tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`).
 - **A `[CGP-E030]` or a `[CGP-E031]` whose help is not the fix:** a `#[cgp_fn]` body's call on a
   `String` or on a clone of another parameter counts as a call on the context. A component's own
   parameter, or one of a nested function, counts as an inner provider. A trait that is not in scope
@@ -344,7 +345,8 @@ reading of the compiler's state the tool does not have:
   is written by its own, which the module lacks. A trait that another crate makes public under two
   names is written by the one on the shorter path, whichever the module imports. Of two calls that a
   macro writes at one place, the last one decides for both. `Self::method(self, value)` leaves the
-  type of `value` for the reader
+  type of `value` for the reader. A `[CGP-E031]` writes the provider trait by the name of its
+  declaration, which a crate can make public under another name alone
   (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`,
@@ -353,7 +355,8 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`).
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`,
+  `tests/ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`).
 - **A mistake in a provider that names its own context:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps rustc's `E0277`, whose suggestion writes a `HasField` bound out, and
   an unimported `Self::Error` keeps its `E0220`

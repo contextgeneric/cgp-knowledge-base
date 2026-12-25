@@ -333,18 +333,19 @@ for `CGP-E060`.
 ### `CGP-E030`: trait used but not declared
 
 - **Message:** `` [CGP-E030] the trait `<Trait>` is used but not declared as a dependency ``.
-- **Means:** a `#[cgp_fn]` or `#[cgp_impl]` body calls a consumer or blanket trait on the context,
-  through `self` or `Self`, without declaring it. The body lowers to an impl over a generated
-  `__Context__`, so a trait it uses must be a `where` bound there.
+- **Means:** a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` body calls a consumer or blanket trait
+  on the context, through `self` or `Self`, without declaring it. The body lowers to an impl over a
+  generated `__Context__`, so a trait it uses must be a `where` bound there.
 - **From:** an `E0599`, either "the method `…` exists for reference `&__Context__`, but its trait bounds
   were not satisfied" or "no associated function or constant named `…` found for type parameter
   `__Context__`".
-- **Left as rustc wrote it:** a call in an impl no `#[cgp_fn]` or `#[cgp_impl]` lowered, or on
-  another generic parameter (`value: &Value`), since the fix is a bound `#[uses]` cannot give; a
-  function passed as a value (`.map_err(Self::raise_error)`); in a `#[cgp_impl]`, a receiver whose
-  type the tool cannot read, such as a clone of the context; and any `[T]: Sized` cascade an
-  unresolved return type trails, which can land off the failing expression, so suppressing it could
-  hide an unrelated error.
+- **Left as rustc wrote it:** a call in an impl that none of these macros lowered, or on another
+  generic parameter (`value: &Value`), since the fix is a bound `#[uses]` cannot give; a function
+  passed as a value (`.map_err(Self::raise_error)`); a call of a trait that the impl bounds another
+  type by (`where Friend: CanGreet`); in a `#[cgp_impl]`, a receiver whose type the tool cannot
+  read, such as a clone of the context; and any `[T]: Sized` cascade an unresolved return type
+  trails, which can land off the failing expression, so suppressing it could hide an unrelated
+  error.
 - **Limit:** in a `#[cgp_fn]`, a receiver whose type the tool cannot read counts as the context, so
   a call on a `String` gets this code too.
 - **Fix (in the `help`):** `` declare it as a dependency with `#[uses(<Trait><Args>)]` ``, with the
@@ -372,7 +373,8 @@ for `CGP-E060`.
   parameter gets no `help`, and neither does a generic component's in a `#[cgp_fn]`.
 - **Limit:** every unbounded type parameter counts as an inner provider, so `Value::describe(value)`
   on a component's own parameter gets this code when one provider trait declares the function. The
-  fix is then a bound on `Value`.
+  fix is then a bound on `Value`. The `help` names the provider trait by its declaration, also where
+  another crate makes it public under a new name alone.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md); see also
   [higher-order providers](../cgp/concepts/higher-order-providers.md).
 

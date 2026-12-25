@@ -18,8 +18,11 @@ from the impl's spans, since the explicit-context form of `#[cgp_impl]` declares
 `__Context__`. The macro is known by the name in its call, so a macro imported under another name is
 not recognized (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`).
 The detector also confirms that the call is on that context, names a function of a CGP consumer or
-blanket trait, and that the trait is no `where` bound yet. A hand-written impl, with or without
-`#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`, so it keeps rustc's error
+blanket trait, and that no bound of the impl names the trait yet. A bound on another type counts
+too, so `where Friend: CanGreet` hides an undeclared `CanGreet` on the context
+(`tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`). A
+hand-written impl, with or without `#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`,
+so it keeps rustc's error
 (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.rs`).
 
 - **A call on any other parameter is left alone** where a signature or a `let`'s annotation gives
@@ -52,7 +55,10 @@ is reported during typeck, where the queries are cached, unlike the resolution-c
 main message is a Fluent one, so it is recognized by its plain-string help. When several calls share
 the caret, the last one whose qualifier names a definition decides. The provider trait to import is
 the enclosing impl's own when it declares the called function, and otherwise the only provider trait
-that does.
+that does. The help writes it by the name of its declaration. A provider trait that its crate makes
+public under a new name alone therefore gets a name that the program cannot import, although the
+arguments have their public names
+(`tests/ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`).
 
 Both decisions [ask the compiler through facts](../architecture.md#the-compilers-context). A fact
 that needs the call's expressions takes the call's identity, an abstract type, so the arguments and

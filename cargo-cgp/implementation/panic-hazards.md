@@ -85,7 +85,7 @@ A call can also take the lock without reporting an error:
   Forcing it panics when nothing computed it before. Printing a type with trimmed paths forces it. A
   transform that prints a type for an early error, such as the structural `E0207` reshapes,
   therefore prints it under `with_forced_trimmed_paths!`, which needs no map and writes each type by
-  its own name. Printing untrimmed paths would avoid the map too, but the
+  its name alone. Printing untrimmed paths would avoid the map too, but the
   [path strip](path-strips.md) would take each qualified name as one that rustc kept on purpose. The
   strip itself reads the resolver's `glob_map` and prints the items of each glob untrimmed.
 - **Building an error value.** `Ty::new_error_with_message` and its `Const` counterpart register a
