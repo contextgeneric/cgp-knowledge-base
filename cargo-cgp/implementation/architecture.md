@@ -125,7 +125,9 @@ the parts above it. These are the top-level modules:
 - **`detect`:** the readers of the facts that the decisions on each class of mistake ask for,
   without the resolver's walk. The decisions are in [the crate of the class's
   domain](#the-domain-crates).
-- **`resolve`:** the typed resolver.
+- **`resolve`:** the compiler's context with its wiring, and the list of the anchors. The parts of
+  the [typed resolver](typed-resolution/README.md) are in
+  [the reader crates](#the-reader-crates).
 - **`component_map`:** the name map behind the text rewrite.
 - **`expand`:** expand mode.
 
@@ -138,15 +140,10 @@ expansion do.
 Inside `resolve`, a module imports only modules earlier in this order:
 
 1. `cache` and `ctx`: the cache, and `RustcCx`.
-2. `classify`: the order in which [the cases](causes/README.md#the-order-of-the-cases) of the
-   [domains](#the-domain-crates) are asked, and the wiring of what the domains' decisions ask of the
-   compiler.
-3. `walk`: the descent to the leaves, and the readers of what it alone asks of the compiler.
-4. `anchors`: what an anchor reads and states, and how a list of anchors is tried.
-5. `call_site`: the anchors that re-read a failing call.
-6. `anchor`: the span-matching anchors.
-7. `overflow`: the `E0275` analysis.
-8. `anchor_list`: the anchors in
+2. `classify` and `walk_wiring`: the order in which [the cases](causes/README.md#the-order-of-the-cases)
+   of the [domains](#the-domain-crates) are asked, and the wiring of what the domains' decisions and
+   the walk ask of the compiler.
+3. `anchor_list`: the anchors in
    [their order](typed-resolution/anchors.md#the-order-of-the-anchors), wired on `RustcCx`.
 
 The readers in `detect` import one another and never the resolver, so none of them can depend on the
@@ -302,13 +299,16 @@ domain's crate leaves that choice to the context.
 The crates under
 [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc) read the
 compiler. Each links it, holds one subject, and imports nothing of the driver, so a reader can be
-read and tested without the rest of the tool. They follow the form of the text crates. A test
-compiles a small program, and asks a provider through a context of its own, which holds the handle
-and little else ([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
+read and tested without the rest of the tool. They follow the form of the text crates. The last ones
+in the table are the resolver's own parts: the start of the walk, the anchors, and the walk behind
+an overflow. None of them, nor a crate that they use, reaches the emitter, a stage, or the edits of
+a diagnostic. A test compiles a small program, and asks a provider through a context of its own,
+which holds the handle and little else
+([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
 
 **A reader is a function over the compiler's types, with a provider beside it** when
 [a decision asks for it as a fact](#the-compilers-context). The readers that the driver still holds,
-in `detect` and beside the walk, have the same form. The crates from `cargo-cgp-rustc-wiring` to
+in `detect`, have the same form. The crates from `cargo-cgp-rustc-wiring` to
 `cargo-cgp-rustc-errors` each read for the decisions of one domain of causes, and take their names
 from it. These are the crates:
 
@@ -346,6 +346,16 @@ from it. These are the crates:
 | [`cargo-cgp-rustc-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch) | What the decisions on a dispatched variant ask of the compiler | [Dispatched payloads](causes/dispatch.md) |
 | [`cargo-cgp-rustc-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-errors) | What the decisions on a source error ask of the compiler | [Source errors](causes/errors.md) |
 | [`cargo-cgp-rustc-labels`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels) | A requirement as a step of the chain to a cause | [Root causes](causes/README.md#labels) |
+| [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk) | The start of the walk at a requirement, the class of what it finds, and what the walk alone asks of the compiler | [The walk](typed-resolution/walk.md) |
+| [`cargo-cgp-rustc-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-anchors) | What an anchor reads and states, and how a list of anchors is tried | [The anchors](typed-resolution/anchors.md) |
+| [`cargo-cgp-rustc-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-seeds) | The requirement of a component's trait, built from the parameters that a check groups | [The anchors](typed-resolution/anchors.md#the-check-anchors) |
+| [`cargo-cgp-rustc-method-calls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-calls) | The method calls that a caret is about | [The call-site anchor](typed-resolution/call-site.md#checks-on-a-wrong-guess) |
+| [`cargo-cgp-rustc-call-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-seeds) | The context that a call is made on, and the requirement that the call makes | [The call-site anchor](typed-resolution/call-site.md) |
+| [`cargo-cgp-rustc-check-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-anchors) | The anchors that read an entry of a check or of a wiring table | [The anchors](typed-resolution/anchors.md#the-check-anchors) |
+| [`cargo-cgp-rustc-impl-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impl-anchors) | The anchors that read a hand-written impl | [The anchors](typed-resolution/anchors.md#the-impl-anchors) |
+| [`cargo-cgp-rustc-use-site-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-use-site-anchors) | The anchors that read the items at a diagnostic's places | [The anchors](typed-resolution/anchors.md#the-use-site-anchors) |
+| [`cargo-cgp-rustc-call-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors) | The anchors that read a failing call | [The call-site anchor](typed-resolution/call-site.md) |
+| [`cargo-cgp-rustc-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow) | Why the lookup behind an overflow never resolves | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
 
 ## The compiler's context
 

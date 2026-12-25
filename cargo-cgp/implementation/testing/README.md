@@ -94,6 +94,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   over programs that the compiler built. Where a test asks a provider, `support.rs` wires a context
   that holds the compiler handle, with the providers that the crate's tests need. A test there can
   run a domain's decision over the compiler too, as `routes.rs` of `cargo-cgp-rustc-wiring` does.
+  The context of an anchor's test gives the walk by hand, so a test sees from which requirement the
+  walk would start. The programs of these tests need not type-check, since `with_expanded_tcx`
+  builds them.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a

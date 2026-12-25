@@ -261,22 +261,36 @@ The fixtures cited here are under
 
 - [The resolver's fixture directories](overview.md#tests), which pin the anchors.
 - [`tests/driver/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/anchors.rs):
-  the list's order and gates, which anchors read a call, and what the data-call anchor accepts.
-- [`tests/driver/gated_anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/gated_anchors.rs):
+  the list's order and gates, and which anchors read a call.
+- [`cargo-cgp-rustc-anchors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-anchors/tests):
   how a list is tried, on anchors of the test's own.
+- [`cargo-cgp-rustc-check-anchors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-anchors/tests),
+  [`cargo-cgp-rustc-impl-anchors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impl-anchors/tests),
+  and
+  [`cargo-cgp-rustc-use-site-anchors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-use-site-anchors/tests):
+  the requirement that each anchor reads from an entry, an impl, or an item, over programs that need
+  not type-check. A test's own walk tells only from which requirement it would start, so it holds
+  the anchor's choice apart from what the walk finds.
+- [`cargo-cgp-rustc-seeds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-seeds/tests):
+  the requirement that grouped parameters give, and the groups that do not fit.
 - [`cargo-cgp-signals/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals/tests):
   which component a message names.
 
 ## Source
 
-- [`resolve/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchors.rs):
+- [`cargo-cgp-rustc-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-anchors):
   what an anchor reads from a diagnostic, its rule, and how a list of anchors is tried.
 - [`resolve/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchor_list.rs):
   the ordered list, with its wiring.
-- [`resolve/anchor/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/anchor):
+- [`cargo-cgp-rustc-check-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-anchors),
+  [`cargo-cgp-rustc-impl-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impl-anchors),
+  and
+  [`cargo-cgp-rustc-use-site-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-use-site-anchors):
   one file per anchor, except `use_site_consumer.rs`, which holds the by-consumer anchor and the
-  by-blanket-trait one, with `seed.rs` building the obligations and `spans.rs` finding the items a
+  by-blanket-trait one. `enclosing_impls.rs` and `context_candidates.rs` find the items that a
   diagnostic's spans land on.
+- [`cargo-cgp-rustc-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-seeds):
+  the building of the obligations.
 - [`cargo-cgp-rustc-check-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls)
   and [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
   the search for the check at a place, and the entries of a wiring table.

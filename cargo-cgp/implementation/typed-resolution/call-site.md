@@ -273,13 +273,23 @@ The fixtures cited here are under
   provider call, and `raise_error_unwired_call`, `consumer_bound_call`, `cgp_fn_where_bound`, and
   `generic_consumer_bound_reference_binding` for the bound call.
 - `tests/ui/data/extensible-data/`: the data-call anchor over chains, pattern bindings, and tags.
+- [`cargo-cgp-rustc-call-anchors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors/tests):
+  the requirement that each kind of call stands for, over a program that does not type-check, and
+  what the data-call anchor accepts.
+- [`cargo-cgp-rustc-method-calls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-calls/tests)
+  and
+  [`cargo-cgp-rustc-call-seeds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-seeds/tests):
+  the calls that a caret is about, the context of a call, and what its arguments fix.
 
 ## Source
 
-- [`resolve/call_site/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/call_site):
-  one file per step: `find_call.rs`, `receiver.rs`, `unbounded.rs`, and `seed.rs` for the call-site
-  and the dispatch-call anchors, `data_call.rs` for the data-call anchor, and `provider_call.rs` and
-  `bound_call.rs`.
+- [`cargo-cgp-rustc-call-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors):
+  `find_call.rs` and `unbounded.rs` for the call-site and the dispatch-call anchors, `data_call.rs`
+  for the data-call anchor, and `provider_call.rs` and `bound_call.rs`.
+- [`cargo-cgp-rustc-method-calls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-calls)
+  and
+  [`cargo-cgp-rustc-call-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-seeds):
+  the search for the call that a caret is about, its receiver's type, and its seed.
 - [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies),
   [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs),
   and

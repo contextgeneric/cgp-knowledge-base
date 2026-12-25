@@ -177,17 +177,18 @@ bug. The first two fixtures below each fail when their guard is removed.
 - [`cargo-cgp-walk/tests/walk/guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-walk/tests/walk/guards.rs):
   which nodes of a walk the cache holds, that neither a cut one nor a terminal leaf is among them,
   and below which obligations a kept result is used, over a context without a compiler.
-- [`tests/driver/walk_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/walk_facts.rs):
+- [`cargo-cgp-rustc-walk/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk/tests):
   what the key and the fingerprint tell apart.
 
 ## Source
 
 - [`resolve/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/cache.rs):
-  the key, the fingerprint, and the types of the store.
+  the types of the store.
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
   `sub_result.rs` has the owned values, `node_cache.rs` the store, and `node.rs` memoizes each node
   and applies both guards.
-- [`resolve/walk/entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/walk/entry.rs):
-  the fold of the root's result into a `Resolved`.
+- [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk):
+  `node_key.rs` has the key and the fingerprint, and `entry.rs` the fold of the root's result into a
+  `Resolved`.
 - [`emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):
   `memory.rs`, which holds the store, and `resolver.rs`, which builds the compiler's context.

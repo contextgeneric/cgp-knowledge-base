@@ -102,6 +102,8 @@ The fixtures cited here are under
 - [`tests/driver/rewrite_diagnostic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rewrite_diagnostic.rs):
   the rewrite over a whole diagnostic, whose children never take a code.
 - `tests/ui/checks/check-trait-failure/generic/`: the rewrite's parameters end to end.
+- [`cargo-cgp-rustc-overflow/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow/tests):
+  from which requirement the reason is looked for, at an entry of a check and at a call.
 - `tests/ui/wiring/wiring-cycle/`: the overflows, end to end.
 
 ## Source
@@ -112,3 +114,5 @@ The fixtures cited here are under
   the name map and the string rewrite.
 - [`cargo-cgp-wiring-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-overflow):
   the wording of an overflow.
+- [`cargo-cgp-rustc-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow):
+  the search for its reason, from the requirement at the caret.

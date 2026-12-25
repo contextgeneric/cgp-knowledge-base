@@ -263,19 +263,30 @@ directories pin the resolver:
   the message of a failure over hand-built `Resolved` values, and the decisions on the model, with
   no compiler.
 
+The tests of each part's crate are listed in the document on that part: [the walk](walk.md#tests),
+[the anchors](anchors.md#tests), and [the call-site anchor](call-site.md#tests).
+
 ## Source
 
-Each stage's modules import only the layers below them, in the order `resolve/mod.rs` states:
+These are the parts of the resolver, from the choice of an anchor down:
 
-- [`resolve/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchors.rs):
-  what an anchor is, and how a list of anchors is tried.
 - [`resolve/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchor_list.rs):
   the ordered anchor list, which `RustcCx` wires.
-- [`resolve/anchor/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/anchor):
-  the eight span-matching anchors, and the seed they share.
-- [`resolve/call_site/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/call_site):
+- [`cargo-cgp-rustc-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-anchors):
+  what an anchor is, and how a list of anchors is tried.
+- [`cargo-cgp-rustc-check-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-anchors),
+  [`cargo-cgp-rustc-impl-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impl-anchors),
+  and
+  [`cargo-cgp-rustc-use-site-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-use-site-anchors):
+  the eight span-matching anchors.
+- [`cargo-cgp-rustc-call-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors):
   the five anchors that re-read a call from HIR.
-- [`resolve/walk/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/walk):
+- [`cargo-cgp-rustc-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-seeds),
+  [`cargo-cgp-rustc-method-calls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-calls),
+  and
+  [`cargo-cgp-rustc-call-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-seeds):
+  the building of a seed, from a check's parameters or from a call.
+- [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk):
   where the walk starts, and what it alone asks of the compiler.
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
   the recursion, its guards, what it descends into, and the memo of its results, without the
@@ -288,9 +299,9 @@ Each stage's modules import only the layers below them, in the order `resolve/mo
   expressions, a partial value read back into its target, what the decision on each kind of cause
   asks, and each hop as a rustc-free `DepNode`. They decide no resolution.
 - [`resolve/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/cache.rs):
-  what the walk's memo is keyed by ([Cached dependency
-  resolution](../cached-dependency-resolution.md)).
-- [`resolve/overflow.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/overflow.rs):
+  the types of the walk's memo
+  ([Cached dependency resolution](../cached-dependency-resolution.md)).
+- [`cargo-cgp-rustc-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow):
   the overflow walk the `E0275` wording reads.
 - [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):
   the candidate gate, and the plan applied to the diagnostic.

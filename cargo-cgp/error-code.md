@@ -1056,8 +1056,8 @@ and `CGP-E101` to `CGP-E105` are in
 Every other code, of a class of mistake or of a root cause, is in the crate of its
 [domain](implementation/architecture.md#the-domain-crates), under
 [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain).
-Each `help` is worded beside its message, from what the driver's `detect` and `resolve` modules
-recover.
+Each `help` is worded beside its message, from what the driver's `detect` module and
+[the reader crates](implementation/architecture.md#the-reader-crates) recover.
 
 A new main-message class takes the next free number in its family's block, and a family that
 outgrows its block takes the next free one; `CGP-E030` to `CGP-E039` is full. A new tree step takes
