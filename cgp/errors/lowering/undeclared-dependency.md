@@ -435,6 +435,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/untyped_raise_in_match.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs):
   untyped raises in the arms of the program's own `match`; the `[CGP-E081]` reads the source from
   that `match`, so its help names the wrong type or `E` (`usability`).
+- [`lowering/undeclared-dependency/untyped_raise_and_wrap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_and_wrap.rs):
+  an untyped `.raise_and_wrap_error()`; the `[CGP-E081]` and its help speak of `.raise_error()`
+  (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs):
   a call on a `value: &Value` parameter, left as `rustc` wrote it because `#[uses]` cannot bound
   `Value`.
@@ -633,6 +636,8 @@ These fixtures pin the class, one group per shape:
   a free function, which keeps rustc's `E0599` (`usability`).
 - [`lowering/undeclared-dependency/cgp_builder_steps_with_more_parts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_with_more_parts.rs):
   an `async` composite, and steps that can fail or that take a type; `[CGP-E072]`.
+- [`lowering/undeclared-dependency/cgp_builder_out_of_order_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_out_of_order_called.rs):
+  a composite out of order that the program calls; `[CGP-E072]` alone.
 - [`lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs):
   a hand-written impl in a composite's shape that calls its steps out of order; rustc's `E0599`
   stays.

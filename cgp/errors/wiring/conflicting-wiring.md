@@ -390,6 +390,8 @@ headline. The conflicts `cargo-cgp` rewrites:
   the help to remove the impl.
 - [`wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs):
   the macro under a renamed import; `[CGP-E023]`.
+- [`wiring/conflicting-wiring/auto_dispatch_impl_for_union.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_union.rs):
+  an impl for a union of another crate; `[CGP-E023]` with the help for a foreign type.
 - [`wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs):
   impls for a number, a tuple, a reference, and a type parameter; rustc's `E0119`s stay
   (`usability`).

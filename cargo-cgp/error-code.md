@@ -740,10 +740,12 @@ for `CGP-E060`.
 - **Means:** a `#[handle_error]` body calls the magic `.raise_error()` without a type, and nothing
   declares the source type: neither the attribute's list nor another dependency.
 - **From:** an `E0277` "the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not
-  satisfied", or `CanRaiseError<_>` without a receiver, whose caret is the magic method's name. The
-  call at the caret names `cgp-error`'s raise trait with its source written as `_`, the call the
-  attribute writes for an untyped `.raise_error()`. A raw provider's call of the same shape keeps
-  rustc's error.
+  satisfied", or `CanRaiseError<_>` without a receiver, whose caret is the magic method's name. In a
+  provider for a concrete context, the bound names that context. The call at the caret names
+  `cgp-error`'s raise trait with its source written as `_`, the call the attribute writes for an
+  untyped `.raise_error()`. It writes the same call for an untyped `.raise_and_wrap_error()`, with
+  the caret on the `.`, and the message then still says `.raise_error()`. A raw provider's call of
+  the same shape keeps rustc's error.
 - **Fix:** list the source in the attribute, as `#[handle_error(<Source>)]`, or name it at the call,
   as `.raise_error::<Source>()`, with the receiver's error type when the expression typer reads it
   and `E` otherwise.
@@ -756,7 +758,8 @@ for `CGP-E060`.
 - **Means:** a `#[handle_error]` body calls the magic `.wrap_error()` on a `Result` whose error is a
   foreign type. `.wrap_error()` wraps an error that is already the context's abstract one.
 - **From:** an `E0308` "expected associated type, found `<Source>`" at the call that the magic
-  method lowers to. That call names `cgp-error`'s `CanWrapErrorWithContext` or `CanWrapError`. A
+  method lowers to. In a provider for a concrete context, rustc expects that context's error type
+  instead. The call names `cgp-error`'s `CanWrapErrorWithContext` or `CanWrapError`. A
   `Result` already holding the abstract `Error` keeps rustc's error, since its `E0308` is another
   mismatch.
 - **Fix:** raise and wrap the error in one call: replace `.wrap_error(…)` with

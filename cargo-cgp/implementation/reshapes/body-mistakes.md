@@ -72,6 +72,12 @@ These points need care:
 - **The first `match` that overlaps the call gives the source.** An untyped `.raise_error()` in an
   arm of the program's own `match` reads that one's scrutinee
   (`tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`).
+- **The first key at the field's position names the field.** The keys are looked up by the outermost
+  macro call too. When one macro of the program writes several log calls, the key can be another
+  call's (`tests/ui/uncataloged/log-fields/log_two_calls_by_one_macro.rs`).
+- **Only a `?` asks for a context that is a type parameter.** In a provider for a concrete context,
+  an untyped `.raise_error()` and a `.wrap_error()` on a foreign error are reworded all the same
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`).
 - **A log field of a `dyn` type makes the detector panic.** It builds the bound on the bare trait
   object, whose lifetime is still bound. The panic is contained, and rustc's error stays with a note
   on an internal error.

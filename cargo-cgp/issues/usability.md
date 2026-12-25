@@ -522,23 +522,29 @@ reading of the compiler's state the tool does not have:
   counts as the context's, so a `?` into `Other::Error` or in a nested function gets the help of a
   magic method. A raise bound on another type counts as the context's too. In an arm of the
   program's own `match`, an untyped raise names that one's source. Calls of the raise and wrap
-  traits by hand are worded as magic methods. For functions that one macro writes twice, each error
-  names the first one's source
+  traits by hand are worded as magic methods, and an untyped `.raise_and_wrap_error()` as
+  `.raise_error()`, whose help would lose the message. For a concrete context, a `[CGP-E082]` speaks
+  of an abstract `Error` that is a concrete type. For functions that one macro writes twice, each
+  error names the first one's source
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
   `tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`,
-  `tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`).
+  `tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`,
+  `tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`,
+  `tests/ui/lowering/undeclared-dependency/untyped_raise_and_wrap.rs`).
 - **A `[CGP-E083]` whose help is not the fix:** the shorthand `?who` is written over the field's
   key, and does not compile when the variable has another name. For an associated type of a
   parameter or an `impl Trait`, the help writes a bound that does not compile the function. For a
   module's own type, it asks for a bound that `?item` does not need. A `Vec<T>` gets no help
   although `T` is bounded by `Debug`. Beside a field that the tool cannot read, the error of that
-  field is worded as the other's and lost (`tests/ui/uncataloged/log-fields/log_field_values.rs`,
+  field is worded as the other's and lost. When one macro of the program writes two log calls, the
+  message can name a field of the other call (`tests/ui/uncataloged/log-fields/log_field_values.rs`,
   `tests/ui/uncataloged/log-fields/log_field_types.rs`,
   `tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`,
-  `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`).
+  `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`,
+  `tests/ui/uncataloged/log-fields/log_two_calls_by_one_macro.rs`).
 - **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile. Only the tool's error names `DynGreeter<App>`, in its help
