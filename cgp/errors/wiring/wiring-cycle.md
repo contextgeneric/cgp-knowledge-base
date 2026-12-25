@@ -131,6 +131,15 @@ wiring, so the same `[CGP-E021]` names the first larger type, `` (`Vec<u32>`, â€
 names the provider that requires `CanShow` of it
 ([`divergent_self_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs)).
 
+The `[CGP-E021]` block can name the wrong step when the checked entry is not the one whose lookup
+grows. If a provider of another component requires the growing `CanShow<u32>`, the block names that
+provider as the larger type, and its `help:` names none
+([`growing_lookup_below_another_component`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs)).
+If the provider of `CanShow<Pair>` requires a growing `CanShow<Vec<u8>>`, the `help:` names the
+provider for `Pair`
+([`growing_lookup_from_another_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs)).
+In both, the entry to change is the one whose provider requires its own trait for a larger type.
+
 Any overflow the walk does not cut keeps rustc's wording and notes. A walk that stops at a bound
 instead of a cut means that bound's own evaluation overflowed, which no root cause states truly, so
 the tool names none: in `cross_context_cycle_reuse_distinct` a cycle runs through a plain trait
@@ -234,6 +243,11 @@ neither shape terminates at any depth, so no limit is high enough.
 - [`wiring/wiring-cycle/divergent_self_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs):
   a lookup that grows in the type `CanShow` is required of (`Vec<u32>`, then `Vec<Vec<u32>>`),
   rewritten to `[CGP-E021]` naming the first larger type, with a `help:` naming `ShowWrapped`.
+- [`wiring/wiring-cycle/growing_lookup_below_another_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs):
+  the growing `CanShow<Vec<T>>` lookup required by another component's provider, whose `[CGP-E021]`
+  names that provider as the larger type.
+- [`wiring/wiring-cycle/growing_lookup_from_another_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs):
+  a growing lookup that the provider of another type requires, whose `help:` names that provider.
 - [`wiring/wiring-cycle/glob_reexported_provider_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_cycle.rs):
   a provider reached through glob re-exports of private modules, named in a cycle's help.
 - [`wiring/wiring-cycle/glob_reexported_provider_name_shared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs):

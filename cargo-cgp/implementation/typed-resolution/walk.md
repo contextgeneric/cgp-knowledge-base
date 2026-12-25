@@ -222,6 +222,12 @@ whose walk is not cut keeps rustc's wording. These points are worth attention:
   reaches the cap through re-rooting (`tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`).
 - Where two branches are cut differently the cycle wins, since it explains the failure more exactly
   (`tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs`).
+- A growing lookup is named by the first obligation that a later one repeats for the same trait with
+  other types, which need not be the one that grows. Below another component, it is the provider
+  trait of the context and then of its provider, so the provider is named as the larger type
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs`). From another type of
+  the same component, the step above the growing one is named
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs`).
 
 The guards also decide what may be cached: a subtree they cut is never stored, as
 [Cached dependency resolution](../cached-dependency-resolution.md) explains.
@@ -238,6 +244,10 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [The resolver's fixture directories](overview.md#tests), which pin the walk.
+- [`tests/driver/walk_*.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
+  the walk's rules over programs that the compiler collected: its guards and what it caches, the
+  context of a node, the children it follows, the hop each requirement reads as, and the step that a
+  cut names.
 - [`tests/driver/solver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/solver.rs)
   and [`projections.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/projections.rs):
   when a requirement holds, with and without the bounds of a definition, and what an associated type

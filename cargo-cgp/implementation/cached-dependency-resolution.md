@@ -123,10 +123,9 @@ under different environments would collide.
 - **Cost past about 120 hops:** the tool's cost grows with the square of the chain depth, from the
   [merged graph](dependency-graph-rendering.md#known-limits) rather than from the walk this cache
   memoizes.
-- **The depth cut's flag is unpinned:** `divergent_wiring` reaches `MAX_DEPTH`, but its overflow is
-  worded from the cut's reason rather than from the flag, so clearing the flag changes no output.
-  Pinning it needs a subtree a depth cut leaves short and a later walk, nearer the subtree, would
-  resolve within the cap.
+- **The depth cut's flag shows in no output:** `divergent_wiring` reaches `MAX_DEPTH`, but its
+  overflow is worded from the cut's reason rather than from the flag. A test on the compiler,
+  `tests/driver/walk_guards.rs`, pins the flag.
 
 ## Relation to the de-duplication ledger
 
@@ -173,6 +172,9 @@ bug. The first two fixtures below each fail when their guard is removed.
   resolves, reporting the missing field down the other branch.
 - `tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs`: an interior hit is
   output-preserving.
+- [`tests/driver/walk_guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/walk_guards.rs):
+  which nodes of a walk the cache holds, and that neither a cut one nor a terminal leaf is among
+  them.
 
 ## Source
 
