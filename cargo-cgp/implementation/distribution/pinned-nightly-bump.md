@@ -59,7 +59,8 @@ A few crates match a text inside a larger function or under another name, so rea
 - **`cargo-cgp-trait-misuse`:** the `IsProviderFor` bound of a provider in a headline, which the
   stage `DropMacrolessConsequence` finds as rustc prints it.
 - **`cargo-cgp-emitter`:** the panic of the standard library on a closed stdout, in
-  `is_closed_stdout_panic`. A test in the driver's `run.rs` closes a real pipe.
+  `is_closed_stdout_panic`. The driver's test on a closed pipe does not reach this panic, since
+  rustc's own print fails first.
 
 Two of the functions that the search lists do not match rustc's wording. `is_rejected_variant_text`
 matches the error of `#[derive(CgpData)]`, which `cgp` words, and `mentions_wiring_text` looks for
