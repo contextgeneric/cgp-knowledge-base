@@ -104,8 +104,10 @@ this document:
   what the compiler answers about a payload.
 - [`cargo-cgp-rustc-dispatch-walks/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-walks/tests):
   which traits are dispatched, and what a walk and its steps are read as.
-- [`cargo-cgp-rustc-solver/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver/tests):
-  in `bounds.rs`, what it answers about a bound and a provider's context, which the walk asks too.
+- [`cargo-cgp-rustc-handle/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle/tests)
+  and [`cargo-cgp-rustc-solver/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver/tests):
+  in the `bounds.rs` of each, what it answers about a bound and a provider's context, which the walk
+  asks too. The one of the solver's crate has the bounds over a lifetime.
 - `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/checks/check-trait-failure/dispatch/`: the
   domain's causes.
 

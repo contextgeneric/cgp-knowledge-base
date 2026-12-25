@@ -43,8 +43,9 @@ These are the crates and what each one holds:
 The line between the crates that link the compiler and the rustc-free ones follows one rule:
 compiler state is read into an owned, `String`-only model at the edge, and the wording, the plan,
 and the tree built from that model live outside the compiler's linkage. The wording of an error
-therefore gets unit tests that need no compiler, while whole-program fixtures pin the code that
-reads the compiler. A decision can cross the line the same way when its inputs reduce to plain
+therefore gets unit tests that need no compiler, while the code that reads the compiler is tested on
+[small programs that a test compiles](testing/README.md#tests-on-the-compiler) and by the
+whole-program fixtures. A decision can cross the line the same way when its inputs reduce to plain
 answers. It then lives in a rustc-free crate and asks for each answer as
 [a fact](#the-compilers-context), as the shape of a `DelegateComponent` leaf does
 ([Provider problems](causes/providers.md#leaves)).
