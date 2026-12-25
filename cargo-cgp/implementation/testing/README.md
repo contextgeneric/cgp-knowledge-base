@@ -139,6 +139,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   `cargo-cgp-facts`, whose questions the tests of the reader crates ask the compiler.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
+- [`crates/cargo-cgp-handshake/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-handshake/tests):
+  the version record, from the driver's writer to the front-end's parser
+  ([Distribution](../distribution/provisioning.md#tests)).
 - [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):
   the harness's own library ([The UI harness](harness.md#tests)).
 - [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures, which

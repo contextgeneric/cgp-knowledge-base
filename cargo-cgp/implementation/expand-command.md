@@ -159,9 +159,10 @@ directory afterward re-checks the crate normally.
 ## The driver's expand mode
 
 The driver strips its two flags first, since neither is rustc's, and records them as its expand
-request. The pair is the second half of the contract between the executables, alongside
-`CARGO_CGP_SYSROOT`, and each crate's `config` declares the spelling independently. The item flag is
-taken even without the mode flag, so a stray one never reaches the compiler.
+request. The pair is the second half of [the contract between the
+executables](executable-structure.md#the-environment-contract), alongside `CARGO_CGP_SYSROOT`, and
+`cargo-cgp-handshake` holds the spelling of all three. The item flag is taken even without the mode
+flag, so a stray one never reaches the compiler.
 
 **The driver must not set `-Zunpretty=expanded`, and this is the most important fact in this
 document.** When `sess.opts.pretty` is set, `compiler_entrypoint`

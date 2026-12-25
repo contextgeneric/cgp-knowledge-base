@@ -86,4 +86,4 @@ this document:
 ## Source
 
 - [`src/config/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/config):
-  the injected flags in `rustc_flags.rs`, beside the strings shared with the front-end.
+  the injected flags in `rustc_flags.rs`, beside the address of a crash report.

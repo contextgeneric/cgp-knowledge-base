@@ -97,14 +97,19 @@ cross the boundary:
   ([why this is internal](distribution/provisioning.md#the-pinned-toolchain)).
 - **The sysroot:** `CARGO_CGP_SYSROOT` holds what `rustc --print sysroot` reports. The driver injects it
   as `--sysroot` unless the invocation carries one, because a `rustc_driver` binary outside a toolchain
-  has no other way to find `std`. The two crates declare the variable's name independently, so the shared
-  string is the contract.
+  has no other way to find `std`.
 - **The library path:** the sysroot's `lib` directory goes first on the dynamic-library search path
   (`LD_LIBRARY_PATH` or its platform equivalent), so the loader finds `librustc_driver` when cargo spawns
   the driver. Nothing else would put it there.
 
 `expand`'s requests are flags rather than environment variables, placed after cargo's `--`, so cargo
 scopes them to the one target ([The expand command](expand-command.md)).
+
+[`cargo-cgp-handshake`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-handshake)
+holds the tool's variables and flags that more than one program uses, such as `SYSROOT_ENV` and
+`EXPAND_FLAG`, and the record that the driver prints for `--version`, with its writer beside its
+parser. Both programs and the UI harness take them from there, so a name cannot change on one side
+alone. The Nix flake is not Rust, so it writes `CARGO_CGP_NO_MANAGE` itself.
 
 ## Comparison with Clippy
 
@@ -205,6 +210,8 @@ These are the front-end's modules, which sit under
 - [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/exit.rs), [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/report.rs),
   [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/stdout.rs):
   the exit code, the message forms, and the writes to stdout.
+- [`crates/cargo-cgp-handshake/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-handshake):
+  the names and the version record that the front-end shares with the driver.
 - [`config.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/src/config.rs),
-  [`build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/build.rs): the shared names, and the baked-in
+  [`build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/build.rs): the front-end's other names, and the baked-in
   `PINNED_TOOLCHAIN` read from `rust-toolchain.toml`.

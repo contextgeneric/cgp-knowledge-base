@@ -11,12 +11,15 @@ Of the crates that ship, the driver, the reader crates, and the emitter crates l
 internal libraries. These are the crates and what each one holds:
 
 - **`cargo-cgp`:** the front-end, the cargo subcommand a user runs. It provisions the driver,
-  launches cargo with the driver wired in, and forwards cargo's output. It depends on no other crate
-  here, so `cargo install` builds it on stable Rust
+  launches cargo with the driver wired in, and forwards cargo's output. Of the crates here, it
+  depends only on `cargo-cgp-handshake`, so `cargo install` builds it on stable Rust
   ([Executable structure](executable-structure.md), [Distribution](distribution/README.md)).
 - **`cargo-cgp-driver`:** the `rustc` replacement cargo calls for each workspace crate. It runs the
   real compiler in-process through `rustc_driver`, so it needs the pinned nightly
   ([The driver](driver/program.md)).
+- **`cargo-cgp-handshake`:** what those two agree on, namely the names that both use and the record
+  that the driver prints for `--version`. It has no dependencies
+  ([The environment contract](executable-structure.md#the-environment-contract)).
 - **The reader crates, under `crates/rustc/`:** small crates of one subject each that link the
   compiler and answer what the tool asks it, such as which traits belong to a component
   ([The reader crates](#the-reader-crates)).

@@ -184,6 +184,8 @@ suite, since installing a provisioned driver is out of scope for the source-tree
 
 - [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/preflight.rs):
   the preflight's verdicts and messages.
+- [`cargo-cgp-handshake/tests/handshake/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-handshake/tests/handshake/version.rs):
+  the front-end reads back each version record that the driver writes, and refuses another shape.
 - [`front_end/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/driver_path.rs):
   the driver lookup.
 - [`front_end/update.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/front_end/update.rs):
@@ -204,4 +206,6 @@ suite, since installing a provisioned driver is out of scope for the source-tree
 - [`crates/cargo-cgp/src/update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/src/update):
   `update`.
 - [`crates/cargo-cgp-driver/src/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/version.rs):
-  the `--version` record.
+  the values of the driver's `--version` record.
+- [`crates/cargo-cgp-handshake/src/version.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-handshake/src/version.rs):
+  the record's writer and parser.
