@@ -27,7 +27,9 @@ two types share its name
 enum of that name, without the derive, is therefore dropped too
 (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_same_name.rs`). So is one on an enum
 that the same macro of the program writes, since the variants of both stand at one place
-(`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`). The follow-on arrives
+(`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`). A macro that takes a
+variant's name as an argument changes nothing, since the compiler then gives the whole variant, as
+the macro writes it, for the place of its name. The follow-on arrives
 as an `E0599` on a method call or an `E0277` on a generic bound, and the drop reads its causes in
 either form (`tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs`).
 
@@ -40,7 +42,8 @@ The fixtures cited here are under
   the message of the derive's own error, in both of its shapes. The decision on the rejected enums
   runs over a program given as a list, and the stage over a diagnostic of the test's own.
 - [`tests/driver/local_enums.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/local_enums.rs):
-  the enums that a program declares, with the places of their variants.
+  the enums that a program declares, with the places of their variants, also of those whose names a
+  macro takes.
 - [`rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/rejected_derive.rs):
   which causes make a failure the follow-on of a rejected derive.
 - `tests/ui/data/extensible-data/`: the `auto_dispatch` fixtures with a rejected variant.

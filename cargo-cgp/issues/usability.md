@@ -504,9 +504,11 @@ reading of the compiler's state the tool does not have:
   `tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
 - **A `[CGP-E072]` whose step is not the one to call first:** the tool takes the first bound that
   explains the step. That can be one of the composite's own `where` clause, of another chain, or of
-  another composite whose call stands at the same place. A step in a nested function counts as the
-  composite's. An output that the chain leaves unnamed shows as `__Chain0Step0__`
+  another composite whose call stands at the same place. A repeated first step is reported on
+  `__Context__` when a bound of the composite's own gives `Self`. A step in a nested function counts
+  as the composite's. An output that the chain leaves unnamed shows as `__Chain0Step0__`
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`,
+  `tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs`,

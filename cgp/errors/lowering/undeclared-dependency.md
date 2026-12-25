@@ -629,6 +629,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs):
   composites whose own `where` clauses name the chain's outputs; a bound by the called step gives a
   `[CGP-E072]` that names the step as its own producer (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs):
+  a repeated first step beside a `where` clause of the composite's own that names `Self` as a step's
+  output; `[CGP-E072]` runs the step on `__Context__` (`usability`).
 - [`lowering/undeclared-dependency/cgp_builder_two_steps_of_one_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_two_steps_of_one_name.rs):
   two steps of one method name, of which the chain declares one; `[CGP-E072]`.
 - [`lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs):

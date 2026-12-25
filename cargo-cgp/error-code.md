@@ -684,7 +684,7 @@ for `CGP-E060`.
 
 - **Message:**
   `` [CGP-E071] the getter `<name>` returns `<T>` by value, and `<T>` is not `Copy` ``, or for
-  several getters of one trait
+  several getters that one macro call writes
   `` [CGP-E071] the getters `<a>` and `<b>` return fields by value whose types are not `Copy` ``.
 - **Means:** a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value, and its
   type is not `Copy`. The macro copies an owned return through `cgp-field`'s `copy_value`, which

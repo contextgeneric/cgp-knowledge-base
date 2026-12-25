@@ -24,8 +24,12 @@ under a renamed import of `#[cgp_builder]`, since the span has the name that the
 **The first pair decides,** over every step of the called name and in the order of the impl's
 clauses. A composite's own `where` clause comes before its chain there. So a bound on an output by
 the called step gives a report that names the step as its own producer
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`). With two
-chains, the pair can belong to the chain of another branch
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`). No step
+of a chain has `Self` as its output, so a repeated first step keeps rustc's error
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`). The composite's own
+`where` clause can name such an output, though. The repeated step then gets a report on
+`__Context__` (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs`).
+With two chains, the pair can belong to the chain of another branch
 (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`). Of several calls at
 one place, the last one counts
 (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`).
