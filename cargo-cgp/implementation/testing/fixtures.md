@@ -50,7 +50,7 @@ A fixture tells the harness what to do through **directives**, line comments tha
 | `//@json` | Also pin the JSON messages |
 | `//@env: <KEY>=<VALUE>` | A variable for the tool's runs, which a `robustness/` fixture uses to crash the compiler on purpose |
 | `//@rewrites-falsely: <reason>` | A `pass-through/` fixture whose output still differs from rustc's |
-| `//@varies-under-threads: <reason>` | rustc's own output varies in a [parallel run](harness.md#parallel-runs) |
+| `//@varies-under-threads: <reason>` | the output varies in a [parallel run](harness.md#parallel-runs), as rustc's own does or by a tie in the tool's order |
 
 Every error fixture declares its quality and its codes, apart from those under `pass-through/` and
 `robustness/`. The quality is a field and not a directory, so improving a message does not move its

@@ -434,8 +434,9 @@ for `CGP-E060`.
 ### `CGP-E035`: abstract type used but not imported
 
 - **Message:** `` [CGP-E035] the abstract type `<Type>` is used but not imported ``.
-- **Means:** a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_component]` definition names an abstract type of
-  the context, as `Self::Error` or a bare `Error`, without
+- **Means:** a CGP definition, such as a `#[cgp_fn]`, a `#[cgp_impl]`, a `#[cgp_component]`, a
+  `#[cgp_module]`, or a `#[cgp_builder]`, names an abstract type of the context, as `Self::Error` or
+  a bare `Error`, without
   [`#[use_type]`](../cgp/reference/attributes/use_type.md), which adds the bound and rewrites the bare
   name.
 - **From:** an `E0220` "associated type `Error` not found", reported once per definition for each
