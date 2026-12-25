@@ -14,10 +14,12 @@ In every case, rustc names neither the macro nor a fix.
 stages decline the conflict, since neither impl is a wiring entry or a namespace registration. The
 detector, `classify_auto_dispatch_overlap`, takes the two local impls whose spans the carets cover.
 One must be bounded by a dispatch walk, as the macro's blanket impl is. A program's own impl does
-not name the walk's reserved trait. The detector does not depend on which impl comes first in source
-order (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`). Two impls the
-program wrote, such as its own blanket impl over `HasFields` beside an impl for an extensible enum,
-keep rustc's error (`tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs`).
+not name the walk's reserved trait. The macro's name does not matter, so a renamed import changes
+nothing (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs`). The
+detector does not depend on which impl comes first in source order
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`). Two impls the program
+wrote, such as its own blanket impl over `HasFields` beside an impl for an extensible enum, keep
+rustc's error (`tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs`).
 
 **The fix follows the impl's `Self`.** The detector reads that type, a struct, an enum, or a union,
 in this order:

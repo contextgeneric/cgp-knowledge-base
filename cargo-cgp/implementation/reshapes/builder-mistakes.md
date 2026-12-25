@@ -17,7 +17,9 @@ trait must carry a builder-step marker. A composite's own `where` clause can bou
 another trait, whose method is not a step
 (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs`). The macro is
 read from the impl's span, so an impl of the same shape written by hand keeps rustc's error
-(`tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`).
+(`tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`). So does a body
+under a renamed import of `#[cgp_builder]`, since the span has the name that the source writes
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`).
 
 **The first pair decides,** over every step of the called name and in the order of the impl's
 clauses. A composite's own `where` clause comes before its chain there. So a bound on an output by

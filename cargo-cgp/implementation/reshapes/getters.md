@@ -21,6 +21,9 @@ bound the detector:
   (`tests/ui/uncataloged/implicit-arguments/getter_component_owned_string.rs`). A context that wires
   and checks the component gets no error of its own
   (`tests/ui/uncataloged/implicit-arguments/getter_component_owned_string_wired.rs`).
+- **A renamed macro:** a getter is known by its `copy_value` call and not by the macro's name. So
+  one under a renamed import gets its `[CGP-E071]`
+  (`tests/ui/uncataloged/implicit-arguments/getter_traits_under_renamed_macros.rs`).
 - **A program's own call:** a call that no macro wrote keeps the program's span, so rustc's error
   stays (`tests/ui/pass-through/copy_value_called_by_hand.rs`). A program's own macro that calls
   `copy_value` counts as a getter's in a method of a trait

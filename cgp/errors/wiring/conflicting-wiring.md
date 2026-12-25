@@ -191,7 +191,8 @@ names the fix for that type, as [Resolving it](#resolving-it) lists. The tool re
 only when both impls are in the checked crate, one of them is bounded by a dispatch walk, and the
 other is for a struct, an enum, or a union. An impl for a number or a tuple therefore keeps rustc's
 `E0119`, and so do two impls the program wrote
-([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs)).
+([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs),
+[`auto_dispatch_trait_implemented_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/auto_dispatch_trait_implemented_twice.rs)).
 
 Some conflicts between entries keep rustc's `E0119`, as the pass-through fixtures below show. A key
 that is a generic type outside a path, such as `<T> Wrap<T>` beside `Wrap<u64>`, has no wording of

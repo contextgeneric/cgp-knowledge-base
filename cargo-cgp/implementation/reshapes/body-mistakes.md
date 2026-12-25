@@ -22,10 +22,12 @@ impl, and whether the signal's confirmation holds:
 A host's impl is one that [`is_cgp_definition_impl`](undeclared-traits.md) recognizes, a
 `#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl therefore keeps
 rustc's error (`tests/ui/pass-through/raw_provider_question_mark_on_foreign_error.rs`,
-`tests/ui/pass-through/raw_provider_untyped_raise.rs`). A stage cannot tell which companion
-attribute rewrote an impl, so the helps are worded to hold whether or not the body carries the
-attribute. The `[CGP-E080]` help names `.raise_error()?` as a magic method of `#[handle_error]`, and
-the `[CGP-E083]` help names `#[handle_log]`'s macros.
+`tests/ui/pass-through/raw_provider_untyped_raise.rs`). A host is known by the macro's name in the
+source, so a body under a renamed import keeps it too
+(`tests/ui/uncataloged/handle-error-bodies/handle_error_under_renamed_macro.rs`). A stage cannot
+tell which companion attribute rewrote an impl, so the helps are worded to hold whether or not the
+body carries the attribute. The `[CGP-E080]` help names `.raise_error()?` as a magic method of
+`#[handle_error]`, and the `[CGP-E083]` help names `#[handle_log]`'s macros.
 
 These points need care:
 
