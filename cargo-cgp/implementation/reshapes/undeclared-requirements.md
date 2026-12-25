@@ -7,19 +7,23 @@ requirement of its component, is reworded over the `#[use_type]` or `#[uses]` it
 emitted while the compiler lowers the definition's types. So the detector reads only HIR and trait
 definitions, never the item being lowered, and takes the type from the diagnostic's arguments. The
 trait to import is the one abstract-type component declaring that name. A second such trait makes
-the import ambiguous, so rustc's error stays.
+the import ambiguous, so rustc's error stays. It stays too for a use outside a method and for a
+context that the provider names itself
+(`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
+`tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
 
 **An undeclared requirement (`[CGP-E036]`)** comes from a component's `#[extend]` or `#[use_type]`,
 which puts a `where` clause on the provider trait. A provider that does not declare it fails with an
 `E0277` on `__Context__`. The detector finds the provider impl holding the caret outside its method
 bodies, since a body's errors are not about what the impl declares. It evaluates each clause in the
 impl's own `param_env`. The first report per impl is reworded, with the caret moved to the macro's
-call site, and the later ones dropped. Each report lists every unmet clause, which the detector
-evaluates itself, so the message is the same whichever report arrives first. An abstract type that
-an `E0220` reports as unimported is collected from the analysis's queue before any of it is
-transformed. The requirement that its import satisfies is therefore left out even when the
-requirement's `E0277` comes first. The collected type counts for its own provider alone, so another
-provider that lacks the same requirement still gets its report
+call site, and the later ones dropped, whatever bound they are about
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`). Each
+report lists every unmet clause, which the detector evaluates itself, so the message is the same
+whichever report arrives first. An abstract type that an `E0220` reports as unimported is collected
+from the analysis's queue before any of it is transformed. The requirement that its import satisfies
+is therefore left out even when the requirement's `E0277` comes first. The collected type counts for
+its own provider alone, so another provider that lacks the same requirement still gets its report
 (`tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`).
 
 **The two abstract-type paths meet.** A bare `Error` in a provider of a component that imports it is
@@ -45,11 +49,11 @@ right, but the help respells the alias, which leaves the import wrong (the
 [unresolved imported abstract type](../../../cgp/errors/lowering/unresolved-imported-type.md) class).
 
 The fix runs from the `after_expansion` hook, with the same collect, plan, and rewrite steps as
-[the wiring-name pass](wiring-names.md). It takes the `E0576` only when the caret sits in an item a
-CGP macro generated and the source writes the name bare. A path that the program qualified itself is
-respelled where it stands, so rustc's help is right for it. The type meant is the trait's only
-associated type, or one that the name misspells. When two traits share the name, the compiler's
-"defined here" note says which. The header stays the compiler's, without a code.
+[the wiring-name pass](wiring-names.md). It takes the `E0576` only when the caret sits in a method
+of an item a CGP macro generated and the source writes the name bare. A path that the program
+qualified itself is respelled where it stands, so rustc's help is right for it. The type meant is
+the trait's only associated type, or one that the name misspells. When two traits share the name,
+the compiler's "defined here" note says which. The header stays the compiler's, without a code.
 
 ## Tests
 

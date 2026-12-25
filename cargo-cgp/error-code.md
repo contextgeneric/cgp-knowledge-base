@@ -339,9 +339,14 @@ for `CGP-E060`.
 - **From:** an `E0599`, either "the method `…` exists for reference `&__Context__`, but its trait bounds
   were not satisfied" or "no associated function or constant named `…` found for type parameter
   `__Context__`".
-- **Left as rustc wrote it:** a call in an impl no `#[cgp_fn]` or `#[cgp_impl]` lowered, or on another
-  generic parameter (`value: &Value`), since the fix is a bound `#[uses]` cannot give, and any `[T]: Sized` cascade an unresolved return type trails, which can
-  land off the failing expression, so suppressing it could hide an unrelated error.
+- **Left as rustc wrote it:** a call in an impl no `#[cgp_fn]` or `#[cgp_impl]` lowered, or on
+  another generic parameter (`value: &Value`), since the fix is a bound `#[uses]` cannot give; a
+  function passed as a value (`.map_err(Self::raise_error)`); in a `#[cgp_impl]`, a receiver whose
+  type the tool cannot read, such as a clone of the context; and any `[T]: Sized` cascade an
+  unresolved return type trails, which can land off the failing expression, so suppressing it could
+  hide an unrelated error.
+- **Limit:** in a `#[cgp_fn]`, a receiver whose type the tool cannot read counts as the context, so
+  a call on a `String` gets this code too.
 - **Fix (in the `help`):** `` declare it as a dependency with `#[uses(<Trait><Args>)]` ``, with the
   arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read stays
   as the trait's parameter, and the `help` adds `` , with the type the call uses in place of `<Param>` ``.
@@ -363,7 +368,10 @@ for `CGP-E060`.
   generic component's parameters follow the context, as in `#[use_provider(Inner: AreaCalculator<Shape>)]`.
   A parameter the call does not fix stays named, and the `help` adds
   `` , with the type the call uses in place of `<Param>` ``. A provider trait with a lifetime or const
-  parameter gets no `help`.
+  parameter gets no `help`, and neither does a generic component's in a `#[cgp_fn]`.
+- **Limit:** every unbounded type parameter counts as an inner provider, so `Value::describe(value)`
+  on a component's own parameter gets this code when one provider trait declares the function. The
+  fix is then a bound on `Value`.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md); see also
   [higher-order providers](../cgp/concepts/higher-order-providers.md).
 
@@ -432,9 +440,11 @@ for `CGP-E060`.
   from name resolution, before anything says which trait declares it, so it takes this code only
   when a requirement of the component names that trait (see
   [`CGP-E036`](#cgp-e036-requirement-not-declared)), whose `E0277`s are then dropped.
-- **Left as rustc wrote it:** a name two abstract-type traits declare, which makes the import ambiguous,
-  and a bare `Error` that no requirement explains or that stands beside a `Self::Error` in the same
-  provider, which keeps rustc's suggestion to import `std::error::Error`.
+- **Left as rustc wrote it:** a name two abstract-type traits declare, which makes the import
+  ambiguous; a use outside a method, such as in an associated type or a `where` clause; a use in a
+  provider that names its own context (`impl<Context> … for Context`); and a bare `Error` that no
+  requirement explains or that stands beside a `Self::Error` in the same provider, which keeps
+  rustc's suggestion to import `std::error::Error`.
 - **Fix (in the `help`):** `` import it with `#[use_type(<Trait>.<Type>)]` ``, and write the type bare.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
@@ -452,6 +462,10 @@ for `CGP-E060`.
   originates in the macro. An abstract type the provider also uses unimported is
   [`CGP-E035`](#cgp-e035-abstract-type-used-but-not-imported) instead. A requirement naming the context
   writes it as `Self`.
+- **Left as rustc wrote it:** the requirement of a provider that names its own context
+  (`impl<Context> … for Context`), and one over every lifetime (`for<'a> CanBorrow<'a>`).
+- **Dropped:** each later `E0277` on `__Context__` in the same impl outside its method bodies, also
+  one that another bound causes.
 - **Fix (in the `help`s):** `` declare it as a dependency with `#[uses(<Trait>)]` `` for a trait, and
   `` import it with `#[use_type(<Trait>.<Type>)]` `` for an abstract-type component. Several read
   `` declare them as dependencies with `#[uses(<A>, <B>)]` `` and `` import them with `#[use_type(…)]` ``.
@@ -996,8 +1010,8 @@ code of their own:
 - **Method-probe advice removal:** rustc's "this is an associated function, not a method" framing and its "use
   associated function syntax instead" suggestion go from a consumer-method `E0599` the resolver declined, both
   artifacts of CGP's `self`-less provider methods, so the unmet wiring bound leads.
-- **A misspelled `#[use_type]` import's help:** on an `E0576` at a bare alias in a generated item, the
-  compiler's suggestion to respell the alias, which does not compile, becomes
+- **A misspelled `#[use_type]` import's help:** on an `E0576` at a bare alias in a generated method,
+  the compiler's suggestion to respell the alias, which does not compile, becomes
   `` rename `<Type>` to `<Similar>` in the `#[use_type]` import from `<Trait>` and in each use of `<Type>` ``,
   without the last clause when the import gives an `as` alias. The class is
   [unresolved imported abstract type](../cgp/errors/lowering/unresolved-imported-type.md).

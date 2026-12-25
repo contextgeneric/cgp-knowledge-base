@@ -327,6 +327,57 @@ reading of the compiler's state the tool does not have:
   the emitter never looks for the bare `Error`, and rustc's `E0425` stays with its suggestion to
   import `std::error::Error`
   (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
+- **An undeclared call that the tool does not recognize:** a function passed as a value
+  (`.map_err(Self::raise_error)`), a call in a component's default method, a method of an ordinary
+  trait, and a receiver that only type checking could tell keep rustc's `E0599`, which names the
+  generated `__Context__` and not the missing `#[uses]`
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_method_of_plain_trait.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`).
+- **A `[CGP-E030]` or a `[CGP-E031]` whose help is not the fix:** a `#[cgp_fn]` body's call on a
+  `String` or on a clone of another parameter counts as a call on the context. A component's own
+  parameter, or one of a nested function, counts as an inner provider. A trait that is not in scope
+  can be named in place of the imported one of the same method, and of two calls that a macro writes
+  at one place, the last one decides for both. `Self::method(self, value)` leaves the type of
+  `value` for the reader
+  (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_fn.rs`,
+  `tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_name_noted.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`).
+- **A mistake in a provider that names its own context:** in `impl<Context> Greeter for Context`, an
+  undeclared requirement keeps rustc's `E0277`, whose suggestion writes a `HasField` bound out, and
+  an unimported `Self::Error` keeps its `E0220`
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_explicit_context.rs`,
+  `tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
+- **An abstract type outside a method, or without an import to name:** `Self::Error` in a provider's
+  associated type or `where` clause keeps rustc's `E0220` on `__Context__`, and so does a type that
+  no abstract-type trait declares
+  (`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
+  `tests/ui/lowering/undeclared-dependency/self_type_without_abstract_type.rs`).
+- **A requirement that the report leaves out:** a `[CGP-E036]` drops the impl's later errors on the
+  context, also those of another bound, which show once the first is fixed. For two providers of one
+  macro call it names the first alone, and for `#[extend(HasErrorType<Error = String>)]` it leaves
+  out the `String`. A provider written with `#[cgp_new_provider]` over `__Context__` gets a help
+  that this attribute does not take
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_one_macro.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs`).
+- **An unmet bound on the context that is no provider's requirement:** a requirement over every
+  lifetime, and a bound that a type in a signature needs, keep rustc's `E0277`s on the generated
+  `__Context__` (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs`,
+  `tests/ui/lowering/undeclared-dependency/unmet_bound_on_generated_context.rs`).
+- **A misspelled `#[use_type]` import without the right help:** a use in an associated type keeps
+  rustc's help, which respells the use and leaves the import wrong. A name without a near miss gets
+  no help when the trait declares several types or none, or when another trait shares the trait's
+  name. A qualified path that a macro writes gets a help about an import that is not there
+  (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs`,
+  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs`,
+  `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs`,
+  `tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`).
 - **A matcher where a handler or an enum belongs:** a value matcher wired as a `Handler` names its
   expansion, `MatchWithHandlers<Product![ExtractFieldAndHandle<…>, …]>`, as the type that is not a
   provider, and one applied to a struct ends at a bound on the internal `HasFieldHandlers` trait.

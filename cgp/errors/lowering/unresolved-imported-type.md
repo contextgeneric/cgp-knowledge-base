@@ -76,12 +76,13 @@ is the compiler's; the change is one of the tool's
 [uncoded rewrites](../../../cargo-cgp/error-code.md#uncoded-rewrites).
 
 The tool confirms the import before it changes anything. The `E0576` comes from name resolution, so
-the tool holds it until resolution is over, then requires the caret to sit in an item a CGP macro
-generated, with the name written bare there, and the trait to declare an associated type the import
-can be taken to mean. That is the trait's only associated type, which the compiler suggests whatever
-the name's spelling and which is the one name an import of the trait can give, or else one the name
-is a slip of. A qualified path the program wrote itself, `<Self as HasScalarType>::Scalr`, is
-respelled where it stands, so the compiler's help is right for it and stays.
+the tool holds it until resolution is over, then requires the caret to sit in a method of an item a
+CGP macro generated, with the name written bare there, and the trait to declare an associated type
+the import can be taken to mean. That is the trait's only associated type, which the compiler
+suggests whatever the name's spelling and which is the one name an import of the trait can give, or
+else one the name is a slip of. A qualified path the program wrote itself,
+`<Self as HasScalarType>::Scalr`, is respelled where it stands, so the compiler's help is right for
+it and stays.
 
 The codes cargo-cgp stamps on the classes it does rewrite are defined in the
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
@@ -125,12 +126,26 @@ post-codegen error class, and its mechanics are in the
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_two_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_two_types.rs):
   the misspelled `Scalr` from a trait declaring `Scalar` and `Unit`; the help names the rename to
   the close one, `Scalar`.
+- [`lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs):
+  an import whose trait declares two types of other names, or none; the tool adds no help
+  (`usability`).
+- [`lowering/unresolved-imported-type/use_type_unknown_assoc_in_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_in_traits.rs):
+  the misspelling on a component and on a getter trait; the help names the rename at each use.
+- [`lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs):
+  the misspelled name in a provider's associated type, where the compiler's `help:` stays, and in
+  its method, where the tool replaces it (`usability`).
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_shared_trait_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_shared_trait_name.rs):
   the same misspelling where a second trait shares the imported trait's name; the help still names
   the rename, for the trait the compiler's note points at.
+- [`lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs):
+  two traits of one name, imported by their paths; the help names the rename for the one that a note
+  points at, and the other gets no help (`usability`).
 - [`lowering/unresolved-imported-type/qualified_path_unknown_assoc.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc.rs):
   a qualified path the program wrote itself in a `#[cgp_fn]`, `<Self as HasScalarType>::Scalr`,
   whose compiler `help:` respells it in place and is kept.
+- [`lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs):
+  the same path written by a `macro_rules!` macro from a name in its call, which the tool takes for
+  an imported alias, so its help names an import that is not there (`usability`).
 
 ## Related
 

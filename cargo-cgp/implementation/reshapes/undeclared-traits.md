@@ -20,9 +20,14 @@ CGP consumer or blanket trait, and that the trait is no `where` bound yet. A han
 or without `#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`, so it keeps rustc's
 error (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.rs`).
 
-- **A call on any other parameter is left alone,** since `#[uses]` cannot bound it.
+- **A call on any other parameter is left alone** where a signature or a `let`'s annotation gives
+  the receiver's type, since `#[uses]` cannot bound it. A receiver without such a type is left in a
+  `#[cgp_impl]` and taken for the context in a `#[cgp_fn]`
+  (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_fn.rs`).
 - **When several traits share the method,** the one whose definition the diagnostic's notes touch is
-  taken.
+  taken. Without such a note, a consumer trait comes first.
+- **When several calls share the caret,** as a macro can write them, the last one decides
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`).
 - **The help writes the trait with the arguments the call fixes,** by unifying
   [what can be read without typeck](../typed-resolution/expression-typer.md). A parameter left
   unknown, or holding a lifetime or a generic parameter, stays named for the reader to replace, and
@@ -33,9 +38,10 @@ error (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.
 **An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
 no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the
 consumer trait, the wrong fix for a higher-order provider. The detector takes only the
-unbounded-type-parameter shape. That shape is reported during typeck, where the queries are cached,
-unlike the resolution-class `E0599`. Its main message is a Fluent one, so it is recognized by its
-plain-string help.
+unbounded-type-parameter shape, a component's own parameter included
+(`tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`). That shape
+is reported during typeck, where the queries are cached, unlike the resolution-class `E0599`. Its
+main message is a Fluent one, so it is recognized by its plain-string help.
 
 ## Tests
 
