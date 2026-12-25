@@ -84,7 +84,8 @@ front end.
 Each crate has one target of unit tests, and the UI suite has a target of its own:
 
 - [`crates/cargo-cgp-front-end/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/tests/front_end):
-  the front-end's helpers ([Executable structure](../executable-structure.md#tests),
+  the front-end's helpers, and its four subcommands on a mock context, which runs no program
+  ([Executable structure](../executable-structure.md#tests),
   [Provisioning](../distribution/provisioning.md#tests),
   [The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp/tests/binary/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/tests/binary):
