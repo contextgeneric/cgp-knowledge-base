@@ -234,6 +234,34 @@ These errors keep the compiler's output because nothing in the tool starts from 
   stays, with its help that writes the bound into the `#[use_builder]` chain. The output never says
   that the chain lacks the step
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`).
+- **A composite's body out of order that the tool does not recognize:** a step passed as a value,
+  the chain's first step called twice, and a body under a renamed `#[cgp_builder]` keep rustc's
+  `E0599`, whose suggestions do not fix the body
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`,
+  `tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`,
+  `tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`).
+- **An impl beside `#[cgp_auto_dispatch]` that `[CGP-E023]` does not cover:** an impl for a number,
+  a tuple, a reference, or a type parameter, an impl of another crate's trait, and several impls
+  that one macro call writes keep rustc's `E0119`, which names neither the macro nor a fix
+  (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`,
+  `tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`,
+  `tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`).
+- **A getter's owned return that `[CGP-E071]` does not cover:** a tuple, and a type that depends on
+  a parameter, keep rustc's `E0277` at the attribute, which names no getter. Beside a `String`, the
+  error of a generic return is worded as the `String`'s and lost
+  (`tests/ui/uncataloged/implicit-arguments/getter_traits_tuple_return.rs`,
+  `tests/ui/uncataloged/implicit-arguments/getter_traits_generic_returns.rs`,
+  `tests/ui/uncataloged/implicit-arguments/getter_trait_generic_beside_concrete.rs`).
+- **A mistake in a `#[handle_error]` or `#[handle_log]` body that the tool does not read:** a `?` in
+  an `async` function or on a closure's result, a source that is a type parameter, a `.wrap_error()`
+  on such a source, a log field that is a struct's field, and every mistake under a renamed host
+  macro keep rustc's errors
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_async_bodies.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_on_unread_operand.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_other_receivers.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/handle_error_under_renamed_macro.rs`,
+  `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`).
 - **A composite's body that calls on `self` a method its `where` clause bounds an output by:**
   rustc's `E0599` on `__Context__` stays, without its help. The output never says that the method
   belongs to the chain's output, such as `WithConfig`
@@ -464,9 +492,55 @@ reading of the compiler's state the tool does not have:
   receiver, so rustc's `E0308` "expected associated type, found `ParseIntError`" stays. Nothing
   names `.raise_and_wrap_error`
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs`).
-- **Two log fields that are not `LogValue`s in one call:** rustc reports one `E0277` for both, at
-  the call's caret. The tool keeps it, since the one error does not say which field it stands for
-  (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`).
+- **Two log fields that are not `LogValue`s in one call:** for two fields of one type, rustc reports
+  one `E0277` at the call's caret, and for two types one each. The tool keeps them, since an error
+  does not say which field it stands for (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`,
+  `tests/ui/uncataloged/log-fields/log_fields_of_two_types.rs`). Two calls that one macro of the
+  program writes count as one call (`tests/ui/uncataloged/log-fields/log_fields_by_one_macro.rs`).
+- **A `[CGP-E071]` whose help does not fit:** the help writes every getter with `&self` alone, also
+  one that takes `&mut self` or a value of another type. For getter traits that one macro call
+  writes, each error names the getters of all. A `copy_value` call by the program's own macro in a
+  trait's method counts as a getter
+  (`tests/ui/uncataloged/implicit-arguments/getter_traits_other_receivers.rs`,
+  `tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`,
+  `tests/ui/uncataloged/implicit-arguments/getter_return_copied_by_program_macro.rs`).
+- **A `[CGP-E072]` whose step is not the one to call first:** the tool takes the first bound that
+  explains the step. That can be one of the composite's own `where` clause, of another chain, or of
+  another composite whose call stands at the same place. A step in a nested function counts as the
+  composite's. An output that the chain leaves unnamed shows as `__Chain0Step0__`
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`,
+  `tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`,
+  `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`,
+  `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs`,
+  `tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
+- **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum that
+  never had the derive, when it shares its name with a rejected one, or when one macro writes both.
+  It shows once the derive's error is fixed. A failure with another cause stays whole, with a help
+  that asks for the derive that failed
+  (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_same_name.rs`,
+  `tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`,
+  `tests/ui/data/extensible-data/rejected_derive_beside_other_cause.rs`).
+- **A `[CGP-E080]` to a `[CGP-E082]` whose help is not the fix:** the error of any type parameter
+  counts as the context's, so a `?` into `Other::Error` or in a nested function gets the help of a
+  magic method. A raise bound on another type counts as the context's too. In an arm of the
+  program's own `match`, an untyped raise names that one's source. Calls of the raise and wrap
+  traits by hand are worded as magic methods. For functions that one macro writes twice, each error
+  names the first one's source
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`,
+  `tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`).
+- **A `[CGP-E083]` whose help is not the fix:** the shorthand `?who` is written over the field's
+  key, and does not compile when the variable has another name. For an associated type of a
+  parameter or an `impl Trait`, the help writes a bound that does not compile the function. For a
+  module's own type, it asks for a bound that `?item` does not need. A `Vec<T>` gets no help
+  although `T` is bounded by `Debug`. Beside a field that the tool cannot read, the error of that
+  field is worded as the other's and lost (`tests/ui/uncataloged/log-fields/log_field_values.rs`,
+  `tests/ui/uncataloged/log-fields/log_field_types.rs`,
+  `tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`,
+  `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`).
 - **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile. Only the tool's error names `DynGreeter<App>`, in its help

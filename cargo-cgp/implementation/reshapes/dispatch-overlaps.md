@@ -31,7 +31,12 @@ in this order:
   (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs`).
 
 Each help also offers `#[derive_dispatch]`, whose context can wire a provider for any payload. An
-impl whose `Self` is another kind of type, such as a reference or a tuple, keeps rustc's error.
+impl whose `Self` is another kind of type, such as a number, a reference, or a tuple, keeps rustc's
+error (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`). The detector
+needs exactly two local impls at the carets. So an impl of another crate's trait keeps rustc's error
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`), and so do several
+impls that one macro call writes
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`).
 
 ## Tests
 

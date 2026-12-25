@@ -423,6 +423,18 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/auto_dispatch_struct_variant_shared_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_struct_variant_shared_name.rs):
   a rejected derive on `shapes::Shape` beside `tiles::Shape`; the follow-on names the enum with its
   path, and the drop still matches it.
+- [`data/extensible-data/auto_dispatch_rejected_derives_on_several_enums.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derives_on_several_enums.rs):
+  rejected derives on an enum with two bad variants, under `#[derive(CgpVariant)]`, on an enum with
+  a type parameter, and in a function; the calls' errors are dropped. `#[derive(HasFields)]` accepts
+  such variants, so that enum's call keeps its `[CGP-E003]`.
+- [`data/extensible-data/auto_dispatch_rejected_derive_same_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_same_name.rs):
+  a call on `tiles::Shape`, which lacks the derive, beside a rejected derive on `shapes::Shape`; the
+  call's error is dropped too (`usability`).
+- [`data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs):
+  the same for two enums that one macro writes, whose variants share their place (`usability`).
+- [`data/extensible-data/rejected_derive_beside_other_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/rejected_derive_beside_other_cause.rs):
+  a check that also lacks a field, whose `[CGP-E001]` stays with a help for the derive that failed
+  (`usability`).
 - [`data/extensible-data/builder_step_before_its_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_before_its_field.rs):
   a step whose source reads `config`, called on an empty builder;
   ``[CGP-E051] field `config` of `App` is not set``, with the help to run `build_config` first.

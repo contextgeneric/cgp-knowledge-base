@@ -19,6 +19,15 @@ another trait, whose method is not a step
 read from the impl's span, so an impl of the same shape written by hand keeps rustc's error
 (`tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`).
 
+**The first pair decides,** over every step of the called name and in the order of the impl's
+clauses. A composite's own `where` clause comes before its chain there. So a bound on an output by
+the called step gives a report that names the step as its own producer
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`). With two
+chains, the pair can belong to the chain of another branch
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`). Of several calls at
+one place, the last one counts
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`).
+
 ## Tests
 
 The fixtures cited here are under

@@ -432,6 +432,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/untyped_raise_chained_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_chained_calls.rs):
   two untyped raises chained in one body; `[CGP-E081]` at each, whose help names its own call's
   source, `ParseFloatError` for the inner call and `E` for the outer one.
+- [`lowering/undeclared-dependency/untyped_raise_in_match.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs):
+  untyped raises in the arms of the program's own `match`; the `[CGP-E081]` reads the source from
+  that `match`, so its help names the wrong type or `E` (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs):
   a call on a `value: &Value` parameter, left as `rustc` wrote it because `#[uses]` cannot bound
   `Value`.
@@ -602,6 +605,34 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs):
   a body that calls on `self` the method of a trait its `where` clause bounds an output by; the
   trait is not a step, so rustc's `E0599` stays without its help.
+- [`lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs):
+  a step called too early by a path and in a closure, each `[CGP-E072]`, and one passed as a value,
+  which keeps rustc's `E0599` (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs):
+  a body that calls the chain's first step twice; rustc's `E0599` stays (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs):
+  chains that leave their outputs unnamed; the `[CGP-E072]` shows the macro's name, such as
+  `__Chain0Step0__` (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs):
+  a body with two chains; each `[CGP-E072]` takes the first chain that explains the step
+  (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_of_composites_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_of_composites_out_of_order.rs):
+  chains that hold another composite; `[CGP-E072]` names it as any other step.
+- [`lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs):
+  the macro under a renamed import; rustc's `E0599` stays (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs):
+  one macro that calls a step in two composites; the `[CGP-E072]` of the first names a step of the
+  second (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs):
+  composites whose own `where` clauses name the chain's outputs; a bound by the called step gives a
+  `[CGP-E072]` that names the step as its own producer (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_two_steps_of_one_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_two_steps_of_one_name.rs):
+  two steps of one method name, of which the chain declares one; `[CGP-E072]`.
+- [`lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs):
+  a step called on a type parameter of a nested function, which is taken for the composite's, and of
+  a free function, which keeps rustc's `E0599` (`usability`).
+- [`lowering/undeclared-dependency/cgp_builder_steps_with_more_parts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_with_more_parts.rs):
+  an `async` composite, and steps that can fail or that take a type; `[CGP-E072]`.
 - [`lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs):
   a hand-written impl in a composite's shape that calls its steps out of order; rustc's `E0599`
   stays.

@@ -17,15 +17,19 @@ any failure it causes.
 **The drop is confirmed structurally.** `rejected_derive_enums` names each local enum with a variant
 whose name a recorded span covers. A resolved failure is dropped when `follows_rejected_derive`
 finds that each of its causes is a data trait missing from one of those enums. A cause of any other
-kind keeps the whole failure. A missing derive on another enum keeps its own failure too, since no
-recorded span covers that enum's variants
+kind keeps the whole failure
+(`tests/ui/data/extensible-data/rejected_derive_beside_other_cause.rs`). A missing derive on another
+enum keeps its own failure too, since no recorded span covers that enum's variants
 (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_beside_missing_derive.rs`). An enum
 matches by its name without its module path, since rustc prints the leaf's owner with its path when
 two types share its name
 (`tests/ui/data/extensible-data/auto_dispatch_struct_variant_shared_name.rs`). A failure on a second
-enum of that name, without the derive, would therefore be dropped too. The follow-on arrives as an
-`E0599` on a method call or an `E0277` on a generic bound, and the drop reads its causes in either
-form (`tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs`).
+enum of that name, without the derive, is therefore dropped too
+(`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_same_name.rs`). So is one on an enum
+that the same macro of the program writes, since the variants of both stand at one place
+(`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`). The follow-on arrives
+as an `E0599` on a method call or an `E0277` on a generic bound, and the drop reads its causes in
+either form (`tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs`).
 
 ## Tests
 

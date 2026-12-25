@@ -48,10 +48,12 @@ These points need care:
 - **A closure in the body is read through its function.** A mistake inside a closure has the closure
   as its body owner. A closure has no name, and only typeck gives its signature. A `?` there returns
   from the closure, so it keeps rustc's `E0277`
-  (`tests/ui/pass-through/handle_error_question_mark_in_closure.rs`). An untyped `.raise_error()`
-  there names the function that holds the closure, whose attribute lists the sources. It writes `E`
-  when the closure's parameter has no written type, and a `.wrap_error()` on such a receiver keeps
-  rustc's `E0308`
+  (`tests/ui/pass-through/handle_error_question_mark_in_closure.rs`). The body of an `async`
+  function is a coroutine, so its `?` keeps the `E0277` too
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_async_bodies.rs`). An untyped
+  `.raise_error()` in a closure names the function that holds the closure, whose attribute lists the
+  sources. It writes `E` when the closure's parameter has no written type, and a `.wrap_error()` on
+  such a receiver keeps rustc's `E0308`
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs`). A log field
   that a closure takes as a parameter is read through the typer
   (`tests/ui/uncataloged/log-fields/log_field_in_closure.rs`).
@@ -63,6 +65,21 @@ These points need care:
   a concrete type, whose `Debug` and `Display` the solver confirms. rustc reports one error for two
   failing fields at one caret, so such a call keeps rustc's output
   (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`).
+- **Any type parameter counts as the context.** A `?` in a function that returns `Other::Error`, or
+  in a nested function over a parameter of its own, gets a `[CGP-E080]` whose help does not fit
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
+  `tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn.rs`).
+- **The first `match` that overlaps the call gives the source.** An untyped `.raise_error()` in an
+  arm of the program's own `match` reads that one's scrutinee
+  (`tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`).
+- **A log field of a `dyn` type makes the detector panic.** It builds the bound on the bare trait
+  object, whose lifetime is still bound. The panic is contained, and rustc's error stays with a note
+  on an internal error.
+- **Incremental compilation hides `[CGP-E083]`.** The compiler then marks each span of a body with
+  the item that holds it. The detector compares whole spans, and the expansion's keys are in a const
+  item of their own, so it finds no key, and rustc's error stays. Cargo compiles incrementally by
+  default in the `dev` profile. A call in the program's own macro is found, since both spans lead to
+  that macro's call. The UI suite sets `CARGO_INCREMENTAL=0`, so its snapshots do not show this.
 
 ## Tests
 

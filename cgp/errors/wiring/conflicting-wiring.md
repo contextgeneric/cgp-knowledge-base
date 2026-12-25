@@ -188,8 +188,9 @@ Both carets stay, and a `note:` says why the impl overlaps. For `Nil` or a forei
 `String`, the note says that the type's own crate may make it extensible later. For the enum, it
 says that the macro already implements the trait by calling each variant's payload. A `help:`
 names the fix for that type, as [Resolving it](#resolving-it) lists. The tool rewrites the conflict
-only when one of the two impls at the carets is bounded by a dispatch walk, so two impls the program
-wrote keep rustc's `E0119`
+only when both impls are in the checked crate, one of them is bounded by a dispatch walk, and the
+other is for a struct, an enum, or a union. An impl for a number or a tuple therefore keeps rustc's
+`E0119`, and so do two impls the program wrote
 ([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs)).
 
 Some conflicts between entries keep rustc's `E0119`, as the pass-through fixtures below show. A key
@@ -381,6 +382,23 @@ headline. The conflicts `cargo-cgp` rewrites:
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_nil_two_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil_two_methods.rs):
   the impl for `Nil` of a trait with two methods, whose walks do not add impls at the carets;
   `[CGP-E023]` as for one method.
+- [`wiring/conflicting-wiring/auto_dispatch_impls_for_generic_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_generic_types.rs):
+  impls for `Vec<T>`, `Cow<'a, str>`, and other types with arguments; each `[CGP-E023]` writes the
+  arguments.
+- [`wiring/conflicting-wiring/auto_dispatch_impls_for_own_enums.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_own_enums.rs):
+  an impl for the program's own enum `Nil`, and for an enum with a type parameter; `[CGP-E023]` with
+  the help to remove the impl.
+- [`wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs):
+  the macro under a renamed import; `[CGP-E023]`.
+- [`wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs):
+  impls for a number, a tuple, a reference, and a type parameter; rustc's `E0119`s stay
+  (`usability`).
+- [`wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs):
+  an impl of another crate's trait for an extensible enum; rustc's `E0119` stays, since the blanket
+  impl is not in the crate (`usability`).
+- [`wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs):
+  impls that the program's macros write; two from one call keep rustc's `E0119`s, and a single one
+  gets a `[CGP-E023]` (`usability`).
 
 The two namespace collisions that are *not* duplicate declarations live with their own classes:
 `override_registered_path.rs`, `inherited_override_conflict.rs`, and `for_loop_prefixed_key.rs`

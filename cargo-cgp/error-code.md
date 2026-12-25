@@ -316,8 +316,9 @@ for `CGP-E060`.
   foreign payload such as `String`, whose crate may make it extensible; or the extensible enum
   itself.
 - **From:** an `E0119` between two local impls of the trait, one of them bounded by the trait's
-  dispatch walk, as the macro's blanket impl is. A conflict between two impls the program wrote
-  keeps rustc's error.
+  dispatch walk, as the macro's blanket impl is, and the other for a struct, an enum, or a union. An
+  impl for another kind of type, an impl of another crate's trait, and a conflict between two impls
+  the program wrote keep rustc's error.
 - **Note:** for `Nil` or a foreign type,
   `` `<Type>` belongs to another crate, which may make it an extensible type in a later version ``;
   for the enum,
@@ -689,9 +690,10 @@ for `CGP-E060`.
   type is not `Copy`. The macro copies an owned return through `cgp-field`'s `copy_value`, which
   requires `Copy`.
 - **From:** an `E0277` on `<T>: Copy` at the attribute, with a note on `copy_value`'s bound. The
-  stage finds the `copy_value` calls that the attribute's expansion wrote, by `DefId`. Each call's
-  method gives a getter. The getters with a return type that is not `Copy` are named. A program's
-  own `copy_value` call has its own span, so it keeps rustc's error.
+  stage finds the `copy_value` calls that the outermost macro call at the caret wrote, by `DefId`.
+  Each call's method gives a getter. The getters with a return type that is not `Copy` are named,
+  apart from a type that depends on a parameter. A `copy_value` call that no macro wrote keeps
+  rustc's error, and so does a tuple's error, whose message reads "is not satisfied in".
 - **Fix:** `` return a reference, as `fn <name>(&self) -> <&T>` ``, one for each getter, with
   `&str` for a `String` and `Option<&str>` for an `Option<String>`.
 - **Class:** none yet; the fixtures sit under `uncataloged/implicit-arguments/`.
@@ -723,8 +725,8 @@ for `CGP-E060`.
 - **From:** an `E0277` "`?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`",
   whose caret is the `?`. The function's return type is `cgp-error`'s `HasErrorType::Error` on the
   impl's context, and the expression typer reads the `?`'s operand as a `Result` of `<Source>`.
-  rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider, a
-  function with a concrete error, and a `?` inside a closure keep rustc's error.
+  rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider, a function
+  with a concrete error, and a `?` inside a closure or an `async` function keep rustc's error.
 - **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``. When the impl
   declares no raise bound for the source, the help writes `.raise_error::<Source>()?`, since an
   untyped call would fail next. The help names the attribute, so it holds whether or not the body
@@ -772,7 +774,8 @@ for `CGP-E060`.
 - **From:** an `E0277` "the trait bound `<T>: LogValue` is not satisfied" at the macro's call. The
   tool finds the expansion's cast of each field's value to `&dyn LogValue` by the trait's `DefId`,
   and the field's name in the expansion's keys const. One error that stands for several failing
-  fields keeps rustc's output.
+  fields keeps rustc's output. So does every ordinary call under incremental compilation, as
+  [the body mistakes](implementation/reshapes/body-mistakes.md) describe.
 - **Fix:** for a concrete type, the help logs the field with `#[handle_log]`'s macros through
   `Debug`, as `?<field>`, or through `Display`, as `%<field>`. It names each form only when the type
   implements that trait, and a type that implements neither gets no help. For an abstract type, the

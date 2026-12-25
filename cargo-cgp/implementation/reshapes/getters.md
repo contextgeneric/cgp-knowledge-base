@@ -19,8 +19,20 @@ bound the detector:
 - **A getter component:** `#[cgp_getter]` writes its call in a `UseFields` impl, whose provider
   trait's method names the getter
   (`tests/ui/uncataloged/implicit-arguments/getter_component_owned_string.rs`).
-- **A program's own call:** the call keeps the program's span, so rustc's error stays
-  (`tests/ui/pass-through/copy_value_called_by_hand.rs`).
+- **A program's own call:** a call that no macro wrote keeps the program's span, so rustc's error
+  stays (`tests/ui/pass-through/copy_value_called_by_hand.rs`). A program's own macro that calls
+  `copy_value` counts as a getter's in a method of a trait
+  (`tests/ui/uncataloged/implicit-arguments/getter_return_copied_by_program_macro.rs`), and is left
+  elsewhere (`tests/ui/pass-through/copy_value_called_by_macro.rs`).
+- **Several traits by one macro call:** the calls are compared by their outermost macro call, so
+  each error names the getters of all of them
+  (`tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
+- **A type that depends on a parameter:** a type parameter, an abstract type, or a lifetime of the
+  trait leaves the getter out, since only a use of the trait settles whether it is `Copy`
+  (`tests/ui/uncataloged/implicit-arguments/getter_traits_generic_returns.rs`).
+- **A tuple:** rustc's message ends in "is not satisfied in `(String, u8)`", which the gate does not
+  take, so rustc's error stays
+  (`tests/ui/uncataloged/implicit-arguments/getter_traits_tuple_return.rs`).
 
 An `Option<String>` return reports `String: Copy` too, so the type in rustc's message does not pick
 the getter. The return type is read from the trait's method
