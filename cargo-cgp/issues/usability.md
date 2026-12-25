@@ -219,9 +219,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   inner enum's own first variant, which the `help` does not name
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`).
 - **A consumer method out of scope on an unbounded type parameter:** rustc's "no method named"
-  `E0599` goes only to the data-call anchor, so the call-site anchor does not read it, and the error
-  keeps its bound on the consumer trait, which the module does not import (the tool drops the bound
-  on the provider trait, which names `__Context__`)
+  `E0599` goes only to the data-call and the dispatch-call anchors. The second reads a type
+  parameter's missing bound for a trait in scope alone. The error therefore keeps its bound on the
+  consumer trait, which the module does not import (the tool drops the bound on the provider trait,
+  which names `__Context__`)
   (`tests/ui/hidden/unsatisfied-dependency/generic_fn_consumer_not_in_scope.rs`).
 - **A blanket-trait bound on a struct named only in a type:** `pub holder: Holder<App>` for a
   `Holder<T: GetName>` has no expression to read `App` from and no span on `App`'s definition, so

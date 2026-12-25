@@ -65,7 +65,7 @@ The resolver keeps itself safe by the kind of diagnostic it accepts, in the gate
   emitted in the middle of `clauses_of`.
 - **Accepted, from the check of a body:** the `E0599`s of the method probe, and an `E0308` on a
   call's argument. The `E0599`s are the method-bounds shape and the "no method named" shape, which
-  the data-call anchor takes. `report_no_match_method_error` in
+  the data-call and the dispatch-call anchors take. `report_no_match_method_error` in
   [`rustc_hir_typeck/src/method/suggest.rs`](../../../external/rust/compiler/rustc_hir_typeck/src/method/suggest.rs)
   builds both, after collection.
 - **Accepted, from trait solving:** `E0271` and `E0277`, which are reported after collection, so the

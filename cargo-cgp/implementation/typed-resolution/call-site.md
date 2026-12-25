@@ -73,9 +73,9 @@ error[E0277]: [CGP-E001] missing field `name` on `App`
 
 The re-report at `.await` resolves to the same cause and de-duplicates, and the emitter's gate drops
 the `?` cascade, which the resolver never takes. A resolution from these anchors plans as a
-[use-site failure](output.md#emitting-the-transformed-diagnostic) whatever its
-rustc code, so its class is the trait the call needs, never the plumbing rustc's headline stopped
-on.
+[use-site failure](output.md#emitting-the-transformed-diagnostic) whatever its rustc code, apart
+from an `E0271`. Its class is then the trait the call needs, never the plumbing rustc's headline
+stopped on.
 
 ## The receiver and the candidate traits
 
@@ -126,13 +126,16 @@ de-duplicated away (`tests/ui/hidden/unsatisfied-dependency/unrelated_error_befo
 The dispatch-call anchor, tried eighth, reads the probe's "no method named `…`" `E0599` on a call
 through a [`#[cgp_auto_dispatch]`](../../../cgp/reference/macros/cgp_auto_dispatch.md) trait. The
 macro's blanket impl bounds the enum directly, by `HasFields` and an extractor trait, so an enum
-without its data derive fails the method probe before rustc lists a bound. The anchor runs the
-call-site anchor's recovery through those traits alone. It
-[recognizes such a trait](recognizers.md#dispatch-walks) by its blanket impl, so a misspelled method
-never reaches another trait of that name. The walk then names the missing derive
-(`tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs`). A trait out of scope gives the
-same `E0599`, but there the enum implements the trait, so the seed holds and rustc's error stands
-(`tests/ui/pass-through/auto_dispatch_trait_not_in_scope.rs`).
+without its data derive fails the method probe before rustc lists a bound. On a context, the anchor
+runs the call-site anchor's recovery through those traits alone. It
+[recognizes such a trait](recognizers.md#dispatch-walks) by its blanket impl, so a method that the
+probe did not find never reaches another trait of that name. The walk then names the missing derive
+(`tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs`). A receiver typed by a type
+parameter is read [as the call-site anchor reads it](#the-receiver-and-the-candidate-traits),
+through a consumer trait in scope.
+
+A trait out of scope gives the same `E0599`, but there the enum implements the trait, so the seed
+holds and rustc's error stands (`tests/ui/pass-through/auto_dispatch_trait_not_in_scope.rs`).
 
 ## Calls to extensible-data operations
 
@@ -275,4 +278,5 @@ The fixtures cited here are under
 
 - [`resolve/call_site/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/call_site):
   one file per step: `find_call.rs`, `receiver.rs`, `unbounded.rs`, and `seed.rs` for the call-site
-  anchor, `data_call.rs` for the data-call anchor, and `provider_call.rs` and `bound_call.rs`.
+  and the dispatch-call anchors, `data_call.rs` for the data-call anchor, and `provider_call.rs` and
+  `bound_call.rs`.

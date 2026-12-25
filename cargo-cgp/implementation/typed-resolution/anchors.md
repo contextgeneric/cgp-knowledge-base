@@ -34,9 +34,10 @@ gate takes any candidate:
 | Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | `E0277` only |
 
 **The order is a type-level list, `Anchors`, which `GatedAnchors` tries on the compiler's context.**
-Each anchor is a provider of `AnchorResolver`, beside a rule that gives its gate, and whether its
-resolution plans as [a use-site failure](output.md#emitting-the-transformed-diagnostic) whatever its
-rustc code. The five anchors at a call plan so, and the forwarding entry, which fails as the
+Each anchor is a provider of `AnchorResolver` with a rule beside it. The rule gives the anchor's
+gate. It also says whether the resolution plans as
+[a use-site failure](output.md#emitting-the-transformed-diagnostic) whatever its rustc code, apart
+from an `E0271`. The five anchors at a call plan so, and the forwarding entry, which fails as the
 consumer that it wires. The list passes over an anchor whose gate is shut, and over one that
 resolves nothing.
 
