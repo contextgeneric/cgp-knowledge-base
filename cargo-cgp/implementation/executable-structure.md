@@ -104,8 +104,19 @@ wires, which asks the operating system itself:
 An effect that can fail returns an `io::Error`, and the function that asked for it words the failure
 or goes on without the answer. For a program that does not start, that is the operating system's own
 error, whose kind tells `setup` and the toolchain query whether rustup is missing. The index is the
-exception: its provider words the two ways that a request can fail. The functions return
-`anyhow::Result`, and the binary prints an error with `error_report`.
+exception: its provider words the two ways that a request can fail.
+
+### The front-end's errors
+
+The context also chooses the type of the front-end's errors. Each function that can fail raises an
+error into that type, or wraps one with a message, through
+[`#[handle_error]`](../../cgp/reference/attributes/handle_error.md), so none of them names the type.
+A function that fails without asking for an effect, such as the reading of `--item`, takes no
+receiver, and a test calls it on a context's type alone.
+
+The binary words an error with `CanReportError`. Its provider, `ReportAnyhowChain`, prints the
+message and each cause of an `anyhow::Error`. It is the only part of `cargo-cgp-front-end` that
+names `anyhow`.
 
 ## The driver
 
