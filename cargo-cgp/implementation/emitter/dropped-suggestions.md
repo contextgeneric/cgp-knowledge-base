@@ -90,14 +90,14 @@ deleted one.
 The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
-- [`tests/driver/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/generated_names.rs):
+- [`cargo-cgp-emitter/tests/emitter/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/generated_names.rs):
   an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative, and
   twice, and dropped outside an `E0106`.
-- [`tests/driver/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/footers.rs):
+- [`cargo-cgp-flush/tests/flush/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/tests/flush/footers.rs):
   the footer rebuilt in a list of diagnostics, whose errors stay.
-- [`tests/driver/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/emitter_core.rs):
+- [`cargo-cgp-emitter/tests/emitter/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/emitter_core.rs):
   the spans recorded for the `?` cascade, by a reshaped error and by a repeated one.
-- [`tests/driver/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/transform.rs):
+- [`cargo-cgp-emitter/tests/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/transform.rs):
   the `?` cascade of an error that a stage reshaped, dropped by the whole transform.
 - [`cargo-cgp-macro-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names/tests):
   which names count as generated, and the text with a generated lifetime elided.
@@ -110,10 +110,10 @@ The fixtures cited here are under
 
 ## Source
 
-- [`emitter/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/generated_names.rs),
-  [`emitter/attribute_splice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/attribute_splice.rs),
-  [`emitter/stage/question_mark.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/question_mark.rs),
-  and [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):
+- [`cargo-cgp-emitter/src/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/generated_names.rs),
+  [`cargo-cgp-rustc-diag/src/attribute_splice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-diag/src/attribute_splice.rs),
+  [`cargo-cgp-emitter/src/question_mark.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/question_mark.rs),
+  and [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
   the edits and the drops.
 - [`cargo-cgp-macro-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names)
   and

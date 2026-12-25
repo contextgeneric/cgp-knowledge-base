@@ -15,8 +15,7 @@ read off each diagnostic's primary span:
   map whenever a span from it is first decoded, which under threads happens in any order.
 - **Then the code, then the message,** for reports at one span, and then every other part the
   diagnostic prints: its labels, notes, suggestions, arguments, level, and message styles, each span
-  read within its file (the driver's
-  [`emitter/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/order.rs)
+  read within its file ([`cargo-cgp-emitter/src/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order.rs)
   lists them). Two reports at one span with one code and message, such as two `E0207`s of which only
   one carries the macro's span label, then still have one order.
 - **No span last:** a diagnostic without a span comes after those with one. Within a batch of the
@@ -48,7 +47,7 @@ does.
 
 ## Tests
 
-- [`tests/driver/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/order.rs)
+- [`cargo-cgp-emitter/tests/emitter/canonical_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/canonical_order.rs)
   and
   [`cargo-cgp-order/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order/tests):
   the canonical order's key, read within a span's file, the detail that breaks a tie, in either
@@ -60,7 +59,7 @@ does.
 
 - [`cargo-cgp-order`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order):
   the key, and the check entries moved ahead.
-- [`emitter/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/order.rs):
+- [`cargo-cgp-emitter/src/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order.rs):
   the key read off a diagnostic.
-- [`emitter_context/check_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/check_entry.rs):
+- [`cargo-cgp-emitter-context/src/check_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/check_entry.rs):
   which diagnostics sit at a check entry.

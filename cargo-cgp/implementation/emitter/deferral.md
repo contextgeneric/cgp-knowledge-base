@@ -55,19 +55,19 @@ that hangs.
 
 ## Tests
 
-- [`tests/driver/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/deferred.rs):
+- [`cargo-cgp-emitter/tests/emitter/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/deferred.rs):
   the processing of the queue: the order taken, the next batch, the cap, an unwind out of a
   transform, a fatal error kept outside the transforms, which stops them, and the check-entry lookup
   and the first batch's read, whose panic is contained and whose fatal error is kept until the queue
   is buffered.
-- [`tests/driver/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/transform.rs):
+- [`cargo-cgp-emitter/tests/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/transform.rs):
   a diagnostic still queued when the session's emitter is dropped, which is emitted as it stands.
 
 ## Source
 
-- [`emitter/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/deferred.rs):
+- [`cargo-cgp-emitter/src/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferred.rs):
   the queue and its batches.
-- [`emitter/deferring_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/deferring_emitter.rs):
+- [`cargo-cgp-emitter/src/deferring_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferring_emitter.rs):
   the session's emitter, which queues or transforms each diagnostic, and buffers what is still
   queued when it is dropped.
 - [`callbacks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/callbacks.rs):

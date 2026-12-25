@@ -274,7 +274,7 @@ component of `cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-wa
   the consumer trait,
 - what a node reads as in the chain, and how a trait with its arguments reads.
 
-The context also sets the depth at which the walk gives up, and the driver's takes `MAX_DEPTH` from
+The context also sets the depth at which the walk gives up, and `RustcCx` takes `MAX_DEPTH` from
 `cargo-cgp-walk`. It keeps the [results of the nodes](../cached-dependency-resolution.md) too. Which
 cause a node ends in is the question of [the cases](../causes/README.md#the-order-of-the-cases) and
 of the two components beside them. A requirement for which none of these has a cause is left out.
@@ -306,8 +306,8 @@ The fixtures cited here are under
   guards and what is kept, the context of a node, the requirements that it follows and the order in
   which it looks for its cause, the variant that a dispatch walk's step names, and the step that a
   cut names.
-- [`tests/driver/walk_guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/walk_guards.rs):
-  a walk to each guard and to a cause, on the driver's whole context over programs that the compiler
+- [`cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs):
+  a walk to each guard and to a cause, on the whole `RustcCx` over programs that the compiler
   collected.
 - [`cargo-cgp-rustc-labels/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels/tests):
   the hop that each requirement reads as.
@@ -328,7 +328,7 @@ The fixtures cited here are under
 
 - [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk):
   the entry points, and the readers of the facts that the walk alone asks, apart from those of the
-  crates below. The driver's `resolve/walk_wiring.rs` wires them all.
+  crates below. `cargo-cgp-rustc-context` wires them all.
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
   the recursion in `node.rs`, the choice of what a node goes into in `children.rs`, the rules that
   both share in `vocabulary.rs`, and the components of those facts, with what each one promises.

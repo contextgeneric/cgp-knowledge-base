@@ -7,8 +7,8 @@ it. Each subsystem's own document holds the detail.
 
 ## The crates
 
-Of the crates that ship, the driver and the reader crates link the compiler's internal libraries.
-These are the crates and what each one holds:
+Of the crates that ship, the driver, the reader crates, and the emitter crates link the compiler's
+internal libraries. These are the crates and what each one holds:
 
 - **`cargo-cgp`:** the front-end, the cargo subcommand a user runs. It provisions the driver,
   launches cargo with the driver wired in, and forwards cargo's output. It depends on no other crate
@@ -20,6 +20,9 @@ These are the crates and what each one holds:
 - **The reader crates, under `crates/rustc/`:** small crates of one subject each that link the
   compiler and answer what the tool asks it, such as which traits belong to a component
   ([The reader crates](#the-reader-crates)).
+- **The emitter crates, under `crates/emitter/`:** the parts of the emitter that transforms each
+  diagnostic, such as the buffer, the flush, and the contexts for the two output formats. They link
+  the compiler as well ([The emitter crates](#the-emitter-crates)).
 - **The domain crates, under `crates/domain/`:** one rustc-free crate for each domain of root
   causes, such as the causes in a field, or of classes of mistake, such as the wiring conflicts,
   with their wording ([The domain crates](#the-domain-crates)).
@@ -70,7 +73,7 @@ count the invocation sets
 mode adds neither flag, because it stops before analysis.
 
 **Transform** runs in
-[`emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/transform.rs),
+[`cargo-cgp-emitter/src/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/transform.rs),
 over the emitter's context for the active output format, which receives each diagnostic before any
 inner emitter sees it. A diagnostic that arrives during rustc's analysis, where the crate is
 type-checked, is queued and transformed once the analysis ends, with no compiler lock held. One that
@@ -108,59 +111,51 @@ tool does not lose an error
 
 ## The driver's modules
 
-The driver's modules import in one direction, which keeps each part readable and testable without
-the parts above it. These are the top-level modules:
+The driver's own crate holds the program alone. `run`, `args`, `callbacks`, `help`, `version`, and
+`config` are its arguments, the compiler callbacks, and the strings that it shares with the
+front-end or passes to the compiler. `expand` is expand mode. The callbacks call the emitter at each
+point that [the driver's program](driver/program.md) describes: they install a context on the
+compiler's session, wrap the query that type-checks the crate, run the passes after expansion, and
+transform what the analysis queued.
 
-- **`args`, `callbacks`, `run`, `help`, `version`, `config`:** the program: its arguments, the
-  compiler callbacks, and the strings it shares with the front-end or passes to the compiler.
-- **`emitter`:** the stages, the transform, the buffer, the flush, and the containment, generic over
-  the context that holds the emitter's state.
-- **`emitter_context`:** the contexts, `JsonCgpEmitter` and `HumanCgpEmitter`, one for each output
-  format, with the memory and the wiring that they share. The wiring lists the stages in order. The
-  module also holds their installation on the compiler session, the provider that builds
-  [the context of a stage's facts](#the-compilers-context), the providers of what the emitter asks
-  the compiler, and `MessageCx`, the context for the [post-processing](post-processing.md) of one
-  diagnostic. The module's `run_after_expansion` runs
-  [the passes over name resolution's errors](reshapes/README.md).
-- **`detect`:** the readers of the facts that the decisions on
-  [a wiring name that does not resolve](reshapes/wiring-names.md) and on
-  [an undeclared requirement](reshapes/undeclared-requirements.md) ask for. A pass after name
-  resolution uses each of the two beside the emitter. The readers for the other classes are in
-  [the reader crates](#the-reader-crates), and the decisions are in
-  [the crate of the class's domain](#the-domain-crates).
-- **`resolve`:** the compiler's context with its wiring, and the list of the anchors. The parts of
-  the [typed resolver](typed-resolution/README.md) are in
-  [the reader crates](#the-reader-crates).
-- **`component_map`:** the name map behind the text rewrite.
-- **`expand`:** expand mode.
+## The emitter crates
 
-The emitter asks what it needs to know of the crate, of a check entry, and of a diagnostic's root
-causes through CGP components of its own: `CanReadCrateFacts`, `CanPreferCheckEntry`, and
-`CanResolveDiagnostic`. A test can therefore answer them without a compiler. Only `emitter_context`
-names the readers for the classes, in `detect` and in the crates. It names `resolve` too, as the
-resolver's step and the passes after expansion do.
+The crates under
+[`crates/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter) take each
+diagnostic from the compiler, transform it, and write the result. Each links the compiler and holds
+one subject, in the form of the text crates. A part that needs a context is written over any, and
+only the last crate of the table names one:
 
-Inside `resolve`, a module imports only modules earlier in this order:
+| Crate | Holds | Documented in |
+| --- | --- | --- |
+| [`cargo-cgp-buffer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-buffer) | The diagnostics held until the flush, and which of them restate another | [De-duplicating and coalescing](emitter/merging.md) |
+| [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush) | The rendering of the buffer: merged blocks, notes, rustc's repeated errors, and the closing lines | [De-duplicating and coalescing](emitter/merging.md#the-flush) |
+| [`cargo-cgp-emitter`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter) | The queue of the analysis, the transform, the core's state, the containment of a panic, and the output | [The emitter](emitter/README.md) |
+| [`cargo-cgp-rustc-name-map`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-name-map) | The traits behind each component's key, listed for the text rewrite | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
+| [`cargo-cgp-rustc-resolver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-resolver) | The step after the stages: which diagnostics are traced, how a traced failure is written, and the text rewrite of any other | [Typed resolution](typed-resolution/overview.md) |
+| [`cargo-cgp-emitter-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter-context) | `JsonCgpEmitter` and `HumanCgpEmitter`, with the memory and the wiring that they share, their installation on a session, and `run_after_expansion` | [The emitter](emitter/README.md) |
 
-1. `cache` and `ctx`: the cache, and `RustcCx`.
-2. `classify` and `walk_wiring`: the order in which [the cases](causes/README.md#the-order-of-the-cases)
-   of the [domains](#the-domain-crates) are asked, and the wiring of what the domains' decisions and
-   the walk ask of the compiler.
-3. `anchor_list`: the anchors in
-   [their order](typed-resolution/anchors.md#the-order-of-the-anchors), wired on `RustcCx`.
+**The emitter asks what it needs to know through CGP components of its own:** `CanReadCrateFacts`
+about the crate, `CanPreferCheckEntry` about a check entry, and `CanResolveDiagnostic` about a
+diagnostic's root causes. A test can therefore answer them without a compiler. The wiring in
+`cargo-cgp-emitter-context` lists the stages in order and names the provider of each answer. The
+crate also has the provider that builds [the context of a stage's facts](#the-compilers-context),
+and `MessageCx`, the context for the [post-processing](post-processing.md) of one diagnostic.
 
-The readers in `detect` import one another and never the resolver, so none of them can depend on the
-walk. No test in the repository enforces these orders, so a reviewer must check a new import against
-them. All of these modules can use [the reader crates](#the-reader-crates), whose manifests keep
-them from importing the driver.
+**A crate's manifest holds its place in the order.** Cargo allows no cycle between crates, so the
+resolver cannot come to depend on the contexts that wire it. The walk could depend on a stage only
+through a new line in a manifest, which a reviewer sees. Two crates of readers use the emitter:
+those for [a wiring name that does not resolve](reshapes/wiring-names.md) and for
+[an undeclared requirement](reshapes/undeclared-requirements.md), since each has a pass over the
+buffer after name resolution.
 
 ## The rustc-free crates
 
-The text, the model, and the domain crates hold the driver's logic apart from the compiler, so that
-it can be tested without one. They link no compiler internals, so they build and their tests run on
-any toolchain. A unit test words a hand-built failure, without cargo or a `cargo-cgp` process. The
-driver calls the crates from its emitter, its readers, and its resolver, and they depend on neither
-executable. Move logic out of the driver when a plain-data boundary allows it:
+The text, the model, and the domain crates hold the tool's logic apart from the compiler, so that it
+can be tested without one. They link no compiler internals, so they build and their tests run on any
+toolchain. A unit test words a hand-built failure, without cargo or a `cargo-cgp` process. The
+crates that link the compiler call them, and they depend on none of those. Move logic out of a crate
+that links the compiler when a plain-data boundary allows it:
 
 - **A [text crate](#the-text-crates)** takes a subject of its own over text.
 - **A [model crate](#the-model-crates)** takes what several causes or classes share, or what a
@@ -302,17 +297,16 @@ domain's crate leaves that choice to the context.
 The crates under
 [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc) read the
 compiler. Each links it, holds one subject, and imports nothing of the driver, so a reader can be
-read and tested without the rest of the tool. They follow the form of the text crates. The last ones
-in the table are the resolver's own parts: the start of the walk, the anchors, and the walk behind
-an overflow. None of them, nor a crate that they use, reaches the emitter, a stage, or the edits of
-a diagnostic. A test compiles a small program, and asks a provider through a context of its own,
-which holds the handle and little else
-([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
+read and tested without the rest of the tool. They follow the form of the text crates. From
+`cargo-cgp-rustc-labels` to `cargo-cgp-rustc-overflow`, the table lists the resolver's own parts:
+the start of the walk, the anchors, and the walk behind an overflow. None of them, nor a crate that
+they use, reaches the emitter, a stage, or the edits of a diagnostic. A test of a reader compiles a
+small program, and asks a provider through a context of its own, which holds the handle and little
+else ([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
 
 **A reader is a function over the compiler's types, with a provider beside it** when
-[a decision asks for it as a fact](#the-compilers-context). The readers that the driver still holds,
-in `detect`, have the same form. The crates from `cargo-cgp-rustc-wiring` to
-`cargo-cgp-rustc-errors` each read for the decisions of one domain of causes, and those from
+[a decision asks for it as a fact](#the-compilers-context). The crates from `cargo-cgp-rustc-wiring`
+to `cargo-cgp-rustc-errors` each read for the decisions of one domain of causes, and those from
 `cargo-cgp-rustc-wiring-conflicts` to `cargo-cgp-rustc-body-mistakes` for one domain of classes.
 Each takes its name from the domain. These are the crates:
 
@@ -352,8 +346,10 @@ Each takes its name from the domain. These are the crates:
 | [`cargo-cgp-rustc-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-conflicts) | What the decisions on colliding entries and on orphan registrations ask of the compiler | [Wiring conflicts](reshapes/wiring-conflicts.md) |
 | [`cargo-cgp-rustc-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables) | What the decisions on a check table ask of the compiler | [Check tables](reshapes/check-tables.md) |
 | [`cargo-cgp-rustc-entry-generics`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-entry-generics) | What the decisions on an entry's generic parameters ask of the compiler | [Entry generics](reshapes/entry-generics.md) |
+| [`cargo-cgp-rustc-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-names) | What the decisions on a wiring name that does not resolve ask of the compiler, and the pass that rewords such names | [Wiring names](reshapes/wiring-names.md) |
 | [`cargo-cgp-rustc-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse) | What the decisions on a misused trait ask of the compiler | [Trait misuse](reshapes/trait-misuse.md) |
 | [`cargo-cgp-rustc-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-traits) | What the decisions on an undeclared trait and an inner provider ask of the compiler | [Undeclared traits](reshapes/undeclared-traits.md) |
+| [`cargo-cgp-rustc-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements) | What the decisions on an undeclared requirement and an unimported type ask of the compiler, and the pass over misspelled imports | [Undeclared requirements](reshapes/undeclared-requirements.md) |
 | [`cargo-cgp-rustc-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-getters) | What the decision on a getter's owned return asks of the compiler | [Getters](reshapes/getters.md) |
 | [`cargo-cgp-rustc-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-mistakes) | What the decision on a composite's steps asks of the compiler | [Builder mistakes](reshapes/builder-mistakes.md) |
 | [`cargo-cgp-rustc-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-rejected-derives) | The enums that a program declares, with the places of their variants | [Rejected derives](reshapes/rejected-derives.md) |
@@ -370,15 +366,19 @@ Each takes its name from the domain. These are the crates:
 | [`cargo-cgp-rustc-use-site-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-use-site-anchors) | The anchors that read the items at a diagnostic's places | [The anchors](typed-resolution/anchors.md#the-use-site-anchors) |
 | [`cargo-cgp-rustc-call-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors) | The anchors that read a failing call | [The call-site anchor](typed-resolution/call-site.md) |
 | [`cargo-cgp-rustc-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow) | Why the lookup behind an overflow never resolves | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
+| [`cargo-cgp-rustc-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-context) | `RustcCx`, with the provider of each fact, the cache, and the lists of the anchors and of the leaf cases | [The compiler's context](#the-compilers-context) |
+| [`cargo-cgp-rustc-diag`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-diag) | Reading and editing rustc's own diagnostic, such as writing a stage's reshape into it | [Diagnostic reshapes](reshapes/README.md) |
 
 ## The compiler's context
 
-`RustcCx` carries the compiler handle and a borrow of the [dependency
-cache](cached-dependency-resolution.md) through the anchors and the walk as one value, and its
-lifetimes explain its shape. The emitter's context is built at session setup, before any `TyCtxt`
-exists, so it cannot name `'tcx`. During emission the compiler handle is reachable only through
-`rustc_middle::ty::tls::with_opt`, for a lifetime bounded by that closure, so the borrow checker
-forbids storing it. The state therefore splits in two:
+`RustcCx`, in
+[`cargo-cgp-rustc-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-context),
+carries the compiler handle and a borrow of the [dependency cache](cached-dependency-resolution.md)
+through the anchors and the walk as one value, and its lifetimes explain its shape. The emitter's
+context is built at session setup, before any `TyCtxt` exists, so it cannot name `'tcx`. During
+emission the compiler handle is reachable only through `rustc_middle::ty::tls::with_opt`, for a
+lifetime bounded by that closure, so the borrow checker forbids storing it. The state therefore
+splits in two:
 
 - **`RustcCache`:** owned, free of compiler lifetimes, and kept on the emitter for the whole
   compilation. It is the `ResolveCache` of `cargo-cgp-walk` over the types that `RustcWalkTypes`
@@ -405,28 +405,31 @@ the handle through the `HasTcx` of `cargo-cgp-rustc-handle`, which any context w
 has, so it does not name `RustcCx`. The anchors, the functions that start the walk, and the walk of
 an overflow are written over their context in the same way.
 
-A question that only one domain asks has its component in that domain's crate, and one that [the
-walk](typed-resolution/walk.md#what-the-walk-asks-the-compiler) alone asks is in `cargo-cgp-walk`.
-Beside the walk, these decisions ask through components: those on [two entries that
-conflict](reshapes/wiring-conflicts.md#duplicate-keys) and on [an orphan
-registration](reshapes/wiring-conflicts.md#orphan-registrations), those on [a mistake in a check
-table](reshapes/check-tables.md), those on [an entry's generic
-parameters](reshapes/entry-generics.md), those on [a wiring name that does not
-resolve](reshapes/wiring-names.md), those on [a misused trait](reshapes/trait-misuse.md), those on
-[an undeclared trait or inner provider](reshapes/undeclared-traits.md), those on [an undeclared
-requirement or type](reshapes/undeclared-requirements.md), the one on [a getter's owned
-return](reshapes/getters.md), the one on [a composite's step](reshapes/builder-mistakes.md), the one
-on [the enums of a rejected derive](reshapes/rejected-derives.md), those on [an unmet
-`DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on [a missing
-entry](causes/wiring.md#helps), those on [an ordinary bound and an associated
-type](causes/bounds.md#leaves), those on [a field](causes/fields.md#leaves), those on [extensible
-data](causes/data.md#leaves), those on [a dispatched variant](causes/dispatch.md#leaves), the one on
-[a source error](causes/errors.md#leaves), and those on [the mistakes in a rewritten
-body](reshapes/body-mistakes.md). The orphan decision asks for the name of a definition, the bytes
-of a span, and the description of a key from `cargo-cgp-facts`, and for the program's registrations
-from its own crate. A reader that the driver's other code calls as well is a function over the
-compiler's types, which its provider calls. `cargo-cgp-facts` also has components that no decision
-asks, for the readers that the driver's code for several domains calls.
+A question that only one domain asks has its component in that domain's crate, and one that
+[the walk](typed-resolution/walk.md#what-the-walk-asks-the-compiler) alone asks is in
+`cargo-cgp-walk`. Beside the walk, these decisions ask through components: those on
+[two entries that conflict](reshapes/wiring-conflicts.md#duplicate-keys) and on
+[an orphan registration](reshapes/wiring-conflicts.md#orphan-registrations), those on
+[a mistake in a check table](reshapes/check-tables.md), those on
+[an entry's generic parameters](reshapes/entry-generics.md), those on
+[a wiring name that does not resolve](reshapes/wiring-names.md), those on
+[a misused trait](reshapes/trait-misuse.md), those on
+[an undeclared trait or inner provider](reshapes/undeclared-traits.md), those on
+[an undeclared requirement or type](reshapes/undeclared-requirements.md), the one on
+[a getter's owned return](reshapes/getters.md), the one on
+[a composite's step](reshapes/builder-mistakes.md), the one on
+[the enums of a rejected derive](reshapes/rejected-derives.md), those on
+[an unmet `DelegateComponent` and the fixes for its provider](causes/providers.md#leaves), those on
+[a missing entry](causes/wiring.md#helps), those on
+[an ordinary bound and an associated type](causes/bounds.md#leaves), those on
+[a field](causes/fields.md#leaves), those on [extensible data](causes/data.md#leaves), those on
+[a dispatched variant](causes/dispatch.md#leaves), the one on
+[a source error](causes/errors.md#leaves), and those on
+[the mistakes in a rewritten body](reshapes/body-mistakes.md). The orphan decision asks for the name
+of a definition, the bytes of a span, and the description of a key from `cargo-cgp-facts`, and for
+the program's registrations from its own crate. A reader that other code calls as well is a function
+over the compiler's types, which its provider calls. `cargo-cgp-facts` also has components that no
+decision asks, for readers that the code of several domains calls.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. The own name leaves the path
@@ -473,15 +476,15 @@ The crates are listed above, and these are the entry points into the flow:
   the wrapped cargo command.
 - [`crates/cargo-cgp-driver/src/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/run.rs):
   the driver's entry point, with its flags.
-- [`crates/cargo-cgp-driver/src/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/transform.rs):
+- [`cargo-cgp-emitter/src/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/transform.rs):
   the transform of one diagnostic and the buffering.
-- [`crates/cargo-cgp-driver/src/emitter_context/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs):
+- [`cargo-cgp-emitter-context/src/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/wiring.rs):
   the stage list.
-- [`crates/cargo-cgp-driver/src/emitter/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/deferred.rs):
+- [`cargo-cgp-emitter/src/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferred.rs):
   the queue of the analysis's diagnostics and the code that transforms it.
-- [`crates/cargo-cgp-driver/src/emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):
+- [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
   the flush.
-- [`crates/cargo-cgp-driver/src/resolve/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchor_list.rs):
+- [`cargo-cgp-rustc-context/src/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/anchor_list.rs):
   the anchor list.
-- [`crates/cargo-cgp-driver/src/resolve/ctx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/ctx.rs):
+- [`cargo-cgp-rustc-context/src/ctx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/ctx.rs):
   `RustcCx`.

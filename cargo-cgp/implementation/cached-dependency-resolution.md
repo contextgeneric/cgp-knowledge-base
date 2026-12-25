@@ -140,9 +140,9 @@ sub-cause of an earlier one and the ledger keeps both blocks.
 ## Where the cache lives
 
 `ResolveCache` sits in the `EmitterMemory` of the emitter's context, beside the core that holds the
-ledger. It is generic over the types that it keeps, and the driver's `RustcWalkTypes` names them
-without a lifetime of the compiler. It is created once per driver invocation over one crate, so no
-incremental database can change beneath it. The
+ledger. It is generic over the types that it keeps, and the `RustcWalkTypes` of
+`cargo-cgp-rustc-context` names them without a lifetime of the compiler. It is created once per
+driver invocation over one crate, so no incremental database can change beneath it. The
 [compiler's context](architecture.md#the-compilers-context) built per diagnostic borrows it.
 
 **The memo must never hold the `RefCell` borrow across the compute,** in a codebase whose
@@ -182,7 +182,7 @@ bug. The first two fixtures below each fail when their guard is removed.
 
 ## Source
 
-- [`resolve/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/cache.rs):
+- [`cargo-cgp-rustc-context/src/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/cache.rs):
   the types of the store.
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
   `sub_result.rs` has the owned values, `node_cache.rs` the store, and `node.rs` memoizes each node
@@ -190,5 +190,5 @@ bug. The first two fixtures below each fail when their guard is removed.
 - [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk):
   `node_key.rs` has the key and the fingerprint, and `entry.rs` the fold of the root's result into a
   `Resolved`.
-- [`emitter_context/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter_context):
-  `memory.rs`, which holds the store, and `resolver.rs`, which builds the compiler's context.
+- [`cargo-cgp-emitter-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter-context):
+  `memory.rs`, which holds the store, and `fact_cx.rs`, which builds the compiler's context over it.

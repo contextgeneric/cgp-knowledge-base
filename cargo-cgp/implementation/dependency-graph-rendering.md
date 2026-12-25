@@ -134,8 +134,7 @@ The diamond shows the shared subtree expanded under its first branch
 One `seen` set threaded through a compilation's blocks lets a later block truncate at a subtree an
 earlier one drew. It exists because one mistake surfaces in several diagnostics that legitimately do
 not de-duplicate: a wrapper trait keeps its own block, and its chain can share everything below its
-first few hops. The blocks come in the driver's
-[canonical order](emitter/order.md), so which block draws a
+first few hops. The blocks come in the [canonical order](emitter/order.md), so which block draws a
 shared subtree in full and which elides it is the same on every run. Three rules keep this honest,
 each protecting against a specific wrong result:
 
@@ -226,5 +225,5 @@ this document:
 - [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
   the `DependencyTree` renderer the graph expands into, and `render_dependency_forest`, which draws
   several roots as the branches of one root without a label.
-- [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):
+- [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
   the flush that renders each note against one shared `seen`, and the coalesced block.

@@ -98,7 +98,7 @@ The fixtures cited here are under
   each mistake's wording, the help on a misspelled import, and the rustc phrasing that names it. The
   decisions run over a program given as lists, and the stages over a diagnostic and a buffer of the
   test's own.
-- [`tests/driver/undeclared_requirements.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/undeclared_requirements.rs):
+- [`cargo-cgp-rustc-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements/tests):
   what the compiler answers about a definition, a component's requirements, and a trait's types.
 - `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
   classes, end to end.
@@ -108,9 +108,8 @@ The fixtures cited here are under
 - [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements):
   the classes, their wording, their codes, the decisions, the two stages with the memory that they
   share, and the reader of an unknown associated type's message.
-- [`detect/definition.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/detect/definition.rs):
-  the readers that answer the decisions' facts.
+- [`cargo-cgp-rustc-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements):
+  the readers that answer the decisions' facts, in `definition.rs`, and the pass after name
+  resolution, in `use_type_misspelling.rs`.
 - [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits):
   the search for the traits that declare an item of a name.
-- [`emitter/use_type_misspelling.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/use_type_misspelling.rs):
-  the pass after name resolution.

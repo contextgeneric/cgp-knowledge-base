@@ -108,7 +108,7 @@ The fixtures cited here are under
   phrasings about a wrong name. The plan, the decisions on a header and on a key, the fixes,
   and the stages run over a program given as lists. The search for an attribute and the overflows
   that count as an entry's consequence run over text.
-- [`tests/driver/wiring_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/wiring_names.rs):
+- [`cargo-cgp-rustc-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-names/tests):
   what the compiler answers about a name, over programs whose names do not all resolve.
 - [`cargo-cgp-rustc-import-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-import-paths/tests):
   the path that an import fix writes, for an item of the program and of another crate, and whether
@@ -117,10 +117,9 @@ The fixtures cited here are under
 
 ## Source
 
-- [`emitter/name_resolution.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/name_resolution.rs):
-  the pass after name resolution.
-- [`detect/wiring_name/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect/wiring_name):
-  the readers that answer the decisions' facts.
+- [`cargo-cgp-rustc-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-names):
+  the readers that answer the decisions' facts, and the pass after name resolution, in
+  `name_resolution.rs`.
 - [`cargo-cgp-rustc-import-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-import-paths):
   the search for the path of an import.
 - [`cargo-cgp-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names):

@@ -263,14 +263,17 @@ directories pin the resolver:
   the message of a failure over hand-built `Resolved` values, and the decisions on the model, with
   no compiler.
 
-The tests of each part's crate are listed in the document on that part: [the walk](walk.md#tests),
+The tests of
+[`cargo-cgp-rustc-resolver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-resolver/tests)
+hold which diagnostics are candidates, over a context that answers in the anchors' place. The tests
+of each part's crate are listed in the document on that part: [the walk](walk.md#tests),
 [the anchors](anchors.md#tests), and [the call-site anchor](call-site.md#tests).
 
 ## Source
 
 These are the parts of the resolver, from the choice of an anchor down:
 
-- [`resolve/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchor_list.rs):
+- [`cargo-cgp-rustc-context/src/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/anchor_list.rs):
   the ordered anchor list, which `RustcCx` wires.
 - [`cargo-cgp-rustc-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-anchors):
   what an anchor is, and how a list of anchors is tried.
@@ -291,19 +294,20 @@ These are the parts of the resolver, from the choice of an anchor down:
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
   the recursion, its guards, what it descends into, and the memo of its results, without the
   compiler.
-- [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
-  the order of the cases that turn a terminal bound into a `Leaf`, and the wiring of what they ask.
+- [`cargo-cgp-rustc-context/src/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/leaf.rs):
+  the order of the cases that turn a terminal bound into a `Leaf`. The files beside it wire what the
+  cases and the walk ask.
 - [The reader crates](../architecture.md#the-reader-crates):
   the structural recognition of CGP's traits, the one impl match and the solver queries that the
   walk and the classifiers ask, the readers of a program's impls and bodies, the types of
   expressions, a partial value read back into its target, what the decision on each kind of cause
   asks, and each hop as a rustc-free `DepNode`. They decide no resolution.
-- [`resolve/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/cache.rs):
+- [`cargo-cgp-rustc-context/src/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/cache.rs):
   the types of the walk's memo
   ([Cached dependency resolution](../cached-dependency-resolution.md)).
 - [`cargo-cgp-rustc-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow):
   the overflow walk the `E0275` wording reads.
-- [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):
+- [`cargo-cgp-rustc-resolver/src/resolve.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/resolve.rs):
   the candidate gate, and the plan applied to the diagnostic.
 - [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf) and
   [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):

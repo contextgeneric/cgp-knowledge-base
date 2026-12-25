@@ -99,16 +99,20 @@ The fixtures cited here are under
   the wording of a cycle and of a lookup that grows, and rustc's advice on the recursion limit.
 - [`cargo-cgp-signals/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals/tests):
   the trait that a requirement names.
-- [`tests/driver/rewrite_diagnostic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/rewrite_diagnostic.rs):
+- [`cargo-cgp-rustc-resolver/tests/rustc_resolver/rewrite_diagnostic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/tests/rustc_resolver/rewrite_diagnostic.rs):
   the rewrite over a whole diagnostic, whose children never take a code.
 - `tests/ui/checks/check-trait-failure/generic/`: the rewrite's parameters end to end.
+- [`cargo-cgp-rustc-name-map/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-name-map/tests):
+  the path of a key, two components of one name, and what makes a trait a component's.
+- [`cargo-cgp-rustc-resolver/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-resolver/tests):
+  `resolve.rs`: an overflow reworded with its reason, and left alone without one.
 - [`cargo-cgp-rustc-overflow/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow/tests):
   from which requirement the reason is looked for, at an entry of a check and at a call.
 - `tests/ui/wiring/wiring-cycle/`: the overflows, end to end.
 
 ## Source
 
-- [`component_map.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/component_map.rs)
+- [`cargo-cgp-rustc-name-map`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-name-map)
   and
   [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite):
   the name map and the string rewrite.

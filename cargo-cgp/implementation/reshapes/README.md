@@ -37,7 +37,7 @@ and `Claim::Take` reshapes it. The first claim decides, so the order is part of 
 decision whose class can restate a mistake reported elsewhere returns the same type over its model.
 
 **A stage is a CGP provider.** It implements the `Stage` component, and the emitter's wiring in
-[`wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs)
+[`cargo-cgp-emitter-context/src/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/wiring.rs)
 gives `FirstTake` a type-level list of them in the order they run. These rules hold for a stage:
 
 - **It has no state.** What it remembers between diagnostics is a field of the context's memory,
@@ -112,23 +112,23 @@ three.
 
 ## Source
 
-- [`emitter/stage/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/stage):
-  the stage of a `?`-operator cascade, with the resolver's step and the drop of a failure that
-  restates a rejected derive's error. The other stages are in the crate of each class's domain.
+- [`cargo-cgp-emitter`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter):
+  `question_mark.rs`, the stage of a `?`-operator cascade, and `read_diag_inner.rs`, which reads
+  rustc's diagnostic for a stage. The other stages are in the crate of each class's domain.
+- [`cargo-cgp-rustc-resolver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-resolver):
+  the resolver's step, and the drop of a failure that restates a rejected derive's error.
 - [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):
   the `Stage` component with the impls that let `FirstTake` run a list of stages, the components a
   stage reads a diagnostic, edits the buffer, and builds its fact context through, and the
   `Reshape`.
-- [`emitter/pipeline/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/pipeline):
-  `ReadDiagInner`, which reads rustc's diagnostic for a stage, and `apply_reshape`.
-- [`emitter_context/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/wiring.rs):
+- [`cargo-cgp-rustc-diag`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-diag):
+  `apply_reshape`, which writes a reshape into rustc's diagnostic.
+- [`cargo-cgp-emitter-context/src/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/wiring.rs):
   the list of the stages.
 - [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim):
   `Claim` and `FirstTake`.
 - [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
   the readers that answer the facts of the stages' decisions, in a crate for each class's domain.
-- [`detect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/detect):
-  those of the wiring names and the undeclared requirements.
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
   the models and their wording, in the crate of each class's domain, and the stages with their
   decisions.

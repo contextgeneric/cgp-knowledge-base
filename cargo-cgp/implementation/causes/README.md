@@ -217,7 +217,7 @@ this document:
 - [`leaf_operations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/leaf_operations.rs):
   each question over every kind of cause: the kinds that an operation leaves alone, the kinds that
   answer yes, and the facts that a merge of two routes keeps.
-- [`tests/driver/leaf_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaf_order.rs):
+- [`cargo-cgp-rustc-context/tests/rustc_context/leaf_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaf_order.rs):
   the obligations that two cases would each take. The tests of each domain's causes beside it hold
   the other neighbours.
 - [`cargo-cgp-leaf-case/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case/tests):
@@ -247,7 +247,7 @@ this document:
   the two causes without one. The providers are in `leaf_cases.rs` of each domain's crate.
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
   the table that wires the domains' providers.
-- [`resolve/classify/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/classify):
+- [`cargo-cgp-rustc-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-context):
   `leaf.rs` lists the cases in their order, and `fact_wiring.rs` wires what they ask.
 - [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
   what the compiler answers to the decisions of each domain, in a crate that is named after it, such

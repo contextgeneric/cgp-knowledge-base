@@ -125,8 +125,8 @@ this document:
   and the read that states a cause.
 - [`cargo-cgp-rustc-borrow-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape/tests):
   which types have a borrowed form of their own.
-- [`tests/driver/field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/field_causes.rs)
-  and [`copied_field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/copied_field_causes.rs):
+- [`cargo-cgp-rustc-context/tests/rustc_context/field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/field_causes.rs)
+  and [`cargo-cgp-rustc-context/tests/rustc_context/copied_field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/copied_field_causes.rs):
   the cause and the fix facts of a field and of a read by value, over structs that the compiler
   built.
 - [`cargo-cgp-rustc-fields/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-fields/tests):

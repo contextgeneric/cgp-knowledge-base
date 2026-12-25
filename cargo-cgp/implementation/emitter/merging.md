@@ -87,14 +87,14 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`tests/driver/pending.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/pending.rs):
+- [`cargo-cgp-buffer/tests/buffer/pending.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-buffer/tests/buffer/pending.rs):
   the flush's drop of a `?` cascade and of a declined report, in either arrival order.
-- [`tests/driver/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/emitter_core.rs):
+- [`cargo-cgp-emitter/tests/emitter/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/emitter_core.rs):
   the class headline that a resolved report records, the drop of a repeated one, and which declined
   reports are held.
-- [`tests/driver/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/repeats.rs):
+- [`cargo-cgp-flush/tests/flush/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/tests/flush/repeats.rs):
   each condition of `merge_repeats`.
-- [`tests/driver/flush.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/flush.rs):
+- [`cargo-cgp-flush/tests/flush/flush_blocks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/tests/flush/flush_blocks.rs):
   grouping, a merged block's shape, elision across blocks, and a note's place before the `help`s.
 - [`cargo-cgp-dedup/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup/tests):
   the ledger's keys.
@@ -109,12 +109,12 @@ this document:
 
 - [`cargo-cgp-dedup`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup):
   the ledger.
-- [`emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush)
+- [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush)
   and
-  [`emitter/buffer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/buffer.rs):
+  [`cargo-cgp-buffer/src/buffer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-buffer/src/buffer.rs):
   the grouping, the rendering, and the diagnostics held until then.
 - [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):
   the groups of failures that share a cause (`group.rs`), the signature of a failure
   (`signature.rs`), and the headline of a merged block (`headline.rs`).
-- [`emitter/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/repeats.rs):
+- [`cargo-cgp-flush/src/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/src/repeats.rs):
   the merge of rustc's own repeats.

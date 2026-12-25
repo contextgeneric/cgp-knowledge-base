@@ -26,10 +26,11 @@ The two levels follow the two kinds of logic in the tool:
 ## Unit tests
 
 **Each crate builds its unit tests into one test target,** an entry point `tests/<name>_tests.rs`
-over a directory `tests/<name>/` with a module for each subject. This matters most for the driver,
-whose test binary links the compiler's `rustc_driver` library, a link that every further binary
-would repeat. The link needs the `rustc_private` feature, so the entry point of each test target
-that links the compiler has the same `#![feature(rustc_private)]` as the driver's binary.
+over a directory `tests/<name>/` with a module for each subject. This matters most for a crate that
+links the compiler, whose test binary links the compiler's `rustc_driver` library, a link that every
+further binary would repeat. The link needs the `rustc_private` feature, so the entry point of each
+test target that links the compiler has the same `#![feature(rustc_private)]` as the driver's
+binary.
 
 **A test pins short output with `assert_eq!`, and rendered output of several lines with an inline
 `insta` snapshot,** which shows a dependency tree as it prints. The tests of `cargo-cgp-graph` are
@@ -73,10 +74,10 @@ panic.
 **The compilations of one process run one at a time,** since the compiler and the emitter's queue
 keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
 the process whether it runs on threads. A compilation on one thread would panic in a process where a
-test has set the thread-safe mode, as the driver's test of the emitter's registry does. For the same
-reason, a test that needs the other mode cannot share a process with either call. The check itself
-runs on one thread, so the runs under threads of the UI suite are what covers the emitter under the
-parallel front end.
+test has set the thread-safe mode, as the test of the emitter's registry does. For the same reason,
+a test that needs the other mode cannot share a process with either call. The check itself runs on
+one thread, so the runs under threads of the UI suite are what covers the emitter under the parallel
+front end.
 
 ## Tests
 
@@ -87,15 +88,14 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   [Provisioning](../distribution/provisioning.md#tests),
   [The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
-  the driver's arguments, the containment of a panic, the flush, and other code that needs the
-  compiler's types but no compilation ([The driver](../driver/program.md#tests), and each document
-  of [the emitter](../emitter/README.md)). Other modules do compile. `run.rs` runs the driver's
+  the driver's arguments, its help, and the request of expand mode. `run.rs` runs the driver's
   binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
-  human-readable one. A module on a fact asks the compiler's context about a program,
-  `undeclared_requirements.rs` about one that `with_tcx` built and `wiring_names.rs` about one that
-  `with_expanded_tcx` built. A module on causes, such as `data_causes.rs`, classifies an unmet
-  obligation over such a program. Each uses the helper in `causes.rs`, which builds the obligation
-  from the names of its trait and types.
+  human-readable one ([The driver](../driver/program.md#tests)).
+- [`crates/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter):
+  each [emitter crate](../architecture.md#the-emitter-crates), in its `tests/` directory. Most need
+  the compiler's types but no compilation, such as the containment of a panic and the flush. Where a
+  test needs a context, `support.rs` or the test itself wires a small one, which answers in the
+  compiler's place ([The emitter](../emitter/README.md)).
 - [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
   what each [reader crate](../architecture.md#the-reader-crates) answers, in its `tests/` directory,
   over programs that the compiler built. Where a test asks a provider, `support.rs` wires a context
@@ -103,7 +103,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   run a domain's decision over the compiler too, as `routes.rs` of `cargo-cgp-rustc-wiring` does.
   The context of an anchor's test gives the walk by hand, so a test sees from which requirement the
   walk would start. The programs of these tests need not type-check, since `with_resolved_tcx`
-  builds them.
+  builds them. The tests of `cargo-cgp-rustc-context` ask the whole context about a program. A
+  module on causes there, such as `data_causes.rs`, classifies an unmet obligation, which the helper
+  in `causes.rs` builds from the names of its trait and types.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
@@ -134,7 +136,7 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   such a crate's README runs as a documentation test. It is the only test of three of them:
   `cargo-cgp-item-names`, which holds constants alone, `cargo-cgp-claim`, whose `FirstTake` the
   tests of `cargo-cgp-stage` and `cargo-cgp-leaf-case` run over lists of their own, and
-  `cargo-cgp-facts`, whose questions the tests of the reader crates and of the driver ask the
+  `cargo-cgp-facts`, whose questions the tests of the reader crates ask the
   compiler.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).

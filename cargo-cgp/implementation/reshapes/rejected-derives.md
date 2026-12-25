@@ -52,7 +52,7 @@ The fixtures cited here are under
 
 - [`cargo-cgp-rustc-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-rejected-derives):
   the reader that lists the program's enums.
-- [`emitter/stage/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/rejected_derive.rs):
+- [`cargo-cgp-rustc-resolver/src/rejected_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/rejected_derive.rs):
   the drop, which reads the resolver's causes.
 - [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives):
   the match of the derive's message, the stage that records the variant's place, and the decision on

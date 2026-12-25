@@ -25,7 +25,7 @@ panic hook aborts the process (`tests/ui/robustness/ice_after_buffered_diagnosti
 **The hook finds the buffer from whichever thread crashes.** Under the parallel front end, a crash
 can come on any of rustc's threads, while the emitter is installed on one. The emitter therefore
 registers its output, and the transforming half that processes the analysis's queue, in a
-[`Registry`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/registry.rs).
+[`cargo-cgp-emitter/src/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/registry.rs).
 The registration is process-wide while rustc runs thread-safe, through rustc's `FromDyn`, which
 makes a value its threads share sendable only in that mode. Otherwise it sits in a thread-local
 slot, since the compiler runs on the one thread that registered it.
@@ -56,13 +56,13 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
 this document:
 
-- [`tests/driver/containment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/containment.rs):
+- [`cargo-cgp-emitter/tests/emitter/containment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/containment.rs):
   `contain`, both fallbacks with a panicking step, and the recognition of a closed stdout's panic.
-- [`tests/driver/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/transform.rs):
+- [`cargo-cgp-emitter/tests/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/transform.rs):
   a panic in a stage, which costs no diagnostic.
 - [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
   the note after a contained panic.
-- [`tests/driver/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/registry.rs):
+- [`cargo-cgp-emitter/tests/emitter/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/registry.rs):
   a registration found from another thread while rustc runs thread-safe, replaced by a later one,
   and gone once its owner drops it.
 - `tests/ui/robustness/`: a fatal error and a compiler crash after a buffered diagnostic. The crash
@@ -73,11 +73,11 @@ this document:
 
 ## Source
 
-- [`emitter/containment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/containment.rs),
-  [`emitter/fallback.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/fallback.rs),
-  [`emitter/output.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/output.rs),
+- [`cargo-cgp-emitter/src/containment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/containment.rs),
+  [`cargo-cgp-emitter/src/fallback.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/fallback.rs),
+  [`cargo-cgp-emitter/src/output.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/output.rs),
   and
-  [`emitter/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/registry.rs):
+  [`cargo-cgp-emitter/src/registry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/registry.rs):
   the containment, the fallbacks, and the buffer that the panic hook finds.
 - [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
   the note after a contained panic.

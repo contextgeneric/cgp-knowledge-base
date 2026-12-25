@@ -93,7 +93,7 @@ The fixtures cited here are under
   the classes, end to end.
 - [`cargo-cgp-rustc-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse/tests):
   what the compiler answers about the impls of a program that it rejects.
-- [`tests/driver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/cgp_impl_misuse.rs):
+- [`cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs):
   which resolved failures only restate a `#[cgp_impl]` mistake.
 
 ## Source
@@ -102,5 +102,5 @@ The fixtures cited here are under
   the classes, their wording, their codes, the decisions, and the stages.
 - [`cargo-cgp-rustc-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse):
   the readers that answer the decisions' facts.
-- [`emitter/stage/resolver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/stage/resolver.rs):
+- [`cargo-cgp-rustc-resolver/src/resolve.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/resolve.rs):
   `restates_cgp_impl_misuse`, which drops a check re-report of a mistake.

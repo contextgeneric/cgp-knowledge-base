@@ -131,7 +131,7 @@ this document:
 - [`cargo-cgp-rustc-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring/tests):
   the statement that a table's wiring lacks, the near miss of a key, its lacking segment, and a
   bound read as a namespace lookup, over programs that the compiler built.
-- [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
+- [`cargo-cgp-rustc-context/tests/rustc_context/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaves.rs):
   the leaf of a key that is no component's, and of a lookup in a namespace that takes no table.
 - `tests/ui/checks/check-trait-failure/missing-wiring/`,
   `tests/ui/checks/unregistered-namespace-path/`, and `tests/ui/hidden/unsatisfied-dependency/`:
@@ -139,7 +139,7 @@ this document:
 
 ## Source
 
-- [`classify/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/classify/leaf.rs):
+- [`cargo-cgp-rustc-context/src/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/leaf.rs):
   the order in which a bound is tried as each kind of cause.
 - [`cargo-cgp-rustc-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring):
   what the compiler answers on a table's join, a component's registration, a key's segments, and a

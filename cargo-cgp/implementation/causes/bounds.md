@@ -83,7 +83,7 @@ this document:
 - [`cargo-cgp-rustc-bounds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bounds/tests):
   the hint for a `UseDyn` field, each bound that gets none, and the facts behind them, over programs
   that the compiler built.
-- [`tests/driver/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/leaves.rs):
+- [`cargo-cgp-rustc-context/tests/rustc_context/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaves.rs):
   an associated type that the compiler cannot normalize.
 - `tests/ui/checks/check-trait-failure/constrained-key/`,
   `tests/ui/checks/check-trait-failure/types/`, `tests/ui/checks/check-trait-failure/field-types/`,

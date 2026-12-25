@@ -8,7 +8,7 @@ a list of CGP providers.
 
 ## Where post-processing sits in the pipeline
 
-How much of the pass applies depends on who built the diagnostic, which the driver states as an
+How much of the pass applies depends on who built the diagnostic, which the emitter states as an
 `Origin`.
 
 **A rewritten diagnostic gets the whole pass.** The tool built its sentences, so the path strip
@@ -139,11 +139,13 @@ snapshots hold what the pass leaves of each message. These tests cover this docu
   [`cargo-cgp-resugar-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/tests), and
   [`cargo-cgp-missing-field/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field/tests):
   each transform with what it must leave alone.
-- [`tests/driver/postprocess.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/postprocess.rs):
-  the driver's own list of passes, the fact that the missing-field reword needs, and the pass over
-  span labels.
-- [`tests/driver/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/crate_facts.rs):
-  a crate without CGP keeping its untransformed diagnostics, and the names that each origin reads.
+- [`cargo-cgp-emitter-context/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter-context/tests):
+  the emitter's own list of passes, and the names that each origin reads.
+- [`cargo-cgp-rustc-diag/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-diag/tests):
+  the fact that the missing-field reword needs, and the pass over span labels.
+- [`cargo-cgp-emitter/tests/emitter/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/crate_facts.rs):
+  a crate without CGP keeping its untransformed diagnostics, and a fact that is asked until the
+  compiler answers.
 
 ## Source
 
@@ -151,14 +153,14 @@ snapshots hold what the pass leaves of each message. These tests cover this docu
   the strip, the passes after it, and the `Origin` rule.
 - [`cargo-cgp-text-pass`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-text-pass):
   the component of one pass, and `EachPass`.
-- [`emitter_context/message_cx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter_context/message_cx.rs):
+- [`cargo-cgp-emitter-context/src/message_cx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/message_cx.rs):
   `MessageCx`, with the order of the passes, and the provider that builds it.
 - [`cargo-cgp-strip-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths),
   [`cargo-cgp-resugar-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text), and
   [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field):
   the transforms. The second also holds the split of a type-level cell that the path and list
   resugarings read (`spine.rs`).
-- [`emitter/edit/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/edit/text.rs):
+- [`cargo-cgp-rustc-diag/src/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-diag/src/text.rs):
   the caller, which applies the transforms to a `DiagInner`.
-- [`emitter/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/emitter/crate_facts.rs):
+- [`cargo-cgp-emitter/src/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/crate_facts.rs):
   whether the crate uses CGP, and its ambiguous names, each asked of the compiler until it answers.
