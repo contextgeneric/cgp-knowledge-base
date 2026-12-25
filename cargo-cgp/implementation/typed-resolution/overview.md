@@ -268,7 +268,9 @@ directories pin the resolver:
 Each stage's modules import only the layers below them, in the order `resolve/mod.rs` states:
 
 - [`resolve/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchors.rs):
-  the ordered anchor list, with each anchor's gate and what its resolution means.
+  what an anchor is, and how a list of anchors is tried.
+- [`resolve/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchor_list.rs):
+  the ordered anchor list, which `RustcCx` wires.
 - [`resolve/anchor/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/anchor):
   the eight span-matching anchors, and the seed they share.
 - [`resolve/call_site/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/call_site):

@@ -139,10 +139,12 @@ Inside `resolve`, a module imports only modules earlier in this order:
 4. `classify`: the order in which [the cases](causes/README.md#the-order-of-the-cases) of the
    [domains](#the-domain-crates) are asked, and what the domains' decisions ask of the compiler.
 5. `walk`: the descent to the leaves, and the readers of what it alone asks of the compiler.
-6. `call_site`: the anchors that re-read a failing call.
-7. `anchor`: the span-matching anchors.
-8. `overflow`: the `E0275` analysis.
-9. `anchors`: the ordered list of anchors `resolve` tries.
+6. `anchors`: what an anchor reads and states, and how a list of anchors is tried.
+7. `call_site`: the anchors that re-read a failing call.
+8. `anchor`: the span-matching anchors.
+9. `overflow`: the `E0275` analysis.
+10. `anchor_list`: the anchors in
+    [their order](typed-resolution/anchors.md#the-order-of-the-anchors), wired on `RustcCx`.
 
 The readers in `detect` import the `query` layer and one another, never the rest of the resolver, so
 none of them can depend on the walk. No test in the repository enforces these orders, so a reviewer
@@ -322,7 +324,8 @@ such as which name a type-level string spells. A decision asks for it through a 
 links no compiler and a test can answer it from plain values. `RustcCx` wires the abstract types to
 the compiler's own, and each component to a provider that reads the compiler. Such a provider takes
 the handle through `HasTcx`, which any context with a `tcx` field has, so it does not name
-`RustcCx`.
+`RustcCx`. The anchors, the functions that start the walk, and the walk of an overflow are written
+over their context in the same way.
 
 A question that only one domain asks has its component in that domain's crate, and one that [the
 walk](typed-resolution/walk.md#what-the-walk-asks-the-compiler) alone asks is in `cargo-cgp-walk`.
@@ -400,7 +403,7 @@ The crates are listed above, and these are the entry points into the flow:
   the queue of the analysis's diagnostics and the code that transforms it.
 - [`crates/cargo-cgp-driver/src/emitter/flush/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/emitter/flush):
   the flush.
-- [`crates/cargo-cgp-driver/src/resolve/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchors.rs):
+- [`crates/cargo-cgp-driver/src/resolve/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchor_list.rs):
   the anchor list.
 - [`crates/cargo-cgp-driver/src/resolve/ctx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/ctx.rs):
   `RustcCx`.

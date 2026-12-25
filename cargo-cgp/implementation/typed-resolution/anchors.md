@@ -33,6 +33,13 @@ gate takes any candidate:
 | By blanket trait | A blanket trait required as a bound elsewhere | `E0277` only |
 | Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | `E0277` only |
 
+**The order is a type-level list, `Anchors`, which `GatedAnchors` tries on the compiler's context.**
+Each anchor is a provider of `AnchorResolver`, beside a rule that gives its gate, and whether its
+resolution plans as [a use-site failure](output.md#emitting-the-transformed-diagnostic) whatever its
+rustc code. The five anchors at a call plan so, and the forwarding entry, which fails as the
+consumer that it wires. The list passes over an anchor whose gate is shut, and over one that
+resolves nothing.
+
 The check, impl, and wrapper anchors come first because each recovers a more exact obligation than
 re-reading the call. The call-site anchor comes next, ahead of the two use-site anchors, because a
 call names the obligation its expression needs. [The use-site anchors](#the-use-site-anchors) guess
@@ -44,10 +51,10 @@ a transitive trait.
 
 **A `check_components!` entry is matched by span, so its own text is never read.** The entry expands
 to `impl __CheckRectangle<AreaCalculatorComponent, ()> for Rectangle {}`, and the macro re-spans the
-impl's `Self` type onto the entry the user wrote. So `resolve_check_failure` picks the check impl
-whose `Self` span equals the caret. It reads the impl's `CanUseComponent<Marker, Params>` assertion
-only to learn which component the entry names, then maps the marker to its consumer trait and walks
-that obligation.
+impl's `Self` type onto the entry the user wrote. So the anchor picks the check impl whose `Self`
+span equals the caret. It reads the impl's `CanUseComponent<Marker, Params>` assertion only to learn
+which component the entry names, then maps the marker to its consumer trait and walks that
+obligation.
 
 **The `Params` slot is ungrouped by the consumer's own generics, never by the slot's shape.** The
 slot holds parameters as all-types data: none as `()`, one bare, several as a tuple, and a lifetime
@@ -94,7 +101,7 @@ impl CanCalculateAreaChecked<Rectangle> for App {
 ```
 
 The caret lands on this impl, never on `App`'s definition, so a use-site anchor cannot find the
-context. `resolve_impl_site` takes the impl's `Self` as the context and walks each unmet supertrait
+context. The impl-site anchor takes the impl's `Self` as the context and walks each unmet supertrait
 that is a CGP consumer or a [blanket trait](recognizers.md#blanket-traits), with its concrete
 parameter intact. A plain supertrait such as `Send` is left alone. This also reshapes the idiom for
 asserting that a `#[cgp_fn]` trait holds, `pub trait CheckFormatName: FormatName {}` with
@@ -134,10 +141,10 @@ These limits keep the anchor to impls that it can explain:
 **A wrapper on a foreign type descends to the context.** In
 `tests/ui/checks/check-trait-failure/duplication/foreign_wrapper_chain.rs`,
 `impl CanAddAppRoutes for Box<App>` reaches `App: CanHandleApi<GreetApi>` through
-`Box<App>: CanAddRoute<App, GreetApi>`, so `App` appears only as a type argument.
-`resolve_wrapper_chain` descends the impl's unmet supertrait through each impl's `where` clauses
-until one lands on a CGP consumer on a context, and every ordinary hop becomes a node, outermost
-first (`tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_route_hops.rs`). A descent into
+`Box<App>: CanAddRoute<App, GreetApi>`, so `App` appears only as a type argument. The wrapper-chain
+anchor descends the impl's unmet supertrait through each impl's `where` clauses until one lands on a
+CGP consumer on a context, and every ordinary hop becomes a node, outermost first
+(`tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_route_hops.rs`). A descent into
 unrelated clauses contributes nothing, since only a CGP consumer is reported, and
 `MAX_WRAPPER_DEPTH` bounds it.
 
@@ -169,11 +176,11 @@ anchors keep the failures that the typer cannot read, such as a call on a field 
 
 **By wired component, the context comes from the diagnostic's spans.** CGP wiring is lazy, so a
 broken dependency often surfaces at a call, as an `E0599` with no check impl behind it. rustc's
-"method not found for this struct" span lands on the context's definition, so `resolve_use_site`
-takes each local struct or enum a span lands in, re-checks every component it wires, and keeps those
-that fail. The anchor is not limited to method calls: any failure whose spans land on the definition
-reaches it, which is how a call on a field access resolves. A span on a generic context's definition
-gives `App<T>`, whose seed declines.
+"method not found for this struct" span lands on the context's definition, so this anchor takes each
+local struct or enum a span lands in, re-checks every component it wires, and keeps those that fail.
+The anchor is not limited to method calls: any failure whose spans land on the definition reaches
+it, which is how a call on a field access resolves. A span on a generic context's definition gives
+`App<T>`, whose seed declines.
 
 Three corners matter here:
 
@@ -195,10 +202,10 @@ Three corners matter here:
 
 **By consumer trait, the anchor reaches a namespace-joined context.** A join gives the context only
 a blanket `DelegateComponent<__Key__>`, so the previous anchor finds no target. An `E0599` note such
-as `` `CanGreet` defines an item `greet` `` puts a span on the trait, so `resolve_use_site_consumer`
-seeds `Ctx: CanGreet` directly. The solver then resolves the delegate through the namespace when the
-walk normalizes it (`tests/ui/hidden/unsatisfied-dependency/namespace_join_use_site.rs`). It takes
-only a local consumer whose one generic is `Self`, since a use site does not carry a component's
+as `` `CanGreet` defines an item `greet` `` puts a span on the trait, so this anchor seeds
+`Ctx: CanGreet` directly. The solver then resolves the delegate through the namespace when the walk
+normalizes it (`tests/ui/hidden/unsatisfied-dependency/namespace_join_use_site.rs`). It takes only a
+local consumer whose one generic is `Self`, since a use site does not carry a component's
 parameters. It also reaches a supertrait bound in a trait definition
 (`tests/ui/checks/check-trait-failure/use-type/`).
 
@@ -228,9 +235,9 @@ definitions a note or help points at, such as the builder's target, come after t
 A `Key -> Table` entry lowers to
 `impl DelegateComponent<Key> for Context where Table: DelegateComponent<Key>`, with the bound
 spanned onto the entry's `->`. So when the table lacks the key, the compiler reports that bound
-before any check or call uses the entry. `resolve_forwarding_entry` finds the local entry whose
-forwarding bound lies inside the caret, and seeds the consumer obligation it wires. The walk then
-ends at the table's missing entry, as a check of the component does
+before any check or call uses the entry. This anchor finds the local entry whose forwarding bound
+lies inside the caret, and seeds the consumer obligation it wires. The walk then ends at the table's
+missing entry, as a check of the component does
 (`tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs`). A later
 report of the same failure de-duplicates against it.
 
@@ -253,14 +260,18 @@ The fixtures cited here are under
 
 - [The resolver's fixture directories](overview.md#tests), which pin the anchors.
 - [`tests/driver/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/anchors.rs):
-  the list's order and gates, and the data-call entry's acceptance.
+  the list's order and gates, which anchors read a call, and what the data-call anchor accepts.
+- [`tests/driver/gated_anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/gated_anchors.rs):
+  how a list is tried, on anchors of the test's own.
 - [`cargo-cgp-signals/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals/tests):
   which component a message names.
 
 ## Source
 
 - [`resolve/anchors.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchors.rs):
-  what the anchors read from a diagnostic, and the ordered list.
+  what an anchor reads from a diagnostic, its rule, and how a list of anchors is tried.
+- [`resolve/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/resolve/anchor_list.rs):
+  the ordered list, with its wiring.
 - [`resolve/anchor/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/resolve/anchor):
   one file per anchor, except `use_site_consumer.rs`, which holds the by-consumer anchor and the
   by-blanket-trait one, with `seed.rs` building the obligations and `spans.rs` finding the items a
