@@ -135,7 +135,8 @@ These limits keep the anchor to impls that it can explain:
   type that carries its own wiring (`is_context_adt`,
   `tests/ui/hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs`).
 - **An impl on a context can fall to the wrapper-chain anchor,** when only a further impl leads from
-  its supertrait to the CGP trait. The class sentence then names the context plainly.
+  its supertrait to the CGP trait. The class sentence, which leads when the causes are of several
+  kinds, then names the context plainly.
 - **A provider-trait impl is skipped,** because its only supertrait is `IsProviderFor`. Routing
   through it would print `__Context__` in the tree.
 - **A check impl is skipped,** because it is the check anchor's, and heading a tree with it would

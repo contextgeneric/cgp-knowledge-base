@@ -50,18 +50,23 @@ cases that are easy to get wrong. New argument handling should arrive with a tes
 - **`with_subject`** does so for a test about one type, which the source names `Subject`. The check
   gets that type beside the `TyCtxt`, and `trait_named` and `bound_on` find a trait by its name and
   build a bound on it.
-- **`with_expanded_tcx`** compiles up to the end of name resolution, for code that asks about a name
-  that does not resolve.
+- **`with_resolved_tcx`** compiles up to the end of name resolution, for code that reads a program
+  with a type error, such as a failing call.
+- **`with_expanded_tcx`** compiles as far, for code that asks about a name that does not resolve.
+- **`place_of`** finds the place of a text in a program, for code that reads a caret.
 
-**A source of either compilation can use `cgp`,** which the crate has cargo build. It passes the
-`.rmeta` of each library on to the compiler, because the `.rlib` beside it holds only a stub of the
-metadata. The build takes `--frozen`, so a test neither uses the network nor changes `Cargo.lock`.
+**A source of any of these compilations can use `cgp`,** which the crate has cargo build. It passes
+the `.rmeta` of each library on to the compiler, because the `.rlib` beside it holds only a stub of
+the metadata. The build takes `--frozen`, so a test neither uses the network nor changes
+`Cargo.lock`.
 
 **The check of `with_tcx` runs once the analysis has ended without an error, so its source must
-compile.** The call panics for any other source, since a test whose check never ran would pass. A
-mistake that the tool reports therefore needs a UI fixture, and a reader's test takes a program
-without one. The check of `with_expanded_tcx` runs beside the errors of name resolution, which the
-compiler prints, and only a source that does not expand makes that call panic.
+compile.** The call panics for any other source, since a test whose check never ran would pass. The
+check of `with_resolved_tcx` runs before type checking, so its source can hold a mistake that the
+tool reports, and the call panics when a name does not resolve. Neither runs the tool on a mistake,
+so the report itself needs a UI fixture. The check of `with_expanded_tcx` runs beside the errors of
+name resolution, which the compiler prints, and only a source that does not expand makes that call
+panic.
 
 **The compilations of one process run one at a time,** since the compiler and the emitter's queue
 keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
@@ -95,13 +100,15 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   that holds the compiler handle, with the providers that the crate's tests need. A test there can
   run a domain's decision over the compiler too, as `routes.rs` of `cargo-cgp-rustc-wiring` does.
   The context of an anchor's test gives the walk by hand, so a test sees from which requirement the
-  walk would start. The programs of these tests need not type-check, since `with_expanded_tcx`
+  walk would start. The programs of these tests need not type-check, since `with_resolved_tcx`
   builds them.
 - [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
   `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
   the thread-safe mode, that it does not run on a source with an error, and that such a source and a
   failed check each fail the test. `with_expanded_tcx`: that a check runs beside a name that does
-  not resolve, and that a source with a syntax error fails the test.
+  not resolve, and that a source with a syntax error fails the test. `with_resolved_tcx`: that a
+  check runs beside a type error, and that an unknown name fails the test. `place_of`: that a place
+  holds its text, and that a text that stands twice fails the test.
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
   each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
@@ -135,4 +142,5 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 ## Source
 
 - [`cargo-cgp-rustc-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing):
-  `with_source`, `with_tcx`, `with_subject`, and `with_expanded_tcx`.
+  `with_source`, `with_tcx`, `with_subject`, `with_resolved_tcx`, `with_expanded_tcx`, and
+  `place_of`.
