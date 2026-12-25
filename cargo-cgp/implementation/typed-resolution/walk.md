@@ -253,8 +253,8 @@ context](../architecture.md#the-compilers-context), and pass its types on withou
 question that another decision asks too, such as whether a requirement holds, is a component of
 `cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-walk`:
 
-- which traits are CGP's own machinery: a look-up in a table, a check of a provider, an access to a
-  field, and the provider that looks an entry up along a path,
+- which traits are CGP's own machinery: a look-up in a table, a check of a provider, and an access
+  to a field,
 - when two nodes are the same one, and by which key a result is kept,
 - whether an obligation holds a type that the call leaves open, or a `{type error}`,
 - whether a type can be a context,
