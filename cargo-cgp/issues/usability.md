@@ -545,8 +545,8 @@ reading of the compiler's state the tool does not have:
   `.raise_error()`, whose help would lose the message. For a concrete context, a `[CGP-E082]` speaks
   of an abstract `Error` that is a concrete type. For functions that one macro writes twice, each
   error names the first one's source. The type of an error that borrows from an argument is written
-  as `Misread<'_>`, which does not compile in any of the helps, and a bound over every lifetime does
-  not count as declaring it
+  as `Misread<'_>`, whose `'_` does not compile in any of the helps, and a bound over every lifetime
+  does not count as declaring it
   (`tests/ui/uncataloged/handle-error-bodies/foreign_error_with_lifetime.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn.rs`,

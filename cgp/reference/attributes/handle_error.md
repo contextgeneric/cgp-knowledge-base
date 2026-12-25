@@ -327,6 +327,13 @@ so `.raise_error::<LocalError>()` with a body-local `LocalError` fails with ``E0
 error catalog describes the diagnostic as an
 [out-of-scope generated name](../../errors/lowering/out-of-scope-generated-name.md#a-turbofish-type-declared-in-a-handle_error-body).
 
+**A source type cannot hold an elided lifetime.** The attribute's list and a turbofish both become
+bounds on the impl, where a `'_` fails with ``E0637 `'_` cannot be used here``. In a `#[cgp_fn]`
+function, declare the lifetime and name it, as `pub fn ask<'a>(&self, raw: &'a str)` with
+`.raise_error::<Misread<'a>>()`. A lifetime that a method of a `#[cgp_impl]` block declares is not
+in scope on the impl, and fails with `E0261`. There, bound the source over every lifetime, as
+`#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`, and call `.raise_error()` without a type.
+
 **Every method call with a magic method's name is rewritten.** The rewrite recognizes a magic method
 by its name alone, so a type's own method named `wrap_error`, called with method syntax, becomes the
 error-handling `match`, and fails to type-check, as `Wrapper.wrap_error("detail")` does with

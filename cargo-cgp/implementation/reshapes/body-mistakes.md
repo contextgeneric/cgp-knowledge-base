@@ -51,9 +51,10 @@ These points need care:
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`), and so does
   a log field whose type is an associated type of a concrete one
   (`tests/ui/uncataloged/log-fields/log_field_projected_values.rs`).
-- **No help fits an error that borrows from an argument.** Each writes the type as `Misread<'_>`,
-  which compiles neither at the call nor in the attribute. Such an error takes a bound over every
-  lifetime and a `.raise_error()` without a type
+- **The help for an error that borrows from an argument does not compile as it stands.** It writes
+  the type as `Misread<'_>`, and the `'_` is rejected at the call and in the attribute. The reader
+  has to name a lifetime there, or [bound the source over every
+  lifetime](../../../cgp/reference/attributes/handle_error.md#known-issues)
   (`tests/ui/uncataloged/handle-error-bodies/foreign_error_with_lifetime.rs`).
 - **CGP's traits are known by their crate.** A program's own `HasErrorType` or `CanRaiseError` keeps
   rustc's errors (`tests/ui/pass-through/error_traits_of_the_programs_own.rs`).

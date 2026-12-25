@@ -732,9 +732,8 @@ for `CGP-E060`.
 - **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``. When the impl
   itself states no raise bound for the source, the help writes `.raise_error::<Source>()?`, since an
   untyped call fails next where nothing else declares the source. The help names the attribute, so
-  it holds whether or not the body carries it. It does not hold for an error that borrows from an
-  argument, whose type it writes with a `'_` that [does not compile
-  there](implementation/reshapes/body-mistakes.md).
+  it holds whether or not the body carries it. For an error that borrows from an argument, it writes
+  the type with a `'_`, which [has to be replaced](implementation/reshapes/body-mistakes.md).
 - **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
 
 ### `CGP-E081`: untyped raise without a declared source
@@ -752,7 +751,7 @@ for `CGP-E060`.
   the same shape keeps rustc's error.
 - **Fix:** list the source in the attribute, as `#[handle_error(<Source>)]`, or name it at the call,
   as `.raise_error::<Source>()`, with the receiver's error type when the expression typer reads it
-  and `E` otherwise. As for `CGP-E080`, neither fits an error that borrows from an argument.
+  and `E` otherwise. As for `CGP-E080`, a `'_` in the type has to be replaced.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
 ### `CGP-E082`: `.wrap_error()` on a foreign error
@@ -767,8 +766,7 @@ for `CGP-E060`.
   `Result` already holding the abstract `Error` keeps rustc's error, since its `E0308` is another
   mismatch.
 - **Fix:** raise and wrap the error in one call: replace `.wrap_error(…)` with
-  `.raise_and_wrap_error::<Source>(…)`. As for `CGP-E080`, that does not fit an error that borrows
-  from an argument.
+  `.raise_and_wrap_error::<Source>(…)`. As for `CGP-E080`, a `'_` in the type has to be replaced.
 - **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
 
 ### `CGP-E083`: log field that is not a `LogValue`
