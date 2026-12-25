@@ -317,8 +317,9 @@ for `CGP-E060`.
   itself.
 - **From:** an `E0119` between two local impls of the trait, one of them bounded by the trait's
   dispatch walk, as the macro's blanket impl is, and the other for a struct, an enum, or a union. An
-  impl for another kind of type, an impl of another crate's trait, and a conflict between two impls
-  the program wrote keep rustc's error.
+  impl for another kind of type or for an enum behind an associated type, an impl of another crate's
+  trait or of a trait without a method, and a conflict between two impls the program wrote keep
+  rustc's error.
 - **Note:** for `Nil` or a foreign type,
   `` `<Type>` belongs to another crate, which may make it an extensible type in a later version ``;
   for the enum,

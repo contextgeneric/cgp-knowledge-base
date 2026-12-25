@@ -13,11 +13,15 @@ In every case, rustc names neither the macro nor a fix.
 **Both impls are named by `DefId`.** The stage runs after the duplicate-key and orphan stages. Those
 stages decline the conflict, since neither impl is a wiring entry or a namespace registration. The
 detector, `classify_auto_dispatch_overlap`, takes the two local impls whose spans the carets cover.
-One must be bounded by a dispatch walk, as the macro's blanket impl is. A program's own impl does
-not name the walk's reserved trait. The macro's name does not matter, so a renamed import changes
+One must be bounded by a dispatch walk, as the macro's blanket impl is. A program's own impl has no
+use for the walk's reserved trait. The macro's name does not matter, so a renamed import changes
 nothing (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs`). The
 detector does not depend on which impl comes first in source order
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`). Two impls the program
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`). The macro writes a walk
+for each method, so the blanket impl of a trait without a method has no such bound, and rustc's
+error stays (`tests/ui/wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs`). It also
+stays when the program's own impl names the walk
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`). Two impls the program
 wrote, such as its own blanket impl over `HasFields` beside an impl for an extensible enum, keep
 rustc's error (`tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs`).
 
@@ -34,11 +38,16 @@ in this order:
 
 Each help also offers `#[derive_dispatch]`, whose context can wire a provider for any payload. An
 impl whose `Self` is another kind of type, such as a number, a reference, or a tuple, keeps rustc's
-error (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`). The detector
-needs exactly two local impls at the carets. So an impl of another crate's trait keeps rustc's error
+error (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`). The type is
+read as the impl writes it, so an associated type that is the enum keeps it too
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs`). The detector needs
+exactly two local impls at the carets. So an impl of another crate's trait keeps rustc's error
 (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`), and so do several
 impls that one macro call writes
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`).
+(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`). A provider impl for
+`UseDispatch` beside the one that `#[derive_dispatch]` writes keeps it as well, since
+`#[cgp_component]` puts more impls at that place
+(`tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
 
 ## Tests
 
