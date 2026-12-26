@@ -203,6 +203,9 @@ neither shape terminates at any depth, so no limit is high enough.
 - [`wiring/wiring-cycle/same_named_component_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/same_named_component_cycle.rs):
   a cycle found by a check, in a component that shares its name with another one; the headline and
   the `help:` name both of its traits with their module.
+- [`wiring/wiring-cycle/same_named_component_growing_lookup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/same_named_component_growing_lookup.rs):
+  a growing lookup in such a component; the `[CGP-E021]` names the larger requirement with its
+  module too.
 - [`wiring/wiring-cycle/use_context_cycle_check_and_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_check_and_call.rs):
   the same wiring reached by a check and a call; the compiler reports both overflows, and the tool
   prints one `[CGP-E020]` at the check entry, dropping the call's as a repeat of the same mistake.

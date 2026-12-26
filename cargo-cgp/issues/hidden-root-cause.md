@@ -7,7 +7,7 @@ that no downstream processing could recover it. The test is *sufficiency*, not r
 
 ## Open cases
 
-These fixtures have `hidden` quality, because the output lacks their cause. Three keep rustc's
+These fixtures have `hidden` quality, because the output lacks their cause. These keep rustc's
 error:
 
 - **A `#[cgp_fn]` trait required by a struct's bound:** building `Holder(app)` for a
@@ -19,6 +19,11 @@ error:
   `Person(String::new()).greet()` keeps rustc's "no method named `greet`" `E0599`, which names
   neither the field nor the trait's bound
   (`tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs`).
+- **A consumer method called where the provider trait is not in scope:** a module that imports
+  `CanGreet` and not `Greeter` gets rustc's "no method named `greet`" `E0599`, which no anchor for a
+  consumer call reads. The error names the unmet `IsProviderFor` bound and not the missing field. A
+  check of the wiring names the field
+  (`tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`).
 
 Two are `#[cgp_auto_dispatch]` calls:
 

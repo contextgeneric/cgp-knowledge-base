@@ -170,6 +170,11 @@ variable made in one panics another. These rules keep the contexts apart in the
 - **Each predicate crosses clean.** A matched impl's predicates are instantiated and normalized, and
   their regions are erased, before a fresh context checks them. The erasure is required and not only
   tidying.
+- **So does a type that is normalized apart.** `resolve_fixed_projections` asks for an associated
+  type in a context of its own while the match is still open. It erases the lifetimes first, since
+  the bound of an unknown provider can hold a variable of the match, as the lifetime of a
+  component's key
+  (`tests/ui/checks/check-trait-failure/missing-wiring/component_key_with_lifetime.rs`).
 - **A leftover inference variable becomes a rigid placeholder.** A parameter that the match left
   open would otherwise cross as a variable. The walk then drops a leaf that depends on such a
   placeholder.

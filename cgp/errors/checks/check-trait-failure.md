@@ -727,6 +727,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/missing-wiring/component_key_with_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/component_key_with_parameter.rs):
   a component whose key takes a parameter, needed for two types and not wired; `[CGP-E113]` names
   each key with its argument.
+- [`checks/check-trait-failure/missing-wiring/component_key_with_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/component_key_with_lifetime.rs):
+  the same for a key that takes a lifetime; `[CGP-E113]` has no help, since the lifetime is erased.
 - [`checks/check-trait-failure/missing-wiring/same_named_component_wired_instead.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/same_named_component_wired_instead.rs):
   a context that wires `imperial::MeasurerComponent` where the check needs
   `metric::MeasurerComponent`; `[CGP-E113]` names the missing one with its module.
@@ -775,6 +777,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/providers/provider_of_same_named_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_of_same_named_component.rs):
   a provider of `imperial::Measurer` wired under `metric::MeasurerComponent`; `[CGP-E115]` and its
   help tell the two provider traits apart by their modules.
+- [`checks/check-trait-failure/providers/same_named_component_provider_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/same_named_component_provider_check.rs):
+  a provider check of a component that shares its name with another one, with two causes; the
+  `[CGP-E002]` headline names the provider trait with its module.
 - [`checks/check-trait-failure/providers/same_named_component_other_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/same_named_component_other_argument.rs):
   a provider for another argument of a component that shares its name with a second one;
   `[CGP-E127]` names the provider trait with its module.

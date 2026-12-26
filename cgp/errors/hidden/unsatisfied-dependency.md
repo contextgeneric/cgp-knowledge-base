@@ -200,6 +200,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs):
   the same beside another trait of the consumer's name; `[CGP-E129]` and its help name the bound
   with its module.
+- [`hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs):
+  a consumer method called where only the consumer trait is imported; rustc's "no method named"
+  `E0599` stays, and never names the missing field (`hidden`).
 - [`hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs):
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
 - [`hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs):
