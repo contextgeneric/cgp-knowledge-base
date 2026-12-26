@@ -81,6 +81,9 @@ cargo test -q -p cargo-cgp-ui-tests --test ui -- --list      # every fixture, it
 cargo test -q -p cargo-cgp-ui-tests --test ui -- --print foo # raw output of each pass, with its status
 ```
 
+Set `CARGO_INCREMENTAL=0` for a run of the whole suite and for every bless, since [the snapshots are
+made with it](harness.md#toolchain-and-determinism).
+
 A mismatch prints a line diff for each failed pass. A missing snapshot is a mismatch and not an
 empty snapshot, so a deleted one cannot pass unnoticed. Results print as each fixture finishes, so
 their order varies.
