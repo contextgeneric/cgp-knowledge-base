@@ -229,6 +229,12 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   the same through two more enums, one of them generic; the payload at the end is named.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_enum_with_own_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_enum_with_own_impl.rs):
   the same mismatch on a payload that is an enum with an impl of its own, which is named.
+- [`hidden/unsatisfied-dependency/auto_dispatch_nested_enum_inner_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_inner_type_mismatch.rs):
+  a payload that is a dispatched enum itself, whose own payloads give different types; the tree goes
+  through both dispatches to the mismatch in the inner enum.
+- [`hidden/unsatisfied-dependency/auto_dispatch_first_payload_missing_impl_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_first_payload_missing_impl_associated_type.rs):
+  a trait with an associated type that the first variant's payload lacks; the bound on the macro's
+  hidden helper stands as a second cause beside `[CGP-E130]` (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs):
   a payload that is a dispatched enum itself, one of whose payloads lacks the trait; the tree goes
   through both dispatches to the `[CGP-E130]` payload of the inner enum.

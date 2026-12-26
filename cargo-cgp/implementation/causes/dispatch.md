@@ -65,7 +65,8 @@ that fails directly below a dispatch walk's step, and the kind of dispatch decid
 The provider `SearchDispatchedOwner` in `cargo-cgp-dispatch` decides the case, and `wired_owner`
 follows the search, which ends after eight impls. The [decision on the mismatch](bounds.md#leaves)
 asks for the result through `CanFindDispatchedOwner`. A failed search keeps `UseContext` without a
-`help`. Any other trait's type comes from the enum, such as a payload's `HasErrorType` under
+`help`, as for a payload that is wired to `UseDispatch` itself
+(`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`). Any other trait's type comes from the enum, such as a payload's `HasErrorType` under
 receiver dispatch, so it gets no dispatch `help`
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs`).
 

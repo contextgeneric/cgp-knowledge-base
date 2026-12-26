@@ -437,6 +437,15 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs`). The
   attribute's [known issues](../../cgp/reference/attributes/derive_dyn.md#known-issues) record the
   limit.
+- **A first payload without a dispatched trait that has an associated type:** the macro takes the
+  type through a hidden helper trait, which the enum then lacks too. The output names the payload,
+  and beside it the bound on `__CgpDispatchType__HasUnit__Unit` as a second root cause, so the
+  headline states neither
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_first_payload_missing_impl_associated_type.rs`).
+- **A payload that is wired to `UseDispatch` like the enum that holds it:** where it gives an
+  associated type another type, the message names `UseContext`, and no `help` follows. The provider
+  of the inner enum's first variant gives the type, and nothing names it
+  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
 - **An empty enum dispatched for a trait with an associated type:** the tree ends at the hidden
   helper's bound on the empty variant list,
   `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
