@@ -526,7 +526,8 @@ One further case is a defect rather than a deliberate deferral:
   "cannot find type `Amount`" on a bound it never wrote; import the alias beside the trait, or name
   the trait by a path whose prefix reaches it.
 - **A pattern inside a macro body,** such as `matches!(o, Outcome::Done(_))`, keeps the bare alias
-  and fails with `E0284`; write `Outcome::<Self>::Done(_)` there.
+  and fails with `E0284`; write `Outcome::<Self>::Done(_)` there. The catalog's [module type
+  parameter mismatch](../../errors/lowering/module-type-parameters.md) shows the error.
 - **A tuple pattern with a `..` before another element,** as `Pair(.., b)`, stays as written and
   fails with `E0532`, since the struct's arity is in the module.
 

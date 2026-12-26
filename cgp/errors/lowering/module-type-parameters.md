@@ -1,11 +1,12 @@
 # Module type parameter mismatch
 
 A [`#[cgp_module]`](../../reference/macros/cgp_module.md) type's generated parameters do not match
-its body or the arguments an open import passes, so the compiler rejects the generated items. A
-parameter the body leaves unused fails with `E0392` or `E0091`, a borrowed abstract type without
-its outlives bound with `E0309`, a private type that names `Self` in a signature without
-`where Self: Sized` with `E0277`, and an open import whose pin gives the alias the wrong arguments
-with `E0107`.
+its body, the arguments an open import passes, or a place that uses the type, so the compiler
+rejects the generated items or the use. A parameter the body leaves unused fails with `E0392` or
+`E0091`, a borrowed abstract type without its outlives bound with `E0309`, a private type that names
+`Self` in a signature without `where Self: Sized` with `E0277`, and an open import whose pin gives
+the alias the wrong arguments with `E0107`. A body that uses a module type without opening it fails
+with `E0308`, and one that names the type without its context with `E0284`.
 
 ## What triggers it
 
@@ -16,7 +17,8 @@ reaches, and every `#[generics]` parameter, lifetimes first, as
 [open import](../../reference/attributes/use_type.md#open-imports) pins the module's associated
 type to that alias, with arguments it takes from the trait path and the open name. The macro adds
 no field, no bound, and no check that the parameters fit the body, so the compiler checks the
-generated items and reports each mismatch on them, in one of these shapes.
+generated items and reports each mismatch on them. The last two shapes below are mistakes at a place
+that uses a module type, and the compiler reports them there.
 
 **A module parameter the type leaves unused.** In a module with `#[generics]`, every type takes
 every module generic and the context, whatever its body mentions:
@@ -104,9 +106,44 @@ pub fn value_of(&self, tagged: Tagged<u32>) -> u32 {
 }
 ```
 
+**A module type that is not open.** Outside the module, a type is opaque unless `#[use_type]` opens
+it, also when it is the field of a type that is open. In a module with a `Label` and a `Shape` that
+holds one, a function that opens `Shape` alone cannot pass its `label` on:
+
+```rust
+#[cgp_fn]
+#[uses(IsBlank)]
+#[use_type(HasShapeTypes.{open Shape})] // needs `open Label` too
+pub fn is_blank_shape(&self, shape: Shape) -> bool {
+    self.is_blank(shape.label)
+}
+```
+
+The field has the hidden type `__Label<…>`, and `is_blank` takes `<Self as HasShapeTypes>::Label`.
+Without the pin of an open import, the compiler does not take the two as one type, so the call fails
+with `E0308`. A plain import of `Label` leaves it just as opaque: a function that takes a `Label`
+and puts it into a `Shape` fails the same way, with the two types the other way round.
+
+**A module type without its context.** The alias `Amount<Context>` stands for
+`__Amount<<Context as HasQuantityType>::Quantity>`, and many contexts can have one `Quantity`. The
+compiler therefore cannot infer `Context` from the hidden type, also where the signature names it,
+and a bare name in an expression or a pattern fails with `E0284`:
+
+```rust
+pub fn double(amount: &Amount<App>) -> Amount<App> {
+    let doubled = Amount { quantity: amount.quantity * 2 }; // `Amount::<App> { .. }`
+    doubled
+}
+```
+
+`#[use_type]` writes the context into each name of an open type, and `#[cgp_module]` does so for the
+module's own types. Neither reads the tokens of another macro's call, so a variant inside `matches!`
+or `vec!` keeps its bare name and fails too, although the type is open.
+
 The macro leaves these to the compiler by design: the user places each unused parameter in a
 `PhantomData` and writes the outlives bound and `where Self: Sized`, and `#[use_type]` cannot see
-the module's items when it pins an open import. Each is an acceptable failure. The omitted default
+the module's items when it pins an open import. Nor does it see which types a body needs open. Each
+is an acceptable failure. The omitted default
 is also one of the open import's
 [known issues](../../reference/attributes/use_type.md#known-issues), which explain the alias's
 missing default.
@@ -147,6 +184,15 @@ reports the mismatch as its primary error, without a note chain through CGP's tr
   ``the trait bound `u32: DelegateComponent<CurrencyTypeProviderComponent>` is not satisfied``
   and its `IsProviderFor` counterpart, each "required for `u32` to implement
   `CurrencyTypeProvider<u32>`".
+- **Type that is not open:** [`E0308`](../error_codes/e0308.md) "mismatched types", with the caret
+  on the value and a note that sets the associated type
+  `<__Context__ as shape_types::HasShapeTypes>::Label` against the hidden
+  `__Label<<__Context__ as HasNameType>::Name>`. A `help:` proposes to constrain the associated type
+  to the hidden one. In a `#[cgp_impl]`, that is an edit after the attribute, where no bound can go.
+- **Missing context:** [`E0284`](../error_codes/e0284.md) "type annotations needed", with the caret
+  on the bare name and the label "cannot infer type for type parameter `Context` declared on the
+  type alias `Amount`". A note adds "cannot satisfy `<_ as HasQuantityType>::Quantity == u64`".
+  Inside the call of another macro, the caret stands on the name in the call.
 
 The nightly that `cargo-cgp` pins prints two of these differently, as its `.rust.stderr` snapshots
 show: the `E0309` lacks the note on the field, and for the omitted default it repeats the pin's
@@ -161,16 +207,20 @@ parameters and types the user did not write: the alias's `Context` and `T`, and 
 `'a`, with stable's note on the borrowing field. The unsized context's note names the type and its
 hidden item, and its first `help:` writes the fix on the function. An open import's caret sits on
 the opened name, and for an omitted default the note's parameter list names the trait argument the
-import left out. The `E0277` errors after an omitted default are a consequence of the misplaced
-argument, not a second mistake.
+import left out. For a type that is not open, both sides of the note stand for one module type, and
+the missing import is named nowhere. For a missing context, the caret is at the place of the fix,
+and the label names a parameter `Context` that the program did not write. The `E0277` errors after
+an omitted default are a consequence of the misplaced argument, not a second mistake.
 
 ## How cargo-cgp presents it
 
 `cargo-cgp` passes every shape through without a `[CGP-Exxx]` code. Seven fixtures record
-`acceptable` quality. The tool drops rustc's `where` suggestion from the `E0309`, which names a
-place the user cannot write, and keeps both of the unsized context's suggestions, the `?Sized`
-relaxation included. For the omitted default, the tool prints the pin's `E0107` first and once, then
-the signature's, and keeps the `E0277`; that fixture records `usability` quality.
+`acceptable` quality. Those on a type that is not open, or that lacks its context, record
+`usability` quality, because the output does not say which import or argument is missing. The tool
+drops rustc's `where` suggestion from the `E0309`, which names a place the user cannot write, and
+keeps both of the unsized context's suggestions, the `?Sized` relaxation included. For the omitted
+default, the tool prints the pin's `E0107` first and once, then the signature's, and keeps the
+`E0277`; that fixture records `usability` quality.
 
 ## Resolving it
 
@@ -182,13 +232,21 @@ Match the type's body, or the import, to the parameters the macro generates:
   the context and every module generic in its body. A type that should not take every module
   generic belongs in a module of its own.
 - **Outlives bound:** state the bound on the module, as `#[uses(HasCurrencyType<Currency: 'a>)]` or
-  `#[extend_where(Currency: 'a)]`, as [`#[generics]`](../../reference/attributes/generics.md#outlives-bounds)
-  describes, and ignore rustc's suggestion. A consumer that opens such a type states its own bound.
+  `#[extend_where(Currency: 'a)]`, as
+  [`#[generics]`](../../reference/attributes/generics.md#outlives-bounds) describes, and ignore
+  rustc's suggestion. A consumer that opens such a type states its own bound.
 - **Unsized context:** write `where Self: Sized` on each function whose signature names the type,
   and ignore the `?Sized` suggestion.
 - **Open import:** name a type without abstract types directly, through a plain import; write the
   trait's argument that a default would fill, as `Tags<u8>.{open Tagged<u32>}`; and drop a lifetime
   argument, or give the associated type and its alias the lifetime.
+- **Type that is not open:** add the type to the open import, as
+  `HasShapeTypes.{open Shape, open Label}`, or turn its plain import into an open one. Ignore
+  rustc's constraint on the hidden type.
+- **Missing context:** write the context after the type's name, as `Amount::<App> { .. }` and
+  `Balance::<App>::Held(..)`. In the call of another macro, inside a body that `#[use_type]` or
+  `#[cgp_module]` rewrites, the context is `Self`, as `Slot::<Self>::Inside`. Naming the type
+  outside the call, as `if let` does in place of `matches!`, needs no argument there.
 
 ## Backing fixtures
 
@@ -217,6 +275,27 @@ Match the type's body, or the import, to the parameters the macro generates:
 - [`lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs):
   an open import that gives a lifetime to a hand-written associated type and alias that take none;
   the snapshots pin both `E0107` errors on the opened name (`acceptable`).
+- [`lowering/module-type-parameters/cgp_module_inner_type_not_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_inner_type_not_open.rs):
+  a `#[cgp_fn]` that opens a struct and not the type of the field that it passes on; the snapshots
+  pin `E0308` on the call (`usability`).
+- [`lowering/module-type-parameters/cgp_module_inner_types_not_open_in_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_inner_types_not_open_in_provider.rs):
+  a `#[cgp_impl]` with two such fields of two types; the snapshots pin an `E0308` for each
+  (`usability`).
+- [`lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs):
+  a plain import of a type that goes into an open struct; the snapshots pin `E0308` with the hidden
+  type as the expected one (`usability`).
+- [`lowering/module-type-parameters/cgp_module_type_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_without_context.rs):
+  plain code that names a struct and an enum of a module without a context, in expressions and in a
+  pattern; the snapshots pin an `E0284` for each (`usability`).
+- [`lowering/module-type-parameters/cgp_module_open_type_in_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_type_in_macro_call.rs):
+  open types named inside `matches!` and `vec!`, in a `#[cgp_fn]` and a `#[cgp_impl]`; the snapshots
+  pin an `E0284` for each (`usability`).
+- [`lowering/module-type-parameters/cgp_module_own_type_in_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_own_type_in_macro_call.rs):
+  a module function that names the module's own type inside `matches!`; the snapshots pin `E0284`
+  (`usability`).
+- [`lowering/module-type-parameters/cgp_module_type_in_macro_call_in_plain_code.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_in_macro_call_in_plain_code.rs):
+  plain code that names a module type inside `matches!`; the snapshots pin `E0284`, as outside the
+  call (`usability`).
 
 ## Related
 
@@ -224,16 +303,17 @@ Match the type's body, or the import, to the parameters the macro generates:
   [`#[generics(...)]`](../../reference/attributes/generics.md): the parameters each module type
   takes, the `PhantomData` fields, the outlives bound, and `where Self: Sized`.
 - [`#[use_type]`](../../reference/attributes/use_type.md#open-imports): the open import's pin and
-  its arguments, and the limits its known issues list.
+  its arguments, and the limits its known issues list, a macro body among them.
 - [`cgp_module` implementation document](../../implementation/entrypoints/cgp_module.md#failure-modes):
   the failure modes the macro leaves to the compiler.
 - [Out-of-scope generated name](out-of-scope-generated-name.md#a-cgp_modules-attribute-trait-or-an-open-imports-alias):
-  the sibling lowering class for a module's attribute trait or an open import's alias that is not
-  in scope (`E0405`, `E0425`, `E0422`).
+  the sibling lowering class for a module's attribute trait or an open import's alias that is not in
+  scope (`E0405`, `E0425`, `E0422`).
 - [Wrong component half](wrong-component-half.md): the other lowering class reported under
   `E0107`, a trait named with one argument too many or too few.
 - [`E0392`](../error_codes/e0392.md), [`E0091`](../error_codes/e0091.md),
-  [`E0309`](../error_codes/e0309.md), [`E0107`](../error_codes/e0107.md), and
-  [`E0277`](../error_codes/e0277.md): the Rust codes this class is reported under.
+  [`E0309`](../error_codes/e0309.md), [`E0107`](../error_codes/e0107.md),
+  [`E0277`](../error_codes/e0277.md), [`E0308`](../error_codes/e0308.md), and
+  [`E0284`](../error_codes/e0284.md): the Rust codes this class is reported under.
 - [Debugging CGP compile errors](../../guides/debugging.md): the prescriptive playbook this catalog
   supports.

@@ -121,13 +121,16 @@ no outlives bound either: a type that borrows an abstract type for a module life
 `E0309` on the impl until the module states the bound, as the reference describes. A private module
 type that names `Self` needs `where Self: Sized` on the functions whose signatures name it
 (`E0277`). An open import that omits a defaulted trait argument of a generic associated type fails
-with `E0107` on the pin.
+with `E0107` on the pin. A module function that names a module type inside another macro's call
+fails with `E0284`, since the rewrite of a body does not read the call's tokens.
 
-The unused parameters, the missing outlives bound, the missing `Self: Sized`, and the omitted
-default, with an open import of a type without abstract types or of a lifetime its alias lacks, form
-the catalog's [module type parameter mismatch](../../errors/lowering/module-type-parameters.md)
-class, whose `cargo-cgp` fixtures sit under `lowering/module-type-parameters/`. A module's attribute
-trait missing from its body and an open import's alias missing from the consumer's scope are
+The unused parameters, the missing outlives bound, the missing `Self: Sized`, the omitted default,
+and the name in a macro's call form a class of the catalog. So do an open import of a type without
+abstract types or of a lifetime its alias lacks, and a use of a module type that does not open it or
+name its context. It is the catalog's
+[module type parameter mismatch](../../errors/lowering/module-type-parameters.md) class, whose
+`cargo-cgp` fixtures sit under `lowering/module-type-parameters/`. A module's attribute trait
+missing from its body and an open import's alias missing from the consumer's scope are
 [out-of-scope generated names](../../errors/lowering/out-of-scope-generated-name.md), and a module
 function called on a context that misses its dependency is an
 [unsatisfied dependency](../../errors/hidden/unsatisfied-dependency.md).

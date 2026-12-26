@@ -28,7 +28,7 @@ diagnostic a CGP mistake produces, pinned by their
 
 ## The codes
 
-The catalog surfaces twenty-four codes, split by the kind of rule they enforce. Three are
+The catalog surfaces twenty-five codes, split by the kind of rule they enforce. Three are
 **coherence and orphan** rules: the compiler refusing overlapping or foreign impls:
 
 - [`E0119`](e0119.md): conflicting implementations of a trait for a type.
@@ -48,14 +48,15 @@ Eight are **well-formedness** rules on generic parameters, arguments, types, and
 - [`E0091`](e0091.md): a type alias's type parameter is never used.
 - [`E0038`](e0038.md): a trait named as a dyn type is not dyn compatible.
 
-Four are **type-checking and trait-solving** outcomes: an expression of the wrong type, or the
-solver failing to satisfy, project, or terminate a bound:
+Five are **type-checking and trait-solving** outcomes: an expression of the wrong type, a type that
+stays open, or the solver failing to satisfy, project, or terminate a bound:
 
 - [`E0277`](e0277.md): a trait bound is not satisfied (including the `Sized` special case).
 - [`E0271`](e0271.md): a type mismatch resolving an associated-type projection: the trait *is*
   implemented and only the projected type disagrees.
 - [`E0275`](e0275.md): overflow evaluating a requirement (a recursion-limit or cycle failure).
 - [`E0308`](e0308.md): an expression's type differs from the type its position expects.
+- [`E0284`](e0284.md): a type known only through a projection of it cannot be inferred.
 
 Nine are **name-resolution and method-probe** diagnostics:
 

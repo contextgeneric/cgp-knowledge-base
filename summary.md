@@ -439,7 +439,8 @@ it stale.
 - [lowering/module-type-parameters.md](cgp/errors/lowering/module-type-parameters.md) — a
   `#[cgp_module]` type's generated parameters that its body leaves unused (`E0392`, `E0091`), a
   borrowed abstract type without its outlives bound (`E0309`), a private type that names `Self`
-  without `Self: Sized` (`E0277`), or an open import's wrong arguments (`E0107`).
+  without `Self: Sized` (`E0277`), an open import's wrong arguments (`E0107`), or a use that does
+  not open the type (`E0308`) or name its context (`E0284`).
 - [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, cast, or
   builder step applied in a state its value does not allow, or to a type without its data derive,
   reported as a bound on a generated partial type (`E0277`, `E0271`, `E0599`, `E0308`).
@@ -465,6 +466,8 @@ it stale.
   associated-type projection.
 - [error_codes/e0277.md](cgp/errors/error_codes/e0277.md) — a trait bound is not satisfied, including
   the `Sized` form.
+- [error_codes/e0284.md](cgp/errors/error_codes/e0284.md) — a type known only through a projection
+  of it, which the compiler cannot infer.
 - [error_codes/e0308.md](cgp/errors/error_codes/e0308.md) — mismatched types: an expression of
   another type than its position expects.
 - [error_codes/e0309.md](cgp/errors/error_codes/e0309.md) — a type that may not live long enough for

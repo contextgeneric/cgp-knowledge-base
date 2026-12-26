@@ -295,6 +295,19 @@ reading of the compiler's state the tool does not have:
   component, the tool's `[CGP-E002]` names the provider, and the missing field stands only in
   rustc's note below. For `T::Key`, rustc's `E0277` on the generated `CanUseComponent` bound stays
   (`tests/ui/checks/check-trait-failure/checks/check_of_associated_type.rs`).
+- **A module type that a body does not open:** rustc's `E0308` sets the associated type of the
+  module's trait against the hidden type behind it, as `__Label<…>`, and proposes a constraint on
+  the hidden one. Neither says that `open Label` is missing from the `#[use_type]` of the body
+  (`tests/ui/lowering/module-type-parameters/cgp_module_inner_type_not_open.rs`,
+  `tests/ui/lowering/module-type-parameters/cgp_module_inner_types_not_open_in_provider.rs`,
+  `tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`).
+- **A module type without its context:** rustc's `E0284` cannot infer a parameter `Context` that the
+  program does not declare, and does not say where to write it. Inside another macro's call, it
+  does not say either that the attribute leaves the call's names as they are
+  (`tests/ui/lowering/module-type-parameters/cgp_module_type_without_context.rs`,
+  `tests/ui/lowering/module-type-parameters/cgp_module_open_type_in_macro_call.rs`,
+  `tests/ui/lowering/module-type-parameters/cgp_module_own_type_in_macro_call.rs`,
+  `tests/ui/lowering/module-type-parameters/cgp_module_type_in_macro_call_in_plain_code.rs`).
 - **A bare `Error` in a struct of a `#[cgp_module]`:** beside a `Self::Error` in a function of the
   module, the tool reports the function's use as `[CGP-E035]`, whose import on the module fixes
   both. The struct's use keeps rustc's `E0425` with its suggestion to import `std::error::Error`
