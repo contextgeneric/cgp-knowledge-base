@@ -99,6 +99,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **A generic consumer called on a field access:** only typeck could type the receiver, and the
   component's parameter rides in the call
   (`tests/ui/hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs`).
+- **A call by path whose provider reads a field of the wrong type:** for
+  `<App as CanShow<u8>>::show(&app, 1)`, rustc reports the mismatch on `App` in the path, and no
+  anchor starts from it. rustc's `E0271` names the getter `CopyField` and the two types. A method
+  call and a check of the same wiring get the `[CGP-E112]`
+  (`tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs`).
 - **A `Symbol!` digit tag in a direct field read:** `pair.get_field(PhantomData::<Symbol!("0")>)` on
   a tuple struct keeps rustc's `E0277`, whose labels list the `Index<0>` and `Index<1>` tags the
   struct implements; the same tag reached through a check is a missing field with an `Index<0>` help

@@ -266,6 +266,10 @@ whose walk is not cut keeps rustc's wording. These points are worth attention:
   `tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs`).
 - A provider trait is met on the context, on a redirect, and then on the provider. That is the
   routing of one lookup, and no growth.
+- What the provider of a growing lookup lacks fails again for every larger type. Where a lookup
+  below a node grows, the walk keeps the shortest route to each cause, so the tree shows the first
+  step alone (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`,
+  `tests/ui/wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs`).
 - The steps are told apart by their provider and not by its impl. A provider with an impl for the
   type that leads to the loop therefore counts from that type
   (`tests/ui/wiring/wiring-cycle/growing_lookup_of_one_provider.rs`).

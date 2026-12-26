@@ -581,6 +581,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs):
   a provider that lacks one field and reads another as the wrong type; `[CGP-E004]` states the
   second, and the note lists both.
+- [`checks/check-trait-failure/field-types/getter_trait_mistyped_beside_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/getter_trait_mistyped_beside_missing.rs):
+  the same for a getter trait of two fields, below the one step of the trait.
 - [`checks/check-trait-failure/field-types/two_mistyped_fields.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/two_mistyped_fields.rs):
   a provider that reads two fields as the wrong type; `[CGP-E004]` names the first alone, and the
   other shows once that one is right (`usability`).

@@ -290,6 +290,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a direct call to a `#[cgp_fn]` trait method on a type without wiring, whose blanket impl fails for two kinds of cause.
 - [`hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs):
   a `#[cgp_fn]` trait required by a **struct's** bound, built with a context missing the field the trait reads.
+- [`hidden/unsatisfied-dependency/path_call_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs):
+  a call by path, `<App as CanShow<u8>>::show(…)`, whose provider reads a field of another type;
+  rustc's `E0271` stays (`usability`).
 - [`hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs):
   a `#[cgp_fn]` trait required by a struct's bound, where the struct is only named in a type, so no expression carries the context.
 - [`hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs):

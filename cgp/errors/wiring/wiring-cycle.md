@@ -269,6 +269,14 @@ neither shape terminates at any depth, so no limit is high enough.
   requires the larger type.
 - [`wiring/wiring-cycle/growing_lookup_along_a_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_along_a_path.rs):
   the growing lookup on a context that wires its components by the paths of a namespace.
+- [`wiring/wiring-cycle/growing_lookup_in_aggregate_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_aggregate_provider.rs):
+  the growing lookup wired through an aggregate provider; the `help:` names no provider, since the
+  context's entry names the aggregate.
+- [`wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs):
+  the growing lookup whose provider also reads a field that the context lacks; the `[CGP-E001]`
+  names the field once, and the growth shows in the next run.
+- [`wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs):
+  the same with a field of another type, as `[CGP-E004]`.
 - [`wiring/wiring-cycle/growing_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_provider.rs):
   a higher-order provider that requires a larger one of its own kind; the first larger type is the
   provider `Repeat<Repeat<()>>`.
