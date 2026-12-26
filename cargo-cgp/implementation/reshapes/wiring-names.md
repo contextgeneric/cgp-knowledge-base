@@ -83,8 +83,10 @@ These points need care:
   consumed it and the HIR does not hold it. `attribute_naming` makes that search over the text
   alone. A key that is not in scope at the header, by name, inside a `use` list, or through a glob,
   gets `CGP-E041`'s `use` line in the same fix. The attribute then names it bare
-  (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`). Where the search finds no
-  provider attribute, as for one inside `cfg_attr`, the attribute is a plain `help`
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`). A key that an import or a
+  re-export renames is not in scope, since its own name does not resolve
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`). Where the search finds
+  no provider attribute, as for one inside `cfg_attr`, the attribute is a plain `help`
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). An
   attribute counts only when nothing but attributes and comments stands between it and the impl. The
   search therefore passes over the attribute of an earlier impl and one spelled in a comment

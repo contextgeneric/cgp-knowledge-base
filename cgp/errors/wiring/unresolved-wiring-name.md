@@ -466,8 +466,8 @@ These fixtures pin the class, one group per shape:
   headers for keys with a type and with a lifetime parameter that no module imports, and a header
   through a module that renames the trait; `[CGP-E070]` imports each key.
 - [`wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs):
-  renamed imports beside each kind of import of the key; `[CGP-E070]` adds no import, and names a
-  key that the module knows under another name (`usability`).
+  renamed imports beside each kind of import of the key; `[CGP-E070]` adds an import only for a key
+  that the module knows under another name.
 - [`wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs):
   a parameterized key under `cfg_attr`, below an impl with its own `#[cgp_provider]`; `[CGP-E070]`
   leaves that attribute alone, and writes its own in a plain `help`.

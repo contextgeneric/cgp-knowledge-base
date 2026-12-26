@@ -290,9 +290,6 @@ reading of the compiler's state the tool does not have:
 - **A misspelled name in the body of a misused `#[cgp_impl]`:** the `[CGP-E032]` drops the body's
   errors by their spans, so the typo appears only once the header is fixed
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`).
-- **The fix of `[CGP-E070]` for a key imported under another name:** a `use` that renames the key
-  counts as an import of it, so the fix names the key by the name that the module lacks
-  (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`).
 - **The key of an `@`-path entry in `[CGP-E043]`:** the message quotes the source at the key, and
   the macro gives a path key the span of its whole call. The message then reads
   ``wired for `delegate_components! { … }` ``
