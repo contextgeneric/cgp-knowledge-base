@@ -775,7 +775,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   and the one on the provider's own table.
 - [`checks/check-trait-failure/types/provider_table_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/provider_table_type_mismatch.rs):
   a provider that pins an entry of its own table, used as an inner provider, checked by
-  `#[check_providers]`, and called; `[CGP-E116]` names both providers for each.
+  `#[check_providers]`, and called, and one whose table takes the entry from a namespace;
+  `[CGP-E116]` names both providers for each.
 - [`checks/check-trait-failure/types/namespace_delegate_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/namespace_delegate_type_mismatch.rs):
   a provider that pins what a namespace maps a path to; `[CGP-E116]` names the mismatch, and no
   entry reads as missing.
