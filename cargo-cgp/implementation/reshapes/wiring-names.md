@@ -37,12 +37,20 @@ These points need care:
   `E0425` then stays, and rustc's import suggestion is the fix.
 - **An entry without its key or its value leaves a requirement unprovable,** which later overflows.
   The pass records it beside the buffer, and the emitter drops that `E0275` as the entry's
-  consequence, in the consumer form for a call and the `CanUseComponent` form for a check. The
-  context reads as the entry writes it, so an overflow on `App<u32>` stays beside an entry of
-  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`). A name
+  consequence, in the consumer form for a call and the `CanUseComponent` form for a check. A name
   is found only where it is the whole key or value, or a type in an `@`-path. The overflow after
-  `parts::GreetHallo` or `GreetTwice<GreetHallo>` therefore stays as well
+  `parts::GreetHallo` or `GreetTwice<GreetHallo>` therefore stays
   (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
+- **A context with parameters stands for each of its instances,** so an entry of `App<T>` explains
+  an overflow on `App<u32>`. Only the text of the overflow names the context, so its type is
+  compared with the entry's as a text, by the comparison that a bound with parameters has
+  ([trait misuse](trait-misuse.md)). An entry of `App<Vec<T>>` therefore leaves one on `App<u32>`
+  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`).
+- **Another entry of the crate can wire the component for an instance,** and an overflow there can
+  be a cycle of that entry. The context then stands for itself alone. Two contexts count as sharing
+  an instance when the compiler's quick comparison cannot rule it out. A joined namespace counts for
+  every key, since the reader does not ask whether it holds this one
+  (`tests/ui/wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics
   to take it.

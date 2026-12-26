@@ -656,8 +656,8 @@ where a check
 - **Means:** a wiring value names a provider struct nothing declares, often a misspelling.
 - **From:** an `E0425` from name resolution on a value. rustc's suggestion of a similarly named trait is
   dropped, and so is the `E0275` on the requirement the entry leaves unprovable, whatever parameters the
-  component takes, on the context as the entry writes it. An overflow on `App<u32>` stays beside an
-  entry of `App<T>`.
+  component takes. An entry of `App<T>` explains the overflow on each `App<…>`, unless another entry
+  can wire the component for one of them.
 - **Left as rustc wrote it:** a provider declared elsewhere but not in scope, as for `CGP-E038`, and
   an undeclared provider with arguments, which rustc reports at its name alone.
 - **Fix:** declare the provider or name one that exists. A `help` appears only for a near miss among the

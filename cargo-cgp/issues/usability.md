@@ -149,11 +149,13 @@ These errors keep the compiler's output because nothing in the tool starts from 
   tuple of an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), and a
   trait that is not a consumer trait as a key, or any trait in another place, whose `E0782` suggests
   `dyn` (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
-- **An overflow beside an undeclared provider:** the tool drops the `E0275` that follows from an
-  entry by the context as the entry writes it. One on `App<u32>` therefore stays beside an entry of
-  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`). It also
-  stays after a key or a provider that the entry names through a module, as `parts::GreetHallo`, and
-  after a type inside a provider's arguments
+- **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
+  an entry, for each type that the entry is for. Where another entry, or a joined namespace, can
+  wire the component for one of these types, it keeps the overflow on each instance. It does not
+  tell the types apart, so an overflow on `Shop<u8>` stays beside an entry of `Shop<u32>`
+  (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). An overflow
+  also stays after a key or a provider that the entry names through a module, as
+  `parts::GreetHallo`, and after a type inside a provider's arguments
   (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
 - **A header without the provider trait's own lifetime:** for `impl Reader` where the trait is
   `Reader<'a>`, rustc's `E0726` stands on the whole `#[cgp_impl]` attribute, since the macro writes

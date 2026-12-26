@@ -296,9 +296,10 @@ a header is a landmark too, though its message names nothing.
 
 A call of a component whose entry lacks its key or its value then overflows (`E0275`) on the
 context, and so does a check whose path leads to an unresolved key. The tool drops that error as the
-name's consequence, for the component that the key means. A component that the context also wires by
-another entry keeps its overflow, which can be a cycle of its own. So does one whose name the tool
-does not find in the entry, as [Notes for tooling](#notes-for-tooling) says.
+name's consequence, for the component that the key means, and for each instance of a context with
+parameters. A component that the context also wires by another entry keeps its overflow, which can
+be a cycle of its own. So does one whose name the tool does not find in the entry, as
+[Notes for tooling](#notes-for-tooling) says.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
 places in `@`-paths. A name that is part of a key or a value without being in an `@`-path, such as
@@ -345,9 +346,9 @@ These cases still keep `rustc`'s output:
   name. A `#[cgp_impl]` header that names its context, and a `#[cgp_provider]` impl, lack the
   parameter by which `[CGP-E038]` knows the impl
   ([`provider_not_declared_other_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs)).
-- **An overflow on another context than the entry's:** the `E0275` is dropped by the context as the
-  entry writes it, so a call on `App<u32>` keeps its own beside an entry of `App<T>`
-  ([`value_not_declared_generic_context`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs)).
+- **An overflow on a context that another entry wires in part:** a call on `Shop<u8>` keeps its
+  `E0275` after a misspelled key on `Shop<T>`, when `Shop<u32>` has an entry of its own
+  ([usability](../../../cargo-cgp/issues/usability.md)).
 - **An overflow after a name in another form:** the tool finds a name that is the whole key or
   value, or a type in an `@`-path. A call after a key or a provider named through a module, such as
   `parts::GreetHallo`, or after `GreetTwice<GreetHallo>`, keeps its `E0275` beside `rustc`'s
@@ -498,8 +499,17 @@ These fixtures pin the class, one group per shape:
   inside a segment, and a type in a tuple; `[CGP-E041]` and `[CGP-E044]`, with the rest left
   (`usability`).
 - [`wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs):
-  an undeclared provider on `App<T>` and on `Shop`; the overflow on `Shop` is dropped, and the one
-  on `App<u32>` stays (`usability`).
+  an undeclared provider on `App<T>` and on `Shop`; the overflows on `App<u32>` and on `Shop` are
+  dropped.
+- [`wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs):
+  the same on contexts with a lifetime, a constant, and a parameter in two places; each call's
+  overflow is dropped.
+- [`wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs):
+  names that do not resolve on contexts with parameters, beside cycles on other instances and other
+  types; each cycle keeps its `[CGP-E020]`.
+- [`wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs):
+  a misspelled key on `Shop<T>` beside an entry of `Shop<u32>`; the overflow on `Shop<u8>` stays
+  (`usability`).
 - [`wiring/unresolved-wiring-name/trait_in_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs):
   a consumer trait with an argument, a provider trait, and an ordinary trait as a key, and a
   consumer trait as a value and in a path; `[CGP-E040]` for the first, with each other `E0782` left
