@@ -128,6 +128,9 @@ Rust trait keeps rustc's diagnostic (`tests/ui/pass-through/impl_bound_on_plain_
 wrapper that is itself a CGP consumer takes `[CGP-E001]`, and a plain one takes `[CGP-E003]`. A
 wrapper is a distinct trait from its supertrait, so its error does not repeat the check for that
 supertrait. When the two share a root cause, they [coalesce at the flush](../emitter/merging.md).
+[As for the other anchors](walk.md#the-class-of-a-walk), the class sentence of a plain wrapper calls
+the type a context only where it carries wiring
+(`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_on_struct_without_wiring.rs`).
 
 These limits keep the anchor to impls that it can explain:
 
@@ -135,8 +138,7 @@ These limits keep the anchor to impls that it can explain:
   type that carries its own wiring (`is_context_adt`,
   `tests/ui/hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs`).
 - **An impl on a context can fall to the wrapper-chain anchor,** when only a further impl leads from
-  its supertrait to the CGP trait. The class sentence, which leads when the causes are of several
-  kinds, then names the context plainly.
+  its supertrait to the CGP trait.
 - **A provider-trait impl is skipped,** because its only supertrait is `IsProviderFor`. Routing
   through it would print `__Context__` in the tree.
 - **A check impl is skipped,** because it is the check anchor's, and heading a tree with it would

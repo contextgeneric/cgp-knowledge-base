@@ -229,7 +229,9 @@ by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-ca
 A consumer trait called on a builder stays `[CGP-E001]`. A program's own trait with a `BuildField`
 bound is no builder step, so it stays `[CGP-E003]`. The `Self` of a consumer trait is always named
 as a context, and any other trait's only when it carries wiring. The impl-site and wrapper-chain
-anchors choose a class from the trait of the impl they start at instead.
+anchors choose a class from the trait of the impl they start at instead. They call the type of a
+plain trait's impl a context by the same rule
+(`tests/ui/checks/check-trait-failure/duplication/wrapper_chain_on_context_two_causes.rs`).
 
 ## Ending a branch early
 

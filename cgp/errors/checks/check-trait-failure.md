@@ -535,6 +535,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   failures whose root-cause *sets* overlap without being equal, coalesced into one block.
 - [`checks/check-trait-failure/duplication/traced_send_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/duplication/traced_send_wrapper.rs):
   a raw error that never names a CGP construct, traced back to the one CGP cause.
+- [`checks/check-trait-failure/duplication/wrapper_chain_on_context_two_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/duplication/wrapper_chain_on_context_two_causes.rs):
+  an impl on a context whose bounds lead back to it through a plain trait, with two causes; the
+  `[CGP-E003]` headline calls it a context.
 - [`checks/check-trait-failure/errors/coalesced_open_route_qualified_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/coalesced_open_route_qualified_error.rs):
   two providers that raise the same unrouted `std::io::Error`, coalesced into one block that keeps
   its qualifier.

@@ -400,6 +400,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a local wrapper trait implemented on a foreign type that holds a context defined in another crate, with one error type unrouted.
 - [`hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/foreign_context_wrapper_impl.rs):
   a local wrapper trait implemented on a context defined in another crate, with one error type unrouted.
+- [`hidden/unsatisfied-dependency/wrapper_impl_on_struct_without_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_on_struct_without_wiring.rs):
+  a local wrapper trait implemented on a struct without wiring, with two causes; the `[CGP-E003]`
+  headline names the struct plainly.
 - [`hidden/unsatisfied-dependency/foreign_wrapper_two_failing_supertraits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_failing_supertraits.rs):
   a wrapper impl on a foreign type whose two supertraits each reach another failing consumer trait.
 - [`hidden/unsatisfied-dependency/foreign_wrapper_two_route_hops.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_route_hops.rs):
