@@ -635,10 +635,11 @@ where a check
   names the component through the module the header names, and its `help` names the trait through
   the module that defines its component, or re-exporting the component from the module. For a
   private component, the `help` is
-  `` export `<Component>` from `<crate>` beside its provider trait `<Trait>` ``.
+  `` export `<Component>` from `<crate>` beside the trait `<Trait>` ``, which is a trait of the
+  component that the crate exports.
 - **Left as rustc wrote it:** a component that a crate exports and that no path of a direct
-  dependency reaches, and a private one that a wiring entry names when a type of the program has
-  that name too.
+  dependency reaches. So is a private one that a wiring entry names, when its crate exports neither
+  of its traits, or when a type of the program has that name too.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 
 ### `CGP-E042`: wiring key names no component

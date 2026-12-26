@@ -60,9 +60,13 @@ These points need care:
   depend on directly can export it. The tool therefore calls a component private only when no public
   module of the crate that defines it holds it, at any depth, and else leaves the error. A key or a
   path segment can also stand for a type of the program with that name, whose import rustc then
-  suggests, so that type is looked for first. A header names its trait, and so its component, for
-  certain. It is private whatever name the header derives, since an attribute that names the key
-  would not resolve either (`tests/ui/wiring/unresolved-wiring-name/component_key_private.rs`,
+  suggests, so that type is looked for first. Or the program forgot to declare a component, and a
+  library hides one of the same name. The tool therefore asks that the crate exports the provider
+  trait or the consumer trait, which the `help` then names
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`). A header names
+  its trait, and so its component, for certain. It is private whatever name the header derives,
+  since an attribute that names the key would not resolve either
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_private.rs`,
   `tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics

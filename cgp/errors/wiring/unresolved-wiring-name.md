@@ -257,8 +257,8 @@ a header is a landmark too, though its message names nothing.
   re-exports the trait alone it reads
   ``the component `GreeterComponent` is not in module `crate::facade` ``, with a `note` that the
   macro names the component through that module and a `help` naming the trait through the module
-  that defines its component, or re-exporting the component. A dependency can also export a provider
-  trait without its key. The code then reads
+  that defines its component, or re-exporting the component. A dependency can also export a trait of
+  a component without its key. The code then reads
   ``the component `SealerComponent` is private in `library` ``, for a header, a key, and a segment
   of an `@`-path, with a `help` that asks that crate to export the key.
 - **`[CGP-E070]`** for a provider header that derives another component's name:
@@ -529,7 +529,11 @@ These fixtures pin the class, one group per shape:
   a dependency's component whose provider trait alone is public; `[CGP-E041]` says that it is
   private at the header, the key, and a path segment.
 - [`wiring/unresolved-wiring-name/component_key_private_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs):
-  the same for headers through the crate, for a renamed trait, and for entries by one macro.
+  the same for headers through the crate, for a renamed trait, for entries by one macro, and for a
+  component whose consumer trait alone is public.
+- [`wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs):
+  an undeclared key and path segment with the name of a component that a dependency hides whole; the
+  `E0425` and the `[CGP-E044]` stay, and neither names the dependency (`usability`).
 - [`wiring/unresolved-wiring-name/component_import_places.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_import_places.rs):
   modules whose first `use` shares its line, comes from a macro, or is written with the whole module
   by one; where `[CGP-E041]` inserts its line, and the plain `help`s without a place for it.
