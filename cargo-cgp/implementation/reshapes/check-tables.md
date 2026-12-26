@@ -48,9 +48,11 @@ These corners need care:
 - **Of several check impls at the caret, the one that the message names is taken.** The macro can
   put the checks of a list of parameters on one key, and a macro of the program's own can write the
   tables of several contexts. rustc's message names the trait with its arguments, and the context.
-  The decision compares both with each check, as text. The context comes first. A part that the
-  message leaves open, as in `Mall<_>`, matches by the name of the type. Where the message names no
-  check exactly, a repeated entry comes before one that is listed once
+  The decision compares each check with these. The own name of the check trait comes first, which
+  tells the tables of one module apart. The printed context comes next, for tables of one name in
+  two modules. The message leaves a parameter open, as in `Mall<_>`, so a context then fits by the
+  name of its type. The component and the parameters come last. Where the message names no check
+  exactly, a repeated entry comes before one that is listed once
   (`tests/ui/wiring/conflicting-wiring/check_entries_at_one_place.rs`,
   `tests/ui/wiring/conflicting-wiring/check_entries_repeated_at_one_place.rs`).
 - **`CGP-E015` prints each type with its lifetimes,** as `&'static str` or `Borrowed<'a>`

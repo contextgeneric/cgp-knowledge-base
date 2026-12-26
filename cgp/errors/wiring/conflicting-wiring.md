@@ -361,7 +361,7 @@ headline. The conflicts `cargo-cgp` rewrites:
   program's own writes. Each `[CGP-E015]` names its own entry and context.
 - [`wiring/conflicting-wiring/check_entries_repeated_at_one_place.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entries_repeated_at_one_place.rs):
   a list of parameters that the table lists twice, and macros that write tables for contexts with a
-  parameter or of one name, a `[CGP-E015]` for each.
+  parameter, inside another type, or of one name, a `[CGP-E015]` for each.
 - [`wiring/conflicting-wiring/check_entries_that_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entries_that_overlap.rs):
   two entries of one table that overlap by a type parameter or a lifetime, each a `[CGP-E015]` that
   says that the check overlaps another one.

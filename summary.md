@@ -812,8 +812,8 @@ it stale.
   the emitter's stages in order, each with its document.
 - [reshapes/wiring-conflicts.md](cargo-cgp/implementation/reshapes/wiring-conflicts.md) — the duplicate, overlapping, and redirected
   keys behind an `E0119`, and a namespace registration that breaks the orphan rule.
-- [reshapes/check-tables.md](cargo-cgp/implementation/reshapes/check-tables.md) — a check entry listed twice, two tables that share a
-  check-trait name, and an entry that names no parameters.
+- [reshapes/check-tables.md](cargo-cgp/implementation/reshapes/check-tables.md) — a check entry that conflicts with another check, two tables that share a
+  check-trait name, an entry that names no parameters, and one that names no component.
 - [reshapes/entry-generics.md](cargo-cgp/implementation/reshapes/entry-generics.md) — a wiring entry, a `for` loop, or a
   `#[default_impl]` whose key skips a generic parameter.
 - [reshapes/wiring-names.md](cargo-cgp/implementation/reshapes/wiring-names.md) — a component, provider, or type name in a
