@@ -76,7 +76,8 @@ The first stage only records the span of a variant that a derive rejected, for
    [a composite step called out of order](builder-mistakes.md), then
    [an unimported inner provider](undeclared-traits.md). Then [a getter's owned return](getters.md).
 6. [A provider impl written without its macro](trait-misuse.md#provider-impls-without-the-macro).
-7. [An unimported abstract type, then an undeclared requirement](undeclared-requirements.md).
+7. [An unimported abstract type, then an undeclared requirement, then a type that only the
+   requirement makes well-formed](undeclared-requirements.md).
 8. [A mistake in a rewritten body](body-mistakes.md), then [a module type that is not open, then one
    without its context](module-types.md), then a
    [`?`-operator cascade](../emitter/dropped-suggestions.md#question-mark-cascades).

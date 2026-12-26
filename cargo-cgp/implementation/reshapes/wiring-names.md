@@ -181,7 +181,7 @@ These points need care:
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`,
   `tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`). A raw string
   with a quote or a backslash in such an attribute can mislead it, since it reads strings as
-  ordinary ones.
+  ordinary ones. So can the character `'"'`, whose quote it takes for the start of a string.
 - **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes in
   one module therefore overlap when they insert the same `use` line, for two headers or keys missing
   one component. `cargo fix` drops a suggestion that overlaps one it applied, so it needs a second

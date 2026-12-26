@@ -48,6 +48,7 @@ output stays as the compiler wrote it:
   and their `trivial_bounds` suggestion, which does not fix the program, since the entry names no
   value for the parameter
   (`tests/ui/checks/check-trait-failure/providers/provider_for_other_context_and_input.rs`,
+  `tests/ui/checks/check-trait-failure/providers/own_trait_over_component_marker.rs`,
   `tests/ui/checks/check-trait-failure/missing-wiring/generic_component_forwarding_missing_key.rs`).
 - **A generic component's provider trait in `#[uses]` with no arguments:** `#[uses(AreaCalculator)]`
   for `CanCalculateArea<Shape>` reads as `[CGP-E037]`, but the program wrote no argument for
@@ -142,7 +143,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
   item or a type parameter do not fit a wiring entry
   (`tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs`,
   `tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`). So do a key that no
-  rule explains (`tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs`), an undeclared
+  rule explains (`tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs`), one with the name of
+  a component that a dependency hides together with its traits
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`), an undeclared
   provider with arguments or under a header that names its context
   (`tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`), the entries of a
   namespace (`tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs`), a type in a

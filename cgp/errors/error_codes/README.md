@@ -28,14 +28,14 @@ diagnostic a CGP mistake produces, pinned by their
 
 ## The codes
 
-The catalog surfaces twenty-five codes, split by the kind of rule they enforce. Three are
+The catalog surfaces twenty-six codes, split by the kind of rule they enforce. Three are
 **coherence and orphan** rules: the compiler refusing overlapping or foreign impls:
 
 - [`E0119`](e0119.md): conflicting implementations of a trait for a type.
 - [`E0210`](e0210.md): orphan rule: an uncovered type parameter in a foreign-trait impl.
 - [`E0117`](e0117.md): orphan rule: a foreign trait implemented for a foreign (arbitrary) type.
 
-Eight are **well-formedness** rules on generic parameters, arguments, types, and lifetimes:
+Nine are **well-formedness** rules on generic parameters, arguments, types, and lifetimes:
 
 - [`E0207`](e0207.md): an unconstrained type parameter on an impl.
 - [`E0107`](e0107.md): an item named with more or fewer generic arguments than it declares.
