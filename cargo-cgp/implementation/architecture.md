@@ -281,7 +281,7 @@ after name resolution recognizes before the resolver runs. Each class is a plain
 planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
 passes read, and the stages of its classes with their decisions, which [ask the compiler through
 facts](#the-compilers-context). `cargo-cgp-rejected-derives` has no class, since its stage only
-records what it finds, and neither has `cargo-cgp-module-types`, whose questions no stage asks yet:
+records what it finds:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
@@ -295,7 +295,7 @@ records what it finds, and neither has `cargo-cgp-module-types`, whose questions
 | [`cargo-cgp-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters) | A getter that returns a field by value whose type is not `Copy` | [Getters](reshapes/getters.md) |
 | [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes) | A composite builder's step called out of order | [Builder mistakes](reshapes/builder-mistakes.md) |
 | [`cargo-cgp-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-rejected-derives) | The message by which a rejected data derive is recognized, the stage that records its place, and the decision on which enums it rejected | [Rejected derives](reshapes/rejected-derives.md) |
-| [`cargo-cgp-module-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-module-types) | The questions that tell which hidden item, alias, and associated type are one type of a `#[cgp_module]` | [Module type parameter mismatch](../../cgp/errors/lowering/module-type-parameters.md) |
+| [`cargo-cgp-module-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-module-types) | A type of a `#[cgp_module]` that a definition does not open, or that a body names without its context | [Module types](reshapes/module-types.md) |
 | [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps) | An impl that overlaps a dispatched trait's blanket impl | [Dispatch overlaps](reshapes/dispatch-overlaps.md) |
 | [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes) | The mistakes in a body that `#[handle_error]` or `#[handle_log]` rewrites | [Body mistakes](reshapes/body-mistakes.md) |
 
@@ -363,7 +363,7 @@ Each takes its name from the domain. These are the crates:
 | [`cargo-cgp-rustc-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-getters) | What the decision on a getter's owned return asks of the compiler | [Getters](reshapes/getters.md) |
 | [`cargo-cgp-rustc-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-mistakes) | What the decision on a composite's steps asks of the compiler | [Builder mistakes](reshapes/builder-mistakes.md) |
 | [`cargo-cgp-rustc-rejected-derives`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-rejected-derives) | The enums that a program declares, with the places of their variants | [Rejected derives](reshapes/rejected-derives.md) |
-| [`cargo-cgp-rustc-module-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-module-types) | The types that the modules of a program and of its dependencies declare, and the aliases of those types | [Module type parameter mismatch](../../cgp/errors/lowering/module-type-parameters.md) |
+| [`cargo-cgp-rustc-module-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-module-types) | What the decisions on a module's type ask of the compiler: the types that modules declare, and the alias that a place names | [Module types](reshapes/module-types.md) |
 | [`cargo-cgp-rustc-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-overlaps) | Whether `#[cgp_auto_dispatch]` wrote an impl, and which types are built in | [Dispatch overlaps](reshapes/dispatch-overlaps.md) |
 | [`cargo-cgp-rustc-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-body-mistakes) | What the decisions on a body that handles errors or logs ask of the compiler | [Body mistakes](reshapes/body-mistakes.md) |
 | [`cargo-cgp-rustc-labels`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels) | A requirement as a step of the chain to a cause | [Root causes](causes/README.md#labels) |

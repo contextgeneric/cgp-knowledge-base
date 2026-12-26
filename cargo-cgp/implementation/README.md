@@ -80,6 +80,8 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Builder mistakes](reshapes/builder-mistakes.md): a composite step called before the step it
   needs, or a second time.
 - [Rejected derives](reshapes/rejected-derives.md): a failure that only restates a rejected `#[derive(CgpData)]`.
+- [Module types](reshapes/module-types.md): a type of a `#[cgp_module]` that is not open, or that
+  lacks its context.
 - [Dispatch overlaps](reshapes/dispatch-overlaps.md): an impl beside a `#[cgp_auto_dispatch]` blanket impl.
 - [Body mistakes](reshapes/body-mistakes.md): a mistake in a `#[handle_error]` or `#[handle_log]` body.
 - [The text rewrite](reshapes/text-rewrite.md): the name map, the wiring notes, and the overflows.

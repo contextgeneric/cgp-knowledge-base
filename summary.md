@@ -832,6 +832,8 @@ it stale.
 - [reshapes/getters.md](cargo-cgp/implementation/reshapes/getters.md) — a getter method whose owned return is not `Copy`.
 - [reshapes/builder-mistakes.md](cargo-cgp/implementation/reshapes/builder-mistakes.md) — a composite's step called before the step
   that produces its input, or a second time.
+- [reshapes/module-types.md](cargo-cgp/implementation/reshapes/module-types.md) — a type of a
+  `#[cgp_module]` that a definition does not open, or that a body names without its context.
 - [reshapes/rejected-derives.md](cargo-cgp/implementation/reshapes/rejected-derives.md) — the drop of a failure that only restates a
   rejected `#[derive(CgpData)]`.
 - [reshapes/dispatch-overlaps.md](cargo-cgp/implementation/reshapes/dispatch-overlaps.md) — a hand-written impl that overlaps a

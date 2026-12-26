@@ -41,6 +41,8 @@ families, so a class document's code can be placed by its number:
 | `CGP-E070` | A component a provider header derives under a name that is not the component's |
 | `CGP-E071` | A getter whose owned return is not `Copy` |
 | `CGP-E072` | A `#[cgp_builder]` body that calls a step before the step that produces its input, or a second time |
+| `CGP-E073` | A type of a `#[cgp_module]` that a definition does not open |
+| `CGP-E074` | A type of a `#[cgp_module]` that a body names without its context |
 | `CGP-E080` to `CGP-E083` | A mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites |
 | `CGP-E101` to `CGP-E105` | A step of a dependency chain |
 | `CGP-E110` onward | The root cause a dependency chain ends at |

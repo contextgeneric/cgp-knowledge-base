@@ -41,7 +41,7 @@ The headline codes come in family blocks of ten, and the block says how the tool
 | `CGP-E040` to `CGP-E049` | Unresolved wiring names | The name's position in the wiring, read once name resolution is over |
 | `CGP-E050` to `CGP-E059` | Extensible data | The typed resolver |
 | `CGP-E060` to `CGP-E069` | Structural mistakes | The generated items at the caret |
-| `CGP-E070` to `CGP-E079` | More macro input mistakes | The provider header at the caret, read once name resolution is over, or the impl a composite lowers to |
+| `CGP-E070` to `CGP-E079` | More macro input mistakes | The provider header at the caret, read once name resolution is over, the impl a composite lowers to, or the type of a module that the error names |
 | `CGP-E080` to `CGP-E089` | Bodies that `#[handle_error]` and `#[handle_log]` rewrite | The magic method's or macro's expansion at the caret, in an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered |
 
 [Diagnostic reshapes](implementation/reshapes/README.md) explains how each family is
@@ -812,6 +812,35 @@ where a check
 - **Fix:** `` call `<producer>` first, as the chain declares ``, or `` remove this call of `<step>` ``
   for a step that has run.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
+
+### `CGP-E073`: module type not open
+
+- **Message:** `` [CGP-E073] the module type `<Type>` of `<Trait>` is not open here ``, or for
+  several types in one mismatch,
+  `` [CGP-E073] the module types `<A>` and `<B>` of `<Trait>` are not open here ``.
+- **Means:** a definition of CGP's uses a type of a `#[cgp_module]` that its `#[use_type]` does not
+  open. The type is an associated type of the module's trait there, and a value of it, such as the
+  field of an open struct, has the hidden type behind it.
+- **From:** an `E0308` whose two types are equal apart from such an associated type and its hidden
+  item, both on the definition's own context. Any other mismatch keeps rustc's error.
+- **Fix (in the `help`):**
+  `` open it in the definition's `#[use_type]`, as `#[use_type(<Trait>.{open <Type>})]` ``.
+  Arguments that the program cannot write, such as an erased lifetime, read `…`.
+- **Class:** [module type parameter mismatch](../cgp/errors/lowering/module-type-parameters.md).
+
+### `CGP-E074`: module type without its context
+
+- **Message:** `` [CGP-E074] the context of the module type `<Type>` cannot be inferred ``.
+- **Means:** a body names a type of a `#[cgp_module]` without its context, as `Slot::Outside`.
+  Several contexts can share the type, so the compiler cannot tell which one is meant.
+- **From:** an `E0284` on the parameter `Context` of the alias that the macro writes for the type.
+  An alias that the program writes itself keeps rustc's error.
+- **Note:** in a definition of CGP's, for a name inside the call of another macro,
+  `` CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `<macro>!` ``.
+- **Fix (in the `help`):** `` write the context after the type's name, as `<Type>::<App>` ``, with a
+  `_` for each other parameter of the type. The context is the one that the signature around the
+  name gives, or `Self` in a definition. Where it is not known, the `help` has `…` in its place.
+- **Class:** [module type parameter mismatch](../cgp/errors/lowering/module-type-parameters.md).
 
 ### `CGP-E080`: `?` on a foreign error
 
