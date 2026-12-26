@@ -267,7 +267,8 @@ for `CGP-E060`.
 - **Fix (in the `help`):**
   `` wire a provider in place of `<Provider>`, which provides `<Provider trait>` for `<Context>` by requiring `<Requirement>` on `<Type>` again ``,
   naming the provider a wiring entry chose, directly or through a redirect. A loop closing inside a
-  higher-order provider, such as a dispatcher's inner `UseContext`, gets
+  higher-order provider, such as a dispatcher's inner `UseContext`, or in the wiring of a context
+  that is required over every lifetime, gets
   `` wire the component to a provider that does not require the consumer trait it provides ``.
 - **Class:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md).
 

@@ -88,13 +88,12 @@ would be labeled and classified against `Outer`, which turns its routing hop int
 its getter leaf into an opaque foreign bound. Re-rooting also lets the node share its
 [cache](../cached-dependency-resolution.md) entry with `Inner`'s own walk.
 
-A context that is required over every lifetime, as in `for<'a> View<'a>: CanGreet`, is not
-recognized below its own node. The walk keeps the lifetime in the context, and the requirements
-below have theirs erased, so the two types differ. The chain then shows the context's delegation
-routing as a step
-(`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs`), and a
-context without the wiring reads as "not a provider"
-(`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs`).
+A context that is required over every lifetime, as in `for<'a> View<'a>: CanGreet`, is followed like
+any other. The walk erases that lifetime when it takes the context from the requirement, at its
+start as well as at a later step. The requirements below have their lifetimes erased too, so the
+comparisons with the context hold
+(`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs`,
+`tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_open_entry_unknown.rs`).
 
 A partial value forwards every component to the struct or enum it builds or matches, so the walk
 re-roots there too. A consumer call on a builder or an extractor looks its provider up in the
@@ -244,6 +243,10 @@ whose walk is not cut keeps rustc's wording. These points are worth attention:
   reaches the cap through re-rooting (`tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`).
 - Where two branches are cut differently the cycle wins, since it explains the failure more exactly
   (`tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs`).
+- The cycle guard compares obligations with their `for<'a>`. When a cycle starts at
+  `for<'a> View<'a>: CanGreet`, the obligation that closes it lacks the `for<'a>`, so the guard cuts
+  one step later. That step is the context's routing, and no provider is named
+  (`tests/ui/wiring/wiring-cycle/every_lifetime_context_cycle.rs`).
 - A growing lookup is named by the first obligation that a later one repeats for the same trait with
   other types, which need not be the one that grows. Below another component, it is the provider
   trait of the context and then of its provider, so the provider is named as the larger type

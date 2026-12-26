@@ -439,6 +439,20 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_fn]` trait defined **upstream**, called on a context that cannot satisfy it.
 - [`hidden/unsatisfied-dependency/use_site_shared_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/use_site_shared_cause.rs):
   every consumer a use-site failure names gets its chain, sharing one root cause.
+- [`hidden/unsatisfied-dependency/every_lifetime_context_call_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_call_missing_field.rs):
+  a call of a function that requires `for<'a> View<'a>: CanGreet`, where the provider that `View`
+  wires reads a field that `View` lacks.
+- [`hidden/unsatisfied-dependency/every_lifetime_context_call_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_call_unwired.rs):
+  the same call, where `View` has no wiring for the component.
+- [`hidden/unsatisfied-dependency/every_lifetime_context_generic_call_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_generic_call_unwired.rs):
+  the same without the wiring, for a function with a type parameter of its own.
+- [`hidden/unsatisfied-dependency/every_lifetime_context_open_entry_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_open_entry_missing.rs):
+  a call that requires `for<'a> View<'a>: CanShow<u8>`, where the `open` statement of `View` has no
+  entry for `u8`.
+- [`hidden/unsatisfied-dependency/every_lifetime_context_open_entry_unknown.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_open_entry_unknown.rs):
+  the same call with a type that nothing settles; the tool names the opened component alone.
+- [`hidden/unsatisfied-dependency/every_lifetime_context_open_parameter_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_open_parameter_unwired.rs):
+  the same call with a type that nothing settles, where `View` has no wiring for the component.
 - [`hidden/unsatisfied-dependency/wrapper_impl_bound_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_bound_every_lifetime.rs):
   an impl on a wrapper that bounds an associated type of its context over every lifetime, where the
   provider of that type reads a field that the context lacks.

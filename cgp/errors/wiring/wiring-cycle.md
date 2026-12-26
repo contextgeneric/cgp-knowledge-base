@@ -115,6 +115,9 @@ for the type it dispatches routes each variant back to the context through its i
 so that block's `help:` says only to wire a provider that does not require the consumer trait it
 provides
 ([`dispatcher_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/dispatcher_cycle.rs)).
+A loop in the wiring of a context that a provider requires as `for<'a> View<'a>: CanGreet` gets the
+same general `help:`
+([`every_lifetime_context_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/every_lifetime_context_cycle.rs)).
 In a loop through several entries, the `help:` names the provider whose requirement closes the loop
 where the walk met it, which is not always the entry to change: the same fixture's other block names
 `EvalAdd`, while the fix is a wrapper provider for the dispatched type's entry.
@@ -226,6 +229,9 @@ neither shape terminates at any depth, so no limit is high enough.
   whose provider needs `Inner: CanN`) beside a missing `name` field; `Outer`'s tree keeps only the
   field, because the resolver does not reuse `Inner`'s cached subtree where it would repeat
   `Outer: Linked`.
+- [`wiring/wiring-cycle/every_lifetime_context_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/every_lifetime_context_cycle.rs):
+  a cycle in the wiring of `View`, which a provider requires as `for<'a> View<'a>: CanGreet`; the
+  `help:` names no provider.
 - [`wiring/wiring-cycle/divergent_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_wiring.rs):
   the growing `CanShow<Vec<T>>` lookup above; its `.rust.stderr` pins the raw `E0275` and its
   `.cgp.stderr` the `[CGP-E021]` rewrite reached through the depth cap, with a `help:` naming

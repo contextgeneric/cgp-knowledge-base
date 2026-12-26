@@ -681,10 +681,13 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   one shared trait reached from two independent branches of a single dependency tree.
 - [`checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs):
   a provider that requires another context as `for<'a> View<'a>: CanGreet`, where that context
-  lacks a field; the chain also shows the step to the context's own wiring.
+  lacks a field.
+- [`checks/check-trait-failure/resolution/every_lifetime_context_of_inner_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_of_inner_provider.rs):
+  a provider that requires its inner provider as `Inner: for<'a> Greeter<View<'a>>`, where `View`
+  lacks a field that the inner provider reads.
 - [`checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_unwired.rs):
-  the same without the wiring; `[CGP-E115]` says that the context is not a provider, where an entry
-  is missing.
+  a provider that requires another context as `for<'a> View<'a>: CanGreet`, where that context has
+  no wiring for the component.
 - [`checks/check-trait-failure/resolution/fallback_shape_resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/fallback_shape_resugar.rs):
   a diagnostic the resolver *declines* still gets its field lists resugared to CGP's `Struct!`/`Enum!` shapes by the fallback post-processing chain.
 - [`checks/check-trait-failure/resolution/fallback_spine_resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/fallback_spine_resugar.rs):

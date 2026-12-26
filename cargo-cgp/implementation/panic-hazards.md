@@ -143,6 +143,11 @@ A trait reference that keeps such a lifetime cannot become an obligation again e
 `instantiate_bound_regions_with_erased`. For the trait of a bound, `trait_ref_outside_binder` in
 `cargo-cgp-rustc-handle` does so. These readers need it:
 
+- **The walk,** for the context and for the trait of each requirement. [A context that is required
+  over every lifetime](typed-resolution/walk.md#re-rooting-at-another-context) would otherwise
+  differ from the same type below it. The cut of an unknown path tail builds an obligation from the
+  requirement's types, which panics on such a lifetime
+  (`tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_open_entry_unknown.rs`).
 - **The search for a mismatch,** for [an associated type that is required over every
   lifetime](typed-resolution/walk.md#an-impl-whose-trait-clauses-all-hold)
   (`tests/ui/checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs`).
