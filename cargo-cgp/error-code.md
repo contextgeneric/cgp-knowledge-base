@@ -198,14 +198,15 @@ The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md)
 [check-trait failure](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-parameters)
 for `CGP-E060`.
 
-- **`CGP-E015`: a check entry listed twice.**
+- **`CGP-E015`: a check entry listed more than once.**
   `` [CGP-E015] `check_components!` checks `<entry>` twice for `<Context>` ``, from an `E0119`, with
-  rustc's carets kept. **Help:** `` remove one of the two `<entry>` entries ``. The `<entry>` has
-  each type as rustc prints it, with its lifetimes. A `delegate_and_check_components!` table that
-  lists an entry twice also wires it twice, so it is reported as `CGP-E010` alone, and the check
-  impls' `E0119` is dropped. In some programs the code names an entry that is there once, or
-  follows the `CGP-E010` under a renamed macro. [The usability issues](issues/usability.md) list
-  them.
+  rustc's carets kept. **Help:** `` remove one of the two `<entry>` entries ``. From three entries
+  on, the message gives the count, as `` checks `<entry>` 3 times ``, and the help reads
+  `` remove all but one of the 3 `<entry>` entries ``. The `<entry>` has each type as rustc prints
+  it, with its lifetimes. A `delegate_and_check_components!` table that lists an entry twice also
+  wires it twice, so it is reported as `CGP-E010` alone, and the check impls' `E0119` is dropped.
+  In some programs the code names an entry that is there once, or follows the `CGP-E010` under a
+  renamed macro. [The usability issues](issues/usability.md) list them.
 - **`CGP-E016`: two check tables sharing a check-trait name.**
   `` [CGP-E016] two `<macro>` tables in one module check `<Context>` ``, where `<macro>` is
   `check_components!` or `delegate_and_check_components!`, or

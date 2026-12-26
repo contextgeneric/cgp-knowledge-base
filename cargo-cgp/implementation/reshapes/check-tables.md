@@ -7,7 +7,7 @@ the generated items at the caret:
 
 | Code | Mistake | Error, and what makes it safe |
 | --- | --- | --- |
-| `CGP-E015` | A check entry listed twice | `E0119` on two impls of a check trait; rustc's carets stay |
+| `CGP-E015` | A check entry listed more than once | `E0119` on two impls of a check trait; rustc's carets stay |
 | `CGP-E016` | Two check tables sharing a check-trait name | `E0428` during name resolution, so only the span's expansion data is read |
 | `CGP-E060` | A check entry naming no parameters for a component that takes some | `E0277` at a check impl asserting `CanUseComponent<Marker, ()>` |
 
@@ -25,15 +25,17 @@ These corners need care:
   `check_components!` writes the impls
   (`tests/ui/pass-through/own_check_trait_implemented_twice.rs`). Such a trait can lack the
   parameters that a generated one has, so nothing reads them before this test.
-- **An entry listed three times is reported once.** rustc gives an `E0119` for each check impl after
-  the first, and the stage drops a mistake that it already reported
+- **An entry listed three times is reported once, with its count.** rustc gives an `E0119` for each
+  check impl after the first, and the stage drops a mistake that it already reported. The count is
+  that of the impls of the check trait for the same types that a check macro wrote. An impl that the
+  program writes by hand is therefore no repeat
   (`tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs`).
 - **`CGP-E015` reads the check impl at the caret alone.** The other impl of the conflict can be of
   another entry that only overlaps, as `ShowerComponent: T` beside `ShowerComponent: u8`
   (`tests/ui/wiring/conflicting-wiring/check_entries_that_overlap.rs`). It can also be one that the
   program writes by hand of a check trait that `#[check_trait]` names
-  (`tests/ui/wiring/conflicting-wiring/check_entry_beside_impl_by_hand.rs`). The message then says
-  that the table lists the entry twice, though it is there once.
+  (`tests/ui/wiring/conflicting-wiring/check_entry_beside_impl_by_hand.rs`). The count is then one,
+  and the message still says that the table lists the entry twice.
 - **The first check impl at the caret is taken,** in the order of the crate's items. The macro can
   put the checks of a list of parameters on one key, so the entry that is named can be another of
   the list. When one macro of the program's own writes the tables of several contexts, each error

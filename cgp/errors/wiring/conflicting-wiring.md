@@ -164,7 +164,8 @@ The code it stamps distinguishes the shapes this class produces:
 - A `check_components!` table that lists one entry twice generates two identical check impls,
   which become **`[CGP-E015]`**:
   `` [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App` ``, with a `help:`
-  to remove one of the two entries. An entry with parameters is named with them
+  to remove one of the two entries. An entry listed more often is counted, as in
+  `` checks `GreeterComponent` 3 times for `App` ``. An entry with parameters is named with them
   (`` `ShowerComponent: u32` ``), and a type that the table writes by its path reads by its name. A
   `delegate_and_check_components!` table that lists an entry twice also wires it twice, so the
   `[CGP-E010]` for the wiring is the one report, and the check impls' `E0119` is dropped. Two
@@ -340,7 +341,7 @@ headline. The conflicts `cargo-cgp` rewrites:
   `[CGP-E015]` with the removal `help:`.
 - [`wiring/conflicting-wiring/check_entry_three_times.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs):
   one entry listed three times, two `E0119`s in `rustc`'s output that the tool reports as one
-  `[CGP-E015]`.
+  `[CGP-E015]` with the count.
 - [`wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs):
   one entry listed twice in a `delegate_and_check_components!` table, reported once as
   `[CGP-E010]`.
