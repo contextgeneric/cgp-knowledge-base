@@ -90,7 +90,9 @@ These points need care:
 - **One of several decides.** Of the `?`s that end at the caret, the first one does, and of the
   calls that overlap it, the shortest, since the calls of a chain lie inside one another. Of two
   equal ones, as a macro can write them, the first counts
-  (`tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`). When the first
+  `?` is a constant's, which has no signature to read, rustc's error stays on both
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_in_constant_and_method.rs`).
 - **The first `match` that overlaps the call gives the source.** An untyped `.raise_error()` in an
   arm of the program's own `match` reads that one's scrutinee
   (`tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`).
