@@ -156,8 +156,8 @@ These errors keep the compiler's output because nothing in the tool starts from 
   (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). An overflow
   also stays after a key or a provider that the entry names through a module, as
   `parts::GreetHallo`, and after a type inside a provider's arguments
-  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`). An entry keyed by a type
-  records no component, so a call through the nested table that holds it keeps its overflow too
+  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`). An entry keyed
+  by a type or by an `@`-path records no component, so a call through it keeps its overflow too
   (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`).
 - **A header without the provider trait's own lifetime:** for `impl Reader` where the trait is
   `Reader<'a>`, rustc's `E0726` stands on the whole `#[cgp_impl]` attribute, since the macro writes
