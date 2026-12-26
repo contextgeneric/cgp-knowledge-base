@@ -181,6 +181,29 @@ parameters: `#[check_params(Rectangle)]` on a `delegate_and_check_components!` e
 `AreaCalculatorComponent: Rectangle` in `check_components!`, and `#[check_params(I)]` for the
 generic key.
 
+## When a check names no component
+
+An entry can also name a type that is no component's key, such as the provider in place of the key
+that it is wired under, or a type that a dispatch table is keyed by:
+
+```rust
+pub struct NotAKey;
+
+pub struct App;
+
+check_components! {
+    App {
+        NotAKey, // no `#[cgp_component]` defines this key
+    }
+}
+```
+
+The raw output is an `E0277` on the entry,
+`` the trait bound `App: CanUseComponent<NotAKey>` is not satisfied ``, with a `help:` that the
+context does not implement `CanUseComponent<NotAKey>`. Where `delegate_and_check_components!` wires
+the type as well, the bound is `GreetHello: IsProviderFor<NotAKey, App>`. Neither says that the key
+itself is wrong. The fix is to name the `…Component` key that `#[cgp_component]` defines.
+
 ## When the provider takes other arguments
 
 A provider can fail a check although it is a provider of the component: it implements the provider
@@ -362,6 +385,11 @@ for the macro the entry is in:
 `` `AreaCalculatorComponent: Rectangle` `` in `check_components!`). It offers only parameters the
 context passes the check at, and with none the error keeps its ordinary reshaping.
 
+A [check that names no component](#when-a-check-names-no-component) has no tree either:
+`` [CGP-E062] the check of `NotAKey` on `App` names no component ``, its caret on the entry, with
+the `help` `` name the key that `#[cgp_component]` defines, such as `GreeterComponent` ``. An entry
+that lists another key at the same place keeps rustc's error.
+
 A [provider that takes other arguments](#when-the-provider-takes-other-arguments) ends on the
 `[CGP-E127]` leaf: `` [CGP-E001] `GreetPerson` implements `Greeter` only for `Person`, not `Robot` ``
 for the context, and `` [CGP-E001] `Double` implements `Computer` only with `Input = u64`, not `Input = String` ``
@@ -448,7 +476,13 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a check at `()` whose provider serves `Vec<T>` for every `T`, and a check that names `u8` where
   the provider serves `String`; both end on the `[CGP-E127]` leaf and not on a `[CGP-E060]`.
 - [`checks/check-trait-failure/checks/check_of_non_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component.rs):
-  a check entry for a type that keys no component; rustc's `E0277` stays (`usability`).
+  a check entry for a type that keys no component, reworded as `[CGP-E062]`.
+- [`checks/check-trait-failure/checks/check_of_non_component_forms.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component_forms.rs):
+  the same with a list of parameters, under a renamed macro, wired and checked in one table, and
+  with a provider in place of the key.
+- [`checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs):
+  such a type beside a component in one entry, in a check trait that the program writes, and in a
+  table that checks a provider; rustc's `E0277`s on it stay (`usability`).
 - [`checks/check-trait-failure/checks/check_providers_without_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs):
   a `#[check_providers]` entry without parameters, which is no `[CGP-E060]`: the `[CGP-E127]` leaf
   states the type that the provider serves.

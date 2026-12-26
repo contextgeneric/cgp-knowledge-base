@@ -184,7 +184,7 @@ The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md)
   `#[prefix]` attributes into one namespace, whose carets both cover `#[cgp_component]`.
   **Fix:** keep one redirect.
 
-### `CGP-E015`–`CGP-E019` and `CGP-E060`: structural mistakes
+### `CGP-E015`–`CGP-E019`, `CGP-E060`, and `CGP-E062`: structural mistakes
 
 These codes name a mistake in the shape of what a macro was given, which the compiler rejects through
 the generated items. The raw errors name those items (`__CheckApp`, an impl's type parameter) and
@@ -195,8 +195,10 @@ A `<key>` in `CGP-E017`, `CGP-E018`, or `CGP-E019` names each type without its m
 The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md) for `CGP-E015` and
 `CGP-E016`, [unconstrained generic](../cgp/errors/wiring/unconstrained-generic.md) for
 `CGP-E017` to `CGP-E019`, and
-[check-trait failure](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-parameters)
-for `CGP-E060`.
+[check-trait failure](../cgp/errors/checks/check-trait-failure.md) for `CGP-E060` and `CGP-E062`,
+where a check
+[names no parameters](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-parameters) or
+[names no component](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-component).
 
 - **`CGP-E015`: a check entry listed more than once.**
   `` [CGP-E015] `check_components!` checks `<entry>` twice for `<Context>` ``, from an `E0119`, with
@@ -251,6 +253,15 @@ for `CGP-E060`.
 - **`CGP-E061`: reserved and unused.** The code names nothing. `#[cgp_auto_dispatch]` names each
   method's hidden walk after its trait and the method, so two dispatch traits in one module may
   share a method name.
+- **`CGP-E062`: a check entry that names no component.**
+  `` [CGP-E062] the check of `<type>` on `<Context>` names no component ``, from an `E0277` on the
+  check impl, whose `CanUseComponent` bound rustc names instead. The `<type>` stands where the
+  entry's key belongs and keys no provider trait, such as a provider or a type that a dispatch table
+  is keyed by. **Help:**
+  `` name the key that `#[cgp_component]` defines, such as `GreeterComponent` ``. An entry with
+  several parameters is reported once. rustc's error stays for an entry that puts a check of another
+  key at the same place, as `[NotAKey, ShowerComponent]: [u8, u16, u32]` does, for a check trait
+  that the program writes itself, and for a table with `#[check_providers]`.
 
 ### `CGP-E020`: wiring that leads back to itself
 

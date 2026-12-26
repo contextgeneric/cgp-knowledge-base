@@ -354,9 +354,12 @@ reading of the compiler's state the tool does not have:
   loop whose key skips its variable then gets the `[CGP-E019]` of an entry, whose help says to
   remove the loop's variables. The fix is to write the variable in the key
   (`tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs`).
-- **A check entry that is no component:** `check_components!` over a type that keys no provider
-  trait keeps rustc's `E0277` on the generated `CanUseComponent` bound. Nothing says that the entry
-  is no component's key (`tests/ui/checks/check-trait-failure/checks/check_of_non_component.rs`).
+- **A type that is no component's key beside another key of the same entry:** in
+  `[NotAKey, ShowerComponent]: [u8, u16, u32]`, each parameter holds a check of both, and the error
+  does not say which of them it is about. The tool leaves rustc's `E0277` on the generated
+  `CanUseComponent` bound, where an entry for `NotAKey` alone gets `[CGP-E062]`. A table with
+  `#[check_providers]` over such a type keeps the `E0277` too
+  (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`).
 - **A bare `Error` beside `Self::Error` in one provider:** the tool rewords `Self::Error` as
   `[CGP-E035]`, whose import fixes both uses. That report explains the component's requirement, so
   the emitter never looks for the bare `Error`, and rustc's `E0425` stays with its suggestion to

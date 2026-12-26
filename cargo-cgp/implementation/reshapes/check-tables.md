@@ -10,6 +10,7 @@ the generated items at the caret:
 | `CGP-E015` | A check entry listed more than once | `E0119` on two impls of a check trait; rustc's carets stay |
 | `CGP-E016` | Two check tables sharing a check-trait name | `E0428` during name resolution, so only the span's expansion data is read |
 | `CGP-E060` | A check entry naming no parameters for a component that takes some | `E0277` at a check impl asserting `CanUseComponent<Marker, ()>` |
+| `CGP-E062` | A check entry for a type that is no component's key | `E0277` at a check impl whose `CanUseComponent` names a type that keys no provider trait |
 
 These corners need care:
 
@@ -59,10 +60,18 @@ These corners need care:
   nothing (`tests/ui/checks/check-trait-failure/checks/check_at_a_lifetime_parameter.rs`). Without
   any, the decision declines. It runs before the resolver, which declines the unit-parameter
   obligation (`tests/ui/checks/check-trait-failure/checks/generic_component_unit_params.rs`).
+- **`CGP-E062` reads every check at the caret.** An entry with more parameters than keys puts a
+  check of each key on each parameter. The error does not say which key it is about, and a component
+  among them can fail for a reason of its own. The decision therefore declines unless each check
+  there is of one type and one context
+  (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`). The
+  message names the type and not the text at the caret, which can be a parameter
+  (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_forms.rs`).
 - **A `#[check_providers]` table is out of reach.** Its check trait asserts `IsProviderFor` on the
-  provider, and both `CGP-E015` and `CGP-E060` look for `CanUseComponent`
+  provider, and `CGP-E015`, `CGP-E060`, and `CGP-E062` look for `CanUseComponent`
   (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`,
-  `tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs`).
+  `tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs`,
+  `tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`).
 
 ## Tests
 
@@ -71,11 +80,12 @@ The fixtures cited here are under
 
 - [`cargo-cgp-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables/tests):
   each mistake's wording, and where the name of a check trait comes from. The decisions on a
-  repeated entry and on one without parameters run over programs given as lists, and the three
-  stages over a diagnostic of the test's own.
+  repeated entry, on one without parameters, and on one that names no component run over programs
+  given as lists, and the four stages over a diagnostic of the test's own.
 - [`cargo-cgp-rustc-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables/tests):
-  which check stands at a place or is given by an impl, the first of several at one place, which
-  macro wrote a definition or an impl, and the parameters at which a check would pass.
+  which checks stand at a place, with their order, and which one an impl gives, how often a table
+  lists an entry, which macro wrote a definition or an impl, and the parameters at which a check
+  would pass.
 - [`cargo-cgp-rustc-check-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls/tests):
   the check at the place of an entry, and which traits are a check's.
 - `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
