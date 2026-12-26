@@ -93,6 +93,9 @@ context lacks, such as a field, and the check's own error does not say so. The r
 drops a check only when [the walk](../typed-resolution/walk.md) has found no cause for it. A cause
 gets its report beside the `[CGP-E039]`
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_with_other_mistakes.rs`).
+The walk declines a check with a type parameter of its own, as `<T> App<T>`, so such a check is
+dropped although the provider may need something else. That shows once the impl is fixed
+(`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs`).
 
 **The compiler's error on the impl says which bound is missing.** For an impl with parameters it is
 `ShowAs<T>: IsProviderFor<ShowerComponent, C, T>`. A check is a consequence when its own bound is an

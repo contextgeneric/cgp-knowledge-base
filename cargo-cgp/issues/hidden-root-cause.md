@@ -46,6 +46,16 @@ One is a bound that the tool replaces with another cause:
   and gets its `[CGP-E114]`
   (`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`).
 
+One is a second mistake behind a reported one:
+
+- **A need of a provider behind a mistake in its impl, for a check with a type parameter:** the
+  header of the provider derives another component's name, `check_components!` checks `<T> App<T>`,
+  and `App<T>` also lacks a field. rustc's `E0277` on the check does not name the field. The tool
+  [searches no causes](usability.md#errors-no-anchor-or-classifier-reaches) for such a check, and
+  drops it as a consequence of the `[CGP-E070]`. The same holds behind a `[CGP-E039]`. The field
+  shows once the impl is fixed
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs`).
+
 One is a mismatch that the tool misnames:
 
 - **A field of another type under a tag of the program's own:** a provider requires

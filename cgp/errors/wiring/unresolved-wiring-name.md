@@ -450,6 +450,9 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/provider_header_names_another_struct_with_other_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_with_other_mistakes.rs):
   the same for providers that also need a field or a bound; a `[CGP-E001]` for each need beside the
   `[CGP-E070]`s.
+- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs):
+  the same for a check of `<T> App<T>`, which lacks a field; the `[CGP-E070]` alone, so the field
+  shows only once the header is fixed (`hidden`).
 - [`wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs)
   and
   [`wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs):
