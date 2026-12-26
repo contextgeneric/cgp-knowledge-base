@@ -491,11 +491,13 @@ where a check
   from name resolution, before anything says which trait declares it, so it takes this code only
   when a requirement of the component names that trait (see
   [`CGP-E036`](#cgp-e036-requirement-not-declared)), whose `E0277`s are then dropped.
+- **Dropped:** the `E0425` of each bare `Error` in a definition whose `Self::Error` is reported,
+  since the import fixes both.
 - **Left as rustc wrote it:** a name two abstract-type traits declare, which makes the import
   ambiguous; a use in a type of a `#[cgp_module]`, where `Self` is no context yet; a use in a
-  provider that names its own context (`impl<Context> … for Context`); and a bare `Error` that no
-  requirement explains or that stands beside a `Self::Error` in the same provider, which keeps
-  rustc's suggestion to import `std::error::Error`.
+  provider that names its own context (`impl<Context> … for Context`); and a bare `Error` alone that
+  no requirement explains, or one in a struct of a `#[cgp_module]`, which keeps rustc's suggestion
+  to import `std::error::Error`.
 - **Fix (in the `help`):** `` import it with `#[use_type(<Trait>.<Type>)]` ``, and write the type bare.
   The trait has the name that the module imports it by, or else that of its declaration.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).

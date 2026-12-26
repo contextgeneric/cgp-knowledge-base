@@ -20,7 +20,21 @@ place counts, since a macro that rewrites `Self` gives the word before it anothe
 the name in its items alone. The compiler can report a bound of the trait itself while it still
 works that bound out, and the reader that tells a component's trait reads bounds too. The macros
 copy each such bound into an impl of the component, where the name is found without asking the
-trait.
+trait. An item that stands in the body of another one hides the outer one. A provider inside a
+method of another provider needs an import of its own, so each gets its own report
+(`tests/ui/lowering/undeclared-dependency/self_error_in_nested_definitions.rs`).
+
+**The import fixes the bare uses in the definition too.** Beside `Self::Error`, a definition can
+write the type as `Error`, which nothing declares. Name resolution has already reported an `E0425`
+there, with a suggestion to import `std::error::Error`. The `[CGP-E035]` drops each such error of
+the definition, whether or not the component requires the type
+(`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error_in_other_definitions.rs`).
+The bare uses are read from the HIR of the item and of each impl that the same macro call wrote.
+`#[use_type]` rewrites a bare name alone, so a name with arguments, one behind a path, and one in a
+nested item keep their errors
+(`tests/ui/lowering/undeclared-dependency/error_names_that_the_import_leaves.rs`). A bare use in a
+struct of a `#[cgp_module]` keeps its error too, since the struct is no impl, a known gap
+(`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error_in_module.rs`).
 
 **An undeclared requirement (`[CGP-E036]`)** comes from a component's `#[extend]`, `#[use_type]`,
 supertrait, or `where` clause, which each put a bound on the provider trait. A provider that does
@@ -76,12 +90,9 @@ since the import satisfies it too. It converts only an `E0425` that names the re
 another undeclared type in the provider keeps its error
 (`tests/ui/lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs`).
 
-**Two bare uses keep rustc's suggestion to import `std::error::Error`,** a known gap. In one, no
-requirement names the type (`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,
-`tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`). In the other, the
-provider writes `Self::Error` as well. Its `E0220` already explains the requirement, so the emitter
-does not search the buffer
-(`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
+**A bare use alone keeps rustc's suggestion to import `std::error::Error`** when no requirement
+names the type, a known gap (`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,
+`tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`).
 
 **A place is its bytes in the source.** Two calls of one macro therefore share each place that the
 macro writes. The errors on two providers written that way count as one mistake: the first to arrive
@@ -131,8 +142,8 @@ The fixtures cited here are under
   decisions run over a program given as lists, and the stages over a diagnostic and a buffer of the
   test's own. They show which messages name a requirement.
 - [`cargo-cgp-rustc-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements/tests):
-  what the compiler answers about the items around a place, a component's requirements, a trait's
-  types, and the trait of a path.
+  what the compiler answers about the items around a place, the bare types of an item, a
+  component's requirements, a trait's types, and the trait of a path.
 - `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
   classes, end to end.
 

@@ -23,7 +23,9 @@ output stays as the compiler wrote it:
   it. Name resolution reports an `E0425` suggesting `std::error::Error` and its namesakes, and since
   the author may mean one of them, the tool cannot check that `#[use_type(HasErrorType.Error)]` is
   the fix (`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,
-  `tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`).
+  `tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`,
+  `tests/ui/lowering/undeclared-dependency/error_names_that_the_import_leaves.rs`,
+  `tests/ui/lowering/undeclared-dependency/self_error_in_nested_definitions.rs`).
 - **`Self::Error` with two candidate traits:** when a second abstract-type trait declares an
   `Error`, the import cannot be chosen, so rustc's `E0220` on `__Context__` stays
   (`tests/ui/lowering/undeclared-dependency/self_error_two_traits.rs`).
@@ -312,11 +314,10 @@ reading of the compiler's state the tool does not have:
   component, the tool's `[CGP-E002]` names the provider, and the missing field stands only in
   rustc's note below. For `T::Key`, rustc's `E0277` on the generated `CanUseComponent` bound stays
   (`tests/ui/checks/check-trait-failure/checks/check_of_associated_type.rs`).
-- **A bare `Error` beside `Self::Error` in one provider:** the tool rewords `Self::Error` as
-  `[CGP-E035]`, whose import fixes both uses. That report explains the component's requirement, so
-  the emitter never looks for the bare `Error`, and rustc's `E0425` stays with its suggestion to
-  import `std::error::Error`
-  (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
+- **A bare `Error` in a struct of a `#[cgp_module]`:** beside a `Self::Error` in a function of the
+  module, the tool reports the function's use as `[CGP-E035]`, whose import on the module fixes
+  both. The struct's use keeps rustc's `E0425` with its suggestion to import `std::error::Error`
+  (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error_in_module.rs`).
 - **An undeclared call that the tool does not recognize:** a call in a component's default method, a
   method of an ordinary trait, a call on the context through a guard such as `RefCell`'s, and the
   constant of a trait (`Self::LIMIT`) keep rustc's `E0599`, which names the generated `__Context__`

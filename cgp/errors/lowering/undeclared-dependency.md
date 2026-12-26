@@ -225,7 +225,8 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   ``help: import it with `#[use_type(HasErrorType.Error)]` ``. The tool rewords the `E0220` of
   `Self::Error`, and the `E0425` of a bare `Error` when a requirement of the component names the
   trait that declares it; the `E0277` blocks of that requirement are dropped, since the import
-  satisfies them too. In a provider that writes the type both ways, only `Self::Error` is reworded.
+  satisfies them too. In a definition that writes the type both ways, `Self::Error` is reworded, and
+  the `E0425` of the bare `Error` is dropped.
 - **`[CGP-E036]`** for an undeclared requirement, reported once per provider in place of every error
   that the declaration satisfies, with the caret on the macro's call site, and the context written
   as `Self` in any requirement that names it:
@@ -278,9 +279,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   the compiler has built the HIR or can say which traits declare an `Error`, and nothing later
   names the trait. Recognizing it would need the error's span placed inside a CGP definition from
   the source map alone, and the trait to import found once the crate's traits are known.
-- **A bare `Error` beside `Self::Error` in one provider:** the `[CGP-E035]` on `Self::Error` already
-  explains the requirement, so the emitter does not look for the bare use. Its `E0425` keeps rustc's
-  `std::error::Error` import suggestion, though the one `#[use_type]` import fixes both.
+- **A bare `Error` in a struct of a `#[cgp_module]`:** a `[CGP-E035]` on a `Self::Error` in the
+  module's functions stands for the bare uses in its impls. The struct is none of them, so its
+  `E0425` keeps rustc's `std::error::Error` import suggestion, though the one import fixes both.
 - **Two abstract-type traits that declare the same name:** the import is ambiguous, and the tool
   does not guess. A rewording could list the candidate imports instead.
 - **A trait with a lifetime or const parameter:** the `[CGP-E030]` and `[CGP-E031]` helps write only
@@ -545,6 +546,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/self_error_in_other_places.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_in_other_places.rs):
   the same in a provider's header, a bound on its parameter, a constant, a `#[cgp_fn]`'s `where`
   clause and `#[uses]`, and a component's own clauses; `[CGP-E035]`.
+- [`lowering/undeclared-dependency/self_error_in_nested_definitions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_in_nested_definitions.rs):
+  providers and a `#[cgp_fn]` inside the method of another provider; a `[CGP-E035]` for each
+  definition, and `rustc`'s `E0425` for an outer provider that writes the bare name (`usability`).
 - [`lowering/undeclared-dependency/self_error_in_module_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_in_module_types.rs):
   `Self::Error` in a struct and a type alias of a `#[cgp_module]`; `rustc`'s `E0223` and `E0433`
   stay (`usability`).
@@ -583,7 +587,16 @@ These fixtures pin the class, one group per shape:
   the same with `Self::Error`, where the `E0220` becomes `[CGP-E035]`.
 - [`lowering/undeclared-dependency/error_alias_beside_self_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs):
   the same with both `Error` and `Self::Error` in the provider; the `E0220` becomes `[CGP-E035]`,
-  and the `E0425` is left as `rustc` wrote it (`usability`).
+  and the `E0425` is dropped.
+- [`lowering/undeclared-dependency/error_alias_beside_self_error_in_other_definitions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error_in_other_definitions.rs):
+  both forms in a `#[cgp_fn]`, a provider's method, header, and `where` clause, a component, and a
+  getter trait; one `[CGP-E035]` for each definition.
+- [`lowering/undeclared-dependency/error_alias_beside_self_error_in_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error_in_module.rs):
+  both forms in a `#[cgp_module]`; one `[CGP-E035]` for its functions, and `rustc`'s `E0425` for a
+  struct (`usability`).
+- [`lowering/undeclared-dependency/error_names_that_the_import_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_names_that_the_import_leaves.rs):
+  names beside a `Self::Error` that its import does not fix, such as `Error<u8>` and `self::Error`,
+  and bare ones in other definitions; `rustc`'s errors stay (`usability`).
 - [`lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs):
   a bare `Error` beside a type that nothing declares; the first becomes `[CGP-E035]`, and the
   second's `E0425` is left as `rustc` wrote it.
