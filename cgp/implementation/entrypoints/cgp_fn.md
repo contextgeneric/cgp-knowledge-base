@@ -101,6 +101,11 @@ not the receiver's, so an immutable `&[T]` keeps its shared `AsRef<[T]>` bound e
 [field-parsing helpers](../asts/cgp_getter.md); the difference is only where the read lands: a
 prepended `let` in the body here, a getter-method body there.
 
+An argument with a source, `#[implicit(in request)]`, takes the same path with two parts replaced.
+The type of `request` stands where the predicate names `Self`, and `request` itself, borrowed as its
+type needs, stands where the binding passes `self`. Both parts come from one `ImplicitSource`, as
+[asts/cgp_fn.md](../asts/cgp_fn.md#implicitsource-and-the-parts-that-decide-it) describes.
+
 ## Behavior and corner cases
 
 **Generic parameters and the `where` clause split deliberately.** Every generic parameter in the
@@ -108,10 +113,10 @@ function's `<...>` list is copied onto both the generated trait and the impl, wh
 own `where` clause is treated as an impl-side dependency and lands only on the impl, hidden from the
 trait interface. The impl's `where` clause is assembled in a fixed order: the function's own clause,
 then one `Self:` predicate carrying the `#[extend]` bounds followed by the `#[uses]` bounds, then
-the `#[extend_where]` predicates, then the implicit arguments' joined `HasField` bounds and their
-getter predicates, and last the predicates `#[use_type]` and `#[use_provider]` add. User-declared
-bounds therefore come first, but field bounds are not the last entries when an abstract type or a
-provider is imported.
+the `#[extend_where]` predicates, then the implicit arguments' predicates, on `Self` first and then
+on the type of each source, and last the predicates `#[use_type]` and `#[use_provider]` add.
+User-declared bounds therefore come first, but field bounds are not the last entries when an
+abstract type or a provider is imported.
 
 **The companion attributes are layered into the same two items.** `#[uses(Trait)]` and
 `#[extend(Trait)]` each push a `Self: Trait` predicate onto the impl; `#[extend(Trait)]`
@@ -127,21 +132,30 @@ trait and the impl.
 inherited-visibility while the trait itself carries the `pub` the user wrote.
 
 **A malformed `#[implicit]` attribute and an unsupported getter are rejected.**
-`parse_implicit_attr` accepts a bare `#[implicit]` or one getter type, `#[implicit(G)]`. It returns a
-spanned error for an empty list, a name-value form, or more than one getter type. It rejects them at
+`parse_implicit_attr` accepts a bare `#[implicit]`, a getter type, a source, or both, as
+`#[implicit(G in foo)]`. It returns a spanned error for an empty list, a name-value form, more than
+one getter type, and `in self`, which has a message of its own. It rejects them at
 the attribute rather than leaving a stray attribute on the parameter, which would surface downstream
 as an obscure `cannot find attribute 'implicit'` error. `implicit_read` returns a getter rejection
 with its message when a named getter appears on `&str`, `&[T]`, `Option<&...>`, `MRef`, or a mutable
 form.
 
-**A mutable implicit argument must be the only implicit argument.** The `field_mut` of each argument
-follows the argument's own type, not the receiver: it is set from a `&mut` in the type, whether the
-outer reference of a `&mut T`/`&mut [T]` or the inner reference of an `Option<&mut T>`. So a mutable
-argument reads through `get_field_mut` while every immutable argument reads through `get_field`,
-even under a `&mut self` receiver. Because a `get_field_mut` read borrows the whole context
-exclusively for the rest of the body, a mutable implicit cannot coexist with any other implicit
-read; extraction rejects the combination (`has_mutable && count > 1`) rather than emit a blanket
-impl that fails to borrow-check. Any number of purely immutable implicits, by contrast, are shared
+**A source is found and bounded before the read is built.** `find_source` finds the nearest earlier
+argument of the name, and `owner_of` finds the type that has the field from that argument's declared
+type. Each returns an error of its own for every form that cannot be a source, and the extraction
+places it on the name in the attribute. A mutable read from a source is rejected on the argument's
+type. The macro does not reject two arguments of one name, since that would need a check of its own.
+
+**A mutable implicit argument must be the only one that reads from the context.** The `field_mut` of
+each argument follows the argument's own type, not the receiver: it is set from a `&mut` in the
+type, whether the outer reference of a `&mut T`/`&mut [T]` or the inner reference of an
+`Option<&mut T>`. So a mutable argument reads through `get_field_mut` while every immutable argument
+reads through `get_field`, even under a `&mut self` receiver. Because a `get_field_mut` read borrows
+the whole context exclusively for the rest of the body, a mutable implicit cannot coexist with any
+other read from the context. `check_context_reads` rejects the combination rather than let the macro
+emit a blanket impl that fails to borrow-check. The same function rejects a read from the context in
+a function without a receiver. Both errors stand on the first argument at fault, and an argument
+with a source counts for neither. Any number of purely immutable implicits, by contrast, are shared
 borrows and combine freely. A mutable argument additionally requires the `&mut self` receiver
 (checked in `parse_field_type`), and a `mut` *pattern* on any implicit argument is rejected
 outright. These checks are enforced during implicit-argument extraction.
@@ -282,6 +296,14 @@ belong to this entrypoint:
 - [implicit_arguments/cgp_fn_implicit_borrow.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_implicit_borrow.rs):
   a borrowed getter argument `#[implicit(UseField<Symbol!("first_name")>)] name: &String` lowered
   to a `UseField<…>: FieldGetter` predicate and a `get_field` binding with no conversion.
+- [implicit_arguments/cgp_fn_source_chain.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_source_chain.rs):
+  a chain of two sources over imported abstract types, with one bound on each source's type and each
+  binding reading from the argument before it.
+- [implicit_arguments/cgp_fn_source_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_source_getter.rs):
+  `#[implicit(CloneField in request)]` over a by-value `request: Request`, whose type is the
+  getter's context and whose read borrows it.
+- [implicit_arguments/cgp_fn_source_without_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_source_without_self.rs):
+  a function without `self`, whose trait method takes the regular argument alone.
 - [implicit_arguments/cgp_fn_calling_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_calling_fn.rs):
   one `#[cgp_fn]` trait depending on another through an explicit `where Self:` bound.
 - [implicit_arguments/cgp_fn_multi_and_use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_multi_and_use_type.rs):
@@ -377,6 +399,29 @@ compile of the file is itself the wiring check. The runtime assertions worth cal
   `#[cgp_impl]`.
 - [implicit_arguments/implicit_getter_paths.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/implicit_getter_paths.rs)
   confirms named getters read renamed and nested fields through `UseField` and `ChainGetters`.
+- [implicit_arguments/source_examples.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/source_examples.rs)
+  reads from implicit and regular sources and through chains over abstract types, and returns the
+  borrows, with a named lifetime, without `self`, and with the bound that a chain's link needs.
+- [implicit_arguments/source_reads.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/source_reads.rs)
+  reads from a source passed as `&T`, `T`, and `&mut T`, through `CloneField`, `UseField`,
+  `ChainGetters`, and the conversions, and along a chain from the context that branches.
+- [implicit_arguments/source_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/source_types.rs)
+  covers the source's type as a type parameter, an `#[impl_generics]` parameter, and `Self`, and an
+  import `in User` beside a read `in user`.
+- [implicit_arguments/source_beside_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/source_beside_context.rs)
+  puts reads from arguments beside a mutable read from the context, under a `self` taken by value,
+  in an `async` provider method, and in a function that starts a build.
+- The `implicit_source` target of `cgp-macro-tests` unit-tests the deciding functions:
+  [attribute_forms.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_source/attribute_forms.rs)
+  for `parse_implicit_attr`,
+  [source_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_source/source_lookup.rs)
+  for `find_source` over every short list of arguments,
+  [source_owners.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_source/source_owners.rs)
+  for `owner_of`'s accepted and rejected types,
+  [context_reads.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_source/context_reads.rs)
+  for `check_context_reads`, and
+  [owner_groups.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_source/owner_groups.rs)
+  for `group_by_owner` over every short list of bounds.
 - The `implicit_read` target,
   [implicit_read/mod.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_read/mod.rs),
   checks `implicit_read`'s getter table exhaustively for every form with and without a getter.
@@ -417,14 +462,16 @@ The failure cases pin the inputs `#[cgp_fn]` refuses during expansion, each asse
 returns `Err`:
 
 - [parser_rejections/cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_fn.rs)
-  covers an implicit argument on a function that lacks a `self` receiver, a `mut` binding pattern
-  on an implicit argument, a `&mut` implicit argument that is not the sole implicit (which would
-  borrow the context mutably and again at once), an empty `#[implicit()]` and a name-value
-  `#[implicit = ...]` attribute, the two mutable-reference forms under a `&self` receiver (a
-  `&mut [T]` slice and an `Option<&mut T>`), each of which reads through `get_field_mut` and so
-  requires `&mut self`, an `Option<&[u8]>` argument, and a named getter on each unsupported form
-  (`&mut`, `&str`, `&[T]`, `Option<&T>`, and `MRef`), each with its message. It also pins the
-  raw-function-name panic from Known issues, as a `#[should_panic]` test rather than a rejection.
+  covers a read from the context in a function that lacks a `self` receiver, alone and beside an
+  argument with a source, a `mut` binding pattern on an implicit argument, a `&mut` implicit
+  argument beside another read from the context (which would borrow it mutably and again at once),
+  an empty `#[implicit()]` and a name-value `#[implicit = ...]` attribute, the two mutable-reference
+  forms under a `&self` receiver (a `&mut [T]` slice and an `Option<&mut T>`), each of which reads
+  through `get_field_mut` and so requires `&mut self`, an `Option<&[u8]>` argument, and a named
+  getter on each unsupported form (`&mut`, `&str`, `&[T]`, `Option<&T>`, and `MRef`), each with its
+  message. For sources, it covers each error of `find_source` and `owner_of`, `in self`, and a
+  mutable read. It also pins the raw-function-name panic from Known issues, as a `#[should_panic]`
+  test rather than a rejection.
 - [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   covers the magic-method calls `#[handle_error]` rejects and a second `#[handle_error]`, each with
   its message.

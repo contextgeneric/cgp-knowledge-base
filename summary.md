@@ -133,9 +133,9 @@ it stale.
   each a `CanFilterLog` check and a `CanLog` call.
 - [impl_generics.md](cgp/reference/attributes/impl_generics.md) — declare a generic parameter on a
   `#[cgp_fn]` impl alone, inferred from the field an implicit argument reads.
-- [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a
-  context field, with `CopyField`/`CloneField` getters, owned copy-only reads, and
-  `as_ref`/option/slice/`MRef`/mutable access rules.
+- [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a field of
+  the context or, with `in`, of an earlier argument, with `CopyField`/`CloneField` getters, owned
+  copy-only reads, and `as_ref`/option/slice/`MRef`/mutable access rules.
 - [prefix.md](cgp/reference/attributes/prefix.md) — register a component into a namespace under a
   type-level path prefix, from the component's own trait.
 - [use_builder.md](cgp/reference/attributes/use_builder.md) — declare one chain of builder steps
@@ -323,7 +323,7 @@ it stale.
   blanket impl's `where` clause, in its three legs: traits, values, and types, the last being why
   an abstract type needs no generic parameter.
 - [implicit-arguments.md](cgp/concepts/implicit-arguments.md) — writing providers as ordinary
-  functions whose arguments come from context fields.
+  functions whose arguments come from fields of the context or of another argument.
 - [modular-error-handling.md](cgp/concepts/modular-error-handling.md) — the error type, its
   construction, and its detail as three independent wiring decisions, formatted messages, and
   details from the context.

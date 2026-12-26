@@ -27,13 +27,13 @@ the function's generics out into a separate field. Everything it produces is pac
 ## `PreprocessedItemCgpFn`
 
 `PreprocessedItemCgpFn` owns the emit stage. It holds the resolved trait name, the normalized
-`ItemFn` (implicit arguments already removed, body bindings already prepended), the parsed
-`ImplicitArgFields`, the `FunctionAttributes`, the bounds `#[handle_error]` needs in `error_bounds`
-and those `#[handle_log]` needs in `log_bounds`, the saved visibility, and the saved generics. Its
-`to_builder` fills a `BlanketTraitBuilder` with the function as its one method, and `to_items`
-produces the two output items by calling the builder's `to_item_trait` and `to_item_impl`. With
-[`#[builder]`](../../reference/attributes/builder.md), `to_items` then appends the builder step's
-trait and impl from `to_builder_items`, as
+`ItemFn` (implicit arguments already removed, body bindings already prepended), the `ImplicitBound`s
+of the implicit arguments, the `FunctionAttributes`, the bounds `#[handle_error]` needs in
+`error_bounds` and those `#[handle_log]` needs in `log_bounds`, the saved visibility, and the saved
+generics. Its `to_builder` fills a `BlanketTraitBuilder` with the function as its one method, and
+`to_items` produces the two output items by calling the builder's `to_item_trait` and
+`to_item_impl`. With [`#[builder]`](../../reference/attributes/builder.md), `to_items` then appends
+the builder step's trait and impl from `to_builder_items`, as
 [entrypoints/cgp_fn.md](../entrypoints/cgp_fn.md#builder-steps) describes.
 
 `to_builder` decides what belongs to the function alone: the function's doc comment, or a generated
@@ -53,9 +53,9 @@ full body, inserts `__Context__` as the leading generic parameter, appends any
 `#[impl_generics(...)]` parameters, then layers the `where` clause after the function's own: one
 `Self: …` predicate carrying the `#[extend]` bounds followed by the `#[uses]` bounds, then the
 `#[extend_where]` predicates, then one `Self: …` predicate carrying `error_bounds` when it is not
-empty, then one carrying `log_bounds` when it is not empty, then the implicit arguments' joined
-`HasField` bounds and their getter predicates, then the predicates the `#[use_type]` and
-`#[use_provider]` transforms add, and last the builder's extra predicates.
+empty, then one carrying `log_bounds` when it is not empty, then the implicit arguments' predicates,
+which `add_implicit_bounds` groups by the type that has the field, then the predicates the
+`#[use_type]` and `#[use_provider]` transforms add, and last the builder's extra predicates.
 
 The `#[use_provider]` bounds and the extra predicates go through
 [`UseTypeAttributes::add_late_predicates`](attributes/use_type.md#usetypeattributes-and-the-three-step-transform),
@@ -71,47 +71,79 @@ and the imported abstract types and higher-order providers come after both.
 
 The implicit-argument types are shared building blocks that `#[cgp_fn]` and `#[cgp_impl]` both use,
 so they live under `types/implicits/` rather than in the `cgp_fn` module. An `ImplicitArgField`
-records one extracted argument: its field name, the field type to require, the field mutability (set
+records one extracted argument as its `ImplicitSource`, its `FieldRead`, and the original argument
+type. The `FieldRead` holds the field name, the field type to require, the field mutability (set
 from a `&mut` in the argument's own type, whether the outer reference of `&mut T` or `&mut [T]` or
-the inner one of `Option<&mut T>`), the field mode (the conversion to apply), its `ImplicitRead`,
-and the original argument type. `ImplicitArgFields` is the collected list.
+the inner one of `Option<&mut T>`), the field mode (the conversion to apply), and its
+`ImplicitRead`. `ImplicitArgFields` is the collected list of one function.
 
 The extraction is driven by `extract_and_parse_implicit_args`, which pulls every
-`#[implicit]`-marked argument out of a signature's inputs, parses each attribute as a bare marker or
-one getter type, and rejects the inputs extraction cannot lower (a missing `self` receiver, a `mut`
-pattern, a `&mut` implicit sharing the function with any other implicit, and a malformed
-`#[implicit()]` or `#[implicit = ...]` attribute). `ImplicitRead` is decided by `implicit_read` in
-`types/implicits/read.rs`: `Field` for a bare reference, `Value(G)` for an owned argument (with
-`CopyField` when bare), and `Borrow(G)` for a `&T` with a named getter. `implicit_read` returns a
-`GetterRejection` for a getter on an unsupported form. `ImplicitArgField` then contributes in two
-directions through its read: `to_has_field_bound` produces the `HasField`/`HasFieldMut` bound of a
-`Field` read, `to_getter_predicate` produces the `ValueGetter` or `FieldGetter` predicate of a
-getter read, and `to_statement` produces the `let #name: #arg_type = <read>;` binding that
-`prepend_to_block` splices onto the front of the body. The conversion of a bare reference is chosen
-by `parse_field_type`, the same field-mode logic the getter macros use; the receiver's mutability
-enters only to validate that a `&mut T` argument is paired with a `&mut self` receiver.
+`#[implicit]`-marked argument out of a signature's inputs and parses each attribute into an
+`ImplicitAttr`, an optional getter and an optional source. It rejects the inputs it cannot lower: a
+`mut` pattern, a malformed attribute, a source that cannot be found or bounded, a mutable read from
+a source, and the reads that `check_context_reads` refuses. `ImplicitRead` is decided by
+`implicit_read` in `types/implicits/read.rs`: `Field` for a bare reference, `Value(G)` for an owned
+argument (with `CopyField` when bare), and `Borrow(G)` for a `&T` with a named getter.
+`implicit_read` returns a `GetterRejection` for a getter on an unsupported form. `ImplicitArgField`
+then contributes in two directions. `bound` gives an `ImplicitBound`, the type that has the field
+with the `FieldRead`, and `to_statement` produces the `let #name: #arg_type = <read>;` binding that
+`prepend_to_block` splices onto the front of the body. The hosts keep only the bounds once the
+bindings are in the body, so their `where` clause does not depend on how an argument is read. The
+conversion of a bare reference is chosen by `parse_field_type`, the same field-mode logic the getter
+macros use; the receiver's mutability enters only to validate that a `&mut T` argument is paired
+with a `&mut self` receiver.
 
 ```rust
 // for `#[implicit] name: &str` on `&self`, to_statement produces:
 let name: &str = ::core::convert::AsRef::as_ref(self.get_field(PhantomData::<Symbol!("name")>));
 ```
 
-`ImplicitArgFields` also carries `extract_from_impl_items`, used by `#[cgp_impl]` to collect
-implicit arguments across all methods of a provider impl, prepend each method's bindings, and drop
-exact duplicates so a field two methods read yields one bound; `#[cgp_fn]` uses only the
-single-function `extract_and_parse_implicit_args` path.
+`#[cgp_impl]` uses `lower_implicit_args_in_impl_items`, which prepends the bindings of each method
+of a provider impl and returns the bounds of all of them; `#[cgp_fn]` uses only the single-function
+`extract_and_parse_implicit_args` path.
+
+`add_implicit_bounds` writes the bounds into a `where` clause in the order of `group_by_owner`,
+which joins them by the type that has the field. `Self` comes first when it has a bound, and the
+other types follow in the order of first use. Each distinct bound stands once, so a field that two
+methods read yields one predicate. A group's `HasField` bounds of `Field` reads form one joined
+predicate, from `to_has_field_bound`, and each getter read adds a `ValueGetter` or `FieldGetter`
+predicate, from `to_getter_predicate`.
+
+## `ImplicitSource` and the parts that decide it
+
+`ImplicitSource` says what a field is read from: `Context`, or an `Argument` with its name, the type
+that has the field, and a `SourceBorrow`. Its `owner` gives the type for the bound and its
+`receiver` the expression for the read, so the two cannot name different sources. The name is the
+one in the attribute, so an error on the read and an editor's jump to the definition start there.
+Three functions decide the source, each over plain values and with an error enum that holds its
+messages:
+
+- **`find_source`** takes a name, the names that each argument binds as `ArgBinding`s, and a
+  position. It gives the nearest earlier argument of the name, and rejects a later one, the argument
+  itself, an unknown name, and a name inside a pattern.
+- **`owner_of`** takes the source's declared type, and gives the type that has the field with the
+  borrow: `AsIs` for a `&T`, `Ref` for a `T`, and `Reborrow` for a `&mut T`. It rejects the types
+  without fields and the ones that a `where` clause cannot name.
+- **`check_context_reads`** takes whether the function has a receiver and how each argument uses the
+  context, as a `ContextRead`. It holds the two rules on reads from the context.
+
+A regular and an implicit source need no distinction, because the binding of an implicit source has
+the type that its argument declares. A chain therefore needs no support of its own.
 
 ## Tests
 
 - The stage transforms are exercised end to end by the expansion snapshots indexed in the
   [entrypoint document's Snapshots section](../entrypoints/cgp_fn.md).
-- The rejections enforced during implicit-argument extraction (an implicit argument without a `self`
-  receiver, a `mut` binding pattern on an implicit argument, a `&mut` implicit combined with any
-  other implicit, a malformed `#[implicit]` attribute, a mutable slice or option under `&self`, and
-  each getter rejection) are pinned by
+- The rejections enforced during implicit-argument extraction (a read from the context without a
+  `self` receiver, a `mut` binding pattern on an implicit argument, a `&mut` implicit beside another
+  read from the context, a malformed `#[implicit]` attribute, a mutable slice or option under
+  `&self`, each getter rejection, and each rejected source) are pinned by
   [parser_rejections/cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_fn.rs).
 - The read decision's exhaustive table is in
   [implicit_read/mod.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_read/mod.rs).
+- The functions that decide a source and order the bounds are unit-tested by the
+  [`implicit_source` target](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-macro-tests/tests/implicit_source/),
+  which the [entrypoint document's Tests section](../entrypoints/cgp_fn.md#tests) indexes.
 
 ## Source
 

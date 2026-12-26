@@ -160,7 +160,8 @@ Several companion attributes are supported on a `#[cgp_impl]` block, and are pro
 provider-trait rewrite:
 
 - Method parameters marked [`#[implicit]`](../attributes/implicit.md) are extracted from the
-  signature and turned into `HasField` reads on the context.
+  signature and turned into `HasField` reads on the context, or on an earlier parameter with
+  `#[implicit(in request)]`.
 - [`#[uses(...)]`](../attributes/uses.md) adds simple trait bounds on `Self`.
 - [`#[use_type(Trait.Type)]`](../attributes/use_type.md) imports an abstract type and rewrites its
   occurrences to fully qualified form.
@@ -269,6 +270,22 @@ The block's own item wins even when a trait the context implements, such as one 
 [`#[uses]`](../attributes/uses.md), declares an item of the same name; write
 `<Self as HasLimit>::LIMIT` to read the context's. Every other `Self` in the same block is rewritten
 to the context as usual, including one naming an abstract type the *context* supplies.
+
+A [source of an implicit argument](../attributes/implicit.md#sources) cannot have such a local
+associated type, because the impl's `where` clause would then bound the impl's own item and depend
+on the impl. The macro rejects `request: Self::Request` as a source in a block that sets
+`type Request = Request;`, and asks for the type itself, `request: Request`:
+
+```rust
+#[cgp_impl(new HandleMessage<Request>)]
+impl<Request> Handler {
+    type Request = Request;
+
+    fn handle(&self, request: Request, #[implicit(in request)] text: &str) -> usize {
+        text.len()
+    }
+}
+```
 
 **The rewrite is scoped to the block's own method bodies.** An item nested *inside* a body (a local
 `struct` with its own `impl`, a helper `fn`, an inline `trait`) introduces a fresh `self`/`Self` that
@@ -446,10 +463,10 @@ not even ignored.
 - Logic:
   [crates/macros/cgp-macro-core/src/types/cgp_impl/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_impl/):
   attribute argument parsing (the `new` keyword, provider type, optional component type) in
-  `args.rs`; the lowering that extracts implicit arguments, applies companion attributes, and inserts
-  the `__Context__` parameter when `for` is omitted in `item.rs`; the rewrite of `self`/`Self` and the
-  handoff to `#[cgp_provider]` in `lowered.rs`; and the bare-impl passthrough for `#[cgp_impl(Self)]`
-  in `provider_or_bare.rs`.
+  `args.rs`; the check of an implicit argument's source in `checks.rs`; the lowering that extracts
+  implicit arguments, applies companion attributes, and inserts the `__Context__` parameter when
+  `for` is omitted in `item.rs`; the rewrite of `self`/`Self` and the handoff to `#[cgp_provider]`
+  in `lowered.rs`; and the bare-impl passthrough for `#[cgp_impl(Self)]` in `provider_or_bare.rs`.
 - `self`/`Self` rewriting: the `ReplaceSelfType`, `ReplaceSelfReceiver`, and `ReplaceSelfValue`
   visitors in
   [crates/macros/cgp-macro-core/src/visitors/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/visitors/).

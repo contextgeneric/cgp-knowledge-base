@@ -2,7 +2,7 @@
 
 Implicit arguments are a programming model in which a provider is written like an ordinary function
 taking arguments, where arguments marked `#[implicit]` are sourced not from the caller but from
-fields of the context.
+fields of the context, or from fields of another argument.
 
 ## The idea
 
@@ -58,6 +58,39 @@ symbol [`HasField`](../reference/traits/has_field.md) uses internally, and the w
 `Symbol!`/`get_field`/`PhantomData` apparatus stays out of sight. What the author sees is a function
 with arguments; what the compiler sees is a provider with injected dependencies.
 
+## Reading from another argument
+
+An implicit argument can also read a field of an earlier argument, which it names with `in`. A
+provider that handles a request needs fields of the request as often as fields of its context, and
+`#[implicit(in request)] user_id: &UserId` asks for one in the same way:
+
+```rust
+#[cgp_fn]
+#[use_type(HasUserIdType.UserId)]
+pub fn is_recipient<Request>(
+    user: &UserId,
+    request: &Request,
+    #[implicit(in request)] recipient: &UserId,
+) -> bool
+where
+    UserId: PartialEq,
+{
+    user == recipient
+}
+```
+
+The argument `request` is the **source** of `recipient`, as the context is the source of an argument
+without `in`. The bound goes on the source's type, `Request: HasField<Symbol!("recipient"), …>`, and
+the binding reads from `request`. The function works for every request type that derives `HasField`
+and has the field, without a getter trait for the two to share. Since nothing here reads from
+`self`, the function does not take it.
+
+Sources can form a chain, because an implicit argument can be the source of a later one. With
+`#[implicit] config: &Config` and then `#[implicit(in config)] host: &str`, a function reads part of
+a field of its context without fixing the type of the whole field.
+[Sources](../reference/attributes/implicit.md#sources) gives the rules: the order, the types that a
+source can have, and how a function returns a borrow of one.
+
 ## Access rules
 
 The argument type controls how the field is read, following a small set of rules so that the body
@@ -87,25 +120,36 @@ stored field.
 
 ## When to use which
 
-An implicit argument is the default way to read a context field, and a getter trait is the exception
-reserved for publishing a named accessor other code can require. Both read context fields with the
-same reference access rules, so the choice is not about mechanics but about what the value *is*.
-An implicit argument treats the value as a private input to one provider: it is bound as a local at
-the top of the method and used freely from there, which covers reading a field once, using it
-throughout a body, or declaring it on each of several methods that need it. This is the form to
-reach for whenever a provider simply needs a value from its context.
+An implicit argument is the default way to read a field of the context or of another argument, and a
+getter trait is the exception for the reads that an implicit argument cannot express. Both read
+fields with the same reference access rules, so the choice is not about mechanics but about what the
+value *is*. An implicit argument treats the value as a private input to one provider: it is bound as
+a local at the top of the method and used freely from there, which covers reading a field once,
+using it throughout a body, or declaring it on each of several methods that need it. This is the
+form to reach for whenever a provider simply needs a value from its context.
 
-A getter trait written with [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) is worth
-defining only in the cases an implicit argument cannot reach. Because an implicit argument reads
-only from the provider's own `self` and either borrows a `&T` without cloning or names `CloneField`
-for an owned `Clone` value, it covers every same-context read, even a field several providers each
-consume, declared as the same implicit argument in each. A getter trait earns its keep in three
-situations it cannot handle: the field lives on a type *other* than the provider's context, so the
-getter is required as a `where` bound on
-that type (`Request: HasBasicAuthHeader<Self>`, with no `self` field to read); the accessor must
-exist as a *named* trait other code depends on through `#[uses(HasName)]` or a supertrait; or the
-getter carries an associated type inferred from the field so the type stays abstract for callers.
-Everywhere else, prefer the implicit argument. The full wireable getter,
+The form depends on where the value with the field comes from, and on how the function uses the
+field:
+
+| The field is needed | Form |
+|---|---|
+| from the context | `#[implicit]` |
+| from a value whose concrete type the function names, as `config: &AppConfig` | ordinary field access, `config.host` |
+| from another argument, regular or implicit, whose type is abstract or generic | `#[implicit(in config)]` |
+| from a value that a call returns, or that the body builds or matches | a getter trait |
+| to be written on another type, or read at a certain point of the body | a getter trait |
+| through an accessor that other code names, as in `#[uses(HasName)]` or a supertrait | a getter trait |
+| with its type hidden from callers, as an associated type inferred from the field | a getter trait |
+
+An implicit argument either borrows a `&T` without cloning or names `CloneField` for an owned
+`Clone` value, and it is read before the body runs. It covers a field that several providers each
+consume, declared as the same implicit argument in each. When many functions read the same several
+fields of one type, a getter trait that groups them can still be the shorter choice.
+
+A getter trait written with [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) covers
+the remaining rows. On another type, the function requires it as a `where` bound on that type, as
+`Request: HasBasicAuthHeader<Self>`. Everywhere else, prefer the implicit argument. The full
+wireable getter,
 [`#[cgp_getter]`](../reference/macros/cgp_getter.md), is a further step still, reserved for the
 advanced case of choosing the source field per context at wiring time.
 
@@ -121,7 +165,7 @@ with no wiring, the latter a provider for a
 [`ValueGetter`](../reference/traits/value_getter.md) predicates supplied by `CopyField` or a named
 getter.
 
-For the narrow cases an implicit argument cannot reach, such as a field on another type, a named
+For the narrow cases an implicit argument cannot reach, such as a field of a returned value, a named
 shared accessor, or a getter with an inferred associated type,
 [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) is the getter-trait counterpart that
 shares the same `.as_ref()` reference rules and copies owned returns; everywhere else, a provider

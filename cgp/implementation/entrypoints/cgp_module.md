@@ -62,9 +62,14 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
   make the module types opaque in the private functions (`E0609`).
 - **Implicit arguments of one field:** two functions that read one field as different types would
   give the shared clause two equality bounds (`E0284`), so `reject_conflicting_implicit_fields`
-  rejects them. Bare arguments are keyed by the field name and named getters by the getter's tokens
-  and the field name, so predicates on different getters do not conflict; a `&str` or a `&[T]`
-  argument asks only for a conversion and pins nothing.
+  rejects them. Its key holds the type that has the field, the field name, and a named getter's
+  tokens. Predicates on different getters or on fields of two types therefore do not conflict, and
+  a `&str` or a `&[T]` argument asks only for a conversion and pins nothing.
+- **A function's own parameters:** `reject_implicit_method_generics` runs on the extracted
+  arguments. It rejects a type or const parameter of the function in an argument's type or getter,
+  and a parameter or a lifetime in a source's type, since the shared clause sees none of them.
+- **A module type as a source:** the bound names the type as `Self::Amount` after the function's
+  rewrite, and `rewrite_self_projections` turns it into `Amount<Self>`, as for a field's type.
 - **`#[generics]`:** the traits take the parameters with their bounds and defaults, and the impls
   without the defaults, since an impl rejects a default. `ModuleTypeNames` keeps each parameter's
   kind: every module type takes the module's lifetimes, before its own, and the type and const
@@ -198,6 +203,9 @@ target:
 - [self_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/self_context.rs): `PhantomData<Self>` names
   the context in a type without abstract types, and a unit struct of a generic module becomes a
   tuple struct.
+- [implicit_sources.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/implicit_sources.rs):
+  `#[implicit(in amount)]` over a public and a private module type, over the module's type and
+  lifetime `#[generics]`, and fields of one name on two types.
 - [logging.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/logging.rs) and
   [async_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/async_functions.rs): `#[handle_log]`
   and `#[async_trait]` on a module.
@@ -238,11 +246,13 @@ the generated docs and the `no_std` build. The rejections are pinned in
 each with its message: a module without an inline body, each unsupported item kind, restricted
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
 lifetime of its own, implicit arguments that disagree on a field's type through a bare read or one
-named getter, a getter that names a method generic, duplicate names, and each name collision, the
+named getter or through two sources of one type, a getter or a source that names a method generic,
+duplicate names, and each name collision, the
 hidden items' `__Context__`, a type's own lifetime or const named like a `#[generics]` one, and a
 `#[generics]` parameter named
 like an import in each import form included, with a test that runs the macro on the near miss of
-each; the passing two-getter case is pinned by `accepts_two_getters_on_one_field`.
+each; the passing cases of the field check are pinned by `accepts_two_getters_on_one_field` and
+`accepts_one_field_name_on_several_types`.
 
 ## Source
 

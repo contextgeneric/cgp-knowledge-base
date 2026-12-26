@@ -93,9 +93,9 @@ parameters of their own.
   imports the traits the attributes name, as `use super::{HasCurrencyType, HasQuantityType};`, and
   `super::CanCheck` in an attribute names the module's parent. CGP's own names need no import.
 - **One `where` clause:** the impls carry every module-level bound, the implicit-argument bounds of
-  every function, and the bounds `#[handle_error]` and `#[handle_log]` collect from every body, each
-  once. Every function therefore requires what any function needs, and the functions call each
-  other in any direction.
+  every function, on the context or on the type of a source, and the bounds `#[handle_error]` and
+  `#[handle_log]` collect from every body, each once. Every function therefore requires what any
+  function needs, and the functions call each other in any direction.
 - **Other attributes** stay on the module, except `#[async_trait]`, which is copied onto both traits
   and both impls. The copies sit inside the module, so an `#[async_trait]` module imports it in its
   body, as `use cgp::prelude::async_trait;`.
@@ -244,8 +244,10 @@ The module rejects at expansion, each with a spanned message:
 - a restricted visibility, such as `pub(crate)`, on a function or a module type;
 - a companion attribute on an item, `#[bounds]` on a function, and `#[bounds]` on a private type;
 - a `pub` module type with a lifetime parameter of its own;
-- two implicit arguments that read one field as different types, and an implicit argument whose
-  type names its function's generic parameter;
+- two implicit arguments that read one field of one type as different types;
+- an implicit argument whose type or getter names its function's generic parameter, and a
+  [source](../attributes/implicit.md#sources) whose type names such a parameter or a lifetime of the
+  function;
 - each name that would mean two things: two module types or two functions of one name, even under
   exclusive `#[cfg]`s; a module type named `Context`, like the trait, like an imported alias, like a
   `#[generics]` parameter, or like the own name of an imported associated type; a module type's type

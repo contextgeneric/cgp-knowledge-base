@@ -21,11 +21,12 @@ The checks in `checks.rs` are pure functions, each with its postcondition in its
 `reject_restricted_visibility`, `reject_item_attributes`, `reject_public_lifetimes`,
 `reject_name_collisions`, `reject_implicit_method_generics`, and
 `reject_conflicting_implicit_fields`, which compares the field types `pinned_field_type` gives each
-implicit argument across the module's functions. `reject_name_collisions` reads `ReservedNames`: the
-trait's name, the `#[use_type]` imports, the type and const `#[generics]` parameters, and the
-`#[generics]` lifetimes, held apart from the names of types. No `#[generics]` parameter, imported
-alias, or module type may be named `__Context__`, no `#[generics]` parameter may take an imported
-alias's name, and a module type's own lifetime or const may not take a `#[generics]` name.
+implicit argument's bound across the module's functions, for each type that has the field.
+`reject_name_collisions` reads `ReservedNames`: the trait's name, the `#[use_type]` imports, the
+type and const `#[generics]` parameters, and the `#[generics]` lifetimes, held apart from the names
+of types. No `#[generics]` parameter, imported alias, or module type may be named `__Context__`, no
+`#[generics]` parameter may take an imported alias's name, and a module type's own lifetime or const
+may not take a `#[generics]` name.
 
 ## Parameter inference
 
@@ -82,7 +83,7 @@ carries the item's doc comment and `#[cfg]`, and `#[allow(dead_code)]` when priv
 visibility, and remaining attributes, the attributes copied onto the traits and impls, the companion
 attributes in their trait form and their impl form, the generics with and without defaults, the
 `use` declarations, the emitted types, the associated types and their `#[bounds]` predicates, the
-public and private methods, and the joined implicit arguments, error bounds, and log bounds.
+public and private methods, and the implicit, error, and log bounds of every function.
 `to_items` builds the traits and impls through `BlanketTraitBuilder`, then each `pub` function's
 builder step from its `ModuleBuilderStep`, and wraps them in the private module and its re-export,
 as [entrypoints/cgp_module.md](../entrypoints/cgp_module.md#builder-steps) describes.

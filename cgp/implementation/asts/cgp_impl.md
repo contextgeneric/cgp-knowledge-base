@@ -33,7 +33,8 @@ When the macro lowers to the provider stage, these fields are copied straight in
 `ItemCgpImpl` is the raw input stage: the parsed args and the `impl` block before any lowering. Its
 `lower` step does the attribute processing and header normalization: it parses the CGP modifier
 attributes off the block into a `CgpImplAttributes`, extracts `#[implicit]` parameters into field
-or getter predicates on `Self`, folds `#[uses]`/`#[use_type]`/`#[use_provider]` into the impl
+or getter predicates on `Self` or on a source's type, checks each source with
+`reject_own_associated_types`, folds `#[uses]`/`#[use_type]`/`#[use_provider]` into the impl
 generics and bodies, lowers [`#[handle_log]`](attributes/handle_log.md#what-the-host-injects) and
 then
 [`#[handle_error]`](attributes/handle_error.md#what-the-host-injects) before the `#[use_type]`

@@ -3,7 +3,8 @@
 `#[implicit]` marks a function argument as an implicit dependency: instead of being passed by the
 caller, the value is read from a field of the context, and the argument disappears from the public
 signature. A bare `#[implicit]` reads the same-named field, and `#[implicit(GetterType)]` names the
-getter provider that supplies the value.
+getter provider that supplies the value. `#[implicit(in foo)]` reads the field from an earlier
+argument, `foo`, instead of from the context.
 
 ## Purpose
 
@@ -21,6 +22,11 @@ default through [`CopyField`](../providers/copy_field.md); an argument that need
 different source field names a getter such as [`CloneField`](../providers/clone_field.md) or
 [`UseField`](../providers/use_field.md).
 
+A field of another argument is read in the same way, with `in` and the argument's name. A function
+that takes a `request: &Request` of an abstract or a generic type reads its `user` through
+`#[implicit(in request)] user: &User`. The bound then goes on `Request`, and the function needs no
+getter trait for one read.
+
 This makes `#[implicit]` the recommended starting point for basic CGP, and the default way to read
 any field of a provider's own context. A newcomer writes providers in
 [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_impl]`](../macros/cgp_impl.md) with only familiar
@@ -29,19 +35,29 @@ function syntax, and meets the field-access machinery later, when it is actually
 ## Syntax
 
 `#[implicit]` is an attribute on a typed function argument whose pattern is a plain identifier. It
-takes either no arguments, `#[implicit]`, or one getter type, `#[implicit(GetterType)]`:
+takes no arguments, a getter type, a source, or a getter type and a source:
 
 ```rust
-fn area(&self, #[implicit] width: f64, #[implicit(CloneField)] label: String) -> f64 {
-    let _ = label;
-    width * 2.0
+#[cgp_fn]
+pub fn log_line<Request>(
+    &self,
+    request: &Request,
+    #[implicit] prefix: &str,
+    #[implicit(CloneField)] host: String,
+    #[implicit(in request)] path: &str,
+    #[implicit(CloneField in request)] user: String,
+) -> String {
+    format!("{prefix} {host} {user} {path}")
 }
 ```
 
-The getter is parsed as a Rust type, so it may take generic arguments, as in
-`#[implicit(CloneField<UseField<Symbol!("first_name")>>)] name: String`. An empty list
-`#[implicit()]`, a name-value form `#[implicit = ...]`, and more than one getter type are rejected
-with `` `#[implicit]` takes either nothing or one getter type, as `#[implicit(CloneField)]` ``.
+`prefix` and `host` are fields of the context, and `path` and `user` are fields of `request`. The
+getter is parsed as a Rust type, so it may take generic arguments, as in
+`#[implicit(CloneField<UseField<Symbol!("first_name")>>)] name: String`. The source is the name of
+an argument, as [Sources](#sources) describes. An empty list `#[implicit()]`, a name-value form
+`#[implicit = ...]`, more than one getter type, and every other list are rejected with
+`` `#[implicit]` takes nothing, a getter type, a source, or both, … ``, followed by an example of
+each form.
 
 The argument's name is also the field's tag: `width` is both the local the body uses and the tag
 `Symbol!("width")` that a default getter reads. A raw identifier is read by its logical name, so
@@ -49,25 +65,28 @@ The argument's name is also the field's tag: `width` is both the local the body 
 and it decides how the field is read, as the next sections describe.
 
 `#[implicit]` is meaningful only where CGP rewrites a function body: in
-[`#[cgp_fn]`](../macros/cgp_fn.md) and in the methods of a [`#[cgp_impl]`](../macros/cgp_impl.md)
-block. It is not a standalone macro, so anywhere else, such as a method of a
-[`#[cgp_component]`](../macros/cgp_component.md) trait, it is left in place and fails with
-``cannot find attribute `implicit` in this scope``.
+[`#[cgp_fn]`](../macros/cgp_fn.md), in the methods of a [`#[cgp_impl]`](../macros/cgp_impl.md)
+block, and in the functions of a [`#[cgp_module]`](../macros/cgp_module.md). It is not a standalone
+macro, so anywhere else, such as a method of a [`#[cgp_component]`](../macros/cgp_component.md)
+trait, it is left in place and fails with ``cannot find attribute `implicit` in this scope``.
 
 ### Rules
 
 Three rules constrain an implicit argument, each rejected with a spanned error:
 
-- **The function must take `self` first**, because the field is read from `self`. Otherwise it fails
-  with ``The first argument of a function with implicit arguments must be `self` ``.
+- **A read from the context needs `self`.** An implicit argument without a source reads its field
+  from `self`, so the function must take `self` first. Otherwise the error on the argument says
+  ``an implicit argument without a source reads its field from `self`, which this function does not take; …``.
+  A function whose implicit arguments all have a source does not need `self`.
 - **The pattern must be a bare identifier**, not a destructuring pattern (`Expected an identifier`)
   or a `mut` binding. For a mutable local, bind the injected value in the body instead.
-- **A mutable implicit argument must be alone.** An argument whose type contains a `&mut`, whether
-  the outer reference of `&mut T` or the inner one of `Option<&mut T>`, is read through
-  `get_field_mut`, which borrows the whole context exclusively. It therefore requires a `&mut self`
-  receiver and must be the function's only implicit argument; otherwise the error says
-  ``a `&mut` implicit argument must be the only implicit argument, …``. A named getter on a mutable
-  form is rejected as well, as the getter section describes.
+- **A mutable implicit argument must be the only read from the context.** An argument whose type
+  contains a `&mut`, whether the outer reference of `&mut T` or the inner one of `Option<&mut T>`,
+  is read through `get_field_mut`, which borrows the whole context exclusively. It therefore
+  requires a `&mut self` receiver, and no other implicit argument may read from `self`; otherwise
+  the error says ``a `&mut` implicit argument must be the only one that reads from `self`, …``.
+  Arguments with a source may stand beside it. A named getter on a mutable form is rejected as well,
+  as the getter section describes.
 
 Immutable implicit arguments have no such limit: they are shared borrows and combine freely, in any
 number, on a `&self` or a `&mut self` receiver.
@@ -155,6 +174,174 @@ A getter that implements the other trait fails at the bound: `#[implicit(UseFiel
 fails because `UseField` is not a `ValueGetter`; write `CopyField<UseField<…>>` or
 `CloneField<UseField<…>>`.
 
+### Sources
+
+`#[implicit(in foo)]` reads the field from the argument `foo`, which is the implicit argument's
+**source**. An implicit argument without `in` has the context as its source. The access forms and
+the getters work on a source as they do on the context.
+
+A source is any argument that stands earlier in the signature, regular or implicit. The attribute
+gives its name alone, because its declaration gives the type. That declaration decides which type
+has the field:
+
+| Source's declared type | Type that has the field | How the read borrows it |
+|---|---|---|
+| `foo: &Foo` | `Foo` | `foo` |
+| `foo: Foo`, or `mut foo: Foo` | `Foo` | `&foo` |
+| `foo: &mut Foo` | `Foo` | `&*foo` |
+
+`Foo` may be an imported abstract type, a generic parameter, `Self`, or a concrete type. It may also
+be a pointer to a type with the field, such as `Arc<Foo>` or `&'a Foo`, since
+[`HasField`](../traits/has_field.md) reads through `Deref`. A function that already names a concrete
+struct reads its fields as `config.host` and needs no source.
+
+`in` has the same meaning here as in [`#[use_type]`](use_type.md), one for a value and the other for
+a type. `#[use_type(HasBarType.Bar in Foo)]` finds the type `Bar` on `Foo` instead of `Self`, and
+`#[implicit(in foo)] bar: &Bar` reads the field `bar` from `foo` instead of `self`.
+
+#### Chains
+
+An implicit argument can be the source of a later one, so sources form a chain. Each link reads from
+the argument that it names:
+
+```rust
+#[cgp_fn]
+#[impl_generics(Config, Database)]
+pub fn database_url(
+    &self,
+    #[implicit] config: &Config,
+    #[implicit(in config)] database: &Database,
+    #[implicit(in database)] host: &str,
+    #[implicit(in database)] port: u16,
+) -> String {
+    format!("db://{host}:{port}")
+}
+```
+
+A chain starts at `self`, as here, or at a regular argument. It can have any length, and several
+arguments can read from one link. A `&str`, a `&[T]`, or an `Option<&T>` can only end a chain. When
+the type of a link does not matter, [`ChainGetters`](../providers/chain_getters.md) skips the link
+in one attribute:
+
+```rust
+type HostPath =
+    ChainGetters<Product![UseField<Symbol!("database")>, UseField<Symbol!("host")>]>;
+
+#[cgp_fn]
+#[impl_generics(Config)]
+pub fn database_host(
+    &self,
+    #[implicit] config: &Config,
+    #[implicit(HostPath in config)] host: &String,
+) -> String {
+    host.clone()
+}
+```
+
+#### Returning a borrow
+
+A function that returns a borrow of a regular source must tie its result to that source. The
+implicit argument has left the signature, and Rust ties an elided lifetime of the result to `&self`.
+So name the lifetime, which `#[cgp_fn]` moves onto the trait, or leave `&self` out. The examples
+import abstract types from a trait `HasServerTypes`, which declares `Config`, `Server`, and `Name`:
+
+```rust
+#[cgp_fn]
+#[use_type(HasServerTypes.{Config, Server})]
+pub fn server_of<'a>(
+    &self,
+    config: &'a Config,
+    #[implicit(in config)] server: &Server,
+) -> &'a Server {
+    server
+}
+
+#[cgp_fn]
+#[use_type(HasServerTypes.{Config, Server})]
+pub fn server_of_config(config: &Config, #[implicit(in config)] server: &Server) -> &Server {
+    server
+}
+```
+
+A result that borrows through a chain also needs a bound on the type of each link that the signature
+no longer names. Below, the signature names `Config` and `Name` and not `Server`, so without
+`Server: 'a` the function fails with `E0309`, "may not live long enough":
+
+```rust
+#[cgp_fn]
+#[use_type(HasServerTypes.{Config, Server, Name})]
+pub fn server_name<'a>(
+    &self,
+    config: &'a Config,
+    #[implicit(in config)] server: &Server,
+    #[implicit(in server)] name: &Name,
+) -> &'a Name
+where
+    Server: 'a,
+{
+    name
+}
+```
+
+A chain of references from `self` ties its result to `&self` as written, and needs the bound only
+for a link whose type is a generic parameter, such as one from
+[`#[impl_generics]`](impl_generics.md). Such a function names the lifetime of `self` for the bound:
+
+```rust
+#[cgp_fn]
+#[impl_generics(Config)]
+pub fn config_name<'a>(
+    &'a self,
+    #[implicit] config: &Config,
+    #[implicit(in config)] name: &String,
+) -> &'a String
+where
+    Config: 'a,
+{
+    name
+}
+```
+
+A function that uses a read without returning it needs none of these. A source that the function
+owns, such as `#[implicit(CloneField)] config: Config`, is a local variable, so a borrow of it
+cannot be returned (`E0515`). Read it as `&Config` instead.
+
+#### Rejected sources
+
+The macro rejects a source that it cannot find or cannot bound. Unless noted, the error stands on
+the source's name in the attribute:
+
+| Form | What the message says |
+|---|---|
+| a name that no argument has | that no argument is named so |
+| an argument that stands later | move it before the argument that reads from it |
+| the argument itself, as `#[implicit(in bar)] bar` | name an earlier argument, or write `#[implicit]` |
+| `#[implicit(in self)]` | leave `in self` out |
+| a name inside a pattern, as `(foo, x): (Foo, X)` | bind the whole argument to a name |
+| a `&str`, a slice, or a trait object | take a `T`, a `&T`, or a `&mut T` whose type has the field |
+| an `Option<&T>` | take a `&T`, or match the option in the body |
+| an `MRef<'_, T>` | take a `&T` |
+| a type that holds an `impl Trait` | name the type with a generic parameter |
+| a type that leaves out a lifetime, as `&Request<'_>` | name the lifetime, as `&Request<'a>` |
+| a mutable read from a source, as `#[implicit(in foo)] bar: &mut Bar` (on `&mut Bar`) | read the field from `self`, or bound the source's type by `HasFieldMut` |
+| in a `#[cgp_impl]`, an associated type that the block defines, as `foo: Self::Foo` (on that type) | write the type that `Foo` is set to |
+| in a `#[cgp_module]`, a type over the function's own parameter or lifetime | declare the parameter in the module's `#[generics]` |
+
+## Syntax Grammar
+
+The attribute's arguments are an optional getter type and an optional source, at least one of them:
+
+```ebnf
+ImplicitArgs -> Getter Source? | Source
+
+Getter -> Type
+
+Source -> `in` IDENTIFIER
+```
+
+A bare `#[implicit]` has no arguments. `in` is a reserved word, so a getter type always ends before
+it. `Source` names an argument of the same function.
+
 ## Expansion
 
 `#[implicit]` rewrites each marked argument into a predicate and a `let` binding and leaves the rest
@@ -222,6 +409,45 @@ the impl gains `CloneField: ValueGetter<Self, Symbol!("name"), Value = String>` 
 binds `name` through `<CloneField as ValueGetter<…>>::get_value(self, PhantomData)` and `alias`
 through `<UseField<…> as FieldGetter<…>>::get_field(self, PhantomData)`, with no conversion.
 
+A source takes the place of `Self` in the predicate and of `self` in the read. Given a chain over
+two abstract types:
+
+```rust
+#[cgp_fn]
+#[use_type(HasServerTypes.{Config, Server})]
+pub fn server_port(
+    &self,
+    config: &Config,
+    #[implicit(in config)] server: &Server,
+    #[implicit(in server)] port: &u16,
+) -> u16 {
+    *port
+}
+```
+
+the impl bounds each source's type, and each binding reads from the argument before it:
+
+```rust
+impl<__Context__> ServerPort for __Context__
+where
+    <Self as HasServerTypes>::Config:
+        HasField<Symbol!("server"), Value = <Self as HasServerTypes>::Server>,
+    <Self as HasServerTypes>::Server: HasField<Symbol!("port"), Value = u16>,
+    Self: HasServerTypes,
+{
+    fn server_port(&self, config: &<Self as HasServerTypes>::Config) -> u16 {
+        let server: &<Self as HasServerTypes>::Server =
+            HasField::get_field(config, PhantomData::<Symbol!("server")>);
+        let port: &u16 = HasField::get_field(server, PhantomData::<Symbol!("port")>);
+        *port
+    }
+}
+```
+
+With a getter, the source's type is the getter's context:
+`#[implicit(CloneField in request)] name: String` needs
+`CloneField: ValueGetter<Request, Symbol!("name"), Value = String>`.
+
 Inside a [`#[cgp_impl]`](../macros/cgp_impl.md) block the rewrite is the same: the predicates are
 added to the impl's `where` clause and the bindings are prepended to the method's body. Given:
 
@@ -241,18 +467,21 @@ A `#[cgp_impl]` block with several methods gathers the predicates of every metho
 duplicates before adding them, since all methods share one impl. Two methods that each take
 `#[implicit] name: &str` contribute one `HasField<Symbol!("name"), Value: AsRef<str> + 'static>`
 predicate, and two methods with the same bare owned `name: f64` contribute one
-`CopyField: ValueGetter<…>` predicate. The comparison covers the whole specification (field name,
-argument type, field type, access form, mutability, and getter), so two methods reading the same
-field in different ways each contribute a predicate. When bare field types differ, as with
-`count: u32` in one method and `count: u64` in another, the predicates demand two `Value` types at
-once, and the provider fails where it is defined with
+`CopyField: ValueGetter<…>` predicate. The comparison covers the type that has the field, the
+field's name and type, the access form, the mutability, and the getter, so two methods reading the
+same field in different ways each contribute a predicate. The name of the source does not count: two
+methods that read `count` from a `first: &Request` and a `request: &Request` share one predicate.
+The predicates on `Self` come first, and then those on each source's type, in the order of first
+use. When bare field types differ, as with `count: u32` in one method and `count: u64` in another,
+the predicates demand two `Value` types at once, and the provider fails where it is defined with
 ``E0284 type annotations needed: cannot satisfy `<__Context__ as HasField<…>>::Value == u32` ``,
-headlined at the provider name in `#[cgp_impl(new …)]`. The `let` bindings are still emitted once per
-method.
+headlined at the provider name in `#[cgp_impl(new …)]`. The `let` bindings are still emitted once
+per method.
 
 In a [`#[cgp_module]`](../macros/cgp_module.md), the conflicting-field check keys a bare argument by
-its field name and a named getter by the getter's tokens and the field name. Two functions reading
-one field bare in different types fail the check. Two named getters on one field pass because
+the type that has the field and the field's name, and a named getter by the getter's tokens as well.
+Two functions reading one field bare in different types fail the check, while fields of one name on
+two types do not conflict. Two named getters on one field pass because
 predicates on different getters cannot contradict each other. A named getter whose tokens match
 another's is checked like a bare argument. A getter naming the function's generic parameter is
 rejected, because the module's shared `where` clause cannot see that parameter.
@@ -306,7 +535,27 @@ fn call(person: &Person) -> String {
 }
 ```
 
-A mutable implicit argument modifies a field in place, alone and under `&mut self`:
+A function without `self` reads a field of its argument. The caller's context supplies the abstract
+type `UserId`, and `Request` is any type with a `recipient` field of that type:
+
+```rust
+#[cgp_fn]
+#[use_type(HasUserIdType.UserId)]
+pub fn is_recipient<Request>(
+    user: &UserId,
+    request: &Request,
+    #[implicit(in request)] recipient: &UserId,
+) -> bool
+where
+    UserId: PartialEq,
+{
+    user == recipient
+}
+
+// App::is_recipient(&user, &transfer)
+```
+
+A mutable implicit argument modifies a field in place under `&mut self`:
 
 ```rust
 #[cgp_fn]
@@ -322,6 +571,9 @@ These constructs are the ones `#[implicit]` works with:
 - [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_impl]`](../macros/cgp_impl.md): the two hosts that
   consume the attribute, with the functions of a [`#[cgp_module]`](../macros/cgp_module.md), whose
   implicit arguments join one `where` clause.
+- [`#[use_type]`](use_type.md): imports the abstract types that arguments and sources name.
+- [`ChainGetters`](../providers/chain_getters.md): reads a nested field in one attribute, from the
+  context or from a source.
 - [`#[derive(HasField)]`](../derives/derive_has_field.md): supplies the field access the reference
   forms and default inner getters require.
 - [`ValueGetter`](../traits/value_getter.md), [`CopyField`](../providers/copy_field.md), and
@@ -329,25 +581,53 @@ These constructs are the ones `#[implicit]` works with:
   the default for bare owned arguments.
 - [`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md): shares the access forms, copies owned
   returns through `copy_value`, and is the choice only where an implicit argument cannot reach: a
-  field on another type, an accessor other code depends on by name, or a getter with an associated
-  type inferred from the field.
+  field of a value that a call returns or that the body builds, a field that the body writes or
+  reads at a certain point, an accessor other code depends on by name, or a getter with an
+  associated type inferred from the field.
 - [`#[uses]`](uses.md): brings in other traits alongside implicit arguments.
+
+## Known issues
+
+These limits follow from where the bounds and the bindings go:
+
+- **Two arguments of one name:** the macro does not reject them. The binding of an implicit argument
+  shadows the other argument, so
+  `fn both(&self, user: &User, #[implicit] name: &str, #[implicit(in user)] name: &str)` sees only
+  the second `name`, with an unused-variable warning. Give one a name of its own and read its field
+  through `UseField`, as `#[implicit(UseField<Symbol!("name")> in user)] user_name: &String`.
+  `in name` after a repeated `name` means the nearest earlier argument.
+- **A renamed `&str`:** a `&str` argument cannot name a getter, so a renamed text field is read as a
+  `&String`.
+- **A method's own generics:** the bound goes on the impl, where a type parameter or a lifetime of
+  the method is not in scope. In a `#[cgp_impl]`, a source of type `&T` under `fn read<T>` fails
+  with ``E0425: cannot find type `T` in this scope``. A `#[cgp_module]` rejects it with its own
+  message.
+- **A lifetime left out of a path:** for a struct `Request<'a>`, the argument `request: &Request`
+  compiles, but the bound does not (`E0106`, "missing lifetime specifier"). The macro cannot see the
+  omission, unlike `&Request<'_>`.
+- **A getter sees only the source:** in `#[implicit(G in foo)]`, the getter's context is the type of
+  `foo`. A getter written by hand that needs the wiring of the CGP context cannot find it there.
+- **A source that the body moves:** a borrowed read of `request: Request` borrows it, so the body
+  can move `request` only after the last use of the read (`E0505`).
 
 ## Source
 
 - Parsing:
   [crates/macros/cgp-macro-core/src/functions/implicits/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/implicits/parse.rs)
-  extracts `#[implicit]` arguments, parses the bare or getter form, enforces the `self`, identifier,
-  `mut`, and mutable-exclusivity rules, and rejects a malformed attribute.
+  extracts `#[implicit]` arguments, parses the getter and the source, enforces the identifier and
+  `mut` rules, and rejects a malformed attribute and a mutable read from a source.
 - Read decision and rejections:
   [crates/macros/cgp-macro-core/src/types/implicits/read.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/implicits/read.rs)
   decides `Field`, `Value`, or `Borrow`, selects `CopyField` for bare owned arguments, and carries
   each getter rejection's message.
 - Per-argument model:
   [crates/macros/cgp-macro-core/src/types/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/implicits/):
-  `arg_field.rs` builds the field or getter predicate and the `let` binding, and `arg_fields.rs`
-  adds the predicates, prepends the bindings, and removes duplicate predicates across a
-  `#[cgp_impl]` block's methods.
+  `find_source.rs` finds the argument that `in foo` names, `owner.rs` the type that has the field,
+  and `context_read.rs` holds the rules on the reads from the context, each with its messages.
+  `source.rs` gives the bound's type and the read's receiver, `field_read.rs` builds the predicate
+  and the read, and `owner_bounds.rs` joins the predicates by type and keeps each distinct one once.
+- Checks of the hosts: `cgp_impl/checks.rs` and `cgp_module/checks.rs` in
+  [crates/macros/cgp-macro-core/src/types/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/).
 - Argument-type-to-access mapping:
   [crates/macros/cgp-macro-core/src/functions/field/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/field/parse.rs),
   with the conversions in

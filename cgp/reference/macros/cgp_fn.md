@@ -43,13 +43,13 @@ carries that decision.
 
 `#[cgp_fn]` is applied as an attribute on a free function whose first parameter is normally `&self`
 (or `&mut self`). The function name, in snake case, becomes the generated method name, and the trait
-name defaults to that function name converted to PascalCase. A receiver is required once any
-parameter is `#[implicit]`, and omitting it then fails with
-`` The first argument of a function with implicit arguments must be `self` ``. A function with no
-receiver and no implicit argument is accepted and yields a trait whose item is an associated
-function, called as `<Context as Trait>::name()`; it reads nothing from the context, so it computes
-the same result for every context. A `&mut self` function can take a mutable implicit argument and
-write through it, provided that argument is the only implicit one, as Known issues records.
+name defaults to that function name converted to PascalCase. A receiver is required once an
+`#[implicit]` parameter reads from the context, and omitting it then fails on that parameter with
+``an implicit argument without a source reads its field from `self`, which this function does not take; …``.
+A function without a receiver is accepted when it has no such parameter. It yields a trait whose
+item is an associated function, called as `<Context as Trait>::name()`, and takes no value from the
+context, only its types and traits. A `&mut self` function can take a mutable implicit argument and
+write through it, provided no other argument reads from the context, as Known issues records.
 
 ```rust
 #[cgp_fn]
@@ -61,7 +61,9 @@ pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) ->
 Any parameter marked `#[implicit]` is removed from the method signature and instead fetched from a
 field of the context whose name matches the parameter. The function above therefore generates a
 `RectangleArea` trait with a `rectangle_area(&self) -> f64` method, and the body reads `width` and
-`height` from the context rather than from arguments.
+`height` from the context rather than from arguments. A parameter with a source,
+`#[implicit(in request)]`, reads its field from the earlier parameter `request` instead, as
+[Sources](../attributes/implicit.md#sources) describes.
 
 An explicit argument may be written as any pattern, such as `mut steps: u32` or
 `(base, extra): (u32, u32)`. Rust denies patterns in a trait method without a body, so the trait's
@@ -254,7 +256,8 @@ accepted there alongside a bounded type parameter.
    followed by the bounds its magic methods need, in the order of the calls, when there are any;
 5. a single `Self: …` predicate joining the filter and logger bounds of `#[handle_log]`'s magic
    macros, in the order of the calls, when there are any;
-6. the implicit arguments' joined `HasField` bounds and their getter predicates;
+6. the implicit arguments' predicates: the joined `HasField` bounds on `Self` and the getter
+   predicates over it, then the same for the type of each source, in the order of first use;
 7. the predicates `#[use_type]` and `#[use_provider]` contribute, in that order, with
    `#[handle_error]`'s `HasErrorType` import, when it adds one, among the `#[use_type]` ones.
 
@@ -340,11 +343,12 @@ to these constructs:
 
 ## Known issues
 
-**A mutable implicit argument must be the only implicit argument.** Its `get_field_mut` read borrows
-the whole context exclusively for the rest of the body, so it cannot coexist with another field
-read, and the macro rejects the combination with
-`` a `&mut` implicit argument must be the only implicit argument, since its mutable borrow of the context conflicts with reading any other field ``.
-Any number of immutable implicit arguments combine freely.
+**A mutable implicit argument must be the only one that reads from the context.** Its
+`get_field_mut` read borrows the whole context exclusively for the rest of the body, so it cannot
+coexist with another read from the context, and the macro rejects the combination with
+`` a `&mut` implicit argument must be the only one that reads from `self`, since its mutable borrow of the context conflicts with reading any other field ``.
+An argument with a source may stand beside it. Any number of immutable implicit arguments combine
+freely.
 
 **An `#[impl_generics]` parameter cannot appear in the trait's own signature.** Only the generated
 impl declares it, so a return type or an explicit parameter that names it is unresolved in the

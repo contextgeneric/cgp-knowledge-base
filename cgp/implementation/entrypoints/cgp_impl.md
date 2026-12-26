@@ -120,12 +120,17 @@ context's. Every other `Self` is rewritten to the context, including `Self::Erro
 
 The **companion attributes** are applied in `ItemCgpImpl::lower` before the provider rewrite:
 `#[implicit]` parameters are extracted from each signature and turned into field or getter
-predicates on the context (and reads in the body), `#[uses(...)]` adds `Self` trait bounds and
-`#[use_provider(...)]` adds a bound on the named inner provider, completing its context argument,
-`#[use_type(...)]`
-imports an abstract type and rewrites its occurrences, and each `#[default_impl]` becomes a separate
-namespace-registration impl (`impl Namespace<__Components__> for Key`) emitted alongside the
-provider.
+predicates on the context or on a source's type (and reads in the body), `#[uses(...)]` adds `Self`
+trait bounds and `#[use_provider(...)]` adds a bound on the named inner provider, completing its
+context argument, `#[use_type(...)]` imports an abstract type and rewrites its occurrences, and each
+`#[default_impl]` becomes a separate namespace-registration impl
+(`impl Namespace<__Components__> for Key`) emitted alongside the provider.
+
+A **source of an implicit argument** cannot have an associated type that the block defines.
+`reject_own_associated_types` in `checks.rs` runs on the bounds before they join the impl. It looks
+for a path `Self::T` in each source's type, where `T` is an associated type of the block. Such a
+bound would name the provider's own item, so the impl's `where` clause would depend on the impl
+(`E0275`). The error stands on the type in the source's declaration, which is the part to change.
 
 The **`#[cgp_impl(Self)]` passthrough** bypasses the whole rewrite: when the provider type is the
 literal `Self`, `LoweredCgpImpl::lower` returns the original `impl` block unchanged as an ordinary
@@ -226,6 +231,9 @@ belong to this entrypoint:
 - [implicit_arguments/cgp_impl_implicit_getters.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_impl_implicit_getters.rs):
   a provider combining bare and named implicit reads across four methods, pinning one `HasField`,
   one `CopyField`, and one `CloneField` predicate with the repeated bare owned read de-duplicated.
+- [implicit_arguments/cgp_impl_sources.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_impl_sources.rs):
+  a provider whose two methods read one field from arguments of different names, pinning the bound
+  on the context first, one bound on `Request`, and each method's read of its own argument.
 - [higher_order_providers/use_provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/use_provider_impl.rs):
   a generic higher-order provider `ScaledArea<Inner>` with `#[use_provider]` completing the inner
   provider's bound.
@@ -327,7 +335,8 @@ The rejection cases confirm the macro refuses malformed input:
 
 - [parser_rejections/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_impl.rs)
   checks that an empty attribute (no provider name), a `#[cgp_impl(Self)]` block missing its `for`
-  clause, and application to a non-`impl` item are each rejected.
+  clause, application to a non-`impl` item, and a source whose type the block defines are each
+  rejected, and that a source of another type passes beside such a type.
 - [parser_rejections/handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_log.rs)
   checks that a provider reports the rejected magic macro calls of every method, and rejects a second
   `#[handle_log]`.
