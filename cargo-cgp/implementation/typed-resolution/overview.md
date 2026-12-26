@@ -128,8 +128,8 @@ Two more shapes reach [the data-call anchor](call-site.md#calls-to-extensible-da
 probe's "no method named `…`" `E0599`, and an `E0308` on a call's argument. A call to an
 extensible-data operation can fail with either before its bounds are checked, as when a builder
 finalized too early has no `finalize_build`. An `E0308` is otherwise a plain type error, so it is
-taken only when it is not about the call's result, and the walk finds a field or variant that is
-missing or in a state the operation rejects. The "no method named" shape also reaches
+taken only when the walk finds a field or variant that is missing or in a state the operation
+rejects. The "no method named" shape also reaches
 [the dispatch-call anchor](call-site.md#calls-through-a-cgp_auto_dispatch-trait), for a call through
 a `#[cgp_auto_dispatch]` trait.
 

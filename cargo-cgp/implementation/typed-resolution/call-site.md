@@ -176,6 +176,13 @@ These rules keep it from claiming a call that is not a data operation:
 - **Only a trait in scope at the call counts,** as in the compiler's own lookup, so another
   library's `Config::builder()` keeps rustc's diagnostic
   (`tests/ui/pass-through/data_operation_name_not_in_scope.rs`).
+- **An error on the whole call is about its result,** which has another type than its place expects,
+  or lacks a trait. rustc puts the operation's own failure on an argument, the method's name, or the
+  type of a path, so the anchor leaves an error on the whole call as rustc wrote it
+  (`tests/ui/data/extensible-data/build_field_misspelled_last_field_result_mismatch.rs`,
+  `tests/ui/data/extensible-data/data_call_result_unmet_bound.rs`). The provider-call and
+  the bound-call anchors take such an error, since a component call's own failure can stand there
+  (`tests/ui/hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs`).
 - **A computed tag declines.** `Symbol!` expands to const generic arguments, read through
   `lit_to_const`, which reports nothing. A braced literal is read through its braces, and a computed
   `{ 0 + 1 }` leaves the tag unknown. Its stand-in is a unit constant, since an error constant would
@@ -188,11 +195,7 @@ one variant left rejects the tag as an `E0308`
 (`tests/ui/data/extensible-data/extract_field_twice.rs`). Both are reported while the body is
 type-checked, so the solver may run. An `E0308` is taken only when every cause is a field or variant
 that is missing or in another state, since it is otherwise a plain type error
-(`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`). One whose caret covers the
-whole call is about the call's result, which rustc reports beside the operation's own failure, so it
-stays as rustc wrote it
-(`tests/ui/data/extensible-data/build_field_misspelled_last_field_result_mismatch.rs`,
-`tests/ui/data/extensible-data/extract_field_twice_result_mismatch.rs`). The "no method named" shape
+(`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`). The "no method named" shape
 is told apart from the method-bounds `E0599`, which the same probe builds, by its translatable
 message's arguments. The result is headed `[CGP-E050]`, and the value is named plainly unless it
 carries wiring.

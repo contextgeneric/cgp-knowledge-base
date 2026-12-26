@@ -227,8 +227,8 @@ The headline states the cause after the code its anchor gives:
   type-relative path (`Server::build_with_default(…)`): the tool types the value through the
   operations that built it. This covers the shapes rustc reports before the operation's bounds are
   checked, an `E0599` "no method named `finalize_build`" and an `E0308` on the tag of a variant
-  extracted twice, or on a misspelled tag where the struct has one field. An `E0308` on the call's
-  result, or on a value of another type under the right tag, keeps rustc's error.
+  extracted twice, or on a misspelled tag where the struct has one field. An error on the call's
+  result, and an `E0308` on a value of another type under the right tag, keep rustc's error.
 - **A `#[cgp_auto_dispatch]` call** on an enum without the derive keeps the blanket-trait class:
   ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractor` ``.
 - **The failure of a call on an enum whose `#[derive(CgpData)]` rejected a variant** is dropped.
@@ -360,6 +360,9 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/build_from_field_not_in_target.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_from_field_not_in_target.rs):
   a `build_from` source carrying `surname`, which the target lacks; `[CGP-E050]` over
   `[CGP-E110]`.
+- [`data/extensible-data/build_from_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_from_mistyped_field.rs):
+  a `build_from` source whose `name` has another type; `[CGP-E005]` over `[CGP-E116]`, which name
+  the generated builder type and not the field (`usability`).
 - [`data/extensible-data/build_and_merge_extra_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_and_merge_extra_field.rs)
   and
   [`build_and_merge_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_and_merge_missing_field.rs):
@@ -376,6 +379,9 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/extract_field_twice_result_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extract_field_twice_result_mismatch.rs):
   the same extraction given to a function of another type; the `[CGP-E050]`, and rustc's `E0308` on
   the argument beside it.
+- [`data/extensible-data/data_call_result_unmet_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/data_call_result_unmet_bound.rs):
+  a failing `build_field` and `extract_field` given where a `Display` is needed; a `[CGP-E050]`
+  each, and rustc's `E0277` on the result beside it.
 - [`data/extensible-data/finalize_extract_early.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/finalize_extract_early.rs):
   a remainder finalized with `Circle` left; `[CGP-E050]` over `[CGP-E121]`.
 - [`data/extensible-data/matcher_missing_arm_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/matcher_missing_arm_check.rs):
