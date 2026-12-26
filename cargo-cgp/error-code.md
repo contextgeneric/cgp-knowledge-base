@@ -825,7 +825,8 @@ where a check
   item, both on the definition's own context. Any other mismatch keeps rustc's error.
 - **Fix (in the `help`):**
   `` open it in the definition's `#[use_type]`, as `#[use_type(<Trait>.{open <Type>})]` ``.
-  Arguments that the program cannot write, such as an erased lifetime, read `…`.
+  Arguments that the program cannot write, such as an erased lifetime, read `…`. A second type of
+  one name is renamed, as `open Tagged<u32> as Tagged2`.
 - **Class:** [module type parameter mismatch](../cgp/errors/lowering/module-type-parameters.md).
 
 ### `CGP-E074`: module type without its context
@@ -835,7 +836,7 @@ where a check
   Several contexts can share the type, so the compiler cannot tell which one is meant.
 - **From:** an `E0284` on the parameter `Context` of the alias that the macro writes for the type.
   An alias that the program writes itself keeps rustc's error.
-- **Note:** in a definition of CGP's, for a name inside the call of another macro,
+- **Note:** in a definition of CGP's, for a name inside the call of another macro in the body,
   `` CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `<macro>!` ``.
 - **Fix (in the `help`):** `` write the context after the type's name, as `<Type>::<App>` ``, with a
   `_` for each other parameter of the type. The context is the one that the signature around the
