@@ -141,13 +141,7 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `dyn` (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
 - **An overflow beside an undeclared provider:** the tool drops the `E0275` that follows from an
   entry by the context as the entry writes it. One on `App<u32>` therefore stays beside an entry of
-  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`). When
-  a macro writes the entry for two contexts, the overflow of one of them stays
-  (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`).
-- **An overflow after a key that is not imported:** the tool expects an overflow only from an
-  entry's value. A call on the context therefore keeps its `E0275` beside the `[CGP-E041]`
-  (`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`).
+  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`).
 - **A key whose only parameter is a lifetime:** the header derives the key without the lifetime, and
   rustc's `E0726` suggests `impl Reader<'_><'a>`. Nothing says that the attribute should name the
   key (`tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`).

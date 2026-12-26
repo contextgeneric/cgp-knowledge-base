@@ -24,6 +24,7 @@ the answers that search the whole program and the types that a path has reported
 | --- | --- | --- |
 | A key naming one component marker | `CGP-E041` | A component not in scope, with its shortest public import path |
 | A key whose name without `Component` names one consumer | `CGP-E042` | A guessed key |
+| A key close to the name of a component | `CGP-E042` | A misspelled key |
 | A value | `CGP-E043` | An undeclared provider, with a near miss among the component's providers |
 | A `#[cgp_impl]` header's provider | `CGP-E038` | A provider never declared; a value naming it is dropped as the consequence |
 | A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or a derived name that is not the trait's component |
@@ -34,9 +35,10 @@ These points need care:
 - **An undeclared name must be declared nowhere the crate could import from.** A type of that name
   in any module, or public in a direct dependency, means that the program did not import it. Its
   `E0425` then stays, and rustc's import suggestion is the fix.
-- **A value leaves its requirement unprovable,** which later overflows. The pass records it beside
-  the buffer, and the emitter drops that `E0275` as the entry's consequence, in the consumer form
-  for a call and the `CanUseComponent` form for a check. The context reads as the entry writes it,
+- **An entry without its key or its value leaves a requirement unprovable,** which later overflows.
+  The pass records it beside the buffer, and the emitter drops that `E0275` as the entry's
+  consequence, in the consumer form for a call and the `CanUseComponent` form for a check. The
+  context reads as the entry writes it,
   so an overflow on `App<u32>` stays beside an entry of `App<T>`
   (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
@@ -44,16 +46,29 @@ These points need care:
   to take it.
 - **The requirement is recorded before the name is judged.** A value that is declared elsewhere, or
   that is a component to import, keeps its own report, and the overflow is dropped all the same
-  (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`). A key records none, so
-  the overflow after one stays
-  (`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`).
+  (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
+- **A key records the component that it means:** the one of its own name, or of the consumer trait
+  that it was guessed from, or with the closest name
+  (`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs`). A component that the same
+  context also wires by another entry records nothing, since its overflow can be a cycle of that
+  entry (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). The
+  stage that drops an overflow runs before the walk that finds a cycle, so the plan has to leave it
+  out.
+- **A misspelled key gets an edit where the edit repairs it,** which is where the component is in
+  scope and no macro writes the key. Elsewhere, a `help` names the component. A key that is also the
+  name of a type declared elsewhere is not misspelled, and keeps rustc's import
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_shapes.rs`).
 - **A repeat at the same span is dropped,** while a diagnostic outside the entries stays, repeats
   included.
-- **Entries that one macro of the program writes share a place,** so a name in them is read as one
-  entry's. The first entry counts for a key or a value, and the last for a type in a path. The
-  overflow of the other context therefore stays
+- **Entries that one macro of the program writes share a place,** so a name in them is worded as one
+  entry's. The first entry counts for a key or a value, and the last for a type in a path. Every
+  entry there records what it leaves unprovable
   (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`).
+  `tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`). An entry in a module where
+  the name resolves is wired, so it records nothing and keeps its own errors
+  (`tests/ui/wiring/unresolved-wiring-name/value_declared_in_one_module.rs`). A wrong value is
+  reported for each call of the macro, since a repeat is known by its span, which holds the call.
 - **`CGP-E041`'s import is a fix an editor applies,** not a `help` note. A check's fix appears in
   Rust Analyzer's menu only on the fix's own spans, and rustc's import sits on the module's first
   `use` line. The suggestion therefore inserts the `use` line there and keeps the name at the caret

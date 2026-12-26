@@ -1,10 +1,11 @@
 # Unresolved wiring name
 
 A `delegate_components!` entry names something that does not exist where the wiring is written (a
-component not in scope, a key guessed from a trait's name, a provider never declared, a type in an
-`@`-path never declared) or a consumer trait where a component belongs, or a provider header derives
-a component that is not in scope there, so the compiler reports the name itself (`E0425` "cannot
-find type", or `E0782` "expected a type, found a trait"), with suggestions that do not fit wiring.
+component not in scope, a key guessed from a trait's name or misspelled, a provider never declared,
+a type in an `@`-path never declared) or a consumer trait where a component belongs, or a provider
+header derives a component that is not in scope there, so the compiler reports the name itself
+(`E0425` "cannot find type", or `E0782` "expected a type, found a trait"), with suggestions that do
+not fit wiring.
 
 ## What triggers it
 
@@ -71,6 +72,18 @@ pub trait HasScalarType {
 delegate_components! {
     App {
         HasScalarTypeComponent: UseType<f64>, // the component is `ScalarTypeProviderComponent`
+    }
+}
+```
+
+### A misspelled key
+
+A key close to a component's name names nothing either, and the compiler sees only an unknown type:
+
+```rust
+delegate_components! {
+    Person {
+        GreeterComponet: GreetHello, // the component is `GreeterComponent`
     }
 }
 ```
@@ -184,6 +197,9 @@ diagnostic names it. Each shape adds suggestions of its own:
 - **A key guessed from a trait's name:** the same `E0425`, reported twice, with a `help:` to add a
   type parameter or to use a similarly named item, such as the trait `CanUseComponent` for
   `CanGreetComponent`.
+- **A misspelled key:** the same `E0425`, reported twice, whose `help:` offers the edit to the
+  similarly named struct when the component is in scope. The first report also has the one to add a
+  type parameter.
 - **A type in an `@`-path:** the same `E0425`, reported at each use of the path, so the redirect and
   the key above each report it. The first gets a `help:` to add a type parameter to the entry's key
   (`GreeterComponent<Missing> => …`), which no wiring entry can take, and a similarly named struct
@@ -247,7 +263,10 @@ the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[
   name, so an editor offers it there.
 - **`[CGP-E042]`** for a key guessed from a trait's name:
   ``the wiring key `HasScalarTypeComponent` names no component``, and
-  ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``.
+  ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
+  misspelled key has the same message, with `help: a component with a similar name exists` and the
+  edit that writes the name, or the name in the `help` where the component is not in scope or a
+  macro of the program writes the key.
 - **`[CGP-E043]`** for an undeclared provider in a value:
   ``the provider `GreetHi` wired for `GreeterComponent` is not declared``, with a `help` only when a
   provider of that component has a similar name, and rustc's suggestion of a trait dropped.
@@ -263,6 +282,11 @@ the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[
   ``help: declare it with `#[cgp_impl(new GreetHello)]` ``. The wiring value's error for the same
   name is dropped as its consequence, and so is the `E0275` overflow a call then reports under the
   tool's next-generation solver.
+
+A context whose entry lacks its key or its value then overflows (`E0275`) at each call or check of
+the component. The tool drops that error as the name's consequence, for the component that the key
+means. A component that the context also wires by another entry keeps its overflow, which can be a
+cycle of its own.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
 places in `@`-paths. A name that is part of a key or a value without being in an `@`-path, such as
@@ -297,8 +321,9 @@ keep `rustc`'s output:
   or a key guessed from a consumer trait's name that two traits share, make the import or the
   component a guess, and the tool does not guess
   ([`ambiguous_component_names`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs)).
-- **A key that is no component under any rule:** only the `Component` suffix on a consumer trait's
-  name is recognized; a misspelled component name gets no near miss
+- **A key that is no component under any rule:** a key is recognized by the `Component` suffix on a
+  consumer trait's name, or by its closeness to a component's name, unless a type of the key's own
+  name is declared somewhere
   ([`key_names_nothing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs)).
 - **A header whose derived key is a struct of the program's own:** `[CGP-E070]` rewords an `E0107`
   only when the struct is the component's key, so `rustc`'s missing-generics `E0107` stays, beside
@@ -316,12 +341,6 @@ keep `rustc`'s output:
 - **An overflow on another context than the entry's:** the `E0275` is dropped by the context as the
   entry writes it, so a call on `App<u32>` keeps its own beside an entry of `App<T>`
   ([`value_not_declared_generic_context`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs)).
-  Entries that one macro writes for two contexts share a place, and the overflow is expected of one
-  of them ([`values_wired_by_one_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs),
-  [`paths_wired_by_one_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs)).
-- **An overflow after a key:** only an entry's value leaves an overflow to expect, so a call on a
-  context whose key is not imported keeps its own beside the `[CGP-E041]`
-  ([`component_not_imported_called`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs)).
 - **A key whose only parameter is a lifetime:** a header that derives the key without it gets an
   `E0726`, which the tool does not take. `rustc` then suggests `impl Reader<'_><'a>`, which is no
   Rust. The fix is the attribute's form with the key,
@@ -440,11 +459,14 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/namespace_names_not_declared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs):
   an undeclared value, key, and path type in `cgp_namespace!`; each `E0425` is left (`usability`).
 - [`wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs):
-  an undeclared provider that a `macro_rules!` macro wires for two contexts, both called; one
-  `[CGP-E043]`, beside the overflow of the second context (`usability`).
+  an undeclared provider that a `macro_rules!` macro wires for two contexts, both called; a
+  `[CGP-E043]` for each call of the macro, with both overflows dropped.
 - [`wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs):
   an undeclared path type that a macro wires for two contexts, both checked; one `[CGP-E044]`,
-  beside the overflow of the first context (`usability`).
+  with both overflows dropped.
+- [`wiring/unresolved-wiring-name/value_declared_in_one_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_declared_in_one_module.rs):
+  a provider that a macro wires in two modules, and that one of them does not import; rustc's
+  `E0425` with its import, and the `[CGP-E020]` of the other module's cycle.
 - [`wiring/unresolved-wiring-name/path_segment_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs):
   a component in two paths, one of two components of a name, a component and an undeclared type
   inside a segment, and a type in a tuple; `[CGP-E041]` and `[CGP-E044]`, with the rest left
@@ -481,8 +503,17 @@ These fixtures pin the class, one group per shape:
   a provider, a component, and a type of a path that are declared elsewhere, in the values of
   contexts that are called or checked; each overflow is dropped, whatever becomes of the name.
 - [`wiring/unresolved-wiring-name/component_not_imported_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs):
-  a key that is not imported, on a context that is called; `[CGP-E041]`, beside the call's overflow
-  (`usability`).
+  a key that is not imported, on a context that is called; `[CGP-E041]`, with the call's overflow
+  dropped.
+- [`wiring/unresolved-wiring-name/component_key_misspelled.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs):
+  a misspelled key, on a context that is called; `[CGP-E042]` with the edit, and the call's
+  overflow dropped.
+- [`wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs):
+  a misspelled key beside an entry that wires the same component to a cycle; `[CGP-E042]`, with
+  the cycle's `[CGP-E020]` kept.
+- [`wiring/unresolved-wiring-name/component_key_misspelled_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_shapes.rs):
+  misspelled keys of a component not in scope and from a macro, whose `[CGP-E042]` has a plain
+  `help`, and a key that is a struct declared elsewhere, whose `E0425` is left.
 
 ## Related
 

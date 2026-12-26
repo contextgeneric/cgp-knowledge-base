@@ -573,7 +573,8 @@ where a check
   decline. At a header, an `E0425` on the trait's name, the span the macro gives the key, whose header
   resolves to a provider trait whose component has that name. The component is read from the trait by
   `DefId`, so two components whose provider traits share a name stay distinct. A repeat at one span
-  prints once, and rustc's suggestions are dropped.
+  prints once, and rustc's suggestions are dropped. So is the `E0275` at each call or check of the
+  component on the context whose key it is, unless another entry wires the component there.
 - **Fix (a suggestion):** `import the component`, inserting `use <path>;` as a line where rustc
   puts its own import, before the module's first `use` line or at the start of a module without
   one. The path is a `crate::` path for a local component, and otherwise the shortest public path
@@ -592,9 +593,16 @@ where a check
 - **Message:** `` [CGP-E042] the wiring key `<Key>` names no component ``.
 - **Means:** a key was guessed from a consumer trait's name with `Component` appended
   (`HasScalarTypeComponent`), while the marker follows the provider trait (`ScalarTypeProviderComponent`).
-- **From:** an `E0425` from name resolution on a key, when no component has that name and the name without
-  its suffix names exactly one consumer trait. A repeat at one key prints once.
-- **Fix (in the `help`):** `` name the component of `<Consumer>` instead: `<Component>` ``.
+  Or the key misspells a component (`GreeterComponet`).
+- **From:** an `E0425` from name resolution on a key, when no component has that name. The name
+  without its suffix names exactly one consumer trait, or names none and the key is close to a
+  component's name. A repeat at one key prints once, and the `E0275` that follows is dropped, as for
+  `CGP-E041`.
+- **Fix (in the `help`):** `` name the component of `<Consumer>` instead: `<Component>` ``. For a
+  misspelled key, `a component with a similar name exists`, as an edit that an editor offers where
+  the component is in scope and no macro writes the key, and otherwise with the name in the `help`.
+- **Left as rustc wrote it:** a key close to a component's name when a type of the key's own name is
+  declared elsewhere, since rustc's import is then the fix.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 
 ### `CGP-E043`: provider not declared
