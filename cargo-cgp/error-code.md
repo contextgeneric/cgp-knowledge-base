@@ -392,9 +392,9 @@ where a check
   arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read
   stays as the trait's parameter, and the `help` adds
   `` , with the type the call uses in place of `<Param>` ``. The trait has the name that the module
-  imports it by, also in the message. When several traits declare the function, one in scope is
-  named before the others. A last argument that equals its parameter's default is left out. A trait
-  with a lifetime or const parameter gets no `help`.
+  imports it by, also in the message. An import inside a function is not read. When several traits
+  declare the function, one in scope is named before the others. A last argument that equals its
+  parameter's default is left out. A trait with a lifetime or const parameter gets no `help`.
 - **Dropped:** a call whose trait the impl declares under its provider trait, one argument short, as
   [`CGP-E037`](#cgp-e037-provider-trait-in-uses) reports on the bound.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).

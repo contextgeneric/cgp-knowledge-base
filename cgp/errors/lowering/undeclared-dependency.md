@@ -295,6 +295,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `Self::LIMIT` and `Inner::LIMIT` keep rustc's `E0599`.
 - **Several traits of one function, none of them in scope:** the `[CGP-E030]` names the first
   consumer trait, and does not say that another one fits too.
+- **A definition inside a function:** the tool reads the names that a module has for a trait, and
+  not the imports of the function around the definition. A trait that only the function imports,
+  under another name, is written by its declaration's.
 - **A value's parameter called by path:** `Value::describe(value)` in a `#[cgp_fn]`, or in a
   provider whose own type names `Value`, reads as the call of an inner provider when one provider
   trait declares the function. Its `[CGP-E031]` names an import, where the fix is a bound on
@@ -382,6 +385,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs):
   names from a `use … as` and from globs, for a trait, an inner provider's trait, and an abstract
   type; `[CGP-E030]`, `[CGP-E031]`, and `[CGP-E035]`, each with the module's name.
+- [`lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs):
+  a `#[cgp_fn]` inside a function that imports the trait under another name; the `[CGP-E030]` writes
+  the declared name, which is not in scope there (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs):
   a trait that another crate makes public under a new name alone; the `[CGP-E030]` has that name
   where the module imports it, and otherwise in the help alone.

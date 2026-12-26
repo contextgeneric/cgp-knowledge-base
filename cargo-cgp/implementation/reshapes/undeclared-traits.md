@@ -72,9 +72,12 @@ so it keeps rustc's error
   not (`tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`).
 - **The message writes the trait by the module's own name for it,** which a `use … as` or a glob can
   give (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`). The
-  tool reads that name from the declarations and the `use` items of the module around the impl. A
-  module without one gets the name of the declaration in the header. The help then has the name on
-  the shortest public path, which a re-export can change
+  tool reads that name from the declarations and the `use` items of the module around the impl. It
+  goes through each module once, so it can miss a name behind two globs. The imports of a function
+  around the definition are not read
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`). A module
+  without a name for the trait gets that of the declaration in the header. The help then has the
+  name on the shortest public path, which a re-export can change
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`).
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
@@ -97,10 +100,10 @@ there: in the impl of a `#[cgp_fn]`
 the provider's own type names the component's parameter
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`).
 
-When several calls share
-the caret, the last one whose qualifier names a definition decides. The provider trait to import is
-the enclosing impl's own when it declares the called function, and otherwise the only provider trait
-that does, or the only one of several that is in scope at the call. The help writes it by the name
+When several calls share the caret, the last one whose qualifier names a definition decides. The
+provider trait to import is the enclosing impl's own when it declares the called function, and
+otherwise the only provider trait that does, or the only one of several that is in scope at the
+call. The help writes it by the name
 that the module has for it, or else by that of its declaration
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`).
 

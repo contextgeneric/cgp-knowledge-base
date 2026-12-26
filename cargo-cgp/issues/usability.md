@@ -350,10 +350,12 @@ reading of the compiler's state the tool does not have:
   inner provider when a `#[cgp_fn]` calls through its own parameter, or when the provider's own type
   names the component's parameter, as `ShowAs<Value>`. When several traits declare the function and
   the module has none of them in scope, the first consumer trait is named, and nothing says that
-  another one fits too
+  another one fits too. In a definition inside a function that imports the trait under another name,
+  the help writes the declared name, which is not in scope
   (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`).
+  `tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`).
 - **A mistake in a provider that names its own context:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps rustc's `E0277`, whose suggestion writes a `HasField` bound out, and
   an unimported `Self::Error` keeps its `E0220`
