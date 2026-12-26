@@ -30,6 +30,15 @@ added by that name. A tag of the program's own names no field, so its requiremen
 bound in both cases, which hides a type that differs
 (`tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`).
 
+**A field of another type is named on the struct that gives it.** The compiler settles the type that
+the context gives for the field. The leaf then names the first type along the `Deref` chain that
+declares the field with that type. A field of the same name that the context declares itself is
+passed over, since `HasField` goes to the `Deref` target
+(`tests/ui/checks/check-trait-failure/field-types/deref_field_type_mismatch.rs`). An impl of
+`HasField` that the program writes can give a field that no struct declares. The leaf then names it
+on the context, with the type of the impl
+(`tests/ui/checks/check-trait-failure/field-types/hand_written_field_type_mismatch.rs`).
+
 **A read by value needs `Copy`.** A bare owned `#[implicit]` argument reads its field through
 `CopyField<UseContext>`, whose `ValueGetter` impl requires the field's type to be `Copy`. When that
 `Copy` clause is the impl's only failing clause, the `ValueGetter` node states the cause itself,

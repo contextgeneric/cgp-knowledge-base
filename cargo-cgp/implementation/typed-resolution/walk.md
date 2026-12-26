@@ -243,8 +243,16 @@ Two guards bound the descent. A **cycle guard** stops a branch when an obligatio
 its ancestors. `MAX_DEPTH` is the backstop for a *divergent* wiring whose obligations grow without
 repeating (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`). Do not lower the cap casually: one
 logical hop expands to several frames, so a deeply nested data type reaches its cause tens of frames
-down. Do not raise it casually either: the solver runs at every frame, so the cap bounds a divergent
-wiring's work.
+down. Do not raise it casually either: the solver runs at every frame.
+
+**The cap bounds the depth, and not the work.** On two kinds of growing lookup, the tool did not
+finish in 90 seconds, where rustc ends within five:
+
+- **A lookup that grows in two branches,** as for a provider of `CanShow<T>` that requires both
+  `CanShow<Vec<T>>` and `CanShow<Option<T>>`. A subtree that a guard cuts is never kept, so the walk
+  goes through both branches again at each step.
+- **A type that holds itself twice at each step,** as `CanShow<(T, T)>` does. The walk writes the
+  type of each step out in full, and that type doubles every time.
 
 Each cut records why it stopped (`SubResult.cut`), and the driver words an `E0275` wiring overflow
 from that reason ([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)). An overflow

@@ -610,6 +610,12 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   the field by its position, with both types.
 - [`checks/check-trait-failure/field-types/tuple_field_getter_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/tuple_field_getter_type_mismatch.rs):
   the same through a getter that the context wires to `UseField<Index<0>>`.
+- [`checks/check-trait-failure/field-types/deref_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/deref_field_type_mismatch.rs):
+  two fields of another type that the context gives by `Deref`; `[CGP-E004]` names each on the
+  `Deref` target.
+- [`checks/check-trait-failure/field-types/hand_written_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/hand_written_field_type_mismatch.rs):
+  the same for an impl of `HasField` by hand; `[CGP-E004]` names the field on the context, with the
+  type that the impl gives.
 - [`checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs):
   a field of another type under a tag of the program's own; the tool says that the `HasField` bound
   is not satisfied and drops both types (`hidden`).
