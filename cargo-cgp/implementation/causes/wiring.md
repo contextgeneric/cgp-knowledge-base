@@ -28,12 +28,14 @@ behind an unmet `DelegateComponent`. A change is likely to break these corner ca
   that the lookup can hold for none
   (`tests/ui/hidden/unsatisfied-dependency/placeholder_error_route_leaf.rs`).
 
-A namespace-lookup bound follows the same split by its table. It is recognized by a lone `Delegate`
-associated type plus CGP evidence (CGP's own trait, an impl keyed by a marker or path, or a parent
-showing the same), so a user's namespace is caught and a lookalike is not. For a key that the
-context lacks, the walk ends at the context's own lookup, before the namespaces it joins. A lookup
-bound on the context is therefore a leaf only where the program writes the bound itself, as in a
-provider's `where` clause
+A namespace-lookup bound follows the same split by its table. Its trait is a namespace as [the
+recognizers](../typed-resolution/recognizers.md#namespaces) tell, and its key is a path or a
+component's. A provider can also bound an ordinary type by a namespace. The entry is then missing
+from the namespace, and wiring the context for the type adds none, so the walk leaves such a bound
+as an ordinary one (`tests/ui/checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs`).
+For a key that the context lacks, the walk ends at the context's own lookup, before the namespaces
+it joins. A lookup bound on the context is therefore a leaf only where the program writes the bound
+itself, as in a provider's `where` clause
 (`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`). Such a bound
 can also name another table, and the leaf is then an entry missing from that one
 (`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`).
