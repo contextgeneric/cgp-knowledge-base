@@ -155,9 +155,11 @@ describes it.
 
 Each `self` in a body becomes `__context__` at the place of that `self`, so a borrow or a move error
 marks the uses in the method and not the attribute. The parameter that replaces the receiver stands
-at the receiver: its name at the `self`, and its type, behind a reference, at the `&`. So a label on
-the parameter marks the receiver, and an edit that the compiler proposes reads `&mut self` or
-`mut self`.
+at the receiver: its name at the `self`, and its `&` at the program's own. So a label on the
+parameter marks the receiver, and an edit that the compiler proposes reads `&mut self` or
+`mut self`. The type behind the `&` stands there too when the macro wrote it, as with `__Context__`.
+A type that the program wrote, as in `impl Greeter for App`, keeps its place in the header. Moved to
+the `&`, it would repeat an error or a deprecation of `App` at the receiver of each method.
 
 The one wholly-synthesized item is each `#[default_impl]` delegation impl, built entirely from
 quasi-quoted tokens whose `impl`/`{ … }` boundary carries `call_site`.

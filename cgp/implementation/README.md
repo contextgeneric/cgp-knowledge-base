@@ -351,6 +351,11 @@ attribute after it, since the name keeps the macro's resolution. A pass that reb
 a macro call's tokens also has to give each group its own span back, since `Group::new` stamps
 `call_site`. Without it, the span of `self.name(1)` runs from the `self` to the attribute.
 
+A token that replaces the user's and stands beside a type from elsewhere also needs the macro's
+resolution. `replace_self_receiver` gives it to the `&` of the parameter. With the user's
+resolution, the compiler joins the place of the `&` with that of a context named in the header of
+the impl, and proposes `&mut self` as an edit to that header.
+
 Only the compiler side is pinned by a test: the raw `.rust.stderr` baseline of a `cargo-cgp` UI
 fixture records the exact line and column of each caret, so an error-span regression changes a
 snapshot. The rust-analyzer behavior has no fixture and must be checked by hand in an editor, across
