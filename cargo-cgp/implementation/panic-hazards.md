@@ -149,7 +149,7 @@ A trait reference that keeps such a lifetime cannot become an obligation again e
   requirement's types, which panics on such a lifetime
   (`tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_open_entry_unknown.rs`).
 - **The search for a mismatch,** for [an associated type that is required over every
-  lifetime](typed-resolution/walk.md#an-impl-whose-trait-clauses-all-hold)
+  lifetime](typed-resolution/walk.md#an-associated-type-of-another-type)
   (`tests/ui/checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs`).
 - **The reader of [an impl whose header names the consumer
   trait](typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait),** for a

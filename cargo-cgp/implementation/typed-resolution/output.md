@@ -50,6 +50,10 @@ class.
 - **Mixed causes** keep the class sentence with their count:
   `` [CGP-E001] the consumer trait `CanCalculateVolume` is not implemented for context `Shape`: 2 root causes ``.
 
+`[CGP-E004]` and `[CGP-E005]` have no class sentence, so they state the first mismatch among the
+causes. Where the provider lacks something else too, the note lists every cause
+(`tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`).
+
 Causes are listed in the order the walk reached them, which is
 [the order the program wrote them](walk.md#walking-the-dependency-graph-downward).
 The class sentence also stays as the block's internal headline for the de-duplication ledger, since

@@ -451,6 +451,12 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   [`field_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/field_type_mismatch.rs).
 - [`checks/check-trait-failure/types/abstract_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/abstract_type_mismatch.rs):
   the equality-pinned abstract type: `HasScalarType` wired to `UseType<u32>` under a provider pinning `f64`.
+- [`checks/check-trait-failure/types/abstract_type_mismatch_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/abstract_type_mismatch_beside_missing_field.rs):
+  a provider that pins `Error` to another type than the context wires, and reads a field that the
+  context lacks; the note lists both causes, and each has its help.
+- [`checks/check-trait-failure/types/assoc_type_of_failing_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/assoc_type_of_failing_provider.rs):
+  a provider that compares its `Goal` with the output of a component whose provider lacks a field;
+  the missing field is the one cause, since that output stands for no type.
 - [`checks/check-trait-failure/fields/missing_has_field_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/missing_has_field_derive.rs):
   the missing derive, with no "but trait `HasField<…>` is implemented" line. Related fixtures
   ([`base_area_2`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_2.rs),
@@ -573,8 +579,11 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a field whose name matches but whose type does not, read by value through `CopyField`, the
   shorter-chain counterpart of `field_type_mismatch`; `[CGP-E004]` over `[CGP-E112]`.
 - [`checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs):
-  a provider that lacks one field and reads another as the wrong type; the `[CGP-E001]` names the
-  missing field alone, and the other mistake shows once the field is added.
+  a provider that lacks one field and reads another as the wrong type; `[CGP-E004]` states the
+  second, and the note lists both.
+- [`checks/check-trait-failure/field-types/two_mistyped_fields.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/two_mistyped_fields.rs):
+  a provider that reads two fields as the wrong type; `[CGP-E004]` names the first alone, and the
+  other shows once that one is right (`usability`).
 - [`checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_clone_field_type_mismatch.rs):
   the same through `#[implicit(CloneField)]`; `[CGP-E004]` names the `label` field.
 - [`checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs):
@@ -863,6 +872,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   enum whose `Error` is `String`; each `E0271` takes `[CGP-E005]` over a `[CGP-E116]` leaf behind
   the variant's `[CGP-E105]` step. The first leaf names `SummarizePen`, with the help that dispatch
   takes `Summary` from the first variant; the second keeps its wiring help alone.
+- [`checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch_beside_unwired_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch_beside_unwired_variant.rs):
+  a variant's provider that gives another type, beside a variant without a provider; the note lists
+  both, each behind its variant's `[CGP-E105]` step.
 - [`checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs):
   `UseDispatch<SummarizeItems>`, whose impls give `Summary` differently for two variants; the leaf
   names `SummarizeItems`, with the same help.

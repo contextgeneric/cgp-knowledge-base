@@ -115,6 +115,7 @@ the fix, and the class.
 - **From:** an `E0271` the resolver traced through the wiring to a `HasField` projection, or to an
   owned read's `ValueGetter` projection.
 - **Fix:** change the field's type, or change the provider to accept it. The `note` shows the chain.
+  Where the provider lacks something else too, the `note` lists that cause beside the field's.
 - **Class:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md).
 
 ### `CGP-E005`: abstract type has the wrong type

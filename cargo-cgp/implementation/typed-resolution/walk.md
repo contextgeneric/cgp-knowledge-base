@@ -161,27 +161,38 @@ A payload context whose provider lacks a field then ends at the field
 payload without the consumer trait at the payload's missing wiring
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs`).
 
-## An impl whose trait clauses all hold
+## An associated type of another type
 
-An unmet obligation whose impl's trait clauses all hold is failing on an associated type.
-`Self: Trait<Assoc = T>` desugars into two predicates, and the walk follows only the trait half. The
-resolver therefore searches the impl for an unmet projection (`projection_mismatch`) and ends the
-branch there. A `HasField` value is the [field-type mismatch](../causes/fields.md), and any other is
-the [abstract-type mismatch](../causes/bounds.md). `HasField` wins when an impl carries both,
-because its leaf names a field to fix. Among several others, the first that the program wrote is
-reported.
+An impl can fail on an associated type, whatever its trait clauses do. `Self: Trait<Assoc = T>`
+desugars into two predicates, and the walk follows only the trait half. The resolver therefore
+searches each impl that it follows for an unmet projection (`projection_mismatch`), and ends a
+branch there. Where the impl's trait clauses fail too, that branch comes after theirs, so a provider
+that lacks one field and reads another as the wrong type reports both
+(`tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`). A
+provider whose header names the consumer trait is searched in the same way
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`), and so is a
+step of a dispatch
+(`tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch_beside_unwired_variant.rs`).
+
+**A projection counts only where the traits that it rests on hold,** its own and that of each
+associated type inside it. Where one does not hold, the comparison fails for that trait, which the
+trait clauses lead to
+(`tests/ui/checks/check-trait-failure/types/assoc_type_of_failing_provider.rs`). A projection with a
+[placeholder](expression-typer.md#unknown-parameters) is passed over too, since the walk cannot tell
+which type is wanted.
+
+One impl gives one mismatch. A `HasField` value is the
+[field-type mismatch](../causes/fields.md), and any other is the
+[abstract-type mismatch](../causes/bounds.md). `HasField` wins when an impl carries both, because
+its leaf names a field to fix. Among several of one kind, the first that the program wrote is
+reported, and the next one shows once it is fixed
+(`tests/ui/checks/check-trait-failure/field-types/two_mistyped_fields.rs`).
 
 This search prefers the concrete impl too, since the delegation blanket carries no projection. A
 blanket is deferred, not skipped: a getter trait's only impl is a blanket, and it carries the
 projection. A branch with no projection yields nothing, unless the failing scaffolding is itself the
 cause, the
 [wiring-without-`IsProviderFor` leaf](../causes/providers.md#wiring-without-isproviderfor).
-
-An impl with an unmet trait clause is not searched, so a provider that lacks one field and reads
-another as the wrong type reports the missing field alone
-(`tests/ui/checks/check-trait-failure/field-types/mistyped_field_beside_missing_field.rs`). A
-provider whose header names the consumer trait follows the same order
-(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`).
 
 An associated type that is required over every lifetime, as in
 `Self: for<'a> HasPart<&'a str, Part = u8>`, is found like any other. The search erases that
@@ -289,8 +300,8 @@ bind the caller:
 
 - **Drop `CanUseComponent` first.** Its impl has the shape of a provider trait's, so
   `component_key_of` answers for it as well.
-- **Ask for an associated type last.** A missing trait is the cause before it, and the search runs
-  the solver once for each associated type that the impl requires.
+- **Ask for an associated type last.** The search runs the solver for each associated type that the
+  impl requires, so the walk asks only at an impl that it follows.
 
 ## Further reading
 

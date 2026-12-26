@@ -17,7 +17,7 @@ the [text path depends on](../driver/flags.md#un-eliding-the-diagnostic).
 **A "missing" `HasField` does not always mean an absent field.** The resolver inspects the struct
 and its `Deref` chain to separate an absent field, a field present without the derive, a field on a
 `Deref` target that has not derived it, and a field of the wrong type
-([the projection rule](../typed-resolution/walk.md#an-impl-whose-trait-clauses-all-hold),
+([the projection rule](../typed-resolution/walk.md#an-associated-type-of-another-type),
 `[CGP-E004]`). Only named fields count: a tuple struct keys fields by `Index<N>`, so `Symbol!("0")`
 on one is a missing field
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs`).

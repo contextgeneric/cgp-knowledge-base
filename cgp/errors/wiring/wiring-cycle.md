@@ -220,6 +220,9 @@ neither shape terminates at any depth, so no limit is high enough.
   guard cutting the loop and leading with `[CGP-E001]` over a
   `` root cause: [CGP-E110] missing field `width` `` tree, the cause down the non-cyclic branch
   rather than the cycle.
+- [`wiring/wiring-cycle/cycle_beside_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_mistyped_field.rs):
+  a two-component cycle beside a field of the wrong type; rustc's `E0271` is about the field, and
+  the tool states it as `[CGP-E004]` with the cycle cut.
 - [`wiring/wiring-cycle/cycle_cut_rechecked.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_cut_rechecked.rs):
   the same cycle with both components checked, which merge into one `[CGP-E001]` block over the
   `width` tree; the check of `CanB` resolves only because the resolver does not reuse the subtree
