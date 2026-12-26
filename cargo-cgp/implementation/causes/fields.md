@@ -37,7 +37,10 @@ passed over, since `HasField` goes to the `Deref` target
 (`tests/ui/checks/check-trait-failure/field-types/deref_field_type_mismatch.rs`). An impl of
 `HasField` that the program writes can give a field that no struct declares. The leaf then names it
 on the context, with the type of the impl
-(`tests/ui/checks/check-trait-failure/field-types/hand_written_field_type_mismatch.rs`).
+(`tests/ui/checks/check-trait-failure/field-types/hand_written_field_type_mismatch.rs`). It does the
+same for a wrapper whose impl of `Deref` is generic, as `Shared<T>`'s is, since the reader follows
+only an impl for the type itself
+(`tests/ui/checks/check-trait-failure/field-types/generic_deref_field_type_mismatch.rs`).
 
 **A read by value needs `Copy`.** A bare owned `#[implicit]` argument reads its field through
 `CopyField<UseContext>`, whose `ValueGetter` impl requires the field's type to be `Copy`. When that

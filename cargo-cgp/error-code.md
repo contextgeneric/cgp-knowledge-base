@@ -105,10 +105,10 @@ the fix, and the class.
   `` [CGP-E004] field `<field>` on `<Context>` has type `<actual>`, but `<expected>` is required ``.
 - **Means:** the field exists and derives `HasField`, so the trait bound holds, but its type is not
   the one a provider needs, so the `Value` projection fails. A field that the context gives by
-  `Deref` is named on the struct that declares it. A field of a tuple struct goes by its position,
-  as in ``field `0` on `Pair` ``. An owned `#[implicit]` read of such a field fails on the
-  `Value` of its getter's `ValueGetter`, `CopyField` or `CloneField` over `UseContext`. That
-  projection reads the same way.
+  `Deref` is named on the struct that declares it, or on the context for a generic impl of `Deref`.
+  A field of a tuple struct goes by its position, as in ``field `0` on `Pair` ``. An owned
+  `#[implicit]` read of such a field fails on the `Value` of its getter's `ValueGetter`, `CopyField`
+  or `CloneField` over `UseContext`. That projection reads the same way.
 - **Both forms of the required type:** a requirement written through an
   [abstract type](../cgp/concepts/abstract-types.md) shows the projection, which points at the wiring
   entry, and what it reduces to, which the reader compares with the field:

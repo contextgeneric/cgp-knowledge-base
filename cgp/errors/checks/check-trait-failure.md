@@ -613,6 +613,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/field-types/deref_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/deref_field_type_mismatch.rs):
   two fields of another type that the context gives by `Deref`; `[CGP-E004]` names each on the
   `Deref` target.
+- [`checks/check-trait-failure/field-types/generic_deref_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/generic_deref_field_type_mismatch.rs):
+  a named and a tuple field behind a generic impl of `Deref`; `[CGP-E004]` names each on the
+  wrapper, with the type that it gives.
 - [`checks/check-trait-failure/field-types/hand_written_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/hand_written_field_type_mismatch.rs):
   the same for an impl of `HasField` by hand; `[CGP-E004]` names the field on the context, with the
   type that the impl gives.
