@@ -200,15 +200,25 @@ where a check
 [names no parameters](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-parameters) or
 [names no component](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-component).
 
-- **`CGP-E015`: a check entry listed more than once.**
-  `` [CGP-E015] `check_components!` checks `<entry>` twice for `<Context>` ``, from an `E0119`, with
-  rustc's carets kept. **Help:** `` remove one of the two `<entry>` entries ``. From three entries
-  on, the message gives the count, as `` checks `<entry>` 3 times ``, and the help reads
+- **`CGP-E015`: a check entry that conflicts with another check.**
+  `` [CGP-E015] `<macro>` checks `<entry>` twice for `<Context>` ``, from an `E0119`, with rustc's
+  carets kept. **Help:** `` remove one of the two `<entry>` entries ``. From three entries on, the
+  message gives the count, as `` checks `<entry>` 3 times ``, and the help reads
   `` remove all but one of the 3 `<entry>` entries ``. The `<entry>` has each type as rustc prints
-  it, with its lifetimes. A `delegate_and_check_components!` table that lists an entry twice also
-  wires it twice, so it is reported as `CGP-E010` alone, and the check impls' `E0119` is dropped.
-  In some programs the code names an entry that is there once, or follows the `CGP-E010` under a
-  renamed macro. [The usability issues](issues/usability.md) list them.
+  it, with its lifetimes. An entry that is listed once can conflict too:
+
+  - **With an entry that covers some of the same types:**
+    `` the check of `<entry>` for `<Context>` overlaps another one ``. **Help:**
+    `` remove `<entry>`, or the check that it overlaps ``.
+  - **With an impl of the table's check trait by hand:**
+    `` the check of `<entry>` for `<Context>` conflicts with an impl that the program writes ``.
+    **Help:** `` remove that impl, since `<macro>` writes each impl of its check trait ``.
+
+  A `delegate_and_check_components!` table that lists an entry twice also wires it twice, so it is
+  reported as `CGP-E010` alone, and the check impls' `E0119` is dropped. For a parameter that
+  `#[check_params(...)]` names twice, the message names this macro, and the help reads
+  `` name each parameter once in `#[check_params(...)]` ``. Under a renamed macro, the code can
+  follow the `CGP-E010`, as [the usability issues](issues/usability.md) say.
 - **`CGP-E016`: two check tables sharing a check-trait name.**
   `` [CGP-E016] two `<macro>` tables in one module check `<Context>` ``, where `<macro>` is
   `check_components!` or `delegate_and_check_components!`, or

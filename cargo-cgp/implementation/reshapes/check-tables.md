@@ -7,19 +7,25 @@ the generated items at the caret:
 
 | Code | Mistake | Error, and what makes it safe |
 | --- | --- | --- |
-| `CGP-E015` | A check entry listed more than once | `E0119` on two impls of a check trait; rustc's carets stay |
+| `CGP-E015` | A check that conflicts with its own repeat, an overlapping entry, or an impl by hand | `E0119` on two impls of a check trait; rustc's carets stay |
 | `CGP-E016` | Two check tables sharing a check-trait name | `E0428` during name resolution, so only the span's expansion data is read |
 | `CGP-E060` | A check entry naming no parameters for a component that takes some | `E0277` at a check impl asserting `CanUseComponent<Marker, ()>` |
 | `CGP-E062` | A check entry for a type that is no component's key | `E0277` at a check impl whose `CanUseComponent` names a type that keys no provider trait |
 
 These corners need care:
 
-- **`CGP-E015` is a `check_components!` table's.** A `delegate_and_check_components!` table that
-  lists an entry twice wires it twice too. The check impls' `E0119` then restates the `[CGP-E010]`
-  and is dropped. The impl's macro is read from its span
-  (`tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`), by the name in the call.
-  Under another name, the `[CGP-E015]` is therefore reported beside the `[CGP-E010]`
-  (`tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`).
+- **An entry that is wired twice is reported once, as the `[CGP-E010]`.** A
+  `delegate_and_check_components!` table that lists an entry twice wires it twice too, so the check
+  impls' `E0119` restates that mistake and is dropped
+  (`tests/ui/wiring/conflicting-wiring/delegate_and_check_entry_twice.rs`,
+  `tests/ui/wiring/conflicting-wiring/delegate_and_check_keys_overlap.rs`). The decision asks
+  whether two entries wire the component for the context. Where only one does, nothing else reports
+  the conflict, so it becomes a `[CGP-E015]`. That is so when `#[check_params(...)]` names a
+  parameter twice or two that overlap, and beside an impl by hand
+  (`tests/ui/wiring/conflicting-wiring/delegate_and_check_conflicts_alone.rs`).
+- **The macro is read from the impl's span, by the name in the call.** Under another name,
+  `delegate_and_check_components!` reads as `check_components!`, so a `[CGP-E015]` is reported
+  beside the `[CGP-E010]` (`tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`).
 - **`CGP-E015` needs a check impl that a check macro of CGP's wrote,** which the macro's definition
   tells. A table under a renaming import counts. A check trait of the program's own that is
   implemented twice keeps rustc's error, also when a macro of the program's own named
@@ -31,17 +37,22 @@ These corners need care:
   that of the impls of the check trait for the same types that a check macro wrote. An impl that the
   program writes by hand is therefore no repeat
   (`tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs`).
-- **`CGP-E015` reads the check impl at the caret alone.** The other impl of the conflict can be of
-  another entry that only overlaps, as `ShowerComponent: T` beside `ShowerComponent: u8`
-  (`tests/ui/wiring/conflicting-wiring/check_entries_that_overlap.rs`). It can also be one that the
-  program writes by hand of a check trait that `#[check_trait]` names
-  (`tests/ui/wiring/conflicting-wiring/check_entry_beside_impl_by_hand.rs`). The count is then one,
-  and the message still says that the table lists the entry twice.
-- **The first check impl at the caret is taken,** in the order of the crate's items. The macro can
-  put the checks of a list of parameters on one key, so the entry that is named can be another of
-  the list. When one macro of the program's own writes the tables of several contexts, each error
-  reads as the first context's, and the later ones are dropped as repeats
-  (`tests/ui/wiring/conflicting-wiring/check_entries_at_one_place.rs`).
+- **What the check conflicts with decides the wording.** An impl that no check macro wrote, at the
+  label of the error, is one by hand, and the `help` asks to remove it
+  (`tests/ui/wiring/conflicting-wiring/check_entry_beside_impl_by_hand.rs`,
+  `tests/ui/wiring/conflicting-wiring/check_entry_beside_impl_shapes.rs`). Otherwise the count tells
+  the two kinds apart. A count of one is an entry that overlaps another one, as `ShowerComponent: T`
+  beside `ShowerComponent: u8` (`tests/ui/wiring/conflicting-wiring/check_entries_that_overlap.rs`).
+  When the caret is on the impl by hand, as it can be when a macro of the program writes it, rustc's
+  error stays.
+- **Of several check impls at the caret, the one that the message names is taken.** The macro can
+  put the checks of a list of parameters on one key, and a macro of the program's own can write the
+  tables of several contexts. rustc's message names the trait with its arguments, and the context.
+  The decision compares both with each check, as text. The context comes first. A part that the
+  message leaves open, as in `Mall<_>`, matches by the name of the type. Where the message names no
+  check exactly, a repeated entry comes before one that is listed once
+  (`tests/ui/wiring/conflicting-wiring/check_entries_at_one_place.rs`,
+  `tests/ui/wiring/conflicting-wiring/check_entries_repeated_at_one_place.rs`).
 - **`CGP-E015` prints each type with its lifetimes,** as `&'static str` or `Borrowed<'a>`
   (`tests/ui/wiring/conflicting-wiring/check_entry_twice_type_forms.rs`).
 - **`CGP-E016` compares the macro's last path segment,** so `cgp::prelude::check_components!` counts
@@ -83,13 +94,13 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables/tests):
-  each mistake's wording, and where the name of a check trait comes from. The decisions on a
-  repeated entry, on one without parameters, and on one that names no component run over programs
+  each mistake's wording, and where the name of a check trait comes from. The decisions on a check
+  that conflicts, on one without parameters, and on one that names no component run over programs
   given as lists, and the four stages over a diagnostic of the test's own.
 - [`cargo-cgp-rustc-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables/tests):
   which checks stand at a place, with their order, and which one an impl gives, how often a table
-  lists an entry, which macro wrote a definition or an impl, and the parameters at which a check
-  would pass.
+  lists an entry, whether two entries wire it, which macro wrote a definition or an impl, and the
+  parameters at which a check would pass.
 - [`cargo-cgp-rustc-check-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls/tests):
   the check at the place of an entry, and which traits are a check's.
 - `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
