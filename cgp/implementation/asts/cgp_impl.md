@@ -109,6 +109,8 @@ order:
   `&mut self` becomes `__context__: &mut Context`, `self` becomes `__context__: Context`, and
   `mut self` becomes `mut __context__: Context`, where `mut` binds the parameter and so precedes the
   identifier rather than the type. A lifetime on the receiver is carried onto the parameter type.
+  The parameter keeps the receiver's place, as [Error spans](../entrypoints/cgp_impl.md#error-spans)
+  describes.
 - **`ReplaceSelfValueVisitor`** rewrites every `self` *value* expression to the context identifier,
   again descending into macro bodies at the token level. Inside a macro body it rewrites only the
   value form: a `self::` module path is left intact, since a `self` immediately followed by `::` is
