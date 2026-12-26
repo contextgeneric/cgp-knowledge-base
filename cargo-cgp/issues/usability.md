@@ -396,7 +396,8 @@ reading of the compiler's state the tool does not have:
   `<Self as HasErrorType>::Error` in a signature without the import gets the `[CGP-E036]` that names
   it, and two of rustc's errors beside it, on a type that is not well-formed and on a stricter impl.
   Both name `__Context__`, and the import clears all three
-  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`).
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`,
+  `tests/ui/lowering/undeclared-dependency/error_alias_near_names_in_required_type.rs`).
 - **An unmet bound on the context that is no provider's requirement:** the error on a requirement
   over every lifetime, also beside a `[CGP-E036]` that lists it, and one on a bound that a type in a
   signature needs, stay as rustc wrote them, on the generated `__Context__`. So does one on a type

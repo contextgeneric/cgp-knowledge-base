@@ -97,9 +97,11 @@ one name are both listed, without the modules that tell them apart
 an `E0425` from name resolution, before anything can say which trait declares it. The emitter
 therefore buffers it untouched. When the `[CGP-E036]` arrives naming an abstract-type component, the
 emitter converts the buffered `E0425` into the `[CGP-E035]` report. It leaves that requirement out,
-since the import satisfies it too. It converts only an `E0425` that names the required type, so
-another undeclared type in the provider keeps its error
-(`tests/ui/lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs`).
+since the import satisfies it too. It converts only an `E0425` at a bare use of the required type,
+which it finds as for `Self::Error`. So another undeclared type in the provider keeps its error
+(`tests/ui/lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs`), and so does a
+name that the import leaves, such as `Error<u8>`
+(`tests/ui/lowering/undeclared-dependency/error_alias_near_names_in_required_type.rs`).
 
 **A bare use alone keeps rustc's suggestion to import `std::error::Error`** when no requirement
 names the type, a known gap (`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,

@@ -603,6 +603,10 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_beside_undeclared_type.rs):
   a bare `Error` beside a type that nothing declares; the first becomes `[CGP-E035]`, and the
   second's `E0425` is left as `rustc` wrote it.
+- [`lowering/undeclared-dependency/error_alias_near_names_in_required_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/error_alias_near_names_in_required_type.rs):
+  providers of a component that requires the type, beside `Error<u8>`, a nested function's `Error`,
+  and an inner provider's; `[CGP-E035]` at each bare use, `[CGP-E036]` for a provider without one,
+  and `rustc`'s errors on the other names (`usability`).
 - [`lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs):
   two providers of a component that requires `HasErrorType`, of which one writes `Self::Error`; that
   one gets `[CGP-E035]`, and the other `[CGP-E036]`.
