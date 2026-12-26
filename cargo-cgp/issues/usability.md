@@ -529,11 +529,6 @@ reading of the compiler's state the tool does not have:
   `<T> Pair<T, T>` as one of `Pair<u8, u16>`, since it compares each argument alone. The `help` for
   the second can then name a near miss that its wiring does not have
   (`tests/ui/checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs`).
-- **An empty table that the context names by an associated type:** a provider that looks a key up in
-  `Self::Table` reads as if the table were wired as a provider. The `[CGP-E115]` says that the table
-  is no provider, where an entry for the key is missing. Its `help` can credit the table with a
-  component that the real provider provides
-  (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
 - **A provider whose header takes an associated type of the impl's own parameter:** for a header
   such as `Shower<Self::Value>`, the check of another type keeps the `[CGP-E002]` with the
   compiler's notes. They name both types for a type of the context, and only the header's own form

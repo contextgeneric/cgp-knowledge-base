@@ -10,7 +10,7 @@ An unmet `DelegateComponent` needs real judgment, since it depends on who owns t
 | Owner | Leaf |
 | --- | --- |
 | The context | Missing wiring (`[CGP-E113]`), by marker or whole path |
-| A table a provider holds as a parameter, or an aggregate provider | Missing dispatch entry (`[CGP-E114]`) |
+| A table: a type that a bound looks a key up in, or an aggregate provider | Missing dispatch entry (`[CGP-E114]`) |
 | A type with no impl of the provider trait | Not a provider (`[CGP-E115]`) |
 | A provider with its own impl, one argument explaining the mismatch | Provider for other arguments (`[CGP-E127]`) |
 | A provider with its own impl, otherwise | Dropped as a routing dead-end |
@@ -20,14 +20,33 @@ The choice among these rows runs without the compiler. `delegate_leaf_shape` in
 is the context, and which obligation is above it. The decision asks its context for
 [each other fact](../architecture.md#the-compilers-context) that a row turns on:
 
-- whether the key is a path (`CanSplitPath`),
-- whether the lookup is a blanket dead-end (`CanRecognizeBlanketDeadEnd`),
-- which other arguments the provider takes (`CanFindOtherArguments`),
-- whether the lookup reads a table inside the provider above it (`CanRecognizeDispatchLookup`),
-- whether the owner wires some other key (`CanFindOwnerImpl`).
+- whether the key is a path, for a lookup on the context (`CanSplitPath`),
+- which trait the obligation above asks for, and of which type (`CanReadBoundParts`),
+- whether the key is that trait's component (`CanReadComponentKey`, `CanMatchKey`),
+- whether the owner has an impl of its own of that trait, or wires some key (`CanFindOwnerImpl`),
+- which other arguments the provider takes (`CanFindOtherArguments`).
 
 The order of the rows is therefore tested without a compiler. The finder of the other arguments runs
-the trait solver, so the decision asks for it at most once, and only on a blanket dead-end.
+the trait solver, so the decision asks for it at most once, and only for a provider with an impl of
+its own.
+
+**A lookup says how its owner is meant.** The delegation blanket of a provider trait looks the
+trait's own component up in the table of the type that the trait is asked of. Only such a lookup is
+about a type that was wired as a provider, and `is_forwarded_lookup` recognizes it. Any other lookup
+is a bound, so its owner is a table, and the cause is the missing entry. The table can be empty, and
+these bounds reach one:
+
+- **On another type:** a dispatcher's own parameter
+  (`tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs`), or a table that the context
+  names by an associated type
+  (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
+- **On the provider itself, for another key:** a provider that asks for an entry of its own table
+  (`tests/ui/checks/check-trait-failure/missing-wiring/provider_table_missing_entry.rs`).
+- **Through a trait that is no component:** a blanket trait over tables
+  (`tests/ui/checks/check-trait-failure/missing-wiring/table_behind_blanket_trait.rs`).
+
+A provider that asks for its own component in its own table cannot be told from the blanket, so that
+lookup is dropped, and the compiler's error stays.
 
 **`unmet_lookup_cause` names the cause that a shape is.** The causes of the first two rows come from
 [the crate of missing wiring](wiring.md#leaves), and those of the others from this domain. The
@@ -52,13 +71,6 @@ that it stands for, and the message names that type
 `Shower<Self::Value>`, the walk compares the types before the program settles that one. It takes the
 impl for a match whose bounds all hold, and the error keeps the compiler's notes
 (`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`).
-
-**An empty table that the provider's type does not hold is taken for a wired type.** A provider can
-look a key up in a table that its context names by an associated type. Such a table is neither the
-context nor a part of the provider, and without an entry nothing shows that it is a table. The leaf
-is then `[CGP-E115]` on the table, where an entry is missing. Its fixes are found for the provider
-above the lookup, so a `help` can credit the table with a component that this provider provides
-(`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
 
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type
@@ -139,15 +151,16 @@ this document:
   the `help`s, the sentences, and the step above a not-a-provider leaf, over the domain alone.
 - [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-providers/tests/providers/delegate_leaf_shape.rs):
   the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
-  fact read only on a blanket dead-end.
+  fact read only for a provider with an impl of its own.
 - [`unmet_lookup_cause.rs`, `other_arguments.rs`, `adapters.rs`, `provided_components.rs`, `core_provider.rs`, and `hand_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests/providers):
   what each decision names, over a program given as lists: the cause of a lookup, the one rejected
   argument, the fixes for a type that is no provider with their limits and order, and the entry
   written by hand.
 - [`cargo-cgp-rustc-providers/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-providers/tests):
-  over programs that the compiler built: a dead-end, a lookup in a table, and the other arguments,
-  which obligations are a place for a provider, and the same decisions on the fixes and on
-  `[CGP-E128]`.
+  over programs that the compiler built: a bound read as a lookup, the other arguments, which
+  obligations are a place for a provider, and the same decisions on the fixes and on `[CGP-E128]`.
+- [`leaf_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaf_order.rs):
+  a lookup of the component and one of another key, on a provider with an impl of its own.
 - `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
   and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
 
@@ -155,9 +168,8 @@ this document:
 
 - [`cargo-cgp-rustc-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-providers):
   `adapter`, `core_provider`, `hand_wiring`, `other_arguments`, and `provided_components`, what the
-  compiler answers to the decision of the same subject, `reportable`, the reading of an unmet lookup
-  with its two shapes off the context, and `known`, that of an obligation known well enough to
-  confirm a fix.
+  compiler answers to the decision of the same subject, `reportable`, the reading of an unmet
+  lookup, and `known`, that of an obligation known well enough to confirm a fix.
 - [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers):
   the causes with their sentences, `help`s, and codes, and the decisions that name them.
   `delegate_leaf_shape.rs` holds the shape decision, and `unmet_lookup.rs` what it asks that no

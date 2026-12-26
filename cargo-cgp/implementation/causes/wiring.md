@@ -13,15 +13,14 @@ behind an unmet `DelegateComponent`. A change is likely to break these corner ca
   forwarding entry (`Key -> Bundle`). The context does carry that entry, so the walk descends into
   that table's lookup
   (`tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs`).
-- **A table is recognized in two ways.** The structural test, that the owner is a proper part of the
-  parent's `Self`, is the only one that reaches an *empty* table
-  (`tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs`). The other, that the owner
-  wires some key and has no impl of the trait, covers an aggregate provider. Having wired keys is
-  not enough on its own, as a `#[cgp_computer]` provider wires its promotions
+- **A table is recognized in two ways.** [The lookup itself](providers.md#leaves) shows that a bound
+  asks for the entry, which is the only sign of an *empty* table. A lookup that a provider trait
+  makes for its component says nothing of the kind. There, an owner that wires some key and has no
+  impl of the trait is an aggregate provider. Having wired keys is not enough on its own, as a
+  `#[cgp_computer]` provider wires its promotions
   (`tests/ui/checks/check-trait-failure/handlers/cgp_computer_no_error_type_call.rs`).
-- **A redirect path off the context is never "not a provider".** The lookup ran in a provider's own
-  `open` table, so the leaf is a missing dispatch entry. On a provider with its own impl, the leaf
-  is kept only when one argument explains the mismatch.
+- **A redirect path off the context is never "not a provider".** No provider trait has a path for
+  its component, so the leaf is a missing dispatch entry.
 - **A path recovered from a call with an inferred input ends in a placeholder.** On the context, the
   leaf drops that tail and names the path the programmer can wire. The shorter path claims that no
   entry exists for *any* value of the unknown. The leaf is therefore kept only when the solver finds

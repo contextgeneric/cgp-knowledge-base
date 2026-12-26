@@ -926,16 +926,14 @@ These codes are the root causes:
   `CGP-E113` for a table that is not the context: an
   [aggregate provider](../cgp/concepts/aggregate-providers.md), including a table a `Key -> Table` entry
   forwards to, or a [`UseDelegate` or `UseInputDelegate`](../cgp/reference/providers/use_delegate.md)
-  table lacking a branch, as a pipeline stage whose output no later dispatcher handles. The key may be an
-  `@`-path. **Help:** `` add an entry for `<key>` to `<T>` ``, unless the reader could not paste the key. The
-  other way out is to feed the stage a type the table covers.
+  table lacking a branch, as a pipeline stage whose output no later dispatcher handles. A type that
+  a bound looks a key up in counts as such a table too, also when it is empty or the provider's own.
+  The key may be an `@`-path. **Help:** `` add an entry for `<key>` to `<T>` ``, unless the reader
+  could not paste the key. The other way out is to feed the stage a type the table covers.
 - **`CGP-E115`: not a provider.** `` `<X>` is not a provider of `<T>` ``: a type in a provider slot that
   does not implement the provider trait, such as a request type where a handler belongs. The owner is not a
-  table missing an entry, so the fix is an actual provider. Two types without an entry read this way
-  by mistake: an empty table that the context names by an associated type, and a context that is
-  required over every lifetime
-  ([usability issues](issues/usability.md#errors-needing-new-classes-or-walks)). **Helps,** each when
-  the program supports it:
+  table missing an entry, so the fix is an actual provider. **Helps,** each when the program
+  supports it:
   - **Adapter:** ``wire `WithProvider<ReadDisplayName>` in place of `ReadDisplayName` ``, with the `use`
     it needs when the prelude does not export it. Any impl of the provider trait whose `Self` is a type over
     one bounded parameter counts, when the solver confirms it, and no adapter is named by its name.

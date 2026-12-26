@@ -684,12 +684,18 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a missing entry in an aggregate provider's own `open` table.
 - [`checks/check-trait-failure/missing-wiring/parallel_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/parallel_missing_wiring.rs):
   two independent missing wirings surface as two separate root causes.
+- [`checks/check-trait-failure/missing-wiring/provider_table_missing_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/provider_table_missing_entry.rs):
+  providers that ask for an entry of their own table by a bound, by a component and by a path, where
+  the table lacks it; `[CGP-E114]`, in a check and under `#[check_providers]`.
 - [`checks/check-trait-failure/missing-wiring/record_field_chain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/record_field_chain.rs):
   a missing wiring reached only *through* the extensible-data record machinery, a record provider that builds each field through the context, over a recursive `Cons`/`Nil` field-list handler.
 - [`checks/check-trait-failure/missing-wiring/redirect_distinct_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/redirect_distinct_keys.rs):
   two dependencies dispatched along the same `open` route for distinct, unwired value types, the shape that pins two redirect hops staying distinct nodes across branches.
 - [`checks/check-trait-failure/missing-wiring/sum_variant_chain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/sum_variant_chain.rs):
   a missing wiring reached *through* a type-level sum spine, whose dependency-tree entries resugar `Either<…, Void>` back to `Sum![…]`.
+- [`checks/check-trait-failure/missing-wiring/table_behind_blanket_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/table_behind_blanket_trait.rs):
+  a table without an entry that a provider asks about through a blanket trait, which looks the key
+  up; `[CGP-E114]` on the table.
 - [`checks/check-trait-failure/missing-wiring/transitive_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/transitive_missing_wiring.rs):
   a component wired to an aggregate provider that lacks one of the entries it is wired for.
 - [`checks/check-trait-failure/missing-wiring/unrelated_error_beside_forwarding_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/unrelated_error_beside_forwarding_entry.rs):
@@ -716,7 +722,7 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   `[CGP-E002]` names the provider trait, and never the other one (`usability`).
 - [`checks/check-trait-failure/providers/table_from_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs):
   a provider that looks a key up in a table which its context names by an associated type, where the
-  table has no entry.
+  table has no entry; `[CGP-E114]` names the entry and the table.
 - [`checks/check-trait-failure/providers/use_delegate_parameterless_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_delegate_parameterless_component.rs):
   `UseDelegate` wired to a component that takes no parameters.
 - [`checks/check-trait-failure/providers/use_delegate_without_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_delegate_without_derive.rs):
