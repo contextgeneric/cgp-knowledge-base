@@ -28,9 +28,12 @@ type is reported when one text has its associated type where the other has its h
 `tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`). These
 conditions bound the class:
 
-- **The context of a definition:** the associated type has to be on `__Context__`, the parameter
-  that CGP's macros write. A function over a context of its own has no `#[use_type]` to change.
-- **One context:** the hidden item's arguments have to name `__Context__`, and no associated type of
+- **The context of a definition:** the associated type has to be on the type parameter that is the
+  context of the definition around the caret. It is `__Context__`, or the one that the header of a
+  `#[cgp_impl]` names itself
+  (`tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs`). A
+  function that no macro of CGP wrote has no `#[use_type]` to change.
+- **One context:** the hidden item's arguments have to name that context, and no associated type of
   another. A value of another context is a mismatch that opening does not end
   (`tests/ui/pass-through/cgp_module_type_of_another_context.rs`). A hidden item over concrete types
   alone names none, and [the list of issues](../../issues/usability.md) has that case.
@@ -39,8 +42,8 @@ conditions bound the class:
 
 The `help` writes the import with the arguments of the trait and of the type, as
 `Tags<u8>.{open Tagged<u32>}`. Arguments that the program could not write, such as an erased
-lifetime, read `…`. A trait whose name
-another module's trait has is written by its path, so the errors on the two modules read apart.
+lifetime, read `…`. A trait whose name another module's trait has is written by its path, so the
+errors on the two modules read apart.
 
 ## A type without its context
 

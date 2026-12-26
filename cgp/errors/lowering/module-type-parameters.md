@@ -285,6 +285,9 @@ Match the type's body, or the import, to the parameters the macro generates:
 - [`lowering/module-type-parameters/cgp_module_inner_types_not_open_in_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_inner_types_not_open_in_provider.rs):
   a `#[cgp_impl]` with two such fields of two types; the snapshots pin an `E0308` for each
   (`[CGP-E073]`, `acceptable`).
+- [`lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs):
+  a `#[cgp_impl]` that names its context, with a field of a type that is not open; the snapshots pin
+  `E0308` (`[CGP-E073]`, `acceptable`).
 - [`lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs):
   a plain import of a type that goes into an open struct; the snapshots pin `E0308` with the hidden
   type as the expected one (`[CGP-E073]`, `acceptable`).
