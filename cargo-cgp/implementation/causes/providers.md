@@ -82,7 +82,7 @@ check of the component, yet fails at a call. When only scaffolding fails, and th
 the `IsProviderFor` impl, for the component or for every key, is left alone, since the delegate is
 then at fault
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs`). The impl of
-another instance of a generic context counts as well, and hides the cause
+another instance of a generic context does not count
 (`tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`). Where the
 program's own macro wrote the `DelegateComponent` impl, the leaf has no `help`, since the source
 holds a call of the macro in place of the impl

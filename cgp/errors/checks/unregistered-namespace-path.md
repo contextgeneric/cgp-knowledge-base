@@ -164,8 +164,14 @@ forgot a `#[default_impl]` or body entry". The `[CGP-E113]` `help` names the ent
 - [`checks/unregistered-namespace-path/near_miss_in_another_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs):
   two contexts miss `@app.GreeterComponent`, and only `Other` wires the near miss `@App.GreeterComponent`.
 - [`checks/unregistered-namespace-path/near_miss_in_another_instance.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs):
-  `Store<u8>` misses `@app.GreeterComponent`, and `Store<u16>` wires the near miss; the `help`
-  places it in the wiring of `Store<u8>` (`usability`).
+  `Store<u8>` misses `@app.GreeterComponent`, and `Store<u16>` wires the near miss, which no `help`
+  names.
+- [`checks/unregistered-namespace-path/near_miss_in_a_generic_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_a_generic_table.rs):
+  contexts that miss `@app.GreeterComponent`, where an entry over a parameter wires the near miss;
+  the `help` names it for each instance that the entry covers.
+- [`checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs):
+  `Pair<u8, u16>` misses `@app.GreeterComponent`, and `<T> Pair<T, T>` wires the near miss, which
+  the `help` places in the wiring of `Pair<u8, u16>` (`usability`).
 - [`checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs):
   two prefixed components left unwired, the second with a slipped path, whose near miss comes
   before the merged wiring `help`.

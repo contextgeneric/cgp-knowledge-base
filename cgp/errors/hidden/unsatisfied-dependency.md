@@ -202,11 +202,11 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs):
   such an impl that the program's own macro writes: `[CGP-E128]` without the help to replace it.
 - [`hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs):
-  such impls on several contexts; each help names the context's own delegate, apart from the one for
-  `Service<u16>`, which names the delegate of `Service<u8>` (`usability`).
+  such impls on several contexts; each help names the context's own delegate, also for
+  one of two instances of `Service`.
 - [`hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegates_beside_macro_wiring.rs):
-  such impls beside entries that `delegate_components!` writes: `[CGP-E128]` for `App`, and rustc's
-  `E0599` for `Service<u16>`, since the macro wired `Service<u8>` (`usability`).
+  such impls beside entries that `delegate_components!` writes: `[CGP-E128]` for `App`, and
+  for `Service<u16>`, where the macro wires `Service<u8>`.
 - [`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs):
   a [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md) call where one of an enum's payloads
   lacks the trait, leading with `[CGP-E003]` over the walk's `[CGP-E105]` step for the variant and

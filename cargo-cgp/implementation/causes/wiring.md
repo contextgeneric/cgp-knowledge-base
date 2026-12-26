@@ -81,6 +81,14 @@ The fixtures are `tests/ui/checks/check-trait-failure/resolution/foreign_getter_
 `tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs`, and
 `tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`.
 
+**Only the entries of the context's own instance count,** for a near miss and for the statements
+below. An entry of `<T> Store<T>` is one of `Store<u8>`, and one of `Store<u16>` is not
+(`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,
+`tests/ui/checks/unregistered-namespace-path/near_miss_in_a_generic_table.rs`). The comparison runs
+without the solver, so that it never leaves out an entry of the instance. It still counts one for
+`Pair<T, T>` as one of `Pair<u8, u16>`
+(`tests/ui/checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs`).
+
 A context may wire entries for a component that no lookup reaches. The missing-wiring leaf then
 carries, for its `help`, the statement that the context's wiring lacks. The decision `missing_route`
 reads the context's path entries, the namespace it joins, and the path the component registers in
