@@ -187,6 +187,8 @@ carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are def
   help, `#[uses(CanCalculateArea<Rectangle>)]`, and the body's call of the consumer trait, which
   then fails too, is dropped.
 
+Each message writes the two traits by the names that the module imports them by.
+
 A provider trait bounding an inner provider without its context argument keeps `rustc`'s `E0107`,
 without the `help:` that adds the generated `__Context__`. A consumer trait given the wrong number
 of arguments in `#[uses]` keeps it too, since that bound is on the context, not on an inner
@@ -310,6 +312,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs):
   the same beside a check of another instance, and of a provider of the same name in another module;
   each check keeps a `[CGP-E001]`.
+- [`lowering/wrong-component-half/misused_traits_under_imported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/misused_traits_under_imported_names.rs):
+  the three positions in modules that import both traits under other names, and a header that writes
+  the trait by its path; `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]`, with the module's names.
 
 ## Related
 

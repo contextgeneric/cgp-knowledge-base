@@ -31,6 +31,13 @@ leaves out the inserted `__Context__`, which follows any lifetimes
 (`CanRead<'a, __Context__, Text>`). An argument whose source cannot be read leaves the help naming
 the bare trait.
 
+**The message has the module's own names for both traits,** since the caret is on one of them. They
+are [read as for an undeclared trait](undeclared-traits.md), from the declarations and the `use`
+items of the module around the impl
+(`tests/ui/lowering/wrong-component-half/misused_traits_under_imported_names.rs`). A trait that the
+module does not have keeps the name of its declaration. So does a trait of no component, whose
+declaration is the place to fix.
+
 **Only the `E0107` starts the search,** because its queries would re-enter the diagnostic lock
 during the earlier `E0425`. The siblings are suppressed by their spans against the impl body and the
 macro's call site, and one that arrived first is purged from the buffer. Only a span connects one to
