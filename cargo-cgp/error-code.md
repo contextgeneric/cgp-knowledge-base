@@ -770,16 +770,19 @@ where a check
   `` [CGP-E071] the getter `<name>` returns `<T>` by value, and `<T>` is not `Copy` ``, or for
   several getters that one macro call writes
   `` [CGP-E071] the getters `<a>` and `<b>` return fields by value whose types are not `Copy` ``.
+  Where a bound on the trait would make a type `Copy`, both say "may not be `Copy`".
 - **Means:** a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value, and its
-  type is not `Copy`. The macro copies an owned return through `cgp-field`'s `copy_value`, which
-  requires `Copy`.
+  type is not `Copy`, or is so only with a bound that the trait does not declare. The macro copies
+  an owned return through `cgp-field`'s `copy_value`, which requires `Copy`.
 - **From:** an `E0277` on `<T>: Copy` at the attribute, with a note on `copy_value`'s bound. The
   stage finds the `copy_value` calls that the outermost macro call at the caret wrote, by `DefId`.
-  Each call's method gives a getter. The getters with a return type that is not `Copy` are named,
-  apart from a type that depends on a parameter. A `copy_value` call that no macro wrote keeps
-  rustc's error, and so does a tuple's error, whose message reads "is not satisfied in".
-- **Fix:** `` return a reference, as `fn <name>(&self) -> <&T>` ``, one for each getter, with
-  `&str` for a `String` and `Option<&str>` for an `Option<String>`.
+  Each call's method gives a getter. The getters with a return type that is not `Copy` under the
+  impl's bounds are named. A `copy_value` call that no macro wrote keeps rustc's error.
+- **Fix:** `` return a reference, as `fn <name>(&self) -> <&T>` ``, one for each getter, with its
+  own receiver, and with `&str` for a `String` and `Option<&str>` for an `Option<String>`. For a
+  type that may be `Copy`, the help goes on with
+  `` , or declare the bound `<Item>: Copy` on the trait ``, or for the trait's own type with
+  `` , or add the bound `Copy` to the trait's `type <Title>` ``.
 - **Class:** none yet; the fixtures sit under `uncataloged/implicit-arguments/`.
 
 ### `CGP-E072`: composite step called out of order

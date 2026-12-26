@@ -250,12 +250,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs`,
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`,
   `tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
-- **A getter's owned return that `[CGP-E071]` does not cover:** a tuple, and a type that depends on
-  a parameter, keep rustc's `E0277` at the attribute, which names no getter. Beside a `String`, the
-  error of a generic return is worded as the `String`'s and lost
-  (`tests/ui/uncataloged/implicit-arguments/getter_traits_tuple_return.rs`,
-  `tests/ui/uncataloged/implicit-arguments/getter_traits_generic_returns.rs`,
-  `tests/ui/uncataloged/implicit-arguments/getter_trait_generic_beside_concrete.rs`).
 - **A mistake in a `#[handle_error]` or `#[handle_log]` body that the tool does not read:** a `?` in
   an `async` function or on a closure's result, a `?` that one macro writes in a constant and in a
   method, a `?` in a function that names its `Result` through an associated type, a source that is a
@@ -489,11 +483,9 @@ reading of the compiler's state the tool does not have:
   does not say which field it stands for (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`,
   `tests/ui/uncataloged/log-fields/log_fields_of_two_types.rs`). Two calls that one macro of the
   program writes count as one call (`tests/ui/uncataloged/log-fields/log_fields_by_one_macro.rs`).
-- **A `[CGP-E071]` whose help does not fit:** the help writes every getter with `&self` alone, also
-  one that takes `&mut self` or a value of another type. For getter traits that one macro call
+- **A `[CGP-E071]` that names getters of other traits:** for getter traits that one macro call
   writes, each error names the getters of all
-  (`tests/ui/uncataloged/implicit-arguments/getter_traits_other_receivers.rs`,
-  `tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
+  (`tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
 - **A `[CGP-E072]` whose step is not the one to call first:** the tool takes the first bound that
   explains the step. That can be one of the composite's own `where` clause, of another chain, or of
   another composite whose call stands at the same place. A repeated first step is reported on
