@@ -213,6 +213,7 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   are read from the written argument types or the declared types of the parameters passed. An
   argument it cannot read stays as the trait's own parameter, and the help says to replace it:
   "with the type the call uses in place of `SourceError`".
+  Each of these messages writes a trait by the name that the module imports it by.
 - **`[CGP-E031]`** for an unimported inner provider, with a generic component's parameters written
   from the call (`AreaCalculator<Shape>`):
   ``the inner provider `InnerCalculator` is used but not imported``, and
@@ -289,8 +290,8 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `[CGP-E031]` does not claim it, and nothing names the missing `#[uses(…)]`.
 - **A constant of an undeclared trait:** the tool looks for the functions of a name, so
   `Self::LIMIT` and `Inner::LIMIT` keep rustc's `E0599`.
-- **A provider trait that is re-exported under a new name:** the `[CGP-E031]` help writes the name
-  of its declaration, which the program cannot import.
+- **Several traits of one function, none of them in scope:** the `[CGP-E030]` names the first
+  consumer trait, and does not say that another one fits too.
 - **A value's parameter called by path:** `Value::describe(value)` in a `#[cgp_fn]`, or in a
   provider whose own type names `Value`, reads as the call of an inner provider when one provider
   trait declares the function. Its `[CGP-E031]` names an import, where the fix is a bound on
@@ -362,24 +363,28 @@ These fixtures pin the class, one group per shape:
   the public and private functions of a `#[cgp_module]`; `[CGP-E030]` in each.
 - [`lowering/undeclared-dependency/undeclared_trait_shared_method_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_method_name.rs):
   two CGP traits declaring `describe`, of which rustc's notes point at neither; the `[CGP-E030]`
-  names the consumer trait `CanDescribe`, although only the `#[cgp_fn]` trait `Describe` is
-  imported.
+  names the `#[cgp_fn]` trait `Describe`, the one that the module imports.
 - [`lowering/undeclared-dependency/undeclared_trait_shared_name_noted.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_name_noted.rs):
-  the same names, where a note points at `Describe` and the `[CGP-E030]` names it;
-  `Self::describe(self)`, which names the consumer trait; and a call on a clone of another
-  parameter, which keeps `rustc`'s `E0599` (`usability`).
+  the same names, for a method call and for `Self::describe(self)`; the `[CGP-E030]` names the trait
+  in scope. A call on a clone of another parameter keeps `rustc`'s `E0599`.
 - [`lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs):
-  two components that declare `describe`; the `[CGP-E030]` names the one in scope for a method call,
-  and the first of the two for `Self::describe(self)` (`usability`).
+  two components that declare `describe`; the `[CGP-E030]` names the one in scope, for a method call
+  and for `Self::describe(self)`.
+- [`lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs):
+  an import without a name, one inside the function, and an inner provider whose function two
+  provider traits declare; `[CGP-E030]` and `[CGP-E031]` for the trait in scope. With neither in
+  scope, the first consumer trait is named (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs):
-  a trait imported as `Counted`, which the `[CGP-E030]` writes by its own name, `GetCount`
-  (`usability`).
+  a trait imported as `Counted`, by which name the `[CGP-E030]` writes it.
+- [`lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs):
+  names from a `use … as` and from globs, for a trait, an inner provider's trait, and an abstract
+  type; `[CGP-E030]`, `[CGP-E031]`, and `[CGP-E035]`, each with the module's name.
 - [`lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs):
-  a trait that another crate makes public under a new name alone; the `[CGP-E030]` has the name of
-  its declaration, and the help the public one.
+  a trait that another crate makes public under a new name alone; the `[CGP-E030]` has that name
+  where the module imports it, and otherwise in the help alone.
 - [`lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs):
   a trait that another crate makes public under two names, of which the help writes the one that the
-  program does not import (`usability`).
+  program imports.
 - [`lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs):
   blanket traits whose parameters have defaults; the help leaves out a last argument that equals
   one.
@@ -398,8 +403,8 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_const_generic_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_const_generic_trait.rs):
   a trait with a const parameter, whose `[CGP-E030]` has no help.
 - [`lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs):
-  `Self::method(self, …)` in a `#[cgp_fn]` body, and arguments that the help cannot write, such as a
-  parameter of the function (`usability`).
+  `Self::method(self, …)` in a `#[cgp_fn]` body, whose help has the type of the argument, and
+  arguments that the help leaves to the reader, such as a parameter of the function.
 - [`lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs):
   an undeclared trait's function and an inner provider's passed as values, as in
   `.map_err(Self::raise_error)`; `[CGP-E030]`, whose help leaves the source type for the reader, and
@@ -489,8 +494,7 @@ These fixtures pin the class, one group per shape:
   wrong help (`usability`).
 - [`lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs):
   a provider trait and an argument that another crate makes public under new names alone; the
-  `[CGP-E031]` writes the public name of the argument, and the name of the trait's declaration,
-  which the program cannot import (`usability`).
+  `[CGP-E031]` writes both by the names that the program imports.
 - [`lowering/undeclared-dependency/missing_use_provider_in_cgp_fn.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_in_cgp_fn.rs):
   an inner provider of a `#[cgp_fn]`; `[CGP-E031]`, without a help for a generic component.
 - [`lowering/undeclared-dependency/missing_use_provider_explicit_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_explicit_context.rs):
@@ -517,8 +521,8 @@ These fixtures pin the class, one group per shape:
   two calls of one macro that each write such a provider; one `[CGP-E035]` for both, since the uses
   are at one place in the macro. The call that it shows can differ between runs on several threads.
 - [`lowering/undeclared-dependency/self_type_reexported_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs):
-  an abstract type whose trait another crate makes public under a new name alone; the help writes
-  the name of the trait's declaration, which the program cannot import (`usability`).
+  an abstract type whose trait another crate makes public under a new name alone; the `[CGP-E035]`
+  writes the name that the program imports.
 - [`lowering/undeclared-dependency/self_error_outside_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs):
   `Self::Error` in a provider's associated type and `where` clause, whose `E0220`s stay as `rustc`
   wrote them (`usability`).
@@ -588,8 +592,10 @@ These fixtures pin the class, one group per shape:
   at a call that can differ between runs on several threads (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs):
   a component of another crate, whose required traits and provider trait are public under new names
-  alone; the `[CGP-E036]` writes the public names of the requirements, and the name of the provider
-  trait's declaration.
+  alone; the `[CGP-E036]` writes each by its public name.
+- [`lowering/undeclared-dependency/undeclared_requirements_under_imported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_requirements_under_imported_names.rs):
+  a provider and its component's requirements, in modules that import the traits under other names;
+  `[CGP-E036]`, and `[CGP-E035]` for a bare type, with those names.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs):
   providers whose associated type needs `HasName` of the context; the error stays, or is dropped
   beside a `[CGP-E036]` on another trait (`usability`).

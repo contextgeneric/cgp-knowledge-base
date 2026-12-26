@@ -77,12 +77,12 @@ is the compiler's; the change is one of the tool's
 
 The tool confirms the import before it changes anything. The `E0576` comes from name resolution, so
 the tool holds it until resolution is over, then requires the caret to sit in a method of an item a
-CGP macro generated, with the name written bare there, and the trait to declare an associated type
-the import can be taken to mean. That is the trait's only associated type, which the compiler
-suggests whatever the name's spelling and which is the one name an import of the trait can give, or
-else one the name is a slip of. A qualified path the program wrote itself,
-`<Self as HasScalarType>::Scalr`, is respelled where it stands, so the compiler's help is right for
-it and stays.
+CGP macro generated, with the name written bare there and in a `#[use_type]` before it, and the
+trait to declare an associated type the import can be taken to mean. That is the trait's only
+associated type, which the compiler suggests whatever the name's spelling and which is the one name
+an import of the trait can give, or else one the name is a slip of. A qualified path the program
+wrote itself, `<Self as HasScalarType>::Scalr`, is respelled where it stands, so the compiler's help
+is right for it and stays.
 
 The codes cargo-cgp stamps on the classes it does rewrite are defined in the
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
@@ -155,8 +155,8 @@ post-codegen error class, and its mechanics are in the
   a qualified path the program wrote itself in a `#[cgp_fn]`, `<Self as HasScalarType>::Scalr`,
   whose compiler `help:` respells it in place and is kept.
 - [`lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs):
-  the same path written by a `macro_rules!` macro from a name in its call, which the tool takes for
-  an imported alias, so its help names an import that is not there (`usability`).
+  the same path written by a `macro_rules!` macro from a name in its call, where the compiler's
+  `help:` is right too and is kept.
 
 ## Related
 

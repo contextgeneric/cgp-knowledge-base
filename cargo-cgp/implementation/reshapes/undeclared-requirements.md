@@ -7,9 +7,9 @@ requirement of its component, is reworded over the `#[use_type]` or `#[uses]` it
 emitted while the compiler lowers the definition's types. So the readers use only HIR and trait
 definitions, never the item being lowered, and the stage takes the type from the diagnostic's
 arguments. The trait to import is the one abstract-type component declaring that name. A second such
-trait makes the import ambiguous, so rustc's error stays. The help writes that trait by the name of
-its declaration, also where its crate makes it public under a new name alone, which the import would
-need (`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`). The error stays too
+trait makes the import ambiguous, so rustc's error stays. The help writes that trait by
+[the module's own name for it](undeclared-traits.md), or else by that of its declaration
+(`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`). The error stays too
 for a use outside a method and for a context that the provider names itself
 (`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
 `tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
@@ -22,8 +22,11 @@ evaluates each clause in the impl's own `param_env`. The first report per impl i
 caret moved to the macro's call site, and the later ones dropped, whatever bound they are about
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`). Each
 report lists every unmet clause, which the tool evaluates itself, so the message is the same
-whichever report arrives first. The compiler prints a requirement, so a trait of another crate has
-its public name there, which the attribute can write
+whichever report arrives first. The provider trait and each required trait have the module's own
+name for them
+(`tests/ui/lowering/undeclared-dependency/undeclared_requirements_under_imported_names.rs`). A
+requirement that the module does not import is written as the compiler prints it, so a trait of
+another crate has its public name there, which the program can import
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`). An abstract
 type that an `E0220` reports as unimported is collected from the analysis's queue before any of it
 is transformed. The requirement that its import satisfies is therefore left out even when the
@@ -72,10 +75,14 @@ right, but the help respells the alias, which leaves the import wrong (the
 The fix runs from the `after_expansion` hook, with the same collect, plan, and rewrite steps as
 [the wiring-name pass](wiring-names.md). It takes the `E0576` only when the caret sits in a method
 of an item a CGP macro generated and the source writes the name bare. A path that the program
-qualified itself is respelled where it stands, so rustc's help is right for it. The type meant is
-the trait's only associated type, or one that the name misspells. When two traits share the name,
-the compiler's "defined here" note says which. The trait is found by the name of its declaration, so
-one that the program knows by another name, from an import or a re-export, keeps the compiler's help
+qualified itself is respelled where it stands, so rustc's help is right for it. A macro of the
+program can write such a path around a name from its call. So a `#[use_type]` before the caret also
+has to name the type
+(`tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`). The type
+meant is the trait's only associated type, or one that the name misspells. When two traits share the
+name, the compiler's "defined here" note says which. The trait is found by the name of its
+declaration, so one that the program knows by another name, from an import or a re-export, keeps the
+compiler's help
 (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`). The
 header stays the compiler's, without a code.
 

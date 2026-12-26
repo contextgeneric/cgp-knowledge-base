@@ -389,10 +389,12 @@ where a check
   trails, which can land off the failing expression, so suppressing it could hide an unrelated
   error.
 - **Fix (in the `help`):** `` declare it as a dependency with `#[uses(<Trait><Args>)]` ``, with the
-  arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read stays
-  as the trait's parameter, and the `help` adds `` , with the type the call uses in place of `<Param>` ``.
-  A last argument that equals its parameter's default is left out. A trait with a lifetime or const
-  parameter gets no `help`.
+  arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read
+  stays as the trait's parameter, and the `help` adds
+  `` , with the type the call uses in place of `<Param>` ``. The trait has the name that the module
+  imports it by, also in the message. When several traits declare the function, one in scope is
+  named before the others. A last argument that equals its parameter's default is left out. A trait
+  with a lifetime or const parameter gets no `help`.
 - **Dropped:** a call whose trait the impl declares under its provider trait, one argument short, as
   [`CGP-E037`](#cgp-e037-provider-trait-in-uses) reports on the bound.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
@@ -495,8 +497,7 @@ where a check
   requirement explains or that stands beside a `Self::Error` in the same provider, which keeps
   rustc's suggestion to import `std::error::Error`.
 - **Fix (in the `help`):** `` import it with `#[use_type(<Trait>.<Type>)]` ``, and write the type bare.
-- **Limit:** the `help` for a `Self::<Type>` names the trait by its declaration, also where another
-  crate makes it public under a new name alone.
+  The trait has the name that the module imports it by, or else that of its declaration.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
 ### `CGP-E036`: requirement not declared
@@ -525,6 +526,7 @@ where a check
 - **Fix (in the `help`s):** `` declare it as a dependency with `#[uses(<Trait>)]` `` for a trait, and
   `` import it with `#[use_type(<Trait>.<Type>)]` `` for an abstract-type component. Several read
   `` declare them as dependencies with `#[uses(<A>, <B>)]` `` and `` import them with `#[use_type(…)]` ``.
+  Each trait has the name that the module imports it by, or else its public one.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
 ### `CGP-E037`: provider trait in `#[uses]`

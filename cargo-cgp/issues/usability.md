@@ -343,20 +343,12 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`).
 - **A `[CGP-E030]` or a `[CGP-E031]` whose help is not the fix:** the type of a value counts as an
   inner provider when a `#[cgp_fn]` calls through its own parameter, or when the provider's own type
-  names the component's parameter, as `ShowAs<Value>`. A trait that is not in scope can be named in
-  place of the imported one of the same method. A trait imported under another name is written by
-  its own, which the module lacks. A trait that another crate makes public under two names is
-  written by the one on the shorter path, whichever the module imports. `Self::method(self, value)`
-  leaves the type of `value` for the reader. A `[CGP-E031]` writes the provider trait by the name of
-  its declaration, which a crate can make public under another name alone
+  names the component's parameter, as `ShowAs<Value>`. When several traits declare the function and
+  the module has none of them in scope, the first consumer trait is named, and nothing says that
+  another one fits too
   (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_name_noted.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`,
-  `tests/ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`).
+  `tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`).
 - **A mistake in a provider that names its own context:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps rustc's `E0277`, whose suggestion writes a `HasField` bound out, and
   an unimported `Self::Error` keeps its `E0220`
@@ -367,10 +359,6 @@ reading of the compiler's state the tool does not have:
   no abstract-type trait declares
   (`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
   `tests/ui/lowering/undeclared-dependency/self_type_without_abstract_type.rs`).
-- **An import that the program cannot write:** a `[CGP-E035]` on `Self::Freight` names the trait of
-  the abstract type by its declaration. A crate can make that trait public under another name alone,
-  which the import then needs
-  (`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`).
 - **A requirement that the report leaves out:** a `[CGP-E036]` drops the impl's later errors on the
   context, also those of another bound, which show once the first is fixed. For two providers that
   one macro writes, in one call or in two, it names the first alone. With two calls, the caret can
@@ -401,12 +389,10 @@ reading of the compiler's state the tool does not have:
 - **A misspelled `#[use_type]` import without the right help:** a use in an associated type keeps
   rustc's help, which respells the use and leaves the import wrong. A name without a near miss gets
   no help when the trait declares several types or none. A trait imported under another name keeps
-  rustc's help too, and so does one that its crate makes public under a new name alone. A qualified
-  path that a macro writes gets a help about an import that is not there
+  rustc's help too, and so does one that its crate makes public under a new name alone
   (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_outside_methods.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs`,
-  `tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs`,
   `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`).
 - **A matcher where a handler or an enum belongs:** a value matcher wired as a `Handler` names its

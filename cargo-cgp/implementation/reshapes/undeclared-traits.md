@@ -48,8 +48,12 @@ so it keeps rustc's error
   for an inner provider's. A constant, as `Self::LIMIT`, keeps rustc's error, since the search for
   the trait looks for functions alone
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
-- **When several traits share the method,** the one whose definition the diagnostic's notes touch is
-  taken. Without such a note, a consumer trait comes first.
+- **When several traits share the method,** those in scope at the call count, or all of them when
+  none is. The compiler records them for a method call and for a path. An import under another name,
+  one without a name (`as _`), and one inside the function count too
+  (`tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`). Of these, the one
+  whose definition the diagnostic's notes touch is taken. Without such a note, a consumer trait
+  comes first.
 - **When several calls share the caret,** as a macro can write them, rustc reports each, and the
   type in its message says whether that one is on the context
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`). The help takes its
@@ -60,11 +64,15 @@ so it keeps rustc's error
   unknown, or holding a lifetime or a generic parameter, stays named for the reader to replace, and
   a trait with a lifetime or const parameter gets no help. The compiler prints the bound, so a last
   argument that equals its parameter's default is left out
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`). A trait of
-  another crate has the name on the shortest public path to it, which a re-export can change
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`). The help then
-  names a trait that is not in scope when the program imports it by another name
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`).
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`). A call by a
+  path, as `Self::format(self, 1)`, writes the receiver among its arguments, and a method call does
+  not (`tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`).
+- **The message writes the trait by the module's own name for it,** which a `use … as` or a glob can
+  give (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`). The
+  tool reads that name from the declarations and the `use` items of the module around the impl. A
+  module without one gets the name of the declaration in the header. The help then has the name on
+  the shortest public path, which a re-export can change
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`).
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
 
@@ -89,9 +97,8 @@ the provider's own type names the component's parameter
 When several calls share
 the caret, the last one whose qualifier names a definition decides. The provider trait to import is
 the enclosing impl's own when it declares the called function, and otherwise the only provider trait
-that does. The help writes it by the name of its declaration. A provider trait that its crate makes
-public under a new name alone therefore gets a name that the program cannot import, although the
-arguments have their public names
+that does, or the only one of several that is in scope at the call. The help writes it by the name
+that the module has for it, or else by that of its declaration
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`).
 
 Both decisions [ask the compiler through facts](../architecture.md#the-compilers-context). A fact
