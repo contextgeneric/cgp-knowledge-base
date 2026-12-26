@@ -13,9 +13,14 @@ composite's steps.
 **An undeclared trait (`[CGP-E030]`)** fails with an `E0599`, as `self.method(…)` or
 `Self::method(…)`. The decision confirms that the call sits in an impl that a `#[cgp_fn]`,
 `#[cgp_impl]`, or `#[cgp_module]` lowered, over a bare type-parameter context. It walks up from the
-call's body owner, since an impl's item span does not reliably cover the call. The macro is read
-from the impl's spans, since the explicit-context form of `#[cgp_impl]` declares no reserved
-`__Context__`. The macro is known by its definition, so an import under another name changes nothing
+call's body owner, since an impl's item span does not reliably cover the call. The walk goes through
+closures and `async` blocks to the function that holds the call, which has to be the impl's own. A
+function declared inside it cannot use the impl's parameters, also where one of its own has the name
+of the context
+(`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn_with_context_name.rs`). The
+macro is read from the impl's spans, since the explicit-context form of `#[cgp_impl]` declares no
+reserved `__Context__`. The macro is known by its definition, so an import under another name
+changes nothing
 (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`). The decision
 also confirms that the call is on that context, names a function of a CGP consumer or blanket trait,
 and that no bound of the impl on the context names the trait yet. A bound on another type, as
@@ -31,8 +36,9 @@ so it keeps rustc's error
   Fluent one. The compiler looks for a method through references and pointers, so the stage reads
   the type behind each `&`, `Box`, `Rc`, `Arc`, and `Pin`
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_behind_pointers.rs`). That type has to
-  be the context's parameter by name. However the body reaches the context, the call is recognized:
-  through a clone, a reborrow, or a closure's parameter
+  be the context's parameter by name. The guard of a `RefCell` or a `Mutex` is not looked through
+  (`tests/ui/lowering/undeclared-dependency/undeclared_call_through_guard.rs`). However the body
+  reaches the context, the call is recognized: through a clone, a reborrow, or a closure's parameter
   (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`). A
   `String`, a clone of another parameter, and an `Option` of the context keep rustc's error
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`).

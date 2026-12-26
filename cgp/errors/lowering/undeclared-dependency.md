@@ -351,6 +351,9 @@ These fixtures pin the class, one group per shape:
   a provider; `rustc`'s `E0599`s stay, whose last suggestion does not compile (`usability`).
 - [`lowering/undeclared-dependency/undeclared_calls_behind_pointers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_behind_pointers.rs):
   calls on the context behind an `Arc`, a `Box`, and an `Rc<Box<…>>`; `[CGP-E030]` for each.
+- [`lowering/undeclared-dependency/undeclared_call_through_guard.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_call_through_guard.rs):
+  a call on the context through the guard of a `RefCell`, which keeps `rustc`'s `E0599`
+  (`usability`).
 - [`lowering/undeclared-dependency/undeclared_calls_with_other_arguments_on_one_line.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_with_other_arguments_on_one_line.rs):
   two calls on one line that need the trait with different arguments; a `[CGP-E030]` for each.
 - [`lowering/undeclared-dependency/undeclared_uses_trait_captured_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_captured_receiver.rs):
@@ -413,6 +416,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs):
   calls on the parameters of functions inside a provider's method, which keep `rustc`'s `E0599`s;
   for a provider's function, it suggests the consumer trait (`usability`).
+- [`lowering/undeclared-dependency/undeclared_calls_in_nested_fn_with_context_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn_with_context_name.rs):
+  the same where the parameter has the name of the provider's context; `[CGP-E129]` for a method,
+  and `rustc`'s `E0599` for a call by path.
 - [`lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs):
   two calls that one `macro_rules!` macro writes at one place, on the context and on another
   parameter; `[CGP-E030]` for the first alone, in either order.
@@ -657,8 +663,8 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/cgp_builder_two_steps_of_one_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_two_steps_of_one_name.rs):
   two steps of one method name, of which the chain declares one; `[CGP-E072]`.
 - [`lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs):
-  a step called on a type parameter of a nested function, which is taken for the composite's, and of
-  a free function, which keeps rustc's `E0599` (`usability`).
+  a step called on a type parameter of a nested function and of a free function, which keep rustc's
+  `E0599` and its suggestion of a bound.
 - [`lowering/undeclared-dependency/cgp_builder_steps_with_more_parts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_with_more_parts.rs):
   an `async` composite, and steps that can fail or that take a type; `[CGP-E072]`.
 - [`lowering/undeclared-dependency/cgp_builder_out_of_order_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_out_of_order_called.rs):

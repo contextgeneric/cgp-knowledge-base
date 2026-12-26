@@ -318,10 +318,12 @@ reading of the compiler's state the tool does not have:
   import `std::error::Error`
   (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
 - **An undeclared call that the tool does not recognize:** a call in a component's default method, a
-  method of an ordinary trait, and the constant of a trait (`Self::LIMIT`) keep rustc's `E0599`,
-  which names the generated `__Context__` and not the missing `#[uses]`
+  method of an ordinary trait, a call on the context through a guard such as `RefCell`'s, and the
+  constant of a trait (`Self::LIMIT`) keep rustc's `E0599`, which names the generated `__Context__`
+  and not the missing `#[uses]`
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_method_of_plain_trait.rs`,
+  `tests/ui/lowering/undeclared-dependency/undeclared_call_through_guard.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
 - **A bound that an `impl Trait` argument lacks:** for `context: &impl HasPort`, the help of the
   `[CGP-E129]` asks for the bound `impl HasPort: CanGreet`, which a signature cannot write. The fix
@@ -485,13 +487,12 @@ reading of the compiler's state the tool does not have:
 - **A `[CGP-E072]` whose step is not the one to call first:** the tool takes the first bound that
   explains the step. That can be one of the composite's own `where` clause, of another chain, or of
   another composite whose call stands at the same place. A repeated first step is reported on
-  `__Context__` when a bound of the composite's own gives `Self`. A step in a nested function counts
-  as the composite's. An output that the chain leaves unnamed shows as `__Chain0Step0__`
+  `__Context__` when a bound of the composite's own gives `Self`. An output that the chain leaves
+  unnamed shows as `__Chain0Step0__`
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`,
-  `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_in_other_functions.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
 - **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum that
   never had the derive, when it shares its name with a rejected one, or when one macro writes both.
