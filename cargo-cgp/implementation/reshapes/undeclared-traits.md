@@ -48,6 +48,9 @@ so it keeps rustc's error
   for an inner provider's. A constant, as `Self::LIMIT`, keeps rustc's error, since the search for
   the trait looks for functions alone
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
+- **A call by the trait's own path,** as `CanGreet::greet(self)`, is no `E0599`. rustc reports the
+  bound `__Context__: CanGreet` as an `E0277`, which the stage does not take
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_its_own_path.rs`).
 - **When several traits share the method,** those in scope at the call count, or all of them when
   none is. The compiler records them for a method call and for a path. An import under another name,
   one without a name (`as _`), and one inside the function count too

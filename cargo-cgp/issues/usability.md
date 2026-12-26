@@ -325,6 +325,11 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/undeclared_method_of_plain_trait.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_call_through_guard.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
+- **An undeclared trait called by its own path:** for `CanGreet::greet(self)` in a `#[cgp_fn]` or a
+  provider, rustc's `E0277` stays, on the bound `__Context__: CanGreet`. It never names the missing
+  `#[uses(CanGreet)]`. In a provider, a call as `<Self as CanShow<u8>>::show(…)` is marked on the
+  attribute instead of the code
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_its_own_path.rs`).
 - **A bound that an `impl Trait` argument lacks:** for `context: &impl HasPort`, the help of the
   `[CGP-E129]` asks for the bound `impl HasPort: CanGreet`, which a signature cannot write. The fix
   is `impl HasPort + CanGreet`

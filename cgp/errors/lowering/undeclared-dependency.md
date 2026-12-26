@@ -288,6 +288,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `WidthArea::area(self)`, without declaring what that provider requires of the context, keeps
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so
   `[CGP-E031]` does not claim it, and nothing names the missing `#[uses(…)]`.
+- **A call by the trait's own path:** `CanGreet::greet(self)` fails with an `E0277` on the bound
+  `__Context__: CanGreet`. The tool looks for a method that is missing, which is an `E0599`, so
+  nothing names the `#[uses(CanGreet)]`.
 - **A constant of an undeclared trait:** the tool looks for the functions of a name, so
   `Self::LIMIT` and `Inner::LIMIT` keep rustc's `E0599`.
 - **Several traits of one function, none of them in scope:** the `[CGP-E030]` names the first
@@ -405,6 +408,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs):
   `Self::method(self, …)` in a `#[cgp_fn]` body, whose help has the type of the argument, and
   arguments that the help leaves to the reader, such as a parameter of the function.
+- [`lowering/undeclared-dependency/undeclared_trait_called_by_its_own_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_its_own_path.rs):
+  `CanGreet::greet(self)` in a `#[cgp_fn]`, and `<Self as CanShow<u8>>::show(self, 1)` in a
+  provider, which keep `rustc`'s `E0277` on `__Context__` (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs):
   an undeclared trait's function and an inner provider's passed as values, as in
   `.map_err(Self::raise_error)`; `[CGP-E030]`, whose help leaves the source type for the reader, and
