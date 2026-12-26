@@ -521,6 +521,14 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs):
   a misspelled key on `Shop<T>` beside an entry of `Shop<u32>`; the overflow on `Shop<u8>` stays
   (`usability`).
+- [`wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs):
+  a call of a wired component on a context that also has a key which does not resolve; the
+  `[CGP-E001]` says that the component is not wired, and hides the missing field (`hidden`).
+- [`wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs):
+  the same on `App<T>` (`hidden`).
+- [`wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs):
+  the same for a component that is not wired; rustc's `E0599` stays, and asks for `IsProviderFor`
+  on a type error (`usability`).
 - [`wiring/unresolved-wiring-name/trait_in_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs):
   a consumer trait with an argument, a provider trait, and an ordinary trait as a key, and a
   consumer trait as a value and in a path; `[CGP-E040]` for the first, with each other `E0782` left
@@ -531,6 +539,9 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/component_key_private_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs):
   the same for headers through the crate, for a renamed trait, for entries by one macro, and for a
   component whose consumer trait alone is public.
+- [`wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs):
+  a component whose key the dependency keeps private, beside a type of the program with the key's
+  name; the `[CGP-E070]` names that one name twice (`usability`).
 - [`wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs):
   an undeclared key and path segment with the name of a component that a dependency hides whole; the
   `E0425` and the `[CGP-E044]` stay, and neither names the dependency (`usability`).

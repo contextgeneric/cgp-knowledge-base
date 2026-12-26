@@ -157,6 +157,15 @@ These errors keep the compiler's output because nothing in the tool starts from 
   tuple of an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), and a
   trait that is not a consumer trait as a key, or any trait in another place, whose `E0782` suggests
   `dyn` (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
+- **A private key with a namesake in the program:** a dependency exports `Sealer` and keeps
+  `SealerComponent` private, and the program has a type of that name. The macro takes that type for
+  the key, so the `[CGP-E070]` names `SealerComponent` as the wrong component and as the right one,
+  and its `help` changes nothing
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`).
+- **A component without an entry beside a key that does not resolve:** the key may be meant for the
+  component, so the tool keeps rustc's `E0599` on a call, which asks for `IsProviderFor` on a type
+  error
+  (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 - **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
   an entry, for each type that the entry is for. Where another entry, or a joined namespace, can
   wire the component for one of these types, it keeps the overflow on each instance. It does not
@@ -369,14 +378,10 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/lowering/undeclared-dependency/self_error_in_module_types.rs`).
 - **A cause for every step of a lookup that grows:** a provider of `CanShow<T>` requires
   `CanShow<Vec<T>>` and also `T: IsNamed`. The report lists `u8: IsNamed`, `Vec<u8>: IsNamed`, and
-  so on, more than 80 causes, up to the depth cap. No fixture shows it.
+  so on, more than 80 causes, up to the depth cap
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_lacks_a_trait_at_each_step.rs`).
 - **A cause of a third round:** where a lookup grows in two branches, a cause that only the third
   round or a later one of the second branch has is left out. It shows once the growth is fixed.
-- **A long lookup that ends, read as one that does not:** a lookup that uses up a list reaches the
-  depth cap after some sixty steps. When its last provider lacks a field, a `[CGP-E021]` says that
-  it never resolves, where rustc asks for a higher recursion limit. A list whose state doubles at
-  each step is cut by its size after about twenty steps, and rustc's error then stays without the
-  cause. No fixture shows either.
 - **A warning that the tool causes:** on a lookup that goes past the recursion limit, the output can
   hold a warning on `recursion_depth_exceeding_limit` that rustc alone does not give. The tool's own
   questions to the solver, on the steps of the lookup, go past the limit too

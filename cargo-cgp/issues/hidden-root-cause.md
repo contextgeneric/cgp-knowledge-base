@@ -23,7 +23,11 @@ error:
   `CanGreet` and not `Greeter` gets rustc's "no method named `greet`" `E0599`, which no anchor for a
   consumer call reads. The error names the unmet `IsProviderFor` bound and not the missing field. A
   check of the wiring names the field
-  (`tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`).
+  (`tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`). The same
+  holds for a component that is not wired
+  (`tests/ui/hidden/unsatisfied-dependency/unwired_consumer_call_provider_trait_not_in_scope.rs`), and
+  for a `#[cgp_fn]` method that shares its name with a trait which is not imported
+  (`tests/ui/hidden/unsatisfied-dependency/method_call_with_one_of_two_traits_in_scope.rs`).
 
 Two are `#[cgp_auto_dispatch]` calls:
 
@@ -45,6 +49,27 @@ One is a bound that the tool replaces with another cause:
   other error names the cause. For a table with a parameter, the error is on the use of the entry,
   and gets its `[CGP-E114]`
   (`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`).
+
+These get a report with a wrong cause:
+
+- **A wired component beside a key that does not resolve:** `App` wires `GreeterComponent`, lacks a
+  field that the provider reads, and also has an entry for an undeclared `LostComponent`. The
+  compiler can say neither yes nor no to a lookup in such a table, and the tool takes the answer for
+  an absent entry. A call of the component gets a `[CGP-E001]` that `GreeterComponent` is not wired
+  (`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`).
+- **A context with a longer name than a type of the provider's body:** a call by path or a generic
+  function's bound names the type that the method returns as the context, as
+  [usability](usability.md#errors-no-anchor-or-classifier-reaches) describes for a struct literal
+  (`tests/ui/hidden/unsatisfied-dependency/path_call_long_argument_name.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/bound_call_long_argument_name.rs`).
+- **A long lookup that ends, read as one that does not:** a lookup that uses up a list reaches the
+  depth cap after some sixty steps. When its last provider lacks a field, a `[CGP-E021]` says that
+  it never resolves, where rustc asks for a higher recursion limit
+  (`tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`,
+  `tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`). A list whose state
+  doubles at each step is cut by its size after about twenty steps, and rustc's error then stays
+  without the cause. No fixture shows that one.
 
 One is a second mistake behind a reported one:
 

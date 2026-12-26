@@ -207,6 +207,12 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs):
   a consumer method called where only the consumer trait is imported; rustc's "no method named"
   `E0599` stays, and never names the missing field (`hidden`).
+- [`hidden/unsatisfied-dependency/unwired_consumer_call_provider_trait_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/unwired_consumer_call_provider_trait_not_in_scope.rs):
+  the same call on a context that wires nothing; rustc's `E0599` stays, and does not name the
+  missing wiring (`hidden`).
+- [`hidden/unsatisfied-dependency/method_call_with_one_of_two_traits_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/method_call_with_one_of_two_traits_in_scope.rs):
+  a method that two traits have, called where one of them is imported; rustc's `E0599` stays, and
+  does not name the field that the imported trait's method reads (`hidden`).
 - [`hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs):
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
 - [`hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs):
@@ -332,6 +338,10 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/path_call_borrowed_struct_literal.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/path_call_borrowed_struct_literal.rs):
   a call by path on a borrowed struct literal, `CanGreet::greet(&App { … })`; the `[CGP-E001]`
   blames the type that the method returns (`usability`).
+- [`hidden/unsatisfied-dependency/path_call_long_argument_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/path_call_long_argument_name.rs):
+  the same call on a variable with a longer name than that type (`hidden`).
+- [`hidden/unsatisfied-dependency/bound_call_long_argument_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/bound_call_long_argument_name.rs):
+  the same for a generic function with a bound on the consumer trait (`hidden`).
 - [`hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs):
   a provider's method and a generic function whose result lacks a trait too; the `[CGP-E002]` names
   the missing field, and the errors on the results are dropped (`usability`).

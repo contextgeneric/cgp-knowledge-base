@@ -309,6 +309,14 @@ lookup that ends, such as one that takes a long list apart item by item.
 - [`wiring/wiring-cycle/growing_lookup_that_ends.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs):
   a lookup that grows while it uses up a list of sixty, and ends; rustc's `E0275` stays, with its
   advice to raise the recursion limit, beside a warning that the tool causes (`usability`).
+- [`wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs):
+  a lookup that uses up a list of seventy and ends in a provider that lacks a field; the
+  `[CGP-E021]` says that it never resolves (`hidden`).
+- [`wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs):
+  the same where each step asks for the rest of the list in two branches (`hidden`).
+- [`wiring/wiring-cycle/growing_lookup_lacks_a_trait_at_each_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_lacks_a_trait_at_each_step.rs):
+  a growing lookup whose every larger type lacks a trait of its own; the output lists a cause for
+  each step (`usability`).
 - [`wiring/wiring-cycle/growing_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_provider.rs):
   a higher-order provider that requires a larger one of its own kind; the first larger type is the
   provider `Repeat<Repeat<()>>`.
