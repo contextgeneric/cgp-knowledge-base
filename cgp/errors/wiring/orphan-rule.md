@@ -180,6 +180,8 @@ Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the 
 - [`wiring/orphan-rule/reopen_foreign_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/reopen_foreign_namespace.rs):
   a `cgp_namespace!` block without `new` re-opening a foreign namespace; its `__Table__` trigger
   selects the inherit-a-new-namespace `help`, with the caret on the whole `cgp_namespace!` block.
+- [`wiring/orphan-rule/orphan_registration_in_table_of_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_in_table_of_types.rs):
+  the same into a foreign namespace that has an entry for a type alone.
 - [`wiring/orphan-rule/hand_written_orphan_registrations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs):
   three impls written by hand, whose raw error is `E0117`. Two are reshaped, each at its own caret,
   and one whose key holds a type parameter keeps rustc's text.

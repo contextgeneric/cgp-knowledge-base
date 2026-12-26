@@ -289,9 +289,6 @@ reading of the compiler's state the tool does not have:
 - **A qualified key in a structural code:** `[CGP-E019]` and its neighbours print a key's type by
   its own name, so `std::io::Error` reads `Error`, and only the caret tells it from a local `Error`
   (`tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs`).
-- **A bound on the entry itself:** a hand-written entry whose bound asks for its own `Delegate`
-  keeps rustc's `E0207`, since the tool counts a bound that rustc leaves out
-  (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).
 - **Providers that overlap in `#[check_providers]`:** for `GreetWith<T>` beside `GreetWith<u8>`,
   rustc's `E0119` stays, which names the generated check trait
   (`tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs`). A provider that a macro of
@@ -299,15 +296,12 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs`).
 - **A `for` loop that `[CGP-E017]` cannot report:** a loop whose key skips its variable keeps
   rustc's `E0207`s when the key is a generic type such as `Wrap<U>`, or when the loop is in a
-  `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`). It
-  also keeps them when the first entry of the loop uses the variable and a later one skips it, since
-  the tool reads the first entry alone
-  (`tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs`).
-- **A `for` loop over a namespace with entries for types alone:** the tool knows a program's
-  namespace by an entry for a component or a path, so it takes this one for an ordinary trait. A
-  loop whose key skips its variable then gets the `[CGP-E019]` of an entry, whose help says to
-  remove the loop's variables. The fix is to write the variable in the key
-  (`tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs`).
+  `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).
+- **A `for` loop over a trait written by hand in the form of a namespace:** the tool knows such a
+  trait by an entry for a component or a path, so it takes one with entries for types alone for an
+  ordinary trait. A loop whose key skips its variable then gets the `[CGP-E019]` of an entry, whose
+  help says to remove the loop's variables. The fix is to write the variable in the key
+  (`tests/ui/wiring/unconstrained-generic/for_loop_hand_written_table.rs`).
 - **A type that is no component's key beside another key of the same entry:** in
   `[NotAKey, ShowerComponent]: [u8, u16, u32]`, each parameter holds a check of both, and the error
   does not say which of them it is about. The tool leaves rustc's `E0277` on the generated

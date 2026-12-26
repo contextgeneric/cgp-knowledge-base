@@ -109,9 +109,10 @@ registers the provider at the key instead:
 All of them drop rustc's suggestion to remove the parameter, which is not the fix. The codes are
 defined in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
-A loop over a namespace whose entries are all for types gets the wrong code. The tool does not
-recognize such a namespace, so the `[CGP-E019]` of an entry names the loop's variables, and its
-`help:` says to remove them. The fix is still to write the loop's key variable in the key.
+A loop over a trait that the program wrote by hand in the form of a namespace can get the wrong
+code. The tool recognizes such a trait only by an entry for a component or a path. When its entries
+are all for types, the `[CGP-E019]` of an entry names the loop's variables, and its `help:` says to
+remove them. The fix is still to write the loop's key variable in the key.
 
 A provider struct that is generic over a const parameter or a lifetime takes no key in its place, so
 the program has to choose what it registers. For `#[cgp_impl(ShowPadded<N>)]` over
@@ -125,12 +126,11 @@ keyed by its own parameter (`<T, U> T: Wrap<U>`) has no key `[CGP-E019]` can nam
 `#[default_impl]` of a provider struct generic over a type parameter is beyond `[CGP-E018]`'s fix
 when its key is a path, which gives no type to put in the parameter's place, or when the struct
 names a second parameter the key does not fix. A `for` loop whose key skips its variable keeps them
-too, when the key is a generic type such as `Wrap<U>`, when the loop is in a `cgp_namespace!` body,
-or when the first of the loop's entries does use the variable. A `#[default_impl]` whose key binds a
-parameter that the provider's own impl does not use keeps the one `E0207` on that impl, whose caret
-is on the mistake. So does a hand-written entry whose bound asks the entry itself for the parameter,
-which binds nothing, though the tool counts the bound. An ordinary impl with an unconstrained
-parameter in a crate that uses CGP is not a CGP error, and keeps rustc's diagnostic as written.
+too, when the key is a generic type such as `Wrap<U>`, or when the loop is in a `cgp_namespace!`
+body. A `#[default_impl]` whose key binds a parameter that the provider's own impl does not use
+keeps the one `E0207` on that impl, whose caret is on the mistake. An ordinary impl with an
+unconstrained parameter in a crate that uses CGP is not a CGP error, and keeps rustc's diagnostic as
+written.
 
 ## Resolving it
 
@@ -169,12 +169,26 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   single `[CGP-E017]`.
 - [`wiring/unconstrained-generic/for_loop_key_kinds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_key_kinds.rs):
   loops keyed by a component and by a type, each one `[CGP-E017]`.
-- [`wiring/unconstrained-generic/for_loop_several_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs):
-  loops with two entries, whose `[CGP-E017]` names the first; rustc's errors stay when only the
-  second key skips the variable (`usability`).
-- [`wiring/unconstrained-generic/for_loop_table_of_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs):
-  a loop over a namespace with an entry for a type alone, whose `[CGP-E019]` names the loop's
-  variables (`usability`).
+- [`wiring/unconstrained-generic/for_loop_several_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs)
+  and
+  [`wiring/unconstrained-generic/for_loop_later_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_later_keys.rs):
+  loops with two entries; the `[CGP-E017]` names the first key that skips the variable, also after
+  one that uses it or that has no wording.
+- [`wiring/unconstrained-generic/for_loops_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loops_by_one_macro.rs)
+  and
+  [`wiring/unconstrained-generic/unused_generics_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/unused_generics_by_one_macro.rs):
+  loops, entries, and registrations that one macro writes in several calls, each reported at its own
+  call.
+- [`wiring/unconstrained-generic/for_loop_table_of_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs),
+  [`wiring/unconstrained-generic/for_loop_table_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_table_shapes.rs),
+  and
+  [`wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs):
+  loops over namespaces with entries for types alone or with none: inherited, from
+  `cgp_namespace!` under another name or inside a macro, and of another crate. Each is one
+  `[CGP-E017]`.
+- [`wiring/unconstrained-generic/for_loop_hand_written_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_hand_written_table.rs):
+  a loop over a trait written by hand with an entry for a type alone, whose `[CGP-E019]` names the
+  loop's variables (`usability`).
 - [`wiring/unconstrained-generic/for_loop_entry_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_entry_generic.rs):
   a loop whose key uses its variable, around an entry with a parameter of its own; the `[CGP-E019]`
   names the loop's provider variable only where the entry does not use it.
@@ -231,8 +245,13 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   [`wiring/unconstrained-generic/default_impl_parameter_in_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_parameter_in_key.rs):
   the loops that keep rustc's errors, and a registration whose key binds the parameter that the
   provider's impl leaves out.
-- [`wiring/unconstrained-generic/entry_bound_on_itself.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs):
-  a hand-written entry whose bound asks for its own `Delegate`; rustc's `E0207` stays (`usability`).
+- [`wiring/unconstrained-generic/entry_bound_on_itself.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs)
+  and
+  [`wiring/unconstrained-generic/entry_bound_on_itself_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_bound_on_itself_shapes.rs):
+  hand-written entries whose bound asks for their own `Delegate`, on a context and in a namespace;
+  each is a `[CGP-E019]`.
+- [`wiring/unconstrained-generic/table_of_types_unused_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/table_of_types_unused_generic.rs):
+  an unused parameter in a namespace that has entries for types alone, still `[CGP-E019]`.
 
 ## Related
 

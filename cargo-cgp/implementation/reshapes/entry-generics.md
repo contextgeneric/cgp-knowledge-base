@@ -35,16 +35,22 @@ These corners need care:
   without its lifetime, so for `GreetWith<&'a u8>` the help points at where the entry uses it.
 - **A redirect is never named as a provider,** since the program does not write `RedirectLookup`
   (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`).
-- **`CGP-E019` counts a bound on the entry's own impl,** which rustc does not. A parameter that only
-  such a bound names keeps rustc's error
-  (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).
-- **`CGP-E017` reads the first entry of a loop alone,** since the entries share the place of the
-  loop's variables. When that entry uses the variable and a later one skips it, rustc's errors stay
-  (`tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs`).
-- **A loop over a table that the tool takes for no namespace reads as an entry.** A program's
-  namespace is known by an entry for a component or a path. A loop over one that has entries for
-  types alone therefore gets a `CGP-E019`, which names the loop's variables
-  (`tests/ui/wiring/unconstrained-generic/for_loop_table_of_types.rs`).
+- **A bound on the entry itself binds nothing.** An entry by hand can ask for its own `Delegate`,
+  and the reader leaves such a bound out, as the compiler does. The same bound on another entry
+  counts (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself_shapes.rs`).
+- **`CGP-E017` tries every entry at the place of the loop's variables,** which the entries of one
+  loop share. It names the first key that skips the variable and has a wording
+  (`tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs`,
+  `tests/ui/wiring/unconstrained-generic/for_loop_later_keys.rs`).
+- **Two calls of one macro are told apart by the expansion.** What the calls write shares a range,
+  so the impls of the call that the caret comes from stand first. Each error then names what its own
+  call wrote (`tests/ui/wiring/unconstrained-generic/for_loops_by_one_macro.rs`,
+  `tests/ui/wiring/unconstrained-generic/unused_generics_by_one_macro.rs`).
+- **A loop over a table that the tool takes for no namespace reads as an entry.** It gets a
+  `CGP-E019`, which names the loop's variables. Only a trait that a program writes by hand can be
+  such a table, when its entries are for types alone, as [the
+  recognizers](../typed-resolution/recognizers.md#namespaces) describe
+  (`tests/ui/wiring/unconstrained-generic/for_loop_hand_written_table.rs`).
 - **A loop in a `cgp_namespace!` body keeps rustc's errors.** `CGP-E017` reads a context's entries
   alone, and `CGP-E019` leaves a loop's own variable
   (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).

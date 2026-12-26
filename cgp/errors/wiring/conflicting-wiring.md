@@ -494,6 +494,8 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
   the provider trait alone.
 - [`wiring/conflicting-wiring/namespace_entries_that_share_a_place.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/namespace_entries_that_share_a_place.rs):
   a macro that registers keys in two namespaces, and one that registers a key twice.
+- [`wiring/conflicting-wiring/table_of_types_key_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/table_of_types_key_twice.rs):
+  a key wired twice in a namespace that has entries for types alone, one `[CGP-E010]`.
 - [`wiring/conflicting-wiring/upstream_namespace_join_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/upstream_namespace_join_overlap.rs):
   a local entry on an upstream context that joins a namespace, for a key the crate also registers
   into that namespace; rustc names the upstream impl only in a note, so both `E0119`s stay as rustc

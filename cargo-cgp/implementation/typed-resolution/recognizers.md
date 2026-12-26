@@ -67,8 +67,14 @@ program's namespace is a trait of its own, whose only associated item is a type 
 Any trait can have that shape, so one of these must also hold:
 
 - the trait is defined by CGP's crates,
+- `cgp_namespace!` wrote it, which the macro's own definition tells, also under a renaming import
+  and for a trait of another crate,
 - an impl of it is keyed by a component marker or a path,
 - it inherits from a namespace with the same evidence.
+
+The last two are for a namespace that a program writes by hand. One with entries for ordinary types
+alone passes for an ordinary trait
+(`tests/ui/wiring/unconstrained-generic/for_loop_hand_written_table.rs`).
 
 ## Contexts
 
