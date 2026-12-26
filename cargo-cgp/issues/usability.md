@@ -535,6 +535,11 @@ reading of the compiler's state the tool does not have:
   for `(T, T::Value)`. A type that no parameter decides, as `<App as HasValue>::Value`, gets the
   `[CGP-E127]`
   (`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`).
+- **A provider that asks for its own component in its own table:** the compiler makes the same
+  lookup when a provider's own impl does not match, so the tool takes the bound for such a wrong
+  turn. It names no cause, and rustc's error stays, whose notes name the bound. A bound on any other
+  key gets the `[CGP-E114]`
+  (`tests/ui/checks/check-trait-failure/missing-wiring/provider_asks_for_its_own_component.rs`).
 - **Path entries beside another blanket entry:** `@cgp.core.log` entries on a context that joins no
   namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
   the namespace help, since a namespace join would overlap the loop's blanket entry

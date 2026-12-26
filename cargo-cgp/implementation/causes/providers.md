@@ -39,14 +39,19 @@ these bounds reach one:
 - **On another type:** a dispatcher's own parameter
   (`tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs`), or a table that the context
   names by an associated type
-  (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`).
+  (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`), or a table that
+  an entry of another one forwards to
+  (`tests/ui/checks/check-trait-failure/missing-wiring/forwarding_to_empty_table.rs`).
 - **On the provider itself, for another key:** a provider that asks for an entry of its own table
   (`tests/ui/checks/check-trait-failure/missing-wiring/provider_table_missing_entry.rs`).
 - **Through a trait that is no component:** a blanket trait over tables
-  (`tests/ui/checks/check-trait-failure/missing-wiring/table_behind_blanket_trait.rs`).
+  (`tests/ui/checks/check-trait-failure/missing-wiring/table_behind_blanket_trait.rs`), or an entry
+  that asks for another entry of its table
+  (`tests/ui/checks/check-trait-failure/missing-wiring/entry_needs_entry_of_its_table.rs`).
 
 A provider that asks for its own component in its own table cannot be told from the blanket, so that
-lookup is dropped, and the compiler's error stays.
+lookup is dropped, and the compiler's error stays
+(`tests/ui/checks/check-trait-failure/missing-wiring/provider_asks_for_its_own_component.rs`).
 
 **`unmet_lookup_cause` names the cause that a shape is.** The causes of the first two rows come from
 [the crate of missing wiring](wiring.md#leaves), and those of the others from this domain. The

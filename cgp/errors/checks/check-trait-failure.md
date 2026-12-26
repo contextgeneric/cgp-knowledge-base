@@ -670,10 +670,16 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a `->` delegation to a table that lacks the key, with no check or call that uses it.
 - [`checks/check-trait-failure/missing-wiring/direct_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_missing_wiring.rs):
   the simplest missing wiring: a `check_components!` asserting a component the context does not wire at all.
+- [`checks/check-trait-failure/missing-wiring/entry_needs_entry_of_its_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/entry_needs_entry_of_its_table.rs):
+  a hand-written entry that asks for another entry of its table, which the table lacks, reached by a
+  call; `[CGP-E114]`.
 - [`checks/check-trait-failure/missing-wiring/enum_variant_chain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/enum_variant_chain.rs):
   a missing wiring reached through a sum spine of *named* variants, whose dependency-tree entries resugar `Either<Field<…>, …, Void>` all the way to the `Enum! { … }` surface form.
 - [`checks/check-trait-failure/missing-wiring/enum_variant_shapes_chain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/enum_variant_shapes_chain.rs):
   a missing wiring reached through a sum of named variants that uses every variant shape, whose dependency-tree entries render each variant in its shortest `Enum!` spelling.
+- [`checks/check-trait-failure/missing-wiring/forwarding_to_empty_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/forwarding_to_empty_table.rs):
+  an aggregate provider that forwards a component to a table without any entry; `[CGP-E114]` on that
+  table.
 - [`checks/check-trait-failure/missing-wiring/generic_component_forwarding_missing_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/generic_component_forwarding_missing_key.rs):
   a forwarding entry for a component with a type parameter, into a table that lacks the key.
 - [`checks/check-trait-failure/missing-wiring/missing_normal_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/missing_normal_bound.rs):
@@ -684,6 +690,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a missing entry in an aggregate provider's own `open` table.
 - [`checks/check-trait-failure/missing-wiring/parallel_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/parallel_missing_wiring.rs):
   two independent missing wirings surface as two separate root causes.
+- [`checks/check-trait-failure/missing-wiring/provider_asks_for_its_own_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/provider_asks_for_its_own_component.rs):
+  a provider that asks for the entry of its own component in its own table; rustc's `E0277` stays
+  (`usability`).
 - [`checks/check-trait-failure/missing-wiring/provider_table_missing_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/provider_table_missing_entry.rs):
   providers that ask for an entry of their own table by a bound, by a component and by a path, where
   the table lacks it; `[CGP-E114]`, in a check and under `#[check_providers]`.
