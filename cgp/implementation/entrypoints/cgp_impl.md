@@ -153,6 +153,11 @@ import of the key; the
 [`IsProviderFor` derivation](../asts/cgp_provider.md#itemproviderimpl-and-the-isproviderfor-derivation)
 describes it.
 
+Each `self` in a body becomes `__context__` at the place of that `self`, so a borrow or a move error
+marks the uses in the method and not the attribute. The parameter that replaces the receiver is
+synthesized at `call_site`, so a label on the parameter itself, such as "move occurs because value
+has type `__Context__`", still marks the attribute.
+
 The one wholly-synthesized item is each `#[default_impl]` delegation impl, built entirely from
 quasi-quoted tokens whose `impl`/`{ … }` boundary carries `call_site`.
 `DefaultImplAttribute::to_item_impl` re-spans that boundary onto the user-written key token with

@@ -112,7 +112,8 @@ order:
 - **`ReplaceSelfValueVisitor`** rewrites every `self` *value* expression to the context identifier,
   again descending into macro bodies at the token level. Inside a macro body it rewrites only the
   value form: a `self::` module path is left intact, since a `self` immediately followed by `::` is
-  the current module rather than the receiver.
+  the current module rather than the receiver. Each identifier keeps the place of its `self`, as
+  [Spans](../README.md#spans) describes.
 
 All four visitors override `visit_item_mut` to a no-op, so they **stop at any item nested inside a
 method body**: a local `struct`, `impl`, `trait`, or `fn` introduces its own `self`/`Self` scope

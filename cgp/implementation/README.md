@@ -340,6 +340,14 @@ explicit span field forward, as `EvaluatedCheckEntry.span` and `EvaluatedDelegat
 the provider macros reuse the user's own `for` token so the middle of a generated impl header never
 falls on `call_site`.
 
+A name that replaces one of the user's tokens takes that token's place and keeps its own
+resolution. `ident_in_place` in
+[`replace_self_value.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/replace_self/replace_self_value.rs)
+does so for each `self` in a body, whose `__context__` is printed at the `self` and resolved as the
+macro's parameter. A pass that rebuilds the groups of a macro call's tokens also has to give each
+group its own span back, since `Group::new` stamps `call_site`. Without it, the span of
+`self.name(1)` runs from the `self` to the attribute.
+
 Only the compiler side is pinned by a test: the raw `.rust.stderr` baseline of a `cargo-cgp` UI
 fixture records the exact line and column of each caret, so an error-span regression changes a
 snapshot. The rust-analyzer behavior has no fixture and must be checked by hand in an editor, across
