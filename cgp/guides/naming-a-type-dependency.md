@@ -37,6 +37,11 @@ associated-type syntax, which makes it the honest entry point to abstracting a t
 [Profile picture lookup](../../examples/profile-picture.md) works the same form against real `sqlx`
 bounds.
 
+A function that needs only some fields of the inferred type reads them with the argument as their
+[source](../reference/attributes/implicit.md#sources). `#[implicit] config: &Config` followed by
+`#[implicit(in config)] host: &str` works with any `config` that has a `host`, and needs no trait
+for the configuration to implement.
+
 The cost is that the type is **concealed rather than named**. It exists only where a value of it
 flows through an implicit argument, so nothing else can refer to it: not a second provider, not
 another component, and not the signature of this one.

@@ -51,6 +51,26 @@ impl only where the impl determines it, and the only place a `#[cgp_fn]` impl de
 `Name`, and a nested position such as `&Pool<Db>` pins `Db`. A parameter absent from every implicit
 argument is rejected as unconstrained; see Known issues.
 
+An implicit argument of a parameter's type can be the [source](implicit.md#sources) of another one.
+The body then reads a field of a type that it does not know, and a field's type can pin a further
+parameter:
+
+```rust
+#[cgp_fn]
+#[impl_generics(Config, Database)]
+pub fn database_url(
+    &self,
+    #[implicit] config: &Config,
+    #[implicit(in config)] database: &Database,
+    #[implicit(in database)] host: &str,
+) -> String {
+    format!("db://{host}")
+}
+```
+
+`Config` is pinned by the context's `config` field, and `Database` by the `database` field of
+`Config`.
+
 The list accepts a lifetime or a const parameter as well as a type parameter, because the parser
 reads Rust `GenericParam` productions. A const parameter is pinned like a type one, by a field type
 that mentions it: `#[impl_generics(const N: usize)]` with `#[implicit] data: &[u8; N]` infers `N`

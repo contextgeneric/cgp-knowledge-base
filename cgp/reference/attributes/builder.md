@@ -81,9 +81,9 @@ The macro reads a return type whose last path segment is `Result` with two type 
 fallible. It keeps the path the source wrote, so `core::result::Result<T, E>` beside a local
 one-argument `Result` alias still resolves. Every other return type is a plain value. The step keeps
 the source's explicit arguments, in order, and drops its `#[implicit]` ones, since the source reads
-those from the partial record, or from the argument that one names, as
-[`#[implicit(in settings)]`](implicit.md#sources) does. An `async` source carries `#[async_trait]` under
-`#[cgp_fn]`, and the step takes it too.
+those from the partial record. One that names another argument, as
+[`#[implicit(in settings)]`](implicit.md#sources), is read from that argument instead. An `async`
+source carries `#[async_trait]` under `#[cgp_fn]`, and the step takes it too.
 
 ## Syntax Grammar
 
