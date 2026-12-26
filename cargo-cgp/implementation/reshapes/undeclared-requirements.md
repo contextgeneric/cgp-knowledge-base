@@ -148,9 +148,9 @@ names the type, a known gap (`tests/ui/lowering/undeclared-dependency/error_alia
 `tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`).
 
 **A place is its bytes in the source.** Two calls of one macro therefore share each place that the
-macro writes. The errors on two providers written that way count as one mistake: the first to arrive
-is reported, for the first provider, and the other is dropped as a repeat. Under threads,
-[either can arrive first](../emitter/order.md)
+macro writes. The errors on two providers written that way count as one mistake: the first call's
+is reported, by [the canonical order](../emitter/order.md), for the first provider, and the other is
+dropped as a repeat
 (`tests/ui/lowering/undeclared-dependency/self_error_by_two_macro_calls.rs`,
 `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`).
 

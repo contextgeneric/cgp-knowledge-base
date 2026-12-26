@@ -343,6 +343,9 @@ reading of the compiler's state the tool does not have:
   an unimported `Self::Error` keeps its `E0220`
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_explicit_context.rs`,
   `tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
+- **An abstract type that a macro call names:** when a `macro_rules!` macro writes `Self::$t` and
+  its call passes `Error`, rustc's `E0220` on `__Context__` stays at the call, without the import.
+  No fixture shows it.
 - **An abstract type without an import to name:** a type that no abstract-type trait declares keeps
   rustc's `E0220` on `__Context__`
   (`tests/ui/lowering/undeclared-dependency/self_type_without_abstract_type.rs`).
@@ -352,8 +355,7 @@ reading of the compiler's state the tool does not have:
   for a type alias, its `E0433` says that `Self` is not available. Neither names the import
   (`tests/ui/lowering/undeclared-dependency/self_error_in_module_types.rs`).
 - **A requirement that the report leaves out:** for two providers that one macro writes, in one call
-  or in two, a `[CGP-E036]` names the first alone. With two calls, the caret can be on the second
-  one, and under threads it differs between runs. For `#[extend(HasErrorType<Error = String>)]` it
+  or in two, a `[CGP-E036]` names the first alone. For `#[extend(HasErrorType<Error = String>)]` it
   leaves out the `String`. A provider written with `#[cgp_new_provider]` over `__Context__` gets a
   help that this attribute does not take
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_one_macro.rs`,
