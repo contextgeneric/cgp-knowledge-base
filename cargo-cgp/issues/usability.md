@@ -523,10 +523,6 @@ reading of the compiler's state the tool does not have:
   receiver, so rustc's `E0308` "expected associated type, found `ParseIntError`" stays. Nothing
   names `.raise_and_wrap_error`
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs`).
-- **A log field whose type leaves out a lifetime of the function:** for a parameter such as
-  `names: &[&str]` or `nick: Option<&str>`, the tool panics on a check of its own. rustc's error
-  stays, with a note that asks to report a bug in the tool. No fixture shows it, since the note
-  names a line of the tool's source.
 - **Two log fields that are not `LogValue`s in one call:** for two fields of one type, rustc reports
   one `E0277` at the call's caret, and for two types one each. The tool keeps them, since an error
   does not say which field it stands for (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`,

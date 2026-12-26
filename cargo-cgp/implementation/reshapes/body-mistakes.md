@@ -101,15 +101,14 @@ These points need care:
 - **Only a `?` asks for a context that is a type parameter.** In a provider for a concrete context,
   an untyped `.raise_error()` and a `.wrap_error()` on a foreign error are reworded all the same
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`).
-- **A log field whose type holds a lifetime of the function makes the tool panic.** The type of a
-  parameter holds one inside it where the function leaves the lifetime out, as in `Option<&str>`,
-  `&[&str]`, `Name<'_>`, and the trait object of a `&dyn Debug`, and where a method declares it. The
-  tool builds the bound on that type, whose lifetime is still bound. The panic is contained, and
-  rustc's error stays with a note on an internal error. The tool checks each field of the call, so
-  one that can be logged, such as an `Arguments<'_>`, makes it panic beside one that cannot. Any
-  other lifetime is erased. A local value that borrows, a `Box<dyn Debug>`, and a
-  `&(dyn Debug + 'static)` are therefore reported
-  (`tests/ui/uncataloged/log-fields/log_field_with_lifetime.rs`).
+- **The type of a log field holds no lifetime of its function.** The type of a parameter has one
+  inside it where the function leaves the lifetime out, as in `Option<&str>`, `&[&str]`, `Name<'_>`,
+  and the trait object of a `&dyn Debug`, and where a method declares it. The signature binds that
+  lifetime, and the solver [panics on a type that keeps
+  it](../panic-hazards.md#feeding-escaping-bound-variables-to-inference-has_escaping_bound_vars), so
+  the reader erases it with every other lifetime
+  (`tests/ui/uncataloged/log-fields/log_field_borrowed_parameter.rs`,
+  `tests/ui/uncataloged/log-fields/log_field_with_lifetime.rs`).
 - **The places of a log call are compared without their items.** An incremental compilation, cargo's
   default in the `dev` profile, marks each span of a body with the item that holds it. The
   expansion's keys are in a const item of their own, so whole spans of one call would differ. CI
