@@ -954,7 +954,8 @@ These codes are the root causes:
 - **`CGP-E116`: associated type mismatch.** The leaf face of `CGP-E005`, with the same wording.
   Below a dispatch step, the leaf names what gives the variant's type: the provider the context
   wires for the payload, in place of `UseDispatch`'s inner `UseContext`, or the payload's own impl
-  under `#[cgp_auto_dispatch]` and under receiver dispatch. **Help:**
+  under `#[cgp_auto_dispatch]` and under receiver dispatch. For a payload that is an enum which
+  that macro serves, it is the payload that the first variants lead to. **Help:**
   ``dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String` ``, or
   ``… so make `Square`'s impl of `HasUnit` give `&str` ``.
 - **`CGP-E117`: ordinary trait bound.** `` the trait bound `<S: Trait>` is not satisfied ``: the compiler's
@@ -1025,12 +1026,16 @@ These codes are the root causes:
   impl. A payload whose own impl fails deeper keeps `CGP-E117`. Several payloads that lack one
   trait read as `` the payloads `<P>` and `<Q>` do not implement `<Trait>` ``.
   **Help,** by the payload:
-  - **A payload of the checked crate,** also in a `#[fundamental]` struct such as `Box`, but not
-    behind a reference, which counts as foreign:
+  - **A payload of the checked crate,** also behind a reference and in a `#[fundamental]` struct
+    such as `Box`, or a trait object of one of the crate's traits:
     `` implement `<Trait>` for `<P>`: `#[cgp_auto_dispatch]` implements it for `<Enum>` by calling each variant's payload ``,
     one help naming every such payload.
   - **A foreign payload:**
     `` hold `<P>` in a payload struct, as `<V>(<V>)` with `pub struct <V>(pub <P>);`, and implement `<Trait>` for `<V>`; an impl for `<P>` conflicts with the macro's blanket impl ``.
+    The struct is named `<V>Payload` where `<P>` names a type like the variant. Where `<P>` is
+    printed without its lifetime, as `&str`, the help reads
+    `` hold `<P>` in a payload struct that the variant `<V>` takes in its place, and implement `<Trait>` for that struct ``,
+    with the same end.
   - **A fieldless variant:**
     `` give the variant `<V>` a payload, as `<V>(<V>)` with `pub struct <V>;`, and implement `<Trait>` for `<V>`, or dispatch the enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket impl ``.
 - **`CGP-E131`: copied field not `Copy`.** `` the field `<f>` of `<T>` is read by value, and `<F>` is not `Copy` ``:

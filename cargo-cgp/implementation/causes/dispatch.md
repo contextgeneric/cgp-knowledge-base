@@ -26,12 +26,21 @@ payload with an impl of its own that fails deeper keeps `[CGP-E117]`, since impl
 is then not the fix
 (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`). The leaf
 carries the enum when the walk's context is the enum that declares the variant, and the local
-payloads' `help` names it. That `help` needs the payload to be a type of the checked crate, also in
-a `#[fundamental]` struct such as `Box`, so that an impl of the trait for it cannot conflict with
-the blanket impl (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs`,
-`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs`). A reference
-to such a type is fundamental too, but the leaf counts it as foreign, so its `help` is wrong
-(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs`).
+payloads' `help` names it. That `help` needs the payload to be local to the orphan rule, so that an
+impl of the trait for it cannot conflict with the blanket impl. A type of the checked crate is, also
+behind a reference and in a `#[fundamental]` struct such as `Box`, and so is a trait object of one
+of the crate's traits
+(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_recursive_box_variant.rs`,
+`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs`,
+`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_boxed_trait_object_payload.rs`,
+`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs`).
+
+A payload that is a dispatched enum itself is no cause where its own variants are known. The walk
+[goes on into its dispatch](../typed-resolution/walk.md#which-obligations-the-walk-follows), and the
+leaf names the payload there that lacks the trait
+(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs`). An
+enum without the data derive is the cause itself
+(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_derive.rs`).
 
 The hop above an associated type's mismatch says what gives the type. The mismatch is a projection
 that fails directly below a dispatch walk's step, and the kind of dispatch decides the case:
@@ -46,7 +55,12 @@ that fails directly below a dispatch walk's step, and the kind of dispatch decid
 - **Receiver dispatch, under `#[derive_dispatch]`:** the search ends at the payload's own impl of
   the consumer trait, which the leaf names
   (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_associated_type_mismatch.rs`).
-- **`#[cgp_auto_dispatch]`:** the payload's impl of the dispatched trait gives the type.
+- **`#[cgp_auto_dispatch]`:** the payload's impl of the dispatched trait gives the type. The macro
+  writes that impl for a payload that is a dispatched enum itself, and takes the type from its first
+  variant. So `type_giver` goes on to the payload there, until it is at a type with an impl of the
+  program's own
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_enum_with_own_impl.rs`).
 
 The provider `SearchDispatchedOwner` in `cargo-cgp-dispatch` decides the case, and `wired_owner`
 follows the search, which ends after eight impls. The [decision on the mismatch](bounds.md#leaves)
@@ -80,9 +94,13 @@ The payloads of the checked crate share one `help`. A foreign payload and a fiel
 get a payload struct named after the variant instead, since an impl for the foreign type or for
 `Nil` would conflict with the macro's blanket impl.
 
-A payload that is a dispatched enum itself gets the last `help` as well, although the macro writes
-its impl and its own first variant gives the type
-(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`).
+The payload struct for a foreign type has to compile, which two kinds of payload affect. One that
+names a type like its variant, as `String(String)`, gets a struct with a longer name,
+`StringPayload`, since `pub struct String(pub String);` would hold itself
+(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_named_like_its_variant.rs`). For one
+that is printed without its lifetime, as `&str` or `Cow<'_, str>`, the `help` asks for a struct and
+does not write it
+(`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_with_lifetime.rs`).
 
 ## Tests
 
@@ -91,7 +109,7 @@ The fixtures cited here are under
 this document:
 
 - [`helps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/helps.rs):
-  the `help`s of local payloads, over the domain alone.
+  the `help`s of local and of foreign payloads, over the domain alone.
 - [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/dispatch_owner.rs):
   the owner of a dispatched variant's associated type, and the search for it, over a program given
   as lists.
@@ -119,7 +137,7 @@ this document:
   in `bound.rs`, what it answers about a bound, from which the search for a variant's type starts.
 - [`cargo-cgp-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch):
   the causes with their sentences, `help`s, and code, the decision on a payload in
-  `payload_cause.rs`, and the one on what gives a variant's type in `dispatch_owner.rs` and
-  `wired_owner.rs`.
+  `payload_cause.rs`, and the one on what gives a variant's type in `dispatch_owner.rs`,
+  `type_giver.rs`, and `wired_owner.rs`.
 - [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
   the question of what gives a dispatched variant's associated type, and the `help` on it.

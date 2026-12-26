@@ -112,7 +112,8 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
   payload in a payload struct, or gives a fieldless variant a payload struct. A payload with another
   associated type ends at a `[CGP-E116]` leaf behind the same step. Its help says that dispatch
   takes the type from the first variant, so the payload's impl must give it. For a payload that is
-  a dispatched enum itself, the macro writes that impl, and its own first variant gives the type.
+  a dispatched enum itself, the macro writes that impl, so the leaf names the payload of that enum's
+  first variant.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
   `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
 - **A hand-written `DelegateComponent` impl** without `IsProviderFor` beside it, which passes a check but fails every
@@ -222,8 +223,17 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   leading with `[CGP-E003]` over the `[CGP-E116]` mismatch for the second payload, with a help that
   dispatch takes the type from the first variant.
 - [`hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs):
-  the same mismatch on a payload that is a dispatched enum itself; the help says to change an impl
-  that the macro writes (`usability`).
+  the same mismatch on a payload that is a dispatched enum itself; the cause and the help name the
+  payload of that enum's first variant, whose impl gives the type.
+- [`hidden/unsatisfied-dependency/auto_dispatch_deeply_nested_enum_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_deeply_nested_enum_associated_type_mismatch.rs):
+  the same through two more enums, one of them generic; the payload at the end is named.
+- [`hidden/unsatisfied-dependency/auto_dispatch_payload_enum_with_own_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_enum_with_own_impl.rs):
+  the same mismatch on a payload that is an enum with an impl of its own, which is named.
+- [`hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs):
+  a payload that is a dispatched enum itself, one of whose payloads lacks the trait; the tree goes
+  through both dispatches to the `[CGP-E130]` payload of the inner enum.
+- [`hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_derive.rs):
+  the same without the data derive on the inner enum, which is then the payload without the trait.
 - [`hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_two_payloads_missing_impl.rs):
   a `#[cgp_auto_dispatch]` call whose enum has two payloads without the trait; one `[CGP-E003]`
   headline over both `[CGP-E130]` causes, each behind its variant's `[CGP-E105]` step, and one
@@ -240,9 +250,17 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_missing_impl.rs):
   a `String` payload without the trait; `[CGP-E130]`, with the help that holds the string in a
   payload struct, since an impl for `String` would conflict with the blanket impl.
+- [`hidden/unsatisfied-dependency/auto_dispatch_payload_named_like_its_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_named_like_its_variant.rs):
+  foreign payloads that name a type like their variant, as `String(String)`; the help gives the
+  payload structs a longer name.
+- [`hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_with_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_with_lifetime.rs):
+  foreign payloads with a lifetime, as `&'static str`; the help asks for a payload struct without
+  writing it, since the type is printed without its lifetime.
 - [`hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs):
-  a `&'static Square` payload without the trait; `[CGP-E130]`, with the help for a foreign type,
-  whose struct does not compile and whose conflict does not exist (`usability`).
+  a `&'static Square` payload without the trait; `[CGP-E130]`, with a help to implement the trait
+  for `&Square`, which counts as a type of the crate.
+- [`hidden/unsatisfied-dependency/auto_dispatch_boxed_trait_object_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_boxed_trait_object_payload.rs):
+  a `Box<dyn Draw>` payload over a trait of the crate, with the same help for the box.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs):
   a payload whose own impl of the trait needs a bound its argument lacks; the leaf stays
   `[CGP-E117]` on the payload, without a help, and loses rustc's `Opaque: Display` (`hidden`).

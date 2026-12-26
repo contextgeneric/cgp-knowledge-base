@@ -114,7 +114,7 @@ The limit protects a guarantee: an ordinary bound such as `f64: Eq` must stay th
 `std` blanket impl that happens to match (`impl<F: FnPtr> Eq for F`) would otherwise fabricate an
 `f64: FnPtr` step.
 
-Two foreign bounds are followed anyway, because they reach the context only deeper:
+Three foreign bounds are followed anyway, because their cause is only deeper:
 
 - **A getter or blanket trait on a non-context type whose impl depends on the context**, such as
   `LoginRequest: HasCredential<App>` in
@@ -129,6 +129,13 @@ Two foreign bounds are followed anyway, because they reach the context only deep
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the
   `f64: Eq` guarantee, since a foreign leaf's impl dependency is a different trait.
+- **A dispatched trait on an enum of extensible data**, such as a payload that is a dispatched enum
+  itself. Its blanket impl asks for a dispatch walk over the enum's variants, which leads to the
+  payload that lacks the trait
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs`). The
+  walk's first step has to name a variant. An enum without the data derive has none that resolves,
+  so it stays the leaf
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_derive.rs`).
 
 ## Descending a dispatch walk
 

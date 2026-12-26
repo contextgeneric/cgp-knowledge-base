@@ -193,16 +193,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   every field as optional. The headline names the `Mapper` of `UpdateField` on the generated type
   `__PartialApp`, where a field that is set reads ``field `port` of `App` is already set``
   (`tests/ui/data/extensible-data/builder_step_on_optional_builder.rs`).
-- **A dispatched payload that is a reference to a type of the crate:** the `help` treats it as a
-  foreign type. The payload struct that it writes, `pub struct Square(pub &Square);`, lacks a
-  lifetime and takes the name of the type inside. It also says that an impl for `&Square` conflicts
-  with the macro's blanket impl, where an impl for `&'static Square` compiles
-  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_borrowed_payload_missing_impl.rs`).
-- **A dispatched payload that is a dispatched enum itself:** where the inner enum gives an
-  associated type another type than the first variant, the `help` says to make the inner enum's
-  impl give the required one. `#[cgp_auto_dispatch]` writes that impl, and takes the type from the
-  inner enum's own first variant, which the `help` does not name
-  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_associated_type_mismatch.rs`).
 - **A consumer method out of scope on an unbounded type parameter:** rustc's "no method named"
   `E0599` goes only to the data-call and the dispatch-call anchors. The second reads a type
   parameter's missing bound for a trait in scope alone. The error therefore keeps its bound on the

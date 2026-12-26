@@ -922,6 +922,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/dispatch/dispatch_payload_context_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_payload_context_missing_field.rs):
   an enum context whose payload `Square` is wired to a provider that reads a field `Square` lacks;
   the tree descends through `Square`'s wiring to `[CGP-E110]` for `height`.
+- [`checks/check-trait-failure/dispatch/dispatch_payload_enum_missing_payload_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_payload_enum_missing_payload_impl.rs):
+  a payload's provider that requires a `#[cgp_auto_dispatch]` trait of the payload, an enum with a
+  payload without it; the tree goes through both dispatches to that `[CGP-E130]` payload.
 - [`checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs)
   and
   [`dispatch_receiver_imported_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs):
