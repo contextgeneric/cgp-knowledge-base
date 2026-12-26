@@ -387,8 +387,10 @@ reading of the compiler's state the tool does not have:
 - **A requirement that the report writes wrongly:** a `[CGP-E036]` writes the requirement
   `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose declaration in `#[uses]` does not compile. For two traits
   of one name, it lists the name twice, and nothing tells the two modules apart. The same holds for
-  two types of one name in the arguments of a trait
-  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`,
+  two types of one name in the arguments of a trait. For a provider that leaves a lifetime
+  anonymous, as `Keeper<'_, K>`, the help writes `TagFor<&K>`, and does not ask for a name
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
 - **Errors that follow from a missing import:** a provider that writes
   `<Self as HasErrorType>::Error` in a signature without the import gets the `[CGP-E036]` that names

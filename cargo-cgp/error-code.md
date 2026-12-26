@@ -525,6 +525,7 @@ where a check
   of the provider on any other bound of the context, which the declaration does not satisfy.
 - **Limit:** the report writes a requirement such as `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose
   declaration does not compile. Two required traits of one name are listed without their modules.
+  A lifetime that the provider leaves anonymous, as `'_`, has no name to write.
 - **Dropped:** each later `E0277` in the same impl that the declaration satisfies too, also one in a
   method's body, or on a supertrait of `<Trait>`. Two providers that one macro writes count as the
   same impl, in one call or in two, since they stand at one place in the macro.

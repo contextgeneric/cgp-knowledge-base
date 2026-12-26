@@ -314,6 +314,8 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `Display` without the bound, so the tool does not take the error for the component's requirement.
 - **A requirement for a callable context:** the `[CGP-E036]` writes `Fn(&u8) -> u8` as
   `Fn<(&u8,)>`, the compiler's form, which `#[uses]` does not take.
+- **A lifetime without a name:** a provider for `Keeper<'_, K>` has to name the lifetime before it
+  can declare `TagFor<&'a K>`. The `[CGP-E036]` writes `TagFor<&K>` and does not say so.
 - **Two requirements that read alike:** for two traits of one name in different modules, or two
   types of one name in the arguments, the `[CGP-E036]` writes the same text twice.
 - **An abstract type in a type of a `#[cgp_module]`:** `Self::Error` in a struct keeps an `E0223`,
@@ -665,6 +667,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs):
   requirements over references, trait objects, and functions; the `[CGP-E036]` writes each lifetime
   that has a name.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs):
+  a requirement over a lifetime that the provider leaves as `'_`; the `[CGP-E036]` writes the
+  reference without one, which does not compile (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs):
   two traits and two types of one name; the `[CGP-E036]` lists all four, without their modules
   (`usability`).
