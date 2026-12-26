@@ -793,14 +793,19 @@ where a check
   [CGP-E072] the builder step `<step>` runs on `<Input>`, the output of `<producer>` in the chain that `#[use_builder]` declares
   ```
 
-- **Means:** a `#[cgp_builder]` body calls a builder step too early: on the output of an earlier
-  step in its `#[use_builder]` chain, before that step runs. The body may call the step on `self`
-  first, or skip the step before it in the chain.
+  For a step that has run, it is
+  `` [CGP-E072] the builder step `<step>` is called again, after the chain that `#[use_builder]` declares has run it ``.
+
+- **Means:** a `#[cgp_builder]` body calls a builder step out of the order of its `#[use_builder]`
+  chain. In the first form, the step runs on the output of a step that the body has not called yet,
+  because it calls the step on `self` first or skips the step before it. In the second, the body
+  has run the step already.
 - **From:** an `E0599` "no method named `<step>` found for type parameter" in an impl that
-  `#[cgp_builder]` lowered. A clause of the impl bounds a type by the called step's trait, and
-  another makes that type the `Output` of a builder step. rustc names only the type parameter, and
-  its help suggests a bound on it.
-- **Fix:** `` call `<producer>` first, as the chain declares ``.
+  `#[cgp_builder]` lowered. The impl's clauses lead from the type parameter to the called step
+  through another step, or the body has reached the parameter only by running the step. rustc names
+  only the type parameter, and its help suggests a bound on it.
+- **Fix:** `` call `<producer>` first, as the chain declares ``, or `` remove this call of `<step>` ``
+  for a step that has run.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
 ### `CGP-E080`: `?` on a foreign error

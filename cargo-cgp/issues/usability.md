@@ -231,11 +231,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `tests/ui/data/extensible-data/initializer_step_without_error_type.rs`).
 - **A composite's body that calls a step outside its chains:** rustc's `E0599` on the step's input
   stays, with its help that writes the bound into the `#[use_builder]` chain. The output never says
-  that the chain lacks the step
-  (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`).
-- **A composite's body that calls the chain's first step twice:** the second call keeps rustc's
-  `E0599`, whose suggestions do not fix the body
-  (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`).
+  that the chains lack the step
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`), or that only
+  another chain has it. The error stays as well on a call through the type of an output, as
+  `WithConfig::build_config(self)`, and on a parameter that is in no chain
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_outside_their_chain.rs`).
 - **An impl beside `#[cgp_auto_dispatch]` that `[CGP-E023]` does not cover:** an impl for a number,
   a tuple, a reference, a type parameter, or an enum behind an associated type, an impl of another
   crate's trait or of a trait without a method, several impls that one macro call writes, and a
@@ -477,16 +477,12 @@ reading of the compiler's state the tool does not have:
 - **A `[CGP-E071]` that names getters of other traits:** for getter traits that one macro call
   writes, each error names the getters of all
   (`tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
-- **A `[CGP-E072]` whose step is not the one to call first:** the tool takes the first bound that
-  explains the step. That can be one of the composite's own `where` clause, of another chain, or of
-  another composite whose call stands at the same place. A repeated first step is reported on
-  `__Context__` when a bound of the composite's own gives `Self`. An output that the chain leaves
-  unnamed shows as `__Chain0Step0__`
-  (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`,
-  `tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs`,
-  `tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`,
-  `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`,
-  `tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
+- **A `[CGP-E072]` on a call that one macro writes in two composites:** both calls stand at one
+  place, and the tool reads the last one, so the report on the other composite can name a step of
+  the wrong chain (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`).
+- **A `[CGP-E072]` on an output that the chain leaves unnamed:** the header shows the name that the
+  macro gives it, as `__Chain0Step0__`
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
 - **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum that
   never had the derive, when one macro writes it and a rejected one, or when the two share a name in
   two blocks of one function. It shows once the derive's error is fixed. A failure with another

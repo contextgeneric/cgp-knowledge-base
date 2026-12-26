@@ -6,35 +6,55 @@ the steps.
 **A composite step called out of order (`[CGP-E072]`)** is an `E0599` in an impl that
 `#[cgp_builder]` lowered. The `#[use_builder]` chain becomes the impl's `where` clauses, such as
 `Self: BuildConfig<Output = WithConfig>` and `WithConfig: BuildDatabase<Output = Built>`. So a call
-of `build_database` on `self` fails. The decision looks for a clause that bounds some type by the
-called method's trait. It pairs that clause with one that makes the type a builder step's `Output`.
-That step is the one to call first
+of `build_database` on `self` fails. Each clause that sets the `Output` of a builder step leads from
+one type to the next, and the decision follows these clauses from the type that the call is on. The
+last step on the way to the called one is the step to call first
 (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_out_of_order.rs`,
-`tests/ui/lowering/undeclared-dependency/cgp_builder_body_skips_a_step.rs`). A step that the chains
-lack leaves the decision without a pair. Its `E0599` keeps rustc's wording
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`). The called method's
-trait must carry a builder-step marker. A composite's own `where` clause can bound an output by
-another trait, whose method is not a step
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs`). The macro is
-read from the impl's span, so an impl of the same shape written by hand keeps rustc's error
-(`tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`). The macro is
-known by its definition, so a body under a renamed import of `#[cgp_builder]` gets the report too
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`). A step counts as
-called where the body passes it on, as in `map(Self::build_database)`
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`).
+`tests/ui/lowering/undeclared-dependency/cgp_builder_body_skips_a_step.rs`).
 
-**The first pair decides,** over every step of the called name and in the order of the impl's
-clauses. A composite's own `where` clause comes before its chain there. So a bound on an output by
-the called step gives a report that names the step as its own producer
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`). No step
-of a chain has `Self` as its output, so a repeated first step keeps rustc's error
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`). The composite's own
-`where` clause can name such an output, though. The repeated step then gets a report on
-`__Context__` (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs`).
-With two chains, the pair can belong to the chain of another branch
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`). Of several calls at
-one place, the last one counts
-(`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`).
+**The start is the receiver that rustc's message names.** The compiler still checks the body when
+the error arrives, so its types cannot be asked for. The parameter in the message says how far the
+body has come, and so which chain it is in when the composite declares several
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_body_in_second_chain.rs`). Two rules choose
+among the ways that lead on:
+
+- **The shortest way wins,** and of those as short, the one whose clause stands first. A body that
+  calls a step on `self` may mean any chain that has it
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_with_two_chains.rs`).
+- **A way never runs the called step itself.** A `where` clause of the composite's own can run the
+  step on its own output, which would name the step as its own predecessor.
+
+**A step that has run is reported as repeated.** Nothing in the chain leads to such a step again, so
+the report says that the chain has run it, and the help removes the call
+(`tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`,
+`tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_later_steps.rs`). The decision
+asks whether every way from the context to the receiver runs the step. Two chains end in one output,
+so a body that has reached it may have come by the chain without the step. A call through a type, as
+`WithConfig::build_config(self)`, is never read as repeated, since a body can write the type without
+a value of it.
+
+**A call that no chain explains keeps rustc's error,** such as a step that the chains lack, a step
+of another chain, or a call on a parameter that is in no chain
+([usability issues](../../issues/usability.md)).
+
+**What counts as a step and as a composite** decides which errors the report takes:
+
+- **A step's trait carries a builder-step marker.** A composite's own `where` clause can bound an
+  output by another trait, whose method is not a step
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_called_on_self.rs`), or set
+  the output of such a trait
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bounds_name_outputs.rs`).
+- **A clause on a type that no chain reaches is passed.** The composite's own `where` clause can
+  bound another parameter by a step, even one whose output is `Self`
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_where_bound_gives_self.rs`).
+- **The impl comes from `#[cgp_builder]`.** An impl of the same shape written by hand keeps rustc's
+  error (`tests/ui/lowering/undeclared-dependency/hand_written_composite_out_of_order.rs`). The
+  macro is known by its definition, so a body under a renamed import of it gets the report too
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`).
+- **A step counts as called where the body passes it on,** as in `map(Self::build_database)`
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`).
+- **Of several calls at one place, the last one counts**
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`).
 
 ## Tests
 
@@ -42,11 +62,11 @@ The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
 
 - [`cargo-cgp-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes/tests):
-  the wording. The decision runs over a program given as lists, and the stage over a diagnostic of
-  the test's own.
+  the wording, and the ways through the chains, over types that are letters. The decision runs over
+  a program given as lists, and the stage over a diagnostic of the test's own.
 - [`cargo-cgp-rustc-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-mistakes/tests):
-  which impls `#[cgp_builder]` wrote, which traits give a type in an impl's bounds, and the order of
-  a composite's bounds.
+  which impls `#[cgp_builder]` wrote, and which bounds of an impl set a type, also for a composite
+  with two chains.
 - [`cargo-cgp-rustc-bodies/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies/tests):
   the calls at a place and their order.
 - `tests/ui/lowering/undeclared-dependency/`: the `cgp_builder` fixtures.

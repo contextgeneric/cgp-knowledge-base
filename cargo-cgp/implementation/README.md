@@ -77,7 +77,8 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Undeclared traits](reshapes/undeclared-traits.md): a call of a trait or an inner provider that nothing declares.
 - [Undeclared requirements](reshapes/undeclared-requirements.md): an unimported abstract type, and a component's requirement.
 - [Getters](reshapes/getters.md): a getter whose owned return is not `Copy`.
-- [Builder mistakes](reshapes/builder-mistakes.md): a composite step called before the step it needs.
+- [Builder mistakes](reshapes/builder-mistakes.md): a composite step called before the step it
+  needs, or a second time.
 - [Rejected derives](reshapes/rejected-derives.md): a failure that only restates a rejected `#[derive(CgpData)]`.
 - [Dispatch overlaps](reshapes/dispatch-overlaps.md): an impl beside a `#[cgp_auto_dispatch]` blanket impl.
 - [Body mistakes](reshapes/body-mistakes.md): a mistake in a `#[handle_error]` or `#[handle_log]` body.
