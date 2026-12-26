@@ -364,6 +364,18 @@ defining crate. The per-macro detail lives in each document's error-spans discus
 [`delegate_components!`](entrypoints/delegate_components.md) and
 [`#[cgp_impl]`](entrypoints/cgp_impl.md) are the worked examples.
 
+These fixtures of `cargo-cgp`, all under `tests/ui/pass-through/`, pin the places of `self` in a
+provider:
+
+- **`borrow_conflict_in_provider_body`:** a borrow conflict has a label on each `self`.
+- **`mismatch_in_macro_call_in_provider_body`:** a mismatch on `self.name(1)` inside `vec!` is
+  marked at its `self`.
+- **`mutable_call_on_shared_receiver_in_provider_body`:** the edit to `&mut self` is in the
+  receiver.
+- **`mutable_call_on_shared_receiver_of_concrete_context`:** the same edit for a concrete context is
+  in the receiver too, and not in the header.
+- **`provider_context_without_arguments`:** an error on a concrete context stays in the header.
+
 ### Parsing
 
 Build every `syn` node from quasi-quoted tokens with [`parse_internal!`](macros/parse_internal.md)
