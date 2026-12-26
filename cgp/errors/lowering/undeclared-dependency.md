@@ -226,8 +226,9 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   `Self::Error`, and the `E0425` of a bare `Error` when a requirement of the component names the
   trait that declares it; the `E0277` blocks of that requirement are dropped, since the import
   satisfies them too. In a provider that writes the type both ways, only `Self::Error` is reworded.
-- **`[CGP-E036]`** for an undeclared requirement, reported once per provider, with the caret on the
-  macro's call site, and the context written as `Self` in any requirement that names it:
+- **`[CGP-E036]`** for an undeclared requirement, reported once per provider in place of every error
+  that the declaration satisfies, with the caret on the macro's call site, and the context written
+  as `Self` in any requirement that names it:
   ``the provider trait `Greeter` requires `HasName` of the context, but the provider `GreetHello` does not declare it``,
   and ``help: declare it as a dependency with `#[uses(HasName)]` ``, or
   `#[use_type(HasErrorType.Error)]` for an abstract-type component.
@@ -311,8 +312,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   rustc's `E0277` on that requirement stays beside it.
 - **A requirement written twice:** a component that names `HasName` in its `where` clause and in
   `#[extend]` gets a `[CGP-E036]` that lists it twice.
-- **An abstract type outside a method:** `Self::Error` in a provider's associated type or `where`
-  clause keeps its `E0220`.
+- **An abstract type in a type of a `#[cgp_module]`:** `Self::Error` in a struct keeps an `E0223`,
+  and in a type alias an `E0433`. The macro lowers these types without the context, so `Self` is
+  none there. Nothing says to import the type on the module and to write it as the bare `Error`.
 - **A composite step that the chains lack:** rustc's `E0599` and its help stay when a body calls
   such a step. The help writes the bound into the `#[use_builder]` chain. The impl's clauses do not
   name the step. The output therefore never says that the chain lacks it.
@@ -536,8 +538,14 @@ These fixtures pin the class, one group per shape:
   an abstract type whose trait another crate makes public under a new name alone; the `[CGP-E035]`
   writes the name that the program imports.
 - [`lowering/undeclared-dependency/self_error_outside_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs):
-  `Self::Error` in a provider's associated type and `where` clause, whose `E0220`s stay as `rustc`
-  wrote them (`usability`).
+  `Self::Error` in a provider's associated type and `where` clause; one `[CGP-E035]` for each
+  provider.
+- [`lowering/undeclared-dependency/self_error_in_other_places.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_in_other_places.rs):
+  the same in a provider's header, a bound on its parameter, a constant, a `#[cgp_fn]`'s `where`
+  clause and `#[uses]`, and a component's own clauses; `[CGP-E035]`.
+- [`lowering/undeclared-dependency/self_error_in_module_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_in_module_types.rs):
+  `Self::Error` in a struct and a type alias of a `#[cgp_module]`; `rustc`'s `E0223` and `E0433`
+  stay (`usability`).
 - [`lowering/undeclared-dependency/self_error_explicit_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs):
   `Self::Error` in a provider in the explicit-context form, whose `E0220` names `Context` and stays
   (`usability`).
@@ -609,8 +617,17 @@ These fixtures pin the class, one group per shape:
   a provider and its component's requirements, in modules that import the traits under other names;
   `[CGP-E036]`, and `[CGP-E035]` for a bare type, with those names.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs):
-  providers whose associated type needs `HasName` of the context; the error stays, or is dropped
-  beside a `[CGP-E036]` on another trait (`usability`).
+  providers whose associated type needs `HasName` of the context; the error stays, alone and beside
+  a `[CGP-E036]` on another trait (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs):
+  a requirement beside a bound by the same trait with another argument, by another trait of the same
+  name, by a trait behind it, and by its supertrait; the `[CGP-E036]` explains the last alone
+  (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_in_body.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_in_body.rs):
+  a type in a method's body that needs the undeclared requirement too; one `[CGP-E036]`.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_in_nested_definitions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_in_nested_definitions.rs):
+  a provider and a `#[cgp_fn]` inside the body of another provider; a `[CGP-E036]` for each
+  provider, and `rustc`'s `E0277` for the function (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs):
   a component that fixes the context's error type; the `[CGP-E036]` leaves the equality out, and its
   `E0271` stays (`usability`).

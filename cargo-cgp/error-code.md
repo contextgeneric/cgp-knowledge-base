@@ -492,7 +492,7 @@ where a check
   when a requirement of the component names that trait (see
   [`CGP-E036`](#cgp-e036-requirement-not-declared)), whose `E0277`s are then dropped.
 - **Left as rustc wrote it:** a name two abstract-type traits declare, which makes the import
-  ambiguous; a use outside a method, such as in an associated type or a `where` clause; a use in a
+  ambiguous; a use in a type of a `#[cgp_module]`, where `Self` is no context yet; a use in a
   provider that names its own context (`impl<Context> … for Context`); and a bare `Error` that no
   requirement explains or that stands beside a `Self::Error` in the same provider, which keeps
   rustc's suggestion to import `std::error::Error`.
@@ -510,19 +510,20 @@ where a check
   [`#[extend(…)]`](../cgp/reference/attributes/extend.md), `#[use_type(…)]`, a supertrait, or a
   `where` clause, which lowers to a `where` clause on the provider trait. A `#[cgp_impl]` provider
   must satisfy it from its own declarations, even when its body never uses the trait.
-- **From:** an `E0277` on `__Context__: <Trait>` at the attribute or a method signature, checked with the
-  solver in the impl's environment. It is reported once per provider, without rustc's note that the error
-  originates in the macro. An abstract type the provider also uses unimported is
-  [`CGP-E035`](#cgp-e035-abstract-type-used-but-not-imported) instead. A requirement naming the context
-  writes it as `Self`.
+- **From:** an `E0277` on `__Context__: <Trait>` in the provider, or on a bound that `<Trait>` needs
+  there, checked with the solver in the impl's environment. It is reported once per provider,
+  without rustc's note that the error originates in the macro. An abstract type the provider also
+  uses unimported is [`CGP-E035`](#cgp-e035-abstract-type-used-but-not-imported) instead. A
+  requirement naming the context writes it as `Self`.
 - **Left as rustc wrote it:** the requirement of a provider that names its own context
-  (`impl<Context> … for Context`), and one over every lifetime (`for<'a> CanBorrow<'a>`).
+  (`impl<Context> … for Context`), one over every lifetime (`for<'a> CanBorrow<'a>`), and an error
+  of the provider on any other bound of the context, which the declaration does not satisfy.
 - **Limit:** beside another requirement, the report lists one over every lifetime too, without its
   `for<'a>`, so the `help` names a lifetime that the provider does not declare. A trait that the
   component requires in two places is named twice.
-- **Dropped:** each later `E0277` on `__Context__` in the same impl outside its method bodies, also
-  one that another bound causes. Two providers that one macro writes count as the same impl, in one
-  call or in two, since they stand at one place in the macro.
+- **Dropped:** each later `E0277` in the same impl that the declaration satisfies too, also one in a
+  method's body, or on a supertrait of `<Trait>`. Two providers that one macro writes count as the
+  same impl, in one call or in two, since they stand at one place in the macro.
 - **Fix (in the `help`s):** `` declare it as a dependency with `#[uses(<Trait>)]` `` for a trait, and
   `` import it with `#[use_type(<Trait>.<Type>)]` `` for an abstract-type component. Several read
   `` declare them as dependencies with `#[uses(<A>, <B>)]` `` and `` import them with `#[use_type(…)]` ``.
@@ -1098,7 +1099,7 @@ code of their own:
 - **Method-probe advice removal:** rustc's "this is an associated function, not a method" framing and its "use
   associated function syntax instead" suggestion go from a consumer-method `E0599` the resolver declined, both
   artifacts of CGP's `self`-less provider methods, so the unmet wiring bound leads.
-- **A misspelled `#[use_type]` import's help:** on an `E0576` at a bare alias in a generated method,
+- **A misspelled `#[use_type]` import's help:** on an `E0576` at a bare alias in a generated item,
   the compiler's suggestion to respell the alias, which does not compile, becomes
   `` rename `<Type>` to `<Similar>` in the `#[use_type]` import from `<Trait>` and in each use of `<Type>` ``,
   without the last clause when the import gives an `as` alias. The class is

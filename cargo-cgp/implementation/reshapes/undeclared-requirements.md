@@ -10,19 +10,25 @@ arguments. The trait to import is the one abstract-type component declaring that
 trait makes the import ambiguous, so rustc's error stays. The help writes that trait by
 [the module's own name for it](undeclared-traits.md), or else by that of its declaration
 (`tests/ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`). The error stays too
-for a use outside a method and for a context that the provider names itself
-(`tests/ui/lowering/undeclared-dependency/self_error_outside_methods.rs`,
-`tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
+for a context that the provider names itself
+(`tests/ui/lowering/undeclared-dependency/self_error_explicit_context.rs`).
+
+**The definition around a use is found by the place of the name.** An impl holds it in each of its
+items, in the trait that its header names, and in its bounds, which an attribute such as `#[uses]`
+can write (`tests/ui/lowering/undeclared-dependency/self_error_in_other_places.rs`). The name's own
+place counts, since a macro that rewrites `Self` gives the word before it another one. A trait holds
+the name in its items alone. The compiler can report a bound of the trait itself while it still
+works that bound out, and the reader that tells a component's trait reads bounds too. The macros
+copy each such bound into an impl of the component, where the name is found without asking the
+trait.
 
 **An undeclared requirement (`[CGP-E036]`)** comes from a component's `#[extend]`, `#[use_type]`,
 supertrait, or `where` clause, which each put a bound on the provider trait. A provider that does
 not declare it fails with an `E0277` on `__Context__`. The decision finds the provider impl holding
-the caret outside its method bodies, since a body's errors are not about what the impl declares. It
-evaluates each clause in the impl's own `param_env`. The first report per impl is reworded, with the
-caret moved to the macro's call site, and the later ones dropped, whatever bound they are about
-(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`). Each
-report lists every unmet clause, which the tool evaluates itself, so the message is the same
-whichever report arrives first. The provider trait and each required trait have the module's own
+the caret and evaluates each clause in the impl's own `param_env`. The first report per impl is
+reworded, with the caret moved to the macro's call site, and the later ones dropped. Each report
+lists every unmet clause, which the tool evaluates itself, so the message is the same whichever
+report arrives first. The provider trait and each required trait have the module's own
 name for them
 (`tests/ui/lowering/undeclared-dependency/undeclared_requirements_under_imported_names.rs`). A
 requirement that the module does not import is written as the compiler prints it, so a trait of
@@ -33,6 +39,18 @@ is transformed. The requirement that its import satisfies is therefore left out 
 requirement's `E0277` comes first. The collected type counts for its own provider alone, so another
 provider that lacks the same requirement still gets its report
 (`tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`).
+
+**Only an error that the declaration satisfies counts.** The decision writes each unmet clause, and
+each supertrait of it, as the compiler's errors do, with the same paths and the same shortening. The
+error counts when its message names one of them, or when a note says that one of them needs the
+bound that fails, as for a getter, which fails at its field. Any other error of the provider stays
+beside the report. It can be on the same trait with another argument, on another trait of the same
+name, or on a trait behind the required one, which `#[uses]` does not bring along
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`).
+
+**An error in the body of a method counts for the innermost definition.** A body can hold another
+provider or function, whose generated context has the same name
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_in_nested_definitions.rs`).
 
 **The report lists the requirements in the order of the provider trait.** The bounds of the
 component's `where` clause come first there, then its supertraits, the bounds of `#[extend]`, and
@@ -73,17 +91,18 @@ right, but the help respells the alias, which leaves the import wrong (the
 [unresolved imported abstract type](../../../cgp/errors/lowering/unresolved-imported-type.md) class).
 
 The fix runs from the `after_expansion` hook, with the same collect, plan, and rewrite steps as
-[the wiring-name pass](wiring-names.md). It takes the `E0576` only when the caret sits in a method
-of an item a CGP macro generated and the source writes the name bare. A path that the program
+[the wiring-name pass](wiring-names.md). It takes the `E0576` only when the caret sits in an item
+that a CGP macro generated and the source writes the name bare. A path that the program
 qualified itself is respelled where it stands, so rustc's help is right for it. A macro of the
 program can write such a path around a name from its call. So a `#[use_type]` before the caret also
 has to name the type
 (`tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`). The type
-meant is the trait's only associated type, or one that the name misspells. When two traits share the
-name, the compiler's "defined here" note says which. The trait is found by the name of its
-declaration, so one that the program knows by another name, from an import or a re-export, keeps the
-compiler's help
-(`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`). The
+meant is the trait's only associated type, or one that the name misspells. The trait is the one that
+the generated path goes through. Name resolution records what each name of a path stands for, also
+when it does not find the last one. So the name by which the program knows the trait does not
+matter, nor does another trait of the same name
+(`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_under_other_names.rs`,
+`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_shared_trait_name.rs`). The
 header stays the compiler's, without a code.
 
 **Only the types that a trait names count.** The compiler gives a trait [a type without a
@@ -103,9 +122,10 @@ The fixtures cited here are under
 - [`cargo-cgp-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements/tests):
   each mistake's wording, the help on a misspelled import, and the rustc phrasing that names it. The
   decisions run over a program given as lists, and the stages over a diagnostic and a buffer of the
-  test's own.
+  test's own. They show which messages name a requirement.
 - [`cargo-cgp-rustc-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements/tests):
-  what the compiler answers about a definition, a component's requirements, and a trait's types.
+  what the compiler answers about the items around a place, a component's requirements, a trait's
+  types, and the trait of a path.
 - `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
   classes, end to end.
 
