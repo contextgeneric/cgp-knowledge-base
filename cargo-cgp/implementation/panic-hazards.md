@@ -137,17 +137,20 @@ stalls against an inference one. The placeholders therefore also let a *nested* 
 resolve.
 
 A trait reference that keeps such a lifetime cannot become an obligation again either:
-`Binder::dummy` asserts that it has none. A type that leaves its binder for good, such as the
-mismatch of [an associated type that is required over every
-lifetime](typed-resolution/walk.md#an-impl-whose-trait-clauses-all-hold), therefore has the lifetime
-erased by `instantiate_bound_regions_with_erased`
-(`tests/ui/checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs`).
+`Binder::dummy` asserts that it has none.
 
-The walk breaks these rules in one case, whose error keeps rustc's report: a provider that is
-required for a context over every lifetime, as in `Inner: for<'a> Greeter<View<'a>>`, when its
-[header names the consumer
-trait](typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait) and it needs an
-associated type that is another one. The search for that type asks the solver about the context.
+**A type that leaves its binder for good has the binder's lifetimes erased,** by the compiler's
+`instantiate_bound_regions_with_erased`. For the trait of a bound, `trait_ref_outside_binder` in
+`cargo-cgp-rustc-handle` does so. These readers need it:
+
+- **The search for a mismatch,** for [an associated type that is required over every
+  lifetime](typed-resolution/walk.md#an-impl-whose-trait-clauses-all-hold)
+  (`tests/ui/checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs`).
+- **The reader of [an impl whose header names the consumer
+  trait](typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait),** for a
+  provider that is required for a context over every lifetime, as in
+  `Inner: for<'a> Greeter<View<'a>>`. The impl's clauses take the context from that requirement
+  (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_every_lifetime.rs`).
 
 ## Contaminating one inference context with another's variables
 

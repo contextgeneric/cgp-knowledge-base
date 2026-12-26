@@ -238,6 +238,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs):
   the same beside both, a missing field and one of the wrong type, of which the tool reports the
   missing one.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_every_lifetime.rs):
+  the same beside an associated type of another type, on a provider that is required for a context
+  over every lifetime.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs):
   a misspelled name in the impl's body, dropped with the errors the header causes.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs):
