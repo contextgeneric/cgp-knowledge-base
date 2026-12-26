@@ -198,6 +198,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   bounds a function on `CanRaiseError<String>` on a context with no error raiser wired.
 - [`hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs):
   `context.greet()` in `fn run<Context>(context: &Context)` without the bound: `[CGP-E129]`.
+- [`hidden/unsatisfied-dependency/generic_fn_impl_trait_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_impl_trait_argument.rs):
+  the same for `context: &impl HasPort`; the help of the `[CGP-E129]` writes a bound that does not
+  parse, `impl HasPort: CanGreet` (`usability`).
 - [`hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs):
   the same beside another trait of the consumer's name; `[CGP-E129]` and its help name the bound
   with its module.

@@ -404,8 +404,8 @@ where a check
 - **Message:** `` [CGP-E031] the inner provider `<Inner>` is used but not imported ``.
 - **Means:** a higher-order provider's body calls an inner provider as an associated function
   (`<Inner>::method(self)`), or passes its function on (`.map(<Inner>::method)`), and never imported
-  it, so the parameter has no provider-trait bound. It is
-  the inner-provider counterpart of [`CGP-E030`](#cgp-e030-trait-used-but-not-declared).
+  it, so the parameter has no provider-trait bound. It is the inner-provider counterpart of
+  [`CGP-E030`](#cgp-e030-trait-used-but-not-declared).
 - **From:** an `E0599` "no associated function … found for type parameter `<Inner>`". rustc's suggestion
   leaks `__Context__` and offers the consumer trait, the wrong fix. `Self::method(…)` never qualifies,
   since its fix is a `#[uses]`, and neither does a call in a hand-written impl, whose fix is a bound.

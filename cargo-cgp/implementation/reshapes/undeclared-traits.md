@@ -16,10 +16,10 @@ composite's steps.
 call's body owner, since an impl's item span does not reliably cover the call. The macro is read
 from the impl's spans, since the explicit-context form of `#[cgp_impl]` declares no reserved
 `__Context__`. The macro is known by its definition, so an import under another name changes nothing
-(`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`).
-The decision also confirms that the call is on that context, names a function of a CGP consumer or
-blanket trait, and that no bound of the impl on the context names the trait yet. A bound on another
-type, as `where Friend: CanGreet`, declares nothing for the context
+(`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`). The decision
+also confirms that the call is on that context, names a function of a CGP consumer or blanket trait,
+and that no bound of the impl on the context names the trait yet. A bound on another type, as
+`where Friend: CanGreet`, declares nothing for the context
 (`tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`). A
 hand-written impl, with or without `#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`,
 so it keeps rustc's error

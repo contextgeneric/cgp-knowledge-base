@@ -325,6 +325,10 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/undeclared_method_of_plain_trait.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
+- **A bound that an `impl Trait` argument lacks:** for `context: &impl HasPort`, the help of the
+  `[CGP-E129]` asks for the bound `impl HasPort: CanGreet`, which a signature cannot write. The fix
+  is `impl HasPort + CanGreet`
+  (`tests/ui/hidden/unsatisfied-dependency/generic_fn_impl_trait_argument.rs`).
 - **A component's method called on another parameter than the context:** `guest.greet()` in a
   provider or a `#[cgp_fn]` whose `Guest` lacks the bound keeps rustc's `E0599`. Its last suggestion
   writes `Guest: CanGreet`, and the one before it, `Guest::greet()`, does not fix the call
