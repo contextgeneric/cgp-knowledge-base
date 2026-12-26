@@ -866,14 +866,15 @@ where a check
 - **Message:** `` [CGP-E083] the log field `<field>` has the type `<T>`, which is not a `LogValue` ``,
   or for an abstract or generic type
   `` [CGP-E083] the log field `<field>` has the abstract type `<T>`, which `<function>` does not bound by `LogValue` ``,
-  with `generic type` for a type parameter.
+  with `generic type` for a type parameter. Several fields of one type are named together, as
+  `` the log fields `<field>` and `<field>` have the type `<T>` ``.
 - **Means:** a `#[handle_log]` macro's field, such as `user = user` in `log_info!`, has a type that
   does not implement `cgp-log-extra`'s `LogValue`.
-- **From:** an `E0277` "the trait bound `<T>: LogValue` is not satisfied" at the macro's call. The
-  tool finds the expansion's cast of each field's value to `&dyn LogValue` by the trait's `DefId`,
-  and the field's name in the expansion's keys const. One error that stands for several failing
-  fields keeps rustc's output, and so does a field whose type is an associated type of a concrete
-  one.
+- **From:** an `E0277` "the trait bound `<T>: LogValue` is not satisfied" at the macro's call, one
+  for each type that fails. The tool finds the expansion's cast of each field's value to
+  `&dyn LogValue` by the trait's `DefId`, with the field's name in the keys of the same call. It
+  reports the fields whose type is `<T>`. An error on a field whose type the tool cannot read keeps
+  rustc's output.
 - **Fix:** for a concrete type, the help logs the field with `#[handle_log]`'s macros through
   `Debug`, as `?<field>`, or through `Display`, as `%<field>`. It names each form only when the type
   implements that trait, and a type that implements neither gets no help. For an abstract type, the

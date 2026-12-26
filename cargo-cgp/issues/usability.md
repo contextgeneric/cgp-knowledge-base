@@ -253,14 +253,13 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **A mistake in a `#[handle_error]` or `#[handle_log]` body that the tool does not read:** a `?` on
   an awaited value, in an `async` block, or on a closure's result, a source that is a type parameter
   or its associated type, a `.wrap_error()` on such a source, and a log field that is a struct's
-  field, that a pattern takes from a parameter, or whose type is an associated type of a concrete
-  one keep rustc's errors
+  field or a closure's result keep rustc's errors. So does the error on a wrapper such as
+  `Box<User>` beside a wrong field of another type, since it names the `User` inside
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_around_async_functions.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_unread_operand.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_other_receivers.rs`,
-  `tests/ui/uncataloged/log-fields/log_field_projected_values.rs`,
   `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`).
 - **A composite's body that calls on `self` a method its `where` clause bounds an output by:**
   rustc's `E0599` on `__Context__` stays, without its help. The output never says that the method
@@ -475,11 +474,6 @@ reading of the compiler's state the tool does not have:
   receiver, so rustc's `E0308` "expected associated type, found `ParseIntError`" stays. Nothing
   names `.raise_and_wrap_error`
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs`).
-- **Two log fields that are not `LogValue`s in one call:** for two fields of one type, rustc reports
-  one `E0277` at the call's caret, and for two types one each. The tool keeps them, since an error
-  does not say which field it stands for (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`,
-  `tests/ui/uncataloged/log-fields/log_fields_of_two_types.rs`). Two calls that one macro of the
-  program writes count as one call (`tests/ui/uncataloged/log-fields/log_fields_by_one_macro.rs`).
 - **A `[CGP-E071]` that names getters of other traits:** for getter traits that one macro call
   writes, each error names the getters of all
   (`tests/ui/uncataloged/implicit-arguments/getter_traits_by_one_macro.rs`).
@@ -511,14 +505,11 @@ reading of the compiler's state the tool does not have:
 - **A `[CGP-E083]` whose help is not the fix:** the shorthand `?who` is written over the field's
   key, and does not compile when the variable has another name. For an associated type of a
   parameter or an `impl Trait`, the help writes a bound that does not compile the function. For a
-  module's own type, it asks for a bound that `?item` does not need. A `Vec<T>` gets no help
-  although `T` is bounded by `Debug`. Beside a field that the tool cannot read, the error of that
-  field is worded as the other's and lost. When one macro of the program writes two log calls, the
-  message can name a field of the other call (`tests/ui/uncataloged/log-fields/log_field_values.rs`,
+  type of a module that holds an abstract type, the help bounds the whole type, although a bound of
+  the abstract one by `Debug` is enough for `?price`. A `Vec<T>` gets no help although `T` is
+  bounded by `Debug` (`tests/ui/uncataloged/log-fields/log_field_values.rs`,
   `tests/ui/uncataloged/log-fields/log_field_types.rs`,
-  `tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`,
-  `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`,
-  `tests/ui/uncataloged/log-fields/log_two_calls_by_one_macro.rs`).
+  `tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`).
 - **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
   not compile. Only the tool's error names `DynGreeter<App>`, in its help

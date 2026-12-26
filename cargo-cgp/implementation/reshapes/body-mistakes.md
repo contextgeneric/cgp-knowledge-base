@@ -17,7 +17,7 @@ error has to be in a host's impl, and what the table's third column gives has to
 | `?` on a foreign error | the `E0277` "`?` couldn't convert the error" | the function returns `HasErrorType::Error` on the impl's context, also as an `async` one, and the typer reads the `?`'s operand | `CGP-E080` |
 | an untyped `.raise_error()` or `.raise_and_wrap_error()` | an `E0277` on `CanRaiseErrorWithContext<_>` or `CanRaiseError<_>` | the call at the caret names `cgp-error`'s raise trait with its source written as `_` | `CGP-E081` |
 | `.wrap_error()` on a foreign error | an `E0308` at the call | the call names `cgp-error`'s wrap trait, and its receiver's error is not the abstract `Error` | `CGP-E082` |
-| a log field that is not a `LogValue` | an `E0277` on `LogValue` | the expansion casts exactly one field that fails to `cgp-log-extra`'s `LogValue`, by `DefId` | `CGP-E083` |
+| log fields that are no `LogValue`s | an `E0277` on `LogValue` | the expansion casts a field of the type in the message to `cgp-log-extra`'s `LogValue`, by `DefId`, and that type fails | `CGP-E083` |
 
 A host's impl is one that [`is_cgp_definition_impl`](undeclared-traits.md) recognizes, a
 `#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl therefore keeps
@@ -53,9 +53,7 @@ These points need care:
 - **A returned type is resolved where it is no `Result`.** A function can name its `Result` through
   an associated type, which is then resolved under the function's own bounds. The error itself stays
   as the function writes it, so one that `#[use_type]` pins still counts as the context's
-  (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`). A log field
-  whose type is an associated type of a concrete one is not resolved
-  (`tests/ui/uncataloged/log-fields/log_field_projected_values.rs`).
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`).
 - **An error that borrows is declared by a bound.** rustc rejects a `'_` at the call and in the
   attribute, so the help writes the magic method without a type and [bounds the source over every
   lifetime](../../../cgp/reference/attributes/handle_error.md#known-issues), as `#[uses(for<'a>
@@ -85,14 +83,32 @@ These points need care:
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_magic_calls_in_closures.rs`). A log field
   that a closure takes as a parameter is read through the typer
   (`tests/ui/uncataloged/log-fields/log_field_in_closure.rs`).
-- **A log field is read from the expansion.** `#[handle_log]` binds each field's value as
-  `__cgp_log_value_N`, casts it to `&dyn LogValue`, and lists the keys in a `__CGP_LOG_KEYS` const,
-  all spanned on the macro's `!`. A parameter's type comes from the method's signature, which keeps
-  an abstract type that `#[use_type]` writes, and any other value's from the typer. The form decides
-  the help: a type parameter, a projection on the context, whose trait the `#[uses]` bound names, or
-  a concrete type, whose `Debug` and `Display` the solver confirms. rustc reports one error for two
-  failing fields at one caret, so such a call keeps rustc's output
-  (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`).
+- **A log field is read from the expansion.** `#[handle_log]` puts what it writes for a call at the
+  macro's `!`. It binds each value, and calls `LogFields::new` with the `__CGP_LOG_KEYS` const and a
+  list of the values as `&dyn LogValue`. The reader takes the keys and the values from that call, so
+  a field has the key of its own call. A field with a shorthand, as `?user`, is left out, since its
+  value need not be a `LogValue`.
+- **The type of a log field is the one it has in the end.** A name that a parameter binds has its
+  type from the function's signature, also inside a pattern of tuples, structs, and references. The
+  type of any other value comes from the typer. An associated type is then resolved under the
+  function's bounds, so an abstract type that `#[use_type]` pins reads as the type it is
+  (`tests/ui/uncataloged/log-fields/log_field_pinned_types.rs`,
+  `tests/ui/uncataloged/log-fields/log_field_projected_values.rs`). It stays as written where it
+  stands for a hidden definition. `#[cgp_module]` writes such a struct, as `__Price<…>`, for a type
+  of the module that holds an abstract type
+  (`tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`).
+- **The form of the type decides the help.** It is a type parameter, a projection on a type
+  parameter, whose trait the `#[uses]` bound names, or a concrete type, whose `Debug` and `Display`
+  the solver confirms. A projection on another type and a hidden type have no form, and keep rustc's
+  error (`tests/ui/uncataloged/log-fields/log_field_types.rs`).
+- **One error stands for every field of its type.** rustc reports each type that fails once at the
+  call's one caret. The decision compares the type in the message with the text of each field's
+  type, lifetimes left out, and the report names all fields of the type
+  (`tests/ui/uncataloged/log-fields/log_field_shapes.rs`,
+  `tests/ui/uncataloged/log-fields/log_fields_of_several_types.rs`). An error on another type stays,
+  such as one on a value that the tool does not read
+  (`tests/ui/uncataloged/log-fields/log_field_unread_values.rs`). The types are not compared when all
+  fields are read and one type alone fails, since the error can be about no other.
 - **Only the context's own error counts.** The magic methods raise the error of the impl's context,
   so a `?` into `Other::Error` keeps rustc's `E0277`
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`). So does one
@@ -110,10 +126,12 @@ These points need care:
   call as `.raise_error()`, as the argument of the call that wraps it. The message and the help then
   name the method that the program calls
   (`tests/ui/lowering/undeclared-dependency/untyped_raise_and_wrap.rs`).
-- **The first key at the field's position names the field.** The keys are looked up by the place of
-  the log call, as the fields are. When one macro of the program writes several log calls, they
-  share that place, so the key can be another call's
-  (`tests/ui/uncataloged/log-fields/log_two_calls_by_one_macro.rs`).
+- **The log calls of a macro are told apart by their place.** Two calls that a macro of the program
+  writes have a `!` each, and two uses of the macro have a call site each
+  (`tests/ui/uncataloged/log-fields/log_two_calls_by_one_macro.rs`,
+  `tests/ui/uncataloged/log-fields/log_fields_by_one_macro.rs`). The calls that a repetition in the
+  macro writes share both. Their fields are searched together, and the type of the error tells which
+  one it is about (`tests/ui/uncataloged/log-fields/log_calls_by_repetition.rs`).
 - **Only a `?` asks for a context that is a type parameter.** In a provider for a concrete context,
   an untyped `.raise_error()` and a `.wrap_error()` on a foreign error are reworded all the same
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`).
@@ -126,9 +144,8 @@ These points need care:
   (`tests/ui/uncataloged/log-fields/log_field_borrowed_parameter.rs`,
   `tests/ui/uncataloged/log-fields/log_field_with_lifetime.rs`).
 - **The places of a log call are compared without their items.** An incremental compilation, cargo's
-  default in the `dev` profile, marks each span of a body with the item that holds it. The
-  expansion's keys are in a const item of their own, so whole spans of one call would differ. CI
-  runs the log fixtures a second time with `CARGO_INCREMENTAL=1`, since
+  default in the `dev` profile, marks a span with the item that holds it, and the comparison leaves
+  that mark out. CI runs the log fixtures a second time with `CARGO_INCREMENTAL=1`, since
   [the main run](../testing/harness.md#toolchain-and-determinism) turns it off.
 
 ## Tests
