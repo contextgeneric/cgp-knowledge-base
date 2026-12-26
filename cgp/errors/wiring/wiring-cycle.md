@@ -137,14 +137,15 @@ requires `Vec<Self>: CanShow`, wired for `u32` and every `Vec<T>`, asks for `Vec
 that requires `CanShow` of it
 ([`divergent_self_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs)).
 
-The `[CGP-E021]` block can name the wrong step when the checked entry is not the one whose lookup
-grows. If a provider of another component requires the growing `CanShow<u32>`, the block names that
-provider as the larger type, and its `help:` names none
-([`growing_lookup_below_another_component`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs)).
-If the provider of `CanShow<Pair>` requires a growing `CanShow<Vec<u8>>`, the `help:` names the
-provider for `Pair`
+What only leads to the loop is not named. If the provider of `CanShow<Pair>` requires a growing
+`CanShow<Vec<u8>>`, the `help:` names the provider for `Vec<u8>`, whose requirement grows, and not
+the one for `Pair`
 ([`growing_lookup_from_another_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs)).
-In both, the entry to change is the one whose provider requires its own trait for a larger type.
+Where one provider serves both types, the `help:` names it by its requirement for `Pair`
+([`growing_lookup_of_one_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_of_one_provider.rs)).
+A context that forwards the component to an aggregate provider gets a `help:` that names no
+provider, since its entry names the aggregate
+([`growing_lookup_in_aggregate_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_aggregate_provider.rs)).
 
 Any overflow the walk does not cut keeps rustc's wording and notes. A walk that stops at a bound
 instead of a cut means that bound's own evaluation overflowed, which no root cause states truly, so
