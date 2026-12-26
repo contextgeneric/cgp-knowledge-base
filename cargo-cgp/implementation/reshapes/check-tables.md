@@ -81,10 +81,12 @@ These corners need care:
   at its key, unless one macro of the program writes the tables of several contexts. The first check
   there can then be one that passes, so the context of the unmet bound picks the check
   (`tests/ui/checks/check-trait-failure/checks/check_unit_params_by_one_macro.rs`).
-- **`CGP-E062` reads every check at the caret.** An entry with more parameters than keys puts a
-  check of each key on each parameter. The error does not say which key it is about, and a component
-  among them can fail for a reason of its own. The decision therefore declines unless each check
-  there is of one type and one context
+- **`CGP-E062` reads every check of the context at the caret.** Where one macro of the program
+  writes the tables of several contexts, the message names the one, as for `CGP-E060`
+  (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_by_one_macro.rs`). An entry
+  with more parameters than keys puts a check of each key on each parameter, and a component among
+  them can fail for a reason of its own. The decision therefore declines unless each check of the
+  context there is of one type
   (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`). The
   message names the type and not the text at the caret, which can be a parameter
   (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_forms.rs`).

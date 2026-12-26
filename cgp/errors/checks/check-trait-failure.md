@@ -490,6 +490,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/checks/check_of_non_component_forms.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component_forms.rs):
   the same with a list of parameters, under a renamed macro, wired and checked in one table, and
   with a provider in place of the key.
+- [`checks/check-trait-failure/checks/check_of_non_component_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component_by_one_macro.rs):
+  the same in the tables that one macro writes for two contexts, a `[CGP-E062]` for each.
 - [`checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs):
   such a type beside a component in one entry, in a check trait that the program writes, and in a
   table that checks a provider; rustc's `E0277`s on it stay (`usability`).
