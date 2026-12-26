@@ -41,7 +41,7 @@ the constructs, each linking down to the per-construct references for the detail
 - [Impl-side dependencies](impl-side-dependencies.md): dependency injection through the `where`
   clause of blanket impls.
 - [Implicit arguments](implicit-arguments.md): writing providers as ordinary functions whose
-  arguments come from context fields.
+  arguments come from fields of the context or of another argument.
 - [Higher-order providers](higher-order-providers.md): providers parameterized by other providers.
 - [Check traits](check-traits.md): why wiring is lazy and how to verify it at compile time.
 - [Abstract types](abstract-types.md): abstract associated types shared and swapped across contexts.

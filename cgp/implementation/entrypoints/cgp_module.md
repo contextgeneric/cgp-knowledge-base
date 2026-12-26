@@ -247,11 +247,10 @@ each with its message: a module without an inline body, each unsupported item ki
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
 lifetime of its own, implicit arguments that disagree on a field's type through a bare read or one
 named getter or through two sources of one type, a getter or a source that names a method generic,
-duplicate names, and each name collision, the
-hidden items' `__Context__`, a type's own lifetime or const named like a `#[generics]` one, and a
-`#[generics]` parameter named
-like an import in each import form included, with a test that runs the macro on the near miss of
-each; the passing cases of the field check are pinned by `accepts_two_getters_on_one_field` and
+duplicate names, and each name collision, the hidden items' `__Context__`, a type's own lifetime or
+const named like a `#[generics]` one, and a `#[generics]` parameter named like an import in each
+import form included, with a test that runs the macro on the near miss of each; the passing cases of
+the field check are pinned by `accepts_two_getters_on_one_field` and
 `accepts_one_field_name_on_several_types`.
 
 ## Source
