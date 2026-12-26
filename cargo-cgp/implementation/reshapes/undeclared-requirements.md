@@ -69,9 +69,13 @@ name, or on a trait behind the required one, which `#[uses]` does not bring alon
 its binder first, as `for<'b> __Context__: CanBorrow<'b>`, which the stage passes over to find the
 type. One declaration of it satisfies `CanBorrow<'static>` and `for<'c> CanBorrow<'c>` too. The two
 texts are therefore compared with each lifetime of the binder standing for one lifetime
-(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_other_lifetimes.rs`). An
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_other_lifetimes.rs`). A
+reference without a lifetime counts as one for an anonymous lifetime
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_elided_lifetimes.rs`). An
 error that needs more stays, as one on `CanPair<'c, 'd>` beside `for<'b> CanPair<'b, 'b>`
-(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`).
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`). So
+does one over a lifetime that a function type binds itself, which no declaration outside of it can
+give (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs`).
 
 **A type that only the declaration makes well-formed is no second mistake.** A provider can write
 the type of a requirement by its whole path, as `<Self as HasErrorType>::Error`. Without the import,
@@ -117,6 +121,9 @@ that has a name
 flaws in the text are known. A lifetime that the provider leaves anonymous, as in `Keeper<'_, K>`,
 has no name to write
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`). A
+lifetime of the provider can have the name of one in the requirement's `for<'b>`, and the text then
+writes both as `'b`
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs`). A
 requirement for a callable context has the compiler's form,
 `Fn<(&u8,)>`, which `#[uses]` does not take
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`). Two traits of

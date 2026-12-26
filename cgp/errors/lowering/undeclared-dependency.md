@@ -316,6 +316,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `Fn<(&u8,)>`, the compiler's form, which `#[uses]` does not take.
 - **A lifetime without a name:** a provider for `Keeper<'_, K>` has to name the lifetime before it
   can declare `TagFor<&'a K>`. The `[CGP-E036]` writes `TagFor<&K>` and does not say so.
+- **Two lifetimes of one name:** for a provider that calls its lifetime `'b`, the `[CGP-E036]`
+  writes the requirement `for<'b> TagFor<(&'b u8, &'a u8)>` as `for<'b> TagFor<(&'b u8, &'b u8)>`.
+  The binder needs another name there.
 - **Two requirements that read alike:** for two traits of one name in different modules, or two
   types of one name in the arguments, the `[CGP-E036]` writes the same text twice.
 - **A mismatch that follows from a missing import:** for a type of the requirement in an `async`
@@ -673,6 +676,15 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_over_other_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_other_lifetimes.rs):
   providers that need the trait of such a requirement for `'static`, for a lifetime of their own,
   and under another name of the lifetime; one `[CGP-E036]` for each.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_over_elided_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_elided_lifetimes.rs):
+  the same for a lifetime without a name, which `rustc` writes as `TagFor<&str>`; one `[CGP-E036]`
+  for each provider.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs):
+  a bound over a function type that uses its own lifetime in the place of the requirement's;
+  `rustc`'s error on it stays (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs):
+  a provider whose lifetime has the name of the one in the requirement's `for<'b>`; the
+  `[CGP-E036]` writes both alike, and its help does not compile (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs):
   requirements beside bounds that need more lifetimes than the declaration gives, a requirement on
   `&Self`, and a `#[cgp_fn]`; `rustc`'s errors on these stay (`usability`).

@@ -526,7 +526,8 @@ where a check
   declaration does not satisfy.
 - **Limit:** the report writes a requirement such as `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose
   declaration does not compile. Two required traits of one name are listed without their modules.
-  A lifetime that the provider leaves anonymous, as `'_`, has no name to write.
+  A lifetime that the provider leaves anonymous, as `'_`, has no name to write. One with the name of
+  a lifetime in the requirement's `for<'a>` is not told apart from it.
 - **Dropped:** each later `E0277` in the same impl that the declaration satisfies too, also one in a
   method's body, or on a supertrait of `<Trait>`. A requirement over every lifetime stands for the
   errors on any one of them, as `CanBorrow<'static>`. Two providers that one macro writes count as

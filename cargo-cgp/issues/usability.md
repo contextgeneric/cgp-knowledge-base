@@ -389,8 +389,11 @@ reading of the compiler's state the tool does not have:
   `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose declaration in `#[uses]` does not compile. For two traits
   of one name, it lists the name twice, and nothing tells the two modules apart. The same holds for
   two types of one name in the arguments of a trait. For a provider that leaves a lifetime
-  anonymous, as `Keeper<'_, K>`, the help writes `TagFor<&K>`, and does not ask for a name
+  anonymous, as `Keeper<'_, K>`, the help writes `TagFor<&K>`, and does not ask for a name. For one
+  that calls its own lifetime `'b`, beside a requirement `for<'b>`, the help writes both as `'b`,
+  which does not compile
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
 - **Mismatches that follow from a missing import:** an `async` method or an associated type over
@@ -410,6 +413,7 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_ill_formed_types.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_in_nested_definitions.rs`).
 - **A misspelled `#[use_type]` import without a near miss:** the name gets no help when the trait
