@@ -353,20 +353,24 @@ where a check
   with rustc's two carets kept.
 - **Means:** the program implements a `#[cgp_auto_dispatch]` trait by hand for a type that the
   macro's blanket impl covers or may come to cover: `Nil`, the payload of a fieldless variant; a
-  foreign payload such as `String`, whose crate may make it extensible; or the extensible enum
-  itself.
-- **From:** an `E0119` between two local impls of the trait, one of them bounded by the trait's
-  dispatch walk, as the macro's blanket impl is, and the other for a struct, an enum, or a union. An
-  impl for another kind of type or for an enum behind an associated type, an impl of another crate's
-  trait or of a trait without a method, and a conflict between two impls the program wrote keep
-  rustc's error.
+  foreign payload such as `String`, whose crate may make it extensible; a built-in type such as
+  `f64` or a tuple, which any other crate may make extensible; or the extensible enum itself. The
+  impl can name the type through an associated type.
+- **From:** an `E0119` between the macro's blanket impl and an impl of the program. For another
+  crate's trait, the program's impl is for a type of its own, and the trait has a method. Of several
+  impls that a macro of the program writes at one place, it is the one for the type that rustc's
+  message names. An impl for a type parameter, and a conflict between two impls that the program
+  wrote, keep rustc's error.
 - **Note:** for `Nil` or a foreign type,
   `` `<Type>` belongs to another crate, which may make it an extensible type in a later version ``;
+  for a built-in type, `` `<Type>` is a built-in type, which another crate may make an extensible type ``;
+  for a type behind an associated type that the program does not define,
+  `` another crate may make `<Type>` an extensible type ``;
   for the enum,
   `` `<Type>` is an extensible type, so the macro already implements `<Trait>` for it by calling each variant's payload ``.
 - **Fix (in the `help`):** for `Nil`,
   `` give each fieldless variant a local payload struct, and implement `<Trait>` for that struct, or dispatch the enum with `#[derive_dispatch]` ``;
-  for a foreign payload,
+  for any other type that the program does not define,
   `` hold `<Type>` in a local payload struct, and implement `<Trait>` for that struct, or dispatch the enum with `#[derive_dispatch]` ``;
   for the enum,
   `` remove the impl for `<Type>`, or use `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads' ``.

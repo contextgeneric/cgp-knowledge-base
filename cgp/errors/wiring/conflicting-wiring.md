@@ -49,8 +49,8 @@ duplicated under a `namespace` header, a duplicate `cgp_namespace!` entry, a
 `#[cgp_component]`-derived marker clashing with a hand-declared type, a duplicate `#[default_impl]`
 key, or a duplicate `check_components!` entry. A hand-written impl of a `#[cgp_auto_dispatch]`
 trait overlaps the macro's blanket impl in the same way, when the impl is for `Nil`, for a foreign
-payload, or for the extensible enum itself. So does a provider impl for `UseDispatch` beside the one
-that `#[derive_dispatch]` writes, when its dispatched type is one of these.
+or built-in payload, or for the extensible enum itself. So does a provider impl for `UseDispatch`
+beside the one that `#[derive_dispatch]` writes, when its dispatched type is one of these.
 
 Two namespace collisions that also produce `E0119` are documented separately, because their mistake
 is not a duplicate declaration but a namespace usage: two blanket forwardings that overlap (joining
@@ -200,16 +200,14 @@ A hand-written impl of a `#[cgp_auto_dispatch]` trait beside the macro's blanket
 **`[CGP-E023]`**:
 `` [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Nil` overlaps it ``.
 Both carets stay, and a `note:` says why the impl overlaps. For `Nil` or a foreign type such as
-`String`, the note says that the type's own crate may make it extensible later. For the enum, it
-says that the macro already implements the trait by calling each variant's payload. A `help:`
-names the fix for that type, as [Resolving it](#resolving-it) lists. The tool rewrites the conflict
-only when both impls are in the checked crate, one of them is bounded by a dispatch walk, and the
-other is for a struct, an enum, or a union that it names directly. An impl for a number or a tuple
-therefore keeps rustc's `E0119`, and so does one for an enum behind an associated type. An impl of a
-trait without a method keeps it too, since the macro writes a walk for each method. So do two impls
-the program wrote
+`String`, the note says that the type's own crate may make it extensible later, and for a built-in
+type such as `f64`, that any other crate may. For the enum, it says that the macro already
+implements the trait by calling each variant's payload. A `help:` names the fix for that type, as
+[Resolving it](#resolving-it) lists. The tool knows the blanket impl by the macro that wrote it, so
+two impls that the program wrote keep rustc's `E0119`
 ([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs),
 [`auto_dispatch_trait_implemented_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/auto_dispatch_trait_implemented_twice.rs)).
+An impl for a type parameter keeps it too.
 
 Some conflicts between entries keep rustc's `E0119`, as the pass-through fixtures below show. An
 `impl<Key> DelegateComponent<Key>` that a program writes without a bound on the key names no
@@ -257,8 +255,8 @@ For an impl beside a `#[cgp_auto_dispatch]` blanket impl, the fix follows the im
 
 - **`Nil`:** give each fieldless variant a local payload struct, and implement the trait for that
   struct, or dispatch the enum with `#[derive_dispatch]`.
-- **A foreign payload:** hold the type in a local payload struct, and implement the trait for that
-  struct, or dispatch the enum with `#[derive_dispatch]`.
+- **A foreign or built-in payload:** hold the type in a local payload struct, and implement the
+  trait for that struct, or dispatch the enum with `#[derive_dispatch]`.
 - **The enum:** remove the impl, since the macro already implements the trait for the enum, or use
   `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads'.
 
@@ -452,26 +450,27 @@ headline. The conflicts `cargo-cgp` rewrites:
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_union.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_union.rs):
   an impl for a union of another crate; `[CGP-E023]` with the help for a foreign type.
 - [`wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs):
-  impls for a number, a tuple, a reference, and a type parameter; rustc's `E0119`s stay
-  (`usability`).
+  impls for a number, a tuple, and two references; `[CGP-E023]` with the help for a payload.
+- [`wiring/conflicting-wiring/auto_dispatch_impl_for_type_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_type_parameter.rs):
+  an impl for every type with a bound; rustc's `E0119` stays (`usability`).
 - [`wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs):
-  an impl of another crate's trait for an extensible enum; rustc's `E0119` stays, since the blanket
-  impl is not in the crate (`usability`).
+  an impl of another crate's trait for an extensible enum; `[CGP-E023]` with the help to remove the
+  impl.
 - [`wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs):
-  impls that the program's macros write; two from one call keep rustc's `E0119`s, and a single one
-  gets a `[CGP-E023]` (`usability`).
+  impls that the program's macros write, two of them at one place; `[CGP-E023]` for each.
 - [`wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs):
-  a trait and an impl for `String` by one macro of the program, called twice; rustc's `E0119`s stay,
-  since the impls of both calls share their places (`usability`).
+  a trait and an impl for `String` by one macro of the program, called twice; each
+  `[CGP-E023]` names its trait by a path.
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs):
-  an impl for the extensible enum through `<App as HasShapeType>::Shape`; rustc's `E0119` stays
-  (`usability`).
+  impls for the extensible enum and for `String` through associated types; `[CGP-E023]` names the
+  types that these stand for.
 - [`wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs):
-  an impl of a `#[cgp_auto_dispatch]` trait that declares no method; rustc's `E0119` stays, since
-  the blanket impl has no walk (`usability`).
+  an impl of a `#[cgp_auto_dispatch]` trait that declares no method; `[CGP-E023]`.
 - [`wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs):
-  an impl whose own `where` clause names the macro's hidden walk; rustc's `E0119` stays, since both
-  impls look like the macro's (`usability`).
+  an impl whose own `where` clause names the macro's hidden walk; `[CGP-E023]` names the program's
+  impl.
+- [`wiring/conflicting-wiring/auto_dispatch_program_impls_with_walk.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_program_impls_with_walk.rs):
+  two impls of the program that conflict, one with such a clause; rustc's `E0119` marks both.
 - [`wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs):
   a provider impl for `UseDispatch` beside the one that `#[derive_dispatch]` writes; rustc's `E0119`
   on the provider trait stays, and the one on `IsProviderFor` is dropped (`usability`).

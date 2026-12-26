@@ -302,8 +302,7 @@ in one, as `Named(Named)` with `pub struct Named(pub String);`, each with an imp
 an enum can also be dispatched with `#[derive_dispatch]` and `UseDispatch`. A crate can serve that
 provider for `Nil`, because the provider is its own. `cargo cgp check` reports such a conflict as
 [`[CGP-E023]`](../../../cargo-cgp/error-code.md#cgp-e023-an-impl-beside-a-cgp_auto_dispatch-blanket-impl),
-with the fix for the impl's type, when the type is `Nil`, the enum, or another struct, enum, or
-union. An impl for a type of another kind, such as `u64` or a tuple, keeps rustc's error.
+with the fix for the impl's type. An impl for a type parameter keeps rustc's error.
 
 **A missing variant impl is reported through `HasFields`.** Omitting the impl for one payload, say
 `Rectangle`, fails where the enum's method is called with
