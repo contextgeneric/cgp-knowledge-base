@@ -213,15 +213,18 @@ A provider whose `#[cgp_impl]` header names the consumer trait (`[CGP-E032]`) ha
 impl. It would therefore end at the not-a-provider leaf, which is only the header's consequence. But
 its impl still states what it needs, and a need that fails outlives the header fix. So
 `misdirected_impl_clauses` reads that impl's clauses with the obligation's context in place of
-`__Context__`, when the provider is local, has no provider-trait impl, and has exactly one such impl
-with no other type parameter. The walk then reports the cause the program gives once the header is
-fixed, and the emitter keeps it beside the `[CGP-E032]`. For an impl with parameters of its own, the
-walk reads no need, so one that fails shows only after the header is fixed. When every clause holds,
-the emitter [drops the not-a-provider leaf](../reshapes/trait-misuse.md#a-wrong-component-half). The
-arguments of the two traits are not compared, so an impl of `CanShow<u8>` answers for `CanShow<u16>`
-too, which the corrected provider would not serve.
+`__Context__`, when the provider is local, has no provider-trait impl, and has exactly one such
+impl. The walk then reports the cause the program gives once the header is fixed, and the emitter
+keeps it beside the `[CGP-E032]`. The impl's own parameters come from the provider's type, so an
+impl for another instance of that type does not count. A clause on a parameter that the type does
+not settle, such as one of the component's, is left out. When every clause holds, the emitter
+[drops the not-a-provider leaf](../reshapes/trait-misuse.md#a-wrong-component-half). The arguments
+of the two traits are not compared, so an impl of `CanShow<u8>` answers for `CanShow<u16>` too,
+which the corrected provider would not serve.
 `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl.rs` and its siblings pin a
 missing field, a call with no check, a wrong field type, and the header alone.
+`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_with_other_mistakes.rs`
+pins the needs of providers with parameters.
 
 ## The class of a walk
 

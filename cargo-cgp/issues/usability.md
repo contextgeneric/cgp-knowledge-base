@@ -180,6 +180,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
   check of such a provider for arguments that its impl does not take gets the text rewrite too, with
   the list
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_near_failures.rs`).
+  For a provider wired without its default argument, as `ShowAs` for `ShowAs<u8>`, a check that only
+  lacks the macro stays as well, with the same rewrite
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`).
 - **A data operation's tag with a computed index:** the data-call anchor reads a const argument only
   when it is a literal, bare or in braces, since evaluating a constant from inside the emitter could
   report into the diagnostic it is rewriting. A `build_field` set twice through `Index<{ 0 + 1 }>`

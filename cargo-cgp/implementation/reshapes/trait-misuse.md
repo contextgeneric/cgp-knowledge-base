@@ -98,7 +98,10 @@ fails with the macro too, so it stays
 So does a check whose entry has [a mistake of its own](check-tables.md)
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`). The
 comparison goes into the arguments of a type, a tuple, and a reference. For a parameter in another
-place, such as an array, the check stays beside the report.
+place, such as an array, the check stays beside the report. So does one for a provider that leaves a
+default argument out, when the impl uses that parameter elsewhere too. The compiler's text does not
+say what the default is, so a right argument cannot be told from a wrong one
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`).
 
 ## Tests
 

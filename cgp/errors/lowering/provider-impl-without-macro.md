@@ -100,6 +100,9 @@ declares the provider struct with `new` and keeps `self` for the context.
 - [`lowering/provider-impl-without-macro/provider_impl_without_macro_beside_near_failures.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_near_failures.rs):
   such providers wired for another component, another context, and other arguments than their impls
   take; each check stays, two of them as the `[CGP-E002]` text rewrite (`usability`).
+- [`lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs):
+  a provider wired without its default argument, and checked for the default type and for another
+  one; both checks stay as the `[CGP-E002]` text rewrite (`usability`).
 
 ## Related
 

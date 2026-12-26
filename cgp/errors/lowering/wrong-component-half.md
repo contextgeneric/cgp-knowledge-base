@@ -307,8 +307,11 @@ These fixtures pin the class, one group per shape:
   a consumer trait in the header of a provider with a parameter, wired and called; one
   `[CGP-E032]`.
 - [`lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_instances.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_instances.rs):
-  the same for a provider with a lifetime and two types, also inside another provider; one
-  `[CGP-E032]`.
+  the same for a provider with a lifetime and two types, also inside another provider on a context
+  that lacks a field; `[CGP-E032]`, and a `[CGP-E001]` for the field.
+- [`lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_with_other_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_with_other_mistakes.rs):
+  the same for providers with every kind of parameter that need a field or a bound which the context
+  does not meet; one report for each need beside the `[CGP-E032]`s.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs):
   the same beside a check of another instance, and of a provider of the same name in another module;
   each check keeps a `[CGP-E001]`.

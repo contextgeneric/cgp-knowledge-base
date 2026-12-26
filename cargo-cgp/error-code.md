@@ -582,7 +582,8 @@ where a check
   and only `#[cgp_provider]` or `#[cgp_impl]` writes the provider's impl of it.
 - **From:** an `E0277` naming `IsProviderFor` on the `Self` of the impl. rustc's implementor list is
   dropped, and so is a later `E0277` on the same bound, such as the failing check of a context
-  wiring it. One for another component, another context, or other arguments than the impl's stays.
+  wiring it. One for another component, another context, or other arguments than the impl's stays,
+  and so does one whose provider leaves out a default argument that the impl uses elsewhere too.
 - **Fix (in the `help`):**
   `` add `#[cgp_provider]` to the impl of `<Trait>`, or write the provider with `#[cgp_impl]` ``.
 - **Class:** [provider impl without the macro](../cgp/errors/lowering/provider-impl-without-macro.md).
