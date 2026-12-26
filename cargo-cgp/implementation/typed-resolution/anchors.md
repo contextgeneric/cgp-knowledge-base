@@ -155,7 +155,9 @@ unrelated clauses contributes nothing, since only a CGP consumer is reported, an
 The descent must re-evaluate each obligation and read predicates **un-normalized**. The direct
 `App: CanHandleApiSend<GreetApi>` bound is assumed to hold off its own ill-formed impl, so the
 consumer is reached through the base trait of a projection clause: `Ctx::Response: Send` over the
-broken `CanHandleApi`. Normalizing would lose that base. Because `Self` here is a foreign wrapper,
+broken `CanHandleApi`. Normalizing would lose that base. A clause can also hold over every lifetime,
+as `for<'a> <C as CanView<'a>>::Out: Send` does. Its base trait is then followed with the lifetime
+erased (`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_bound_every_lifetime.rs`). Because `Self` here is a foreign wrapper,
 the class sentence names it without the `context` qualifier (`subject_is_context` is false).
 
 **A wrapper whose supertraits fail for different causes gets one block with each cause.** On a

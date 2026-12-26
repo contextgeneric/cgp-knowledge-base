@@ -439,6 +439,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a `#[cgp_fn]` trait defined **upstream**, called on a context that cannot satisfy it.
 - [`hidden/unsatisfied-dependency/use_site_shared_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/use_site_shared_cause.rs):
   every consumer a use-site failure names gets its chain, sharing one root cause.
+- [`hidden/unsatisfied-dependency/wrapper_impl_bound_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_bound_every_lifetime.rs):
+  an impl on a wrapper that bounds an associated type of its context over every lifetime, where the
+  provider of that type reads a field that the context lacks.
 - [`hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs):
   a wrapper impl on a context whose supertrait and own `where` bound fail for different causes.
 - [`hidden/unsatisfied-dependency/wrapper_impl_two_failing_supertraits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/wrapper_impl_two_failing_supertraits.rs):

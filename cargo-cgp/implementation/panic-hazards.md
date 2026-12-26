@@ -151,6 +151,9 @@ A trait reference that keeps such a lifetime cannot become an obligation again e
   provider that is required for a context over every lifetime, as in
   `Inner: for<'a> Greeter<View<'a>>`. The impl's clauses take the context from that requirement
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_every_lifetime.rs`).
+- **The descent of [the wrapper-chain anchor](typed-resolution/anchors.md#the-impl-anchors),** which
+  goes from a bound such as `for<'a> <C as CanView<'a>>::Out: Send` to the trait of the associated
+  type (`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_bound_every_lifetime.rs`).
 
 ## Contaminating one inference context with another's variables
 
