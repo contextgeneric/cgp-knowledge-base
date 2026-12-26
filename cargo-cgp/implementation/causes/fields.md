@@ -92,8 +92,8 @@ The derive goes on the struct that holds the field, which can be a `Deref` targe
 A missing field (`CGP-E110`) gets a `help` only where adding the field would work. Its struct has
 named fields and derives `HasField` for another field. An enum cannot have the field
 (`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`), and a tuple struct cannot gain
-a named one (`tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`). When the name is
-one of its positions, such as `0`, the `help` names the `Index<0>` that keys the field
+a named one (`tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`). When
+the name is one of its positions, such as `0`, the `help` names the `Index<0>` that keys the field
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs`). A struct with no
 `HasField` impl may lack the derive as well, since a fieldless struct's derive generates nothing
 (`tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs`). A field that

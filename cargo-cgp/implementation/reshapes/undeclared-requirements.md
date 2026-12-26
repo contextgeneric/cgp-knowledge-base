@@ -79,10 +79,9 @@ one that the program knows by another name, from an import or a re-export, keeps
 (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`). The
 header stays the compiler's, without a code.
 
-**A trait with a method that returns an `impl Trait` ends the pass,** a known defect. The compiler
-gives such a trait [a type without a name](../panic-hazards.md#asking-an-item-without-a-name), on
-which the reader of a trait's types panics. The panic is contained, and every misspelled import of
-the crate keeps the compiler's help
+**Only the types that a trait names count.** The compiler gives a trait [a type without a
+name](../panic-hazards.md#asking-an-item-without-a-name) for each method that returns an
+`impl Trait`, which the reader of a trait's types leaves out
 (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_beside_returned_impl.rs`).
 
 The decisions [ask the compiler through facts](../architecture.md#the-compilers-context). An
