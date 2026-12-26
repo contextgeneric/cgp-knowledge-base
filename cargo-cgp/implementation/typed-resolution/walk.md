@@ -216,8 +216,9 @@ its impl still states what it needs, and a need that fails outlives the header f
 `__Context__`, when the provider is local, has no provider-trait impl, and has exactly one such
 impl. The walk then reports the cause the program gives once the header is fixed, and the emitter
 keeps it beside the `[CGP-E032]`. The impl's own parameters come from the provider's type, so an
-impl for another instance of that type does not count. A clause on a parameter that the type does
-not settle, such as one of the component's, is left out. When every clause holds, the emitter
+impl for another instance of that type does not count. A parameter that the header writes alone as
+an argument, as `T` in `CanShow<T>`, takes the type that the obligation has there. A clause on any
+other parameter is left out. When every clause holds, the emitter
 [drops the not-a-provider leaf](../reshapes/trait-misuse.md#a-wrong-component-half). The arguments
 of the two traits are not compared, so an impl of `CanShow<u8>` answers for `CanShow<u16>` too,
 which the corrected provider would not serve.
