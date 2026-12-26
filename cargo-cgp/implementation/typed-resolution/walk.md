@@ -184,11 +184,11 @@ another as the wrong type reports the missing field alone
 provider whose header names the consumer trait follows the same order
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`).
 
-The search has one limit. An associated type that is required over every lifetime, as in
-`Self: for<'a> HasPart<&'a str, Part = u8>`, leaves the lifetime in what the search finds. Making an
-obligation of that panics
-([Panic hazards](../panic-hazards.md#feeding-escaping-bound-variables-to-inference-has_escaping_bound_vars)),
-so the error keeps rustc's report, with a note on the internal error.
+An associated type that is required over every lifetime, as in
+`Self: for<'a> HasPart<&'a str, Part = u8>`, is found like any other. The search erases that
+lifetime in what it finds, because an obligation made of a type that keeps it [would
+panic](../panic-hazards.md#feeding-escaping-bound-variables-to-inference-has_escaping_bound_vars)
+(`tests/ui/checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs`).
 
 ## A provider whose header names the consumer trait
 

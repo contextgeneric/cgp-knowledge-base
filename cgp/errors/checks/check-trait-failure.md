@@ -698,6 +698,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a `#[check_providers]` check whose component shares its marker name with another component.
 - [`checks/check-trait-failure/types/abstract_type_mismatch_projected.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/abstract_type_mismatch_projected.rs):
   an abstract type a provider pins to a *projection* through another abstract type, which the context binds to something else.
+- [`checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs):
+  a provider that requires an associated type over every lifetime, where it is another type; the
+  `[CGP-E005]` names both types.
 - [`checks/check-trait-failure/types/computer_result_error_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/computer_result_error_mismatch.rs):
   a `#[cgp_computer]` function returning `Result<u64, String>`, called through `try_compute` on a context whose abstract error type is `()` rather than `String`.
 - [`checks/check-trait-failure/types/delegate_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs):
