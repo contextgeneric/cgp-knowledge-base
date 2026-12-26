@@ -38,9 +38,11 @@ These points need care:
 - **An entry without its key or its value leaves a requirement unprovable,** which later overflows.
   The pass records it beside the buffer, and the emitter drops that `E0275` as the entry's
   consequence, in the consumer form for a call and the `CanUseComponent` form for a check. The
-  context reads as the entry writes it,
-  so an overflow on `App<u32>` stays beside an entry of `App<T>`
-  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`).
+  context reads as the entry writes it, so an overflow on `App<u32>` stays beside an entry of
+  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`). A name
+  is found only where it is the whole key or value, or a type in an `@`-path. The overflow after
+  `parts::GreetHallo` or `GreetTwice<GreetHallo>` therefore stays as well
+  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics
   to take it.

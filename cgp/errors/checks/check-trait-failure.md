@@ -388,7 +388,8 @@ context passes the check at, and with none the error keeps its ordinary reshapin
 A [check that names no component](#when-a-check-names-no-component) has no tree either:
 `` [CGP-E062] the check of `NotAKey` on `App` names no component ``, its caret on the entry, with
 the `help` `` name the key that `#[cgp_component]` defines, such as `GreeterComponent` ``. An entry
-that lists another key at the same place keeps rustc's error.
+that lists another key at the same place keeps rustc's error, and so does a key such as `T::Key`,
+an associated type that the program does not settle.
 
 A [provider that takes other arguments](#when-the-provider-takes-other-arguments) ends on the
 `[CGP-E127]` leaf: `` [CGP-E001] `GreetPerson` implements `Greeter` only for `Person`, not `Robot` ``
@@ -483,6 +484,10 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs):
   such a type beside a component in one entry, in a check trait that the program writes, and in a
   table that checks a provider; rustc's `E0277`s on it stay (`usability`).
+- [`checks/check-trait-failure/checks/check_of_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_of_associated_type.rs):
+  keys that are associated types: one for a component that fails, a `[CGP-E002]` over rustc's notes;
+  one for a type that keys no component, a `[CGP-E062]`; and one that nothing settles, whose
+  `E0277` stays (`usability`).
 - [`checks/check-trait-failure/checks/check_providers_without_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs):
   a `#[check_providers]` entry without parameters, which is no `[CGP-E060]`: the `[CGP-E127]` leaf
   states the type that the provider serves.

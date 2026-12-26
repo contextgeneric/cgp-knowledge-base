@@ -67,6 +67,10 @@ These corners need care:
   (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`). The
   message names the type and not the text at the caret, which can be a parameter
   (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_forms.rs`).
+- **`CGP-E062` reads an associated type as the type that it stands for.** That type can be a
+  component's key, whose check fails for a reason of its own. An associated type that the program
+  does not settle, such as `T::Key`, keeps rustc's error
+  (`tests/ui/checks/check-trait-failure/checks/check_of_associated_type.rs`).
 - **A `#[check_providers]` table is out of reach.** Its check trait asserts `IsProviderFor` on the
   provider, and `CGP-E015`, `CGP-E060`, and `CGP-E062` look for `CanUseComponent`
   (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`,

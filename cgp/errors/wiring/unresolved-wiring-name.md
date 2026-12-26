@@ -286,7 +286,8 @@ the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[
 A call of a component whose entry lacks its key or its value then overflows (`E0275`) on the
 context, and so does a check whose path leads to an unresolved key. The tool drops that error as the
 name's consequence, for the component that the key means. A component that the context also wires by
-another entry keeps its overflow, which can be a cycle of its own.
+another entry keeps its overflow, which can be a cycle of its own. So does one whose name the tool
+does not find in the entry, as [Notes for tooling](#notes-for-tooling) says.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
 places in `@`-paths. A name that is part of a key or a value without being in an `@`-path, such as
@@ -341,6 +342,11 @@ keep `rustc`'s output:
 - **An overflow on another context than the entry's:** the `E0275` is dropped by the context as the
   entry writes it, so a call on `App<u32>` keeps its own beside an entry of `App<T>`
   ([`value_not_declared_generic_context`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs)).
+- **An overflow after a name in another form:** the tool finds a name that is the whole key or
+  value, or a type in an `@`-path. A call after a key or a provider named through a module, such as
+  `parts::GreetHallo`, or after `GreetTwice<GreetHallo>`, keeps its `E0275` beside `rustc`'s
+  `E0425`
+  ([`names_out_of_reach_called`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs)).
 - **A key whose only parameter is a lifetime:** a header that derives the key without it gets an
   `E0726`, which the tool does not take. `rustc` then suggests `impl Reader<'_><'a>`, which is no
   Rust. The fix is the attribute's form with the key,
@@ -508,6 +514,10 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/component_keys_unclear_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_keys_unclear_called.rs):
   a guessed key, and one that two components share the name of, on contexts that are called;
   `[CGP-E042]` for the first and rustc's `E0425` for the second, with each call's overflow dropped.
+- [`wiring/unresolved-wiring-name/names_out_of_reach_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs):
+  a key and a provider named through a module that lacks them, and an undeclared provider inside
+  another one's arguments, on contexts that are called; rustc's `E0425`s with their edits, beside
+  each call's overflow (`usability`).
 - [`wiring/unresolved-wiring-name/component_key_misspelled.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs):
   a misspelled key, on a context that is called; `[CGP-E042]` with the edit, and the call's
   overflow dropped.

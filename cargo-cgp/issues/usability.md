@@ -141,7 +141,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `dyn` (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
 - **An overflow beside an undeclared provider:** the tool drops the `E0275` that follows from an
   entry by the context as the entry writes it. One on `App<u32>` therefore stays beside an entry of
-  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`).
+  `App<T>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`). It also
+  stays after a key or a provider that the entry names through a module, as `parts::GreetHallo`, and
+  after a type inside a provider's arguments
+  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
 - **A key whose only parameter is a lifetime:** the header derives the key without the lifetime, and
   rustc's `E0726` suggests `impl Reader<'_><'a>`. Nothing says that the attribute should name the
   key (`tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`).
@@ -354,6 +357,10 @@ reading of the compiler's state the tool does not have:
   `CanUseComponent` bound, where an entry for `NotAKey` alone gets `[CGP-E062]`. A table with
   `#[check_providers]` over such a type keeps the `E0277` too
   (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`).
+- **A check entry whose key is an associated type:** for `<u8 as HasKey>::Key` that stands for a
+  component, the tool's `[CGP-E002]` names the provider, and the missing field stands only in
+  rustc's note below. For `T::Key`, rustc's `E0277` on the generated `CanUseComponent` bound stays
+  (`tests/ui/checks/check-trait-failure/checks/check_of_associated_type.rs`).
 - **A bare `Error` beside `Self::Error` in one provider:** the tool rewords `Self::Error` as
   `[CGP-E035]`, whose import fixes both uses. That report explains the component's requirement, so
   the emitter never looks for the bare `Error`, and rustc's `E0425` stays with its suggestion to

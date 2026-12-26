@@ -260,8 +260,9 @@ where a check
   is keyed by. **Help:**
   `` name the key that `#[cgp_component]` defines, such as `GreeterComponent` ``. An entry with
   several parameters is reported once. rustc's error stays for an entry that puts a check of another
-  key at the same place, as `[NotAKey, ShowerComponent]: [u8, u16, u32]` does, for a check trait
-  that the program writes itself, and for a table with `#[check_providers]`.
+  key at the same place, as `[NotAKey, ShowerComponent]: [u8, u16, u32]` does, for an associated
+  type that the program does not settle, for a check trait that the program writes itself, and for a
+  table with `#[check_providers]`.
 
 ### `CGP-E020`: wiring that leads back to itself
 
