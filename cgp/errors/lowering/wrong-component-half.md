@@ -168,7 +168,8 @@ carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are def
   requirement of the impl that fails on its own, such as a field the context lacks, is a second
   mistake, so it is reported beside the `[CGP-E032]` as the error the program gives once the header
   is fixed: `[CGP-E001]` for a missing field, `[CGP-E004]` for a field of the wrong type. An
-  impl for `GreetWith<u8>` does not explain the failure of `GreetWith<u16>`, which stays.
+  impl for `GreetWith<u8>` does not explain the failure of `GreetWith<u16>`, which stays, and a
+  header of `CanShow<u8>` does not explain that of a check for `u16`.
 - **`[CGP-E033]`** for a trait that is not a component:
   `` `#[cgp_impl]` can only implement a CGP component's provider trait, but `Greet` is not a CGP component ``,
   with a `help` to make `Greet` a component, as in `#[cgp_component(GreetProvider)]`, and implement
@@ -315,6 +316,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs):
   the same beside a check of another instance, and of a provider of the same name in another module;
   each check keeps a `[CGP-E001]`.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_arguments.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_arguments.rs):
+  the same for a component with a parameter; a check for a type that no header takes keeps a
+  `[CGP-E001]`, and a provider with two such impls gets a report for the need of each.
 - [`lowering/wrong-component-half/misused_traits_under_imported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/misused_traits_under_imported_names.rs):
   the three positions in modules that import both traits under other names, and a header that writes
   the trait by its path; `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]`, with the module's names.

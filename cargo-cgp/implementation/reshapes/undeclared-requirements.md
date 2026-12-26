@@ -76,6 +76,9 @@ error that needs more stays, as one on `CanPair<'c, 'd>` beside `for<'b> CanPair
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`). So
 does one over a lifetime that a function type binds itself, which no declaration outside of it can
 give (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs`).
+A lifetime of the provider can have the name of one that the error binds. `CanBorrow<'c>` for the
+provider's `'c` does not explain an error on `for<'c> CanBorrow<'c>`, which stays
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_own_binder.rs`).
 
 **A type that only the declaration makes well-formed is no second mistake.** A provider can write
 the type of a requirement by its whole path, as `<Self as HasErrorType>::Error`. Without the import,

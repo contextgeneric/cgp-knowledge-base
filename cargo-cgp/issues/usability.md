@@ -414,6 +414,7 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_own_binder.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_ill_formed_types.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_in_nested_definitions.rs`).
 - **A misspelled `#[use_type]` import without a near miss:** the name gets no help when the trait

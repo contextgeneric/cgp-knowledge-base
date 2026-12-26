@@ -682,6 +682,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_inner_lifetimes.rs):
   a bound over a function type that uses its own lifetime in the place of the requirement's;
   `rustc`'s error on it stays (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_own_binder.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_own_binder.rs):
+  types that need a trait over every lifetime, `for<'c>`, in providers that call their own lifetime
+  `'c`; `rustc`'s errors on them stay beside the `[CGP-E036]`s (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs):
   a provider whose lifetime has the name of the one in the requirement's `for<'b>`; the
   `[CGP-E036]` writes both alike, and its help does not compile (`usability`).

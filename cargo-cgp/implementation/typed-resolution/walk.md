@@ -219,13 +219,16 @@ keeps it beside the `[CGP-E032]`. The impl's own parameters come from the provid
 impl for another instance of that type does not count. A parameter that the header writes alone as
 an argument, as `T` in `CanShow<T>`, takes the type that the obligation has there. A clause on any
 other parameter is left out. When every clause holds, the emitter
-[drops the not-a-provider leaf](../reshapes/trait-misuse.md#a-wrong-component-half). The arguments
-of the two traits are not compared, so an impl of `CanShow<u8>` answers for `CanShow<u16>` too,
-which the corrected provider would not serve.
+[drops the not-a-provider leaf](../reshapes/trait-misuse.md#a-wrong-component-half). An impl whose
+header plainly writes other arguments than the obligation has does not count, as one of
+`CanShow<u8>` for `CanShow<u16>`. A provider can therefore have several such impls, and each
+obligation reads the needs of its own.
 `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl.rs` and its siblings pin a
 missing field, a call with no check, a wrong field type, and the header alone.
 `tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_with_other_mistakes.rs`
-pins the needs of providers with parameters.
+pins the needs of providers with parameters, and
+`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_arguments.rs`
+those of a provider with two impls.
 
 ## The class of a walk
 

@@ -60,6 +60,15 @@ one for `GreetWith<u16>` does not
 The stage looks for the mistakes in the collect pass, since a check can stand before the `E0107` in
 the analysis's queue.
 
+**The header has to take the arguments of the failure too.** An impl of `CanShow<u8>` does not serve
+a check for `u16` once its header is right, so that check keeps its report
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_arguments.rs`).
+The compiler drops the arguments that the consumer trait does not take, so the reader compares what
+the source writes. It compares primitives, structs, enums, unions, references, and tuples. An alias,
+an associated type, or an array in the header counts for every type, so a second mistake behind one
+of these shows only once the header is fixed. A failure can go through several impls of one
+provider, one for each argument. It is dropped when each of them has a report.
+
 **The reshape is deliberately specific to `#[cgp_impl]`.** Without the reserved `__Context__`,
 `impl<Ctx> SomeConsumer<Ctx> for ConcreteType` from `#[cgp_provider]` cannot be told from a
 legitimate impl of a generic consumer on a context, so recognizing it would risk a false positive on

@@ -435,7 +435,8 @@ where a check
   yields a burst of errors (`E0425`, `E0107`, `E0186`, `E0207`) and a downstream check failure.
 - **From:** the `E0107` on the header, since the macro inserts the context as a leading generic. The
   sibling errors and the downstream re-report are dropped. One on another instance of a generic
-  provider than the impl is for stays. A requirement of the impl that fails on its own, such as a
+  provider than the impl is for stays, and so does one for other arguments of the component than the
+  header writes. A requirement of the impl that fails on its own, such as a
   field the context lacks, is a separate mistake and stays beside this error, as `[CGP-E001]` or
   `[CGP-E004]`.
 - **Left as rustc wrote it:** a header that names its context, as
