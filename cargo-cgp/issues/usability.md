@@ -178,12 +178,13 @@ These errors keep the compiler's output because nothing in the tool starts from 
   therefore keeps rustc's `E0271` on the builder's `Mapper`, where `Index<1>` reads
   ``[CGP-E050] field `1` of `Pair` is already set``
   (`tests/ui/data/extensible-data/build_field_twice_computed_tag.rs`).
-- **A misspelled tag on the builder of a struct with one field:** only one `BuildField` impl
-  applies, so rustc reports the tag as an `E0308` that compares two characters. The tool's note
-  shows both names, and the headline states no cause. The data-call anchor finds the missing field,
-  but takes an `E0308` only for the state of a field or a variant, since a mismatched argument is
-  usually a plain type error
-  (`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`).
+- **A misspelled tag that the data-call anchor does not read:** on the builder of a struct with one
+  field, rustc reports the tag as an `E0308` that compares the two tags. The anchor names the
+  missing field for a method call. A call through the trait's path, as
+  `BuildField::build_field(builder, …)`, keeps rustc's error, and so does a tag that the program
+  gives to a macro, since the error is then at the macro's call. For a tuple struct, the tag
+  `Symbol!("0")` has the name of the field's position, so the tool finds no missing field
+  (`tests/ui/data/extensible-data/misspelled_last_field_in_unread_calls.rs`).
 - **An ordinary trait bound on a builder:** a builder step runs its function on the partial record,
   so a trait that only the struct implements does not serve it. The headline states the bound on the
   generated type, as `` `__PartialApp<IsPresent, IsNothing>: Local<Http>` ``. Nothing says that an

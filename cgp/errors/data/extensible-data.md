@@ -227,8 +227,8 @@ The headline states the cause after the code its anchor gives:
   type-relative path (`Server::build_with_default(…)`): the tool types the value through the
   operations that built it. This covers the shapes rustc reports before the operation's bounds are
   checked, an `E0599` "no method named `finalize_build`" and an `E0308` on the tag of a variant
-  extracted twice. An `E0308` whose cause is no state of a field or a variant, such as a misspelled
-  tag, keeps rustc's error, with the names in its types written out.
+  extracted twice, or on a misspelled tag where the struct has one field. An `E0308` on the call's
+  result, or on a value of another type under the right tag, keeps rustc's error.
 - **A `#[cgp_auto_dispatch]` call** on an enum without the derive keeps the blanket-trait class:
   ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractor` ``.
 - **The failure of a call on an enum whose `#[derive(CgpData)]` rejected a variant** is dropped.
@@ -346,9 +346,17 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/build_field_unknown.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_field_unknown.rs):
   `build_field` for a field `Person` lacks; `[CGP-E050]` over `[CGP-E110]`.
 - [`data/extensible-data/build_field_misspelled_last_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_field_misspelled_last_field.rs):
-  `build_field` with a misspelled tag on a struct with one field, an `E0308`. The missing field is
-  no state of the builder, so the tool keeps rustc's error, and its note shows both names, which
-  rustc's own elides (`usability`).
+  `build_field` with a misspelled tag on a struct with one field, an `E0308`; `[CGP-E050]` over
+  `[CGP-E110]`, with the similar field.
+- [`data/extensible-data/build_field_misspelled_last_field_result_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_field_misspelled_last_field_result_mismatch.rs):
+  the same call where a `u32` belongs; the `[CGP-E050]`, and rustc's `E0308` on the result beside
+  it.
+- [`data/extensible-data/misspelled_last_field_in_other_operations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/misspelled_last_field_in_other_operations.rs):
+  such a tag in `take_field`, in `set` on an optional builder, held by a variable, past the field of
+  a tuple struct, without a near miss, and beside a value of another type; one `[CGP-E050]` each.
+- [`data/extensible-data/misspelled_last_field_in_unread_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/misspelled_last_field_in_unread_calls.rs):
+  such a tag in a call through the trait's path, given to a macro, and as `Symbol!("0")` on a tuple
+  struct; rustc's `E0308`s stay (`usability`).
 - [`data/extensible-data/build_from_field_not_in_target.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_from_field_not_in_target.rs):
   a `build_from` source carrying `surname`, which the target lacks; `[CGP-E050]` over
   `[CGP-E110]`.
@@ -365,6 +373,9 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/extract_field_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extract_field_twice.rs):
   `Circle` extracted from a remainder that ruled it out, an `E0308`; `[CGP-E050]` over
   `[CGP-E124]`.
+- [`data/extensible-data/extract_field_twice_result_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/extract_field_twice_result_mismatch.rs):
+  the same extraction given to a function of another type; the `[CGP-E050]`, and rustc's `E0308` on
+  the argument beside it.
 - [`data/extensible-data/finalize_extract_early.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/finalize_extract_early.rs):
   a remainder finalized with `Circle` left; `[CGP-E050]` over `[CGP-E121]`.
 - [`data/extensible-data/matcher_missing_arm_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/matcher_missing_arm_check.rs):

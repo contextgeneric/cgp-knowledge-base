@@ -187,8 +187,12 @@ method named" (`tests/ui/data/extensible-data/finalize_build_premature.rs`), and
 one variant left rejects the tag as an `E0308`
 (`tests/ui/data/extensible-data/extract_field_twice.rs`). Both are reported while the body is
 type-checked, so the solver may run. An `E0308` is taken only when every cause is a field or variant
-state, since it is otherwise a plain type error
-(`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`). The "no method named" shape
+that is missing or in another state, since it is otherwise a plain type error
+(`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`). One whose caret covers the
+whole call is about the call's result, which rustc reports beside the operation's own failure, so it
+stays as rustc wrote it
+(`tests/ui/data/extensible-data/build_field_misspelled_last_field_result_mismatch.rs`,
+`tests/ui/data/extensible-data/extract_field_twice_result_mismatch.rs`). The "no method named" shape
 is told apart from the method-bounds `E0599`, which the same probe builds, by its translatable
 message's arguments. The result is headed `[CGP-E050]`, and the value is named plainly unless it
 carries wiring.
