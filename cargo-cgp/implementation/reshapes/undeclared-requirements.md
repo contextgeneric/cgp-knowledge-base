@@ -41,12 +41,19 @@ provider that lacks the same requirement still gets its report
 (`tests/ui/lowering/undeclared-dependency/abstract_type_used_by_one_provider.rs`).
 
 **Only an error that the declaration satisfies counts.** The decision writes each unmet clause, and
-each supertrait of it, as the compiler's errors do, with the same paths and the same shortening. The
+each supertrait of it, as the compiler's errors do, with the same paths and the same shortening. A
+bound over an associated type is written with the type behind it too, since the compiler resolves a
+provider's header before it reports on it
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_associated_type.rs`). The
 error counts when its message names one of them, or when a note says that one of them needs the
 bound that fails, as for a getter, which fails at its field. Any other error of the provider stays
 beside the report. It can be on the same trait with another argument, on another trait of the same
 name, or on a trait behind the required one, which `#[uses]` does not bring along
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`).
+
+**A trait with a message of its own is not recognized.** For `Send`, `Iterator`, or `Display`, rustc
+does not write the bound in its message, so the error stays
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_standard_traits.rs`).
 
 **An error in the body of a method counts for the innermost definition.** A body can hold another
 provider or function, whose generated context has the same name

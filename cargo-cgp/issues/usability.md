@@ -378,6 +378,11 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs`).
+- **A requirement for a trait whose error has its own message:** a provider that lacks a component's
+  `Send`, `Iterator`, or `Display` keeps rustc's `E0277`, such as "`__Context__` cannot be sent
+  between threads safely". The output never names `#[uses(Send)]`. Beside another requirement, a
+  `[CGP-E036]` lists the trait, and the error stays
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_standard_traits.rs`).
 - **A requirement that the report writes wrongly:** a `[CGP-E036]` lists a requirement over every
   lifetime beside another one, and leaves out its `for<'b>`. The help `#[uses(CanBorrow<'b>)]` then
   names a lifetime that the provider does not declare. A trait that the component requires in two

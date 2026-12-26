@@ -310,6 +310,8 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   lists `for<'b> CanBorrow<'b>` too, as `CanBorrow<'b>`. Its `#[uses(CanBorrow<'b>)]` names a
   lifetime that the provider does not declare, where `#[uses(for<'b> CanBorrow<'b>)]` compiles.
   rustc's `E0277` on that requirement stays beside it.
+- **A requirement for a trait with its own message:** rustc words an unmet `Send`, `Iterator`, or
+  `Display` without the bound, so the tool does not take the error for the component's requirement.
 - **A requirement written twice:** a component that names `HasName` in its `where` clause and in
   `#[extend]` gets a `[CGP-E036]` that lists it twice.
 - **An abstract type in a type of a `#[cgp_module]`:** `Self::Error` in a struct keeps an `E0223`,
@@ -646,6 +648,12 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs):
   a provider that writes `<Self as HasErrorType>::Error` without the import; two of `rustc`'s errors
   with the same cause stay beside the `[CGP-E036]` (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_over_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_associated_type.rs):
+  providers whose header gives the component an associated type; `rustc`'s error is on the type
+  behind it, and the `[CGP-E036]` writes the requirement as the header does.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_of_standard_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_standard_traits.rs):
+  requirements for `Send`, `Iterator`, and `Display`, whose errors have messages of their own;
+  `rustc`'s `E0277`s stay (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_self_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_self_argument.rs):
   the requirement's argument is the context, written `CanCompareWith<Self>` rather than with the
   generated `__Context__`.

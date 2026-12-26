@@ -516,7 +516,8 @@ where a check
   uses unimported is [`CGP-E035`](#cgp-e035-abstract-type-used-but-not-imported) instead. A
   requirement naming the context writes it as `Self`.
 - **Left as rustc wrote it:** the requirement of a provider that names its own context
-  (`impl<Context> … for Context`), one over every lifetime (`for<'a> CanBorrow<'a>`), and an error
+  (`impl<Context> … for Context`), one over every lifetime (`for<'a> CanBorrow<'a>`), one for a
+  trait whose error has a message of its own, such as `Send` or `Iterator`, and an error
   of the provider on any other bound of the context, which the declaration does not satisfy.
 - **Limit:** beside another requirement, the report lists one over every lifetime too, without its
   `for<'a>`, so the `help` names a lifetime that the provider does not declare. A trait that the
