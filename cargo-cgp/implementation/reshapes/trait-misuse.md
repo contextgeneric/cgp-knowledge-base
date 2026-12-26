@@ -64,10 +64,14 @@ the analysis's queue.
 a check for `u16` once its header is right, so that check keeps its report
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_arguments.rs`).
 The compiler drops the arguments that the consumer trait does not take, so the reader compares what
-the source writes. It compares primitives, structs, enums, unions, references, and tuples. An alias,
-an associated type, or an array in the header counts for every type, so a second mistake behind one
-of these shows only once the header is fixed. A failure can go through several impls of one
-provider, one for each argument. It is dropped when each of them has a report.
+the source writes. It reads a written type as
+[the expression typer](../typed-resolution/expression-typer.md) does, so `Symbol!("name")` differs
+from `Symbol!("nama")`, and an alias is the type that it stands for
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_names.rs`). A
+type with a parameter of the impl is compared part by part, without its constants. An associated
+type or an array in the header counts for every type, so a second mistake behind one shows only once
+the header is fixed. A failure can go through several impls of one provider, one for each argument.
+It is dropped when each of them has a report.
 
 **The reshape is deliberately specific to `#[cgp_impl]`.** Without the reserved `__Context__`,
 `impl<Ctx> SomeConsumer<Ctx> for ConcreteType` from `#[cgp_provider]` cannot be told from a

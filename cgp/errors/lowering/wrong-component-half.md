@@ -319,6 +319,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_arguments.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_arguments.rs):
   the same for a component with a parameter; a check for a type that no header takes keeps a
   `[CGP-E001]`, and a provider with two such impls gets a report for the need of each.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_names.rs):
+  the same for headers of a name, an index, and an alias; a check for another name, index, or type
+  keeps a `[CGP-E001]`.
 - [`lowering/wrong-component-half/misused_traits_under_imported_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/misused_traits_under_imported_names.rs):
   the three positions in modules that import both traits under other names, and a header that writes
   the trait by its path; `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]`, with the module's names.
