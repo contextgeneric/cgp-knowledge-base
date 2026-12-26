@@ -28,17 +28,23 @@ behind an unmet `DelegateComponent`. A change is likely to break these corner ca
   that the lookup can hold for none
   (`tests/ui/hidden/unsatisfied-dependency/placeholder_error_route_leaf.rs`).
 
-A namespace-lookup bound follows the same split by its table. Its trait is a namespace as [the
-recognizers](../typed-resolution/recognizers.md#namespaces) tell, and its key is a path or a
-component's. A provider can also bound an ordinary type by a namespace. The entry is then missing
-from the namespace, and wiring the context for the type adds none, so the walk leaves such a bound
-as an ordinary one (`tests/ui/checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs`).
-For a key that the context lacks, the walk ends at the context's own lookup, before the namespaces
-it joins. A lookup bound on the context is therefore a leaf only where the program writes the bound
-itself, as in a provider's `where` clause
-(`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`). Such a bound
-can also name another table, and the leaf is then an entry missing from that one
-(`tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`).
+**A lookup in a namespace is a missing entry only where a table's own lookup leads to it.** A table
+that joins a namespace, such as an aggregate provider, has no entry for the key, and one in the
+table fixes the program
+(`tests/ui/checks/unregistered-namespace-path/namespace_aggregate_missing_entry.rs`). The trait is a
+namespace as [the recognizers](../typed-resolution/recognizers.md#namespaces) tell, and the key is a
+path or a component's.
+
+A provider can also bound a key by a namespace itself. The entry is then missing from the namespace,
+and one in a table does not meet the bound, so the walk leaves it as an ordinary one:
+
+- **How the two are told apart:** the requirement above the bound is a lookup only in the first
+  case. On the context's own table, every such bound is the provider's, since the walk ends at that
+  table's lookup, before the namespaces that it joins
+  (`tests/ui/checks/unregistered-namespace-path/namespace_entry_required_by_provider.rs`,
+  `tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`).
+- **For an ordinary type:** the bound is always the provider's
+  (`tests/ui/checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs`).
 
 **The causes are named without the compiler.** `cargo-cgp-wiring` builds each cause of this
 document. It asks its context for what it needs to know of the program, as

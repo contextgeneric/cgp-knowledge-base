@@ -111,6 +111,11 @@ such as a recased symbol or a doubled prefix segment, a near miss comes first:
 `` a similar key exists in the wiring of `App`: `@App.GreeterComponent` ``. The
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
 
+A provider can also ask a namespace for an entry by a bound of its own, as in
+`where Path!(@app.Label): AppNamespace<Self>`. Wiring the path on the context does not meet that
+bound, so the tool states it as a `[CGP-E117]` leaf without a wiring `help`. The fix is an entry in
+the namespace.
+
 ## Resolving it
 
 Bind a provider at the path the component routes to: register it with
@@ -146,10 +151,13 @@ forgot a `#[default_impl]` or body entry". The `[CGP-E113]` `help` names the ent
   a help says to make that namespace inherit `DefaultNamespace`.
 - [`checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs):
   a provider whose own bound looks `@app.EmptyLabel.Nil` up in `DefaultNamespace`, below the
-  dispatch of a variant without fields, on a context that wires a near miss.
+  dispatch of a variant without fields: the `[CGP-E117]` leaf, which states the bound.
+- [`checks/unregistered-namespace-path/namespace_entry_required_by_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_entry_required_by_provider.rs):
+  four providers whose own bound asks a namespace for an entry, on contexts that wire the key
+  themselves, which does not meet the bound.
 - [`checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs):
   a provider whose own bound looks `@app.Label` up in `DefaultNamespace` for the table `Labels`,
-  which is not its context: the `[CGP-E114]` leaf.
+  which is not its context: the `[CGP-E117]` leaf.
 - [`checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs):
   a provider whose bound looks an ordinary type up in a namespace that has no entry for it: the
   `[CGP-E117]` leaf, which states the bound.
