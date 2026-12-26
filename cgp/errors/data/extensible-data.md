@@ -455,9 +455,16 @@ These fixtures pin the class, one group per shape:
   such variants, so that enum's call keeps its `[CGP-E003]`.
 - [`data/extensible-data/auto_dispatch_rejected_derive_same_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_same_name.rs):
   a call on `tiles::Shape`, which lacks the derive, beside a rejected derive on `shapes::Shape`; the
-  call's error is dropped too (`usability`).
+  derive's error and the call's `[CGP-E003]` both show.
+- [`data/extensible-data/auto_dispatch_rejected_derive_shared_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_shared_names.rs):
+  the same for generic enums, for enums in two functions, and for enums in two methods of a trait
+  impl.
+- [`data/extensible-data/rejected_derive_same_name_in_checks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/rejected_derive_same_name_in_checks.rs):
+  checks on both enums; the failure on the rejected one is dropped, and one that lacks a trait on
+  each stays whole.
 - [`data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs):
-  the same for two enums that one macro writes, whose variants share their place (`usability`).
+  a call on an enum without the derive beside a rejected one that the same macro writes; their
+  variants share a place, so the call's error is dropped too (`usability`).
 - [`data/extensible-data/rejected_derive_beside_other_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/rejected_derive_beside_other_cause.rs):
   a check that also lacks a field, whose `[CGP-E001]` stays with a help for the derive that failed
   (`usability`).

@@ -488,11 +488,10 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`,
   `tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
 - **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum that
-  never had the derive, when it shares its name with a rejected one, or when one macro writes both.
-  It shows once the derive's error is fixed. A failure with another cause stays whole, with a help
-  that asks for the derive that failed
-  (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_same_name.rs`,
-  `tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`,
+  never had the derive, when one macro writes it and a rejected one, or when the two share a name in
+  two blocks of one function. It shows once the derive's error is fixed. A failure with another
+  cause stays whole, with a help that asks for the derive that failed
+  (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`,
   `tests/ui/data/extensible-data/rejected_derive_beside_other_cause.rs`).
 - **A `[CGP-E080]` to a `[CGP-E082]` whose help is not the fix:** a raise bound on another type than
   the context counts as the context's. Calls of the raise and wrap traits by hand are worded as
