@@ -320,8 +320,9 @@ where a check
 - **Means:** each step requires a consumer trait again for a larger type, so nothing repeats, and
   the compiler stops at its recursion limit. A provider of `CanShow<T>` that requires
   `CanShow<Vec<T>>` is the plain case.
-- **From:** the same `E0275` as `CGP-E020`, when the walk reaches its depth limit without a repeat. The
-  same note and advice are dropped, since no limit ends a lookup that grows.
+- **From:** the same `E0275` as `CGP-E020`, when the walk meets requirements that hold the earlier
+  ones and only grow, without a repeat. The same note and advice are dropped, since no limit ends a
+  lookup that grows. A lookup that uses up a long list ends, so its error keeps the advice.
 - **Fix (in the `help`):**
   `` wire a provider in place of `<Provider>`, which provides `<Provider trait>` for `<Context>` by requiring `<Requirement>` on `<Type>`, a larger type at every step ``,
   or `` wire the component to a provider whose requirements do not grow with each step `` when the

@@ -259,18 +259,29 @@ Guards bound the descent. A **cycle guard** stops a branch when an obligation re
 ancestors. The others are for a *divergent* wiring, whose obligations grow without repeating
 (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`):
 
-- **The growth guard** stops at a requirement that has grown over three rounds, once the trait
-  solver gives up on it or it has gained more than `MAX_GROWTH` parts. A round is a return to the
-  same stage: the same trait on the same definition, whatever the arguments are.
+- **The growth guard** stops at a requirement that holds three earlier ones of its stage whole, once
+  the trait solver gives up on it or it has gained more than `MAX_GROWTH` parts. Two requirements
+  are of one stage when they have the same trait on the same definition, whatever the arguments are.
+  The guard also stops at any requirement of more than `MAX_SIZE` parts, whose label would fill the
+  memory.
 - **`MAX_DEPTH`** is the backstop. Do not lower the cap casually: one logical hop expands to
   several frames, so a deeply nested data type reaches its cause tens of frames down. Do not raise
   it casually either: the solver runs at every frame.
 
-**The growth guard needs both of its signs.** A chain that ends can grow on its way, as one that
-wraps its value at each step, and the solver answers for it. A list that shrinks can be too long
-for the solver, and still lead to a cause. Asking the solver costs little, because the walk has
-just asked it whether the requirement holds. Each further round would cost another search to the
-solver's limit, which takes more than a second for some lookups that grow in two branches.
+**A requirement holds an earlier one** when parts of it can be left out so that the earlier one
+remains, as `Vec<(u8, u8)>` holds `(u8, u8)`. In any endless row of types, one holds an earlier one
+(Kruskal's tree theorem), so a lookup without an end shows this sign. A chain that uses up a list
+does not, however much its other parts grow, since the list gets shorter. Its size alone would make
+it look endless: the walk would lose the cause at its end, or the report would say that it never
+resolves where rustc rightly asks for a higher recursion limit
+(`tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs`). The guard reads the last
+`GROWTH_WINDOW` requirements of the stage, because a lookup whose parts take turns holds only the
+one that is a whole turn back (`tests/ui/wiring/wiring-cycle/growing_lookup_that_swaps.rs`).
+
+**The sign is not enough alone.** A chain that wraps its value at each step and then ends holds the
+earlier requirements too, and the solver answers for it. Asking the solver costs little, because the
+walk has just asked it whether the requirement holds. Each further round would cost another search
+to the solver's limit, which takes more than a second for some lookups that grow in two branches.
 
 **The size of the type matters where a requirement beside the larger one fails.** The solver then
 finds that failure and does not give up. A type that holds itself twice at each step, as
@@ -346,8 +357,8 @@ component of `cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-wa
 - by which key the program would write an entry that is missing,
 - which associated type keeps an impl from applying, and what a provider needs whose header names
   the consumer trait,
-- which definition a type is an instance of, how large a requirement is, and whether the solver
-  gives up on it,
+- which definition a type is an instance of, how large a requirement is, whether it holds an
+  earlier one, and whether the solver gives up on it,
 - what a node reads as in the chain, and how a trait with its arguments reads.
 
 The context also sets the depth at which the walk gives up, and `RustcCx` takes `MAX_DEPTH` from

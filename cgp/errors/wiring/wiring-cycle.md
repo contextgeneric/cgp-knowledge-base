@@ -181,7 +181,8 @@ delegating a component's sole implementation to `UseContext` is always a cycle. 
 re-enters the context for the very type it provides, such as `DebugError` for `String`, needs a
 replacement that produces the value itself, and a lookup that grows needs a provider whose
 requirement stays at a fixed type. Raising `#![recursion_limit = "…"]` is the wrong fix, because
-neither shape terminates at any depth, so no limit is high enough.
+neither shape terminates at any depth, so no limit is high enough. It is the right fix only for a
+lookup that ends, such as one that takes a long list apart item by item.
 
 ## Backing fixtures
 
@@ -298,10 +299,16 @@ neither shape terminates at any depth, so no limit is high enough.
 - [`wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs):
   a lookup that grows in the type `CanShow` is required of, by a `Vec` and by an `Option` of it.
 - [`wiring/wiring-cycle/growing_lookup_that_doubles.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles.rs):
-  a provider of `CanShow<T>` that requires `CanShow<(T, T)>`; the `[CGP-E021]` names `CanShow<(u8,
-  u8)>`.
+  a provider of `CanShow<T>` that requires `CanShow<(T, T)>`; the `[CGP-E021]` names
+  `CanShow<(u8, u8)>`.
 - [`wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs):
   the same, whose provider also reads a missing field; the `[CGP-E001]` names the field.
+- [`wiring/wiring-cycle/growing_lookup_that_swaps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_swaps.rs):
+  a lookup in two branches that swaps the two parts of its type at every step, so that each
+  requirement holds the one from two steps before.
+- [`wiring/wiring-cycle/growing_lookup_that_ends.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs):
+  a lookup that grows while it uses up a list of sixty, and ends; rustc's `E0275` stays, with its
+  advice to raise the recursion limit, beside a warning that the tool causes (`usability`).
 - [`wiring/wiring-cycle/growing_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_provider.rs):
   a higher-order provider that requires a larger one of its own kind; the first larger type is the
   provider `Repeat<Repeat<()>>`.

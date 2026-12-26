@@ -359,6 +359,15 @@ reading of the compiler's state the tool does not have:
   so on, more than 80 causes, up to the depth cap. No fixture shows it.
 - **A cause of a third round:** where a lookup grows in two branches, a cause that only the third
   round or a later one of the second branch has is left out. It shows once the growth is fixed.
+- **A long lookup that ends, read as one that does not:** a lookup that uses up a list reaches the
+  depth cap after some sixty steps. When its last provider lacks a field, a `[CGP-E021]` says that
+  it never resolves, where rustc asks for a higher recursion limit. A list whose state doubles at
+  each step is cut by its size after about twenty steps, and rustc's error then stays without the
+  cause. No fixture shows either.
+- **A warning that the tool causes:** on a lookup that goes past the recursion limit, the output can
+  hold a warning on `recursion_depth_exceeding_limit` that rustc alone does not give. The tool's own
+  questions to the solver, on the steps of the lookup, go past the limit too
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs`).
 - **A requirement that the report leaves out:** for two providers that one macro writes, in one call
   or in two, a `[CGP-E036]` names the first alone. For `#[extend(HasErrorType<Error = String>)]` it
   leaves out the `String`. A provider written with `#[cgp_new_provider]` over `__Context__` gets a
@@ -482,11 +491,11 @@ reading of the compiler's state the tool does not have:
 - **A `[CGP-E072]` on an output that the chain leaves unnamed:** the header shows the name that the
   macro gives it, as `__Chain0Step0__`
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
-- **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum that
-  never had the derive, when one macro writes it and a rejected one, or when the two share a name in
-  two blocks of one function. It shows once the derive's error is fixed. A failure with another
-  cause stays whole, with a help that asks for the derive that failed
-  (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`,
+- **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum
+  that never had the derive, when one macro writes it and a rejected one, or when the two share a
+  name in two blocks of one function or in two `const _` items. It shows once the derive's error
+  is fixed. A failure with another cause stays whole, with a help that asks for the derive that
+  failed (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`,
   `tests/ui/data/extensible-data/rejected_derive_beside_other_cause.rs`).
 - **A `[CGP-E080]` to a `[CGP-E082]` whose help is not the fix:** a raise bound on another type than
   the context counts as the context's. Calls of the raise and wrap traits by hand are worded as
