@@ -384,22 +384,25 @@ reading of the compiler's state the tool does not have:
   between threads safely". The output never names `#[uses(Send)]`. Beside another requirement, a
   `[CGP-E036]` lists the trait, and the error stays
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_standard_traits.rs`).
-- **A requirement that the report writes wrongly:** a `[CGP-E036]` lists a requirement over every
-  lifetime beside another one, and leaves out its `for<'b>`. The help `#[uses(CanBorrow<'b>)]` then
-  names a lifetime that the provider does not declare. A trait that the component requires in two
-  places, such as a `where` clause and `#[extend]`, is named twice in the message and the help
-  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`,
-  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs`).
+- **A requirement that the report writes wrongly:** a `[CGP-E036]` writes the requirement
+  `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose declaration in `#[uses]` does not compile. For two traits
+  of one name, it lists the name twice, and nothing tells the two modules apart. The same holds for
+  two types of one name in the arguments of a trait
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
 - **Errors that follow from a missing import:** a provider that writes
   `<Self as HasErrorType>::Error` in a signature without the import gets the `[CGP-E036]` that names
   it, and two of rustc's errors beside it, on a type that is not well-formed and on a stricter impl.
   Both name `__Context__`, and the import clears all three
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`).
 - **An unmet bound on the context that is no provider's requirement:** the error on a requirement
-  over every lifetime, and one on a bound that a type in a signature needs, stay as rustc wrote
-  them, on the generated `__Context__`. So does one on a type that a provider writes, alone or
-  beside a `[CGP-E036]`. The bound of a type that stands in several places gives an error for each
+  over every lifetime, also beside a `[CGP-E036]` that lists it, and one on a bound that a type in a
+  signature needs, stay as rustc wrote them, on the generated `__Context__`. So does one on a type
+  that a provider writes, alone or beside a `[CGP-E036]`. The bound of a type that stands in several
+  places gives an error for each
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`,
   `tests/ui/lowering/undeclared-dependency/unmet_bound_on_generated_context.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`,

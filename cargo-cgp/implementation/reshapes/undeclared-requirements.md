@@ -75,12 +75,20 @@ provider or function, whose generated context has the same name
 
 **The report lists the requirements in the order of the provider trait.** The bounds of the
 component's `where` clause come first there, then its supertraits, the bounds of `#[extend]`, and
-those of `#[use_type]`. Two flaws in the list are known. A trait that the component requires in two
-places is listed twice
-(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs`). A requirement over
-every lifetime is listed beside the others without its `for<'b>`, so the help names a lifetime that
-the provider does not declare
-(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`).
+those of `#[use_type]`. A trait that the component requires in two places is listed once
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs`).
+
+**Each requirement is written as its declaration has to be.** The compiler's trimmed printing leaves
+out the lifetime of a reference and of a trait object, and it writes a bound without its `for<'b>`.
+`#[uses(TagFor<&K>)]` and `#[uses(CanBorrow<'b>)]` do not compile, so the reader adds each lifetime
+that has a name
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs`,
+`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`). Two
+flaws in the text are known. A requirement for a callable context has the compiler's form,
+`Fn<(&u8,)>`, which `#[uses]` does not take
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`). Two traits of
+one name are both listed, without the modules that tell them apart
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
 
 **The two abstract-type paths meet.** A bare `Error` in a provider of a component that imports it is
 an `E0425` from name resolution, before anything can say which trait declares it. The emitter

@@ -307,14 +307,15 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
 - **A context that the provider names itself:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps its `E0277` and an unimported `Self::Error` its `E0220`, since the
   tool looks for the generated `__Context__`.
-- **A requirement over every lifetime:** a `[CGP-E036]` on another requirement of the component
-  lists `for<'b> CanBorrow<'b>` too, as `CanBorrow<'b>`. Its `#[uses(CanBorrow<'b>)]` names a
-  lifetime that the provider does not declare, where `#[uses(for<'b> CanBorrow<'b>)]` compiles.
-  rustc's `E0277` on that requirement stays beside it.
+- **A requirement over every lifetime:** the tool does not take rustc's `E0277` on
+  `for<'b> __Context__: CanBorrow<'b>`. Beside another requirement, the `[CGP-E036]` lists
+  `for<'b> CanBorrow<'b>` too, and that error stays.
 - **A requirement for a trait with its own message:** rustc words an unmet `Send`, `Iterator`, or
   `Display` without the bound, so the tool does not take the error for the component's requirement.
-- **A requirement written twice:** a component that names `HasName` in its `where` clause and in
-  `#[extend]` gets a `[CGP-E036]` that lists it twice.
+- **A requirement for a callable context:** the `[CGP-E036]` writes `Fn(&u8) -> u8` as
+  `Fn<(&u8,)>`, the compiler's form, which `#[uses]` does not take.
+- **Two requirements that read alike:** for two traits of one name in different modules, or two
+  types of one name in the arguments, the `[CGP-E036]` writes the same text twice.
 - **An abstract type in a type of a `#[cgp_module]`:** `Self::Error` in a struct keeps an `E0223`,
   and in a type alias an `E0433`. The macro lowers these types without the context, so `Self` is
   none there. Nothing says to import the type on the module and to write it as the bare `Error`.
@@ -613,7 +614,7 @@ These fixtures pin the class, one group per shape:
   an abstract type that a `[CGP-E035]` reports.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_order.rs):
   requirements in a `where` clause, as a supertrait, and in `#[extend]`, listed in that order; one
-  that a component writes in all three places is listed three times (`usability`).
+  that a component writes in all three places is listed once.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_explicit_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_explicit_context.rs):
   a provider in the explicit-context form, whose `E0277` on `Context` stays (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_plain_provider.rs):
@@ -656,8 +657,19 @@ These fixtures pin the class, one group per shape:
   a requirement with a lifetime, written as the provider names it; one over every lifetime keeps
   `rustc`'s `E0277` (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs):
-  a requirement over every lifetime beside another one; the `[CGP-E036]` lists both, and leaves out
-  the `for<'b>` (`usability`).
+  a requirement over every lifetime beside another one; the `[CGP-E036]` lists both, and `rustc`'s
+  `E0277` on the first stays (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs):
+  the same over a reference and over two lifetimes, and for one that the component writes twice;
+  `[CGP-E036]`, beside the `E0277`s (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs):
+  requirements over references, trait objects, and functions; the `[CGP-E036]` writes each lifetime
+  that has a name.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs):
+  two traits and two types of one name; the `[CGP-E036]` lists all four, without their modules
+  (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs):
+  a requirement for `Fn(&u8) -> u8`, which the `[CGP-E036]` writes as `Fn<(&u8,)>` (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs):
   a provider that writes `<Self as HasErrorType>::Error` without the import; two of `rustc`'s errors
   with the same cause stay beside the `[CGP-E036]` (`usability`).

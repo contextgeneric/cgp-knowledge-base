@@ -516,14 +516,15 @@ where a check
   there, checked with the solver in the impl's environment. It is reported once per provider,
   without rustc's note that the error originates in the macro. An abstract type the provider also
   uses unimported is [`CGP-E035`](#cgp-e035-abstract-type-used-but-not-imported) instead. A
-  requirement naming the context writes it as `Self`.
+  requirement naming the context writes it as `Self`, and one with a lifetime keeps the lifetime, as
+  in `for<'a> CanBorrow<'a>` and `TagFor<&'a K>`. One that the component writes twice is listed
+  once.
 - **Left as rustc wrote it:** the requirement of a provider that names its own context
   (`impl<Context> … for Context`), one over every lifetime (`for<'a> CanBorrow<'a>`), one for a
   trait whose error has a message of its own, such as `Send` or `Iterator`, and an error
   of the provider on any other bound of the context, which the declaration does not satisfy.
-- **Limit:** beside another requirement, the report lists one over every lifetime too, without its
-  `for<'a>`, so the `help` names a lifetime that the provider does not declare. A trait that the
-  component requires in two places is named twice.
+- **Limit:** the report writes a requirement such as `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose
+  declaration does not compile. Two required traits of one name are listed without their modules.
 - **Dropped:** each later `E0277` in the same impl that the declaration satisfies too, also one in a
   method's body, or on a supertrait of `<Trait>`. Two providers that one macro writes count as the
   same impl, in one call or in two, since they stand at one place in the macro.
