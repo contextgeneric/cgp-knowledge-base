@@ -147,8 +147,10 @@ Resugaring reverses it to `Symbol!("height")`, and in a message the tool constru
 is usually unwrapped further into prose (`` missing field `height` on `Rectangle` ``), since a
 root-cause lead reads better naming the field than the tag type.
 
-The match must be exact in three ways, and the type stays raw when any of them fails:
+The match must be exact in these ways, and the type stays raw when any of them fails:
 
+- **The name `Symbol` stands alone,** which only the text pass has to check. A program's own type
+  such as `MySymbol<0, Nil>` is no string.
 - **The declared length equals the decoded string's byte length,** because `Symbol!` writes
   `str::len()` and not a count of characters.
 - **The list is `Chars` all the way down to `Nil`,** with nothing else in it.
@@ -192,6 +194,9 @@ caller chooses between two forms,** through `resugar_path`'s `wrap` parameter:
   where it reads as a path that the sentence names.
 - **The macro form `Path!(@ItemEncoderComponent.Vec<u8>)`** in a message the tool only *cleaned up*,
   where a raw type is shown back as source.
+
+The name `PathCons` has to stand alone too, so a program's own `MyPathCons<u8, Nil>` stays as it is
+(`tests/ui/checks/check-trait-failure/field-types/field_type_named_like_an_encoding.rs`).
 
 Each segment is rendered by the rule by which `Path!` reads it, so the result parses back to the
 same path. `Path!` turns a lowercase, non-primitive identifier into a `Symbol` and keeps every other
