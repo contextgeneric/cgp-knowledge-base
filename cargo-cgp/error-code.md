@@ -311,14 +311,13 @@ where a check
 ### `CGP-E021`: wiring that grows without end
 
 - **Message:**
-  `` [CGP-E021] the wiring for the consumer trait `<Consumer>` on context `<Context>` never resolves, because each step requires it for a larger type (`<Larger>`, …) ``,
+  `` [CGP-E021] the wiring for the consumer trait `<Consumer>` on context `<Context>` never resolves, because the lookup grows at every step (`<Larger>`, …) ``,
   naming the first larger requirement (`` `CanShow<Vec<u32>>` ``) or, when the lookup grows in the
-  type the trait is required of, the first larger type (`` `Vec<u32>` ``). When the checked entry is
-  not the one that grows, it can name
-  [another step](issues/usability.md#errors-needing-new-classes-or-walks) instead.
-- **Means:** each step requires the consumer trait again for a larger type, so nothing repeats, and the
-  compiler stops at its recursion limit. A provider of `CanShow<T>` that requires `CanShow<Vec<T>>` is
-  the plain case.
+  type the trait is required of, the first larger type (`` `Vec<u32>` ``). The lookup that grows can
+  be that of another component, which the checked one leads to.
+- **Means:** each step requires a consumer trait again for a larger type, so nothing repeats, and
+  the compiler stops at its recursion limit. A provider of `CanShow<T>` that requires
+  `CanShow<Vec<T>>` is the plain case.
 - **From:** the same `E0275` as `CGP-E020`, when the walk reaches its depth limit without a repeat. The
   same note and advice are dropped, since no limit ends a lookup that grows.
 - **Fix (in the `help`):**

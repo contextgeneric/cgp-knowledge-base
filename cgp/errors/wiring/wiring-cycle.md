@@ -124,14 +124,17 @@ where the walk met it, which is not always the entry to change: the same fixture
 
 The growing `CanShow<Vec<T>>` lookup has its own code. The walk reaches its depth cap without
 meeting a repeat, so the headline is `[CGP-E021]` and reads
-``… never resolves, because each step requires it for a larger type (`CanShow<Vec<u32>>`, …)``,
-naming the first larger requirement, and the `help:` names `ShowNested` as the provider whose
-requirement grows. The tool drops the recursion-limit advice here too, since no limit ends a lookup
-that grows. A lookup can also grow in the type the consumer trait is required of: a provider of
-`CanShow` that requires `Vec<Self>: CanShow`, wired for `u32` and every `Vec<T>`, asks for
-`Vec<u32>`, then `Vec<Vec<u32>>`. The walk follows each `Vec<…>` as a context, since it carries
-wiring, so the same `[CGP-E021]` names the first larger type, `` (`Vec<u32>`, …) ``, and the `help:`
-names the provider that requires `CanShow` of it
+``… never resolves, because the lookup grows at every step (`CanShow<Vec<u32>>`, …)``, naming the
+first larger requirement, and the `help:` names `ShowNested` as the provider whose requirement
+grows. The tool drops the recursion-limit advice here too, since no limit ends a lookup that grows.
+The checked component need not be the one that grows. The headline then keeps the checked trait, and
+the larger requirement and the `help:` are those of the lookup below it
+([`growing_lookup_below_another_component`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs)).
+A lookup can also grow in the type the consumer trait is required of: a provider of `CanShow` that
+requires `Vec<Self>: CanShow`, wired for `u32` and every `Vec<T>`, asks for `Vec<u32>`, then
+`Vec<Vec<u32>>`. The walk follows each `Vec<…>` as a context, since it carries wiring, so the same
+`[CGP-E021]` names the first larger type, `` (`Vec<u32>`, …) ``, and the `help:` names the provider
+that requires `CanShow` of it
 ([`divergent_self_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs)).
 
 The `[CGP-E021]` block can name the wrong step when the checked entry is not the one whose lookup
@@ -253,10 +256,22 @@ neither shape terminates at any depth, so no limit is high enough.
   a lookup that grows in the type `CanShow` is required of (`Vec<u32>`, then `Vec<Vec<u32>>`),
   rewritten to `[CGP-E021]` naming the first larger type, with a `help:` naming `ShowWrapped`.
 - [`wiring/wiring-cycle/growing_lookup_below_another_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs):
-  the growing `CanShow<Vec<T>>` lookup required by another component's provider, whose `[CGP-E021]`
-  names that provider as the larger type.
+  the growing `CanShow<Vec<T>>` lookup required by another component's provider; the `help:` names
+  `ShowNested`, whose requirement grows.
 - [`wiring/wiring-cycle/growing_lookup_from_another_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs):
-  a growing lookup that the provider of another type requires, whose `help:` names that provider.
+  a growing lookup that the provider of another type requires; the `help:` names the provider whose
+  requirement grows, and not the one that leads to it.
+- [`wiring/wiring-cycle/growing_lookup_of_one_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_of_one_provider.rs):
+  the same where one provider serves both types; the `help:` names it by its requirement for the
+  first type.
+- [`wiring/wiring-cycle/growing_lookup_of_two_components.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_of_two_components.rs):
+  a lookup that grows through two components below a third; the `help:` names the provider that
+  requires the larger type.
+- [`wiring/wiring-cycle/growing_lookup_along_a_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_along_a_path.rs):
+  the growing lookup on a context that wires its components by the paths of a namespace.
+- [`wiring/wiring-cycle/growing_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_provider.rs):
+  a higher-order provider that requires a larger one of its own kind; the first larger type is the
+  provider `Repeat<Repeat<()>>`.
 - [`wiring/wiring-cycle/glob_reexported_provider_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_cycle.rs):
   a provider reached through glob re-exports of private modules, named in a cycle's help.
 - [`wiring/wiring-cycle/glob_reexported_provider_name_shared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs):

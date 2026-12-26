@@ -258,12 +258,17 @@ whose walk is not cut keeps rustc's wording. These points are worth attention:
   `for<'a> View<'a>: CanGreet`, the obligation that closes it lacks the `for<'a>`, so the guard cuts
   one step later. That step is the context's routing, and no provider is named
   (`tests/ui/wiring/wiring-cycle/every_lifetime_context_cycle.rs`).
-- A growing lookup is named by the first obligation that a later one repeats for the same trait with
-  other types, which need not be the one that grows. Below another component, it is the provider
-  trait of the context and then of its provider, so the provider is named as the larger type
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs`). From another type of
-  the same component, the step above the growing one is named
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs`).
+- A growing lookup is named inside its loop. The end of the path to the cut goes through the same
+  traits and providers round after round, and `repeating_tail` finds where that part starts. The
+  first obligation there that a later one repeats with other types is the one that grows. A
+  component or a type that only leads to the loop is therefore not named
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs`,
+  `tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs`).
+- A provider trait is met on the context, on a redirect, and then on the provider. That is the
+  routing of one lookup, and no growth.
+- The steps are told apart by their provider and not by its impl. A provider with an impl for the
+  type that leads to the loop therefore counts from that type
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_of_one_provider.rs`).
 
 The guards also decide what may be cached: a subtree they cut is never stored, as
 [Cached dependency resolution](../cached-dependency-resolution.md) explains.

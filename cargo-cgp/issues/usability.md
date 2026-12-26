@@ -412,13 +412,6 @@ reading of the compiler's state the tool does not have:
   provider whose requirement closes the loop (`EvalAdd`), while the fix is a wrapper provider for
   the dispatcher's own entry, which the walk cannot infer
   (`tests/ui/wiring/wiring-cycle/dispatcher_cycle.rs`).
-- **A growing lookup reached from elsewhere:** the walk names the first obligation that a later one
-  repeats with other types, which is not always the one that grows. When the checked component only
-  requires the growing one, `[CGP-E021]` names the component's provider as the larger type, and its
-  help names no provider
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs`). When the check is for
-  another type of the same component, the help says to replace that type's provider, which is sound
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs`).
 - **Two fields of the wrong type in one provider:** the walk takes one associated type of another
   type from each impl, a field before any other. The first field is reported alone, and the other
   mistake shows in the next run
