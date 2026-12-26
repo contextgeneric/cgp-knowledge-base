@@ -167,9 +167,8 @@ carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are def
   `E0308` in the impl that names the generated `__Context__`, while any other `E0308` there stays. A
   requirement of the impl that fails on its own, such as a field the context lacks, is a second
   mistake, so it is reported beside the `[CGP-E032]` as the error the program gives once the header
-  is fixed: `[CGP-E001]` for a missing field, `[CGP-E004]` for a field of the wrong type. For a
-  provider with arguments, such as `GreetWith<u32>`, the downstream report stays too, since the tool
-  compares the provider's name alone.
+  is fixed: `[CGP-E001]` for a missing field, `[CGP-E004]` for a field of the wrong type. An
+  impl for `GreetWith<u8>` does not explain the failure of `GreetWith<u16>`, which stays.
 - **`[CGP-E033]`** for a trait that is not a component:
   `` `#[cgp_impl]` can only implement a CGP component's provider trait, but `Greet` is not a CGP component ``,
   with a `help` to make `Greet` a component, as in `#[cgp_component(GreetProvider)]`, and implement
@@ -303,8 +302,14 @@ These fixtures pin the class, one group per shape:
   `[CGP-E037]`, with the `E0107` left for a wrong count and for a header that names its context
   (`usability`).
 - [`lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs):
-  a consumer trait in the header of a provider with a parameter, wired and called; the call keeps a
-  `[CGP-E001]` beside the `[CGP-E032]` (`usability`).
+  a consumer trait in the header of a provider with a parameter, wired and called; one
+  `[CGP-E032]`.
+- [`lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_instances.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_instances.rs):
+  the same for a provider with a lifetime and two types, also inside another provider; one
+  `[CGP-E032]`.
+- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs):
+  the same beside a check of another instance, and of a provider of the same name in another module;
+  each check keeps a `[CGP-E001]`.
 
 ## Related
 

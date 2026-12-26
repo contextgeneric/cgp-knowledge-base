@@ -40,11 +40,18 @@ stays (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_b
 The stage is the first that claims a diagnostic, so it also drops an error in that impl that a later
 stage would reword, such as the `E0308` of a wrong `.wrap_error()`
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`). A
-downstream check re-report is dropped when its leaf is the offending provider. The leaf is compared
-by the provider's name, so a report on a provider with arguments stays
-(`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`). A requirement
-of that impl that fails on its own resolves to its own cause and stays ([the
+requirement of that impl that fails on its own resolves to its own cause and stays ([the
 walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
+
+**A failure is dropped when the impl with the report is why the type is no provider.** The leaf of
+such a type holds the place of its impl whose header names the consumer trait. The compiler finds
+that impl for the failing type itself. An impl for `GreetWith<T>` therefore explains a failure of
+`GreetWith<u8>`
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl_instances.rs`), and
+one for `GreetWith<u16>` does not
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs`).
+The stage looks for the mistakes in the collect pass, since a check can stand before the `E0107` in
+the analysis's queue.
 
 **The reshape is deliberately specific to `#[cgp_impl]`.** Without the reserved `__Context__`,
 `impl<Ctx> SomeConsumer<Ctx> for ConcreteType` from `#[cgp_provider]` cannot be told from a
@@ -68,18 +75,23 @@ A provider trait has `IsProviderFor` as a supertrait, and `#[cgp_provider]` writ
 hand-written provider-trait impl lacks it, so the compiler rejects the impl with an `E0277` at its
 `Self` and lists every unrelated implementor. The decision confirms the caret is the `Self` of a
 local impl of a CGP provider trait the user named, on a struct, enum, or union with no
-`IsProviderFor` impl for that marker. It words `[CGP-E039]`, and a failing check of a context wiring
-the provider is dropped as the same mistake. Before the analysis's queue is transformed, a collect
-pass records every such provider, so the check is dropped whether it arrives before or after the
+`IsProviderFor` impl for that marker. It words `[CGP-E039]`, and a failing check that the
+macro would prevent is dropped as the same mistake. Before the analysis's queue is transformed, a
+collect pass records every such impl, so the check is dropped whether it arrives before or after the
 impl's error (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs`,
-`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`). Two such
-checks stay: one that names another provider
-(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_wrong_provider.rs`),
-and one whose entry has [a mistake of its own](check-tables.md)
-(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`). A check
-of a provider with arguments stays as well, since the message is compared by the provider's name
-alone
-(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs`).
+`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`).
+
+**The compiler's error on the impl says which bound is missing.** For an impl with parameters it is
+`ShowAs<T>: IsProviderFor<ShowerComponent, C, T>`. A check is a consequence when its own bound is an
+instance of that text, with one text for each parameter of the impl
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_instances.rs`). A check
+of the same provider for another component, another context, or other arguments than the impl has
+fails with the macro too, so it stays
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_near_failures.rs`).
+So does a check whose entry has [a mistake of its own](check-tables.md)
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`). The
+comparison goes into the arguments of a type, a tuple, and a reference. For a parameter in another
+place, such as an array, the check stays beside the report.
 
 ## Tests
 
@@ -93,6 +105,8 @@ The fixtures cited here are under
   the classes, end to end.
 - [`cargo-cgp-rustc-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse/tests):
   what the compiler answers about the impls of a program that it rejects.
+- [`cargo-cgp-rustc-misdirected-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls/tests):
+  the impl with a wrong header that a type has.
 - [`cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs):
   which resolved failures only restate a `#[cgp_impl]` mistake.
 
@@ -102,5 +116,7 @@ The fixtures cited here are under
   the classes, their wording, their codes, the decisions, and the stages.
 - [`cargo-cgp-rustc-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse):
   the readers that answer the decisions' facts.
+- [`cargo-cgp-rustc-misdirected-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls):
+  the reader that finds the impl with a wrong header, and what it needs.
 - [`cargo-cgp-rustc-resolver/src/resolve.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/resolve.rs):
   `restates_cgp_impl_misuse`, which drops a check re-report of a mistake.

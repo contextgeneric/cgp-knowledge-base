@@ -157,9 +157,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **A key whose only parameter is a lifetime:** the header derives the key without the lifetime, and
   rustc's `E0726` suggests `impl Reader<'_><'a>`. Nothing says that the attribute should name the
   key (`tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`).
-- **A generic provider whose header names the consumer trait:** a call that fails for that alone
-  stays beside the `[CGP-E032]`, since the tool compares the provider's name without its arguments
-  (`tests/ui/lowering/wrong-component-half/consumer_trait_in_generic_provider_impl.rs`).
 - **A misused `#[cgp_impl]` that names its context, or that a macro writes:** the decisions on
   `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]` know the impl by the context parameter that the macro
   inserts. A header such as `impl<Context> CanGreet for Context` lacks it, so rustc's errors on the
@@ -178,10 +175,10 @@ These errors keep the compiler's output because nothing in the tool starts from 
   text rewrite
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs`), and so
   does a provider that is a tuple, a primitive, or an alias
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). For a
-  provider with arguments, the impl is `[CGP-E039]`, and a failing check of it stays beside the
-  report
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_generic_provider.rs`).
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). A
+  check of such a provider for arguments that its impl does not take gets the text rewrite too, with
+  the list
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_near_failures.rs`).
 - **A data operation's tag with a computed index:** the data-call anchor reads a const argument only
   when it is a literal, bare or in braces, since evaluating a constant from inside the emitter could
   report into the diagnostic it is rewriting. A `build_field` set twice through `Index<{ 0 + 1 }>`

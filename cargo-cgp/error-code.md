@@ -434,9 +434,10 @@ where a check
   generates an inside-out impl and a `<Consumer>Component` marker that does not exist, so one mistake
   yields a burst of errors (`E0425`, `E0107`, `E0186`, `E0207`) and a downstream check failure.
 - **From:** the `E0107` on the header, since the macro inserts the context as a leading generic. The
-  sibling errors and the downstream re-report are dropped. A requirement of the impl that fails on its
-  own, such as a field the context lacks, is a separate mistake and stays beside this error, as
-  `[CGP-E001]` or `[CGP-E004]`.
+  sibling errors and the downstream re-report are dropped. One on another instance of a generic
+  provider than the impl is for stays. A requirement of the impl that fails on its own, such as a
+  field the context lacks, is a separate mistake and stays beside this error, as `[CGP-E001]` or
+  `[CGP-E004]`.
 - **Left as rustc wrote it:** a header that names its context, as
   `impl<Context> CanGreet for Context` does, one that a `macro_rules!` macro writes, and one for a
   provider that is an alias or is not declared.
@@ -579,7 +580,7 @@ where a check
   and only `#[cgp_provider]` or `#[cgp_impl]` writes the provider's impl of it.
 - **From:** an `E0277` naming `IsProviderFor` on the `Self` of the impl. rustc's implementor list is
   dropped, and so is a later `E0277` on the same bound, such as the failing check of a context
-  wiring it, unless the provider takes arguments.
+  wiring it. One for another component, another context, or other arguments than the impl's stays.
 - **Fix (in the `help`):**
   `` add `#[cgp_provider]` to the impl of `<Trait>`, or write the provider with `#[cgp_impl]` ``.
 - **Class:** [provider impl without the macro](../cgp/errors/lowering/provider-impl-without-macro.md).
