@@ -822,11 +822,12 @@ where a check
   open. The type is an associated type of the module's trait there, and a value of it, such as the
   field of an open struct, has the hidden type behind it.
 - **From:** an `E0308` whose two types are equal apart from such an associated type and its hidden
-  item, both on the definition's own context. Any other mismatch keeps rustc's error.
+  item, both on one type parameter of the definition. Any other mismatch keeps rustc's error.
 - **Fix (in the `help`):**
   `` open it in the definition's `#[use_type]`, as `#[use_type(<Trait>.{open <Type>})]` ``.
   Arguments that the program cannot write, such as an erased lifetime, read `…`. A second type of
-  one name is renamed, as `open Tagged<u32> as Tagged2`.
+  one name is renamed, as `open Tagged<u32> as Tagged2`. For a type parameter other than the
+  definition's context, the import ends with `in <Param>`.
 - **Class:** [module type parameter mismatch](../cgp/errors/lowering/module-type-parameters.md).
 
 ### `CGP-E074`: module type without its context
@@ -839,8 +840,9 @@ where a check
 - **Note:** in a definition of CGP's, for a name inside the call of another macro in the body,
   `` CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `<macro>!` ``.
 - **Fix (in the `help`):** `` write the context after the type's name, as `<Type>::<App>` ``, with a
-  `_` for each other parameter of the type. The context is the one that the signature around the
-  name gives, or `Self` in a definition. Where it is not known, the `help` has `…` in its place.
+  `_` for each other parameter of the type, and the name as the body writes it. The context is the
+  one that the signature around the name gives, or `Self` in a definition. Where it is not known,
+  the `help` has `…` in its place.
 - **Class:** [module type parameter mismatch](../cgp/errors/lowering/module-type-parameters.md).
 
 ### `CGP-E080`: `?` on a foreign error

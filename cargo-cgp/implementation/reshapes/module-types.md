@@ -28,14 +28,15 @@ type is reported when one text has its associated type where the other has its h
 `tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`). These
 conditions bound the class:
 
-- **The context of a definition:** the associated type has to be on the type parameter that is the
-  context of the definition around the caret. It is `__Context__`, or the one that the header of a
+- **A context of the definition:** the associated type has to be on a type parameter of the
+  definition around the caret. Its own context is `__Context__`, or the one that the header of a
   `#[cgp_impl]` names itself
-  (`tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs`). A
-  function that no macro of CGP wrote has no `#[use_type]` to change. A provider for a concrete
-  context has no such parameter, and one that its component takes is not the context
-  (`tests/ui/pass-through/cgp_module_type_on_component_parameter.rs`).
-- **One context:** the hidden item's arguments have to name that context, and no associated type of
+  (`tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs`). On any
+  other parameter, as an argument of the component, the import needs an `in`, which the `help`
+  writes
+  (`tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_component_parameter.rs`). A
+  function that no macro of CGP wrote has no `#[use_type]` to change.
+- **One context:** the hidden item's arguments have to name the same one, and no associated type of
   another. A value of another context is a mismatch that opening does not end
   (`tests/ui/pass-through/cgp_module_type_of_another_context.rs`). A hidden item over concrete types
   alone names none, and [the list of issues](../../issues/usability.md) has that case.
@@ -53,15 +54,18 @@ name is renamed, as `open Tagged<u32> as Tagged2`
 
 The stage takes an `E0284` whose label names the parameter `Context` of a type alias, or no
 parameter at all, as rustc words it for a name in a macro's text. The decision finds the path at the
-caret in the HIR, and confirms that it names the alias of a module's type. When a macro of the
-program takes the name as an argument, the caret is on the path in the macro's text, so the place of
-the path counts beside that of the name.
+caret in the HIR, and confirms that it names the alias of a module's type. The caret is on the name
+alone or on a whole path, as `super::Slot`. When a macro of the program takes the name as an
+argument, it is on the path in the macro's text. So the place of the path counts beside that of the
+name.
 
-The context for the `help` comes from the source around the path. It is the argument that the
-signature of the function, the type of a constant, or the header of the impl, its trait included,
-gives an alias of the module
-(`tests/ui/lowering/module-type-parameters/cgp_module_type_without_context.rs`). The header
-of a definition that opens the type has it, as `Self` or as the context that an `in` names. A
+The `help` writes the context after the path as the body has it, so that it is in scope there, while
+the header names the type itself
+(`tests/ui/lowering/module-type-parameters/cgp_module_type_under_written_paths_without_context.rs`).
+The context comes from the source around the path. It is the argument that the signature of the
+function, the type of a constant, or the header of the impl, its trait included, gives an alias of
+the module (`tests/ui/lowering/module-type-parameters/cgp_module_type_without_context.rs`). The
+header of a definition that opens the type has it, as `Self` or as the context that an `in` names. A
 definition whose header has none is on `Self`. Where a plain function gives none, or more than one,
 the `help` leaves a gap for the context.
 

@@ -247,8 +247,9 @@ Match the type's body, or the import, to the parameters the macro generates:
 - **Type that is not open:** add the type to the open import, as
   `HasShapeTypes.{open Shape, open Label}`, or turn its plain import into an open one. An attribute
   takes each name once, so rename a second type of one name, as
-  `Tags.{open Tagged<u8>, open Tagged<u32> as Tagged2}`. Ignore rustc's constraint on the hidden
-  type.
+  `Tags.{open Tagged<u8>, open Tagged<u32> as Tagged2}`. For a type of another parameter than the
+  context, add an `in`, as `HasShapeTypes.{open Label} in Item`. Ignore rustc's constraint on the
+  hidden type.
 - **Missing context:** write the context after the type's name, as `Amount::<App> { .. }` and
   `Balance::<App>::Held(..)`. In the call of another macro, inside a body that `#[use_type]` or
   `#[cgp_module]` rewrites, the context is `Self`, as `Slot::<Self>::Inside`. Naming the type
@@ -290,6 +291,9 @@ Match the type's body, or the import, to the parameters the macro generates:
 - [`lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs):
   a `#[cgp_impl]` that names its context, with a field of a type that is not open; the snapshots pin
   `E0308` (`[CGP-E073]`, `acceptable`).
+- [`lowering/module-type-parameters/cgp_module_type_not_open_on_component_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_component_parameter.rs):
+  a provider for a concrete context, with such a field of a type on an argument of its component;
+  the snapshots pin `E0308` (`[CGP-E073]`, `acceptable`).
 - [`lowering/module-type-parameters/cgp_module_types_of_one_name_not_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_types_of_one_name_not_open.rs):
   a call that takes `Tagged<u8>` and `Tagged<u32>` in one value, neither of them open; the snapshots
   pin one `E0308` on both (`[CGP-E073]`, `acceptable`).
@@ -299,6 +303,9 @@ Match the type's body, or the import, to the parameters the macro generates:
 - [`lowering/module-type-parameters/cgp_module_type_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_without_context.rs):
   plain code that names a struct and an enum of a module without a context, in expressions and in a
   pattern; the snapshots pin an `E0284` for each (`[CGP-E074]`, `acceptable`).
+- [`lowering/module-type-parameters/cgp_module_type_under_written_paths_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_under_written_paths_without_context.rs):
+  plain code that names a type by a renaming import and by a path; the snapshots pin an `E0284` for
+  each (`[CGP-E074]`, `acceptable`).
 - [`lowering/module-type-parameters/cgp_module_open_type_in_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_type_in_macro_call.rs):
   open types named inside `matches!` and `vec!`, in a `#[cgp_fn]` and a `#[cgp_impl]`; the snapshots
   pin an `E0284` for each (`[CGP-E074]`, `acceptable`).
