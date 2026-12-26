@@ -152,10 +152,11 @@ different items then arrive in a different order on each run. The rust-stderr pa
 the variable replaces the ambient value.
 
 **The snapshots are blessed with `CARGO_INCREMENTAL=0`, which only CI sets, not the harness.** In an
-incremental compilation, cargo's default, rustc lays out the labels of three fixtures differently,
+incremental compilation, cargo's default, rustc lays out the labels of a few fixtures differently,
 `tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs` among them. Such a
-compilation also marks each place in a body with its item, which a reader that compares places has
-to allow for ([the log fields](../reshapes/body-mistakes.md)).
+compilation also marks each place with the item around it. A reader that compares places has to
+leave that mark out, as those of [the log fields](../reshapes/body-mistakes.md) and of [the headers
+of providers](../reshapes/wiring-names.md) do. CI therefore runs their fixtures incrementally too.
 
 ## Parallel runs
 
