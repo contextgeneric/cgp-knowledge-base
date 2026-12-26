@@ -22,8 +22,8 @@ error has to be in a host's impl, and what the table's third column gives has to
 A host's impl is one that [`is_cgp_definition_impl`](undeclared-traits.md) recognizes, a
 `#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl therefore keeps
 rustc's error (`tests/ui/pass-through/raw_provider_question_mark_on_foreign_error.rs`,
-`tests/ui/pass-through/raw_provider_untyped_raise.rs`). A host is known by the macro's name in the
-source, so a body under a renamed import keeps it too
+`tests/ui/pass-through/raw_provider_untyped_raise.rs`). A host is known by the macro's definition,
+so a body under a renamed import gets the same reports
 (`tests/ui/uncataloged/handle-error-bodies/handle_error_under_renamed_macro.rs`). A stage cannot
 tell which companion attribute rewrote an impl, so the helps are worded to hold whether or not the
 body carries the attribute. The `[CGP-E080]` help names `.raise_error()?` as a magic method of

@@ -15,11 +15,11 @@ composite's steps.
 `#[cgp_impl]`, or `#[cgp_module]` lowered, over a bare type-parameter context. It walks up from the
 call's body owner, since an impl's item span does not reliably cover the call. The macro is read
 from the impl's spans, since the explicit-context form of `#[cgp_impl]` declares no reserved
-`__Context__`. The macro is known by the name in its call, so a macro imported under another name is
-not recognized (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`).
+`__Context__`. The macro is known by its definition, so an import under another name changes nothing
+(`tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`).
 The decision also confirms that the call is on that context, names a function of a CGP consumer or
-blanket trait, and that no bound of the impl names the trait yet. A bound on another type counts
-too, so `where Friend: CanGreet` hides an undeclared `CanGreet` on the context
+blanket trait, and that no bound of the impl on the context names the trait yet. A bound on another
+type, as `where Friend: CanGreet`, declares nothing for the context
 (`tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`). A
 hand-written impl, with or without `#[cgp_provider]`, takes neither `#[uses]` nor `#[use_provider]`,
 so it keeps rustc's error
@@ -29,6 +29,12 @@ so it keeps rustc's error
   the receiver's type, since `#[uses]` cannot bound it. A receiver without such a type is left in a
   `#[cgp_impl]` and taken for the context in a `#[cgp_fn]`
   (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_fn.rs`).
+- **A function that is passed on as a value** counts as a call without arguments, as
+  `Self::raise_error` in `.map_err(Self::raise_error)`. The trait's parameters then stay named
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`). The same holds
+  for an inner provider's. A constant, as `Self::LIMIT`, keeps rustc's error, since the search for
+  the trait looks for functions alone
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
 - **When several traits share the method,** the one whose definition the diagnostic's notes touch is
   taken. Without such a note, a consumer trait comes first.
 - **When several calls share the caret,** as a macro can write them, the last one decides

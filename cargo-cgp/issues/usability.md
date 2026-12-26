@@ -224,12 +224,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
   stays, with its help that writes the bound into the `#[use_builder]` chain. The output never says
   that the chain lacks the step
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_undeclared_step.rs`).
-- **A composite's body out of order that the tool does not recognize:** a step passed as a value,
-  the chain's first step called twice, and a body under a renamed `#[cgp_builder]` keep rustc's
+- **A composite's body that calls the chain's first step twice:** the second call keeps rustc's
   `E0599`, whose suggestions do not fix the body
-  (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`,
-  `tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`,
-  `tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`).
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`).
 - **An impl beside `#[cgp_auto_dispatch]` that `[CGP-E023]` does not cover:** an impl for a number,
   a tuple, a reference, a type parameter, or an enum behind an associated type, an impl of another
   crate's trait or of a trait without a method, several impls that one macro call writes, and a
@@ -253,9 +250,9 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **A mistake in a `#[handle_error]` or `#[handle_log]` body that the tool does not read:** a `?` in
   an `async` function or on a closure's result, a `?` that one macro writes in a constant and in a
   method, a `?` in a function that names its `Result` through an associated type, a source that is a
-  type parameter or its associated type, a `.wrap_error()` on such a source, a log field that is a
-  struct's field, that a pattern takes from a parameter, or whose type is an associated type of a
-  concrete one, and every mistake under a renamed host macro keep rustc's errors
+  type parameter or its associated type, a `.wrap_error()` on such a source, and a log field that is
+  a struct's field, that a pattern takes from a parameter, or whose type is an associated type of a
+  concrete one keep rustc's errors
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_async_bodies.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_unread_operand.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_in_constant_and_method.rs`,
@@ -263,7 +260,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_other_receivers.rs`,
-  `tests/ui/uncataloged/handle-error-bodies/handle_error_under_renamed_macro.rs`,
   `tests/ui/uncataloged/log-fields/log_field_projected_values.rs`,
   `tests/ui/uncataloged/log-fields/log_field_unread_values.rs`).
 - **A composite's body that calls on `self` a method its `where` clause bounds an output by:**
@@ -321,17 +317,18 @@ reading of the compiler's state the tool does not have:
   the emitter never looks for the bare `Error`, and rustc's `E0425` stays with its suggestion to
   import `std::error::Error`
   (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
-- **An undeclared call that the tool does not recognize:** a function passed as a value
-  (`.map_err(Self::raise_error)`), a call in a component's default method, a method of an ordinary
-  trait, a receiver that only type checking could tell, a body under a renamed macro
-  (`cgp_impl as provider_impl`), and a trait that the impl bounds another type by keep rustc's
-  `E0599`, which names the generated `__Context__` and not the missing `#[uses]`
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs`,
+- **An undeclared call that the tool does not recognize:** a call in a component's default method, a
+  method of an ordinary trait, a receiver that only type checking could tell, and the constant of a
+  trait (`Self::LIMIT`) keep rustc's `E0599`, which names the generated `__Context__` and not the
+  missing `#[uses]`
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_method_of_plain_trait.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`).
+  `tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
+- **A component's method called on another parameter than the context:** `guest.greet()` in a
+  provider or a `#[cgp_fn]` whose `Guest` lacks the bound keeps rustc's `E0599`. Its last suggestion
+  writes `Guest: CanGreet`, and the one before it, `Guest::greet()`, does not fix the call
+  (`tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`).
 - **A `[CGP-E030]` or a `[CGP-E031]` whose help is not the fix:** a `#[cgp_fn]` body's call on a
   `String` or on a clone of another parameter counts as a call on the context. A component's own
   parameter, or one of a nested function, counts as an inner provider. A trait that is not in scope

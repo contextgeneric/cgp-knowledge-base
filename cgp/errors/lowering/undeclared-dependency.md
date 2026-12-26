@@ -286,14 +286,12 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   `WidthArea::area(self)`, without declaring what that provider requires of the context, keeps
   rustc's `E0277` on the generated `__Context__`; the called provider is not an inner provider, so
   `[CGP-E031]` does not claim it, and nothing names the missing `#[uses(…)]`.
-- **A function passed as a value:** the tool reads the calls of a body, so
-  `.map_err(Self::raise_error)` and `.map(Inner::area)` keep rustc's `E0599`.
+- **A constant of an undeclared trait:** the tool looks for the functions of a name, so
+  `Self::LIMIT` and `Inner::LIMIT` keep rustc's `E0599`.
 - **A receiver that the tool cannot read:** a provider body that reaches its context through a
   clone, a reborrow, or a closure's parameter keeps rustc's `E0599`. A `#[cgp_fn]` body gets a
   `[CGP-E030]` for every such receiver, also for a `String` or another parameter, where `#[uses]` is
   not the fix.
-- **A bound on another type:** `where Friend: CanGreet` counts as the declaration of `CanGreet`, so
-  an undeclared `self.greet()` in the same impl keeps rustc's `E0599`.
 - **A provider trait that is re-exported under a new name:** the `[CGP-E031]` help writes the name
   of its declaration, which the program cannot import.
 - **A component's parameter called by path:** `Value::describe(value)` reads as the call of an inner
@@ -308,9 +306,6 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   rustc's `E0277` on that requirement stays beside it.
 - **A requirement written twice:** a component that names `HasName` in its `where` clause and in
   `#[extend]` gets a `[CGP-E036]` that lists it twice.
-- **A macro under another name:** with `cgp_impl as provider_impl`, an undeclared trait and an
-  unimported inner provider keep rustc's `E0599`, since the tool knows the macro by the name in its
-  call.
 - **An abstract type outside a method:** `Self::Error` in a provider's associated type or `where`
   clause keeps its `E0220`.
 - **A composite step that the chains lack:** rustc's `E0599` and its help stay when a body calls
@@ -381,11 +376,15 @@ These fixtures pin the class, one group per shape:
   blanket traits whose parameters have defaults; the help leaves out a last argument that equals
   one.
 - [`lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_on_another_type.rs):
-  a trait called on the context while `where Friend: CanGreet` bounds a parameter by it, which keeps
-  `rustc`'s `E0599` (`usability`).
+  a trait called on the context while `where Friend: CanGreet` bounds a parameter by it;
+  `[CGP-E030]`.
+- [`lowering/undeclared-dependency/undeclared_trait_bounded_in_providers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_bounded_in_providers.rs):
+  the same in providers, by a method and by a path, and for a trait with a parameter; `[CGP-E030]`.
 - [`lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_under_renamed_macros.rs):
-  `cgp_fn` and `cgp_impl` imported under other names; an undeclared trait and an inner provider keep
-  `rustc`'s `E0599`, and the other two kinds get their codes (`usability`).
+  `cgp_fn` and `cgp_impl` imported under other names; an undeclared item of each kind gets its code.
+- [`lowering/undeclared-dependency/undeclared_calls_under_more_renamed_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_under_more_renamed_macros.rs):
+  `cgp_module`, and `cgp_impl` over a provider that names its context, under other names;
+  `[CGP-E030]`.
 - [`lowering/undeclared-dependency/undeclared_lifetime_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_lifetime_trait.rs):
   a consumer trait with a lifetime parameter, whose `[CGP-E030]` has no help.
 - [`lowering/undeclared-dependency/undeclared_const_generic_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_const_generic_trait.rs):
@@ -395,7 +394,14 @@ These fixtures pin the class, one group per shape:
   parameter of the function (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs):
   an undeclared trait's function and an inner provider's passed as values, as in
-  `.map_err(Self::raise_error)`, which keep `rustc`'s `E0599` (`usability`).
+  `.map_err(Self::raise_error)`; `[CGP-E030]`, whose help leaves the source type for the reader, and
+  `[CGP-E031]`.
+- [`lowering/undeclared-dependency/undeclared_function_values.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_function_values.rs):
+  functions bound to a variable, passed on in a closure, and written beside a call by one macro;
+  `[CGP-E030]`, and `[CGP-E031]` for an inner provider.
+- [`lowering/undeclared-dependency/undeclared_trait_constant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs):
+  the constants of an undeclared trait and of an inner provider, which keep `rustc`'s `E0599`
+  (`usability`).
 - [`lowering/undeclared-dependency/undeclared_calls_outside_impls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs):
   undeclared calls in a component's default method and in a generic function, left as `rustc` wrote
   them (`usability`).
@@ -441,6 +447,9 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs):
   a call on a `value: &Value` parameter, left as `rustc` wrote it because `#[uses]` cannot bound
   `Value`.
+- [`lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs):
+  the same for a component's method, in a provider and in a `#[cgp_fn]`; `rustc`'s error stays,
+  whose last suggestion writes the bound (`usability`).
 - [`lowering/undeclared-dependency/higher_order_missing_use_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/higher_order_missing_use_provider.rs):
   a higher-order provider calling its inner provider without `#[use_provider]`; `[CGP-E031]`.
 - [`lowering/undeclared-dependency/missing_use_provider_other_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_other_component.rs):
@@ -609,8 +618,8 @@ These fixtures pin the class, one group per shape:
   a body that calls on `self` the method of a trait its `where` clause bounds an output by; the
   trait is not a step, so rustc's `E0599` stays without its help.
 - [`lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs):
-  a step called too early by a path and in a closure, each `[CGP-E072]`, and one passed as a value,
-  which keeps rustc's `E0599` (`usability`).
+  a step called too early by a path and in a closure, and one passed as a value; `[CGP-E072]` for
+  each.
 - [`lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_body_repeats_a_step.rs):
   a body that calls the chain's first step twice; rustc's `E0599` stays (`usability`).
 - [`lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs):
@@ -622,7 +631,7 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/cgp_builder_of_composites_out_of_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_of_composites_out_of_order.rs):
   chains that hold another composite; `[CGP-E072]` names it as any other step.
 - [`lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_under_renamed_macro.rs):
-  the macro under a renamed import; rustc's `E0599` stays (`usability`).
+  the macro under a renamed import; `[CGP-E072]`.
 - [`lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs):
   one macro that calls a step in two composites; the `[CGP-E072]` of the first names a step of the
   second (`usability`).

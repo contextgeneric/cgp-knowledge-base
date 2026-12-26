@@ -376,15 +376,15 @@ where a check
 
 - **Message:** `` [CGP-E030] the trait `<Trait>` is used but not declared as a dependency ``.
 - **Means:** a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` body calls a consumer or blanket trait
-  on the context, through `self` or `Self`, without declaring it. The body lowers to an impl over a
+  on the context, through `self` or `Self`, without declaring it. A function that the body passes on
+  as a value (`.map_err(Self::raise_error)`) counts as a call. The body lowers to an impl over a
   generated `__Context__`, so a trait it uses must be a `where` bound there.
 - **From:** an `E0599`, either "the method `…` exists for reference `&__Context__`, but its trait bounds
   were not satisfied" or "no associated function or constant named `…` found for type parameter
   `__Context__`".
 - **Left as rustc wrote it:** a call in an impl that none of these macros lowered, or on another
-  generic parameter (`value: &Value`), since the fix is a bound `#[uses]` cannot give; a function
-  passed as a value (`.map_err(Self::raise_error)`); a call of a trait that the impl bounds another
-  type by (`where Friend: CanGreet`); in a `#[cgp_impl]`, a receiver whose type the tool cannot
+  generic parameter (`value: &Value`), since the fix is a bound `#[uses]` cannot give; a constant of
+  an undeclared trait (`Self::LIMIT`); in a `#[cgp_impl]`, a receiver whose type the tool cannot
   read, such as a clone of the context; and any `[T]: Sized` cascade an unresolved return type
   trails, which can land off the failing expression, so suppressing it could hide an unrelated
   error.
@@ -403,7 +403,8 @@ where a check
 
 - **Message:** `` [CGP-E031] the inner provider `<Inner>` is used but not imported ``.
 - **Means:** a higher-order provider's body calls an inner provider as an associated function
-  (`<Inner>::method(self)`) that it never imported, so the parameter has no provider-trait bound. It is
+  (`<Inner>::method(self)`), or passes its function on (`.map(<Inner>::method)`), and never imported
+  it, so the parameter has no provider-trait bound. It is
   the inner-provider counterpart of [`CGP-E030`](#cgp-e030-trait-used-but-not-declared).
 - **From:** an `E0599` "no associated function … found for type parameter `<Inner>`". rustc's suggestion
   leaks `__Context__` and offers the consumer trait, the wrong fix. `Self::method(…)` never qualifies,
@@ -1015,7 +1016,8 @@ These codes are the root causes:
   `` replace the hand-written `DelegateComponent` impl with `delegate_components! { <X> { <C>: <P> } }` ``, when
   the source holds the impl. An impl that a macro writes gets none.
 - **`CGP-E129`: unbounded type parameter.** `` the type parameter `<T>` of `<f>` is not bounded by `<Trait>` ``:
-  a consumer method called on a value of a type parameter without the bound. rustc's advice to use
+  a consumer method called on a value of a type parameter without the bound. A parameter of an impl,
+  which has no name, keeps rustc's error, whose own help writes the bound. rustc's advice to use
   associated-function syntax is dropped. **Help:** `` add the bound `<T>: <Trait>` to `<f>` ``.
 - **`CGP-E130`: dispatched payload without its trait.**
   `` the payload `<P>` of the variant `<V>` does not implement `<Trait>` ``, or

@@ -231,6 +231,8 @@ this document:
   obligation, which panics the generalizer unless its binder is instantiated.
 - `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_beside_returned_impl.rs`: a
   trait with a type that has no name, which the pass over misspelled imports leaves out.
+- `tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`: a parameter
+  of an impl, which has no name, so the call-site anchor leaves the call alone.
 
 ## Source
 

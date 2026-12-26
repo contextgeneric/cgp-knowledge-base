@@ -102,9 +102,11 @@ to the data-call anchor.
 `Context: CanGreet`. The anchor then reports `[CGP-E129]` without a walk, with a `help` that names
 the bound. It does so only when exactly one consumer in scope declares the method, that consumer
 takes no parameters besides `Self`, and the item does not already bound the parameter by it
-(`tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`). The parameter's type is
-built from the item's generics, since asking `type_of` for it reports a compiler bug into the
-diagnostic context the emitter holds.
+(`tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`). A parameter of an impl, as
+in a provider, keeps rustc's error, since an impl has no name for the `help`
+(`tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`). The
+parameter's type is built from the item's generics, since asking `type_of` for it reports a compiler
+bug into the diagnostic context the emitter holds.
 
 ## Checks on a wrong guess
 
