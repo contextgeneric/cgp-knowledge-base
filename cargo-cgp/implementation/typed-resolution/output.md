@@ -144,9 +144,11 @@ takes a parameter keeps its argument, which its entry needs too
 (`tests/ui/checks/check-trait-failure/missing-wiring/component_key_with_parameter.rs`).
 
 `trait_name` of `cargo-cgp-rustc-handle` prints a trait, and `CanNameTrait` asks for it where a
-cause is named without the compiler. Two kinds of names keep the form of the declaration. One is the
-near miss of a component's key, and the other is a name in a message on what a macro lowered, such
-as `[CGP-E030]` to `[CGP-E037]`.
+cause is named without the compiler. These names keep the form of the declaration:
+
+- the near miss of a component's key,
+- a data trait of CGP's own that a type or a builder lacks, as in `[CGP-E123]` and `[CGP-E126]`,
+- a name in a message on what a macro lowered, such as `[CGP-E030]` to `[CGP-E037]`.
 
 ## Emitting the transformed diagnostic
 
