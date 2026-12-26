@@ -25,10 +25,17 @@ hand-written impl, with or without `#[cgp_provider]`, takes neither `#[uses]` no
 so it keeps rustc's error
 (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_plain_impls.rs`).
 
-- **A call on any other parameter is left alone** where a signature or a `let`'s annotation gives
-  the receiver's type, since `#[uses]` cannot bound it. A receiver without such a type is left in a
-  `#[cgp_impl]` and taken for the context in a `#[cgp_fn]`
-  (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_fn.rs`).
+- **A call on any other type is left alone,** since `#[uses]` cannot bound it. rustc's own error
+  names the type of the receiver, which its type check found, so the stage passes that type to the
+  decision. It stands in the text of the method-bounds message, and in the argument `ty` of the
+  Fluent one. The compiler looks for a method through references and pointers, so the stage reads
+  the type behind each `&`, `Box`, `Rc`, `Arc`, and `Pin`
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_behind_pointers.rs`). That type has to
+  be the context's parameter by name. However the body reaches the context, the call is recognized:
+  through a clone, a reborrow, or a closure's parameter
+  (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`). A
+  `String`, a clone of another parameter, and an `Option` of the context keep rustc's error
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`).
 - **A function that is passed on as a value** counts as a call without arguments, as
   `Self::raise_error` in `.map_err(Self::raise_error)`. The trait's parameters then stay named
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_passed_as_function.rs`). The same holds
@@ -37,8 +44,11 @@ so it keeps rustc's error
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
 - **When several traits share the method,** the one whose definition the diagnostic's notes touch is
   taken. Without such a note, a consumer trait comes first.
-- **When several calls share the caret,** as a macro can write them, the last one decides
-  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`).
+- **When several calls share the caret,** as a macro can write them, rustc reports each, and the
+  type in its message says whether that one is on the context
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`). The help takes its
+  arguments from the call whose receiver an annotation or a signature declares as the context. Next
+  comes one without a declaration, and of two that are alike the last.
 - **The help writes the trait with the arguments the call fixes,** by unifying
   [what can be read without typeck](../typed-resolution/expression-typer.md). A parameter left
   unknown, or holding a lifetime or a generic parameter, stays named for the reader to replace, and
@@ -55,10 +65,22 @@ so it keeps rustc's error
 **An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
 no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the
 consumer trait, the wrong fix for a higher-order provider. The stage takes only the
-unbounded-type-parameter shape, a component's own parameter included
-(`tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`). That shape
-is reported during typeck, where the queries are cached, unlike the resolution-class `E0599`. Its
-main message is a Fluent one, so it is recognized by its plain-string help. When several calls share
+unbounded-type-parameter shape. That shape is reported during typeck, where the queries are cached,
+unlike the resolution-class `E0599`. Its main message is a Fluent one, so it is recognized by its
+plain-string help.
+
+**An inner provider is a parameter of the provider's own type,** as `Inner` is in `Scaled<Inner>`.
+One that the component alone takes is the type of a value, and needs an ordinary bound, which rustc
+suggests (`tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`). A
+parameter of a function inside the impl, or of a module's function, is none of the impl's, so no
+attribute can bound it (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`).
+Nothing tells the two kinds apart in two places, so a value's parameter gets a wrong `[CGP-E031]`
+there: in the impl of a `#[cgp_fn]`
+(`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`), and where
+the provider's own type names the component's parameter
+(`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`).
+
+When several calls share
 the caret, the last one whose qualifier names a definition decides. The provider trait to import is
 the enclosing impl's own when it declares the called function, and otherwise the only provider trait
 that does. The help writes it by the name of its declaration. A provider trait that its crate makes

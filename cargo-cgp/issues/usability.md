@@ -318,12 +318,10 @@ reading of the compiler's state the tool does not have:
   import `std::error::Error`
   (`tests/ui/lowering/undeclared-dependency/error_alias_beside_self_error.rs`).
 - **An undeclared call that the tool does not recognize:** a call in a component's default method, a
-  method of an ordinary trait, a receiver that only type checking could tell, and the constant of a
-  trait (`Self::LIMIT`) keep rustc's `E0599`, which names the generated `__Context__` and not the
-  missing `#[uses]`
+  method of an ordinary trait, and the constant of a trait (`Self::LIMIT`) keep rustc's `E0599`,
+  which names the generated `__Context__` and not the missing `#[uses]`
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_method_of_plain_trait.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_constant.rs`).
 - **A bound that an `impl Trait` argument lacks:** for `context: &impl HasPort`, the help of the
   `[CGP-E129]` asks for the bound `impl HasPort: CanGreet`, which a signature cannot write. The fix
@@ -333,20 +331,25 @@ reading of the compiler's state the tool does not have:
   provider or a `#[cgp_fn]` whose `Guest` lacks the bound keeps rustc's `E0599`. Its last suggestion
   writes `Guest: CanGreet`, and the one before it, `Guest::greet()`, does not fix the call
   (`tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`).
-- **A `[CGP-E030]` or a `[CGP-E031]` whose help is not the fix:** a `#[cgp_fn]` body's call on a
-  `String` or on a clone of another parameter counts as a call on the context. A component's own
-  parameter, or one of a nested function, counts as an inner provider. A trait that is not in scope
-  can be named in place of the imported one of the same method. A trait imported under another name
-  is written by its own, which the module lacks. A trait that another crate makes public under two
-  names is written by the one on the shorter path, whichever the module imports. Of two calls that a
-  macro writes at one place, the last one decides for both. `Self::method(self, value)` leaves the
-  type of `value` for the reader. A `[CGP-E031]` writes the provider trait by the name of its
-  declaration, which a crate can make public under another name alone
-  (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_fn.rs`,
-  `tests/ui/lowering/undeclared-dependency/missing_use_provider_component_parameter.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`,
+- **An undeclared trait called on a value that is not the context:** for a component's method on a
+  `String`, or on the result of a getter, rustc's `E0599` names the type that lacks the trait. Its
+  last suggestion, `String::greet()`, does not compile
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`).
+- **A provider called through the parameter of a nested function:** for `Inner::area(…)` in a
+  function inside a provider's method, rustc's `E0599` stays. It suggests the consumer trait as the
+  bound, where the provider trait with a context belongs
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_in_nested_fn.rs`).
+- **A `[CGP-E030]` or a `[CGP-E031]` whose help is not the fix:** the type of a value counts as an
+  inner provider when a `#[cgp_fn]` calls through its own parameter, or when the provider's own type
+  names the component's parameter, as `ShowAs<Value>`. A trait that is not in scope can be named in
+  place of the imported one of the same method. A trait imported under another name is written by
+  its own, which the module lacks. A trait that another crate makes public under two names is
+  written by the one on the shorter path, whichever the module imports. `Self::method(self, value)`
+  leaves the type of `value` for the reader. A `[CGP-E031]` writes the provider trait by the name of
+  its declaration, which a crate can make public under another name alone
+  (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`,
+  `tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_name_noted.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_shared_by_components.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`,

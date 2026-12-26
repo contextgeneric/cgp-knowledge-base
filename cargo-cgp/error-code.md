@@ -376,20 +376,18 @@ where a check
 
 - **Message:** `` [CGP-E030] the trait `<Trait>` is used but not declared as a dependency ``.
 - **Means:** a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` body calls a consumer or blanket trait
-  on the context, through `self` or `Self`, without declaring it. A function that the body passes on
+  on the context, through `self` or `Self`, without declaring it. The call can be on a clone of the
+  context, or on a pointer to it, such as an `Arc<Self>`. A function that the body passes on
   as a value (`.map_err(Self::raise_error)`) counts as a call. The body lowers to an impl over a
   generated `__Context__`, so a trait it uses must be a `where` bound there.
 - **From:** an `E0599`, either "the method `…` exists for reference `&__Context__`, but its trait bounds
   were not satisfied" or "no associated function or constant named `…` found for type parameter
   `__Context__`".
 - **Left as rustc wrote it:** a call in an impl that none of these macros lowered, or on another
-  generic parameter (`value: &Value`), since the fix is a bound `#[uses]` cannot give; a constant of
-  an undeclared trait (`Self::LIMIT`); in a `#[cgp_impl]`, a receiver whose type the tool cannot
-  read, such as a clone of the context; and any `[T]: Sized` cascade an unresolved return type
+  type (`value: &Value`, or a `String`), since the fix is a bound `#[uses]` cannot give; a constant
+  of an undeclared trait (`Self::LIMIT`); and any `[T]: Sized` cascade an unresolved return type
   trails, which can land off the failing expression, so suppressing it could hide an unrelated
   error.
-- **Limit:** in a `#[cgp_fn]`, a receiver whose type the tool cannot read counts as the context, so
-  a call on a `String` gets this code too.
 - **Fix (in the `help`):** `` declare it as a dependency with `#[uses(<Trait><Args>)]` ``, with the
   arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read stays
   as the trait's parameter, and the `help` adds `` , with the type the call uses in place of `<Param>` ``.
@@ -409,6 +407,11 @@ where a check
 - **From:** an `E0599` "no associated function … found for type parameter `<Inner>`". rustc's suggestion
   leaks `__Context__` and offers the consumer trait, the wrong fix. `Self::method(…)` never qualifies,
   since its fix is a `#[uses]`, and neither does a call in a hand-written impl, whose fix is a bound.
+- **Left as rustc wrote it:** a call through a parameter that is no part of the provider's own type,
+  such as one that the component alone takes, or one of a function inside the impl. Its fix is a
+  bound, which rustc suggests.
+- **Limit:** a value's parameter that the provider's own type names (`ShowAs<Value>`), or that a
+  `#[cgp_fn]` takes, gets this code too, though its fix is a bound.
 - **Fix (in the `help`):** `` import it with `#[use_provider(<Inner>: <ProviderTrait><Args>)]` ``. A
   generic component's parameters follow the context, as in `#[use_provider(Inner: AreaCalculator<Shape>)]`.
   A parameter the call does not fix stays named, and the `help` adds
