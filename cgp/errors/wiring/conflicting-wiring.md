@@ -247,8 +247,10 @@ Remove one of the two entries. For an overlapping path key, keep either the shor
 longer ones: key the first segment on its own when one provider serves every later value, or key
 each later value when they differ, since one table cannot do both. A table that dispatches on a
 later parameter through a generic first segment therefore cannot also key any first-parameter value
-on its own. For a duplicate check-trait name from two tables over one context, merge the tables or
-add a `#[check_trait(Name)]` to one. The namespace collisions split off above have their own
+on its own. In a check table, also name each parameter of `#[check_params(...)]` and each provider
+of `#[check_providers(...)]` once, and remove an impl of the table's check trait by hand. For a
+duplicate check-trait name from two tables over one context, merge the tables or add a
+`#[check_trait(Name)]` to one. The namespace collisions split off above have their own
 remedies (inheriting rather than joining several namespaces, or overriding only a path the namespace
 leaves unbound) covered in [overlapping namespace forwarding](namespace-forwarding-conflict.md) and
 [namespace override conflict](namespace-override-conflict.md).
