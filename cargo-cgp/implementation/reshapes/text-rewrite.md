@@ -31,9 +31,11 @@ These points are easy to break:
   is unique and qualified when two share it. When the keys a printed name matches stand for
   different traits, the lookup declines, so a note never names the other component's trait.
 - **One marker keeps one provider trait.** A program's own trait may have `IsProviderFor<Marker, …>`
-  as a supertrait beside the component's provider trait. The map then holds either of the two, by
-  the order of a hash map that differs between runs, so the messages on that component can name the
-  wrong trait and can change from one run to the next.
+  as a supertrait beside the component's provider trait. The map then takes the one with the
+  delegation blanket impl, which `#[cgp_component]` generates
+  (`tests/ui/checks/check-trait-failure/providers/own_trait_over_component_marker.rs`). Where no
+  trait of the marker has one, as for a provider trait written by hand, the hash of each trait's
+  path decides, so the choice is the same on every run.
 - **The map is lazy and consulted last, after the message parses as a wiring form.** The walk over
   every trait therefore never runs for a diagnostic without a mention of wiring, and the emitter
   does not need an "is this CGP?" pre-check. Its initializer is a plain `fn` pointer reaching the
