@@ -19,9 +19,11 @@ associated type of a dispatched variant.
 **An associated type other than a field's `Value` is read by normalizing the projection,** so one
 query covers a `UseType<T>` wiring and a hand-written impl alike. The `abstract type` wording needs
 all three things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, because it
-offers `UseType<T>` as the fix. A mismatch on the `Delegate` of `DelegateComponent` is a leaf only
-where [an unmet lookup](providers.md#leaves) would be one, so the one on a provider's own table is
-dropped (`tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs`). An associated type
+offers `UseType<T>` as the fix. The `Delegate` of an entry can mismatch in any table, the context's
+or a provider's own. The walk reports a mismatch only for an impl whose trait bounds all hold. The
+entry is then there, and the lookup is no [dead-end](providers.md#leaves)
+(`tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs`,
+`tests/ui/checks/check-trait-failure/types/provider_table_type_mismatch.rs`). An associated type
 that does not normalize reads as `_`. A required type that itself names an associated type keeps
 that form in the sentence, with what it normalizes to beside it where the program settles that
 (`tests/ui/checks/check-trait-failure/types/abstract_type_mismatch_projected.rs`).

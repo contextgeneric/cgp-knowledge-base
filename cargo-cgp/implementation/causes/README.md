@@ -106,8 +106,8 @@ Some obligations fit two cases, so these places in the order are fixed:
   a namespace. A [dead-end](providers.md#leaves) is therefore dropped, and not passed on.
 - **A field that is not set comes before one that is missing.** The struct declares it.
 
-`ClassifyAssocType` and `ClassifyUnmetLookup` are the only cases that drop an obligation. A mismatch
-on a field by its position, whose tag spells no name, goes on to `ClassifyOrdinaryBound`.
+`ClassifyUnmetLookup` is the only case that drops an obligation. A mismatch on a field by its
+position, whose tag spells no name, goes on to `ClassifyOrdinaryBound`.
 
 A new kind of cause needs a case, or a place in the decision of one. For each obligation that
 another case takes too, it also needs a test in `leaf_order.rs`.

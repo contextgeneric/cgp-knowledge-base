@@ -1004,7 +1004,8 @@ These codes are the root causes:
   from the wiring in exactly one argument: the context, as for
   `#[cgp_impl(new GreetPerson)] impl Greeter for Person` wired on `Robot`, or a component parameter, as for a
   pipeline stage that takes `u64` after one that returns `String`. Several impls join with "or", and an impl's
-  own generic parameters print as `_`. Unlike `CGP-E115`, the type is a provider, so the cause names no `help`.
+  own generic parameters print as `_`. An associated type in the header reads as the type that it
+  stands for. Unlike `CGP-E115`, the type is a provider, so the cause names no `help`.
 - **`CGP-E128`: wiring without `IsProviderFor`.** `` the wiring of `<C>` on `<X>` has no `IsProviderFor` impl ``:
   a hand-written `DelegateComponent` impl without the `IsProviderFor` impl `delegate_components!` writes beside
   each entry. A check passes, since it needs only the delegate's impl, but every consumer call fails. **Help:**

@@ -704,6 +704,12 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs):
   a plain type wired as the provider of a component with a lifetime parameter, reached by a call;
   `[CGP-E001]` with a `[CGP-E115]` cause.
+- [`checks/check-trait-failure/providers/provider_for_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_associated_type.rs):
+  providers whose header takes an associated type, wired where another type is asked for;
+  `[CGP-E127]` names the type that it stands for.
+- [`checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs):
+  the same for an associated type of the impl's own parameter, whose `[CGP-E002]` keeps the
+  compiler's notes (`usability`).
 - [`checks/check-trait-failure/providers/provider_for_other_context_and_input.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_other_context_and_input.rs):
   a provider written for another context and another input, wired and checked.
 - [`checks/check-trait-failure/providers/own_trait_over_component_marker.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/own_trait_over_component_marker.rs):
@@ -767,7 +773,10 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a `#[cgp_computer]` function returning `Result<u64, String>`, called through `try_compute` on a context whose abstract error type is `()` rather than `String`.
 - [`checks/check-trait-failure/types/delegate_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs):
   a provider that pins what a table maps a key to. `[CGP-E116]` names the mismatch on the context,
-  and the one on the provider's own table keeps rustc's `E0271` (`usability`).
+  and the one on the provider's own table.
+- [`checks/check-trait-failure/types/provider_table_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/provider_table_type_mismatch.rs):
+  a provider that pins an entry of its own table, used as an inner provider, checked by
+  `#[check_providers]`, and called; `[CGP-E116]` names both providers for each.
 - [`checks/check-trait-failure/types/namespace_delegate_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/namespace_delegate_type_mismatch.rs):
   a provider that pins what a namespace maps a path to; `[CGP-E116]` names the mismatch, and no
   entry reads as missing.

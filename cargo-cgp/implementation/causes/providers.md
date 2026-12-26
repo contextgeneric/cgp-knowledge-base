@@ -32,8 +32,8 @@ the trait solver, so the decision asks for it at most once, and only on a blanke
 **`unmet_lookup_cause` names the cause that a shape is.** The causes of the first two rows come from
 [the crate of missing wiring](wiring.md#leaves), and those of the others from this domain. The
 function gives the context's own leaf, since the causes of two domains fit no enum of one, or drops
-the lookup as a dead-end. A [mismatch on the `Delegate` of an entry](bounds.md#leaves) asks only
-whether the lookup is a dead-end, through `CanRecognizeDeadEndLookup` of `cargo-cgp-facts`.
+the lookup as a dead-end. A [mismatch on the `Delegate` of an entry](bounds.md#leaves) is
+another cause, and never a dead-end.
 
 **An obligation is read as a place for a provider only when every type in it is known.** The
 decisions on the other arguments, and on [the fixes](#helps) for a type that is no provider, start
@@ -44,8 +44,14 @@ also where the program settles it, since the obligation does not hold the type t
 **The other arguments are judged one position at a time,** over all the impls that the provider's
 type has of the trait. An argument is rejected when no impl takes it, whatever else those impls
 take, and the cause is named only when exactly one is. Two impls that accept one argument each
-therefore name nothing, although neither fits. An impl whose header names an associated type
-accepts any type there, so a mismatch with it is not named.
+therefore name nothing, although neither fits. An associated type in a header counts as the type
+that it stands for, and the message names that type
+(`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type.rs`).
+
+**An associated type of the impl's own parameter gives no cause.** For a header such as
+`Shower<Self::Value>`, the walk compares the types before the program settles that one. It takes the
+impl for a match whose bounds all hold, and the error keeps the compiler's notes
+(`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`).
 
 **An empty table that the provider's type does not hold is taken for a wired type.** A provider can
 look a key up in a table that its context names by an associated type. Such a table is neither the
