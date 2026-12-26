@@ -50,10 +50,15 @@ into a false diamond
       └─ [CGP-E113] missing wiring for `@ValueBuilderComponent.Right` on `App`
 ```
 
-**The leaf that ends a path carries no fact for a `help`.** One step can reach a cause twice, with
-facts that differ, as when two getters of one name require a missing field with two types. The merge
-of causes clears these facts from the end of each path, so both routes are one path and one node
+**The leaf that ends a path carries no fact for a `help`.** Two routes can reach a cause with facts
+that differ, as when two getters require a missing field with two types. The merge of causes clears
+these facts from the end of each path, so both routes end at one node
 (`tests/ui/checks/check-trait-failure/fields/same_named_getters_two_types.rs`).
+
+**Two traits of one name are two nodes.** A hop names its trait
+[with the module where another item has the name](typed-resolution/output.md#the-names-in-a-message).
+The two getters of that fixture are therefore two steps, `metric::HasHeight` and
+`imperial::HasHeight`.
 
 **Merging is cross-path only.** A linear descent can pass through two hops that render identically
 and mean different things, such as a recursive `RedirectLookup` resolving `Outer` then `Inner`, and

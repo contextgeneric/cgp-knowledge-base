@@ -197,6 +197,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   bounds a function on `CanRaiseError<String>` on a context with no error raiser wired.
 - [`hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs):
   `context.greet()` in `fn run<Context>(context: &Context)` without the bound: `[CGP-E129]`.
+- [`hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs):
+  the same beside another trait of the consumer's name; `[CGP-E129]` and its help name the bound
+  with its module.
 - [`hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs):
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
 - [`hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs):
@@ -225,6 +228,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs):
   two variants that hold one payload type without the trait; two `[CGP-E130]` causes under the
   class sentence with their count, since a merged headline would name the payload twice.
+- [`hidden/unsatisfied-dependency/auto_dispatch_same_named_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_same_named_traits.rs):
+  two dispatched traits of one name, of which the payload implements one; `[CGP-E130]` names the
+  other one with its module.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_missing_two_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_missing_two_methods.rs):
   a payload without a trait of two methods, called through both; one `[CGP-E130]` cause behind
   each method's step, and a help that names the payload once.

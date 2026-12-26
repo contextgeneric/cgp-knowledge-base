@@ -39,7 +39,10 @@ and its qualifier stays.
 A glob-imported name is qualified whether or not it collides, so the driver also reads which item
 each glob brings in under the name. A printed path that is not one of those items keeps its
 qualifier. In a crate that glob-imports its own `Error`, for example, `std::io::Error` stays
-qualified (`tests/ui/checks/check-trait-failure/errors/glob_imported_error_route.rs`).
+qualified (`tests/ui/checks/check-trait-failure/errors/glob_imported_error_route.rs`). Two modules
+can each import another item of one name by a glob. The bare name would then read as either, so both
+keep their qualifier
+(`tests/ui/checks/check-trait-failure/resolution/same_named_traits_glob_imported.rs`).
 
 **Each item counts under every path that rustc prints for it.** rustc prints a parent module by its
 name alone when that name is unique. An item that a glob re-exports out of a private module

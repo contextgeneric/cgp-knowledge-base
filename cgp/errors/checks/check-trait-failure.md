@@ -660,6 +660,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   the wiring-note and header rewrites over a component with *three* generic parameters, so the parameters reach `CanUseComponent`/`IsProviderFor` grouped in a tuple.
 - [`checks/check-trait-failure/generic/generic_check_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_check_context.rs):
   a check that carries a generic parameter, which the resolver declines.
+- [`checks/check-trait-failure/generic/same_named_component_generic_provider_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/same_named_component_generic_provider_check.rs):
+  a provider check of a generic context, for a component that shares its name with another one; the
+  note names the provider trait with its module.
 - [`checks/check-trait-failure/generic/generic_context_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_context_call.rs):
   a consumer called on one instantiation of a generic context.
 - [`checks/check-trait-failure/generic/generic_wrapper_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/generic/generic_wrapper_impl.rs):
@@ -718,6 +721,15 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   the table lacks it; `[CGP-E114]`, in a check and under `#[check_providers]`.
 - [`checks/check-trait-failure/missing-wiring/record_field_chain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/record_field_chain.rs):
   a missing wiring reached only *through* the extensible-data record machinery, a record provider that builds each field through the context, over a recursive `Cons`/`Nil` field-list handler.
+- [`checks/check-trait-failure/missing-wiring/component_key_with_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/component_key_with_parameter.rs):
+  a component whose key takes a parameter, needed for two types and not wired; `[CGP-E113]` names
+  each key with its argument.
+- [`checks/check-trait-failure/missing-wiring/same_named_component_wired_instead.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/same_named_component_wired_instead.rs):
+  a context that wires `imperial::MeasurerComponent` where the check needs
+  `metric::MeasurerComponent`; `[CGP-E113]` names the missing one with its module.
+- [`checks/check-trait-failure/missing-wiring/same_named_components_unwired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/same_named_components_unwired.rs):
+  two unwired components of one name from two modules, needed by one provider; the message names
+  both keys with their modules.
 - [`checks/check-trait-failure/missing-wiring/redirect_distinct_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/redirect_distinct_keys.rs):
   two dependencies dispatched along the same `open` route for distinct, unwired value types, the shape that pins two redirect hops staying distinct nodes across branches.
 - [`checks/check-trait-failure/missing-wiring/sum_variant_chain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/sum_variant_chain.rs):
@@ -757,6 +769,15 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/providers/table_from_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs):
   a provider that looks a key up in a table which its context names by an associated type, where the
   table has no entry; `[CGP-E114]` names the entry and the table.
+- [`checks/check-trait-failure/providers/provider_of_same_named_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_of_same_named_component.rs):
+  a provider of `imperial::Measurer` wired under `metric::MeasurerComponent`; `[CGP-E115]` and its
+  help tell the two provider traits apart by their modules.
+- [`checks/check-trait-failure/providers/same_named_component_other_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/same_named_component_other_argument.rs):
+  a provider for another argument of a component that shares its name with a second one;
+  `[CGP-E127]` names the provider trait with its module.
+- [`checks/check-trait-failure/providers/use_dyn_on_same_named_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_dyn_on_same_named_component.rs):
+  `UseDyn` wired for a component without `#[derive_dyn]`, beside another one of its name; the help
+  names the consumer trait with its module.
 - [`checks/check-trait-failure/providers/use_delegate_parameterless_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_delegate_parameterless_component.rs):
   `UseDelegate` wired to a component that takes no parameters.
 - [`checks/check-trait-failure/providers/use_delegate_without_derive.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/use_delegate_without_derive.rs):
@@ -803,6 +824,12 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   two components in different modules that share the marker name `MeasurerComponent` and differ in their consumer and provider traits, told apart by their full paths.
 - [`checks/check-trait-failure/resolution/same_name_marker_rename.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/same_name_marker_rename.rs):
   a `#[check_providers]` check whose component shares its marker name with another component.
+- [`checks/check-trait-failure/resolution/same_named_traits_mixed_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/same_named_traits_mixed_causes.rs):
+  two checked components of one name, from two modules, that share a cause; the headline and the
+  chain name each consumer trait with its module.
+- [`checks/check-trait-failure/resolution/same_named_traits_glob_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/same_named_traits_glob_imported.rs):
+  two traits of one name, each imported by a glob in a module of its own; the two `[CGP-E117]`
+  causes keep their modules.
 - [`checks/check-trait-failure/types/abstract_type_mismatch_projected.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/abstract_type_mismatch_projected.rs):
   an abstract type a provider pins to a *projection* through another abstract type, which the context binds to something else.
 - [`checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/assoc_type_mismatch_every_lifetime.rs):
@@ -824,6 +851,12 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a provider bound on the context's whole shape, wired on a context whose field type differs.
 - [`checks/check-trait-failure/types/plain_assoc_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs):
   the negative counterpart of `abstract_type_mismatch`: the same projection failure on a trait that is **not** a CGP abstract-type component.
+- [`checks/check-trait-failure/types/same_named_abstract_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/same_named_abstract_types.rs):
+  two abstract-type traits of one name, of which one gives another type; `[CGP-E116]` names the
+  trait, and its help the key, with the module.
+- [`checks/check-trait-failure/types/use_dyn_field_of_same_named_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/use_dyn_field_of_same_named_component.rs):
+  a `UseDyn` field that holds the dyn trait of another component of the same name; the cause and its
+  help tell the traits apart by their modules.
 - [`checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs):
   a generic consumer failing at a call whose arguments write no types: the resolver declines, and the fallback strips rustc's misleading method advice.
 - [`checks/check-trait-failure/use-site/pipeline_unhandled_code.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/pipeline_unhandled_code.rs):

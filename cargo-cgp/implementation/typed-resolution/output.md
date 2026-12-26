@@ -13,7 +13,8 @@ anchors](anchors.md) and [the walk](walk.md) find the causes, and
 **The class comes from the anchor, never from the bound rustc's headline stopped on,** because that
 bound may be dispatch plumbing or a provider deep in the chain, which the programmer never asserted
 on. The Rust error code (`E0277`, `E0599`, `E0271`) is always kept. Each class has a class sentence,
-naming the trait off its `DefId`, so it stays exact when two components share a name:
+naming the trait off its `DefId`, so it stays exact when two components share a name, and
+[as a step names it](#the-names-in-a-message):
 
 | Code | Class | Class sentence |
 | --- | --- | --- |
@@ -129,6 +130,23 @@ variant payload of the wrong type, or a kept rustc headline restating the ordina
 other block keeps its `root cause:` line, even though its headline states the same cause, so the
 tree sits under a line naming where it ends. The header's wording comes from the test rather than
 from the kind of leaf.
+
+## The names in a message
+
+**A trait, a component's key, and a type are all written as the compiler prints a type:** with the
+module where two items share the name, and bare otherwise. The class sentence, the steps, the
+causes, and the `help`s follow this rule, so one message names one item in one way. A provider of
+`imperial::Measurer` that is wired for `metric::Measurer` is then said to provide the first and not
+the second (`tests/ui/checks/check-trait-failure/providers/provider_of_same_named_component.rs`).
+Two missing components of one name are two causes
+(`tests/ui/checks/check-trait-failure/missing-wiring/same_named_components_unwired.rs`). A key that
+takes a parameter keeps its argument, which its entry needs too
+(`tests/ui/checks/check-trait-failure/missing-wiring/component_key_with_parameter.rs`).
+
+`trait_name` of `cargo-cgp-rustc-handle` prints a trait, and `CanNameTrait` asks for it where a
+cause is named without the compiler. Two kinds of names keep the form of the declaration. One is the
+near miss of a component's key, and the other is a name in a message on what a macro lowered, such
+as `[CGP-E030]` to `[CGP-E037]`.
 
 ## Emitting the transformed diagnostic
 

@@ -30,6 +30,10 @@ These points are easy to break:
 - **Entries are keyed by the marker's full path,** because rustc prints a marker bare when its name
   is unique and qualified when two share it. When the keys a printed name matches stand for
   different traits, the lookup declines, so a note never names the other component's trait.
+- **A trait is named with its module where another item has its name,** as [the resolver names
+  it](../typed-resolution/output.md#the-names-in-a-message)
+  (`tests/ui/checks/check-trait-failure/generic/same_named_component_generic_provider_check.rs`).
+  Two components whose traits share their names therefore stand for different traits.
 - **One marker keeps one provider trait.** A program's own trait may have `IsProviderFor<Marker, …>`
   as a supertrait beside the component's provider trait. The map then takes the one with the
   delegation blanket impl, which `#[cgp_component]` generates
@@ -65,8 +69,9 @@ associated function syntax" suggestion is wrong, and the unmet bound sits in a l
 walks the consumer obligation at the caret first, a check entry's or a consumer-method call's. Of
 the traits that have the called method, it takes the one that the overflow's requirement names, also
 when rustc writes that trait with its module
-(`tests/ui/wiring/wiring-cycle/use_context_cycle_call_module_trait.rs`). The walk reports how it was
-cut:
+(`tests/ui/wiring/wiring-cycle/use_context_cycle_call_module_trait.rs`). The headline keeps that
+module, and the `help` names each trait of the loop with its own
+(`tests/ui/wiring/wiring-cycle/same_named_component_cycle.rs`). The walk reports how it was cut:
 
 - **A cycle** (`[CGP-E020]`, "the lookup leads back to itself"): an obligation met again among its
   ancestors (`tests/ui/wiring/wiring-cycle/use_context_cycle.rs`,

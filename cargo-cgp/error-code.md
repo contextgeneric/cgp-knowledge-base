@@ -892,16 +892,17 @@ These codes are the root causes:
 - **`CGP-E112`: field type mismatch.** The leaf face of `CGP-E004`, with the same wording, so the two
   cannot state one requirement two ways.
 - **`CGP-E113`: missing delegate entry.** `` missing wiring for `<key>` on `<Ctx>` ``: the context wires
-  no provider for a component, or terminates no namespace path. **Helps:** a near miss first,
-  `` a similar key exists in the wiring of `<Ctx>`: `<key>` ``, then
+  no provider for a component, or terminates no namespace path. The key has the module where another
+  item has its name, as `metric::MeasurerComponent`, and its arguments. **Helps:** a near miss
+  first, `` a similar key exists in the wiring of `<Ctx>`: `<key>` ``, then
   `` wire `<key>` to a provider in the wiring of `<Ctx>` ``. A near miss that lacks the segment of
   one of its component's parameters names that parameter and the generic key in place of the
   near-miss `help`:
   `` the key `<key>` lacks a segment for the parameter `<P>` of `<Component>`; write it as `<generic key>` ``.
   It is left out when the context keys the input under a concrete value at that position, which the
-  generic key would overlap. A path holding a reference or an erased
-  lifetime gets no entry `help`, since the reader could not paste it. A path that ends in `Nil`
-  below a dispatch step to a fieldless variant gets a `help` before the wiring one:
+  generic key would overlap. A path holding a reference or an erased lifetime gets no entry `help`,
+  since the reader could not paste it. A path that ends in `Nil` below a dispatch step to a
+  fieldless variant gets a `help` before the wiring one:
   ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``.
   A component whose entries the context wires where no lookup reaches them gets a `help` that adds
   the missing statement, before the wiring one, as the rustc-free `routing_hint` decides:
