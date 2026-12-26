@@ -65,6 +65,14 @@ beside the report. It can be on the same trait with another argument, on another
 name, or on a trait behind the required one, which `#[uses]` does not bring along
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`).
 
+**A requirement over every lifetime stands for each of them.** The compiler writes such a bound with
+its binder first, as `for<'b> __Context__: CanBorrow<'b>`, which the stage passes over to find the
+type. One declaration of it satisfies `CanBorrow<'static>` and `for<'c> CanBorrow<'c>` too. The two
+texts are therefore compared with each lifetime of the binder standing for one lifetime
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_other_lifetimes.rs`). An
+error that needs more stays, as one on `CanPair<'c, 'd>` beside `for<'b> CanPair<'b, 'b>`
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`).
+
 **A type that only the declaration makes well-formed is no second mistake.** A provider can write
 the type of a requirement by its whole path, as `<Self as HasErrorType>::Error`. Without the import,
 rustc reports each such type as not well-formed, and its method as stricter than the trait. A stage
@@ -79,6 +87,9 @@ of its own drops these errors
 - **When:** another error has to stand for the cause. It is one on the provider's requirements, or
   on the use of the type itself, reported already or collected from the analysis's queue. So a
   requirement for `Iterator`, whose error the tool does not take, keeps these errors too.
+- **Over every lifetime:** the reader writes no type for a bound such as `for<'b> HasView<'b>`, so
+  the error on `<Self as HasView<'static>>::View` stays, a known gap
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_types_over_lifetimes.rs`).
 - **What stays:** the `E0271` on the future of an `async` method, or on an associated type, that
   rustc gives for the same cause
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_mismatches.rs`). It does

@@ -307,9 +307,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
 - **A context that the provider names itself:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps its `E0277` and an unimported `Self::Error` its `E0220`, since the
   tool looks for the generated `__Context__`.
-- **A requirement over every lifetime:** the tool does not take rustc's `E0277` on
-  `for<'b> __Context__: CanBorrow<'b>`. Beside another requirement, the `[CGP-E036]` lists
-  `for<'b> CanBorrow<'b>` too, and that error stays.
+- **A type of a requirement over every lifetime:** for `for<'b> HasView<'b>`, the error that
+  `<Self as HasView<'static>>::View` is not well-formed stays beside the `[CGP-E036]`. One
+  declaration clears both.
 - **A requirement for a trait with its own message:** rustc words an unmet `Send`, `Iterator`, or
   `Display` without the bound, so the tool does not take the error for the component's requirement.
 - **A requirement for a callable context:** the `[CGP-E036]` writes `Fn(&u8) -> u8` as
@@ -663,14 +663,22 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_own_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_own_names.rs):
   a requirement and a provider with arguments of other modules, written by their own names.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs):
-  a requirement with a lifetime, written as the provider names it; one over every lifetime keeps
-  `rustc`'s `E0277` (`usability`).
+  a requirement with a lifetime, written as the provider names it, and one over every lifetime,
+  written with its `for<'b>`; `[CGP-E036]` for each.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs):
-  a requirement over every lifetime beside another one; the `[CGP-E036]` lists both, and `rustc`'s
-  `E0277` on the first stays (`usability`).
+  a requirement over every lifetime beside another one; one `[CGP-E036]` lists both.
 - [`lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs):
   the same over a reference and over two lifetimes, and for one that the component writes twice;
-  `[CGP-E036]`, beside the `E0277`s (`usability`).
+  `[CGP-E036]`.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_over_other_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_other_lifetimes.rs):
+  providers that need the trait of such a requirement for `'static`, for a lifetime of their own,
+  and under another name of the lifetime; one `[CGP-E036]` for each.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs):
+  requirements beside bounds that need more lifetimes than the declaration gives, a requirement on
+  `&Self`, and a `#[cgp_fn]`; `rustc`'s errors on these stay (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_types_over_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_types_over_lifetimes.rs):
+  a type of a trait that is required over every lifetime; `rustc`'s error on the type stays beside
+  each `[CGP-E036]` (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs):
   requirements over references, trait objects, and functions; the `[CGP-E036]` writes each lifetime
   that has a name.

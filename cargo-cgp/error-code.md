@@ -521,17 +521,18 @@ where a check
   in `for<'a> CanBorrow<'a>` and `TagFor<&'a K>`. One that the component writes twice is listed
   once.
 - **Left as rustc wrote it:** the requirement of a provider that names its own context
-  (`impl<Context> … for Context`), one over every lifetime (`for<'a> CanBorrow<'a>`), one for a
-  trait whose error has a message of its own, such as `Send` or `Iterator`, and an error
-  of the provider on any other bound of the context, which the declaration does not satisfy.
+  (`impl<Context> … for Context`), one for a trait whose error has a message of its own, such as
+  `Send` or `Iterator`, and an error of the provider on any other bound of the context, which the
+  declaration does not satisfy.
 - **Limit:** the report writes a requirement such as `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose
   declaration does not compile. Two required traits of one name are listed without their modules.
   A lifetime that the provider leaves anonymous, as `'_`, has no name to write.
 - **Dropped:** each later `E0277` in the same impl that the declaration satisfies too, also one in a
-  method's body, or on a supertrait of `<Trait>`. Two providers that one macro writes count as the
-  same impl, in one call or in two, since they stand at one place in the macro. So are the errors on
-  a type that only the declaration makes well-formed, as `<Self as HasErrorType>::Error` without the
-  import, and the `E0276` on its method.
+  method's body, or on a supertrait of `<Trait>`. A requirement over every lifetime stands for the
+  errors on any one of them, as `CanBorrow<'static>`. Two providers that one macro writes count as
+  the same impl, in one call or in two, since they stand at one place in the macro. So are the
+  errors on a type that only the declaration makes well-formed, as `<Self as HasErrorType>::Error`
+  without the import, and the `E0276` on its method.
 - **Fix (in the `help`s):** `` declare it as a dependency with `#[uses(<Trait>)]` `` for a trait, and
   `` import it with `#[use_type(<Trait>.<Type>)]` `` for an abstract-type component. Several read
   `` declare them as dependencies with `#[uses(<A>, <B>)]` `` and `` import them with `#[use_type(…)]` ``.

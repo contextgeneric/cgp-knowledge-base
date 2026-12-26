@@ -398,17 +398,18 @@ reading of the compiler's state the tool does not have:
   `[CGP-E036]` that names it. The error is on the future of the method, or on the provider's
   `Output`, and names `__Context__`. The import clears it
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_mismatches.rs`).
-- **An unmet bound on the context that is no provider's requirement:** the error on a requirement
-  over every lifetime, also beside a `[CGP-E036]` that lists it, and one on a bound that a type in a
-  signature needs, stay as rustc wrote them, on the generated `__Context__`. So does one on a type
-  that a provider writes, alone or beside a `[CGP-E036]`. The bound of a type that stands in several
-  places gives an error for each
-  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetimes.rs`,
-  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_every_lifetime.rs`,
-  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`,
-  `tests/ui/lowering/undeclared-dependency/unmet_bound_on_generated_context.rs`,
+- **A type of a requirement over every lifetime:** a provider names
+  `<Self as HasView<'static>>::View` without the declaration of `for<'b> HasView<'b>`. rustc's error
+  that the type is not well-formed stays beside the `[CGP-E036]`, whose declaration clears both
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_types_over_lifetimes.rs`).
+- **An unmet bound on the context that is no provider's requirement:** the error on a bound that a
+  type in a signature needs stays as rustc wrote it, on the generated `__Context__`. So does one on
+  a type that a provider writes, alone or beside a `[CGP-E036]`, and one on `&Self` that the
+  component requires. The bound of a type that stands in several places gives an error for each
+  (`tests/ui/lowering/undeclared-dependency/unmet_bound_on_generated_context.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_lifetimes.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_ill_formed_types.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_in_nested_definitions.rs`).
 - **A misspelled `#[use_type]` import without a near miss:** the name gets no help when the trait
