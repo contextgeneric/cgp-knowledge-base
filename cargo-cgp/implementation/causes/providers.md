@@ -33,11 +33,11 @@ its own.
 **A lookup says how its owner is meant.** The delegation blanket of a provider trait looks the
 trait's own component up in the table of the type that the trait is asked of. Only such a lookup is
 about a type that was wired as a provider, and `is_forwarded_lookup` recognizes it. Any other lookup
-is a bound, so its owner is a table, and the cause is the missing entry. The table can be empty, and
-these bounds reach one:
+is a bound, so its owner is a table, and the cause is the missing entry. The table can be empty.
+These bounds look an entry up:
 
 - **On another type:** a dispatcher's own parameter
-  (`tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs`), or a table that the context
+  (`tests/ui/hidden/unsatisfied-dependency/empty_dispatch_table.rs`), a table that the context
   names by an associated type
   (`tests/ui/checks/check-trait-failure/providers/table_from_associated_type.rs`), or a table that
   an entry of another one forwards to
@@ -72,10 +72,17 @@ therefore name nothing, although neither fits. An associated type in a header co
 that it stands for, and the message names that type
 (`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type.rs`).
 
-**An associated type of the impl's own parameter gives no cause.** For a header such as
-`Shower<Self::Value>`, the walk compares the types before the program settles that one. It takes the
-impl for a match whose bounds all hold, and the error keeps the compiler's notes
-(`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`).
+**A mismatch with an associated type of the impl's own parameter gives no cause.** For a header such
+as `Shower<Self::Value>`, the walk compares the types before the program settles that one. It takes
+the impl for a match whose bounds all hold, and the error keeps the compiler's notes
+(`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`). When
+another part of the argument differs, the cause is named, and the argument reads as the impl writes
+it, as `(u8, <_ as HasValue>::Value)`.
+
+**An impl for another instance of the provider's type gives no cause either.** Where `Say<u8>` is
+wired and only `Say<u16>` has an impl, no argument of the trait explains the mismatch, so the
+compiler's notes stay
+(`tests/ui/checks/check-trait-failure/providers/provider_for_another_instance.rs`).
 
 [Missing wiring](wiring.md#leaves) gives the corner cases of the first two rows. A dead-end stays
 dropped because its real cause runs down another branch, so reporting it would blame the wrong type

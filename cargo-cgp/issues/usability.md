@@ -533,8 +533,13 @@ reading of the compiler's state the tool does not have:
   such as `Shower<Self::Value>`, the check of another type keeps the `[CGP-E002]` with the
   compiler's notes. They name both types for a type of the context, and only the header's own form
   for `(T, T::Value)`. A type that no parameter decides, as `<App as HasValue>::Value`, gets the
-  `[CGP-E127]`
+  `[CGP-E127]`, and so does a header that differs in another place too
   (`tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`).
+- **A provider with an impl for another instance of its type:** `Say<u8>` is wired, and only
+  `Say<u16>` implements the provider trait. The tool looks for an argument of the trait that the
+  impl does not take, so it finds none, and the `[CGP-E002]` keeps the compiler's notes, which name
+  both instances. A table that has its entries for another instance gets the `[CGP-E114]`
+  (`tests/ui/checks/check-trait-failure/providers/provider_for_another_instance.rs`).
 - **A provider that asks for its own component in its own table:** the compiler makes the same
   lookup when a provider's own impl does not match, so the tool takes the bound for such a wrong
   turn. It names no cause, and rustc's error stays, whose notes name the bound. A bound on any other

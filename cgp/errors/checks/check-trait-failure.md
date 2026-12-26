@@ -670,6 +670,10 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   a `->` delegation to a table that lacks the key, with no check or call that uses it.
 - [`checks/check-trait-failure/missing-wiring/direct_missing_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_missing_wiring.rs):
   the simplest missing wiring: a `check_components!` asserting a component the context does not wire at all.
+- [`checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs):
+  a hand-written entry of a table without parameters, whose bound asks for an entry that the table
+  lacks; the `[CGP-E113]` on the impl names the entry that it writes, and not the missing one
+  (`hidden`).
 - [`checks/check-trait-failure/missing-wiring/entry_needs_entry_of_its_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/entry_needs_entry_of_its_table.rs):
   a hand-written entry that asks for another entry of its table, which the table lacks, reached by a
   call; `[CGP-E114]`.
@@ -718,9 +722,14 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs):
   a plain type wired as the provider of a component with a lifetime parameter, reached by a call;
   `[CGP-E001]` with a `[CGP-E115]` cause.
+- [`checks/check-trait-failure/providers/provider_for_another_instance.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_another_instance.rs):
+  a generic provider wired as an instance without an impl, whose `[CGP-E002]` keeps the compiler's
+  notes, and a table wired as an instance without entries, which gets its `[CGP-E114]`
+  (`usability`).
 - [`checks/check-trait-failure/providers/provider_for_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_associated_type.rs):
   providers whose header takes an associated type, wired where another type is asked for;
-  `[CGP-E127]` names the type that it stands for.
+  `[CGP-E127]` names the type that it stands for, and keeps the header's form for a type of the
+  impl's own parameter.
 - [`checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/provider_for_associated_type_of_parameter.rs):
   the same for an associated type of the impl's own parameter, whose `[CGP-E002]` keeps the
   compiler's notes (`usability`).

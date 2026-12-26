@@ -31,6 +31,16 @@ Two are `#[cgp_auto_dispatch]` calls:
   `Opaque: Display`
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`).
 
+One is a bound that the tool replaces with another cause:
+
+- **A hand-written entry of a table without parameters, whose bound is unmet:** the impl of
+  `DelegateComponent<GreeterComponent>` for `Bundle` asks for the entry of `SpareComponent`. rustc's
+  `E0277` on the impl names that missing entry. The tool says there that `Bundle` lacks wiring for
+  `GreeterComponent`, which is the entry that the impl writes. A check of the context passes, so no
+  other error names the cause. For a table with a parameter, the error is on the use of the entry,
+  and gets its `[CGP-E114]`
+  (`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`).
+
 One is a mismatch that the tool misnames:
 
 - **A tuple field of another type:** a provider requires `HasField<Index<0>, Value = u64>` of a

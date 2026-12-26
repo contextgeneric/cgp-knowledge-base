@@ -188,7 +188,10 @@ broken dependency often surfaces at a call, as an `E0599` with no check impl beh
 local struct or enum a span lands in, re-checks every component it wires, and keeps those that fail.
 The anchor is not limited to method calls: any failure whose spans land on the definition reaches
 it, which is how a call on a field access resolves. A span on a generic context's definition gives
-`App<T>`, whose seed declines.
+`App<T>`, whose seed declines. The anchor takes a table without parameters for a context too, where
+a note or a `help` points at its definition. The unmet bound of a hand-written entry then reads as
+missing wiring for the entry's own component
+(`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`).
 
 Three corners matter here:
 
