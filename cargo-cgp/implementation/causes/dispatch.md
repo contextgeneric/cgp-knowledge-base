@@ -66,8 +66,9 @@ The provider `SearchDispatchedOwner` in `cargo-cgp-dispatch` decides the case, a
 follows the search, which ends after eight impls. The [decision on the mismatch](bounds.md#leaves)
 asks for the result through `CanFindDispatchedOwner`. A failed search keeps `UseContext` without a
 `help`, as for a payload that is wired to `UseDispatch` itself
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`). Any other trait's type comes from the enum, such as a payload's `HasErrorType` under
-receiver dispatch, so it gets no dispatch `help`
+(`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
+Any other trait's type comes from the enum, such as a payload's `HasErrorType` under receiver
+dispatch, so it gets no dispatch `help`
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs`).
 
 ## Leads
