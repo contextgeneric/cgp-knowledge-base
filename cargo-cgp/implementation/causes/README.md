@@ -176,10 +176,11 @@ These premises hold in every domain:
   (`tests/ui/checks/check-trait-failure/missing-wiring/near_miss_component_key.rs`), when one symbol
   segment is similar as a name is, or when it has one prefix segment more or fewer. Two type
   segments that differ otherwise name two types, so they never count.
-- **The wiring of a context is read by its struct or enum,** without its type arguments. A fix for
-  `Store<u8>` therefore also reads the entries of `Store<u16>`, and its `help` can be wrong. This
-  holds for a near miss, a missing `open` or namespace join, the segment that a key lacks, the route
-  of an error raiser, and the delegate of a hand-written impl
+- **The wiring of a context is that of its own instance.** A fix for `Store<u8>` reads the entries
+  of `<T> Store<T>`, and none of `Store<u16>`, as
+  [the reader of the entries](../typed-resolution/recognizers.md#the-entries-of-a-table) lists them.
+  This holds for a near miss, a missing `open` or namespace join, the segment that a key lacks, the
+  route of an error raiser, and the delegate of a hand-written impl
   (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,
   `tests/ui/checks/check-trait-failure/dispatch/entries_without_open_in_another_context.rs`,
   `tests/ui/checks/check-trait-failure/dispatch/short_key_beside_concrete_key_elsewhere.rs`,

@@ -91,9 +91,11 @@ for the context.
 classes of mistakes. An entry is an impl of `DelegateComponent`, and the reader gives its impl, its
 table, and its key. It has two forms, which `CanListWiringEntries` in `cargo-cgp-facts` describes:
 
-- **`wiring_entries`** lists the entries on the struct or enum of one table, those of other crates
-  included. It ignores the arguments of a generic context, so it lists the entries of `Store<u16>`
-  for `Store<u8>` too. [The fixes](../causes/README.md#the-fix-helps) read this list as it is. The
+- **`wiring_entries`** lists the entries of one table, those of other crates included. A parameter
+  of an entry stands for any type, so an entry of `<T> Store<T>` is listed for `Store<u8>`, and one
+  of `Store<u16>` is not. The comparison never leaves out an entry of the table, and lists a few
+  more, such as one of `<T> Pair<T, T>` for `Pair<u8, u16>`.
+  [The fixes](../causes/README.md#the-fix-helps) read this list as it is. The
   [use-site anchor](anchors.md#the-use-site-anchors) re-checks only the entries whose whole table is
   its context (`tests/ui/hidden/unsatisfied-dependency/use_site_beside_another_context.rs`).
 - **`local_wiring_entries`** lists every entry that the crate wrote, for the forwarding-entry anchor
