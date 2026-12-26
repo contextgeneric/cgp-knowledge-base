@@ -550,8 +550,7 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/fields/field_via_deref.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/field_via_deref.rs):
   a field the context reaches through `Deref`, whose `Deref` target does not derive `HasField`.
 - [`checks/check-trait-failure/fields/enum_context_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/enum_context_field.rs):
-  a getter's field on a context that is an enum; the tool panics on it, so rustc's error stays
-  (`usability`).
+  a getter's field on a context that is an enum, which cannot have it.
 - [`checks/check-trait-failure/fields/getter_use_field_typo.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/getter_use_field_typo.rs):
   `UseField<Symbol!("frist_name")>` for a field named `first_name`.
 - [`checks/check-trait-failure/fields/many_missing_fields.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/many_missing_fields.rs):

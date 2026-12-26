@@ -203,11 +203,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   every field as optional. The headline names the `Mapper` of `UpdateField` on the generated type
   `__PartialApp`, where a field that is set reads ``field `port` of `App` is already set``
   (`tests/ui/data/extensible-data/builder_step_on_optional_builder.rs`).
-- **A missing field on an enum:** a provider that reads a field of a context which is an enum makes
-  the tool panic. The emitter contains the panic, so rustc's error stays, with a note that asks the
-  user to report a bug in the tool. The code that offers the `Index` of a tuple field asks the
-  compiler for the fields of the one variant that a struct has, before it checks the kind of the
-  type (`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`).
 - **A dispatched payload that is a reference to a type of the crate:** the `help` treats it as a
   foreign type. The payload struct that it writes, `pub struct Square(pub &Square);`, lacks a
   lifetime and takes the name of the type inside. It also says that an impl for `&Square` conflicts

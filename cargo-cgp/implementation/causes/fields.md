@@ -89,13 +89,10 @@ The derive goes on the struct that holds the field, which can be a `Deref` targe
 `tests/ui/checks/check-trait-failure/fields/missing_dependency.rs`,
 `tests/ui/checks/check-trait-failure/fields/getter_use_field_typo.rs`, and those cited below.
 
-**A missing field on an enum has no report of its own.** The reader of the tuple position panics on
-an enum, so rustc's error stays, with the note on [a contained panic](../emitter/containment.md)
-(`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`).
-
 A missing field (`CGP-E110`) gets a `help` only where adding the field would work. Its struct has
-named fields and derives `HasField` for another field. A tuple struct cannot gain a named field
-(`tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`). When the name is
+named fields and derives `HasField` for another field. An enum cannot have the field
+(`tests/ui/checks/check-trait-failure/fields/enum_context_field.rs`), and a tuple struct cannot gain
+a named one (`tests/ui/checks/check-trait-failure/fields/symbol_tag_not_a_tuple_position.rs`). When the name is
 one of its positions, such as `0`, the `help` names the `Index<0>` that keys the field
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs`). A struct with no
 `HasField` impl may lack the derive as well, since a fieldless struct's derive generates nothing
