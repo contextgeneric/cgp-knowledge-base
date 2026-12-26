@@ -606,31 +606,39 @@ where a check
 
 - **Message:** `` [CGP-E041] the component `<Component>` is not in scope ``, or
   `` [CGP-E041] the component `<Component>` is not in module `<module>` `` at a provider header that
-  names its trait by a path.
+  names its trait by a path, or
+  `` [CGP-E041] the component `<Component>` is private in `<crate>` ``.
 - **Means:** a component exists but is not in scope where it is named. A wiring key names it, such as
   `ErrorTypeProviderComponent`, which the prelude does not export, or a `#[cgp_impl]` or
   `#[cgp_provider]` header names it implicitly: the macro derives `GreeterComponent` from
   `impl Greeter`, so the module imports the key beside the trait. A header written as
   `impl crate::facade::Greeter` derives `crate::facade::GreeterComponent`, which fails when `facade`
-  re-exports the trait without its key.
+  re-exports the trait without its key. A component is private when the crate that defines it
+  exports its key by no path.
 - **From:** an `E0425` from name resolution on a key, or on a whole segment of an `@`-path in a key or
   value, when exactly one marker of that name exists among the traits the crate can see; two of one name
   decline. At a header, an `E0425` on the trait's name, the span the macro gives the key, whose header
-  resolves to a provider trait whose component has that name. The component is read from the trait by
+  resolves to a provider trait whose component has that name, or a private one of any name. The
+  component is read from the trait by
   `DefId`, so two components whose provider traits share a name stay distinct. A repeat at one span
   prints once, and rustc's suggestions are dropped. So is the `E0275` at each call of the
   component on the context whose key it is, unless another entry wires the component there.
 - **Fix (a suggestion):** `import the component`, inserting `use <path>;` as a line where rustc
-  puts its own import, before the module's first `use` line or at the start of a module without
-  one. The path is a `crate::` path for a local component, and otherwise the shortest public path
-  from a direct dependency's root that does not go through a `macro_prelude` module, since the
-  compiler's own printing can name a re-exported crate by a name that does not compile. A second
-  part keeps the name the error points at unchanged, so an editor offers the fix there, and the fix
-  is machine-applicable, which an editor marks as its preferred fix, when one path imports the
+  puts its own import, before the module's first `use` line or at the start of a module without one.
+  The path is a `crate::` path for a local component, and otherwise the shortest public path from a
+  direct dependency's root that does not go through a `macro_prelude` module, since the compiler's
+  own printing can name a re-exported crate by a name that does not compile. A second part keeps the
+  name the error points at unchanged, so an editor offers the fix there, and the fix is
+  machine-applicable, which an editor marks as its preferred fix, when one path imports the
   component into the module. Without a place for the line, such as a module a macro generated, the
-  path is a `help`, `` import it with `use <path>;` ``. The module form's `note` says that the
-  macro names the component through the module the header names, and its `help` names the trait
-  through the module that defines its component, or re-exporting the component from the module.
+  path is a `help`, `` import it with `use <path>;` ``. The module form's `note` says that the macro
+  names the component through the module the header names, and its `help` names the trait through
+  the module that defines its component, or re-exporting the component from the module. For a
+  private component, the `help` is
+  `` export `<Component>` from `<crate>` beside its provider trait `<Trait>` ``.
+- **Left as rustc wrote it:** a component that a crate exports and that no path of a direct
+  dependency reaches, and a private one that a wiring entry names when a type of the program has
+  that name too.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 
 ### `CGP-E042`: wiring key names no component
@@ -653,7 +661,8 @@ where a check
 ### `CGP-E043`: provider not declared
 
 - **Message:** `` [CGP-E043] the provider `<Provider>` wired for `<Key>` is not declared ``.
-- **Means:** a wiring value names a provider struct nothing declares, often a misspelling.
+- **Means:** a wiring value names a provider struct nothing declares, often a misspelling. The key
+  reads as the program writes it, and an `@`-path of a group as the path of its own entry.
 - **From:** an `E0425` from name resolution on a value. rustc's suggestion of a similarly named trait is
   dropped, and so is the `E0275` on the requirement the entry leaves unprovable, whatever parameters the
   component takes. An entry of `App<T>` explains the overflow on each `App<…>`, unless another entry

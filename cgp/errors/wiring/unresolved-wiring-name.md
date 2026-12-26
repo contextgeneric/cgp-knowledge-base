@@ -252,12 +252,15 @@ a header is a landmark too, though its message names nothing.
   with `use cgp::core::error::ErrorTypeProviderComponent;` as the line it inserts, the shortest
   public path from a dependency (or a `crate::` path for a local component), with rustc's
   suggestions dropped. The fix also spans the name the error points at, so an editor offers it
-  there, and it is machine-applicable when one path imports the component.
-  At a provider header, the same code names the trait's component with the same fix; for a header
-  through a module that re-exports the trait alone it reads
+  there, and it is machine-applicable when one path imports the component. At a provider header, the
+  same code names the trait's component with the same fix; for a header through a module that
+  re-exports the trait alone it reads
   ``the component `GreeterComponent` is not in module `crate::facade` ``, with a `note` that the
   macro names the component through that module and a `help` naming the trait through the module
-  that defines its component, or re-exporting the component.
+  that defines its component, or re-exporting the component. A dependency can also export a provider
+  trait without its key. The code then reads
+  ``the component `SealerComponent` is private in `library` ``, for a header, a key, and a segment
+  of an `@`-path, with a `help` that asks that crate to export the key.
 - **`[CGP-E070]`** for a provider header that derives another component's name:
   ``the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
   and `help: name the component in the attribute`, a fix that writes
@@ -280,7 +283,8 @@ a header is a landmark too, though its message names nothing.
   macro of the program writes the key.
 - **`[CGP-E043]`** for an undeclared provider in a value:
   ``the provider `GreetHi` wired for `GreeterComponent` is not declared``, with a `help` only when a
-  provider of that component has a similar name, and rustc's suggestion of a trait dropped.
+  provider of that component has a similar name, and rustc's suggestion of a trait dropped. The key
+  reads as the program writes it, an `@`-path as `@app.greeter`.
 - **`[CGP-E044]`** for a type in an `@`-path never declared:
   ``the type `Missing` in a wiring path is not declared``, with
   ``help: declare or import the type `Missing`, or write the segment in lowercase to make it a symbol``
@@ -318,6 +322,8 @@ Name what the position takes, in scope:
   the path of the module that defines its key, or, for a trait imported under another name or a key
   that `name:` renames, the key named in the attribute, as
   `#[cgp_impl(new UnitArea: AreaComponent)]` or `#[cgp_provider(AreaComponent)]`.
+- **A private key:** nothing in the program can name it, so the library has to export the key beside
+  its provider trait.
 
 ## Notes for tooling
 
@@ -415,6 +421,8 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/provider_header_facade.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_facade.rs):
   a header naming the trait through a module that re-exports it alone; `[CGP-E041]` in its module
   form.
+- [`wiring/unresolved-wiring-name/provider_header_crate_root.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_crate_root.rs):
+  a header naming the trait through the root of a crate that re-exports it alone; the same form.
 - [`wiring/unresolved-wiring-name/provider_header_renamed_import.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_renamed_import.rs):
   a `#[cgp_impl]` and a `#[cgp_provider]` header naming the trait under another name;
   `[CGP-E070]` names `GreeterComponent` and each attribute's form.
@@ -478,8 +486,11 @@ These fixtures pin the class, one group per shape:
   a key without the `Component` suffix, and one that no consumer trait explains; each `E0425` is
   left, once (`usability`).
 - [`wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs):
-  undeclared providers under an array of keys, a type, and an `@`-path; each is `[CGP-E043]`, whose
-  message quotes the whole macro call for the path (`usability`).
+  undeclared providers under an array of keys, a type, and an `@`-path; each is `[CGP-E043]`, and
+  the call through the table keyed by types keeps its overflow (`usability`).
+- [`wiring/unresolved-wiring-name/value_not_declared_path_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_path_keys.rs):
+  undeclared providers under the shapes of an `@`-path, one written by a macro and one with an
+  undeclared segment among them; each `[CGP-E043]` names its path.
 - [`wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs):
   undeclared providers with arguments, under a header that names its context, and under
   `#[cgp_provider]`; each `E0425` is left (`usability`).
@@ -515,8 +526,10 @@ These fixtures pin the class, one group per shape:
   consumer trait as a value and in a path; `[CGP-E040]` for the first, with each other `E0782` left
   (`usability`).
 - [`wiring/unresolved-wiring-name/component_key_private.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private.rs):
-  a dependency's component whose provider trait alone is public; the header and the key keep their
-  `E0425`s, and a path segment reads as `[CGP-E044]` (`usability`).
+  a dependency's component whose provider trait alone is public; `[CGP-E041]` says that it is
+  private at the header, the key, and a path segment.
+- [`wiring/unresolved-wiring-name/component_key_private_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs):
+  the same for headers through the crate, for a renamed trait, and for entries by one macro.
 - [`wiring/unresolved-wiring-name/component_import_places.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_import_places.rs):
   modules whose first `use` shares its line, comes from a macro, or is written with the whole module
   by one; where `[CGP-E041]` inserts its line, and the plain `help`s without a place for it.

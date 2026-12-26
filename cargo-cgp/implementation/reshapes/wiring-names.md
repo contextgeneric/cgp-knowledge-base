@@ -22,13 +22,13 @@ the answers that search the whole program and the types that a path has reported
 
 | Position | Code | Reading |
 | --- | --- | --- |
-| A key naming one component marker | `CGP-E041` | A component not in scope, with its shortest public import path |
+| A key naming one component marker | `CGP-E041` | A component not in scope, with its shortest public import path, or one that is private in its crate |
 | A key whose name without `Component` names one consumer | `CGP-E042` | A guessed key |
 | A key close to the name of a component | `CGP-E042` | A misspelled key |
 | A value | `CGP-E043` | An undeclared provider, with a near miss among the component's providers |
 | A `#[cgp_impl]` header's provider | `CGP-E038` | A provider never declared; a value naming it is dropped as the consequence |
-| A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or a derived name that is not the trait's component, or that lacks its lifetimes |
-| A type in an `@`-path, found by its own span | `CGP-E041` or `CGP-E044` | A component not in scope, or a type not declared |
+| A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or private in its crate, or a derived name that is not the trait's component, or that lacks its lifetimes |
+| A type in an `@`-path, found by its own span | `CGP-E041` or `CGP-E044` | A component not in scope or private in its crate, or a type not declared |
 
 These points need care:
 
@@ -51,6 +51,19 @@ These points need care:
   an instance when the compiler's quick comparison cannot rule it out. A joined namespace counts for
   every key, since the reader does not ask whether it holds this one
   (`tests/ui/wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs`).
+- **`CGP-E043` names the key as the source has it.** The macro gives the type of an `@`-path the
+  span of its whole call, so a path is put together from its segments, which keep their own spans
+  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_path_keys.rs`). A lowercase segment is
+  a `Symbol`, and only its arguments have the span. Describing the key by its type would lower it,
+  and the compiler would then report the other mistakes of the entry in the middle of the pass.
+- **A component without an import path is not always private.** A crate that this one does not
+  depend on directly can export it. The tool therefore calls a component private only when no public
+  module of the crate that defines it holds it, at any depth, and else leaves the error. A key or a
+  path segment can also stand for a type of the program with that name, whose import rustc then
+  suggests, so that type is looked for first. A header names its trait, and so its component, for
+  certain. It is private whatever name the header derives, since an attribute that names the key
+  would not resolve either (`tests/ui/wiring/unresolved-wiring-name/component_key_private.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics
   to take it.
@@ -97,7 +110,8 @@ These points need care:
   the trait's last segment. The pass therefore finds the local impl whose trait path ends at the
   caret, and takes the component from that provider trait's delegation blanket. A trait that is not
   a provider trait is a [wrong component half](trait-misuse.md#a-wrong-component-half), whose stage
-  drops the `E0425` later. Only this position takes rustc's ``in module `path` `` form, because a
+  drops the `E0425` later. Only this position takes rustc's ``in module `path` `` form, which is
+  ``in crate `name` `` at the root of a crate, because a
   qualified name in a wiring entry is the program's own path. A header gets that form when it names
   the trait through a module that lacks the key.
 - **A key with parameters fails later, as an `E0107`,** while the compiler lowers the generated
