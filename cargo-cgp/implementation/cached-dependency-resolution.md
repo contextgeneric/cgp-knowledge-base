@@ -60,9 +60,9 @@ on that.
 
 ### Population
 
-**A subtree that a guard cut is never stored.** The cycle guard and the `MAX_DEPTH` backstop both
-truncate silently, and both depend on position, since a node deep in one walk has less depth budget
-than the same node walked from a shallow one.
+**A subtree that a guard cut is never stored.** Each guard truncates silently, and depends on the
+path above the node: on what it holds already, how its requirements have grown, and how deep it
+is. A cut in a loop that the walk has met before depends on the earlier branches too.
 
 **A cut leaves no trace in the finished tree,** so eligibility cannot be derived from the output.
 The walk records it instead: a cut sets `incomplete` on its sub-result, and the flag rides up
@@ -124,7 +124,7 @@ under different environments would collide.
 - **Cost past about 120 hops:** the tool's cost grows with the square of the chain depth, from the
   [merged graph](dependency-graph-rendering.md#known-limits) rather than from the walk this cache
   memoizes.
-- **The depth cut's flag shows in no output:** `divergent_wiring` reaches `MAX_DEPTH`, but its
+- **The flag of a cut shows in no output:** the walk of `divergent_wiring` is cut, but its
   overflow is worded from the cut's reason rather than from the flag. The tests of `cargo-cgp-walk`
   pin the flag.
 

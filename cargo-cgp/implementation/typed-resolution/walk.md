@@ -255,20 +255,44 @@ The walk does not descend an obligation holding a `{type error}`. Such a type un
 so following it could only invent a cause or a loop, and the earlier error is the one to fix
 (`tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs`).
 
-Two guards bound the descent. A **cycle guard** stops a branch when an obligation reappears among
-its ancestors. `MAX_DEPTH` is the backstop for a *divergent* wiring whose obligations grow without
-repeating (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`). Do not lower the cap casually: one
-logical hop expands to several frames, so a deeply nested data type reaches its cause tens of frames
-down. Do not raise it casually either: the solver runs at every frame.
+Guards bound the descent. A **cycle guard** stops a branch when an obligation reappears among its
+ancestors. The others are for a *divergent* wiring, whose obligations grow without repeating
+(`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`):
 
-**The cap bounds the depth, and not the work.** On two kinds of growing lookup, the tool did not
-finish in 90 seconds, where rustc ends within five:
+- **The growth guard** stops at a requirement that has grown over three rounds, once the trait
+  solver gives up on it or it has gained more than `MAX_GROWTH` parts. A round is a return to the
+  same stage: the same trait on the same definition, whatever the arguments are.
+- **`MAX_DEPTH`** is the backstop. Do not lower the cap casually: one logical hop expands to
+  several frames, so a deeply nested data type reaches its cause tens of frames down. Do not raise
+  it casually either: the solver runs at every frame.
 
-- **A lookup that grows in two branches,** as for a provider of `CanShow<T>` that requires both
-  `CanShow<Vec<T>>` and `CanShow<Option<T>>`. A subtree that a guard cuts is never kept, so the walk
-  goes through both branches again at each step.
-- **A type that holds itself twice at each step,** as `CanShow<(T, T)>` does. The walk writes the
-  type of each step out in full, and that type doubles every time.
+**The growth guard needs both of its signs.** A chain that ends can grow on its way, as one that
+wraps its value at each step, and the solver answers for it. A list that shrinks can be too long
+for the solver, and still lead to a cause. Asking the solver costs little, because the walk has
+just asked it whether the requirement holds. Each further round would cost another search to the
+solver's limit, which takes more than a second for some lookups that grow in two branches.
+
+**The size of the type matters where a requirement beside the larger one fails.** The solver then
+finds that failure and does not give up. A type that holds itself twice at each step, as
+`CanShow<(T, T)>` does, would double in the label of every step up to the depth cap
+(`tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`).
+
+**After a cut, the walk goes through the loop no third time in a later branch.** A cut subtree is
+never kept, so a lookup that grows in two branches would double the walk at each step
+(`tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches.rs`). `KnownLoops` therefore
+remembers the providers that the end of a cut path goes through round after round. A later node is
+cut when it is one of them and the path above holds each of them twice. These points follow from
+that rule:
+
+- The path has to hold the whole loop, and not one provider of it. An aggregate provider can be a
+  part of the loop and also stand on every step to another mistake
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_through_shared_provider.rs`).
+- The causes in a branch without the loop stay, before the growing one and after it
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`).
+- A cause that only a third round of a later branch has is [left out](../../issues/usability.md)
+  until the growth is fixed.
+- The cache is asked first, since a result that is kept costs nothing.
+- Such a cut names no lookup. A walk always meets a named cut before it, and keeps the first.
 
 Each cut records why it stopped (`SubResult.cut`), and the driver words an `E0275` wiring overflow
 from that reason ([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)). An overflow
@@ -277,7 +301,8 @@ whose walk is not cut keeps rustc's wording. These points are worth attention:
 - A provider step is named only when a wiring entry chose that provider, so a provider inside a
   higher-order provider is never named.
 - A lookup can grow in its `Self` type (`Vec<u32>: CanShow`, then `Vec<Vec<u32>>: CanShow`), which
-  reaches the cap through re-rooting (`tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`).
+  the walk follows by re-rooting (`tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`,
+  `tests/ui/wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs`).
 - Where two branches are cut differently the cycle wins, since it explains the failure more exactly
   (`tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs`).
 - The cycle guard compares obligations with their `for<'a>`. When a cycle starts at
@@ -321,6 +346,8 @@ component of `cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-wa
 - by which key the program would write an entry that is missing,
 - which associated type keeps an impl from applying, and what a provider needs whose header names
   the consumer trait,
+- which definition a type is an instance of, how large a requirement is, and whether the solver
+  gives up on it,
 - what a node reads as in the chain, and how a trait with its arguments reads.
 
 The context also sets the depth at which the walk gives up, and `RustcCx` takes `MAX_DEPTH` from
@@ -352,9 +379,9 @@ The fixtures cited here are under
 - [The resolver's fixture directories](overview.md#tests), which pin the walk.
 - [`cargo-cgp-walk/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk/tests):
   each rule of the walk over a context that answers from a small program without a compiler: the
-  guards and what is kept, the context of a node, the requirements that it follows and the order in
-  which it looks for its cause, the variant that a dispatch walk's step names, and the step that a
-  cut names.
+  guards, the loops that it remembers, and what is kept, the context of a node, the requirements
+  that it follows and the order in which it looks for its cause, the variant that a dispatch
+  walk's step names, and the step that a cut names.
 - [`cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs):
   a walk to each guard and to a cause, on the whole `RustcCx` over programs that the compiler
   collected.
@@ -379,8 +406,9 @@ The fixtures cited here are under
   the entry points, and the readers of the facts that the walk alone asks, apart from those of the
   crates below. `cargo-cgp-rustc-context` wires them all.
 - [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
-  the recursion in `node.rs`, the choice of what a node goes into in `children.rs`, the rules that
-  both share in `vocabulary.rs`, and the components of those facts, with what each one promises.
+  the recursion in `node.rs`, the choice of what a node goes into in `children.rs`, the guard
+  on growth in `growth.rs` with the loops in `known_loops.rs`, the rules that both share in
+  `vocabulary.rs`, and the components of those facts, with what each one promises.
 - [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):
   the solver queries the walk and the classifiers share, and the associated type that keeps an impl
   from applying.

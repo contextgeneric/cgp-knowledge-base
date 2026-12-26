@@ -76,8 +76,8 @@ module, and the `help` names each trait of the loop with its own
 - **A cycle** (`[CGP-E020]`, "the lookup leads back to itself"): an obligation met again among its
   ancestors (`tests/ui/wiring/wiring-cycle/use_context_cycle.rs`,
   `tests/ui/wiring/wiring-cycle/use_context_cycle_call.rs`).
-- **A lookup that grows** (`[CGP-E021]`): the depth cap reached without a repeat, worded with the
-  first larger requirement (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`,
+- **A lookup that grows** (`[CGP-E021]`): ever larger requirements without a repeat, worded with the
+  first larger one (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`,
   `tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`).
 
 The emitter then drops the note on the generated `__Check…` trait and rustc's advice to raise the

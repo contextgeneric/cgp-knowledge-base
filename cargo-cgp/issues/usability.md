@@ -354,6 +354,11 @@ reading of the compiler's state the tool does not have:
   `pub why: Self::Error` in a struct, rustc's `E0223` suggests paths on the struct's own type, and
   for a type alias, its `E0433` says that `Self` is not available. Neither names the import
   (`tests/ui/lowering/undeclared-dependency/self_error_in_module_types.rs`).
+- **A cause for every step of a lookup that grows:** a provider of `CanShow<T>` requires
+  `CanShow<Vec<T>>` and also `T: IsNamed`. The report lists `u8: IsNamed`, `Vec<u8>: IsNamed`, and
+  so on, more than 80 causes, up to the depth cap. No fixture shows it.
+- **A cause of a third round:** where a lookup grows in two branches, a cause that only the third
+  round or a later one of the second branch has is left out. It shows once the growth is fixed.
 - **A requirement that the report leaves out:** for two providers that one macro writes, in one call
   or in two, a `[CGP-E036]` names the first alone. For `#[extend(HasErrorType<Error = String>)]` it
   leaves out the `String`. A provider written with `#[cgp_new_provider]` over `__Context__` gets a

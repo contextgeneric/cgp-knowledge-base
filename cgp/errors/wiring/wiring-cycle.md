@@ -122,8 +122,8 @@ In a loop through several entries, the `help:` names the provider whose requirem
 where the walk met it, which is not always the entry to change: the same fixture's other block names
 `EvalAdd`, while the fix is a wrapper provider for the dispatched type's entry.
 
-The growing `CanShow<Vec<T>>` lookup has its own code. The walk reaches its depth cap without
-meeting a repeat, so the headline is `[CGP-E021]` and reads
+The growing `CanShow<Vec<T>>` lookup has its own code. The walk meets ever larger requirements and
+no repeat, so the headline is `[CGP-E021]` and reads
 ``… never resolves, because the lookup grows at every step (`CanShow<Vec<u32>>`, …)``, naming the
 first larger requirement, and the `help:` names `ShowNested` as the provider whose requirement
 grows. The tool drops the recursion-limit advice here too, since no limit ends a lookup that grows.
@@ -247,7 +247,7 @@ neither shape terminates at any depth, so no limit is high enough.
   `help:` names no provider.
 - [`wiring/wiring-cycle/divergent_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_wiring.rs):
   the growing `CanShow<Vec<T>>` lookup above; its `.rust.stderr` pins the raw `E0275` and its
-  `.cgp.stderr` the `[CGP-E021]` rewrite reached through the depth cap, with a `help:` naming
+  `.cgp.stderr` the `[CGP-E021]` rewrite, with a `help:` naming
   `ShowNested`.
 - [`wiring/wiring-cycle/divergent_wiring_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_wiring_call.rs):
   the same growing lookup reached by a method call, an `E0275` on `App: CanShow<u32>` that the tool
@@ -258,7 +258,7 @@ neither shape terminates at any depth, so no limit is high enough.
   ancestor; `Inner`'s overflow, which the walk does not cut, keeps rustc's wording.
 - [`wiring/wiring-cycle/cycle_beside_growing_lookup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs):
   a provider whose requirements both grow and loop through `UseContext`, rewritten to the
-  `[CGP-E020]` cycle, since a cycle explains the lookup more exactly than its depth cut.
+  `[CGP-E020]` cycle, since a cycle explains the lookup more exactly than its growth.
 - [`wiring/wiring-cycle/divergent_self_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs):
   a lookup that grows in the type `CanShow` is required of (`Vec<u32>`, then `Vec<Vec<u32>>`),
   rewritten to `[CGP-E021]` naming the first larger type, with a `help:` naming `ShowWrapped`.
@@ -284,6 +284,24 @@ neither shape terminates at any depth, so no limit is high enough.
   names the field once, and the growth shows in the next run.
 - [`wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs):
   the same with a field of another type, as `[CGP-E004]`.
+- [`wiring/wiring-cycle/growing_lookup_in_two_branches.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches.rs):
+  a provider that requires both `CanShow<Vec<T>>` and `CanShow<Option<T>>`; the `[CGP-E021]` names
+  the first.
+- [`wiring/wiring-cycle/growing_lookup_in_two_branches_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches_beside_missing_field.rs):
+  the same provider, which also reads a missing field; the `[CGP-E001]` names the field.
+- [`wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs):
+  the same growing lookup before a type without an entry and one whose provider lacks a field;
+  both are reported.
+- [`wiring/wiring-cycle/growing_lookup_through_shared_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_through_shared_provider.rs):
+  the same, where one aggregate provider stands on the growing lookup and on the way to the
+  missing field.
+- [`wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs):
+  a lookup that grows in the type `CanShow` is required of, by a `Vec` and by an `Option` of it.
+- [`wiring/wiring-cycle/growing_lookup_that_doubles.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles.rs):
+  a provider of `CanShow<T>` that requires `CanShow<(T, T)>`; the `[CGP-E021]` names `CanShow<(u8,
+  u8)>`.
+- [`wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs):
+  the same, whose provider also reads a missing field; the `[CGP-E001]` names the field.
 - [`wiring/wiring-cycle/growing_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_provider.rs):
   a higher-order provider that requires a larger one of its own kind; the first larger type is the
   provider `Repeat<Repeat<()>>`.
