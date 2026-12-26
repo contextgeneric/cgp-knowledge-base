@@ -50,7 +50,9 @@ These points need care:
 - **A key records the component that it means:** the one of its own name, or of the consumer trait
   that it was guessed from, or with the closest name
   (`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs`). A component that the same
+  `tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs`). Every component that shares
+  the key's name counts (`tests/ui/wiring/unresolved-wiring-name/component_keys_unclear_called.rs`).
+  A component that the same
   context also wires by another entry records nothing, since its overflow can be a cycle of that
   entry (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). The
   stage that drops an overflow runs before the walk that finds a cycle, so the plan has to leave it

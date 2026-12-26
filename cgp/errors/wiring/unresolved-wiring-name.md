@@ -283,10 +283,10 @@ the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[
   name is dropped as its consequence, and so is the `E0275` overflow a call then reports under the
   tool's next-generation solver.
 
-A context whose entry lacks its key or its value then overflows (`E0275`) at each call or check of
-the component. The tool drops that error as the name's consequence, for the component that the key
-means. A component that the context also wires by another entry keeps its overflow, which can be a
-cycle of its own.
+A call of a component whose entry lacks its key or its value then overflows (`E0275`) on the
+context, and so does a check whose path leads to an unresolved key. The tool drops that error as the
+name's consequence, for the component that the key means. A component that the context also wires by
+another entry keeps its overflow, which can be a cycle of its own.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
 places in `@`-paths. A name that is part of a key or a value without being in an `@`-path, such as
@@ -505,6 +505,9 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/component_not_imported_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs):
   a key that is not imported, on a context that is called; `[CGP-E041]`, with the call's overflow
   dropped.
+- [`wiring/unresolved-wiring-name/component_keys_unclear_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_keys_unclear_called.rs):
+  a guessed key, and one that two components share the name of, on contexts that are called;
+  `[CGP-E042]` for the first and rustc's `E0425` for the second, with each call's overflow dropped.
 - [`wiring/unresolved-wiring-name/component_key_misspelled.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs):
   a misspelled key, on a context that is called; `[CGP-E042]` with the edit, and the call's
   overflow dropped.

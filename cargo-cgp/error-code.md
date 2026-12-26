@@ -573,7 +573,7 @@ where a check
   decline. At a header, an `E0425` on the trait's name, the span the macro gives the key, whose header
   resolves to a provider trait whose component has that name. The component is read from the trait by
   `DefId`, so two components whose provider traits share a name stay distinct. A repeat at one span
-  prints once, and rustc's suggestions are dropped. So is the `E0275` at each call or check of the
+  prints once, and rustc's suggestions are dropped. So is the `E0275` at each call of the
   component on the context whose key it is, unless another entry wires the component there.
 - **Fix (a suggestion):** `import the component`, inserting `use <path>;` as a line where rustc
   puts its own import, before the module's first `use` line or at the start of a module without
