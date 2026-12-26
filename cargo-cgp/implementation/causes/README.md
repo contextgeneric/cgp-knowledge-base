@@ -85,7 +85,7 @@ trait, or for an associated type alone, which the cases call a mismatch:
 | `ClassifyCopiedField` | a mismatch on the getter that reads a field by value |
 | `ClassifyAssocType` | any other mismatch, except on `HasField` |
 | `ClassifyUnmetLookup` | a lookup in a wiring table |
-| `ClassifyNamespaceLookup` | a lookup in a namespace |
+| `ClassifyNamespaceLookup` | a lookup in a namespace that the lookup of a table led to |
 | `ClassifyUnsetField` | a read of a field that a builder does not hold |
 | `ClassifyField` | a requirement on a field that its tag names, with a mismatch too |
 | `ClassifyPayload` | a dispatched payload without the trait |
