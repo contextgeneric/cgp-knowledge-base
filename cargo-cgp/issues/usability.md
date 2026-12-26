@@ -184,15 +184,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
   but takes an `E0308` only for the state of a field or a variant, since a mismatched argument is
   usually a plain type error
   (`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`).
-- **A builder step on a struct without fields:** the tool knows a builder by its marker parameters,
-  and the builder of such a struct has none. The step's error names the generated type
-  `__PartialApp` and its unmet `UpdateField` bound, where a struct with another field reads
-  ``missing field `config` on `App` ``
-  (`tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs`).
-- **A builder step on an optional builder:** a step needs its field unset, and `to_optional` holds
-  every field as optional. The headline names the `Mapper` of `UpdateField` on the generated type
-  `__PartialApp`, where a field that is set reads ``field `port` of `App` is already set``
-  (`tests/ui/data/extensible-data/builder_step_on_optional_builder.rs`).
+- **An ordinary trait bound on a builder:** a builder step runs its function on the partial record,
+  so a trait that only the struct implements does not serve it. The headline states the bound on the
+  generated type, as `` `__PartialApp<IsPresent, IsNothing>: Local<Http>` ``. Nothing says that an
+  impl for `App` alone does not cover its builder
+  (`tests/ui/data/extensible-data/builder_step_bound_on_builder.rs`).
 - **A consumer method out of scope on an unbounded type parameter:** rustc's "no method named"
   `E0599` goes only to the data-call and the dispatch-call anchors. The second reads a type
   parameter's missing bound for a trait in scope alone. The error therefore keeps its bound on the

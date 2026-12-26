@@ -669,8 +669,8 @@ where a check
 - **Means:** a cast, builder, or extractor operation is called on a value whose field or variant is not in
   the state the operation needs, or on a type without the data derive it needs. The trait is implemented
   only for valid states, tracked by the presence markers of the partial types a derive generates. The tree's
-  leaf names the cause: `CGP-E118` to `CGP-E126`, a missing field as `CGP-E110`, or an ordinary bound as
-  `CGP-E117`.
+  leaf names the cause: `CGP-E118` to `CGP-E126`, `CGP-E133`, a missing field as `CGP-E110`, or an
+  ordinary bound as `CGP-E117`.
 - **From:** a call to an operation of a trait `cgp-field` or `cgp-field-extra` defines (other than field
   access such as `HasField`), by method or type-relative path, on a value the
   [data-call anchor](implementation/typed-resolution/call-site.md#calls-to-extensible-data-operations)
@@ -1060,6 +1060,10 @@ These codes are the root causes:
   A route help opens with "or" after the impl help, names no provider, and takes `Display` before
   `Debug`. It is left out for a type with neither trait, for a namespace's wiring, and for a source
   that holds a reference.
+- **`CGP-E133`: field held as optional.** `` field `<f>` of `<T>` is held as optional, but has to be unset ``,
+  or `has to be set`: a call on an optional builder needs the field in a plain state. A builder
+  step, a `build_field`, and a merge need it unset, and a `take_field` or a step's source that reads
+  it needs it set.
 
 ## Uncoded rewrites
 

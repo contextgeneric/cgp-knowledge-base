@@ -6,32 +6,36 @@ data derive, and the leaf names the struct or enum at fault.
 ## Leaves
 
 These causes are named without the compiler. `data_cause` in `cargo-cgp-data` decides the one of a
-requirement on extensible data. `unknown_field_update` names a field that an operation sets or takes
-although the struct lacks it, which is [a missing field](fields.md#leads), and `unset_field_read` a
-field that is read before the builder holds it. They ask their context for [each
-fact](../architecture.md#the-compilers-context). Among this domain's own questions are which
+requirement on extensible data. `unknown_field` names a field that an operation sets, takes, or
+reads although the struct lacks it, which is [a missing field](fields.md#leads), and
+`unset_field_read` a field that is read before the builder holds it. They ask their context for
+[each fact](../architecture.md#the-compilers-context). Among this domain's own questions are which
 operation a requirement is for, which state an update needs a field to be in, which builder steps
 set a field, and which call takes a partial value.
 
 An extensible-data bound is read off the partial value's presence markers, and names the field or
-variant at fault: `[CGP-E118]` to `[CGP-E122]`, `[CGP-E124]`, and `[CGP-E125]`. A missing derive is
-`[CGP-E123]`, and a builder or extractor given where its struct or enum belongs is `[CGP-E126]`. A
-builder step's call reaches the same leaves under the `[CGP-E051]` headline, and its consumer calls
-on the builder reach the target's wiring through the
+variant at fault: `[CGP-E118]` to `[CGP-E122]`, `[CGP-E124]`, `[CGP-E125]`, and `[CGP-E133]`. A
+missing derive is `[CGP-E123]`, and a builder or extractor given where its struct or enum belongs is
+`[CGP-E126]`. A builder step's call reaches the same leaves under the `[CGP-E051]` headline, and its
+consumer calls on the builder reach the target's wiring through the
 [re-rooting at a partial value's target](../typed-resolution/walk.md#re-rooting-at-another-context).
 
 **A partial value's state comes from its definition.** A data derive's generated type stores each
 member as `<M as MapType>::Map<…>`, which pairs every marker with its member, so the leaf can name
 the target struct or enum rather than the generated type. The builder of a struct without fields and
-the extractor of an enum without variants have no marker, so the reader takes neither for a partial
-value. A failed step on such a builder therefore names the generated type
-(`tests/ui/data/extensible-data/builder_step_on_struct_without_fields.rs`).
+the extractor of an enum without variants have no marker. The reader looks at the start of their
+generated name, `__Partial`, before it asks for the `PartialData` impl that confirms any partial
+value (`tests/ui/data/extensible-data/builder_step_needs_on_struct_without_fields.rs`,
+`tests/ui/data/extensible-data/extract_from_enum_without_variants.rs`).
 
-An operation that needs a field unset gets no data leaf on a builder that holds the field as
-optional. The cause is then the mismatch of the `Mapper` on the generated type, `[CGP-E116]`
-(`tests/ui/data/extensible-data/builder_step_on_optional_builder.rs`).
+A builder that holds a field as optional gives `[CGP-E133]` to an operation that needs the field
+unset or set, and to a `HasField` on it. The cause says which of the two states is needed
+(`tests/ui/data/extensible-data/optional_builder_fields_in_other_states.rs`,
+`tests/ui/data/extensible-data/builder_step_reads_optional_field.rs`).
 
-A `HasField` on a builder reads its marker for the field before the field leaf. A builder that does
+A `HasField` on a builder reads its marker for the field before the field leaf. A field that the
+struct lacks is missing on the target struct
+(`tests/ui/data/extensible-data/builder_step_reads_field_not_in_target.rs`). A builder that does
 not hold the field gives `[CGP-E119]` on the target struct. The partial record carries a field of
 that name, so the struct inspection would otherwise claim it present without the derive
 (`tests/ui/data/extensible-data/builder_step_before_its_field.rs`). A builder that holds it with
@@ -54,6 +58,7 @@ The leads name the struct or enum rather than the generated type:
 | Variant already extracted | `CGP-E124` | `` variant `Circle` of `Shape` is already extracted `` |
 | Field not optional | `CGP-E125` | `` field `foo` of `Context` is not optional `` |
 | Builder or extractor in the wrong place | `CGP-E126` | `` an extractor of `FooBarBaz` does not implement `HasExtractor` `` |
+| Field held as optional | `CGP-E133` | `` field `port` of `App` is held as optional, but has to be unset `` |
 
 ## Helps
 
@@ -71,6 +76,7 @@ Most of these causes have a `help`:
 
 The others have none. The cause of a payload of another type (`CGP-E122`) states both types, and
 that of a variant still to extract (`CGP-E121`) or extracted twice (`CGP-E124`) names the variant.
+The cause of a field held as optional (`CGP-E133`) states the state that the call needs.
 
 A missing data trait's derive is offered only for a struct or enum the crate defines, of a kind each
 derive accepts.
@@ -96,8 +102,12 @@ list holds each local trait with a builder-step marker that sets the field:
   `BuildField`, which lacks a marker
   (`tests/ui/data/extensible-data/hand_written_build_field_trait_field_set.rs`).
 
-A step is also listed when its value or record field holds a parameter of the step, a constant or a
-lifetime included, since such a type cannot be compared. When the walk's seed is itself a builder
+The two types are compared without their lifetimes, so a step that gives a `&'a str` is left out for
+a `String` (`tests/ui/data/extensible-data/builder_step_hint_borrowed_value.rs`). An associated type
+counts as the type that it stands for
+(`tests/ui/data/extensible-data/builder_step_hint_associated_type.rs`). A step is also listed when
+its value or record field holds a type or constant parameter of the step, since each call chooses
+that type. When the walk's seed is itself a builder
 step, `compute_leaves` leaves that step out of each unset field's list. The step's own call fails,
 so the step cannot set the field first
 (`tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs`).

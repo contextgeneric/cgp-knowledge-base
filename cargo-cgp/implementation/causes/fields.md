@@ -113,8 +113,9 @@ the name is one of its positions, such as `0`, the `help` names the `Index<0>` t
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs`). A struct with no
 `HasField` impl may lack the derive as well, since a fieldless struct's derive generates nothing
 (`tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs`). A field that
-a builder names gets no `help`, since a merge can still leave another field unset
-(`tests/ui/data/extensible-data/build_and_merge_missing_field.rs`).
+a builder names gets no `help` to add it. A merge can still leave another field unset
+(`tests/ui/data/extensible-data/build_and_merge_missing_field.rs`), and a read would find the field
+unset (`tests/ui/data/extensible-data/builder_step_reads_field_not_in_target.rs`).
 
 The field's type comes from the `Value = T` constraint beside the requirement, and is named only
 when every route to the field agrees
