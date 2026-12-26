@@ -95,8 +95,8 @@ table, and its key. It has two forms, which `CanListWiringEntries` in `cargo-cgp
   of an entry stands for any type, so an entry of `<T> Store<T>` is listed for `Store<u8>`, and one
   of `Store<u16>` is not. The comparison never leaves out an entry of the table, and lists a few
   more, such as one of `<T> Pair<T, T>` for `Pair<u8, u16>`.
-  [The fixes](../causes/README.md#the-fix-helps) read this list as it is. The
-  [use-site anchor](anchors.md#the-use-site-anchors) re-checks only the entries whose whole table is
+  [The fixes](../causes/README.md#the-fix-helps) read this list as it is. The [use-site
+  anchor](anchors.md#the-use-site-anchors) re-checks only the entries whose whole table is
   its context (`tests/ui/hidden/unsatisfied-dependency/use_site_beside_another_context.rs`).
 - **`local_wiring_entries`** lists every entry that the crate wrote, for the forwarding-entry anchor
   and for [the wiring conflicts](../reshapes/wiring-conflicts.md), which start from a caret.
