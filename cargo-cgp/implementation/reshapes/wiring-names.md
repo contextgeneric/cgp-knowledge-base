@@ -54,11 +54,12 @@ These points need care:
   (`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`,
   `tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs`). Every component that shares
   the key's name counts (`tests/ui/wiring/unresolved-wiring-name/component_keys_unclear_called.rs`).
-  A component that the same
-  context also wires by another entry records nothing, since its overflow can be a cycle of that
-  entry (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). The
-  stage that drops an overflow runs before the walk that finds a cycle, so the plan has to leave it
-  out.
+  A component that the same context also wires by another entry records nothing, since its overflow
+  can be a cycle of that entry
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). An entry that
+  names the key by a type alias counts too
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_alias.rs`). The stage
+  that drops an overflow runs before the walk that finds a cycle, so the plan has to leave it out.
 - **A misspelled key gets an edit where the edit repairs it,** which is where the component is in
   scope and no macro writes the key. Elsewhere, a `help` names the component. A key that is also the
   name of a type declared elsewhere is not misspelled, and keeps rustc's import

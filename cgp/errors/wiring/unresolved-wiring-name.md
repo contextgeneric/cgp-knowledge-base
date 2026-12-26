@@ -524,6 +524,8 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs):
   a misspelled key beside an entry that wires the same component to a cycle; `[CGP-E042]`, with
   the cycle's `[CGP-E020]` kept.
+- [`wiring/unresolved-wiring-name/component_key_misspelled_beside_alias.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_alias.rs):
+  the same, where the other entry names the component's key by a type alias.
 - [`wiring/unresolved-wiring-name/component_key_misspelled_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_shapes.rs):
   misspelled keys of a component not in scope and from a macro, whose `[CGP-E042]` has a plain
   `help`, and a key that is a struct declared elsewhere, whose `E0425` is left.
