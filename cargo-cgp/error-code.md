@@ -1060,10 +1060,11 @@ These codes are the root causes:
   A route help opens with "or" after the impl help, names no provider, and takes `Display` before
   `Debug`. It is left out for a type with neither trait, for a namespace's wiring, and for a source
   that holds a reference.
-- **`CGP-E133`: field held as optional.** `` field `<f>` of `<T>` is held as optional, but has to be unset ``,
+- **`CGP-E133`: fields held as optional.** `` field `<f>` of `<T>` is held as optional, but has to be unset ``,
   or `has to be set`: a call on an optional builder needs the field in a plain state. A builder
   step, a `build_field`, and a merge need it unset, and a `take_field` or a step's source that reads
-  it needs it set.
+  it needs it set. A `finalize_build` needs every field set, and names several as
+  `` fields `<f>` and `<g>` of `<T>` are held as optional, but have to be set ``.
 
 ## Uncoded rewrites
 

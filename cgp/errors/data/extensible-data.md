@@ -290,7 +290,8 @@ Each shape has its own fix, named by the cause:
 - **A field an optional builder needs optional**: call `to_optional()` on the builder first, or set
   the field with `build_field`.
 - **A field an optional builder holds as optional**: run the step or `build_field` before
-  `to_optional()`. On the optional builder, set the field with `set` or `set_optional`.
+  `to_optional()`. On the optional builder, set the field with `set` or `set_optional`, and
+  finalize with `finalize_optional`, which returns a `Result`, or `finalize_with_default`.
 - **A bound on a builder**: implement the trait for every context that a step can run on, since an
   impl for the struct alone does not cover its builder.
 - **A builder or an extractor in the wrong place**: call the operation it takes, as the `help`
@@ -472,6 +473,15 @@ These fixtures pin the class, one group per shape:
 - [`data/extensible-data/optional_builder_fields_in_other_states.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/optional_builder_fields_in_other_states.rs):
   `build_field`, `build_from`, and `take_field` on an optional builder; `[CGP-E050]` over
   `[CGP-E133]`, one block for the two that need the field unset.
+- [`data/extensible-data/finalize_build_on_optional_builder.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/finalize_build_on_optional_builder.rs):
+  `finalize_build` on an optional builder whose fields `set` has filled; `[CGP-E050]` over
+  `[CGP-E133]`, without a step help.
+- [`data/extensible-data/partial_values_without_members_lack_data_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/partial_values_without_members_lack_data_traits.rs):
+  `into_builder` on the builder of a struct without fields, and `downcast` on the extractor of an
+  enum without variants; `[CGP-E050]` over `[CGP-E126]`.
+- [`data/extensible-data/builder_step_reads_tuple_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_reads_tuple_field.rs):
+  a step on a tuple struct that reads the field `0` through a getter before it is set;
+  ``[CGP-E051] field `0` of `Server` is not set``, with the help to run `build_port` first.
 - [`data/extensible-data/builder_step_field_built_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_field_built_twice.rs):
   two steps that build `config`; ``[CGP-E051] field `config` of `App` is already set``, with the
   help that names both steps.

@@ -31,7 +31,9 @@ value (`tests/ui/data/extensible-data/builder_step_needs_on_struct_without_field
 A builder that holds a field as optional gives `[CGP-E133]` to an operation that needs the field
 unset or set, and to a `HasField` on it. The cause says which of the two states is needed
 (`tests/ui/data/extensible-data/optional_builder_fields_in_other_states.rs`,
-`tests/ui/data/extensible-data/builder_step_reads_optional_field.rs`).
+`tests/ui/data/extensible-data/builder_step_reads_optional_field.rs`). A finalize names every such
+field, unless the builder lacks another one altogether, which comes first
+(`tests/ui/data/extensible-data/finalize_build_on_optional_builder.rs`).
 
 A `HasField` on a builder reads its marker for the field before the field leaf. A field that the
 struct lacks is missing on the target struct
@@ -58,7 +60,7 @@ The leads name the struct or enum rather than the generated type:
 | Variant already extracted | `CGP-E124` | `` variant `Circle` of `Shape` is already extracted `` |
 | Field not optional | `CGP-E125` | `` field `foo` of `Context` is not optional `` |
 | Builder or extractor in the wrong place | `CGP-E126` | `` an extractor of `FooBarBaz` does not implement `HasExtractor` `` |
-| Field held as optional | `CGP-E133` | `` field `port` of `App` is held as optional, but has to be unset `` |
+| Fields held as optional | `CGP-E133` | `` field `port` of `App` is held as optional, but has to be unset `` |
 
 ## Helps
 
@@ -92,8 +94,10 @@ The `help`s of an unset field and of a field set twice name builder steps:
 `[CGP-E118]` and `[CGP-E119]` carry the builder steps that set each field, for their `help`s. The
 list holds each local trait with a builder-step marker that sets the field:
 
-- **A field step:** its marker's tag names the field, and its blanket impl's `BuildField` value is
-  the field's type (`tests/ui/data/extensible-data/builder_step_hint_other_field_type.rs`).
+- **A field step:** its marker's tag names the field, by its position in a tuple struct
+  (`tests/ui/data/extensible-data/builder_step_reads_tuple_field.rs`), and its blanket impl's
+  `BuildField` value is the field's type
+  (`tests/ui/data/extensible-data/builder_step_hint_other_field_type.rs`).
 - **A record step:** its record holds a field of that name and type
   (`tests/ui/data/extensible-data/record_step_field_set_twice.rs`,
   `tests/ui/data/extensible-data/builder_steps_set_an_unset_field.rs`).
