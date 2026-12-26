@@ -279,6 +279,9 @@ These rules make the match exact:
 - **The list closes on its own terminator,** `Nil` for a product and `Void` for a sum. An open-ended
   or wrongly terminated list stays raw.
 - **A tail cell is the *whole* remaining tail,** with no token after it.
+- **The arrow of a function type closes no bracket.** Only the text pass counts brackets, so it
+  skips the `>` of `->`, in a path as well
+  (`tests/ui/checks/check-trait-failure/field-types/field_type_list_of_functions.rs`).
 - **The cell's name stands alone.** Only the text pass needs to check this, so that it does not take
   the `Cons<` at the end of `PathCons<` for a list cell. The typed pass checks the `DefId`, and the
   syntax-tree pass compares a whole path segment.
