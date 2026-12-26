@@ -403,8 +403,9 @@ compile of the file is itself the wiring check. The runtime assertions worth cal
   reads from implicit and regular sources and through chains over abstract types, and returns the
   borrows, with a named lifetime, without `self`, and with the bound that a chain's link needs.
 - [implicit_arguments/source_reads.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/source_reads.rs)
-  reads from a source passed as `&T`, `T`, and `&mut T`, through `CloneField`, `UseField`,
-  `ChainGetters`, and the conversions, and along a chain from the context that branches.
+  reads from a source passed as `&T`, `T`, and `&mut T`, and from one bound with `mut`, through
+  `CloneField`, `UseField`, `ChainGetters`, and the conversions, and along a chain from the context
+  that branches.
 - [implicit_arguments/source_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/source_types.rs)
   covers the source's type as a type parameter, an `#[impl_generics]` parameter, and `Self`, and an
   import `in User` beside a read `in user`.

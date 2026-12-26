@@ -165,8 +165,8 @@ the form to read instead:
 - **`&str` and `&[T]`:** a `FieldGetter`'s `Value` is `Sized`, so `Value = str` or `Value = [T]`
   cannot hold. Read a `&String` or `&Vec<T>` argument instead.
 - **`Option<&T>`, `Option<&str>`, and `MRef<'_, T>`:** without a conversion, each would be an owned
-  value that borrows from the context, and a `ValueGetter`'s value cannot borrow. Read `&Option<T>`,
-  or `&T` for an `MRef`.
+  value that borrows the field, and a `ValueGetter`'s value cannot borrow. Read `&Option<T>`, or
+  `&T` for an `MRef`.
 - **`&mut T` and every other mutable form:** a getter would need `MutFieldGetter`, which
   `ChainGetters` lacks. Read the field with a bare `#[implicit]`.
 
