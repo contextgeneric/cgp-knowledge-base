@@ -784,8 +784,7 @@ for `CGP-E060`.
   and the field's name in the expansion's keys const. One error that stands for several failing
   fields keeps rustc's output, and so does a field whose type is an associated type of a concrete
   one. A call with a field whose type leaves out a lifetime of the function, such as `Option<&str>`,
-  keeps it too, with a note on an internal error. So does every ordinary call under incremental
-  compilation, as [the body mistakes](implementation/reshapes/body-mistakes.md) describe.
+  keeps it too, with a note on an internal error.
 - **Fix:** for a concrete type, the help logs the field with `#[handle_log]`'s macros through
   `Debug`, as `?<field>`, or through `Display`, as `%<field>`. It names each form only when the type
   implements that trait, and a type that implements neither gets no help. For an abstract type, the

@@ -110,11 +110,11 @@ These points need care:
   other lifetime is erased. A local value that borrows, a `Box<dyn Debug>`, and a
   `&(dyn Debug + 'static)` are therefore reported
   (`tests/ui/uncataloged/log-fields/log_field_with_lifetime.rs`).
-- **Incremental compilation hides `[CGP-E083]`.** The compiler then marks each span of a body with
-  the item that holds it. The readers compare whole spans, and the expansion's keys are in a const
-  item of their own, so they find no key, and rustc's error stays. Cargo compiles incrementally by
-  default in the `dev` profile. A call in the program's own macro is found, since both spans lead to
-  that macro's call. The UI suite sets `CARGO_INCREMENTAL=0`, so its snapshots do not show this.
+- **The places of a log call are compared without their items.** An incremental compilation, cargo's
+  default in the `dev` profile, marks each span of a body with the item that holds it. The
+  expansion's keys are in a const item of their own, so whole spans of one call would differ. CI
+  runs the log fixtures a second time with `CARGO_INCREMENTAL=1`, since
+  [the main run](../testing/harness.md#toolchain-and-determinism) turns it off.
 
 ## Tests
 

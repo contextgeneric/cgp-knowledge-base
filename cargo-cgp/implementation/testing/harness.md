@@ -151,6 +151,12 @@ different items then arrive in a different order on each run. The rust-stderr pa
 `-Zthreads=1` to the ambient `RUSTFLAGS` in every mode of the harness. It appends, because setting
 the variable replaces the ambient value.
 
+**The snapshots are blessed with `CARGO_INCREMENTAL=0`, which only CI sets, not the harness.** In an
+incremental compilation, cargo's default, rustc lays out the labels of three fixtures differently,
+`tests/ui/lowering/undeclared-dependency/undeclared_calls_by_one_macro.rs` among them. Such a
+compilation also marks each place in a body with its item, which a reader that compares places has
+to allow for ([the log fields](../reshapes/body-mistakes.md)).
+
 ## Parallel runs
 
 **Every snapshot of the tool must hold with any thread count, and the harness's modes check that.**
@@ -180,7 +186,8 @@ that rustc's threads give them:
 `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`.
 
 CI runs the suite on one thread in its UI job, and with `--threads default --iterations 3` in a
-second job.
+second job. The UI job then runs the fixtures under `tests/ui/uncataloged/log-fields/` once more
+with `CARGO_INCREMENTAL=1`.
 
 ## Comparison with Clippy
 
