@@ -469,11 +469,11 @@ These fixtures pin the class, one group per shape:
   renamed imports beside each kind of import of the key; `[CGP-E070]` adds no import, and names a
   key that the module knows under another name (`usability`).
 - [`wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs):
-  a parameterized key under `cfg_attr`, below an impl with its own `#[cgp_provider]`; the fix of
-  `[CGP-E070]` edits that impl's attribute (`usability`).
+  a parameterized key under `cfg_attr`, below an impl with its own `#[cgp_provider]`; `[CGP-E070]`
+  leaves that attribute alone, and writes its own in a plain `help`.
 - [`wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs):
-  the same key under `cfg_attr`, below a doc comment that spells `#[cgp_provider]`; the fix of
-  `[CGP-E070]` edits the comment (`usability`).
+  the same key under `cfg_attr`, below a doc comment that spells `#[cgp_provider]`; `[CGP-E070]`
+  leaves the comment alone, with the same plain `help`.
 - [`wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs):
   headers for a key with a lifetime and a type, and with a lifetime alone; `[CGP-E070]` for the
   first, with rustc's `E0726` left on both (`usability`).

@@ -290,11 +290,6 @@ reading of the compiler's state the tool does not have:
 - **A misspelled name in the body of a misused `#[cgp_impl]`:** the `[CGP-E032]` drops the body's
   errors by their spans, so the typo appears only once the header is fixed
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`).
-- **The fix of `[CGP-E070]` on another impl's attribute:** the tool looks for the attribute to edit
-  in the source above the impl. When the impl's own stands inside `cfg_attr`, the search takes the
-  provider attribute of an earlier impl, or one that a comment spells, and the fix names the
-  component there (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`).
 - **The fix of `[CGP-E070]` for a key imported under another name:** a `use` that renames the key
   counts as an import of it, so the fix names the key by the name that the module lacks
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`).

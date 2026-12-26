@@ -677,10 +677,8 @@ for `CGP-E060`.
   correct otherwise, as for `impl AreaCalculator` under a key `AreaCalculatorComponent<Shape>`,
   which keeps the parameter's name. A module without a place for the `use` line gets the fix with
   the key written by its path. An attribute that the tool cannot find in the source gets a `help`,
-  `` name the component in the attribute: `<attribute>` ``, unless an earlier impl has a provider
-  attribute, which the fix then
-  [edits by mistake](issues/usability.md#errors-needing-new-classes-or-walks). For a renamed import
-  beside an import of the component, a `note` explains why rustc calls that import unused.
+  `` name the component in the attribute: `<attribute>` ``. For a renamed import beside an import of
+  the component, a `note` explains why rustc calls that import unused.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 
 ### `CGP-E071`: getter returns a non-`Copy` field by value
