@@ -13,9 +13,9 @@ stay.
 
 **The drop needs its companion confirmed, because suppressing a lone `E0119` could leave a failing
 build with no error.** It fires only when a genuine local `IsProviderFor` impl sits at the caret and
-the two colliding sites each carry a local impl of one common other trait. rustc reports that
-trait's own `E0119`. A delegation entry colliding with a provider impl lacks a common trait, so it
-is left alone. Two `#[cgp_impl(P)]` blocks for one struct keep the provider-trait error
+the two colliding sites carry two local impls of one common other trait that overlap. rustc reports
+that trait's own `E0119`. A delegation entry colliding with a provider impl lacks a common trait, so
+it is left alone. Two `#[cgp_impl(P)]` blocks for one struct keep the provider-trait error
 (`tests/ui/wiring/conflicting-wiring/duplicate_provider_impl.rs`), and two `#[cgp_impl(new P)]`
 blocks never reach this, since rustc stops at the `E0428`
 (`tests/ui/wiring/conflicting-wiring/duplicate_provider_name.rs`).
@@ -57,10 +57,18 @@ These points need care:
   (`tests/ui/wiring/conflicting-wiring/namespace_loops_over_tables.rs`).
 - **A key that is a generic type outside a path has no wording,** so a conflict over `<T> Wrap<T>`
   keeps rustc's text (`tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs`).
-- **The first entry at a caret is taken,** in the compiler's order of the impls. Entries that one
-  macro of the program writes share a range, so the entry can be another context's, and two of them
-  in conflict leave no second caret
-  (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`).
+- **Of several entries at one place, the two that overlap are taken.** Entries that one macro of the
+  program writes share a range, so the caret alone does not tell the context, the namespace, or the
+  key. The compiler unifies the headers of each two impls, one from each place, and the pair that
+  unifies is the one in conflict
+  (`tests/ui/wiring/conflicting-wiring/entries_that_share_a_place.rs`,
+  `tests/ui/wiring/conflicting-wiring/namespace_entries_that_share_a_place.rs`). The type that
+  rustc's message names decides between several such pairs. Where neither tells two pairs apart, the
+  first one is taken, in the compiler's order of the impls.
+- **Two entries at the caret are a pair when rustc marks no other place,** and only when they
+  overlap. A macro that wires one context twice, or a key that it repeats, gives such a pair
+  (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`,
+  `tests/ui/wiring/conflicting-wiring/entries_wired_twice_at_one_place.rs`).
 - **A redirect collision's fix is in a `help`,** so the headline stays one sentence. A redirect
   appends a generic component's parameters to its path, so the `help` names a generic key rather
   than the bare path the lookup never reads
@@ -110,11 +118,12 @@ condition, an unrelated `impl Display for Vec<u8>` would read as the registratio
 (`tests/ui/wiring/orphan-rule/orphan_registration_beside_plain_orphan.rs`,
 `tests/ui/pass-through/plain_orphan_beside_type_registration.rs`). Two orphan registrations in one
 crate leave the choice ambiguous, so both keep rustc's `E0210`
-(`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`). A legal registration for `Box<Local>`
-or for a local trait's object counts as a candidate too. The orphan rule takes such a key as local,
-but the scan looks through references alone
-(`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`). A legal impl with
-such a type among the namespace's arguments counts for the same reason.
+(`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`). A legal registration is no candidate.
+The scan takes a type as local where the orphan rule does, which counts the object of a local trait
+and looks through references, `Box`, and `Pin`
+(`tests/ui/wiring/orphan-rule/orphan_registration_beside_legal_keys.rs`). It does not replace an
+associated type by the one that it stands for, so a legal impl whose key is written as
+`<u8 as HasOut>::Out` still counts as a candidate.
 
 The key prints by its own name, for the reason [the `E0207` decisions](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
@@ -139,8 +148,10 @@ The fixtures cited here are under
 - [`cargo-cgp-rustc-wiring-entries/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries/tests):
   what an entry maps its key to, and what the join of a namespace maps one key to.
 - [`cargo-cgp-rustc-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-conflicts/tests):
-  how a namespace reads, which of two keys covers the other, which orphan registrations a program
-  has, and which construct or macro wrote one.
+  how a namespace reads, which of two keys covers the other, which impls overlap, which orphan
+  registrations a program has, and which construct or macro wrote one.
+- [`cargo-cgp-rustc-handle/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle/tests):
+  which types the orphan rule takes as local.
 - [`cargo-cgp-rustc-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impls/tests):
   which impls share a place, and in which order.
 - `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and

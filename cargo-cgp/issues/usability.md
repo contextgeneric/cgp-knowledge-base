@@ -65,9 +65,7 @@ These errors keep the compiler's output because nothing in the tool starts from 
 
 - **Two orphan registrations in one crate:** each `#[default_impl]` caret sits on its attribute and
   each impl on its key, so neither caret picks a registration, and both keep rustc's `E0210` naming
-  `__Components__` (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`). One such
-  registration beside a legal one for `Box<Local>` or `dyn LocalTrait` keeps it too, since the tool
-  counts both (`tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`).
+  `__Components__` (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`).
 - **An orphan registration for a type with a type parameter inside it:** the tool has no wording for
   such a key, so an impl such as `impl<T> AppNamespace<()> for Vec<T>` keeps rustc's `E0117`
   (`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
@@ -319,9 +317,6 @@ reading of the compiler's state the tool does not have:
 - **A bound on the entry itself:** a hand-written entry whose bound asks for its own `Delegate`
   keeps rustc's `E0207`, since the tool counts a bound that rustc leaves out
   (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).
-- **Entries that a program's own macro writes:** they share one caret. The tool does not recognize a
-  conflict between two of them, and one with an entry elsewhere can name another context that the
-  macro wires (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`).
 - **Providers that overlap in `#[check_providers]`:** for `GreetWith<T>` beside `GreetWith<u8>`,
   rustc's `E0119` stays, which names the generated check trait
   (`tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs`). A provider that a macro of

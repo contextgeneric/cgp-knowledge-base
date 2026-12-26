@@ -173,8 +173,10 @@ Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the 
 - [`wiring/orphan-rule/two_orphan_registrations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/two_orphan_registrations.rs):
   two registrations in one crate, which both keep rustc's `E0210`.
 - [`wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs):
-  a registration beside a legal one for `Box<Local>`, which `cargo-cgp` counts as a second orphan,
-  so the error keeps rustc's `E0210`.
+  a registration beside a legal one for `Box<Local>`, still `[CGP-E022]`.
+- [`wiring/orphan-rule/orphan_registration_beside_legal_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_legal_keys.rs):
+  a registration beside other legal ones, whose key or argument the orphan rule takes as local: a
+  local trait's object, and a local type behind `Pin`, `Box`, and a reference.
 - [`wiring/orphan-rule/reopen_foreign_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/reopen_foreign_namespace.rs):
   a `cgp_namespace!` block without `new` re-opening a foreign namespace; its `__Table__` trigger
   selects the inherit-a-new-namespace `help`, with the caret on the whole `cgp_namespace!` block.

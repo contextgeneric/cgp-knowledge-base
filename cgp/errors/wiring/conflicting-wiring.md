@@ -223,10 +223,9 @@ So does a check trait of the program's own that is implemented twice for one con
 table is at fault
 ([`own_check_trait_implemented_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/own_check_trait_implemented_twice.rs)).
 
-Entries that a program's own macro writes share one caret, which the tool cannot tell apart. A macro
-that wires one context twice keeps both of rustc's `E0119`s. When the macro wires several contexts
-and one of them conflicts with an entry elsewhere, the `[CGP-E010]` can name another context than
-the one in conflict.
+Entries that a program's own macro writes share one caret. The headline then names the entry that
+overlaps the one at rustc's other caret. When the macro wires one key of one context twice, rustc
+marks the caret alone, and the two entries there that overlap are named.
 
 One form in this class is a **pass-through** that `cargo-cgp` does not rewrite: the other `E0428`
 name clashes (`duplicate_component_name`, `duplicate_provider_name`) keep `rustc`'s uncoded `E0428`,
@@ -485,8 +484,16 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
   two providers that some types make equal, which keep rustc's `E0119`, and one that a macro names
   twice by one argument, whose `[CGP-E015]` blames a repeated entry (both `usability`).
 - [`wiring/conflicting-wiring/entries_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs):
-  a macro that wires `App` twice, which keeps both `E0119`s, and a macro that wires `Shop` and
-  `Mall`, whose `[CGP-E010]` names `Shop` for the conflict of `Mall` (`usability`).
+  a macro that wires `App` twice, and a macro that wires `Shop` and `Mall`, whose `[CGP-E010]` names
+  `Mall` for the entry that a block of its own repeats.
+- [`wiring/conflicting-wiring/entries_that_share_a_place.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/entries_that_share_a_place.rs):
+  the same for two instances of a generic context, two contexts of one name, a redirect, and two
+  `@`-path keys of one table.
+- [`wiring/conflicting-wiring/entries_wired_twice_at_one_place.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/entries_wired_twice_at_one_place.rs):
+  two entries at one caret, and a provider that a macro implements twice, which keeps the `E0119` on
+  the provider trait alone.
+- [`wiring/conflicting-wiring/namespace_entries_that_share_a_place.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/namespace_entries_that_share_a_place.rs):
+  a macro that registers keys in two namespaces, and one that registers a key twice.
 - [`wiring/conflicting-wiring/upstream_namespace_join_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/upstream_namespace_join_overlap.rs):
   a local entry on an upstream context that joins a namespace, for a key the crate also registers
   into that namespace; rustc names the upstream impl only in a note, so both `E0119`s stay as rustc
