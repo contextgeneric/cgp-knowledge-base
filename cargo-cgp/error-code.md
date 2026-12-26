@@ -213,6 +213,9 @@ where a check
   - **With an impl of the table's check trait by hand:**
     `` the check of `<entry>` for `<Context>` conflicts with an impl that the program writes ``.
     **Help:** `` remove that impl, since `<macro>` writes each impl of its check trait ``.
+  - **With a check of the same provider,** which `#[check_providers(...)]` names again:
+    `` `<macro>` checks the provider `<Provider>` more than once for `<Context>` ``, once for the
+    table. **Help:** `` name each provider once in `#[check_providers(...)]` ``.
 
   A `delegate_and_check_components!` table that lists an entry twice also wires it twice, so it is
   reported as `CGP-E010` alone, and the check impls' `E0119` is dropped. For a parameter that

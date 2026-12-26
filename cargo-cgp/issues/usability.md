@@ -322,9 +322,11 @@ reading of the compiler's state the tool does not have:
 - **Entries that a program's own macro writes:** they share one caret. The tool does not recognize a
   conflict between two of them, and one with an entry elsewhere can name another context that the
   macro wires (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`).
-- **A repeated entry under `#[check_providers]`:** rustc's `E0119` stays, which names the generated
-  check trait and puts both carets on the table
-  (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`).
+- **Providers that overlap in `#[check_providers]`:** for `GreetWith<T>` beside `GreetWith<u8>`,
+  rustc's `E0119` stays, which names the generated check trait
+  (`tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs`). A provider that a macro of
+  the program names twice by one argument gets a `[CGP-E015]` that blames a repeated entry
+  (`tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs`).
 - **A `for` loop that `[CGP-E017]` cannot report:** a loop whose key skips its variable keeps
   rustc's `E0207`s when the key is a generic type such as `Wrap<U>`, or when the loop is in a
   `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`). It

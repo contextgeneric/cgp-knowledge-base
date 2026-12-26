@@ -7,7 +7,7 @@ the generated items at the caret:
 
 | Code | Mistake | Error, and what makes it safe |
 | --- | --- | --- |
-| `CGP-E015` | A check that conflicts with its own repeat, an overlapping entry, or an impl by hand | `E0119` on two impls of a check trait; rustc's carets stay |
+| `CGP-E015` | A check that conflicts with its own repeat, an overlapping entry, an impl by hand, or a repeated provider | `E0119` on two impls of a check trait; rustc's carets stay |
 | `CGP-E016` | Two check tables sharing a check-trait name | `E0428` during name resolution, so only the span's expansion data is read |
 | `CGP-E060` | A check entry naming no parameters for a component that takes some | `E0277` at a check impl asserting `CanUseComponent<Marker, ()>` |
 | `CGP-E062` | A check entry for a type that is no component's key | `E0277` at a check impl whose `CanUseComponent` names a type that keys no provider trait |
@@ -88,10 +88,23 @@ These corners need care:
   component's key, whose check fails for a reason of its own. An associated type that the program
   does not settle, such as `T::Key`, keeps rustc's error
   (`tests/ui/checks/check-trait-failure/checks/check_of_associated_type.rs`).
-- **A `#[check_providers]` table is out of reach.** Its check trait asserts `IsProviderFor` on the
-  provider, and `CGP-E015`, `CGP-E060`, and `CGP-E062` look for `CanUseComponent`
-  (`tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs`,
-  `tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs`,
+- **The check trait of a `#[check_providers]` table asserts `IsProviderFor` on the provider.** Each
+  component's provider trait has that supertrait too, but names its own component there, where the
+  check trait has a parameter. `CGP-E015` reads such a check with its provider.
+- **All checks of one provider stand at its place in the attribute.** The message picks the entry,
+  by its component and then its parameters. The context between them does not count, since rustc
+  writes `App<u8>` for `App<T>` where the two impls overlap there. When the message has other
+  parameters than any entry, as `(u8, u8)` for `(T, u8)` and `(u8, U)`, the report names the
+  component alone (`tests/ui/wiring/conflicting-wiring/check_providers_conflict_shapes.rs`).
+- **A provider that the attribute names twice is told by its two places,** and is reported once and
+  not for each entry. Two mentions that a macro of the program writes with one argument share a
+  place, and read as a repeated entry
+  (`tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs`). Two providers that only
+  overlap keep rustc's error
+  (`tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs`).
+- **`CGP-E060` and `CGP-E062` leave a `#[check_providers]` table alone,** since they look for
+  `CanUseComponent`
+  (`tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs`,
   `tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`).
 
 ## Tests
@@ -108,7 +121,7 @@ The fixtures cited here are under
   lists an entry, whether two entries wire it, which macro wrote a definition or an impl, and the
   parameters at which a check would pass.
 - [`cargo-cgp-rustc-check-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls/tests):
-  the check at the place of an entry, and which traits are a check's.
+  the check at the place of an entry, and which traits check a context or a provider.
 - `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
   mistakes, end to end.
 
@@ -117,6 +130,6 @@ The fixtures cited here are under
 - [`cargo-cgp-rustc-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables):
   the readers of the facts that the decisions ask for.
 - [`cargo-cgp-rustc-check-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls):
-  the search for the check at a place.
+  the search for the check at a place, and for the supertrait that makes a trait a check trait.
 - [`cargo-cgp-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables):
   the classes, their wording, and their codes, with the decisions and the stages.

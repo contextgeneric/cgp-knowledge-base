@@ -180,6 +180,11 @@ The code it stamps distinguishes the shapes this class produces:
   `` the check of `GreeterComponent` for `App` conflicts with an impl that the program writes ``,
   and its `help:` asks to remove the impl. A macro of the program can write that impl. The caret can
   then be on it, and rustc's `E0119` stays.
+- The entries of a `#[check_providers(...)]` table get the same messages, once for all the providers
+  that the attribute lists. A provider that it lists twice conflicts for each entry, and one
+  `[CGP-E015]` says so:
+  `` `check_components!` checks the provider `GreetHello` more than once for `App` ``. Both carets
+  are on the attribute, where the macro puts every check of a provider.
 
 Two check tables in one module whose check traits share a name produce an `E0428` on the generated
 check trait, which becomes **`[CGP-E016]`**, naming the macro each table was written with:
@@ -212,10 +217,10 @@ its own, so the `DelegateComponent` conflict stays and only its `IsProviderFor` 
 `impl<Key> DelegateComponent<Key>` that a program writes without a bound on the key names no
 namespace, so its conflict with a provider stays too. A provider that implements a component and
 also delegates it conflicts on the provider trait and on `IsProviderFor`, and both errors stay,
-because the two items share no other trait whose conflict would restate the second. A repeated entry
-of a `#[check_providers]` table keeps it too, with both carets on the table, because `[CGP-E015]`
-recognizes the checks of a context alone. So does a check trait of the program's own that is
-implemented twice for one context, since no check table is at fault
+because the two items share no other trait whose conflict would restate the second. Two providers of
+a `#[check_providers]` table that only overlap, as `GreetWith<T>` and `GreetWith<u8>`, keep it too.
+So does a check trait of the program's own that is implemented twice for one context, since no check
+table is at fault
 ([`own_check_trait_implemented_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/own_check_trait_implemented_twice.rs)).
 
 Entries that a program's own macro writes share one caret, which the tool cannot tell apart. A macro
@@ -468,8 +473,15 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
   beside a provider of one, and such an impl of a namespace; the `[CGP-E013]` at a redirect has no
   `help`, and the `E0119` beside a provider keeps rustc's text.
 - [`wiring/conflicting-wiring/check_providers_entry_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_entry_twice.rs):
-  an entry listed twice under `#[check_providers]`; rustc's `E0119` names the generated `__CheckApp`
-  (`usability`).
+  an entry listed twice under `#[check_providers]`, a `[CGP-E015]` that names it.
+- [`wiring/conflicting-wiring/check_providers_conflict_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_conflict_shapes.rs):
+  the other conflicts of such a table, each one `[CGP-E015]`: an entry listed twice for two
+  providers, a provider named twice, entries that overlap, and an impl by hand.
+- [`wiring/conflicting-wiring/check_providers_that_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs)
+  and
+  [`wiring/conflicting-wiring/check_providers_by_one_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs):
+  two providers that some types make equal, which keep rustc's `E0119`, and one that a macro names
+  twice by one argument, whose `[CGP-E015]` blames a repeated entry (both `usability`).
 - [`wiring/conflicting-wiring/entries_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs):
   a macro that wires `App` twice, which keeps both `E0119`s, and a macro that wires `Shop` and
   `Mall`, whose `[CGP-E010]` names `Shop` for the conflict of `Mall` (`usability`).
