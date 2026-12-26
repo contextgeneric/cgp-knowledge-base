@@ -106,7 +106,7 @@ context. The impl-site anchor takes the impl's `Self` as the context and walks e
 that is a CGP consumer or a [blanket trait](recognizers.md#blanket-traits), with its concrete
 parameter intact. A plain supertrait such as `Send` is left alone. This also reshapes the idiom for
 asserting that a `#[cgp_fn]` trait holds, `pub trait CheckFormatName: FormatName {}` with
-`impl CheckFormatName for App {}`, in place of rustc's misleading note about `#[derive(HasField)]`
+`impl CheckFormatName for App {}`, where rustc says only that `App` does not implement the trait
 (`tests/ui/checks/check-trait-failure/fields/cgp_fn_missing_field.rs`).
 
 **The impl counts only when the caret is about it,** or an unrelated error would be replaced by the
@@ -214,11 +214,11 @@ parameters. It also reaches a supertrait bound in a trait definition
 (`tests/ui/checks/check-trait-failure/use-type/`).
 
 **By blanket trait, the anchor reads a local blanket trait required as a bound elsewhere,** an
-`E0277` with no method call to read. rustc puts its "not implemented for `App`" span on the
-`#[derive(HasField)]` attribute, outside the struct's item span, so the context comes from the
-failing expression too, read off its binding (`contexts_at_spans`). The expressions at the spans are
-tried innermost first, since an expression around the failing value, such as `Holder(app)` for
-`struct Holder<T: CanGreet>`, only passes the requirement on
+`E0277` with no method call to read. The value whose type fails can be marked where its type
+is not, so the context comes from the failing expression too, read off its binding
+(`contexts_at_spans`). The expressions at the spans are tried innermost first, since an expression
+around the failing value, such as `Holder(app)` for `struct Holder<T: CanGreet>`, only passes the
+requirement on
 (`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). The result takes `[CGP-E003]`,
 or `[CGP-E051]` for a builder step. It is gated to `E0277` and tried after the call anchors: a
 method call belongs to the call-site anchor, and a generic consumer whose parameter is unrecoverable
