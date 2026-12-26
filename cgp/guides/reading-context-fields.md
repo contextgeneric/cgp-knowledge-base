@@ -1,7 +1,8 @@
 # Reading context fields
 
-A provider reads values from its context's fields, and this guide is about doing that with an
-argument that looks like an ordinary parameter rather than a getter trait declared just to fetch it.
+A provider reads values from the fields of its context, and often from the fields of its arguments
+too. This guide is about reading both with an argument that looks like an ordinary parameter, rather
+than with a getter trait declared just to fetch the value.
 
 This guide is the value-level counterpart to [writing providers](writing-providers.md): the same
 move from visible machinery to an ordinary-looking parameter, applied to reading a field.
@@ -46,20 +47,80 @@ impl AreaCalculator {
 }
 ```
 
-Use `#[cgp_auto_getter]` sparingly, only where an implicit argument cannot reach the field. Because
-an implicit argument reads from the provider's own `self` and takes a plain `&T` by reference
-without cloning, it covers every same-context read, including a field several providers each
-consume. A getter trait earns its keep in the three cases an implicit argument cannot serve: a field
-that lives on a type *other* than the provider's context, so the getter is required as a `where`
-bound on that type (`Request: HasBasicAuthHeader<Self>`, with no `self` field to read); an accessor
-that must exist as a *named* trait other code depends on through `#[uses(HasName)]` or a supertrait;
-and a getter whose associated type is inferred from the field
-(`type Name; fn name(&self) -> &Self::Name;`) so the type stays abstract for callers. Both idioms
-share the same reference access rules: `AsRef::as_ref` for a `&str` or a slice, and a plain `&T` by
-reference. Owned values are `Copy`-only by default. A bare owned implicit copies through `CopyField`,
-and a non-`Copy` owner names `#[implicit(CloneField)]`. A getter trait's owned return copies through
-`copy_value` and needs `&T` for a borrowed value. The choice is only about whether an implicit
-argument can reach the value.
+An implicit argument takes a plain `&T` by reference without cloning, and it covers
+the reads of the provider's own context, including a field that several providers each consume.
+
+## Read an argument's fields with a source
+
+Read a field of another argument with `#[implicit(in request)]`, where `request` is an earlier
+argument of the same function. It replaces a getter trait whose only use is to read that field. In
+the getter-trait version, the trait takes the context as a parameter, so that its return type can
+name the context's `UserId`, and the function bounds the request type by it:
+
+```rust
+#[cgp_auto_getter]
+#[use_type(HasUserIdType.UserId in App)]
+pub trait HasRecipient<App> {
+    fn recipient(&self) -> &UserId;
+}
+
+#[cgp_fn]
+#[use_type(HasUserIdType.UserId)]
+pub fn is_recipient<Request>(&self, user: &UserId, request: &Request) -> bool
+where
+    Request: HasRecipient<Self>,
+    UserId: PartialEq,
+{
+    user == request.recipient()
+}
+```
+
+An implicit argument with a source needs neither the trait nor the bound:
+
+```rust
+#[cgp_fn]
+#[use_type(HasUserIdType.UserId)]
+pub fn is_recipient<Request>(
+    &self,
+    user: &UserId,
+    request: &Request,
+    #[implicit(in request)] recipient: &UserId,
+) -> bool
+where
+    UserId: PartialEq,
+{
+    user == recipient
+}
+```
+
+The source can be an implicit argument as well, so `#[implicit] config: &Config` followed by
+`#[implicit(in config)] host: &str` reads part of a field without fixing the type of the whole. A
+function that already names a concrete type, as `config: &AppConfig`, reads `config.host` and needs
+neither form. [Sources](../reference/attributes/implicit.md#sources) gives the rules on the order of
+the arguments, on the source's type, and on returning a borrow.
+
+The cost is a longer signature. When many functions read the same several fields of one type, a
+getter trait that groups the fields can still be the shorter choice.
+
+## Keep getter traits for the other reads
+
+Declare a getter trait with `#[cgp_auto_getter]` only where an implicit argument cannot reach the
+field, or cannot read it at the right time:
+
+- **A value that is not an argument:** a call returns it, or the body builds or matches it.
+- **A write to another type, or a read at a certain point of the body:** an implicit argument is
+  read before the body runs, and a source gives only shared and owned reads.
+- **A named accessor:** other code depends on the trait through `#[uses(HasName)]` or a supertrait.
+- **An abstract field type:** the getter's associated type is inferred from the field
+  (`type Name; fn name(&self) -> &Self::Name;`), so the type stays abstract for callers.
+
+On a type other than the context, the function requires the getter as a `where` bound on that type,
+as `Request: HasBasicAuthHeader<Self>`.
+
+Both idioms share the same reference access rules: `AsRef::as_ref` for a `&str` or a slice, and a
+plain `&T` by reference. Owned values are `Copy`-only by default. A bare owned implicit argument
+copies through `CopyField`, and one of a non-`Copy` type names `#[implicit(CloneField)]`. A getter
+trait's owned return copies through `copy_value` and needs `&T` for a borrowed value.
 
 Avoid [`#[cgp_getter]`](../reference/macros/cgp_getter.md) in ordinary code. It builds a full
 wireable component so the source field name can be chosen at wiring time through a

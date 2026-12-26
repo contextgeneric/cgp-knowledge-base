@@ -69,11 +69,12 @@ pub trait BinarySubExpression<Expr> {
 ### Behavior
 
 The blanket impl covers any type with `left` and `right` fields of type `Box<Expr>`, which `Plus`
-and `Times` satisfy through their `HasField` derive. It is a getter trait rather than an
-`#[implicit]` argument because it reads fields of the provider's *input*, not of its context, which
-is the case [`#[cgp_auto_getter]`](../../../../cgp/reference/macros/cgp_auto_getter.md) is kept for.
-Its `&Box<Expr>` return type is the only `&Box` in any signature in the crate, which is the pattern
-the crate-level `#![allow(clippy::borrowed_box)]` in `lib.rs` silences.
+and `Times` satisfy through their `HasField` derive. The trait is a
+[`#[cgp_auto_getter]`](../../../../cgp/reference/macros/cgp_auto_getter.md) that reads the
+provider's *input*. Only `BinaryOpToLisp` uses it, so two `#[implicit(in expr)]` arguments could
+replace it, as [issues.md](../issues.md#housekeeping) records. Its `&Box<Expr>` return type is the
+only `&Box` in any signature in the crate, which is the pattern the crate-level
+`#![allow(clippy::borrowed_box)]` in `lib.rs` silences.
 
 ### Context dependencies
 

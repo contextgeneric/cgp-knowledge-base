@@ -47,6 +47,10 @@ A named getter replaces the default. `#[implicit(CloneField)] x: T` generates a
 `#[implicit(CopyField<ChainGetters<...>>)] x: T` copies a nested field. An owned argument with a
 getter has no conversion applied; the getter returns the argument's declared type.
 
+An argument that reads from [another argument](../attributes/implicit.md#sources) gives that
+argument's type as the `Context`. `#[implicit(CloneField in request)] x: T` with `request: &Request`
+generates `CloneField: ValueGetter<Request, Symbol!("x"), Value = T>`.
+
 A `&T` argument with a getter uses [`FieldGetter`](has_field.md) instead, borrowing the value with
 no conversion. The [`#[implicit]`](../attributes/implicit.md) document gives the full table and the
 forms that cannot name a getter.

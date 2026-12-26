@@ -120,6 +120,9 @@ These constructs are the ones `ChainGetters` works with:
 - [`ValueGetter`](../traits/value_getter.md), [`CopyField`](copy_field.md), and
   [`CloneField`](clone_field.md): `CopyField` and `CloneField` wrap the chain to read an owned
   nested value, as in `#[implicit(CloneField<ChainGetters<...>>)] host: String`.
+- [`#[implicit]`](../attributes/implicit.md#chains): names a chain as its getter, starting at the
+  context or at another argument, as `#[implicit(HostPath in config)] host: &String`. Implicit
+  arguments that read from one another reach the same field, and give each step's type a name.
 - [`WithProvider`](with_provider.md): the adapter that wires it to a getter component.
 - [`Cons`](../types/cons.md) and [`Product!`](../macros/product.md): the list of steps.
 - [`#[cgp_getter]`](../macros/cgp_getter.md): defines the getter components it serves.

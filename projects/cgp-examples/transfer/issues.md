@@ -44,6 +44,12 @@ rest, or misdescribed.
   its body holds "the pieces that have no `#[cgp_impl]` block of their own to attach a
   `#[default_impl]` to". `DisplayHttpError` has one; it is in the body because it is generic over
   `Code` and `Detail`, which `#[default_impl]` cannot register.
+- **Three request getters could be implicit arguments**: the endpoints use `HasLoggedInUser`,
+  `HasQueryBalanceFields`, and `HasTransferMoneyFields` only to read fields of their `request`
+  argument, the case the
+  [reading-context-fields guide](../../../cgp/guides/reading-context-fields.md#read-an-arguments-fields-with-a-source)
+  gives to `#[implicit(in request)]`. The form needs `cgp` 0.9.0, and the crate depends on 0.8.0.
+  The other two stay getter traits, because `UseBasicAuth` writes the request between its reads.
 - **"Capability" in comments**: the code comments in `interfaces/`, `providers/`, `contexts/app.rs`,
   and `bin/server.rs` call components "capabilities", a word the base avoids for CGP's own
   constructs, per the `/cgp` skill's vocabulary.

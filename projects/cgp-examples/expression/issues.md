@@ -25,6 +25,10 @@ do not and got the expected results.
   context uses it. As a `Computer` provider for `Minus`, it could serve a context that evaluates the
   extended language by value; otherwise it is worth removing. See
   [evaluation providers](reference/eval-providers.md#evalsubtractwithnegate).
+- **`BinarySubExpression` could be two implicit arguments**: only `BinaryOpToLisp` uses the getter
+  trait, to read `left` and `right` from its `expr` argument, the case the [reading-context-fields
+  guide](../../../cgp/guides/reading-context-fields.md#read-an-arguments-fields-with-a-source) gives
+  to `#[implicit(in expr)]`. The form needs `cgp` 0.9.0, and the crate depends on 0.8.0.
 - **An unread type binding**: `add_mult` wires `MathExprTypeProviderComponent`, which none of its
   providers reads.
 

@@ -13,15 +13,18 @@ declare the accessor as an ordinary trait method, `fn name(&self) -> &str;`, and
 `HasField` plumbing behind it.
 
 Prefer an [`#[implicit]`](../attributes/implicit.md) argument, and declare a getter trait only when
-an implicit argument cannot do the job. An implicit argument reads a field of the provider's own
-context with the same reference access rules a getter uses and `CopyField`/`CloneField` getters for
-owned values, but needs no separate trait. It covers the common case directly, including a field
-that several providers read. A
-getter trait is worth declaring in three cases an implicit argument cannot reach:
+an implicit argument cannot do the job. An implicit argument reads a field of the context, or of an
+earlier argument through [`#[implicit(in foo)]`](../attributes/implicit.md#sources), with the same
+reference access rules a getter uses and `CopyField`/`CloneField` getters for owned values, but
+needs no separate trait. It covers the common case directly, including a field that several
+providers read. A getter trait is worth declaring in the cases an implicit argument cannot reach:
 
-- **A field on another type.** A getter such as `HasBasicAuthHeader` reads from a request or payload
-  type and is required as a bound on that type (`Request: HasBasicAuthHeader<Self>`), so there is no
-  field of `self` for an implicit argument to read.
+- **A field of a value that is not an argument.** A call returns the value, or the body builds or
+  matches it. The function bounds the value's type by the getter, as `Session: HasUserId<Self>`.
+- **A field written on another type, or read at a certain point.** Implicit arguments are read
+  before the body runs, and a read from another argument cannot be mutable. A provider that writes a
+  request between its reads bounds the request by its getters, as
+  `Request: HasBasicAuthHeader<Self>`.
 - **A named accessor.** Other code depends on the trait by name, through
   [`#[uses]`](../attributes/uses.md) or a supertrait.
 - **An abstract field type.** The getter declares an associated type inferred from the field, so
@@ -119,8 +122,8 @@ The blanket impl then bounds `Self::Foo` rather than the context, as
 `__Context__::Foo: HasField<Symbol!("foo_bar"), Value = __Context__::Bar>`, and the method is called
 as an associated function, `App::foo_bar(&foo)`. `Self` inside the argument and return types is
 rewritten to the context parameter, and whether the argument is `&` or `&mut` decides the access
-mode as a receiver would. An implicit argument cannot express this shape, since there is no field of
-`self` to read.
+mode as a receiver would. A single function that needs only the value reads it with
+[`#[implicit(in foo)]`](../attributes/implicit.md#sources) instead.
 
 A getter may also take a second argument, which must be a `PhantomData<T>`:
 
@@ -298,9 +301,9 @@ These constructs are the ones `#[cgp_auto_getter]` relates to:
 - [`#[cgp_getter]`](cgp_getter.md): the same getter as a full component, wired to a
   [`UseField`](../providers/use_field.md) provider so the field name can differ from the method name
   and the getter can vary per context.
-- [`#[implicit]`](../attributes/implicit.md): the preferred way to read a field of the provider's
-  own context, with the same reference access rules and `CopyField`/`CloneField` getters for owned
-  values.
+- [`#[implicit]`](../attributes/implicit.md): the preferred way to read a field of the context or of
+  another argument, with the same reference access rules and `CopyField`/`CloneField` getters for
+  owned values.
 - [`#[derive(HasField)]`](../derives/derive_has_field.md): generates the per-field `HasField` impls,
   keyed by [`Symbol!`](symbol.md), that the blanket impl reads.
 - [`#[cgp_type]`](cgp_type.md): the dedicated abstract-type component, which the associated-type

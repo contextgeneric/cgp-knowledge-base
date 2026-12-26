@@ -68,7 +68,7 @@ A composite takes only what chaining steps needs:
 | `#[use_provider]`, `#[impl_generics]` | rejected | Not needed to chain steps. |
 | `#[handle_error]`, `#[handle_log]` | rejected | Their magic methods call through `self`, which the first step moves. |
 | [`#[builder]`](../attributes/builder.md) | rejected | A composite chains steps rather than becoming one from a source. |
-| `#[implicit]` arguments | rejected | A read from `self` competes with the first step's move of `self`. |
+| `#[implicit]` arguments | rejected | A read from `self` competes with the first step's move of `self`. The macro rejects a read from another argument as well. |
 
 Other attributes, such as `#[async_trait]`, `#[cfg]`, and `#[allow]`, pass through to the trait and
 the impl, and the function's doc goes on the trait's method. An `async fn` composite carries

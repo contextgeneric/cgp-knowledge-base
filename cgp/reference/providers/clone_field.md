@@ -54,6 +54,9 @@ A `&T` argument with a getter uses [`FieldGetter`](../traits/has_field.md) inste
 field without cloning. A bare [`#[implicit]`](../attributes/implicit.md) argument of a non-`Copy`
 type does not use `CloneField` implicitly.
 
+`#[implicit(CloneField in request)] x: T` clones the field `x` of the argument `request`, as
+[Sources](../attributes/implicit.md#sources) describes.
+
 ## Examples
 
 An owned `String` field is cloned when the argument names `CloneField`:

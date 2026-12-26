@@ -60,9 +60,10 @@ The source function's receiver decides where the step runs:
 - **`&mut self`:** the same, with a mutable borrow.
 - **Without a receiver:** an **initializer step**, which starts a build rather than continuing one.
   The trait is implemented on the context type itself, so a chain starts as
-  `App::init_config(text)`. The step inserts into `<App as HasBuilder>::builder()`. A record that
-  derives only [`BuildField`](../derives/derive_build_field.md) has `HasBuilder` too, so it takes
-  initializers.
+  `App::init_config(text)`. Without `self`, every implicit argument reads from another argument, as
+  `#[implicit(in settings)] host: &str`. The step inserts into `<App as HasBuilder>::builder()`. A
+  record that derives only [`BuildField`](../derives/derive_build_field.md) has `HasBuilder` too, so
+  it takes initializers.
 
 The step keeps the source function's form. Its method returns the partial record after the step,
 `Self::Output`, wrapped as the source wraps its value:
@@ -80,8 +81,9 @@ The macro reads a return type whose last path segment is `Result` with two type 
 fallible. It keeps the path the source wrote, so `core::result::Result<T, E>` beside a local
 one-argument `Result` alias still resolves. Every other return type is a plain value. The step keeps
 the source's explicit arguments, in order, and drops its `#[implicit]` ones, since the source reads
-those from the partial record. An `async` source carries `#[async_trait]` under `#[cgp_fn]`, and the
-step takes it too.
+those from the partial record, or from the argument that one names, as
+[`#[implicit(in settings)]`](implicit.md#sources) does. An `async` source carries `#[async_trait]` under
+`#[cgp_fn]`, and the step takes it too.
 
 ## Syntax Grammar
 

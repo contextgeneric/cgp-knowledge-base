@@ -45,7 +45,7 @@ recommendations and follow a link for the full before/after mapping and the rule
 - [Declaring a provider's dependencies](declaring-dependencies.md): `#[uses]` and `#[use_provider]`
   instead of hand-written `where` bounds.
 - [Reading context fields](reading-context-fields.md): `#[implicit]` arguments instead of getter
-  traits.
+  traits, for the fields of the context and of another argument.
 - [Naming a type dependency](naming-a-type-dependency.md): where a type the implementation needs
   should live (inferred from a field with `#[impl_generics]`, or declared as an abstract type the
   context supplies), why a generic parameter on the trait is the form both exist to avoid, and a
@@ -86,6 +86,7 @@ form only when a construct genuinely cannot express the case. Each row below is 
 | write a provider ([guide](writing-providers.md)) | `#[cgp_impl]` with the header `impl Trait` (omit `for Context`, keep `self`/`Self`) | raw `#[cgp_provider]`/`#[cgp_new_provider]` in inside-out shape |
 | require a trait on the context or an inner provider ([guide](declaring-dependencies.md)) | `#[uses(Trait)]` / `#[use_provider(P: Trait)]`: several traits comma-separated in one `#[uses]`, one `#[use_provider]` per inner provider; `#[uses]` covers ordinary Rust traits too (`#[uses(AsRef<[u8]>)]`) | hand-written `Self:`/`P: Trait<Self>` `where` bounds |
 | read a value from the context's own field ([guide](reading-context-fields.md)) | an `#[implicit]` argument | a getter trait declared only to read it |
+| read a field of another argument whose type is abstract or generic ([guide](reading-context-fields.md#read-an-arguments-fields-with-a-source)) | an `#[implicit(in request)]` argument | a getter trait on the argument's type, with a `where` bound for it |
 | give a type the implementation needs a home ([guide](naming-a-type-dependency.md)) | `#[impl_generics]` while the type only flows through implicit arguments; an abstract type once it appears in a signature or two such types must agree | a generic parameter on the trait, which every caller and every intermediate has to declare and bound |
 | name an abstract type ([guide](importing-abstract-types.md)) | `#[use_type(Trait.Type)]` + the bare alias (`Trait.Type in Context` for a foreign type, `{Type = Concrete}` to pin one, `{open Type}` to build a `#[cgp_module]` type's struct) | a `: Trait` supertrait + qualified `Self::Type`, or `where Context: Trait` + `Context::Type` |
 | share a concrete type that holds abstract types ([guide](naming-a-type-dependency.md#concrete-types-that-hold-abstract-types)) | a `#[cgp_module]` that declares the type beside the functions that build and read it | a struct with a generic parameter per abstract type, or one over the context, whose derives demand the context's own `Clone` |

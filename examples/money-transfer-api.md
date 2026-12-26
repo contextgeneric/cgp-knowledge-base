@@ -30,8 +30,8 @@ one is in play and links to it:
   [`#[use_provider]`](../cgp/reference/attributes/use_provider.md)
 - a backend reading context fields: [implicit field access](../cgp/concepts/implicit-arguments.md)
   via [`#[implicit]`](../cgp/reference/attributes/implicit.md) arguments, with
-  [`#[cgp_auto_getter]`](../cgp/reference/macros/cgp_auto_getter.md) reserved for the request fields
-  a handler reads through a `where` bound
+  [`#[cgp_auto_getter]`](../cgp/reference/macros/cgp_auto_getter.md) for the request fields a
+  handler reads through a `where` bound
 - organizing the wiring: path prefixes and a namespace, per the
   [namespaces-and-prefixes guide](../cgp/guides/namespaces-and-prefixes.md), backed by
   [`#[prefix]`](../cgp/reference/attributes/prefix.md),
@@ -222,7 +222,9 @@ where
 The endpoint is generic over its request shape: `HandleTransfer<Request>` works for any `Request`
 that exposes a logged-in user and the transfer fields through the
 [getter traits](../cgp/reference/macros/cgp_auto_getter.md) named in its `where` clause, so the same
-logic serves whatever request struct a deployment decodes. The `Self: ...` trait bounds are
+logic serves whatever request struct a deployment decodes. Such reads can also be implicit arguments
+that name the request as their source, as
+[the backend's section](#the-backend-behind-the-operations) notes. The `Self: ...` trait bounds are
 [impl-side dependencies](../cgp/concepts/impl-side-dependencies.md) declared with
 [`#[uses]`](../cgp/guides/declaring-dependencies.md), holding the context to providing
 money-transfer and error-raising without those leaking into the consumer trait.
@@ -387,10 +389,12 @@ where
 The `#[implicit]` argument reads the same `user_balances` field a getter would, but as a
 `&Arc<Mutex<…>>` bound at the top of the method, the
 [preferred form](../cgp/guides/reading-context-fields.md) for a field a provider reads from its own
-context. The request-field getters `HasLoggedInUser` and `HasBasicAuthHeader`, by contrast, stay
-[`#[cgp_auto_getter]`](../cgp/reference/macros/cgp_auto_getter.md) traits, because they read from
-the *request* type and are required as `where` bounds on it (`Request: HasBasicAuthHeader<Self>`), a
-case an implicit argument, which reads only from `self`, cannot cover. The
+context. An implicit argument also reads a field of another argument, as `#[implicit(in request)]`,
+which would replace the getter traits of the two endpoints, whose only use is to read the request.
+`HasLoggedInUserMut` and `HasBasicAuthHeader` need to stay
+[`#[cgp_auto_getter]`](../cgp/reference/macros/cgp_auto_getter.md) traits either way, because
+`UseBasicAuth` writes to the request, which a source does not allow, and reads the header only after
+it has borrowed the request mutably. The
 [`#[default_impl]`](../cgp/reference/attributes/default_impl.md) attribute registers this provider
 into the application's namespace; that is a wiring concern, explained next.
 

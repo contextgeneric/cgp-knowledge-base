@@ -108,12 +108,13 @@ Serialized as JSON by `ResponseToJson`, it becomes `{"balance":100}` for a `u64`
 
 ## The request getters
 
-The five getter traits read fields off a request value rather than off the context, which is why
-they are [`#[cgp_auto_getter]`](../../../../cgp/reference/macros/cgp_auto_getter.md) traits and not
-`#[implicit]` arguments: an implicit argument reads only from `self`. Each is generic over the
-context, `App`, so its return types can name the context's abstract types, and each is implemented
-automatically for any request type with a field of the method's name. The request types in
-[the HTTP layer](http-layer.md#the-request-types) derive `HasField` to satisfy them.
+The five getter traits are
+[`#[cgp_auto_getter]`](../../../../cgp/reference/macros/cgp_auto_getter.md) traits that read fields
+off a request value rather than off the context. `#[implicit(in request)]` arguments could replace
+the three that only the endpoints use, as [issues.md](../issues.md#housekeeping) records. Each is
+generic over the context, `App`, so its return types can name the context's abstract types, and each
+is implemented automatically for any request type with a field of the method's name. The request
+types in [the HTTP layer](http-layer.md#the-request-types) derive `HasField` to satisfy them.
 
 ### Definition
 

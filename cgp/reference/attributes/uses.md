@@ -173,7 +173,8 @@ These constructs are the ones `#[uses]` works with:
   form.
 - [`#[use_provider]`](use_provider.md): the counterpart for an inner provider's bound in a
   higher-order provider.
-- [`#[implicit]`](implicit.md): brings in a context field as an argument.
+- [`#[implicit]`](implicit.md): brings in a field of the context, or of another argument, as an
+  argument.
 - [`#[extend_where]`](extend_where.md): makes a bound part of a `#[cgp_fn]` trait's definition.
 
 ## Known issues

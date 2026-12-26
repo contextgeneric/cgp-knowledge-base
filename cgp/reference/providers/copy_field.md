@@ -46,7 +46,8 @@ argument's tag. Neither `CopyField` nor its default is in `cgp::prelude`; import
 A bare owned `#[implicit] x: T` argument uses `CopyField` automatically and generates a
 `CopyField: ValueGetter<Self, Symbol!("x"), Value = T>` predicate. Writing
 `#[implicit(CopyField)] x: T` names the same provider explicitly, and
-`#[implicit(CopyField<Getter>)]` names another inner getter.
+`#[implicit(CopyField<Getter>)]` names another inner getter. `#[implicit(in config)] x: T` copies
+the field from the argument `config` in the same way, with the type of `config` in place of `Self`.
 
 The `Copy` requirement is reported at the use rather than at the function's definition. A call to a
 `#[cgp_fn]` reading a non-`Copy` field fails with `E0599` listing the unmet `ValueGetter` bound. A

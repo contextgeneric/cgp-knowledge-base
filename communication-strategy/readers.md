@@ -317,12 +317,13 @@ Explain where generated implementations come from when a method appears without 
 An automatic getter uses a blanket impl over matching `HasField` bounds. The relevant trait must
 also be in scope for trait-method syntax.
 
-Prefer implicit arguments for routine reads from the provider's own context. They avoid requiring a
-separately named getter, while still using generated field bounds and reads. A bare owned argument
-copies its field, so tell a reader who wants a `String` to borrow it as `&str` or to write
-`#[implicit(CloneField)]`. Introduce getter traits when code needs a named accessor, access on
-another type, or an inferred associated type. Use a wireable getter when contexts must choose
-different source fields.
+Prefer implicit arguments for routine reads, from the context or from another argument with
+`#[implicit(in request)]`. They avoid requiring a separately named getter, while still using
+generated field bounds and reads. A bare owned argument copies its field, so tell a reader who wants
+a `String` to borrow it as `&str` or to write `#[implicit(CloneField)]`. Introduce getter traits
+when code needs a named accessor, a field of a value that is not an argument, a write to another
+type, or an inferred associated type. Use a wireable getter when contexts must choose different
+source fields.
 
 ### Associated types and qualified paths
 

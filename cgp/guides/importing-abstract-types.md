@@ -83,6 +83,10 @@ point at another imported alias to chain through several hops. The written order
 imports does not matter; only a cycle, where two contexts resolve through each other, has no valid
 order and is rejected by the compiler.
 
+A getter trait such as this one is needed only where an implicit argument cannot read the field, as
+[reading context fields](reading-context-fields.md#keep-getter-traits-for-the-other-reads)
+describes.
+
 ## Pinning an abstract type to a concrete one
 
 On a `#[cgp_impl]` or `#[cgp_fn]`, `#[use_type]` also *pins* an abstract type to a concrete one with

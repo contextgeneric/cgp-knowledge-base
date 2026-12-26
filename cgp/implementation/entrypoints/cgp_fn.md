@@ -2,9 +2,9 @@
 
 `#[cgp_fn]` turns one plain Rust function into a trait with a single blanket implementation by
 deriving a trait carrying the method and a blanket impl of that trait over a generic context,
-pulling every `#[implicit]` argument out of the signature and reading it from the context's fields.
-This document covers how that works internally; for the accepted syntax and the complete expansion a
-user sees, read the reference document
+pulling every `#[implicit]` argument out of the signature and reading it from a field of the context
+or of an earlier argument. This document covers how that works internally; for the accepted syntax
+and the complete expansion a user sees, read the reference document
 [reference/macros/cgp_fn.md](../../reference/macros/cgp_fn.md).
 
 ## Entry point

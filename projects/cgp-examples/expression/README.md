@@ -50,8 +50,8 @@ The crate uses current CGP idioms throughout. Every context dispatches with the 
 path keys, per [dispatching per type](../../../cgp/guides/dispatching-per-type.md), keying on the
 input alone or on the operation code and the input together. The providers import their dependencies
 with `#[uses]` and the two abstract types with `#[use_type]`, and the enums derive `CgpData`. The
-one getter trait, `BinarySubExpression`, stays a getter because it reads the provider's input rather
-than its context.
+one getter trait, `BinarySubExpression`, reads the provider's input rather than its context, which
+an implicit argument with a source can also do, as [issues.md](issues.md#housekeeping) records.
 
 ## Status and gaps
 

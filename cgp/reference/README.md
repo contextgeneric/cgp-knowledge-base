@@ -76,12 +76,14 @@ trait (and its mutable and provider-side mirrors) that all value injection stand
 [`Symbol!`](macros/symbol.md) type-level strings for named fields and [`Index`](types/index.md)
 type-level numbers for tuple fields. The default way to read such a field is an
 [`#[implicit]`](attributes/implicit.md) argument, which looks like an ordinary function parameter
-but is sourced from a same-named context field. Its access rules live in its document: owned `Copy`
-values copy through `CopyField`, an owned clone names `CloneField`, `&str` uses `.as_ref()`, and the
-option, slice, and mutable forms follow.
+but is sourced from a same-named context field, or from a field of an earlier argument that it
+names, as `#[implicit(in request)]`. Its access rules live in its document: owned `Copy` values copy
+through `CopyField`, an owned clone names `CloneField`, `&str` uses `.as_ref()`, and the option,
+slice, and mutable forms follow.
 
 A getter trait is the sparing alternative for the cases an implicit argument cannot reach: a field
-on another type, a named accessor other code requires, or a getter carrying an inferred associated
+of a value that a call returns or the body builds, a field written on another type or read at a
+certain point, a named accessor other code requires, or a getter carrying an inferred associated
 type. [`#[cgp_auto_getter]`](macros/cgp_auto_getter.md) generates a blanket getter impl over
 `HasField` keyed by the method name, while the advanced [`#[cgp_getter]`](macros/cgp_getter.md)
 makes the getter a full component so its source field is chosen at wiring time through the
@@ -383,8 +385,8 @@ variant shapes) that the rest of CGP is built on.
 These attributes refine what the definition macros generate and are used inside `#[cgp_impl]`,
 `#[cgp_fn]`, `#[cgp_component]`, and `#[cgp_module]`.
 
-- [`#[implicit]`](attributes/implicit.md): extract a function argument from a context field
-  automatically.
+- [`#[implicit]`](attributes/implicit.md): extract a function argument from a field of the
+  context or of an earlier argument.
 - [`#[uses]`](attributes/uses.md): import the traits an implementation depends on as `Self` bounds.
 - [`#[use_type]`](attributes/use_type.md): import an abstract associated type with fully-qualified
   rewriting, or a `#[cgp_module]` type, plain or open.

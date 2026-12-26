@@ -372,7 +372,7 @@ it stale.
   short with prefixes, bundles behind them, namespaces, and per-type defaults, worked as a
   refactoring.
 - [reading-context-fields.md](cgp/guides/reading-context-fields.md) — prefer an `#[implicit]` argument
-  over a getter trait.
+  over a getter trait, for a field of the context or of another argument.
 - [writing-providers.md](cgp/guides/writing-providers.md) — prefer `#[cgp_impl]` in consumer-trait
   shape over the inside-out provider forms.
 

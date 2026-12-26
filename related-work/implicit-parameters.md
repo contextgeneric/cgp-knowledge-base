@@ -197,9 +197,17 @@ the desugaring is the same idea: the parameter disappears from the public signat
 from the surroundings before the body runs. The difference is where "the surroundings" live. A
 `using` parameter searches the implicit scope by type. An `#[implicit]` argument reads the context
 field of the matching name, so resolution is by *field*, decided when the context is defined, not by
-a compiler search at the call site. The snippet wires a **value context**: the type carrying `width`
-and `height` is the rectangle itself. The [area calculation](../examples/area-calculation.md)
-example develops it.
+a compiler search at the call site.
+
+An implicit argument can also read from an earlier argument, as `#[implicit(in request)]`, which is
+the nearest counterpart to a `using` clause that depends on an earlier parameter. In Scala the later
+parameter's *type* may be a member of the earlier one, as `(using ctx: u.Context)` after
+`(u: Universe)`, while its value still comes from the implicit scope
+([Scala 3 Reference, *Using Clauses*](https://docs.scala-lang.org/scala3/reference/contextual/using-clauses.html)).
+In CGP the *value* is a field of the earlier argument. Both follow the order of the parameters.
+
+The snippet wires a **value context**: the type carrying `width` and `height` is the rectangle
+itself. The [area calculation](../examples/area-calculation.md) example develops it.
 
 ### A shared environment
 
@@ -378,6 +386,8 @@ were compiled with GHC 9.10 and the Scala snippets with Scala 3.8.4.
   [Scala 3 Reference: Given Instances](https://docs.scala-lang.org/scala3/reference/contextual/givens.html):
   the authoritative description of `using` clauses and `given` instances, type-directed resolution,
   and the Scala 3.6 change from `given ... with` to the colon syntax.
+- [Scala 3 Reference: Using Clauses](https://docs.scala-lang.org/scala3/reference/contextual/using-clauses.html):
+  how contextual arguments are supplied, and `using` clauses that depend on earlier parameters.
 - [Scala 3 Implicit Redesign (Baeldung)](https://www.baeldung.com/scala/scala-3-implicit-redesign):
   the rename from Scala 2's overloaded `implicit` keyword to `given`/`using` and the reasons for it.
 - [GHC User's Guide: Implicit Parameters](https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/implicit_parameters.html)

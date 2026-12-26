@@ -313,11 +313,12 @@ where
 
 `BinaryOpToLisp<Operator>` works for any `MathSubExpr` whose `left` and `right` fields the
 [`#[cgp_auto_getter]`](../cgp/reference/macros/cgp_auto_getter.md) trait `BinarySubExpression` can
-read, which is why `Plus` and `Times` derived `HasField` earlier. The getter is a trait rather than
-an [`#[implicit]`](../cgp/reference/attributes/implicit.md) argument because it reads fields of the
-provider's input, not of its context. Since its input type no longer shows the expression type, the
-provider imports `MathExpr` from the context as well. Both operators now wire to the same provider
-with a different [`Symbol!`](../cgp/reference/macros/symbol.md) operator string:
+read, which is why `Plus` and `Times` derived `HasField` earlier. A single provider can also read
+such fields without a trait, through
+[`#[implicit(in expr)]`](../cgp/reference/attributes/implicit.md#sources) arguments that name the
+input as their source. Since its input type no longer shows the expression type, the provider
+imports `MathExpr` from the context as well. Both operators now wire to the same provider with a
+different [`Symbol!`](../cgp/reference/macros/symbol.md) operator string:
 
 ```rust
 @ComputerRefComponent.<Code> Code.Plus<MathExpr>: BinaryOpToLisp<Symbol!("+")>,

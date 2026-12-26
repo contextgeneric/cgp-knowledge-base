@@ -152,6 +152,9 @@ These constructs are the ones `UseField` works with:
 - [`ValueGetter`](../traits/value_getter.md), [`CopyField`](copy_field.md), and
   [`CloneField`](clone_field.md): wrap `UseField` in `CopyField` or `CloneField` to read an owned
   value, as in `#[implicit(CloneField<UseField<Symbol!("first_name")>>)] name: String`.
+- [`#[implicit]`](../attributes/implicit.md): names `UseField` to read a field under another name,
+  from the context or from another argument, as in
+  `#[implicit(UseField<Symbol!("name")> in user)] user_name: &String`.
 - [`UseType`](use_type.md): the counterpart for abstract types.
 
 ## Source
