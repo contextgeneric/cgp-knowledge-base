@@ -228,8 +228,8 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   satisfies them too. In a definition that writes the type both ways, `Self::Error` is reworded, and
   the `E0425` of the bare `Error` is dropped.
 - **`[CGP-E036]`** for an undeclared requirement, reported once per provider in place of every error
-  that the declaration satisfies, with the caret on the macro's call site, and the context written
-  as `Self` in any requirement that names it:
+  that the declaration satisfies, also those on a type that needs it, with the caret on the macro's
+  call site, and the context written as `Self` in any requirement that names it:
   ``the provider trait `Greeter` requires `HasName` of the context, but the provider `GreetHello` does not declare it``,
   and ``help: declare it as a dependency with `#[uses(HasName)]` ``, or
   `#[use_type(HasErrorType.Error)]` for an abstract-type component.
@@ -318,6 +318,9 @@ These shapes keep `rustc`'s wording or lack a help, and each needs more than the
   can declare `TagFor<&'a K>`. The `[CGP-E036]` writes `TagFor<&K>` and does not say so.
 - **Two requirements that read alike:** for two traits of one name in different modules, or two
   types of one name in the arguments, the `[CGP-E036]` writes the same text twice.
+- **A mismatch that follows from a missing import:** for a type of the requirement in an `async`
+  method or an associated type, rustc's `E0271` stays beside the `[CGP-E036]`. It does not name the
+  type that the import makes well-formed.
 - **An abstract type in a type of a `#[cgp_module]`:** `Self::Error` in a struct keeps an `E0223`,
   and in a type alias an `E0433`. The macro lowers these types without the context, so `Self` is
   none there. Nothing says to import the type on the module and to write it as the bare `Error`.
@@ -680,8 +683,16 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs):
   a requirement for `Fn(&u8) -> u8`, which the `[CGP-E036]` writes as `Fn<(&u8,)>` (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs):
-  a provider that writes `<Self as HasErrorType>::Error` without the import; two of `rustc`'s errors
-  with the same cause stay beside the `[CGP-E036]` (`usability`).
+  a provider that writes `<Self as HasErrorType>::Error` without the import; one `[CGP-E036]`.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_ill_formed_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_ill_formed_types.rs):
+  such types in arguments, results, and a body, and one from a trait behind the required one;
+  `[CGP-E036]`, and `[CGP-E035]` beside a `Self::Error`.
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_near_ill_formed_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_ill_formed_types.rs):
+  the same beside a type of another trait of the same name, a method with a bound of its own, and a
+  type with a second fault; `rustc`'s errors on these three stay (`usability`).
+- [`lowering/undeclared-dependency/supertrait_missing_uses_beside_mismatches.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_mismatches.rs):
+  such a type in an `async` method and in an associated type; an `E0271` for the same cause stays
+  beside each `[CGP-E036]` (`usability`).
 - [`lowering/undeclared-dependency/supertrait_missing_uses_over_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_over_associated_type.rs):
   providers whose header gives the component an associated type; `rustc`'s error is on the type
   behind it, and the `[CGP-E036]` writes the requirement as the header does.

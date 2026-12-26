@@ -65,6 +65,25 @@ beside the report. It can be on the same trait with another argument, on another
 name, or on a trait behind the required one, which `#[uses]` does not bring along
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`).
 
+**A type that only the declaration makes well-formed is no second mistake.** A provider can write
+the type of a requirement by its whole path, as `<Self as HasErrorType>::Error`. Without the import,
+rustc reports each such type as not well-formed, and its method as stricter than the trait. A stage
+of its own drops these errors
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_ill_formed_types.rs`):
+
+- **What counts:** the reader writes the associated types of each required trait, and of its
+  supertraits, as the compiler does. The type in the error has to hold one of them. What is left of
+  it must not name the context, so a type with a second fault keeps its error, as
+  `(Named<Self>, <Self as HasPart>::Part)` does
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_ill_formed_types.rs`).
+- **When:** another error has to stand for the cause. It is one on the provider's requirements, or
+  on the use of the type itself, reported already or collected from the analysis's queue. So a
+  requirement for `Iterator`, whose error the tool does not take, keeps these errors too.
+- **What stays:** the `E0271` on the future of an `async` method, or on an associated type, that
+  rustc gives for the same cause
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_mismatches.rs`). It does
+  not say which type is not well-formed.
+
 **A trait with a message of its own is not recognized.** For `Send`, `Iterator`, or `Display`, rustc
 does not write the bound in its message, so the error stays
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_standard_traits.rs`).
@@ -163,7 +182,7 @@ The fixtures cited here are under
 ## Source
 
 - [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements):
-  the classes, their wording, their codes, the decisions, the two stages with the memory that they
+  the classes, their wording, their codes, the decisions, the stages with the memory that they
   share, and the reader of an unknown associated type's message.
 - [`cargo-cgp-rustc-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements):
   the readers that answer the decisions' facts, in `definition.rs`, and the pass after name

@@ -25,6 +25,7 @@ output stays as the compiler wrote it:
   the fix (`tests/ui/lowering/undeclared-dependency/error_alias_in_cgp_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/error_alias_in_provider_body.rs`,
   `tests/ui/lowering/undeclared-dependency/error_names_that_the_import_leaves.rs`,
+  `tests/ui/lowering/undeclared-dependency/error_alias_near_names_in_required_type.rs`,
   `tests/ui/lowering/undeclared-dependency/self_error_in_nested_definitions.rs`).
 - **`Self::Error` with two candidate traits:** when a second abstract-type trait declares an
   `Error`, the import cannot be chosen, so rustc's `E0220` on `__Context__` stays
@@ -389,12 +390,11 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
-- **Errors that follow from a missing import:** a provider that writes
-  `<Self as HasErrorType>::Error` in a signature without the import gets the `[CGP-E036]` that names
-  it, and two of rustc's errors beside it, on a type that is not well-formed and on a stricter impl.
-  Both name `__Context__`, and the import clears all three
-  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_qualified_type.rs`,
-  `tests/ui/lowering/undeclared-dependency/error_alias_near_names_in_required_type.rs`).
+- **Mismatches that follow from a missing import:** an `async` method or an associated type over
+  `<Self as HasErrorType>::Error`, in a provider without the import, gets an `E0271` beside the
+  `[CGP-E036]` that names it. The error is on the future of the method, or on the provider's
+  `Output`, and names `__Context__`. The import clears it
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_mismatches.rs`).
 - **An unmet bound on the context that is no provider's requirement:** the error on a requirement
   over every lifetime, also beside a `[CGP-E036]` that lists it, and one on a bound that a type in a
   signature needs, stay as rustc wrote them, on the generated `__Context__`. So does one on a type
@@ -406,6 +406,7 @@ reading of the compiler's state the tool does not have:
   `tests/ui/lowering/undeclared-dependency/unmet_bound_on_generated_context.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_other_bound.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_bounds.rs`,
+  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_beside_near_ill_formed_types.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_in_nested_definitions.rs`).
 - **A misspelled `#[use_type]` import without a near miss:** the name gets no help when the trait
   declares several types or none
