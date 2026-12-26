@@ -83,8 +83,11 @@ out the lifetime of a reference and of a trait object, and it writes a bound wit
 `#[uses(TagFor<&K>)]` and `#[uses(CanBorrow<'b>)]` do not compile, so the reader adds each lifetime
 that has a name
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs`,
-`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`). Two
-flaws in the text are known. A requirement for a callable context has the compiler's form,
+`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`). Some
+flaws in the text are known. A lifetime that the provider leaves anonymous, as in `Keeper<'_, K>`,
+has no name to write
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`). A
+requirement for a callable context has the compiler's form,
 `Fn<(&u8,)>`, which `#[uses]` does not take
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`). Two traits of
 one name are both listed, without the modules that tell them apart
