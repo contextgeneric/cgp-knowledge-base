@@ -54,7 +54,9 @@ code:
 - Keep the code's intention, a summary for an agent that does not read the source, and the issues and
   corner cases worth attention.
 - Record a gap in the comparison section where one exists, otherwise beside the behavior.
-- Record a limitation beside the behavior it qualifies, and remove it when closed.
+- Describe a limit of a message once, in [issues/](issues/README.md), and link to it beside the
+  behavior that it qualifies. Record any other limitation beside that behavior. Remove both when the
+  limitation is closed.
 
 ## Registering a category
 
