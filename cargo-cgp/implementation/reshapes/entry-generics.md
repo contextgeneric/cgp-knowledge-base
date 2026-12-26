@@ -51,9 +51,13 @@ These corners need care:
   such a table, when its entries are for types alone, as [the
   recognizers](../typed-resolution/recognizers.md#namespaces) describe
   (`tests/ui/wiring/unconstrained-generic/for_loop_hand_written_table.rs`).
-- **A loop in a `cgp_namespace!` body keeps rustc's errors.** `CGP-E017` reads a context's entries
-  alone, and `CGP-E019` leaves a loop's own variable
-  (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).
+- **A loop in a `cgp_namespace!` body is named by its namespace.** Its entries are impls of the
+  namespace for the key, as a registration is, so `CGP-E017` leaves a registration out by the test
+  that `CGP-E019` uses (`tests/ui/wiring/unconstrained-generic/for_loops_in_a_namespace.rs`).
+- **A key that is a type with a parameter reads by the parameter's name,** as `Wrap<U>`, in each of
+  the three codes
+  (`tests/ui/wiring/unconstrained-generic/generic_type_key_unused_parameter.rs`,
+  `tests/ui/wiring/unconstrained-generic/for_loop_generic_key_and_namespace.rs`).
 
 ## Tests
 

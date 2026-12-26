@@ -55,8 +55,10 @@ These points need care:
 - **Two blanket forwardings inside a namespace are no `CGP-E012`,** which is about the joins of a
   context. Two bare-key `for` loops there are a duplicate over one table and an overlap over two
   (`tests/ui/wiring/conflicting-wiring/namespace_loops_over_tables.rs`).
-- **A key that is a generic type outside a path has no wording,** so a conflict over `<T> Wrap<T>`
-  keeps rustc's text (`tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs`).
+- **A parameter in a key reads by its name,** in a path and in an ordinary type alike, as in
+  `Wrap<T>`. A part of the shared key that only the earlier entry leaves open reads as `_`
+  (`tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs`,
+  `tests/ui/wiring/conflicting-wiring/generic_type_key_shapes.rs`).
 - **Of several entries at one place, the two that overlap are taken.** Entries that one macro of the
   program writes share a range, so the caret alone does not tell the context, the namespace, or the
   key. The compiler unifies the headers of each two impls, one from each place, and the pair that
@@ -128,9 +130,8 @@ associated type by the one that it stands for, so a legal impl whose key is writ
 The key prints by its own name, for the reason [the `E0207` decisions](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
 own generated parameter decides which fix is worded, and an impl without one gets the fix of a
-registration. An ordinary type with a type parameter inside it, such as `Vec<T>`, has no wording as
-a key, so its error keeps rustc's text
-(`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
+registration. A type with a parameter inside it, such as `Vec<T>`, reads by the parameter's name
+(`tests/ui/wiring/orphan-rule/orphan_registrations_of_generic_types.rs`).
 
 ## Tests
 

@@ -66,9 +66,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
 - **Two orphan registrations in one crate:** each `#[default_impl]` caret sits on its attribute and
   each impl on its key, so neither caret picks a registration, and both keep rustc's `E0210` naming
   `__Components__` (`tests/ui/wiring/orphan-rule/two_orphan_registrations.rs`).
-- **An orphan registration for a type with a type parameter inside it:** the tool has no wording for
-  such a key, so an impl such as `impl<T> AppNamespace<()> for Vec<T>` keeps rustc's `E0117`
-  (`tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs`).
 - **`delegate_components!` on a foreign type:** rustc's `E0117` says the type is not local, and its
   `E0210` beside it names `__Context__`
   (`tests/ui/wiring/orphan-rule/orphan_registration_beside_foreign_table.rs`).
@@ -294,9 +291,6 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs`). A provider that a macro of
   the program names twice by one argument gets a `[CGP-E015]` that blames a repeated entry
   (`tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs`).
-- **A `for` loop that `[CGP-E017]` cannot report:** a loop whose key skips its variable keeps
-  rustc's `E0207`s when the key is a generic type such as `Wrap<U>`, or when the loop is in a
-  `cgp_namespace!` body (`tests/ui/wiring/unconstrained-generic/for_loop_unreported_keys.rs`).
 - **A `for` loop over a trait written by hand in the form of a namespace:** the tool knows such a
   trait by an entry for a component or a path, so it takes one with entries for types alone for an
   ordinary trait. A loop whose key skips its variable then gets the `[CGP-E019]` of an entry, whose

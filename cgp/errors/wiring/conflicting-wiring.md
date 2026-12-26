@@ -211,9 +211,7 @@ the program wrote
 ([`plain_trait_overlap_beside_extensible_enum`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs),
 [`auto_dispatch_trait_implemented_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/auto_dispatch_trait_implemented_twice.rs)).
 
-Some conflicts between entries keep rustc's `E0119`, as the pass-through fixtures below show. A key
-that is a generic type outside a path, such as `<T> Wrap<T>` beside `Wrap<u64>`, has no wording of
-its own, so the `DelegateComponent` conflict stays and only its `IsProviderFor` half is dropped. An
+Some conflicts between entries keep rustc's `E0119`, as the pass-through fixtures below show. An
 `impl<Key> DelegateComponent<Key>` that a program writes without a bound on the key names no
 namespace, so its conflict with a provider stays too. A provider that implements a component and
 also delegates it conflicts on the provider trait and on `IsProviderFor`, and both errors stay,
@@ -328,6 +326,12 @@ headline. The conflicts `cargo-cgp` rewrites:
   `@DescriberComponent.<T> Wrap<T>` beside `@DescriberComponent.Wrap<u64>`, the overlap through a
   generic type segment; the `.cgp.stderr` pins the `[CGP-E011]` headline naming both keys with their
   arguments, which keeps it from reading as a duplicate.
+- [`wiring/conflicting-wiring/generic_type_key_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs)
+  and
+  [`wiring/conflicting-wiring/generic_type_key_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_type_key_shapes.rs):
+  keys that are generic types, such as `<T> Wrap<T>` beside `Wrap<u64>`, in a context and in a
+  namespace, repeated, redirected, over a lifetime, and with a part in common; each code names the
+  key with its parameter.
 - [`wiring/conflicting-wiring/duplicate_default_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_default_impl.rs):
   two `#[default_impl]` registering the same key, a *single* `E0119` on the one `DefaultImpls1`
   impl; the `.cgp.stderr` pins the `[CGP-E010]` rewrite naming the type key and its table.
@@ -466,9 +470,6 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
 - [`wiring/conflicting-wiring/is_provider_for_conflict_without_companion.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/is_provider_for_conflict_without_companion.rs):
   a provider that implements a component and delegates it, and a hand-written `IsProviderFor` impl
   repeated; every `E0119` is kept.
-- [`wiring/conflicting-wiring/generic_type_key_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_type_key_overlap.rs):
-  `<T> Wrap<T>` beside `Wrap<u64>`, in a context and in a namespace and in either order; the tool
-  keeps the `E0119` on the lookup trait and drops its `IsProviderFor` half.
 - [`wiring/conflicting-wiring/hand_written_entry_for_every_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/hand_written_entry_for_every_key.rs):
   an `impl<Key> DelegateComponent<Key>` that the program writes, beside an `open` of a component and
   beside a provider of one, and such an impl of a namespace; the `[CGP-E013]` at a redirect has no

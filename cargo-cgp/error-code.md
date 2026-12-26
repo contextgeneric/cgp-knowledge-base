@@ -151,7 +151,8 @@ The classes are [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md)
 - **`CGP-E010`: duplicate wiring.**
   `` [CGP-E010] conflicting wiring: `<Context>` wires <key> twice ``: the same key mapped twice. A
   key is worded as what it is (`` component `<Marker>` ``, `` type `String` ``, or `` `@a.b` ``),
-  and the subject is the namespace lookup trait for a collision inside a namespace
+  with a parameter by its name (`` type `Wrap<T>` ``), and the subject is the namespace lookup trait
+  for a collision inside a namespace
   (`` `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``). Two bare-key `for` loops
   over one table in a namespace wire `` every key forwarded through `<Table>` ``. **Fix:** remove
   one entry.
@@ -236,7 +237,8 @@ where a check
   it implements twice for one context, which is no table's entry.
 - **`CGP-E017`: a `for` loop whose key skips its variable.**
   `` [CGP-E017] the `for` loop in the wiring of `<Context>` binds `<T>`, but its key `<key>` does not use it ``,
-  one block in place of rustc's `E0207`s, with the caret on the variable. **Help:**
+  or `` … in the namespace `<Namespace>` … `` for a loop in a `cgp_namespace!` body, one block in
+  place of rustc's `E0207`s, with the caret on the variable. **Help:**
   `` write `<T>` in the key where the type the loop covers goes ``.
 - **`CGP-E018`: a `#[default_impl]` on a generic provider impl.**
   `` [CGP-E018] `#[default_impl]` cannot register `<Provider>` for `<key>`, because the provider's impl is generic over `<T>` ``,
