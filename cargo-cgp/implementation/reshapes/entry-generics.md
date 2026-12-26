@@ -15,25 +15,26 @@ These corners need care:
 
 - **`CGP-E019` tells a namespace entry from a registration,** since a `#[default_impl]` copies its
   provider impl's parameters: an entry is the only impl declaring its parameter. An entry bounded by
-  a lookup trait on the parameter is a `for` loop's.
-- **`CGP-E018` does not tell them apart, and its stage runs first.** A namespace entry whose
-  provider does not use the parameter is therefore
-  [reported as a registration](../../issues/usability.md#errors-needing-new-classes-or-walks).
+  a lookup trait on the parameter is a `for` loop's. The stage of `CGP-E018` runs first, and takes a
+  registration by the same test: the impl of its provider declares the parameter too
+  (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
 - **One mistake can produce several `E0207`s,** a loop's two variables or a parameter in each impl
   an entry lowers to, so each is reported once.
 - **The `E0207` decisions print a type by its own name,** rather than through the trimmed-paths map.
   An `E0207` comes before any type was printed with trimmed paths. The first such print records
   itself on the diagnostic context, whose lock the emitter holds. The name drops a qualifier, so a
   key written `std::io::Error` reads `Error` in these messages.
-- **`CGP-E018` counts type parameters alone,** so a const parameter or a lifetime of the provider
-  struct reads as unused
-  (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`,
-  `tests/ui/wiring/unconstrained-generic/default_impl_lifetime_parameter.rs`). `CGP-E019` counts
-  type and const parameters, and leaves an entry's lifetime to rustc.
-- **`CGP-E018` takes a redirect for a provider** when a namespace entry never uses its parameter
-  (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`). `CGP-E019` tells
-  the two apart, and leaves the lifetimes out of the provider that it names
-  (`tests/ui/wiring/unconstrained-generic/entry_provider_lifetime.rs`).
+- **A lifetime counts when the entry's value uses it.** rustc rejects an unbound type or constant in
+  every impl, and an unbound lifetime only when an associated type names it. `unbound_params`
+  applies the same rule (`tests/ui/wiring/unconstrained-generic/entry_lifetime_shapes.rs`).
+- **The help follows the kind of the parameter.** `CGP-E019` asks for a type, a value, or a lifetime
+  in place of each. `CGP-E018` puts the key in place of a type that the provider struct names, and
+  asks for one value or one lifetime in place of any other
+  (`tests/ui/wiring/unconstrained-generic/default_impl_parameter_kinds.rs`).
+- **A provider is quoted only when its text shows the lifetime.** The compiler prints a reference
+  without its lifetime, so for `GreetWith<&'a u8>` the help points at where the entry uses it.
+- **A redirect is never named as a provider,** since the program does not write `RedirectLookup`
+  (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`).
 - **`CGP-E019` counts a bound on the entry's own impl,** which rustc does not. A parameter that only
   such a bound names keeps rustc's error
   (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).

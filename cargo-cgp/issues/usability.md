@@ -106,12 +106,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
   a tuple struct keeps rustc's `E0277`, whose labels list the `Index<0>` and `Index<1>` tags the
   struct implements; the same tag reached through a check is a missing field with an `Index<0>` help
   (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct.rs`).
-- **An unconstrained parameter the structural codes do not word:** a lifetime of a context's entry
-  that the provider uses, a blanket entry keyed by its own parameter, and a `#[default_impl]` of a
-  generic provider struct at a path key or with a second parameter keep rustc's `E0207`s, whose
-  suggestions (adding the parameter to the context, or removing it) do not compile
-  (`tests/ui/wiring/unconstrained-generic/entry_lifetime_not_in_key.rs`,
-  `tests/ui/wiring/unconstrained-generic/entry_generic_blanket_key.rs`,
+- **An unconstrained parameter the structural codes do not word:** a blanket entry keyed by its own
+  parameter, and a `#[default_impl]` of a provider struct with a type parameter, at a path key or
+  with a second parameter, keep rustc's `E0207`s, whose suggestions (adding the parameter to the
+  context, or removing it) do not compile
+  (`tests/ui/wiring/unconstrained-generic/entry_generic_blanket_key.rs`,
   `tests/ui/wiring/unconstrained-generic/default_impl_unregistrable_provider_struct.rs`).
 - **A provider called by its own path, or an inner provider two traits could import:** a provider
   body calling another provider directly without its requirement keeps rustc's `E0277` on the
@@ -158,12 +157,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_from_macro.rs`,
   `tests/ui/lowering/wrong-component-half/consumer_trait_in_inner_bound_shapes.rs`,
   `tests/ui/lowering/wrong-component-half/uses_provider_trait_shapes.rs`).
-- **A provider header whose derived key is another struct:** a component with `name: AreaKey<Shape>`
-  leaves the name `AreaCalculatorComponent` free, and the program may give it to a struct of its
-  own. A header `impl AreaCalculator<Square>` then reaches that struct. When the struct takes a
-  parameter, rustc's `E0107` says so and stays. A second error names `AreaKey<Square>` inside an
-  `IsProviderFor` bound, and nothing says that the attribute should name that key
-  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`).
 - **A provider impl a macro writes without `#[cgp_provider]`:** the `[CGP-E039]` covers only an impl
   whose trait reference the program wrote, so an impl a `macro_rules!` macro writes falls to the
   `[CGP-E002]` text rewrite, which calls the impl's parameter a context, over rustc's list of
@@ -296,24 +289,6 @@ reading of the compiler's state the tool does not have:
 - **A qualified key in a structural code:** `[CGP-E019]` and its neighbours print a key's type by
   its own name, so `std::io::Error` reads `Error`, and only the caret tells it from a local `Error`
   (`tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs`).
-- **An unused parameter of a `cgp_namespace!` entry:** `<T> GreeterComponent: GreetHello` reads as
-  the `[CGP-E018]` of a `#[default_impl]`, which the program does not have. The entry lowers to an
-  impl of the same shape, and the stage of `[CGP-E018]` runs before the one of `[CGP-E019]`. The
-  fix is to remove `<T>` from the entry
-  (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`). For a redirect, the
-  message also names the generated `RedirectLookup` as the provider
-  (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`).
-- **A const parameter of a registered provider struct:** the `[CGP-E018]` of `ShowPadded<N>` asks
-  for its impl without `N`, which cannot be written. The tool looks for type parameters alone in the
-  provider, so it takes `N` as unused there. The fix is to register one value, such as
-  `ShowPadded<8>` (`tests/ui/wiring/unconstrained-generic/default_impl_const_parameter.rs`). The
-  `[CGP-E019]` of an entry asks for a concrete type in place of a const parameter, where a value
-  belongs (`tests/ui/wiring/unconstrained-generic/entry_generic_kinds.rs`).
-- **A lifetime parameter of a registered provider struct:** the `[CGP-E018]` of `ShowRef<'a>` asks
-  for its impl without `'a`, for the same reason as with a const parameter. The fix is to register
-  one lifetime, such as `ShowRef<'static>`. A `cgp_namespace!` entry whose provider alone uses its
-  lifetime gets this message too
-  (`tests/ui/wiring/unconstrained-generic/default_impl_lifetime_parameter.rs`).
 - **A bound on the entry itself:** a hand-written entry whose bound asks for its own `Delegate`
   keeps rustc's `E0207`, since the tool counts a bound that rustc leaves out
   (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself.rs`).

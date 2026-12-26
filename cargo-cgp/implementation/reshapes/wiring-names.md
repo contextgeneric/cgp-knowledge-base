@@ -97,6 +97,16 @@ These points need care:
   header's trait name, and the trait's component has the derived name and parameters of its own. Its
   `[CGP-E070]` fills the key's parameters with the header's arguments at the same positions of the
   provider trait.
+- **A derived name can resolve to another struct.** The macro then writes the provider's
+  `IsProviderFor` impl for that struct, so rustc reports the bound of the real key as unmet, with an
+  `E0277` on the provider. When the struct takes parameters, an `E0107` on the trait's name comes
+  too. The same stage takes both. It reads the key of the marker impl at the place of the provider's
+  impl, and claims an error only when that key has the derived name and is not the component's. It
+  remembers the impl of each header that it reported, and drops the second error. It runs before the
+  stage of [`CGP-E039`](trait-misuse.md), which would take the `E0277` for a provider without its
+  macro (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`). A check of the
+  provider that fails for the same reason keeps its error.
 - **`CGP-E070`'s attribute is a fix too,** built like `CGP-E041`'s: an insertion into the header's
   attribute, after the `#[cgp_impl]` provider or as the provider attribute's argument, and the
   trait's name unchanged. The attribute is found in the source text above the impl, since the macro

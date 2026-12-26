@@ -242,17 +242,24 @@ where a check
   `` [CGP-E018] `#[default_impl]` cannot register `<Provider>` for `<key>`, because the provider's impl is generic over `<T>` ``,
   from an `E0207`, for a provider generic over a type, a const, or a lifetime, or written in the
   explicit-context form. **Help:**
-  `` write `<Provider>`'s impl for `<key>` alone, in the concise `#[cgp_impl]` form without `<T>` ``. A
-  provider struct generic over the parameter (`#[cgp_impl(ShowWith<T>)]`) with a type as key gets
+  `` write `<Provider>`'s impl for `<key>` alone, in the concise `#[cgp_impl]` form without `<T>` ``.
+  A provider struct generic over the parameter (`#[cgp_impl(ShowWith<T>)]`) with a type as key gets
   `` write the impl for `<key>` alone, as `#[cgp_impl(<Provider at key>)]` with `<key>` in place of `<T>` ``.
+  One generic over a const or a lifetime gets
+  `` write one value in place of `<N>` in `#[cgp_impl(<Provider>)]`, and remove `<N>` from the impl's generic parameters ``,
+  with `` one lifetime such as `'static` `` for a lifetime.
 - **`CGP-E019`: a wiring entry whose key skips its generic parameters.**
   `` [CGP-E019] the entry for `<key>` in the wiring of `<Context>` binds `<T>`, but its key does not use it ``,
   or `` … in the namespace `<Namespace>` … ``, naming every such parameter
-  (`` binds `T` and `U`, but its key does not use them ``). It replaces the `E0207` for each parameter in
-  every impl the entry lowers to, with the caret on the first. **Help:** by what uses the parameter,
+  (`` binds `T` and `U`, but its key does not use them ``). It replaces the `E0207` for each
+  parameter in every impl the entry lowers to, with the caret on the first. **Help:** by what uses
+  the parameter,
   `` write a concrete type in place of `<T>` in `<Provider>`, and remove `<T>` from the entry's generic parameters ``,
   `` write a concrete type in place of `<T>` where the entry uses it, and remove `<T>` from the entry's generic parameters ``
-  (a table a `->` entry forwards to), or `` remove `<T>` from the entry's generic parameters ``.
+  (a table a `->` entry forwards to), or `` remove `<T>` from the entry's generic parameters ``. For
+  a const parameter it asks for `a value`, and for a lifetime for
+  `` a lifetime such as `'static` ``. A lifetime counts only when the entry's value uses it, as in
+  rustc's own rule.
 - **`CGP-E060`: a check entry that names no parameters for a component that takes some.**
   `` [CGP-E060] the check of `<entry>` on `<Context>` names no parameters, so it checks the component at the unit parameters `()` ``,
   from an `E0277` on the check impl, which rustc reports as a provider without `IsProviderFor`. The
@@ -693,12 +700,16 @@ where a check
   `` [CGP-E070] the header derives the component `<Derived>` from the trait name `<Written>`, but the component of `<ProviderTrait>` is `<Component>` ``.
 - **Means:** a `#[cgp_impl]` or `#[cgp_provider]` header derives its component from the trait name as
   written, and that name is not the component's. The trait is imported under another name
-  (`use …::{Greeter as G}` and `impl G` derive `GComponent`), or the component's `name:` renames its key
-  (`AreaComponent`) or gives it parameters (`AreaCalculatorComponent<Shape>`).
+  (`use …::{Greeter as G}` and `impl G` derive `GComponent`), or the component's `name:` renames its
+  key (`AreaComponent`) or gives it parameters (`AreaCalculatorComponent<Shape>`). Another struct
+  can also have the derived name where the header is, which the macro then takes for the key.
 - **From:** an `E0425` on the trait's name in the header, which resolves to a provider trait whose
-  component has another name, or an `E0107` "missing generics" there for a key with parameters. rustc
-  suggests nothing for the first, and an argument after the trait's name for the second, which does not
-  reach the key.
+  component has another name, or an `E0107` "missing generics" there for a key with parameters.
+  rustc suggests nothing for the first, and an argument after the trait's name for the second, which
+  does not reach the key. For another struct of the derived name, it comes from the `E0277` on the
+  provider, whose `IsProviderFor` impl is for that struct. A struct that takes parameters gives the
+  `E0107` too, and the second of the two errors is dropped. A key of the same name as the struct is
+  written by its path in the message and the fix.
 - **Fix (a suggestion):** `name the component in the attribute`, which binds the component
   explicitly in the header's own attribute: `: <Component>` after the provider of
   `#[cgp_impl(...)]`, as `#[cgp_impl(new UnitArea: AreaComponent)]`, or `(<Component>)` after a

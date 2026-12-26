@@ -260,7 +260,10 @@ the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[
   `#[cgp_impl(new UnitArea: AreaComponent)]`. A key with parameters takes the header's arguments in
   that form (`AreaCalculatorComponent<Square>`), a key not in scope is imported by the same fix, and
   a renamed import beside an import of the key gets a `note` on the unused-import warning. The fix also spans the trait's
-  name, so an editor offers it there.
+  name, so an editor offers it there. A program can give the derived name to a struct of its own.
+  Nothing is then unresolved, and `rustc` says that the provider lacks an `IsProviderFor` impl for
+  the real key, with an `E0107` beside it when the struct takes a parameter. Both become one
+  `[CGP-E070]`, which writes the key by its path when the struct has the key's own name.
 - **`[CGP-E042]`** for a key guessed from a trait's name:
   ``the wiring key `HasScalarTypeComponent` names no component``, and
   ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
@@ -326,11 +329,6 @@ keep `rustc`'s output:
   consumer trait's name, or by its closeness to a component's name, unless a type of the key's own
   name is declared somewhere
   ([`key_names_nothing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs)).
-- **A header whose derived key is a struct of the program's own:** `[CGP-E070]` rewords an `E0107`
-  only when the struct is the component's key, so `rustc`'s missing-generics `E0107` stays, beside
-  an `E0277` that names the real key inside an `IsProviderFor` bound. The fix is the attribute's
-  form with a key, `#[cgp_impl(new SquareArea: AreaKey<Square>)]`
-  ([`provider_header_names_another_struct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs)).
 - **A key in another table:** only `delegate_components!` entries are recognized, not a
   `check_components!` entry naming the same wrong key, nor an entry of `cgp_namespace!`
   ([`namespace_names_not_declared`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs)).
@@ -438,7 +436,10 @@ These fixtures pin the class, one group per shape:
   wording beside the `[CGP-E070]`, whose attribute form keeps the key's parameter name.
 - [`wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs):
   a header that derives `AreaCalculatorComponent`, a struct of the program that is not the
-  component's key; `rustc`'s `E0107` and `E0277` stay (`usability`).
+  component's key; one `[CGP-E070]` replaces `rustc`'s `E0107` and `E0277`.
+- [`wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs):
+  the same with a struct that takes no parameter, and with one that has the name of the component's
+  key; each `E0277` becomes a `[CGP-E070]`.
 - [`wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs):
   a header missing its key beside a consumer-trait and a non-CGP-trait header; `[CGP-E041]` beside
   `[CGP-E032]` and `[CGP-E033]`, whose own `E0425`s stay dropped.
