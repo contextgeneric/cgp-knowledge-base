@@ -601,8 +601,13 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   two fields of the wrong type, where the required types are lists that hold a function type; each
   `[CGP-E004]` prints the list as a `Product![…]`.
 - [`checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs):
-  a tuple field, read by `Index<0>`, of another type than the provider requires; the tool says that
-  the `HasField` bound is not satisfied and drops both types (`hidden`).
+  a tuple field, read by `Index<0>`, of another type than the provider requires; `[CGP-E004]` names
+  the field by its position, with both types.
+- [`checks/check-trait-failure/field-types/tuple_field_getter_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/tuple_field_getter_type_mismatch.rs):
+  the same through a getter that the context wires to `UseField<Index<0>>`.
+- [`checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs):
+  a field of another type under a tag of the program's own; the tool says that the `HasField` bound
+  is not satisfied and drops both types (`hidden`).
 - [`checks/check-trait-failure/fields/abstract_field_type_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/abstract_field_type_missing.rs):
   a provider reads a field whose required type goes through an abstract type, on a context that lacks the field.
 - [`checks/check-trait-failure/fields/base_area_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_1.rs):

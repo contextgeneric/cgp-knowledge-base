@@ -22,9 +22,13 @@ and its `Deref` chain to separate an absent field, a field present without the d
 on one is a missing field
 (`tests/ui/checks/check-trait-failure/fields/symbol_tag_on_tuple_struct_check.rs`).
 
-A field that an `Index<N>` tag names gets no field leaf at all. Its requirement is an ordinary
-bound, `[CGP-E117]`, also where the field is there with another type
-(`tests/ui/checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs`).
+A field that an `Index<N>` tag names gets a field leaf only where it has another type. The leaf
+names it by its position, ``field `0` on `Pair` ``
+(`tests/ui/checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs`). Where the struct
+lacks the position, the requirement is an ordinary bound, `[CGP-E117]`, since no field could be
+added by that name. A tag of the program's own names no field, so its requirement is an ordinary
+bound in both cases, which hides a type that differs
+(`tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`).
 
 **A read by value needs `Copy`.** A bare owned `#[implicit]` argument reads its field through
 `CopyField<UseContext>`, whose `ValueGetter` impl requires the field's type to be `Copy`. When that
