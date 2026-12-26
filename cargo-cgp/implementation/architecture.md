@@ -321,7 +321,7 @@ Each takes its name from the domain. These are the crates:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
-| [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle) | The compiler handle that a provider takes from its context, the test of whether an item is CGP's, and the facts that the handle answers alone | [Recognizers](typed-resolution/recognizers.md) |
+| [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle) | The compiler handle that a provider takes from its context, the test of whether an item is CGP's, the facts that the handle answers alone, and the trait of a bound without its `for<'a>` | [Recognizers](typed-resolution/recognizers.md) |
 | [`cargo-cgp-rustc-spine`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine) | The names, paths, and positions that CGP writes as types, read back | [Resugaring](resugaring.md) |
 | [`cargo-cgp-rustc-components`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-components) | The two traits and the key of a component, each found from the others | [Recognizers](typed-resolution/recognizers.md#a-components-traits) |
 | [`cargo-cgp-rustc-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impls) | The impls of a program, and what one implements and bounds | [The walk](typed-resolution/walk.md) |
