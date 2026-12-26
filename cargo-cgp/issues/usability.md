@@ -108,14 +108,15 @@ These errors keep the compiler's output because nothing in the tool starts from 
   anchor starts from it. rustc's `E0271` names the getter `CopyField` and the two types. A method
   call and a check of the same wiring get the `[CGP-E112]`
   (`tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs`).
-- **A context with a longer expression than the provider's body:** for `CanGreet::greet(&App { …
-  })`, the headline says that the type which the method returns lacks the wiring, and the `help`
-  asks to wire it. The use-site anchor by consumer trait looks for the context among the expressions
-  at every place that rustc names, the shortest first, and the body of the provider is one of these
-  places. So the length of a variable's name decides too: `&app` gets the missing field on `App`,
-  and `&application` the wrong type. The same holds for the bound of a generic function, as in
-  `need(&application)`. A method call gets the right cause
-  (`tests/ui/hidden/unsatisfied-dependency/path_call_borrowed_struct_literal.rs`).
+- **A context with a longer expression than one in the provider's body:** for
+  `CanGreet::greet(&App { … })`, the headline says that `Mark`, the type which the method returns,
+  lacks the wiring, and the `help` asks to wire it
+  (`tests/ui/hidden/unsatisfied-dependency/path_call_borrowed_struct_literal.rs`). The use-site
+  anchor by consumer trait looks for the context among the expressions at every place that rustc
+  names, the shortest first. The body of the provider is one of these places, and its `Mark` is
+  shorter than the literal. So the length of a variable's name decides too: `&app` gets the missing
+  field on `App`, and `&application` the wrong type. The same holds for the bound of a generic
+  function, as in `need(&application)`. A method call gets the right cause.
 - **The result of a failing call that lacks a trait:** for `show(GreetName::greet(&app))`, or a
   generic function in its place, rustc reports the call's failure and the result's unmet bound. The
   tool reads both as the first, so the second shows once the call is fixed
