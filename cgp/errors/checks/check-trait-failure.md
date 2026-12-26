@@ -463,6 +463,12 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   calls the table by its full path, and
   [`unit_params_with_unwired_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/unit_params_with_unwired_provider.rs)
   names only `Rectangle` when an unwired provider serves `Circle`.
+- [`checks/check-trait-failure/checks/check_unit_params_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_unit_params_renamed_macro.rs):
+  a check naming no parameters under each check macro imported by another name; each help has the
+  form that its macro takes.
+- [`checks/check-trait-failure/checks/check_by_hand_without_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_by_hand_without_parameters.rs):
+  checks at `()` that the program writes by hand, which end on the `[CGP-E127]` leaf and not on a
+  `[CGP-E060]`.
 - [`checks/check-trait-failure/providers/generic_check_without_params.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/generic_check_without_params.rs):
   the same in `check_components!`, whose help names `AreaCalculatorComponent: Square`.
 - [`checks/check-trait-failure/checks/check_at_several_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_at_several_parameters.rs):

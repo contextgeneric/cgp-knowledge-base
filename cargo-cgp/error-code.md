@@ -217,8 +217,7 @@ where a check
   A `delegate_and_check_components!` table that lists an entry twice also wires it twice, so it is
   reported as `CGP-E010` alone, and the check impls' `E0119` is dropped. For a parameter that
   `#[check_params(...)]` names twice, the message names this macro, and the help reads
-  `` name each parameter once in `#[check_params(...)]` ``. Under a renamed macro, the code can
-  follow the `CGP-E010`, as [the usability issues](issues/usability.md) say.
+  `` name each parameter once in `#[check_params(...)]` ``.
 - **`CGP-E016`: two check tables sharing a check-trait name.**
   `` [CGP-E016] two `<macro>` tables in one module check `<Context>` ``, where `<macro>` is
   `check_components!` or `delegate_and_check_components!`, or
@@ -259,7 +258,8 @@ where a check
   `` check it at the parameters its provider implements: `#[check_params(<P>)]` `` for
   `delegate_and_check_components!`, or `` `<entry>: <P>` `` (`` `<entry>: [<P1>, <P2>]` `` for several)
   for `check_components!`. It offers only parameters the context passes the check at, a lifetime as
-  `Life<'a>`, and without one the error is not reworded this way.
+  `Life<'a>`, and without one the error is not reworded this way. A check impl that the program
+  writes by hand is no entry, so its error names the cause instead.
 - **`CGP-E061`: reserved and unused.** The code names nothing. `#[cgp_auto_dispatch]` names each
   method's hidden walk after its trait and the method, so two dispatch traits in one module may
   share a method name.

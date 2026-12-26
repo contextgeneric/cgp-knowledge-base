@@ -377,8 +377,7 @@ headline. The conflicts `cargo-cgp` rewrites:
   two entries of such a table whose keys overlap, a `[CGP-E010]` alone.
 - [`wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs):
   one entry listed twice under each check macro imported by another name; a `[CGP-E015]` for
-  `check_components!`, and a `[CGP-E010]` with a second `[CGP-E015]` for
-  `delegate_and_check_components!` (`usability`).
+  `check_components!`, and a `[CGP-E010]` alone for `delegate_and_check_components!`.
 - [`wiring/conflicting-wiring/check_twice_same_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_twice_same_context.rs)
   and
   [`wiring/conflicting-wiring/check_trait_named_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_trait_named_twice.rs):

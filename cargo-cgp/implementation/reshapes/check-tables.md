@@ -23,13 +23,17 @@ These corners need care:
   the conflict, so it becomes a `[CGP-E015]`. That is so when `#[check_params(...)]` names a
   parameter twice or two that overlap, and beside an impl by hand
   (`tests/ui/wiring/conflicting-wiring/delegate_and_check_conflicts_alone.rs`).
-- **The macro is read from the impl's span, by the name in the call.** Under another name,
-  `delegate_and_check_components!` reads as `check_components!`, so a `[CGP-E015]` is reported
-  beside the `[CGP-E010]` (`tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`).
-- **`CGP-E015` needs a check impl that a check macro of CGP's wrote,** which the macro's definition
-  tells. A table under a renaming import counts. A check trait of the program's own that is
-  implemented twice keeps rustc's error, also when a macro of the program's own named
-  `check_components!` writes the impls
+- **The macro of a check is known by its definition,** from the span of its impl. A table under a
+  renaming import is therefore worded and dropped as one under the macro's own name
+  (`tests/ui/wiring/conflicting-wiring/check_entry_twice_renamed_macro.rs`,
+  `tests/ui/checks/check-trait-failure/checks/check_unit_params_renamed_macro.rs`). `CGP-E016` alone
+  goes by the name in the call, since no query is safe while the compiler resolves names.
+- **A check that the program writes by hand is no entry of a table.** An impl that no check macro of
+  CGP's wrote gets no `[CGP-E015]`, `[CGP-E060]`, or `[CGP-E062]` of its own, also when it is of a
+  table's check trait. One at the unit parameters goes on to the resolver, which names its cause
+  (`tests/ui/checks/check-trait-failure/checks/check_by_hand_without_parameters.rs`). A check trait
+  of the program's own that is implemented twice keeps rustc's error, also when a macro of the
+  program's own named `check_components!` writes the impls
   (`tests/ui/pass-through/own_check_trait_implemented_twice.rs`). Such a trait can lack the
   parameters that a generated one has, so nothing reads them before this test.
 - **An entry listed three times is reported once, with its count.** rustc gives an `E0119` for each
