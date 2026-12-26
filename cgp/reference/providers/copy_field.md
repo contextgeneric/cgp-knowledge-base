@@ -54,9 +54,9 @@ The `Copy` requirement is reported at the use rather than at the function's defi
 checked provider's check reports the chain ending at `Copy`, with rustc's suggestion to derive it.
 `cargo cgp check` states the cause at the read, as
 ``[CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy` ``, with a help
-that borrows the field or, for a `Clone` type, clones it through `CloneField`. A
-bare owned argument under `&mut self` works, since `get_value(self, ...)` coerces `&mut Self` to
-`&Self`.
+that borrows the field or, for a `Clone` type, clones it through `CloneField`. For a field of
+another argument, the help keeps the attribute's `in`. A bare owned argument under `&mut self`
+works, since `get_value(self, ...)` coerces `&mut Self` to `&Self`.
 
 ## Examples
 

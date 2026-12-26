@@ -1130,7 +1130,12 @@ These codes are the root causes:
   `Option<String>` field therefore reads alike, and a missing field keeps `CGP-E110`. **Help:**
   `` borrow the field, as `<f>: &str`, or clone it, as `#[implicit(CloneField)] <f>: <F>` with `use cgp::core::field::impls::CloneField;` ``,
   with `Option<&str>` for an `Option<String>` and `&<F>` otherwise, and the clone only when `<F>`
-  is `Clone`.
+  is `Clone`. The clone depends on what the argument reads from:
+  - **Another argument,** as `#[implicit(in request)]` does:
+    `` or clone it and keep the `in`, as `#[implicit(CloneField in ...)] <f>: <F>` ``. The error has
+    the type of that argument and not its name.
+  - **Different sources in different functions:**
+    `` or clone it through `CloneField` in its `#[implicit]` attribute ``.
 - **`CGP-E132`: source error without an error kind.**
   `` `<E>` has no error kind: it does not implement `core::error::Error` ``: an error raiser such as
   a backend's `RaiseAnyhowError` dispatches its source on `ErrorImplKind`, which every

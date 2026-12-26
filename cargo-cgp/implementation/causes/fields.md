@@ -68,6 +68,14 @@ over another getter keeps the `[CGP-E116]` associated-type leaf, since the argum
 be the field's
 (`tests/ui/checks/check-trait-failure/field-types/implicit_copy_field_through_use_field_type_mismatch.rs`).
 
+**A read can be from an argument.** `#[implicit(in request)] name: String` puts the same
+`ValueGetter` bound on the type of `request`, so the leaf names the field on that type
+(`tests/ui/checks/check-trait-failure/fields/implicit_source_field_not_copy.rs`). `read_source`
+tells such a read from one of the context, for the [`help`](#helps). It compares the type that has
+the field with the context of the impl that asks for the read. A provider's impl serves the context
+that its trait names, and the impl of a `#[cgp_fn]` is on the context itself. The bound has no
+argument's name, and an argument of the context's own type, as `other: &Self`, reads as the context.
+
 On a builder, the leaf names the struct that the builder builds
 (`tests/ui/data/extensible-data/builder_step_source_owned_implicit.rs`).
 
@@ -126,6 +134,13 @@ A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It 
 also offers `#[implicit(CloneField)]`, with its `use`, when the solver confirms `Clone`
 (`tests/ui/checks/check-trait-failure/fields/implicit_copy_field_not_clone.rs`).
 
+The clone keeps the source of the read. For a field of another argument, the `help` writes
+`#[implicit(CloneField in ...)]`
+(`tests/ui/hidden/unsatisfied-dependency/implicit_source_field_not_copy_call.rs`). Without the `in`,
+the attribute would read the field from the context, which compiles where the context has a field of
+the same name. Where two functions read the field from different sources, either attribute is wrong
+for one of them, so the `help` names `CloneField` alone.
+
 ## Tests
 
 The fixtures cited here are under
@@ -136,7 +151,7 @@ this document:
   the `help`s, the sentences, and what a merge of two routes keeps, over the domain alone.
   `field_cause.rs` and `copied_field.rs` hold what each decision names, over a program given as
   lists: the nearest type that declares a field, the facts that a missing field has for its `help`s,
-  and the read that states a cause.
+  the read that states a cause, and what that read is from.
 - [`cargo-cgp-rustc-borrow-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape/tests):
   which types have a borrowed form of their own.
 - [`cargo-cgp-rustc-context/tests/rustc_context/field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/field_causes.rs)
@@ -157,7 +172,7 @@ this document:
   `required_type.rs`, and about a similar field and a tuple field's `Index`, in `near_miss.rs`.
 - [`cargo-cgp-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields):
   the causes with their sentences, `help`s, and codes, and the decisions that name them, in
-  `field_cause.rs`, `find_issue.rs`, and `copied_field.rs`.
+  `field_cause.rs`, `find_issue.rs`, `copied_field.rs`, and `read_source.rs`.
 - [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
   the borrowed form that the `help` on a copied field names.
 - [`cargo-cgp-rustc-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape):

@@ -115,8 +115,9 @@ another case takes too, it also needs a test in `leaf_order.rs`.
 **Two causes have no case, since they show in what an impl lacks, and not in what the obligation
 asks for.** The walk asks for each at its own point, through a component beside the one of a case:
 `CanFindOwnCause` for [a copied field that is not `Copy`](fields.md#leaves), once it knows which
-clauses of an impl fail, and `CanExplainFailedCheck` for [an entry without
-`IsProviderFor`](providers.md#wiring-without-isproviderfor), where only scaffolding fails.
+clauses of an impl fail and which impl asks for it, and `CanExplainFailedCheck` for
+[an entry without `IsProviderFor`](providers.md#wiring-without-isproviderfor), where only
+scaffolding fails.
 
 ## Labels
 

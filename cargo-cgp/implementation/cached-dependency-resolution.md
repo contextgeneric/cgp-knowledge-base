@@ -38,9 +38,11 @@ parent prepends its own. So a value serves a future seed and a splice into a lar
 no re-rooting pass, and a seed is simply a node with no ancestors.
 
 Only **non-terminal** nodes are cached. A terminal leaf's classification reads its parent
-obligation, which lies outside a leaf-rooted subtree, and a leaf is cheap to derive again. A
-non-terminal node's leaves classify against parents within its subtree, so its value is
-self-contained.
+obligation, which lies outside a leaf-rooted subtree, and a leaf is cheap to derive again. The same
+holds for a cause that an obligation with an impl [states
+itself](causes/README.md#the-order-of-the-cases), such as a copied field, whose `help` depends on
+the impl that asks for the read. A non-terminal node's leaves classify against parents within its
+subtree, so its value is self-contained.
 
 ## Node keys and complete keys
 

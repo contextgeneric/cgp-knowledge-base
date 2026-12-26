@@ -387,6 +387,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_copy_field_string_call.rs):
   a bare owned `#[implicit]` `String` argument reached by a method call; `[CGP-E003]` leads with
   the `[CGP-E131]` copied field, with a help to borrow it as `&str` or clone it.
+- [`hidden/unsatisfied-dependency/implicit_source_field_not_copy_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/implicit_source_field_not_copy_call.rs):
+  the same mistake on a `String` field of another argument, read through `#[implicit(in request)]`;
+  the help's clone keeps the `in`.
 - [`hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs):
   an error backend's aggregate provider wired at `@cgp.core.error` on a context that joins no
   namespace; the error components read as unwired, with a help to add `namespace DefaultNamespace;`.
