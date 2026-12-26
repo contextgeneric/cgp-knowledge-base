@@ -58,8 +58,9 @@ implementor list. The tool recognizes it structurally (the failing span is the `
 local impl the user wrote of a CGP provider trait, and no `IsProviderFor` impl exists for that
 struct and component) and drops the check's `E0277` as its consequence when the macro would make the
 check pass. A check of the provider for another component, another context, or other arguments than
-the impl's stays. A check entry that names no parameters for a component that takes some has a
-mistake of its own, which keeps its `[CGP-E060]`. The codes are in the
+the impl's stays, and so does one whose provider needs something else that the context lacks, such
+as a field, with that need as its cause. A check entry that names no parameters for a component that
+takes some has a mistake of its own, which keeps its `[CGP-E060]`. The codes are in the
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
 ## Resolving it
@@ -103,6 +104,9 @@ declares the provider struct with `new` and keeps `self` for the context.
 - [`lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs):
   a provider wired without its default argument, and checked for the default type and for another
   one; both checks stay as the `[CGP-E002]` text rewrite (`usability`).
+- [`lowering/provider-impl-without-macro/provider_impl_without_macro_with_other_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_with_other_mistakes.rs):
+  such providers on a context that lacks a field for one and a bound for another; a `[CGP-E001]` for
+  each need beside the `[CGP-E039]`s, and no report for the check that lacks only the macro.
 
 ## Related
 

@@ -78,12 +78,13 @@ The first stage only records the span of a variant that a derive rejected, for
 6. [A provider impl written without its macro](trait-misuse.md#provider-impls-without-the-macro).
 7. [An unimported abstract type, then an undeclared requirement](undeclared-requirements.md).
 8. [A mistake in a rewritten body](body-mistakes.md), then a
-   [`?`-operator cascade](../emitter/dropped-suggestions.md#question-mark-cascades), then
-   a later report of a provider impl written without its macro.
+   [`?`-operator cascade](../emitter/dropped-suggestions.md#question-mark-cascades).
 
 A diagnostic that no stage claims goes to the [typed resolver](../typed-resolution/overview.md). A
 resolution that only restates [a rejected derive](rejected-derives.md) is dropped. When the resolver
-declines, the [text rewrite](text-rewrite.md#component-markers) runs.
+declines, a check that only restates
+[a provider impl without its macro](trait-misuse.md#provider-impls-without-the-macro) is dropped,
+and otherwise the [text rewrite](text-rewrite.md#component-markers) runs.
 
 Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:

@@ -263,7 +263,9 @@ the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[
   name, so an editor offers it there. A program can give the derived name to a struct of its own.
   Nothing is then unresolved, and `rustc` says that the provider lacks an `IsProviderFor` impl for
   the real key, with an `E0107` beside it when the struct takes a parameter. Both become one
-  `[CGP-E070]`, which writes the key by its path when the struct has the key's own name.
+  `[CGP-E070]`, which writes the key by its path when the struct has the key's own name. A check of
+  the provider that fails for the header alone gets no report of its own, while a call keeps
+  `rustc`'s `E0599`.
 - **`[CGP-E042]`** for a key guessed from a trait's name:
   ``the wiring key `HasScalarTypeComponent` names no component``, and
   ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
@@ -440,6 +442,14 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs):
   the same with a struct that takes no parameter, and with one that has the name of the component's
   key; each `E0277` becomes a `[CGP-E070]`.
+- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_checked.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_checked.rs):
+  such headers with their providers wired and checked; the checks that fail for the header alone get
+  no report, and one of another component keeps its `[CGP-E001]`.
+- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_called.rs):
+  the same with the provider called; `rustc`'s `E0599` stays beside the `[CGP-E070]`.
+- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_with_other_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_with_other_mistakes.rs):
+  the same for providers that also need a field or a bound; a `[CGP-E001]` for each need beside the
+  `[CGP-E070]`s.
 - [`wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs)
   and
   [`wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs):

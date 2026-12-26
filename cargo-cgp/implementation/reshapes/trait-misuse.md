@@ -83,10 +83,16 @@ hand-written provider-trait impl lacks it, so the compiler rejects the impl with
 `Self` and lists every unrelated implementor. The decision confirms the caret is the `Self` of a
 local impl of a CGP provider trait the user named, on a struct, enum, or union with no
 `IsProviderFor` impl for that marker. It words `[CGP-E039]`, and a failing check that the
-macro would prevent is dropped as the same mistake. Before the analysis's queue is transformed, a
+macro would make pass is dropped as the same mistake. Before the analysis's queue is transformed, a
 collect pass records every such impl, so the check is dropped whether it arrives before or after the
 impl's error (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs`,
 `tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`).
+
+**The walk is asked before a check is dropped.** The provider can also need something that the
+context lacks, such as a field, and the check's own error does not say so. The resolver therefore
+drops a check only when [the walk](../typed-resolution/walk.md) has found no cause for it. A cause
+gets its report beside the `[CGP-E039]`
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_with_other_mistakes.rs`).
 
 **The compiler's error on the impl says which bound is missing.** For an impl with parameters it is
 `ShowAs<T>: IsProviderFor<ShowerComponent, C, T>`. A check is a consequence when its own bound is an
@@ -102,6 +108,11 @@ place, such as an array, the check stays beside the report. So does one for a pr
 default argument out, when the impl uses that parameter elsewhere too. The compiler's text does not
 say what the default is, so a right argument cannot be told from a wrong one
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`).
+
+**A header that derives another struct leaves the same bound unmet.** The macro then wrote the
+marker impl for that struct, so the provider lacks the one for the real key. The stage of
+[`CGP-E070`](wiring-names.md) records that bound in the same memory, and its checks are dropped by
+the same rules.
 
 ## Tests
 

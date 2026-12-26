@@ -105,8 +105,16 @@ These points need care:
   remembers the impl of each header that it reported, and drops the second error. It runs before the
   stage of [`CGP-E039`](trait-misuse.md), which would take the `E0277` for a provider without its
   macro (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`). A check of the
-  provider that fails for the same reason keeps its error.
+  `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`).
+- **A check behind such a header fails for the same reason,** since the provider lacks the marker
+  impl for the real key. The `E0277` on the provider names that impl. The stage records it in the
+  collect pass, beside [the impls that a missing macro leaves out](trait-misuse.md), and a check that
+  lacks it is dropped by the same rules
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_checked.rs`). A need
+  of the provider that the context does not meet keeps its report
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_with_other_mistakes.rs`).
+  A call gives an `E0599` instead, which stays with rustc's notes
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_called.rs`).
 - **The calls of one macro write their headers at one place.** The header of an error is the one
   whose place has the expansion of the caret, and the marker impl beside it is the one with the same
   tokens as its provider. Otherwise the error of the second call would read as a repeat of the first

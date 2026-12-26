@@ -583,7 +583,8 @@ where a check
 - **From:** an `E0277` naming `IsProviderFor` on the `Self` of the impl. rustc's implementor list is
   dropped, and so is a later `E0277` on the same bound, such as the failing check of a context
   wiring it. One for another component, another context, or other arguments than the impl's stays,
-  and so does one whose provider leaves out a default argument that the impl uses elsewhere too.
+  and so does one whose provider leaves out a default argument that the impl uses elsewhere too. A
+  check of a provider that also needs something the context lacks is reported for that need.
 - **Fix (in the `help`):**
   `` add `#[cgp_provider]` to the impl of `<Trait>`, or write the provider with `#[cgp_impl]` ``.
 - **Class:** [provider impl without the macro](../cgp/errors/lowering/provider-impl-without-macro.md).
@@ -728,7 +729,8 @@ where a check
   rustc suggests nothing for the first, and an argument after the trait's name for the second, which
   does not reach the key. For another struct of the derived name, it comes from the `E0277` on the
   provider, whose `IsProviderFor` impl is for that struct. A struct that takes parameters gives the
-  `E0107` too, and the second of the two errors is dropped. A key of the same name as the struct is
+  `E0107` too, and the second of the two errors is dropped. So is the check of a context that wires
+  the provider, when nothing else keeps it from passing. A key of the same name as the struct is
   written by its path in the message and the fix.
 - **Fix (a suggestion):** `name the component in the attribute`, which binds the component
   explicitly in the header's own attribute: `: <Component>` after the provider of
