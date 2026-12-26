@@ -384,10 +384,10 @@ where a check
   were not satisfied" or "no associated function or constant named `…` found for type parameter
   `__Context__`".
 - **Left as rustc wrote it:** a call in an impl that none of these macros lowered, or on another
-  type (`value: &Value`, or a `String`), since the fix is a bound `#[uses]` cannot give; a constant
-  of an undeclared trait (`Self::LIMIT`); and any `[T]: Sized` cascade an unresolved return type
-  trails, which can land off the failing expression, so suppressing it could hide an unrelated
-  error.
+  type (`value: &Value`, or a `String`), since the fix is a bound `#[uses]` cannot give; a call by
+  the trait's own path (`CanGreet::greet(self)`), whose error is an `E0277`; a constant of an
+  undeclared trait (`Self::LIMIT`); and any `[T]: Sized` cascade an unresolved return type trails,
+  which can land off the failing expression, so suppressing it could hide an unrelated error.
 - **Fix (in the `help`):** `` declare it as a dependency with `#[uses(<Trait><Args>)]` ``, with the
   arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read
   stays as the trait's parameter, and the `help` adds
