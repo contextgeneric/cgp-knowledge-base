@@ -466,6 +466,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/checks/check_unit_params_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_unit_params_renamed_macro.rs):
   a check naming no parameters under each check macro imported by another name; each help has the
   form that its macro takes.
+- [`checks/check-trait-failure/checks/check_unit_params_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_unit_params_by_one_macro.rs):
+  the same in the tables that one macro writes for several contexts, a `[CGP-E060]` for each context
+  whose check fails.
 - [`checks/check-trait-failure/checks/check_by_hand_without_parameters.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/checks/check_by_hand_without_parameters.rs):
   checks at `()` that the program writes by hand, which end on the `[CGP-E127]` leaf and not on a
   `[CGP-E060]`.

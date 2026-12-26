@@ -77,6 +77,10 @@ These corners need care:
   nothing (`tests/ui/checks/check-trait-failure/checks/check_at_a_lifetime_parameter.rs`). Without
   any, the decision declines. It runs before the resolver, which declines the unit-parameter
   obligation (`tests/ui/checks/check-trait-failure/checks/generic_component_unit_params.rs`).
+- **`CGP-E060` takes the context that the message names.** An entry without parameters stands alone
+  at its key, unless one macro of the program writes the tables of several contexts. The first check
+  there can then be one that passes, so the context of the unmet bound picks the check
+  (`tests/ui/checks/check-trait-failure/checks/check_unit_params_by_one_macro.rs`).
 - **`CGP-E062` reads every check at the caret.** An entry with more parameters than keys puts a
   check of each key on each parameter. The error does not say which key it is about, and a component
   among them can fail for a reason of its own. The decision therefore declines unless each check
@@ -95,7 +99,8 @@ These corners need care:
   by its component and then its parameters. The context between them does not count, since rustc
   writes `App<u8>` for `App<T>` where the two impls overlap there. When the message has other
   parameters than any entry, as `(u8, u8)` for `(T, u8)` and `(u8, U)`, the report names the
-  component alone (`tests/ui/wiring/conflicting-wiring/check_providers_conflict_shapes.rs`).
+  component alone. The same holds for the arguments of a key, as in `KeyedComponent<T>`
+  (`tests/ui/wiring/conflicting-wiring/check_providers_conflict_shapes.rs`).
 - **A provider that the attribute names twice is told by its two places,** and is reported once and
   not for each entry. Two mentions that a macro of the program writes with one argument share a
   place, and read as a repeated entry
