@@ -725,16 +725,18 @@ where a check
 - **Means:** a `#[cgp_impl]` or `#[cgp_provider]` header derives its component from the trait name as
   written, and that name is not the component's. The trait is imported under another name
   (`use …::{Greeter as G}` and `impl G` derive `GComponent`), or the component's `name:` renames its
-  key (`AreaComponent`) or gives it parameters (`AreaCalculatorComponent<Shape>`). Another struct
+  key (`AreaComponent`) or gives it parameters (`AreaCalculatorComponent<Shape>`, or
+  `ReaderComponent<'a>` with a lifetime). Another struct
   can also have the derived name where the header is, which the macro then takes for the key.
 - **From:** an `E0425` on the trait's name in the header, which resolves to a provider trait whose
-  component has another name, or an `E0107` "missing generics" there for a key with parameters.
+  component has another name, or an `E0107` "missing generics" there for a key with type parameters.
   rustc suggests nothing for the first, and an argument after the trait's name for the second, which
-  does not reach the key. For another struct of the derived name, it comes from the `E0277` on the
-  provider, whose `IsProviderFor` impl is for that struct. A struct that takes parameters gives the
-  `E0107` too, and the second of the two errors is dropped. So is the check of a context that wires
-  the provider, when nothing else keeps it from passing. A key of the same name as the struct is
-  written by its path in the message and the fix.
+  does not reach the key. A key with a lifetime gives an `E0726` instead, during name resolution,
+  and the `E0107` of the same header is then dropped. For another struct of the derived name, it
+  comes from the `E0277` on the provider, whose `IsProviderFor` impl is for that struct. A struct
+  that takes parameters gives the `E0107` too, and the second of the two errors is dropped. So is
+  the check of a context that wires the provider, when nothing else keeps it from passing. A key of
+  the same name as the struct is written by its path in the message and the fix.
 - **Fix (a suggestion):** `name the component in the attribute`, which binds the component
   explicitly in the header's own attribute: `: <Component>` after the provider of
   `#[cgp_impl(...)]`, as `#[cgp_impl(new UnitArea: AreaComponent)]`, or `(<Component>)` after a

@@ -86,14 +86,15 @@ declines, a check that only restates
 [a provider impl without its macro](trait-misuse.md#provider-impls-without-the-macro) is dropped,
 and otherwise the [text rewrite](text-rewrite.md#component-markers) runs.
 
-Three passes run after name resolution rather than as stages, because they need the `TyCtxt` the
+Four passes run after name resolution rather than as stages, because they need the `TyCtxt` the
 `after_expansion` hook provides:
 [the wiring entries' name-resolution errors](wiring-names.md),
+[a provider header whose key lacks its lifetimes](wiring-names.md),
 [a suggestion naming a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers),
 and
 [the help on a misspelled `#[use_type]` import](undeclared-requirements.md#misspelled-imports).
 `run_after_expansion` builds one [`RustcCx`](../architecture.md#the-compilers-context) and runs all
-three.
+of them.
 
 ## Tests
 

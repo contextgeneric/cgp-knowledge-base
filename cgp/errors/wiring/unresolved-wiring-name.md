@@ -141,7 +141,8 @@ the trait without its key, `impl crate::facade::Greeter`, derives a key that mod
 The derived name is the trait's name as the header writes it, so it names nothing when that is not
 the component's name: a trait imported under another name (`use crate::components::Greeter as G;`
 and `impl G` derive `GComponent`), or a component whose `name:` renames its key (`AreaComponent`)
-or gives it parameters (`AreaCalculatorComponent<Shape>`):
+or gives it parameters, a type (`AreaCalculatorComponent<Shape>`) or a lifetime
+(`ReaderComponent<'a>`):
 
 ```rust
 #[cgp_component {
@@ -218,7 +219,9 @@ diagnostic names it. Each shape adds suggestions of its own:
   for a `#[cgp_provider]` header, and an `unused_imports` warning on a correct import of the real
   key. A key with parameters gives an `E0107` "missing generics for struct
   `AreaCalculatorComponent`" there instead, whose help adds the argument after the trait's name
-  (`impl AreaCalculator<Shape><Square>`), which does not reach the key.
+  (`impl AreaCalculator<Shape><Square>`), which does not reach the key. A key with a lifetime gives
+  an [`E0726`](../error_codes/e0726.md) "implicit elided lifetime not allowed here" there, whose
+  help writes `impl Reader<'_><'a>`, which is no Rust. A key with both gives both errors.
 - **A provider that is never declared:** an `E0425` "cannot find type `GreetHello` in this scope"
   at the `#[cgp_impl]` attribute and again at the wiring value. A misspelled value alone gets one,
   whose `help:` suggests a similarly named trait, often the provider trait (`Greeter` for
@@ -231,7 +234,8 @@ output does not say what the token should be, and its suggestions point elsewher
 parameter, a similarly named trait or component, none of which is a wiring fix. The landmark is an
 `E0425` or `E0782` whose caret sits on a key or a value inside a `delegate_components!` block, on
 the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[cgp_impl]` or
-`#[cgp_provider]` header, whose message names a `…Component`.
+`#[cgp_provider]` header, whose message names a `…Component`. An `E0726` on the trait's name in such
+a header is a landmark too, though its message names nothing.
 
 ## How cargo-cgp presents it
 
@@ -263,7 +267,9 @@ the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[
   name, so an editor offers it there. A program can give the derived name to a struct of its own.
   Nothing is then unresolved, and `rustc` says that the provider lacks an `IsProviderFor` impl for
   the real key, with an `E0107` beside it when the struct takes a parameter. Both become one
-  `[CGP-E070]`, which writes the key by its path when the struct has the key's own name. A check of
+  `[CGP-E070]`, which writes the key by its path when the struct has the key's own name. When the
+  struct or the key takes a lifetime, the report is on the `E0726`, and the later errors on the same
+  header are dropped. A check of
   the provider that fails for the header alone gets no report of its own, while a call keeps
   `rustc`'s `E0599`.
 - **`[CGP-E042]`** for a key guessed from a trait's name:
@@ -314,9 +320,9 @@ Name what the position takes, in scope:
 
 ## Notes for tooling
 
-The `E0425`s are raised by name resolution, before the compiler builds the HIR, so the tool holds
-them and reshapes them after resolution, when it can read the wiring entries back. These cases still
-keep `rustc`'s output:
+The `E0425`s and the `E0726` are raised by name resolution, before the compiler builds the HIR, so
+the tool holds them and reshapes them after resolution, when it can read the wiring entries back.
+These cases still keep `rustc`'s output:
 
 - **A name declared elsewhere but not imported:** a provider, a `#[cgp_impl]` provider, or a type in
   an `@`-path that some module of the crate, or a public module of a dependency, declares is a name
@@ -347,11 +353,6 @@ keep `rustc`'s output:
   `parts::GreetHallo`, or after `GreetTwice<GreetHallo>`, keeps its `E0275` beside `rustc`'s
   `E0425`
   ([`names_out_of_reach_called`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs)).
-- **A key whose only parameter is a lifetime:** a header that derives the key without it gets an
-  `E0726`, which the tool does not take. `rustc` then suggests `impl Reader<'_><'a>`, which is no
-  Rust. The fix is the attribute's form with the key,
-  `#[cgp_impl(new ReadText: ReaderComponent<'a>)]`
-  ([`provider_header_lifetime_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs)).
 - **A trait that is no consumer trait, or in another place than a key:** only a consumer trait as a
   key is `[CGP-E040]`
   ([`trait_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs)).
@@ -522,8 +523,20 @@ These fixtures pin the class, one group per shape:
   the same key under `cfg_attr`, below a doc comment that spells `#[cgp_provider]`; `[CGP-E070]`
   leaves the comment alone, with the same plain `help`.
 - [`wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs):
-  headers for a key with a lifetime and a type, and with a lifetime alone; `[CGP-E070]` for the
-  first, with rustc's `E0726` left on both (`usability`).
+  headers for a key with a lifetime and a type, and with a lifetime alone; one `[CGP-E070]` for
+  each.
+- [`wiring/unresolved-wiring-name/provider_header_lifetime_key_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key_shapes.rs):
+  such headers with the trait named by a path, with two lifetimes, and from two calls of one macro;
+  one `[CGP-E070]` for each.
+- [`wiring/unresolved-wiring-name/provider_header_lifetime_key_checked.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key_checked.rs):
+  such a header with its provider wired and checked; the `[CGP-E070]`, and the `[CGP-E001]` of the
+  context that lacks a field.
+- [`wiring/unresolved-wiring-name/provider_header_names_a_struct_with_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_struct_with_lifetime.rs):
+  headers that derive the name of another struct, which takes a lifetime; one `[CGP-E070]` replaces
+  the `E0726` and the `E0277` of each.
+- [`wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs):
+  headers that leave out a lifetime of the trait itself, whose `E0726` on the attribute is left, one
+  of them for a key with a lifetime, which gets its `[CGP-E070]` (`usability`).
 - [`wiring/unresolved-wiring-name/names_not_imported_used.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs):
   a provider, a component, and a type of a path that are declared elsewhere, in the values of
   contexts that are called or checked; each overflow is dropped, whatever becomes of the name.
@@ -563,5 +576,6 @@ These fixtures pin the class, one group per shape:
   entries claim one key.
 - [Wrong component half](../lowering/wrong-component-half.md): the same consumer/provider confusion
   in a provider definition rather than a wiring key.
-- [`E0425`](../error_codes/e0425.md), [`E0782`](../error_codes/e0782.md), and
-  [`E0275`](../error_codes/e0275.md): the Rust error codes this class is reported under.
+- [`E0425`](../error_codes/e0425.md), [`E0726`](../error_codes/e0726.md),
+  [`E0782`](../error_codes/e0782.md), and [`E0275`](../error_codes/e0275.md): the Rust error codes
+  this class is reported under.

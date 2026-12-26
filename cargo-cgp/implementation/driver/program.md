@@ -63,7 +63,8 @@ three hooks:
   off. Every diagnostic the tool leaves alone would then print paths plain rustc shortens,
   suggestions included (`tests/ui/pass-through/suggestion_full_paths.rs`).
 - **`after_expansion`,** called once name resolution is over, reshapes in a check
-  [an unresolved wiring name](../reshapes/wiring-names.md) and
+  [an unresolved wiring name and a derived key without its lifetimes](../reshapes/wiring-names.md)
+  and
   [a misspelled `#[use_type]` import](../reshapes/undeclared-requirements.md#misspelled-imports),
   and
   [drops a suggestion that names a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers).

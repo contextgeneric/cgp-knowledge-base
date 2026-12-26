@@ -155,9 +155,11 @@ These errors keep the compiler's output because nothing in the tool starts from 
   stays after a key or a provider that the entry names through a module, as `parts::GreetHallo`, and
   after a type inside a provider's arguments
   (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
-- **A key whose only parameter is a lifetime:** the header derives the key without the lifetime, and
-  rustc's `E0726` suggests `impl Reader<'_><'a>`. Nothing says that the attribute should name the
-  key (`tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`).
+- **A header without the provider trait's own lifetime:** for `impl Reader` where the trait is
+  `Reader<'a>`, rustc's `E0726` stands on the whole `#[cgp_impl]` attribute, since the macro writes
+  the arguments of the trait. Its suggestion edits the attribute into `#'_, [cgp_impl(…)]`, which is
+  no Rust, and nothing names the trait. The fix is `impl<'a> Reader<'a>`
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs`).
 - **A misused `#[cgp_impl]` that names its context, or that a macro writes:** the decisions on
   `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]` know the impl by the context parameter that the macro
   inserts. A header such as `impl<Context> CanGreet for Context` lacks it, so rustc's errors on the

@@ -27,7 +27,7 @@ the answers that search the whole program and the types that a path has reported
 | A key close to the name of a component | `CGP-E042` | A misspelled key |
 | A value | `CGP-E043` | An undeclared provider, with a near miss among the component's providers |
 | A `#[cgp_impl]` header's provider | `CGP-E038` | A provider never declared; a value naming it is dropped as the consequence |
-| A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or a derived name that is not the trait's component |
+| A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or a derived name that is not the trait's component, or that lacks its lifetimes |
 | A type in an `@`-path, found by its own span | `CGP-E041` or `CGP-E044` | A component not in scope, or a type not declared |
 
 These points need care:
@@ -97,14 +97,28 @@ These points need care:
   header's trait name, and the trait's component has the derived name and parameters of its own. Its
   `[CGP-E070]` fills the key's parameters with the header's arguments at the same positions of the
   provider trait.
+- **A key with lifetimes fails earlier, as an `E0726`.** Name resolution reports a path without its
+  lifetimes, so a second pass in the `after_expansion` hook takes these errors, with the same steps
+  as the first. The caret is the whole path of the trait in the header, without its arguments
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key_shapes.rs`). The key that
+  the macro wrote has to carry the derived name and take a lifetime. It is read from its path in
+  the HIR, since lowering the impl's types would report its other missing arguments in the middle
+  of the pass. An `E0726` on a lifetime of the provider trait is at another place, because the
+  trait always has the context as an argument, and it stays
+  ([usability](../../issues/usability.md)). The pass records each header beside the buffer, and the
+  stage drops the `E0107` or the `E0277` that the analysis reports on it. A lifetime that the
+  header leaves out has no text, so the edit keeps the key's own name for it.
 - **A derived name can resolve to another struct.** The macro then writes the provider's
   `IsProviderFor` impl for that struct, so rustc reports the bound of the real key as unmet, with an
   `E0277` on the provider. When the struct takes parameters, an `E0107` on the trait's name comes
-  too. The same stage takes both. It reads the key of the marker impl at the place of the provider's
-  impl, and claims an error only when that key has the derived name and is not the component's. It
-  remembers the impl of each header that it reported, and drops the second error. It runs before the
-  stage of [`CGP-E039`](trait-misuse.md), which would take the `E0277` for a provider without its
-  macro (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`,
+  too, and one that takes a lifetime gives the `E0726` first
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_struct_with_lifetime.rs`). The
+  same stage takes the errors of the analysis. It reads the key of the marker impl at the place of
+  the provider's impl, and claims an error only when that key has the derived name and is not the
+  component's. It remembers the impl of each header that it reported, and drops the second error. It
+  runs before the stage of [`CGP-E039`](trait-misuse.md), which would take the `E0277` for a
+  provider without its macro
+  (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`,
   `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`).
 - **A check behind such a header fails for the same reason,** since the provider lacks the marker
   impl for the real key. The `E0277` on the provider names that impl. The stage records it in the
@@ -157,7 +171,7 @@ The fixtures cited here are under
 
 - [`cargo-cgp-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names/tests):
   each mistake's wording, when it has a note or a `help`, the texts of the fixes, and the rustc
-  phrasings about a wrong name. The plan, the decisions on a header and on a key, the fixes,
+  phrasings about a wrong name. The plans, the decisions on a header and on a key, the fixes,
   and the stages run over a program given as lists. The search for an attribute and the overflows
   that count as an entry's consequence run over text.
 - [`cargo-cgp-rustc-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-names/tests):
@@ -170,8 +184,8 @@ The fixtures cited here are under
 ## Source
 
 - [`cargo-cgp-rustc-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-names):
-  the readers that answer the decisions' facts, and the pass after name resolution, in
-  `name_resolution.rs`.
+  the readers that answer the decisions' facts, and the passes after name resolution, in
+  `name_resolution.rs` and `elided_lifetimes.rs`.
 - [`cargo-cgp-rustc-import-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-import-paths):
   the search for the path of an import.
 - [`cargo-cgp-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names):

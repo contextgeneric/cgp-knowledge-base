@@ -39,6 +39,7 @@ Eight are **well-formedness** rules on generic parameters, arguments, types, and
 
 - [`E0207`](e0207.md): an unconstrained type parameter on an impl.
 - [`E0107`](e0107.md): an item named with more or fewer generic arguments than it declares.
+- [`E0726`](e0726.md): a path that leaves out a lifetime where Rust needs it written.
 - [`E0782`](e0782.md): a trait written bare where a type belongs.
 - [`E0477`](e0477.md): a type does not outlive a lifetime a bound requires of it.
 - [`E0309`](e0309.md): a type parameter or an associated-type projection may not live long enough

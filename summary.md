@@ -411,7 +411,7 @@ it stale.
   that never reaches the key (`E0207`).
 - [wiring/unresolved-wiring-name.md](cgp/errors/wiring/unresolved-wiring-name.md) — a wiring key or
   value that names nothing in scope, a consumer trait as a key, or a provider header's derived
-  component not in scope (`E0425`, `E0782`, `E0107`).
+  component not in scope (`E0425`, `E0726`, `E0782`, `E0107`).
 - [wiring/wiring-cycle.md](cgp/errors/wiring/wiring-cycle.md) — a delegation that chases its own tail,
   overflowing the solver.
 - [lowering/ill-formed-generated-type.md](cgp/errors/lowering/ill-formed-generated-type.md) — a
@@ -486,6 +486,8 @@ it stale.
   declare.
 - [error_codes/e0599.md](cgp/errors/error_codes/e0599.md) — a method exists but its trait bounds were
   not satisfied.
+- [error_codes/e0726.md](cgp/errors/error_codes/e0726.md) — a path that leaves out a lifetime in an
+  impl header or an `async fn`.
 - [error_codes/e0782.md](cgp/errors/error_codes/e0782.md) — a trait written bare where a type
   belongs.
 
