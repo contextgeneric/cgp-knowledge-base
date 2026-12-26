@@ -107,6 +107,16 @@ These points need care:
   macro (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`,
   `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`). A check of the
   provider that fails for the same reason keeps its error.
+- **The calls of one macro write their headers at one place.** The header of an error is the one
+  whose place has the expansion of the caret, and the marker impl beside it is the one with the same
+  tokens as its provider. Otherwise the error of the second call would read as a repeat of the first
+  one's, and its mistake would be lost
+  (`tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`).
+- **A macro can pass the provider to the attribute,** as in `#[cgp_impl(new $provider)]`. The
+  provider then stands at the call, and the attribute above the impl in the macro. The attribute
+  holds the provider only when the provider comes before the impl in the same expansion. In every
+  other case, the search above the impl takes a `#[cgp_impl]` as well as a provider attribute
+  (`tests/ui/wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs`).
 - **`CGP-E070`'s attribute is a fix too,** built like `CGP-E041`'s: an insertion into the header's
   attribute, after the `#[cgp_impl]` provider or as the provider attribute's argument, and the
   trait's name unchanged. The attribute is found in the source text above the impl, since the macro

@@ -440,6 +440,11 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs):
   the same with a struct that takes no parameter, and with one that has the name of the component's
   key; each `E0277` becomes a `[CGP-E070]`.
+- [`wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs)
+  and
+  [`wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs):
+  headers that macros of the program write in several calls; each `[CGP-E070]` is about its own
+  header and shows the attribute as the macro has it.
 - [`wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs):
   a header missing its key beside a consumer-trait and a non-CGP-trait header; `[CGP-E041]` beside
   `[CGP-E032]` and `[CGP-E033]`, whose own `E0425`s stay dropped.
