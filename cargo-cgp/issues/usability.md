@@ -291,6 +291,12 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs`). A provider that a macro of
   the program names twice by one argument gets a `[CGP-E015]` that blames a repeated entry
   (`tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs`).
+- **Two mistakes of one kind that one macro call writes:** the call wires two paths of one context
+  twice each, or registers two foreign keys. Both errors stand at one place, and rustc's messages do
+  not tell the two apart. The tool words both as the first and drops the second as a repeat, so it
+  shows only once the first is fixed
+  (`tests/ui/wiring/conflicting-wiring/conflicts_by_one_macro_call.rs`,
+  `tests/ui/wiring/orphan-rule/orphan_registrations_by_one_macro_call.rs`).
 - **A `for` loop over a trait written by hand in the form of a namespace:** the tool knows such a
   trait by an entry for a component or a path, so it takes one with entries for types alone for an
   ordinary trait. A loop whose key skips its variable then gets the `[CGP-E019]` of an entry, whose

@@ -64,9 +64,15 @@ These points need care:
   key. The compiler unifies the headers of each two impls, one from each place, and the pair that
   unifies is the one in conflict
   (`tests/ui/wiring/conflicting-wiring/entries_that_share_a_place.rs`,
-  `tests/ui/wiring/conflicting-wiring/namespace_entries_that_share_a_place.rs`). The type that
-  rustc's message names decides between several such pairs. Where neither tells two pairs apart, the
-  first one is taken, in the compiler's order of the impls.
+  `tests/ui/wiring/conflicting-wiring/namespace_entries_that_share_a_place.rs`). When several pairs
+  unify, the one whose later entry comes from the macro call of the caret is taken, which the
+  expansion of its span tells
+  (`tests/ui/wiring/conflicting-wiring/conflicts_by_two_macro_calls.rs`).
+- **Two conflicts by one call are told apart by the type in rustc's message alone.** For two
+  contexts that is enough. For two repeated paths of one context, the type is the same, and the
+  message cuts both paths short to `Chars<..>`. Both errors are then worded as the first conflict,
+  the second one is dropped as a repeat, and it shows once the first is fixed
+  (`tests/ui/wiring/conflicting-wiring/conflicts_by_one_macro_call.rs`).
 - **Two entries at the caret are a pair when rustc marks no other place,** and only when they
   overlap. A macro that wires one context twice, or a key that it repeats, gives such a pair
   (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`,
@@ -127,6 +133,12 @@ and looks through references, `Box`, and `Pin`
 associated type by the one that it stands for, so a legal impl whose key is written as
 `<u8 as HasOut>::Out` still counts as a candidate.
 
+Registrations that a macro of the program writes stand at one place. The one that comes from the
+macro call of the caret is taken, as for a conflict
+(`tests/ui/wiring/orphan-rule/orphan_registrations_by_two_macro_calls.rs`). Of two that one call
+writes, both errors name the first, and the second error is dropped as a repeat
+(`tests/ui/wiring/orphan-rule/orphan_registrations_by_one_macro_call.rs`).
+
 The key prints by its own name, for the reason [the `E0207` decisions](entry-generics.md) do: an
 `E0210` holds no type in its message, so nothing has printed one with trimmed paths yet. The impl's
 own generated parameter decides which fix is worded, and an impl without one gets the fix of a
@@ -149,8 +161,9 @@ The fixtures cited here are under
 - [`cargo-cgp-rustc-wiring-entries/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries/tests):
   what an entry maps its key to, and what the join of a namespace maps one key to.
 - [`cargo-cgp-rustc-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-conflicts/tests):
-  how a namespace reads, which of two keys covers the other, which impls overlap, which orphan
-  registrations a program has, and which construct or macro wrote one.
+  how a namespace reads, which of two keys covers the other, which impls overlap, which macro
+  call wrote an impl, which orphan registrations a program has, and which construct or macro wrote
+  one.
 - [`cargo-cgp-rustc-handle/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle/tests):
   which types the orphan rule takes as local.
 - [`cargo-cgp-rustc-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impls/tests):

@@ -184,6 +184,11 @@ Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the 
   the same into a foreign namespace that has an entry for a type alone.
 - [`wiring/orphan-rule/hand_written_orphan_registrations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs):
   three impls written by hand, whose raw error is `E0117`. Each is reshaped at its own caret.
+- [`wiring/orphan-rule/orphan_registrations_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registrations_by_two_macro_calls.rs):
+  two impls that one macro of the program writes in two calls; each `[CGP-E022]` names its own key.
+- [`wiring/orphan-rule/orphan_registrations_by_one_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registrations_by_one_macro_call.rs):
+  two such impls by one call; the `[CGP-E022]` of the second shows once the first is fixed
+  (`usability`).
 - [`wiring/orphan-rule/orphan_registrations_of_generic_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registrations_of_generic_types.rs):
   keys with a type, a constant, or a lifetime as their parameter, by `cgp_namespace!` and by hand.
   Each is named with the parameter, apart from the lifetime of a reference.
