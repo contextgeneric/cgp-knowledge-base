@@ -250,16 +250,13 @@ These errors keep the compiler's output because nothing in the tool starts from 
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs`,
   `tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`,
   `tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
-- **A mistake in a `#[handle_error]` or `#[handle_log]` body that the tool does not read:** a `?` in
-  an `async` function or on a closure's result, a `?` that one macro writes in a constant and in a
-  method, a `?` in a function that names its `Result` through an associated type, a source that is a
-  type parameter or its associated type, a `.wrap_error()` on such a source, and a log field that is
-  a struct's field, that a pattern takes from a parameter, or whose type is an associated type of a
-  concrete one keep rustc's errors
-  (`tests/ui/uncataloged/handle-error-bodies/handle_error_async_bodies.rs`,
+- **A mistake in a `#[handle_error]` or `#[handle_log]` body that the tool does not read:** a `?` on
+  an awaited value, in an `async` block, or on a closure's result, a source that is a type parameter
+  or its associated type, a `.wrap_error()` on such a source, and a log field that is a struct's
+  field, that a pattern takes from a parameter, or whose type is an associated type of a concrete
+  one keep rustc's errors
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_around_async_functions.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_unread_operand.rs`,
-  `tests/ui/uncataloged/handle-error-bodies/question_mark_in_constant_and_method.rs`,
-  `tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`,
   `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_wrap_error_on_other_receivers.rs`,
@@ -503,25 +500,14 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_same_name.rs`,
   `tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`,
   `tests/ui/data/extensible-data/rejected_derive_beside_other_cause.rs`).
-- **A `[CGP-E080]` to a `[CGP-E082]` whose help is not the fix:** the error of any type parameter
-  counts as the context's, so a `?` into `Other::Error` or in a nested function gets the help of a
-  magic method. A raise bound on another type counts as the context's too. In an arm of the
-  program's own `match`, an untyped raise names that one's source. Calls of the raise and wrap
-  traits by hand are worded as magic methods, and an untyped `.raise_and_wrap_error()` as
-  `.raise_error()`, whose help would lose the message. For a concrete context, a `[CGP-E082]` speaks
-  of an abstract `Error` that is a concrete type. For functions that one macro writes twice, each
-  error names the first one's source. The type of an error that borrows from an argument is written
-  as `Misread<'_>`, whose `'_` does not compile in any of the helps, and a bound over every lifetime
-  does not count as declaring it
-  (`tests/ui/uncataloged/handle-error-bodies/foreign_error_with_lifetime.rs`,
-  `tests/ui/uncataloged/handle-error-bodies/question_mark_into_other_error_types.rs`,
-  `tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn.rs`,
-  `tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
+- **A `[CGP-E080]` to a `[CGP-E082]` whose help is not the fix:** a raise bound on another type than
+  the context counts as the context's. Calls of the raise and wrap traits by hand are worded as
+  magic methods. For a concrete context, a `[CGP-E082]` speaks of an abstract `Error` that is a
+  concrete type. For functions that one macro writes twice, each error names the first one's source
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`,
   `tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`,
-  `tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`,
-  `tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs`,
-  `tests/ui/lowering/undeclared-dependency/untyped_raise_and_wrap.rs`).
+  `tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
 - **A `[CGP-E083]` whose help is not the fix:** the shorthand `?who` is written over the field's
   key, and does not compile when the variable has another name. For an associated type of a
   parameter or an `impl Trait`, the help writes a bound that does not compile the function. For a

@@ -811,33 +811,37 @@ where a check
   context's abstract `Error`, which has no `From` impl for that type.
 - **From:** an `E0277` "`?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`",
   whose caret is the `?`. The function's return type is `cgp-error`'s `HasErrorType::Error` on the
-  impl's context, and the expression typer reads the `?`'s operand as a `Result` of `<Source>`.
-  rustc's help to bound the generated `__Context__` by `From` is dropped. A raw provider, a function
-  with a concrete error, a function that names its `Result` through an associated type, and a `?`
-  inside a closure or an `async` function keep rustc's error.
+  impl's context, for an `async` function through its future, and the expression typer reads the
+  `?`'s operand as a `Result` of `<Source>`. rustc's help to bound the generated `__Context__` by
+  `From` is dropped. A raw provider, a function with a concrete error or another context's, a nested
+  function, and a `?` inside a closure or an `async` block keep rustc's error.
 - **Fix:** `` raise it with `.raise_error()?`, a magic method of `#[handle_error]` ``. When the impl
   itself states no raise bound for the source, the help writes `.raise_error::<Source>()?`, since an
   untyped call fails next where nothing else declares the source. The help names the attribute, so
-  it holds whether or not the body carries it. For an error that borrows from an argument, it writes
-  the type with a `'_`, which [has to be replaced](implementation/reshapes/body-mistakes.md).
+  it holds whether or not the body carries it. For an error that borrows, the call has no type, and
+  the help goes on with `` , and declare the type for every lifetime, as `#[uses(for<'a>
+  CanRaiseErrorWithContext<Misread<'a>>)]` ``, or with `CanRaiseError` for a function without a
+  receiver.
 - **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
 
 ### `CGP-E081`: untyped raise without a declared source
 
 - **Message:**
-  `` [CGP-E081] `.raise_error()` raises a source error type that `<function>` does not declare ``.
-- **Means:** a `#[handle_error]` body calls the magic `.raise_error()` without a type, and nothing
-  declares the source type: neither the attribute's list nor another dependency.
+  `` [CGP-E081] `.raise_error()` raises a source error type that `<function>` does not declare ``,
+  or the same for `.raise_and_wrap_error()`.
+- **Means:** a `#[handle_error]` body calls the magic `.raise_error()` or `.raise_and_wrap_error()`
+  without a type, and nothing declares the source type: neither the attribute's list nor another
+  dependency.
 - **From:** an `E0277` "the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not
-  satisfied", or `CanRaiseError<_>` without a receiver, whose caret is the magic method's name. In a
-  provider for a concrete context, the bound names that context. The call at the caret names
-  `cgp-error`'s raise trait with its source written as `_`, the call the attribute writes for an
-  untyped `.raise_error()`. It writes the same call for an untyped `.raise_and_wrap_error()`, with
-  the caret on the `.`, and the message then still says `.raise_error()`. A raw provider's call of
-  the same shape keeps rustc's error.
+  satisfied", or `CanRaiseError<_>` without a receiver, whose caret is the name of `.raise_error()`
+  or the `.` of `.raise_and_wrap_error()`. In a provider for a concrete context, the bound names
+  that context. The call at the caret names `cgp-error`'s raise trait with its source written as
+  `_`, the call the attribute writes for an untyped magic method. A raw provider's call of the same
+  shape keeps rustc's error.
 - **Fix:** list the source in the attribute, as `#[handle_error(<Source>)]`, or name it at the call,
-  as `.raise_error::<Source>()`, with the receiver's error type when the expression typer reads it
-  and `E` otherwise. As for `CGP-E080`, a `'_` in the type has to be replaced.
+  as `.raise_error::<Source>()` or `.raise_and_wrap_error::<Source>(…)`, with the receiver's error
+  type when the expression typer reads it and `E` otherwise. For an error that borrows, declare the
+  bound over every lifetime, as for `CGP-E080`.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
 
 ### `CGP-E082`: `.wrap_error()` on a foreign error
@@ -852,7 +856,9 @@ where a check
   `Result` already holding the abstract `Error` keeps rustc's error, since its `E0308` is another
   mismatch.
 - **Fix:** raise and wrap the error in one call: replace `.wrap_error(…)` with
-  `.raise_and_wrap_error::<Source>(…)`. As for `CGP-E080`, a `'_` in the type has to be replaced.
+  `.raise_and_wrap_error::<Source>(…)`, or with `.raise_and_wrap_error(…)` where a bound declares
+  the source. For an error that borrows, the help adds the bound over every lifetime, as for
+  `CGP-E080`.
 - **Class:** none yet; the fixtures sit under `uncataloged/handle-error-bodies/`.
 
 ### `CGP-E083`: log field that is not a `LogValue`

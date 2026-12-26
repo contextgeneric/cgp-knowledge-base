@@ -242,6 +242,8 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
   `` `.raise_error()` raises a source error type that `parse_level` does not declare ``. The help
   names both fixes with the receiver's error type, or `E` when the tool does not read it:
   ``help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()` ``.
+  For an untyped `.raise_and_wrap_error()`, both name that method. For an error that borrows, the
+  help declares a bound over every lifetime instead.
 
 A call on another type than the context keeps `rustc`'s output on purpose, such as a method call on
 the parameter `value: &Value`, or `Value::describe(value)` on the parameter of a component. Its fix
@@ -481,11 +483,14 @@ These fixtures pin the class, one group per shape:
   two untyped raises chained in one body; `[CGP-E081]` at each, whose help names its own call's
   source, `ParseFloatError` for the inner call and `E` for the outer one.
 - [`lowering/undeclared-dependency/untyped_raise_in_match.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_in_match.rs):
-  untyped raises in the arms of the program's own `match`; the `[CGP-E081]` reads the source from
-  that `match`, so its help names the wrong type or `E` (`usability`).
+  untyped raises in the arms of the program's own `match`; the `[CGP-E081]` names the source of the
+  magic method's receiver, `ParseIntError`.
 - [`lowering/undeclared-dependency/untyped_raise_and_wrap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_and_wrap.rs):
-  an untyped `.raise_and_wrap_error()`; the `[CGP-E081]` and its help speak of `.raise_error()`
-  (`usability`).
+  an untyped `.raise_and_wrap_error()`; the `[CGP-E081]` names that method, with its caret on the
+  `.`, and the help types the call.
+- [`lowering/undeclared-dependency/untyped_raise_chained_and_wrapped.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/untyped_raise_chained_and_wrapped.rs):
+  the same in an arm of the program's own `match`, after another magic method, and in a function
+  without a receiver; `[CGP-E081]` at each.
 - [`lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs):
   a call on a `value: &Value` parameter, left as `rustc` wrote it because `#[uses]` cannot bound
   `Value`.
