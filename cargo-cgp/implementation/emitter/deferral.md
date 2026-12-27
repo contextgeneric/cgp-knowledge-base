@@ -37,6 +37,19 @@ diagnostic and everything after it are buffered as rustc built them, and the unw
 queue is buffered. A fatal error from a query forced outside the transforms, by the check-entry
 lookup or the first batch's read, is kept and stops them the same way, before the next diagnostic.
 
+## A warning that the tool causes
+
+**The emitter leaves out one lint that a transform's own question gives rise to.** The walk asks the
+solver about the steps of a long lookup, and such a question can go past the recursion limit where
+the program does not. rustc then emits `recursion_depth_exceeding_limit` as if the program had
+asked. `is_from_own_question` knows it by the thread: the processing of the queue marks its own
+(`TransformingHere`), and the lint is dropped only when it arrives there. The locked emitter is no
+sign, since another thread can meet it too. Neither is the name, since rustc gives the lint for some
+programs itself. It does so while it checks the crate, before the queue is transformed, so that
+one stays (`tests/ui/wiring/wiring-cycle/long_lookup_beside_deep_requirement.rs`). Turning the lint
+off for the questions would also turn off the solver's second try, which goes with it, and the walk
+would get other answers than rustc.
+
 ## Outside the analysis
 
 **Outside the analysis, diagnostics stream.** Name resolution's errors, which the `after_expansion`
@@ -60,6 +73,8 @@ that hangs.
   transform, a fatal error kept outside the transforms, which stops them, and the check-entry lookup
   and the first batch's read, whose panic is contained and whose fatal error is kept until the queue
   is buffered.
+- [`cargo-cgp-emitter/tests/emitter/own_questions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/own_questions.rs):
+  the lint that is left out, on a marked thread alone, and the mark after a panic.
 - [`cargo-cgp-emitter/tests/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/transform.rs):
   a diagnostic still queued when the session's emitter is dropped, which is emitted as it stands.
 
@@ -67,6 +82,8 @@ that hangs.
 
 - [`cargo-cgp-emitter/src/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferred.rs):
   the queue and its batches.
+- [`cargo-cgp-emitter/src/own_questions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/own_questions.rs):
+  the mark of the thread, and the lint that is left out.
 - [`cargo-cgp-emitter/src/deferring_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferring_emitter.rs):
   the session's emitter, which queues or transforms each diagnostic, and buffers what is still
   queued when it is dropped.

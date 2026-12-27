@@ -354,6 +354,25 @@ cut keeps rustc's wording. These points are worth attention:
   type that leads to the loop therefore counts from that type
   (`tests/ui/wiring/wiring-cycle/growing_lookup_of_one_provider.rs`).
 
+**A growing lookup shows what its first types lack, and says that it grows.** A bound such as
+`T: IsNamed` fails for each larger type, and each failure is another cause. The seed of the walk
+therefore leaves a cause out where an earlier round of the lookup has one on the same trait
+(`first_round_causes`, `tests/ui/wiring/wiring-cycle/growing_lookup_lacks_a_trait_at_each_step.rs`).
+These points follow from that rule:
+
+- Each cause keeps the trait that it is about and the stages of its route, since the types are gone
+  after the walk. The rounds are counted at the seed, because the walk learns a loop only where it
+  stops, after it has found the causes above.
+- A cause that comes back unchanged in another round does not grow, so it stays. A field that only
+  the larger types read would otherwise pass for a repeat of the first field, since both are about
+  `HasField` (`tests/ui/wiring/wiring-cycle/growing_lookup_lacks_another_field_later.rs`).
+- A lookup that was given up keeps all its causes, since each can be about another item of a list.
+- What is left out can still be [another mistake](../../issues/usability.md), so the block says that
+  the lookup grows. `SubResult.growing` holds the first larger requirement for that note. It is
+  apart from the end of the walk, because a cycle in another branch wins there
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`). Without a name for what
+  grows, there is no note, and nothing is left out.
+
 The guards also decide what may be cached: a subtree they cut is never stored, as
 [Cached dependency resolution](../cached-dependency-resolution.md) explains.
 
@@ -408,9 +427,9 @@ The fixtures cited here are under
 - [The resolver's fixture directories](overview.md#tests), which pin the walk.
 - [`cargo-cgp-walk/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk/tests):
   each rule of the walk over a context that answers from a small program without a compiler: the
-  guards, the loops that it remembers, and what is kept, the context of a node, the requirements
-  that it follows and the order in which it looks for its cause, the variant that a dispatch
-  walk's step names, and the step that a cut names.
+  guards, the loops that it remembers, what is kept, which causes of a growing lookup are left out,
+  the context of a node, the requirements that it follows and the order in which it looks for its
+  cause, the variant that a dispatch walk's step names, and the step that a cut names.
 - [`cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs):
   a walk to each guard and to a cause, on the whole `RustcCx` over programs that the compiler
   collected.

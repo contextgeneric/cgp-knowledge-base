@@ -324,7 +324,9 @@ where a check
   `CanShow<Vec<T>>` is the plain case.
 - **From:** the same `E0275` as `CGP-E020`, when the walk meets requirements that hold the earlier
   ones and only grow, without a repeat. The same note and advice are dropped, since no limit ends a
-  lookup that grows. A lookup that uses up a long list ends, so its error keeps the advice.
+  lookup that grows. A lookup that uses up a long list ends, so its error keeps the advice. Where
+  the walk finds other causes beside the lookup, the error is about those, and a note without a code
+  says ``the lookup also grows at every step (`<Larger>`, …)``.
 - **Fix (in the `help`):**
   `` wire a provider in place of `<Provider>`, which provides `<Provider trait>` for `<Context>` by requiring `<Requirement>` on `<Type>`, a larger type at every step ``,
   or `` wire the component to a provider whose requirements do not grow with each step `` when the

@@ -167,6 +167,11 @@ representation also keeps a test from pinning another note than the emitter show
 goes ahead of the `help`s, so each fix follows the cause it repairs. The JSON emitter regenerates
 every field from the `DiagInner`.
 
+Where a lookup below the failing trait grows, the note on the causes is followed by one more, which
+names the first larger requirement (`Resolved.growing`). An anchor that starts several walks, and a
+merged block, keep that of the first one. Nothing else in the block depends on it
+(`tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`).
+
 When rustc's headline is an `IsProviderFor` bound, the plan also keeps the provider form the text
 rewrite gives it, because a declined re-report of the same failure carries that wording and the
 de-duplication ledger records both. This is the one place the text rewrite's name map serves a

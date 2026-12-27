@@ -27,11 +27,12 @@ stays valid for the rest of the crate's compilation.
 
 ## What is cached
 
-The stored value is the walk's owned, rustc-free output: for each node, its root-cause sub-chains,
-each an owned `Leaf` plus the chain from that node down to it, with the set of obligation
-fingerprints the subtree reaches. It holds no `Ty<'tcx>`, no `DefId`, and no compiler handle, so it
-can outlive every `TyCtxt`. An `InferCtxt`'s intermediate work could not, since it is
-`'tcx`-interned and dies with its closure.
+The stored value is the walk's owned output: for each node, its root-cause sub-chains, each an owned
+`Leaf` plus the chain from that node down to it, with the set of obligation fingerprints the subtree
+reaches. A sub-chain also names the trait that it is about, and the definitions on the way, by
+`DefId`, which is a pair of numbers without a lifetime. The value holds no `Ty<'tcx>` and no
+compiler handle, so it can outlive every `TyCtxt`. An `InferCtxt`'s intermediate work could not,
+since it is `'tcx`-interned and dies with its closure.
 
 Sub-chains are stored **node-rooted**: a child returns chains that begin at its own label, and its
 parent prepends its own. So a value serves a future seed and a splice into a larger walk alike, with
