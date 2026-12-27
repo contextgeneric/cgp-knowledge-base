@@ -341,6 +341,10 @@ reading of the compiler's state the tool does not have:
   (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`,
   `tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`).
+- **Two calls on one line of a trait that is not in scope:** `self.pair(1_u8) && self.pair(true)`
+  calls `CanPair<A, B>` twice and leaves `B` open. The header then names the trait alone, and
+  without the trait in scope no help gives the arguments of each call. The two errors read alike, so
+  one `[CGP-E030]` marks both places. No fixture shows it.
 - **A mistake in a provider that names its own context:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps rustc's `E0277`, whose suggestion writes a `HasField` bound out, and
   an unimported `Self::Error` keeps its `E0220`

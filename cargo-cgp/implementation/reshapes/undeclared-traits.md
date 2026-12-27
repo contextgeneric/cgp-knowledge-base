@@ -75,7 +75,8 @@ so it keeps rustc's error
   that need one trait with other arguments then have other headers
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_with_other_arguments_on_one_line.rs`).
   Where a parameter stays for the reader to replace, or no help is written, the header names the
-  trait alone.
+  trait alone, and
+  [two calls on one line can then read alike](../../issues/usability.md#errors-needing-new-classes-or-walks).
 - **The message writes the trait by the module's own name for it,** which a `use … as` or a glob can
   give (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`). The
   tool reads that name from the declarations and the `use` items of the module around the impl. It
