@@ -59,8 +59,8 @@ These points are easy to break:
 **A declined consumer-method `E0599` loses rustc's method-probe advice first.** The probe meets
 CGP's `self`-less provider methods and presents the failure as a call-syntax mistake. Its "use
 associated function syntax" suggestion is wrong, and the unmet bound sits in a later note.
-`strip_method_probe_advice` drops that suggestion only, so rustc's others stay
-(`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`,
+`strip_method_probe_advice` drops the probe's notes and that suggestion, and rustc's other
+suggestions stay (`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`,
 `tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`).
 
 ### Wiring overflows

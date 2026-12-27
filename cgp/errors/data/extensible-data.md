@@ -597,6 +597,9 @@ These fixtures pin the class, one group per shape:
   second alone.
 - [`data/extensible-data/builder_step_hint_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_hint_associated_type.rs):
   a step and a field that name `String` through an associated type; each step has its help.
+- [`data/extensible-data/builder_step_hint_generic_value.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_step_hint_generic_value.rs):
+  steps that give a `Vec<T>`, any `T`, and a `(T, T)`; the help names only those that some `T` makes
+  the field's type.
 - [`data/extensible-data/builder_steps_set_an_unset_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/builder_steps_set_an_unset_field.rs):
   a step and a `take_field` that read `config` before a field step or a record step sets it; one
   coalesced ``[CGP-E051] field `config` of `App` is not set``, whose help names both steps.

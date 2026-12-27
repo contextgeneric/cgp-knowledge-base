@@ -40,7 +40,8 @@ so it keeps rustc's error
   (`tests/ui/lowering/undeclared-dependency/undeclared_call_through_guard.rs`). However the body
   reaches the context, the call is recognized: through a clone, a reborrow, or a closure's parameter
   (`tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_receivers_in_impl.rs`). A
-  `String`, a clone of another parameter, and an `Option` of the context keep rustc's error
+  `String`, a clone of another parameter, and an `Option` of the context keep rustc's error, without
+  [its suggestion of a call that lacks the context](../emitter/dropped-suggestions.md#calls-without-the-context)
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`).
 - **A function that is passed on as a value** counts as a call without arguments, as
   `Self::raise_error` in `.map_err(Self::raise_error)`. The trait's parameters then stay named

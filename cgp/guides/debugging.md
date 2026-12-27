@@ -347,13 +347,14 @@ this as a lookup once you have the error code and the trait it names.
   the key beside the trait, as `use crate::components::{Greeter, GreeterComponent};`, or name the
   trait by its path; for a trait imported under another name, or a key that `name:` renames or gives
   parameters, name the key in the attribute, as `#[cgp_impl(new GreetHello: GreeterComponent)]`.
-  `cargo cgp check` reports these as `[CGP-E041]` and `[CGP-E070]`, with the edit as a fix (see
+  `cargo cgp check` reports these as `[CGP-E041]`, with the import as a fix, and as `[CGP-E070]`,
+  whose `help` writes the attribute (see
   [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md)). When the trait is a
   component's *consumer* trait, or a trait that is no component at all, its *provider* trait belongs
   there (see [Wrong component half](../errors/lowering/wrong-component-half.md)). An `E0425` whose
-  caret sits on a key or a value inside `delegate_components!` is a wiring name that does not resolve: a
-  component not imported, a key guessed from a trait's name, or a provider never declared (see
-  [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md)). An `E0425` on a bare
+  caret sits on a key or a value inside `delegate_components!` is a wiring name that does not
+  resolve: a component not imported, a key guessed from a trait's name, or a provider never declared
+  (see [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md)). An `E0425` on a bare
   `Error` is an abstract type written without its `#[use_type(HasErrorType.Error)]` import, whatever
   the `help:` says about `std::error::Error` (see
   [Undeclared dependency](../errors/lowering/undeclared-dependency.md)). See also

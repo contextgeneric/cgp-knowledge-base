@@ -109,11 +109,14 @@ list holds each local trait with a builder-step marker that sets the field:
 The two types are compared without their lifetimes, so a step that gives a `&'a str` is left out for
 a `String` (`tests/ui/data/extensible-data/builder_step_hint_borrowed_value.rs`). An associated type
 counts as the type that it stands for
-(`tests/ui/data/extensible-data/builder_step_hint_associated_type.rs`). A step is also listed when
-its value or record field holds a type or constant parameter of the step, since each call chooses
-that type. When the walk's seed is itself a builder
-step, `compute_leaves` leaves that step out of each unset field's list. The step's own call fails,
-so the step cannot set the field first
+(`tests/ui/data/extensible-data/builder_step_hint_associated_type.rs`). The value or the record
+field can also hold a type or constant parameter of the step, which each call chooses.
+`has_instance` then asks the solver whether some choice gives the field's type, so a step that gives
+a `Vec<T>` is listed for a `Vec<u8>` and left out for a `String`
+(`tests/ui/data/extensible-data/builder_step_hint_generic_value.rs`). A step is listed too when the
+solver cannot settle that, as for an abstract type of the context. The bounds on the parameter are
+not asked for. When the walk's seed is itself a builder step, `compute_leaves` leaves that step out
+of each unset field's list. The step's own call fails, so the step cannot set the field first
 (`tests/ui/data/extensible-data/builder_module_step_reads_own_field.rs`).
 
 Routes to one cause that name different steps keep none of the step `help`s. A field that a builder

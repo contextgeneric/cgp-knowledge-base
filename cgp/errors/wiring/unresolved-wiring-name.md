@@ -264,18 +264,16 @@ a header is a landmark too, though its message names nothing.
   a type of the program has the name that it derives.
 - **`[CGP-E070]`** for a provider header that derives another component's name:
   ``the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
-  and `help: name the component in the attribute`, a fix that writes
-  `#[cgp_impl(new UnitArea: AreaComponent)]`. A key with parameters takes the header's arguments in
-  that form (`AreaCalculatorComponent<Square>`), a key not in scope is imported by the same fix, and
-  a renamed import beside an import of the key gets a `note` on the unused-import warning. The fix also spans the trait's
-  name, so an editor offers it there. A program can give the derived name to a struct of its own.
+  and ``help: name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]` ``. A
+  key with parameters takes the header's arguments in that form (`AreaCalculatorComponent<Square>`),
+  a key not in scope is written by its path, and a renamed import beside an import of the key gets a
+  `note` on the unused-import warning. A program can give the derived name to a struct of its own.
   Nothing is then unresolved, and `rustc` says that the provider lacks an `IsProviderFor` impl for
   the real key, with an `E0107` beside it when the struct takes a parameter. Both become one
   `[CGP-E070]`, which writes the key by its path when the struct has the key's own name. When the
   struct or the key takes a lifetime, the report is on the `E0726`, and the later errors on the same
-  header are dropped. A check of
-  the provider that fails for the header alone gets no report of its own, while a call keeps
-  `rustc`'s `E0599`.
+  header are dropped. A check of the provider that fails for the header alone gets no report of its
+  own, while a call keeps `rustc`'s `E0599`.
 - **`[CGP-E042]`** for a key guessed from a trait's name:
   ``the wiring key `HasScalarTypeComponent` names no component``, and
   ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
@@ -429,14 +427,14 @@ These fixtures pin the class, one group per shape:
   `[CGP-E070]` names `GreeterComponent` and each attribute's form.
 - [`wiring/unresolved-wiring-name/derived_component_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs):
   renamed imports with and without the key imported, and a parameterized key with and without the
-  header's argument; its JSON pins `[CGP-E070]`'s fix, which imports a key not in scope and is
-  maybe correct for an argument the header does not write.
+  header's argument; `[CGP-E070]`'s `help` gives a key not in scope by its path, and keeps the
+  parameter's name for an argument the header does not write. Its JSON has no edit.
 - [`wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs):
-  a parameterized key under a provider attribute inside `cfg_attr`; `[CGP-E070]` names the attribute
-  to write in a plain `help`, without a fix.
+  a parameterized key under a provider attribute inside `cfg_attr`; `[CGP-E070]`'s `help` writes a
+  plain `#[cgp_provider]`.
 - [`wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs):
-  a renamed import of a dependency's trait whose key two public paths reach; its JSON pins
-  `[CGP-E070]`'s fix as maybe correct.
+  a renamed import of a dependency's trait whose key two public paths reach; `[CGP-E070]`'s `help`
+  names the key by one of them.
 - [`wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs):
   a header that a `macro_rules!` macro writes whole, and one whose trait name comes from the macro's
   call; `[CGP-E041]` and `[CGP-E070]` each in a plain `help`, without a fix.
@@ -554,16 +552,16 @@ These fixtures pin the class, one group per shape:
   by one; where `[CGP-E041]` inserts its line, and the plain `help`s without a place for it.
 - [`wiring/unresolved-wiring-name/provider_header_parameterized_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_parameterized_key.rs):
   headers for keys with a type and with a lifetime parameter that no module imports, and a header
-  through a module that renames the trait; `[CGP-E070]` imports each key.
+  through a module that renames the trait; `[CGP-E070]` names each key by its path.
 - [`wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs):
-  renamed imports beside each kind of import of the key; `[CGP-E070]` adds an import only for a key
+  renamed imports beside each kind of import of the key; `[CGP-E070]` gives the path only of a key
   that the module knows under another name.
 - [`wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs):
-  a parameterized key under `cfg_attr`, below an impl with its own `#[cgp_provider]`; `[CGP-E070]`
-  leaves that attribute alone, and writes its own in a plain `help`.
+  a parameterized key under `cfg_attr`, below an impl with its own `#[cgp_provider]`; `[CGP-E070]`'s
+  `help` passes that attribute over, and writes a plain `#[cgp_provider]`.
 - [`wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs):
-  the same key under `cfg_attr`, below a doc comment that spells `#[cgp_provider]`; `[CGP-E070]`
-  leaves the comment alone, with the same plain `help`.
+  the same key under `cfg_attr`, below a doc comment that spells `#[cgp_provider]`; `[CGP-E070]`'s
+  `help` passes the comment over in the same way.
 - [`wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs):
   headers for a key with a lifetime and a type, and with a lifetime alone; one `[CGP-E070]` for
   each.
@@ -577,8 +575,9 @@ These fixtures pin the class, one group per shape:
   headers that derive the name of another struct, which takes a lifetime; one `[CGP-E070]` replaces
   the `E0726` and the `E0277` of each.
 - [`wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs):
-  headers that leave out a lifetime of the trait itself, whose `E0726` on the attribute is left, one
-  of them for a key with a lifetime, which gets its `[CGP-E070]` (`usability`).
+  headers that leave out a lifetime of the trait itself, whose `E0726` on the attribute is left
+  without rustc's suggestion, one of them for a key with a lifetime, which gets its `[CGP-E070]`
+  (`usability`).
 - [`wiring/unresolved-wiring-name/names_not_imported_used.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs):
   a provider, a component, and a type of a path that are declared elsewhere, in the values of
   contexts that are called or checked; each overflow is dropped, whatever becomes of the name.

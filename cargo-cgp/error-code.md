@@ -764,25 +764,22 @@ where a check
   comes from the `E0277` on the provider, whose `IsProviderFor` impl is for that struct. A struct
   that takes parameters gives the `E0107` too, and the second of the two errors is dropped. So is
   the check of a context that wires the provider, when nothing else keeps it from passing. A key of
-  the same name as the struct is written by its path in the message and the fix. Where the program
-  does not depend on the crate that exports the key, that is the path of its definition, and there
-  is no fix. A key that its crate does not export is a
+  the same name as the struct is written by its path in the message and the `help`. Where the
+  program does not depend on the crate that exports the key, that is the path of its definition, and
+  there is no `help`. A key that its crate does not export is a
   [`CGP-E041`](#cgp-e041-component-not-in-scope) instead.
-- **Fix (a suggestion):** `name the component in the attribute`, which binds the component
+- **Fix:** `` name the component in the attribute: `<attribute>` ``, which binds the component
   explicitly in the header's own attribute: `: <Component>` after the provider of
   `#[cgp_impl(...)]`, as `#[cgp_impl(new UnitArea: AreaComponent)]`, or `(<Component>)` after a
   provider attribute, as `#[cgp_provider(GreeterComponent)]`. A key with parameters takes the
   header's arguments in their place, as
-  `#[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]`. A key the module does not import
-  is imported by the same fix, `import the component and name it in the attribute`, with the `use`
-  line of [`CGP-E041`](#cgp-e041-component-not-in-scope). A last part keeps the trait's name
-  unchanged, so an editor offers the fix there. The fix is machine-applicable when the header writes
-  an argument for each of the key's parameters and one path imports a key it imports, and maybe
-  correct otherwise, as for `impl AreaCalculator` under a key `AreaCalculatorComponent<Shape>`,
-  which keeps the parameter's name. A module without a place for the `use` line gets the fix with
-  the key written by its path. An attribute that the tool cannot find in the source gets a `help`,
-  `` name the component in the attribute: `<attribute>` ``. For a renamed import beside an import of
-  the component, a `note` explains why rustc calls that import unused.
+  `#[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]`. A parameter that the header writes
+  no argument for keeps its name, as for `impl AreaCalculator` under a key
+  `AreaCalculatorComponent<Shape>`. A key that the module does not import is written by its path. An
+  attribute that the tool cannot find in the source reads as `#[cgp_provider(...)]`. The `help` is
+  text alone, and no editor applies it, because the tool finds the attribute by a search of the
+  source, which can take the one of an earlier item. For a renamed import beside an import of the
+  component, a `note` explains why rustc calls that import unused.
 - **Class:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md).
 
 ### `CGP-E071`: getter returns a non-`Copy` field by value
@@ -1199,9 +1196,11 @@ code of their own:
 - **Missing-field clauses:** an unmet `` `HasField<Symbol!("name")>` `` clause in a sub-message becomes
   `` missing field `name` on `Context` `` when the diagnostic shows the context implementing `HasField` for
   another field.
-- **Method-probe advice removal:** rustc's "this is an associated function, not a method" framing and its "use
-  associated function syntax instead" suggestion go from a consumer-method `E0599` the resolver declined, both
-  artifacts of CGP's `self`-less provider methods, so the unmet wiring bound leads.
+- **Method-probe advice removal:** rustc's "this is an associated function, not a method" framing
+  and its "use associated function syntax instead" suggestion go from a consumer-method `E0599` the
+  resolver declined, both artifacts of CGP's `self`-less provider methods, so the unmet wiring bound
+  leads. Any other `E0599` loses the suggestion alone, where the call that it writes leaves out the
+  context, as `String::greet()` does.
 - **A misspelled `#[use_type]` import's help:** on an `E0576` at a bare alias in a generated item,
   the compiler's suggestion to respell the alias, which does not compile, becomes
   `` rename `<Type>` to `<Similar>` in the `#[use_type]` import from `<Trait>` and in each use of `<Type>` ``,

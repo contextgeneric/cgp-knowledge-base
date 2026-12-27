@@ -65,15 +65,40 @@ suggestion left with one bound keeps rustc's plural message.
 
 An attribute macro's generated code carries the attribute's span, so rustc can suggest an insertion
 right after its `]`, such as `#[cgp_auto_getter].as_deref()`, which no edit of the user's source can
-apply (`tests/ui/uncataloged/macro-defects/auto_getter_mut_option.rs`). `drop_attribute_splices`
-recognizes it by the span it edits, never its text: an insertion at a span an attribute macro's
-expansion carries, exactly where that expansion's call site ends.
+apply (`tests/ui/uncataloged/macro-defects/auto_getter_mut_option.rs`). For a lifetime that a
+generated path leaves out, it suggests one between the `#` and the `[`, as `#'_, [cgp_impl(…)]`,
+which is no Rust
+(`tests/ui/wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs`).
+`drop_attribute_splices` recognizes both by the span they edit, never by their text: an insertion at
+a span an attribute macro's expansion carries, exactly where that expansion's call site ends or
+right after its first character. The second comes during name resolution, so this drop runs in the
+same two places as the one of generated identifiers.
 
 Three neighbors must keep their suggestions: a crate without CGP
 (`tests/ui/pass-through/attribute_splice_without_cgp.rs`), a token an attribute macro re-spanned,
 which is still the user's code (`tests/ui/pass-through/respanned_token_suggestion.rs`), and the end
 of a function-like macro's call, a valid edit
 (`tests/ui/pass-through/function_macro_suggestion.rs`).
+
+## Calls without the context
+
+For a component's method on a value that does not implement it, rustc's method probe finds the
+function of the provider trait, which has no receiver. It then suggests to call that function
+through the type, as `String::greet()`. The function takes the context as an argument, which this
+call leaves out, so it cannot compile. An error that names CGP's wiring loses all of the probe's
+advice ([the text rewrite](../reshapes/text-rewrite.md)). Any other `E0599` that the resolver
+declines loses this suggestion alone, since the probe's notes are what names the types there
+(`tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`).
+
+**The number of arguments tells a wrong suggestion from a right one.** `CanFindLeftOutContext`
+finds the function by the trait and the place that rustc's note gives, and asks whether the call
+gives fewer arguments than it takes. Two neighbors keep the suggestion:
+
+- **A call on a provider's own value:** `AddOne.add_to(app, 1)` gives the context, and
+  `AddOne::add_to(app, 1)` compiles
+  (`tests/ui/lowering/undeclared-dependency/method_call_with_provider_trait_alone.rs`).
+- **A function without a receiver in the consumer trait:** its provider trait's function takes no
+  context either, so nothing is left out.
 
 ## The explain footer
 
@@ -93,6 +118,11 @@ The fixtures cited here are under
 - [`cargo-cgp-emitter/tests/emitter/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/generated_names.rs):
   an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative, and
   twice, and dropped outside an `E0106`.
+- [`cargo-cgp-rustc-diag/tests/rustc_diag/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-diag/tests/rustc_diag):
+  in `attribute_splices.rs`, the places of an attribute where an insertion is dropped, and in
+  `suggestions.rs`, the suggestion of a call dropped by its candidate.
+- [`cargo-cgp-rustc-method-calls/tests/rustc_method_calls/left_out_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-method-calls/tests/rustc_method_calls/left_out_context.rs):
+  which calls leave out the context, for the function of a provider trait and of other traits.
 - [`cargo-cgp-flush/tests/flush/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/tests/flush/footers.rs):
   the footer rebuilt in a list of diagnostics, whose errors stay.
 - [`cargo-cgp-emitter/tests/emitter/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/emitter_core.rs):
@@ -112,6 +142,7 @@ The fixtures cited here are under
 
 - [`cargo-cgp-emitter/src/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/generated_names.rs),
   [`cargo-cgp-rustc-diag/src/attribute_splice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-diag/src/attribute_splice.rs),
+  [`cargo-cgp-rustc-method-calls/src/left_out_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-method-calls/src/left_out_context.rs),
   [`cargo-cgp-emitter/src/question_mark.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/question_mark.rs),
   and [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
   the edits and the drops.

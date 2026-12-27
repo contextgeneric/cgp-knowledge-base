@@ -129,13 +129,13 @@ These points need care:
   lifetimes, so a second pass in the `after_expansion` hook takes these errors, with the same steps
   as the first. The caret is the whole path of the trait in the header, without its arguments
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key_shapes.rs`). The key that
-  the macro wrote has to carry the derived name and take a lifetime. It is read from its path in
-  the HIR, since lowering the impl's types would report its other missing arguments in the middle
-  of the pass. An `E0726` on a lifetime of the provider trait is at another place, because the
-  trait always has the context as an argument, and it stays
-  ([usability](../../issues/usability.md)). The pass records each header beside the buffer, and the
-  stage drops the `E0107` or the `E0277` that the analysis reports on it. A lifetime that the
-  header leaves out has no text, so the edit keeps the key's own name for it.
+  the macro wrote has to carry the derived name and take a lifetime. It is read from its path in the
+  HIR, since lowering the impl's types would report its other missing arguments in the middle of the
+  pass. An `E0726` on a lifetime of the provider trait is at another place, because the trait always
+  has the context as an argument, and it stays ([usability](../../issues/usability.md)). The pass
+  records each header beside the buffer, and the stage drops the `E0107` or the `E0277` that the
+  analysis reports on it. A lifetime that the header leaves out has no text, so the `help` keeps the
+  key's own name for it.
 - **A derived name can resolve to another struct.** The macro then writes the provider's
   `IsProviderFor` impl for that struct, so rustc reports the bound of the real key as unmet, with an
   `E0277` on the provider. When the struct takes parameters, an `E0107` on the trait's name comes
@@ -172,16 +172,16 @@ These points need care:
   holds the provider only when the provider comes before the impl in the same expansion. In every
   other case, the search above the impl takes a `#[cgp_impl]` as well as a provider attribute
   (`tests/ui/wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs`).
-- **`CGP-E070`'s attribute is a fix too,** built like `CGP-E041`'s: an insertion into the header's
-  attribute, after the `#[cgp_impl]` provider or as the provider attribute's argument, and the
-  trait's name unchanged. The attribute is found in the source text above the impl, since the macro
-  consumed it and the HIR does not hold it. `attribute_naming` makes that search over the text
-  alone. A key that is not in scope at the header, by name, inside a `use` list, or through a glob,
-  gets `CGP-E041`'s `use` line in the same fix. The attribute then names it bare
+- **`CGP-E070`'s attribute is a `help` and no fix.** It writes the header's attribute with the key
+  after the `#[cgp_impl]` provider, or as the provider attribute's argument. The attribute is found
+  in the source text above the impl, since the macro consumed it and the HIR does not hold it.
+  `attribute_naming` makes that search over the text alone. The search can be misled, as below, and
+  an edit would then change the attribute of another item. A key is named bare when it is in scope
+  at the header, by name, inside a `use` list, or through a glob, and by its path otherwise
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`). A key that an import or a
   re-export renames is not in scope, since its own name does not resolve
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`). Where the search finds
-  no provider attribute, as for one inside `cfg_attr`, the attribute is a plain `help`
+  no provider attribute, as for one inside `cfg_attr`, the `help` writes a plain `#[cgp_provider]`
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). An
   attribute counts only when nothing but attributes and comments stands between it and the impl. The
   search therefore passes over the attribute of an earlier impl and one spelled in a comment
@@ -189,10 +189,10 @@ These points need care:
   `tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`). A raw string
   with a quote or a backslash in such an attribute can mislead it, since it reads strings as
   ordinary ones. So can the character `'"'`, whose quote it takes for the start of a string.
-- **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes in
-  one module therefore overlap when they insert the same `use` line, for two headers or keys missing
-  one component. `cargo fix` drops a suggestion that overlaps one it applied, so it needs a second
-  run for the other.
+- **Each fix stands alone,** since an editor applies one at a time and checks again. Two fixes of
+  `CGP-E041` in one module therefore overlap when they insert the same `use` line, for two headers
+  or keys missing one component. `cargo fix` drops a suggestion that overlaps one it applied, so it
+  needs a second run for the other.
 
 **A consumer trait as a key differs in kind** (`[CGP-E040]`). Its `E0782` arises while the compiler
 lowers the impl's header, with a `TyCtxt` in scope, so the emitter recognizes it as it arrives.

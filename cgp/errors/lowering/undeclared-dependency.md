@@ -373,7 +373,12 @@ These fixtures pin the class, one group per shape:
   in a provider; `[CGP-E030]` for each.
 - [`lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs):
   calls on an `Option`, a `String`, a getter's result, and the wrapped context, in a `#[cgp_fn]` and
-  a provider; `rustc`'s `E0599`s stay, whose last suggestion does not compile (`usability`).
+  a provider; `rustc`'s `E0599`s stay, without their suggestion of a call that lacks the context
+  (`usability`).
+- [`lowering/undeclared-dependency/method_call_with_provider_trait_alone.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/method_call_with_provider_trait_alone.rs):
+  a component's method called on a provider and on a context, where only the provider trait is in
+  scope; `rustc`'s `E0599`s stay, and only the first, which gives the context, keeps the suggestion
+  of a call through the type (`usability`).
 - [`lowering/undeclared-dependency/undeclared_calls_behind_pointers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_behind_pointers.rs):
   calls on the context behind an `Arc`, a `Box`, and an `Rc<Box<…>>`; `[CGP-E030]` for each.
 - [`lowering/undeclared-dependency/undeclared_call_through_guard.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_call_through_guard.rs):
@@ -500,7 +505,7 @@ These fixtures pin the class, one group per shape:
   `Value`.
 - [`lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs):
   the same for a component's method, in a provider and in a `#[cgp_fn]`; `rustc`'s error stays,
-  whose last suggestion writes the bound (`usability`).
+  whose one suggestion writes the bound (`usability`).
 - [`lowering/undeclared-dependency/higher_order_missing_use_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/higher_order_missing_use_provider.rs):
   a higher-order provider calling its inner provider without `#[use_provider]`; `[CGP-E031]`.
 - [`lowering/undeclared-dependency/missing_use_provider_other_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_other_component.rs):

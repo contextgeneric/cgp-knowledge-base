@@ -167,8 +167,7 @@ These errors keep the compiler's output because nothing in the tool starts from 
   (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`).
 - **A header without the provider trait's own lifetime:** for `impl Reader` where the trait is
   `Reader<'a>`, rustc's `E0726` stands on the whole `#[cgp_impl]` attribute, since the macro writes
-  the arguments of the trait. Its suggestion edits the attribute into `#'_, [cgp_impl(…)]`, which is
-  no Rust, and nothing names the trait. The fix is `impl<'a> Reader<'a>`
+  the arguments of the trait. Nothing names the trait. The fix is `impl<'a> Reader<'a>`
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs`).
 - **A misused `#[cgp_impl]` that names its context, or that a macro writes:** the decisions on
   `[CGP-E032]`, `[CGP-E034]`, and `[CGP-E037]` know the impl by the context parameter that the macro
@@ -324,13 +323,12 @@ reading of the compiler's state the tool does not have:
   attribute instead of the code
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_its_own_path.rs`).
 - **A component's method called on another parameter than the context:** `guest.greet()` in a
-  provider or a `#[cgp_fn]` whose `Guest` lacks the bound keeps rustc's `E0599`. Its last suggestion
-  writes `Guest: CanGreet`, and the one before it, `Guest::greet()`, does not fix the call
+  provider or a `#[cgp_fn]` whose `Guest` lacks the bound keeps rustc's `E0599`, whose suggestion
+  writes `Guest: CanGreet`
   (`tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`).
 - **An undeclared trait called on a value that is not the context:** for a component's method on a
-  `String`, or on the result of a getter, rustc's `E0599` names the type that lacks the trait. Its
-  last suggestion, `String::greet()`, does not compile
-  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`).
+  `String`, or on the result of a getter, rustc's `E0599` names the type that lacks the trait,
+  without a fix (`tests/ui/lowering/undeclared-dependency/undeclared_calls_on_unread_receivers.rs`).
 - **A provider called through the parameter of a nested function:** for `Inner::area(…)` in a
   function inside a provider's method, rustc's `E0599` stays. It suggests the consumer trait as the
   bound, where the provider trait with a context belongs

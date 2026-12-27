@@ -162,11 +162,11 @@ reclassified away from rustc; the CGP code rides inside the message as a tag on 
 classifies. Errors the tool does not recognize pass through as the compiler wrote them.
 
 A rewritten error that can name its fix does so in a `help` line, and two codes also attach the fix
-as an edit: `CGP-E041`'s import of a component not in scope, and `CGP-E070`'s component named in a
-provider header's attribute. The terminal shows the edit as the inserted line marked `+`, and an
-editor running the check offers it as a quick fix. Each is marked machine-applicable only under
-conditions the [error-code catalog](../error-code.md) gives, such as one path importing the
-component. `cargo fix` applies the edits only with the driver set by hand as cargo's workspace
+as an edit: `CGP-E041`'s import of a component not in scope, and `CGP-E042`'s name in place of a
+misspelled key. The terminal shows the edited lines with their changes marked, and an editor running
+the check offers the edit as a quick fix. The import is marked machine-applicable only when one path
+imports the component, as the [error-code catalog](../error-code.md) says, and the similar name
+never is. `cargo fix` applies the edits only with the driver set by hand as cargo's workspace
 wrapper, since `cargo cgp` has no `fix` subcommand.
 
 **The errors come in the order of the code they point at:** by file, then by position, with an
@@ -210,9 +210,9 @@ Five consequences of the override are worth telling a user:
 - **The setting belongs in workspace settings** (VS Code's `.vscode/settings.json`), since a
   user-level override runs the tool on every Rust project, and a committed workspace file breaks the
   editor check for anyone without the tool.
-- **The tool's edits become quick fixes** where their parts sit, so `CGP-E041`'s and `CGP-E070`'s fixes
-  appear on a provider header's trait name and on a wiring key, while plain `cargo check` offers
-  rustc's import only on the module's first `use` line.
+- **The tool's edits become quick fixes** where their parts sit, so `CGP-E041`'s fix appears on a
+  provider header's trait name and on a wiring key, while plain `cargo check` offers rustc's import
+  only on the module's first `use` line.
 - **The editor's `PATH` decides whether `cargo` finds the subcommand,** which matters when the tool is on
   `PATH` only through shell start-up files and the editor was launched from a desktop launcher.
 
