@@ -352,7 +352,10 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   the same for a generic function with a bound on the consumer trait.
 - [`hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs):
   a provider's method and a generic function whose result lacks a trait too; the `[CGP-E002]` names
-  the missing field, and the errors on the results are dropped (`usability`).
+  the missing field, and the error on the result of the provider's method is dropped (`usability`).
+- [`hidden/unsatisfied-dependency/built_value_unmet_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/built_value_unmet_bound.rs):
+  a tuple struct whose bound fails, built where it needs a trait that it lacks; the `[CGP-E003]`
+  names the field, and rustc's `E0277` on the built value stays beside it.
 - [`hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs):
   a `#[cgp_fn]` trait required by a struct's bound, where the struct is only named in a type, so no expression carries the context.
 - [`hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs):

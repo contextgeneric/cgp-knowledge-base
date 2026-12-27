@@ -209,9 +209,10 @@ These rules keep it from claiming a call that is not a data operation:
   or lacks a trait. rustc puts the operation's own failure on an argument, the method's name, or the
   type of a path, so the anchor leaves an error on the whole call as rustc wrote it
   (`tests/ui/data/extensible-data/build_field_misspelled_last_field_result_mismatch.rs`,
-  `tests/ui/data/extensible-data/data_call_result_unmet_bound.rs`). The provider-call and
-  the bound-call anchors take such an error, since a component call's own failure can stand there
-  (`tests/ui/hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs`).
+  `tests/ui/data/extensible-data/data_call_result_unmet_bound.rs`). The provider-call anchor takes
+  such an error, since a component call's own failure can stand there
+  ([a limit](../../issues/usability.md)). The bound-call anchor
+  [leaves it too](#bounds-of-a-called-generic-function).
 - **A computed tag declines.** `Symbol!` expands to const generic arguments, read through
   `lit_to_const`, which reports nothing. A braced literal is read through its braces, and a computed
   `{ 0 + 1 }` leaves the tag unknown. Its stand-in is a unit constant, since an error constant would
@@ -286,7 +287,13 @@ constructor of a variant are left out.
 error for each at the same argument. Taking the first CGP bound for both would drop the other error
 as a repeat, such as the one on `Clone` in `fn keep<T: GetName + Clone>`
 (`tests/ui/hidden/unsatisfied-dependency/call_with_two_failing_bounds.rs`). A diagnostic without a
-place on a bound of the declaration still tries them all.
+place on a bound of the declaration still tries them all, unless it marks the whole call.
+
+**An error that marks the whole call is about the value that the call gives,** such as a `Clone`
+that `Holder<App>` lacks in `keep(Holder(app))`. rustc puts the failure of the call's own bound on
+its function or on an argument. The anchor therefore leaves the error on the value as rustc wrote
+it, beside the one on the bound
+(`tests/ui/hidden/unsatisfied-dependency/built_value_unmet_bound.rs`).
 
 It comes before the by-blanket-trait anchor because rustc's notes name a trait deeper in the chain,
 and the tree should start at the bound the call requires

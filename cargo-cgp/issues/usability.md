@@ -108,8 +108,8 @@ These errors keep the compiler's output because nothing in the tool starts from 
   anchor starts from it. rustc's `E0271` names the getter `CopyField` and the two types. A method
   call and a check of the same wiring get the `[CGP-E112]`
   (`tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs`).
-- **The result of a failing call that lacks a trait:** for `show(GreetName::greet(&app))`, or a
-  generic function in its place, rustc reports the call's failure and the result's unmet bound. The
+- **The result of a failing provider's method that lacks a trait:** for
+  `show(GreetName::greet(&app))`, rustc reports the call's failure and the result's unmet bound. The
   tool reads both as the first, so the second shows once the call is fixed
   (`tests/ui/hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs`).
 - **A `Symbol!` digit tag in a direct field read:** `pair.get_field(PhantomData::<Symbol!("0")>)` on
