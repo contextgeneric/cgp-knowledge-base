@@ -255,6 +255,14 @@ The walk does not descend an obligation holding a `{type error}`. Such a type un
 so following it could only invent a cause or a loop, and the earlier error is the one to fix
 (`tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs`).
 
+**A look-up without an answer ends its branch without a cause.** An entry whose key does not resolve
+has a `{type error}` for its key, which can stand for any key. The solver then finds two entries for
+a component that the context wires, and answers neither yes nor no. The walk reports a missing entry
+only where the answer is a no, so rustc's own error on the call stays beside the one on the key
+(`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`). A component
+without an entry holds there by the unresolved one, and the walk does not reach its look-up
+(`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
+
 Guards bound the descent. A **cycle guard** stops a branch when an obligation reappears among its
 ancestors. The others are for a *divergent* wiring, whose obligations grow without repeating
 (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`):
@@ -358,7 +366,7 @@ component of `cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-wa
 - which associated type keeps an impl from applying, and what a provider needs whose header names
   the consumer trait,
 - which definition a type is an instance of, how large a requirement is, whether it holds an
-  earlier one, and whether the solver gives up on it,
+  earlier one, and whether the solver leaves it without an answer,
 - what a node reads as in the chain, and how a trait with its arguments reads.
 
 The context also sets the depth at which the walk gives up, and `RustcCx` takes `MAX_DEPTH` from

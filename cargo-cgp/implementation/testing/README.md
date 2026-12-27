@@ -71,6 +71,10 @@ so the report itself needs a UI fixture. The check of `with_expanded_tcx` runs b
 name resolution, which the compiler prints, and only a source that does not expand makes that call
 panic.
 
+**The compilations use the next-generation trait solver,** as [the driver sets it for a
+check](../driver/flags.md#choosing-the-trait-solver), so a test states the answers that the tool
+gets.
+
 **The compilations of one process run one at a time,** since the compiler and the emitter's queue
 keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
 the process whether it runs on threads. A compilation on one thread would panic in a process where a

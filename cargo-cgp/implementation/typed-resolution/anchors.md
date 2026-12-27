@@ -223,18 +223,24 @@ parameters. It also reaches a supertrait bound in a trait definition
 (`tests/ui/checks/check-trait-failure/use-type/`).
 
 **By blanket trait, the anchor reads a local blanket trait required as a bound elsewhere,** an
-`E0277` with no method call to read. The value whose type fails can be marked where its type
-is not, so the context comes from the failing expression too, read off its binding
-(`contexts_at_spans`). The expressions at the spans are tried innermost first, since an expression
-around the failing value, such as `Holder(app)` for `struct Holder<T: CanGreet>`, only passes the
-requirement on
-(`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). The result takes `[CGP-E003]`,
-or `[CGP-E051]` for a builder step. It is gated to `E0277` and tried after the call anchors: a
-method call belongs to the call-site anchor, and a generic consumer whose parameter is unrecoverable
-must stay declined rather than be read as the failure of a transitive trait
+`E0277` with no method call to read. The value whose type fails can be marked where its type is not,
+so the context comes from the failing expression too, read off its binding (`contexts_at_spans`).
+The expressions at the primary spans are tried innermost first, since an expression around the
+failing value, such as `Holder(app)` for `struct Holder<T: CanGreet>`, only passes the requirement
+on (`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). The result takes
+`[CGP-E003]`, or `[CGP-E051]` for a builder step. It is gated to `E0277` and tried after the call
+anchors: a method call belongs to the call-site anchor, and a generic consumer whose parameter is
+unrecoverable must stay declined rather than be read as the failure of a transitive trait
 (`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`). A struct's bound
 with no expression to read keeps rustc's diagnostic
 (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`).
+
+**Both trait anchors take the value from the primary spans alone,** while the trait and the
+definitions come from every span. rustc's notes point at the provider's impl, whose body can hold a
+shorter expression than the argument, such as the value that its method returns. That value would
+otherwise be taken for the context
+(`tests/ui/hidden/unsatisfied-dependency/path_call_long_argument_name.rs`,
+`tests/ui/hidden/unsatisfied-dependency/bound_call_long_argument_name.rs`).
 
 **A builder step called through its trait path comes first.** Such a call names both the step's
 trait and its source function's trait in its spans, and the step's blanket impl requires the

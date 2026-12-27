@@ -50,19 +50,8 @@ One is a bound that the tool replaces with another cause:
   and gets its `[CGP-E114]`
   (`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`).
 
-These get a report with a wrong cause:
+One gets a report with a wrong cause:
 
-- **A wired component beside a key that does not resolve:** `App` wires `GreeterComponent`, lacks a
-  field that the provider reads, and also has an entry for an undeclared `LostComponent`. The
-  compiler can say neither yes nor no to a lookup in such a table, and the tool takes the answer for
-  an absent entry. A call of the component gets a `[CGP-E001]` that `GreeterComponent` is not wired
-  (`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`).
-- **A context with a longer name than a type of the provider's body:** a call by path or a generic
-  function's bound names the type that the method returns as the context, as
-  [usability](usability.md#errors-no-anchor-or-classifier-reaches) describes for a struct literal
-  (`tests/ui/hidden/unsatisfied-dependency/path_call_long_argument_name.rs`,
-  `tests/ui/hidden/unsatisfied-dependency/bound_call_long_argument_name.rs`).
 - **A long lookup that ends, read as one that does not:** a lookup that uses up a list reaches the
   depth cap after some sixty steps. When its last provider lacks a field, a `[CGP-E021]` says that
   it never resolves, where rustc asks for a higher recursion limit

@@ -108,15 +108,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   anchor starts from it. rustc's `E0271` names the getter `CopyField` and the two types. A method
   call and a check of the same wiring get the `[CGP-E112]`
   (`tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs`).
-- **A context with a longer expression than one in the provider's body:** for
-  `CanGreet::greet(&App { … })`, the headline says that `Mark`, the type which the method returns,
-  lacks the wiring, and the `help` asks to wire it
-  (`tests/ui/hidden/unsatisfied-dependency/path_call_borrowed_struct_literal.rs`). The use-site
-  anchor by consumer trait looks for the context among the expressions at every place that rustc
-  names, the shortest first. The body of the provider is one of these places, and its `Mark` is
-  shorter than the literal. So the length of a variable's name decides too: `&app` gets the missing
-  field on `App`, and `&application` the wrong type. The same holds for the bound of a generic
-  function, as in `need(&application)`. A method call gets the right cause.
 - **The result of a failing call that lacks a trait:** for `show(GreetName::greet(&app))`, or a
   generic function in its place, rustc reports the call's failure and the result's unmet bound. The
   tool reads both as the first, so the second shows once the call is fixed
@@ -162,9 +153,12 @@ These errors keep the compiler's output because nothing in the tool starts from 
   the key, so the `[CGP-E070]` names `SealerComponent` as the wrong component and as the right one,
   and its `help` changes nothing
   (`tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`).
-- **A component without an entry beside a key that does not resolve:** the key may be meant for the
-  component, so the tool keeps rustc's `E0599` on a call, which asks for `IsProviderFor` on a type
-  error
+- **A call beside a key that does not resolve:** the key can stand for any key, so the compiler does
+  not settle a look-up in that table. For a component with an entry, the tool keeps rustc's `E0599`,
+  which asks for `IsProviderFor` on the context, and a missing field shows once the key is right
+  (`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`).
+  For one without an entry, the `E0599` names the provider of the unresolved entry and a type error
   (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 - **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
   an entry, for each type that the entry is for. Where another entry, or a joined namespace, can
