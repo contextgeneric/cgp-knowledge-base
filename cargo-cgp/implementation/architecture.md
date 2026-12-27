@@ -245,7 +245,7 @@ table, and only the last names the providers that word a cause:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
-| [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf) | The enum `Leaf` of every root cause, the `Resolved` model of a failure with its class, and the coalescing of underived fields | [Root causes](causes/README.md#the-leaf-shapes), [Dependency-graph rendering](dependency-graph-rendering.md#one-cause-per-distinct-leaf) |
+| [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf) | The enum `Leaf` of every root cause, the answers for the whole enum to the questions that concern one kind of cause, the `Resolved` model of a failure with its class, and the coalescing of underived fields | [Root causes](causes/README.md#the-leaf-shapes), [Dependency-graph rendering](dependency-graph-rendering.md#one-cause-per-distinct-leaf) |
 | [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan) | The message of a failure: its class sentence and code, its headline, its `help`s, its note, and the groups of failures that share a cause | [The transformed diagnostic](typed-resolution/output.md), [De-duplicating and coalescing](emitter/merging.md#groups-by-shared-cause) |
 | [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring) | `SharedWordings`, the table that gives each cause, each class of mistake, and each class of failure its provider | [Root causes](causes/README.md#the-leaf-shapes), [Diagnostic reshapes](reshapes/README.md) |
 

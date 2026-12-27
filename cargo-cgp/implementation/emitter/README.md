@@ -11,9 +11,10 @@ human diagnostic's text alike.
 
 **Each output format has a context of its own.** `JsonCgpEmitter` and `HumanCgpEmitter` are CGP
 contexts that fix the abstract type `InnerEmitter` to the compiler's emitter for JSON and for
-human-readable output. Both take every other provider, the list of the stages included, from one
-table, `SharedEmitterComponents`. Cargo always asks for JSON, so only a direct run of the driver
-uses the other context.
+human-readable output. Both take every other provider, the list of the stages included, from the
+namespace `CgpEmitterWiring`, which each joins. Rust rejects an entry of a context for a component
+that the namespace binds, so a provider that must differ between the formats leaves the namespace.
+Cargo always asks for JSON, so only a direct run of the driver uses the other context.
 
 **`EmitterCore` holds the state that every diagnostic shares:** the buffer, the de-duplication
 ledger, the spans of the failures recognized so far, and the facts about the crate. Its methods
@@ -73,5 +74,5 @@ The rest of its work has a document for each subject:
   `cargo-cgp-signals` and in the crate of each class's domain.
 - [`cargo-cgp-emitter-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter-context):
   `json_emitter.rs` and `human_emitter.rs` for the contexts, `memory.rs` for what both remember,
-  `wiring.rs` for the table they share, with the order of the stages, `install.rs` for their
+  `wiring.rs` for the namespace they join, with the order of the stages, `install.rs` for their
   installation, and the providers that ask the compiler for them.

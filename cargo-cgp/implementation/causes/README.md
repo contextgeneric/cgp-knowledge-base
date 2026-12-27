@@ -42,7 +42,8 @@ context.
 
 **Each question about a cause is a component, with a provider for the cause's struct.** Each
 component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a
-`Leaf` is answered for by the provider of the struct it holds. These are the questions:
+`Leaf` is answered for by the provider of the struct it holds. The exceptions are the three
+questions that concern one kind of cause alone. These are the questions:
 
 | Component | What it asks |
 | --- | --- |
@@ -59,8 +60,15 @@ component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/deriv
 `SharedWordings` wires the providers, and the emitter's contexts and the resolver's each delegate to
 it the components they ask. Where a question does not concern a cause, the table names a shared
 provider, such as `LeaveUnchanged`, `AnswerNo`, `NoHelp`, or `NeverGrouped`. Beside its struct and
-its variants, a new cause therefore needs a line for each component in that table. Without one, the
-`check_components!` of a context that asks the question fails with an error that names the struct.
+its variants, a new cause therefore needs a line in that table for each component but the three
+that the next paragraph names. Without one, the `check_components!` of a context that asks the
+question fails with an error that names the struct.
+
+**Three questions concern one kind of cause alone:** `CanOmitStep`, `CanNameFieldlessVariant`, and
+`CanRecognizeUnimplementedProvider`. A provider for the whole `Leaf`, in `one_cause.rs` of
+`cargo-cgp-leaf`, asks the context about that kind and answers for every other one itself. A new
+cause therefore takes the answer "no", or stays unchanged, without a line in the table. Its author
+has to extend that provider when the question concerns the new cause too.
 
 **A new `help` changes the `help`s alone.** A headline and a note ask `CanDescribeCause` and
 `CanGroupCause`, and never `CanHelpCause`. A test plans each kind of cause without any `help` and
