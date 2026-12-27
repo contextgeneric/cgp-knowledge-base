@@ -16,18 +16,27 @@ Three rules hold across the reshapes, and a new one should keep them:
   compiler](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held). So each
   decision asks only what is safe to read at its error's phase, and several are answered from HIR
   alone.
-- **Keep the wording rustc-free.** A decision fills an owned model, and a `plan_*` function in the
-  crate of the class's [domain](../architecture.md#the-domain-crates) words it, with a `*_help`
-  beside it for most classes. The wording is therefore tested without a compiler. A mistake with a
-  code of its own has a struct, functions, and a planner of its own.
+- **Keep the wording rustc-free.** A decision fills an owned model, and providers in the crate of
+  the class's [domain](../architecture.md#the-domain-crates) word it. The wording is therefore
+  tested without a compiler. A mistake with a code of its own has a struct and providers of its own.
 
-A **planner** is a provider of the `CanPlanClass` component, beside the functions that word its
-class. It gathers the class's header, notes, and `help`s into one `ClassPlan`, and says which of
-rustc's spans stay. An enum such as `WiringConflict` only wraps the structs that one stage or
-decision chooses among, and `SharedWordings` sends it to the planner of its variant's struct. That
-table names the planner of every class, so a new class needs a line there. Without one, the
+Two providers word a class, and each holds its texts:
+
+- **A planner,** such as `PlanRedirectCollision`, provides `CanPlanClass`. It gives the header and
+  the notes as one `ClassPlan`, and says which of rustc's spans stay.
+- **A helper,** such as `HelpRedirectCollision`, provides `CanHelpClass`. It gives the `help`s that
+  name the fix, and an empty list where the tool can state none. A class that never has a fix takes
+  `NoClassHelp`.
+
+**A new `help` changes the `help`s alone.** A `ClassPlan` has no place for one, so a header and a
+note cannot depend on it. A context that wires no helper still plans every class, which a check in
+`cargo-cgp-wording-wiring` holds.
+
+An enum such as `WiringConflict` only wraps the structs that one stage or decision chooses among,
+and `SharedWordings` sends it to the providers of its variant's struct. That table names the planner
+and the helper of every class, so a new class needs a line there for each. Without one, the
 `check_components!` of the emitter's contexts fails, because it checks the list of stages and each
-stage needs the planner of its class.
+stage needs both providers of its class.
 
 ## The stages
 
@@ -52,11 +61,10 @@ gives `FirstTake` a type-level list of them in the order they run. These rules h
   builds their context only then.
 - **It edits the buffer through `CanEditBuffer`,** which locks the output for one edit. A stage runs
   its queries before the edit, never inside it.
-- **It returns its edits as data.** A `Reshape` holds the class's wording, the spans that stay, and
-  a `Suggestion` when the class has a fix. Both are types over the context's span type, so neither
-  names rustc's. A stage asks its context for the reshape of the class it found, through
-  `reshape_of`. A stage with a fix calls `reshape_beside_fix`, which leaves out the `help`s, since
-  the fix carries what they name.
+- **It returns its edits as data.** A `Reshape` holds the class's plan, its `help`s, and which spans
+  stay. A stage asks its context for the reshape of the class it found, through `reshape_class`. No
+  stage gives an editor fix. Only the pass over [unresolved wiring names](wiring-names.md) adds one,
+  as a `Suggestion`, and it leaves out the `help`s there, since the fix carries what they name.
 
 The first stage only records the span of a variant that a derive rejected, for
 [the resolver's drop](rejected-derives.md). The others run in this order:
@@ -111,8 +119,8 @@ of them.
 - [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
   what the compiler answers to the decisions of each class, in the tests of the crate that reads for
   its domain.
-- [`cargo-cgp-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan/tests):
-  the plan of a class beside a fix, over a class of the test's own.
+- [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
+  that every class has a plan without its `help`s, and a provider of `help`s (`classes.rs`).
 
 ## Source
 
@@ -137,6 +145,6 @@ of them.
   the models and their wording, in the crate of each class's domain, and the stages with their
   decisions.
 - [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
-  `ClassPlan`, the `CanPlanClass` component, and the planner of a class beside a fix.
+  `ClassPlan`, and the `CanPlanClass` and `CanHelpClass` components.
 - [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
-  the planner that each class is wired to.
+  the planner and the helper that each class is wired to.

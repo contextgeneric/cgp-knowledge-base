@@ -228,7 +228,7 @@ the endless lookup, which is one subject of its own:
 | Crate | Holds | Documented in |
 | --- | --- | --- |
 | [`cargo-cgp-claim`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-claim) | `Claim`, what a stage or a decision makes of an input that is its own, and `FirstTake`, which names a list of providers to try in order | [Diagnostic reshapes](reshapes/README.md#the-stages) |
-| [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan) | `ClassPlan` and the component that asks for it, which of rustc's spans stay, the kind of a diagnostic, the label of a coalesced site, and the note on an internal error | [Diagnostic reshapes](reshapes/README.md) |
+| [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan) | `ClassPlan` and the component that asks for it, the component that asks for a class's `help`s, which of rustc's spans stay, the kind of a diagnostic, the label of a coalesced site, and the note on an internal error | [Diagnostic reshapes](reshapes/README.md) |
 | [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key) | `WiringKey`, and whether a key can be pasted as an entry | [Wiring conflicts](reshapes/wiring-conflicts.md), [Wiring](causes/wiring.md) |
 | [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape) | The borrowed form of a type | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
 | [`cargo-cgp-facts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-facts) | What a decision can ask of the compiler: the abstract types of the compiler's values, and a component for each question | [The compiler's context](#the-compilers-context) |
@@ -278,11 +278,11 @@ classifier. None names the enum `Leaf`, which holds the causes of every domain:
 | [`cargo-cgp-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-errors) | A source error without an error kind | [Source errors](causes/errors.md) |
 
 **A domain of classes** holds the mistakes that [a stage](reshapes/README.md#the-stages) or a pass
-after name resolution recognizes before the resolver runs. Each class is a plain struct with a
-planner, its wording, and its code. The crate also has the rustc phrasings that only its stages or
-passes read, and the stages of its classes with their decisions, which [ask the compiler through
-facts](#the-compilers-context). `cargo-cgp-rejected-derives` has no class, since its stage only
-records what it finds:
+after name resolution recognizes before the resolver runs. Each class is a plain struct with a code,
+a planner for its header and notes, and a provider of its `help`s. The crate also has the rustc
+phrasings that only its stages or passes read, and the stages of its classes with their decisions,
+which [ask the compiler through facts](#the-compilers-context). `cargo-cgp-rejected-derives` has no
+class, since its stage only records what it finds:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |

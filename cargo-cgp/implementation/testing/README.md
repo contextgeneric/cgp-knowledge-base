@@ -130,16 +130,15 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
   each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
-  code.
+  code, and `classes.rs` that every class of mistake has a plan and a provider of `help`s.
 - [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text),
   [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model), and
   [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
   subject of each [text crate](../architecture.md#the-text-crates), of each [model
   crate](../architecture.md#the-model-crates), and of each [domain
   crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. Where a domain of
-  classes has these files, `plan.rs` holds that a class's plan has a note or a `help` only where the
-  class states one, and `signals.rs` holds the similar message that each match of the compiler's or
-  a derive's phrasing must refuse. Each domain of classes also runs its decisions and stages over
+  classes has a `signals.rs`, it holds the similar message that each match of the compiler's or a
+  derive's phrasing must refuse. Each domain of classes also runs its decisions and stages over
   contexts that answer their facts from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`,
   `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`, `cargo-cgp-dispatch`, and
   `cargo-cgp-errors` each run their decisions over such a context.
