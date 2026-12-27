@@ -13,6 +13,13 @@ the section's [writing guide](../writing-guide.md), on top of the base's
 
 ## Which documents a task needs
 
+The tool's repository has two short guides of its own. [The path of an
+error](https://github.com/contextgeneric/cargo-cgp/blob/main/docs/error-path.md) follows one error
+through the files that handle it. [Extending the
+tool](https://github.com/contextgeneric/cargo-cgp/blob/main/docs/extending.md) has the steps to add
+a question to the compiler, a root cause, or a class of mistake, and the documents here have the
+reasons and the rules behind them.
+
 An agent new to the source reads [Architecture](architecture.md) first, for the crates and the flow
 of a diagnostic. Each kind of task then needs these documents, and a task that covers two rows reads
 both:

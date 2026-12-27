@@ -9,6 +9,9 @@ A `cargo-cgp` document changes with the tool, and its inline docs change in the 
 
 - Fix the code's inline docs in the same pass: add a one-line `///` to a public item that lacks one,
   correct a stale comment, and delete a comment that restates the code.
+- Correct the two guides in the tool's
+  [`docs/`](https://github.com/contextgeneric/cargo-cgp/tree/main/docs) with a change to the path of
+  an error, or to the steps that add a question, a root cause, or a class of mistake.
 - Keep a source doc pointer on its knowledge-base path, such as
   `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 - Read the compiler source from the pinned nightly's `rustc-dev` component when `../external/rust` is
