@@ -105,7 +105,9 @@ These points need care:
   it by, and `#[uses]` reaches the types of the context alone, so neither the first nor the
   associated type of another parameter has a help
   (`tests/ui/uncataloged/log-fields/log_field_types.rs`). A shorthand such as `?user` records the
-  variable `user`. A value that is no variable of its key's name therefore has none
+  variable or the constant `user`. A value of another name, or without one, therefore has none. A
+  reference to the variable counts as the variable, and so does `*user` for a reference `user`. For
+  another pointer, the shorthand would record the pointer
   (`tests/ui/uncataloged/log-fields/log_field_values.rs`).
 - **One error stands for every field of its type.** rustc reports each type that fails once at the
   call's one caret. The decision compares the type in the message with the text of each field's

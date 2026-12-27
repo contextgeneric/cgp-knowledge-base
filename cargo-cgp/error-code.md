@@ -935,8 +935,8 @@ where a check
   implements that trait, and a type that implements neither gets no help. For an abstract type, the
   help bounds the type in `#[uses(…)]` by `LogValue`, with its `use`, or by `core::fmt::Debug` with
   `?<field>`. For a type parameter, it gives the same two bounds on the parameter. A form that would
-  not compile gets no help: `?<field>` where the value is not a variable named `<field>`, a bound on
-  an `impl Trait`, and one on the associated type of a parameter.
+  not compile gets no help: `?<field>` where the value is not a variable or a constant named
+  `<field>`, a bound on an `impl Trait`, and one on the associated type of a parameter.
 - **Class:** none yet; the fixtures sit under `uncataloged/log-fields/`.
 
 ## Dependency-tree entry codes (`CGP-E1xx`)
