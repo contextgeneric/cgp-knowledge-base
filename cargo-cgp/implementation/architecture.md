@@ -300,8 +300,9 @@ class, since its stage only records what it finds:
 | [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps) | An impl that overlaps a dispatched trait's blanket impl | [Dispatch overlaps](reshapes/dispatch-overlaps.md) |
 | [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes) | The mistakes in a body that `#[handle_error]` or `#[handle_log]` rewrites | [Body mistakes](reshapes/body-mistakes.md) |
 
-`SharedWordings` in `cargo-cgp-wording-wiring` wires each provider to its cause or its class, so a
-domain's crate leaves that choice to the context.
+`SharedWordings` in `cargo-cgp-wording-wiring` wires each provider to its cause or its class. The
+providers of a class register themselves for it in the domain's crate, and a context may still
+choose others.
 
 ## The reader crates
 
@@ -473,10 +474,11 @@ either. `CanReadCheckMacro` of `cargo-cgp-check-tables` has none because a stage
 context.
 
 **The questions about causes and classes have the path `@cargo_cgp.wording`,** which `RustcCx` wires
-to `SharedWordings`. That table has an entry for each question about each cause or class. A missing
-one gives an error that names the question with the struct, such as
-`@CauseReconcilerComponent.Bound`, and the table. The emitter's contexts join the namespace
-`CgpEmitterWiring` alone, which binds the questions that they ask to `SharedWordings` instead.
+to `SharedWordings`. That table names the provider for each cause, and takes in the providers that
+[each class](reshapes/README.md) registers for itself. A missing entry for a cause gives an error
+that names the question with the struct, such as `@CauseReconcilerComponent.Bound`, and the table.
+The emitter's contexts join the namespace `CgpEmitterWiring` alone, which binds the questions that
+they ask to `SharedWordings` instead.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. The own name leaves the path
