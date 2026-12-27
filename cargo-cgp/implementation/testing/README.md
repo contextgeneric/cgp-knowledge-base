@@ -36,6 +36,11 @@ binary.
 `insta` snapshot,** which shows a dependency tree as it prints. The tests of `cargo-cgp-graph` are
 an example.
 
+**CI tests the crates that link no compiler on stable Rust too.** The text, model, and domain crates
+and `cargo-cgp-expand` promise in their READMEs that they build on any toolchain, and the other jobs
+use the pinned nightly alone. The job takes the crates from their directories, so a new one joins
+by its place.
+
 Argument handling on both sides of the tool is a typical subject, because it is pure and has corner
 cases that are easy to get wrong. New argument handling should arrive with a test.
 

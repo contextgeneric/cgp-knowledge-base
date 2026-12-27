@@ -138,10 +138,13 @@ The fixtures cited here are under
 - [`cargo-cgp-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse/tests):
   each mistake's wording. The decisions run over a program given as lists, and the stages over a
   buffer of the test's own, which shows the errors that each drops.
+- [`cargo-cgp-bound-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text/tests):
+  the comparison of a check's bound with the impl's, over text.
 - `tests/ui/lowering/wrong-component-half/` and `tests/ui/lowering/provider-impl-without-macro/`:
   the classes, end to end.
 - [`cargo-cgp-rustc-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse/tests):
-  what the compiler answers about the impls of a program that it rejects.
+  what the compiler answers about the impls of a program that it rejects, and the comparison of the
+  bounds over what the compiler itself writes.
 - [`cargo-cgp-rustc-misdirected-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls/tests):
   the impl with a wrong header that a type has.
 - [`cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs):
@@ -151,6 +154,8 @@ The fixtures cited here are under
 
 - [`cargo-cgp-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse):
   the classes, their wording, their codes, the decisions, and the stages.
+- [`cargo-cgp-bound-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text):
+  the comparison of a bound or a type with one over parameters.
 - [`cargo-cgp-rustc-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse):
   the readers that answer the decisions' facts.
 - [`cargo-cgp-rustc-misdirected-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls):

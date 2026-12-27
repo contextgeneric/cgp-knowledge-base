@@ -213,6 +213,7 @@ the names it publishes:
 | [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field) | The missing-field reword | [Post-processing](post-processing.md#the-missing-field-reword) |
 | [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess) | The post-processing of a message over its context, and `HasMessageCx`, which builds that context | [Post-processing](post-processing.md) |
 | [`cargo-cgp-rewrite`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-rewrite) | The wiring-message rename and `ComponentNameMap` | [The text rewrite](reshapes/text-rewrite.md#component-markers) |
+| [`cargo-cgp-bound-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text) | Whether a bound or a type in the compiler's text is an instance of another one, by its parameters or by its lifetimes | [Trait misuse](reshapes/trait-misuse.md#provider-impls-without-the-macro) |
 
 ## The model crates
 

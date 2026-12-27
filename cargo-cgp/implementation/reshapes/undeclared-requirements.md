@@ -197,6 +197,8 @@ The fixtures cited here are under
 - [`cargo-cgp-rustc-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements/tests):
   what the compiler answers about the items around a place, the bare types of an item, a
   component's requirements, a trait's types, and the trait of a path.
+- [`cargo-cgp-bound-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text/tests):
+  the comparison of a bound with one over every lifetime.
 - `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
   classes, end to end.
 
@@ -205,6 +207,8 @@ The fixtures cited here are under
 - [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements):
   the classes, their wording, their codes, the decisions, the stages with the memory that they
   share, and the reader of an unknown associated type's message.
+- [`cargo-cgp-bound-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text):
+  the comparison of a bound with one over every lifetime.
 - [`cargo-cgp-rustc-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements):
   the readers that answer the decisions' facts, in `definition.rs`, and the pass after name
   resolution, in `use_type_misspelling.rs`.
