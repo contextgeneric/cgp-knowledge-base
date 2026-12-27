@@ -111,8 +111,10 @@ claim one diagnostic. The list has a comment on each:
   write a call on the context and one on an inner provider at one place. Only the first stage reads
   which type the error is on.
 
-No other two stages are known to claim one diagnostic, so a new stage can go anywhere, unless it
-takes an error that a present one takes too. It then needs a comment in the list and a test in
+The first stage claims nothing and has to see every diagnostic, so it stays first. No other two
+stages are known to claim one diagnostic. A new stage can therefore go anywhere after the first,
+unless it takes an error that a present one takes too. It then needs a comment in the list and a
+test in
 [`stage_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/tests/emitter_context/stage_order.rs).
 
 A diagnostic that no stage claims goes to the [typed resolver](../typed-resolution/overview.md). A
