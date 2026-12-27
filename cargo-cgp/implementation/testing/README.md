@@ -44,6 +44,20 @@ by its place.
 Argument handling on both sides of the tool is a typical subject, because it is pure and has corner
 cases that are easy to get wrong. New argument handling should arrive with a test.
 
+## Tests of the stages
+
+**[`cargo-cgp-stage-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage-testing)
+gives the tests of the stages one diagnostic.** `TestDiag` holds what a stage can read of a
+diagnostic as plain data, over the test's own type of a place in the source. `ReadTestDiag` answers
+every question that a stage asks about it. A test names only the parts that its stage reads, and
+takes the others from the default.
+
+The rest is the test's own. Rust lets a crate wire only its own types, so each crate has its own
+context for its stages. It also has the program that answers the facts of their decisions.
+
+A new question about a diagnostic, in `cargo-cgp-stage`, needs its provider for `ReadTestDiag`, and
+a field when `TestDiag` does not hold the answer.
+
 ## Tests on the compiler
 
 **`cargo-cgp-rustc-testing` gives a test what only the compiler can build,** in one of these forms:
@@ -154,10 +168,11 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
   `cargo-cgp-errors` each run their decisions over such a context.
   `cargo-cgp-providers` runs one of them over every combination of its facts too, and
   `cargo-cgp-walk` runs the walk over small programs that such a context holds. The example in
-  such a crate's README runs as a documentation test. It is the only test of three of them:
+  such a crate's README runs as a documentation test. It is the only test of four of them:
   `cargo-cgp-item-names`, which holds constants alone, `cargo-cgp-claim`, whose `FirstTake` the
-  tests of `cargo-cgp-stage` and `cargo-cgp-leaf-case` run over lists of their own, and
-  `cargo-cgp-facts`, whose questions the tests of the reader crates ask the compiler.
+  tests of `cargo-cgp-stage` and `cargo-cgp-leaf-case` run over lists of their own,
+  `cargo-cgp-facts`, whose questions the tests of the reader crates ask the compiler, and
+  `cargo-cgp-stage-testing`, whose reader is plain on reading.
 - [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
   the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
 - [`crates/cargo-cgp-handshake/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-handshake/tests):
@@ -173,3 +188,5 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`cargo-cgp-rustc-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing):
   `with_source`, `with_tcx`, `with_subject`, `with_resolved_tcx`, `with_expanded_tcx`, `place_of`,
   `last_place_of`, and `definition_of`.
+- [`cargo-cgp-stage-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage-testing):
+  `TestDiag` and `ReadTestDiag`.

@@ -49,6 +49,9 @@ internal libraries. These are the crates and what each one holds:
 - **`cargo-cgp-rustc-testing`, also under `crates/rustc/`:** what the tests of the code that links
   the compiler share, which is not shipped either. It links the compiler too
   ([Tests on the compiler](testing/README.md#tests-on-the-compiler)).
+- **`cargo-cgp-stage-testing`, under `crates/model/`:** the diagnostic over which the tests of the
+  stages run, which is not shipped and needs no compiler
+  ([Tests of the stages](testing/README.md#tests-of-the-stages)).
 
 The line between the crates that link the compiler and the rustc-free ones follows one rule:
 compiler state is read into an owned, `String`-only model at the edge, and the wording, the plan,
