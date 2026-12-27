@@ -199,8 +199,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs):
   `context.greet()` in `fn run<Context>(context: &Context)` without the bound: `[CGP-E129]`.
 - [`hidden/unsatisfied-dependency/generic_fn_impl_trait_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_impl_trait_argument.rs):
-  the same for `context: &impl HasPort`; the help of the `[CGP-E129]` writes a bound that does not
-  parse, `impl HasPort: CanGreet` (`usability`).
+  the same for `context: &impl HasPort`, a parameter without a name; `[CGP-E129]` without a help.
+- [`hidden/unsatisfied-dependency/generic_fn_renamed_consumer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_renamed_consumer.rs):
+  the same in a module that imports the trait under another name; `[CGP-E129]` without a help.
 - [`hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_same_named_consumer.rs):
   the same beside another trait of the consumer's name; `[CGP-E129]` and its help name the bound
   with its module.
@@ -220,6 +221,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   field that the imported trait's method reads.
 - [`hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs):
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
+- [`hidden/unsatisfied-dependency/hand_delegate_of_borrowing_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_of_borrowing_context.rs):
+  such an impl for `View<'a>`: `[CGP-E128]`, whose help writes the context as `View<'_>`.
 - [`hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs):
   such an impl that the program's own macro writes: `[CGP-E128]` without the help to replace it.
 - [`hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs):

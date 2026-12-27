@@ -824,6 +824,11 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_field.rs):
   a provider that requires another context as `for<'a> View<'a>: CanGreet`, where that context
   lacks a field.
+- [`checks/check-trait-failure/resolution/missing_field_of_borrowed_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/missing_field_of_borrowed_type.rs):
+  a context with a lifetime that lacks a field borrowing for it; `[CGP-E110]` without the help to
+  add the field.
+- [`checks/check-trait-failure/resolution/every_lifetime_context_missing_borrowed_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_borrowed_field.rs):
+  the same for a provider that requires its inner provider for every lifetime of that context.
 - [`checks/check-trait-failure/resolution/every_lifetime_context_of_inner_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_of_inner_provider.rs):
   a provider that requires its inner provider as `Inner: for<'a> Greeter<View<'a>>`, where `View`
   lacks a field that the inner provider reads.

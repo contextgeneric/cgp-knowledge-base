@@ -29,7 +29,8 @@ that form in the sentence, with what it normalizes to beside it where the progra
 (`tests/ui/checks/check-trait-failure/types/abstract_type_mismatch_projected.rs`).
 
 [The call-site anchor](../typed-resolution/call-site.md#the-receiver-and-the-candidate-traits) reports an
-unbounded type parameter, `[CGP-E129]`, without a walk.
+unbounded type parameter, `[CGP-E129]`, without a walk. The leaf holds the bound to add only where
+the item can write it, and has no `help` otherwise.
 
 An ordinary bound under `UseDyn<Tag>`'s impl, whose trait has an impl for `AsDyn`, is the field's
 value lacking the trait that `#[derive_dyn]` generates. The hop above the leaf gives the `help` that

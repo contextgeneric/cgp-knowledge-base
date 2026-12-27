@@ -78,13 +78,14 @@ so it keeps rustc's error
 - **The message writes the trait by the module's own name for it,** which a `use … as` or a glob can
   give (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`). The
   tool reads that name from the declarations and the `use` items of the module around the impl. It
-  goes through each module once, so it can miss a name behind two globs. The imports of a function
-  around the definition are not read
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`). In a
-  module without a name for the trait, the bound has the name on the shortest public path, which a
-  re-export can change
+  goes through each module once, so it can miss a name behind two globs. In a module without a name
+  for the trait, the bound has the name on the shortest public path, which a re-export can change
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`). A header that
   names the trait alone then has the name of the declaration.
+- **The help needs the name in scope.** Without a name of the module's, the help stays only where a
+  block around the definition brings the bound's name into scope, as a function does that holds a
+  `#[cgp_fn]`. An import under another name does not
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`).
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
 

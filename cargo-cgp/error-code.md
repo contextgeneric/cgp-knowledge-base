@@ -403,9 +403,10 @@ where a check
   arguments the call uses (`#[uses(CanFormatPair<(u32, u64)>)]`). An argument the tool cannot read
   stays as the trait's parameter, and the `help` adds
   `` , with the type the call uses in place of `<Param>` ``. The trait has the name that the module
-  imports it by, also in the message. An import inside a function is not read. When several traits
-  declare the function, one in scope is named before the others. A last argument that equals its
-  parameter's default is left out. A trait with a lifetime or const parameter gets no `help`.
+  imports it by, also in the message. When several traits declare the function, one in scope is
+  named before the others. A last argument that equals its parameter's default is left out. A trait
+  with a lifetime or const parameter gets no `help`, and neither does one whose name is not in scope
+  at the definition.
 - **Dropped:** a call whose trait the impl declares under its provider trait, one argument short, as
   [`CGP-E037`](#cgp-e037-provider-trait-in-uses) reports on the bound.
 - **Class:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md).
@@ -538,8 +539,12 @@ where a check
   declaration does not satisfy.
 - **Limit:** the report writes a requirement such as `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose
   declaration does not compile. Two required traits of one name are listed without their modules.
-  A lifetime that the provider leaves anonymous, as `'_`, has no name to write. One with the name of
-  a lifetime in the requirement's `for<'a>` is not told apart from it.
+  A lifetime of the provider with the name of one in the requirement's `for<'a>` is not told apart
+  from it.
+- **No `help`:** for a requirement whose declaration would not compile as the report writes it: one
+  for a trait of the `Fn` family, one over a lifetime that the provider leaves anonymous, as `'_`,
+  one whose `for<'a>` repeats a lifetime name of the provider, and two that give one name to two
+  items. The other requirements of the report then get none either.
 - **Dropped:** each later `E0277` in the same impl that the declaration satisfies too, also one in a
   method's body, or on a supertrait of `<Trait>`. A requirement over every lifetime stands for the
   errors on any one of them, as `CanBorrow<'static>`. Two providers that one macro writes count as
@@ -932,7 +937,9 @@ where a check
   `Debug`, as `?<field>`, or through `Display`, as `%<field>`. It names each form only when the type
   implements that trait, and a type that implements neither gets no help. For an abstract type, the
   help bounds the type in `#[uses(…)]` by `LogValue`, with its `use`, or by `core::fmt::Debug` with
-  `?<field>`. For a type parameter, it gives the same two bounds on the parameter.
+  `?<field>`. For a type parameter, it gives the same two bounds on the parameter. A form that would
+  not compile gets no help: `?<field>` where the value is not a variable named `<field>`, a bound on
+  an `impl Trait`, and one on the associated type of a parameter.
 - **Class:** none yet; the fixtures sit under `uncataloged/log-fields/`.
 
 ## Dependency-tree entry codes (`CGP-E1xx`)
@@ -980,7 +987,8 @@ These codes are the root causes:
 - **`CGP-E110`: missing field.** `` missing field `<f>` on `<T>` ``. **Helps:** a near miss first,
   `` a similar field exists on `<T>`: `<g>` ``; a tuple position written as a string tag,
   `` a field of the tuple struct `<T>` is keyed by `Index<0>`, not by `Symbol!("0")` ``; and, when the
-  struct derives `HasField` for its other fields, `` add the field `<f>: <type>` to `<T>` ``. The same
+  struct derives `HasField` for its other fields, `` add the field `<f>: <type>` to `<T>` ``. A type
+  that borrows, whose lifetime the struct would have to name, takes that last help away. The same
   leaf states a field a builder operation names that its struct lacks (a `build_from` source's field),
   which gets the near miss alone, since adding it can leave another field the merge never sets.
 - **`CGP-E111`: unimplemented accessor.** `` `HasField` not derived for field `<f>` of `<T>` ``, or
@@ -1113,7 +1121,8 @@ These codes are the root causes:
 - **`CGP-E129`: unbounded type parameter.** `` the type parameter `<T>` of `<f>` is not bounded by `<Trait>` ``:
   a consumer method called on a value of a type parameter without the bound. A parameter of an impl,
   which has no name, keeps rustc's error, whose own help writes the bound. rustc's advice to use
-  associated-function syntax is dropped. **Help:** `` add the bound `<T>: <Trait>` to `<f>` ``.
+  associated-function syntax is dropped. **Help:** `` add the bound `<T>: <Trait>` to `<f>` ``. It
+  is left out when `<T>` is an `impl Trait`, or when the name `<Trait>` is not in scope at `<f>`.
 - **`CGP-E130`: dispatched payload without its trait.**
   `` the payload `<P>` of the variant `<V>` does not implement `<Trait>` ``, or
   `` the fieldless variant `<V>` has no payload that implements `<Trait>` ``: a

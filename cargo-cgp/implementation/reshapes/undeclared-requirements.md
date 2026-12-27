@@ -120,18 +120,18 @@ out the lifetime of a reference and of a trait object, and it writes a bound wit
 `#[uses(TagFor<&K>)]` and `#[uses(CanBorrow<'b>)]` do not compile, so the reader adds each lifetime
 that has a name
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_reference_lifetimes.rs`,
-`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`). Some
-flaws in the text are known. A lifetime that the provider leaves anonymous, as in `Keeper<'_, K>`,
-has no name to write
+`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_every_lifetime_shapes.rs`).
+
+**A requirement that no attribute can hold takes the help away,** also for the requirements beside
+it. A lifetime that the provider leaves anonymous, as in `Keeper<'_, K>`, has no name to write
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`). A
-lifetime of the provider can have the name of one in the requirement's `for<'b>`, and the text then
-writes both as `'b`
+`for<'b>` cannot repeat a lifetime name of the provider
 (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs`). A
-requirement for a callable context has the compiler's form,
-`Fn<(&u8,)>`, which `#[uses]` does not take
-(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`). Two traits of
-one name are both listed, without the modules that tell them apart
-(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
+requirement for a callable context has the compiler's form, `Fn<(&u8,)>`, which `#[uses]` does not
+take (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`). When one
+name stands for two items among the requirements, nothing in the text tells them apart
+(`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`). The reader
+answers the first three for each requirement. The names are compared over all that the report lists.
 
 **The two abstract-type paths meet.** A bare `Error` in a provider of a component that imports it is
 an `E0425` from name resolution, before anything can say which trait declares it. The emitter

@@ -101,6 +101,12 @@ These points need care:
   parameter, whose trait the `#[uses]` bound names, or a concrete type, whose `Debug` and `Display`
   the solver confirms. A projection on another type and a hidden type have no form, and keep rustc's
   error (`tests/ui/uncataloged/log-fields/log_field_types.rs`).
+- **The help is left out where a part of it does not compile.** An `impl Trait` has no name to bound
+  it by, and `#[uses]` reaches the types of the context alone, so neither the first nor the
+  associated type of another parameter has a help
+  (`tests/ui/uncataloged/log-fields/log_field_types.rs`). A shorthand such as `?user` records the
+  variable `user`. A value that is no variable of its key's name therefore has none
+  (`tests/ui/uncataloged/log-fields/log_field_values.rs`).
 - **One error stands for every field of its type.** rustc reports each type that fails once at the
   call's one caret. The decision compares the type in the message with the text of each field's
   type, lifetimes left out, and the report names all fields of the type

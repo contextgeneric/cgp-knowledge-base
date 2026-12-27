@@ -128,7 +128,12 @@ unset (`tests/ui/data/extensible-data/builder_step_reads_field_not_in_target.rs`
 
 The field's type comes from the `Value = T` constraint beside the requirement, and is named only
 when every route to the field agrees
-(`tests/ui/checks/check-trait-failure/fields/same_named_getters_two_types.rs`).
+(`tests/ui/checks/check-trait-failure/fields/same_named_getters_two_types.rs`). The tool erases the
+lifetimes of that type. A type that borrows then reads as `&str`, which a struct cannot declare, so
+the struct gets no `help` to add fields, also none for its other missing ones
+(`tests/ui/checks/check-trait-failure/resolution/missing_field_of_borrowed_type.rs`,
+`tests/ui/checks/check-trait-failure/resolution/every_lifetime_context_missing_borrowed_field.rs`).
+The lifetime of a trait object has a default, and does not count.
 
 A field read by value whose type is not `Copy` (`CGP-E131`) gets one `help`. It borrows the field as
 `name: &str` for a `String`, `nick: Option<&str>` for an `Option<String>`, and `&T` otherwise. It

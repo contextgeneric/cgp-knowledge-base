@@ -197,7 +197,9 @@ types, and an extractor's state names the variants to handle. An ordinary bound,
 
 **A cause that shares a `help` names the group itself.** It gives the group's kind and owner, the
 item it adds, and the function that words the whole group. `merge_helps` then joins equal groups and
-lists no kinds of its own. A headline that states several causes together works the same way. A
+lists no kinds of its own. A cause can also say that its part of a group cannot be written, and the
+group then has no `help`, since one with the other parts alone would pass for the whole fix. A
+headline that states several causes together works the same way. A
 cause's `help` and its headline can still group differently: a missing field always shares its
 headline, but shares a `help` only when adding the field is confirmed to fix the cause.
 

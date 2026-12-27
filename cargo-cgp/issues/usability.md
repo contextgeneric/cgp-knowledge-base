@@ -323,10 +323,6 @@ reading of the compiler's state the tool does not have:
   `#[uses(CanGreet)]`. In a provider, a call as `<Self as CanShow<u8>>::show(…)` is marked on the
   attribute instead of the code
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_its_own_path.rs`).
-- **A bound that an `impl Trait` argument lacks:** for `context: &impl HasPort`, the help of the
-  `[CGP-E129]` asks for the bound `impl HasPort: CanGreet`, which a signature cannot write. The fix
-  is `impl HasPort + CanGreet`
-  (`tests/ui/hidden/unsatisfied-dependency/generic_fn_impl_trait_argument.rs`).
 - **A component's method called on another parameter than the context:** `guest.greet()` in a
   provider or a `#[cgp_fn]` whose `Guest` lacks the bound keeps rustc's `E0599`. Its last suggestion
   writes `Guest: CanGreet`, and the one before it, `Guest::greet()`, does not fix the call
@@ -343,12 +339,10 @@ reading of the compiler's state the tool does not have:
   inner provider when a `#[cgp_fn]` calls through its own parameter, or when the provider's own type
   names the component's parameter, as `ShowAs<Value>`. When several traits declare the function and
   the module has none of them in scope, the first consumer trait is named, and nothing says that
-  another one fits too. In a definition inside a function that imports the trait under another name,
-  the help writes the declared name, which is not in scope
+  another one fits too
   (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`,
-  `tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`).
+  `tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`).
 - **A mistake in a provider that names its own context:** in `impl<Context> Greeter for Context`, an
   undeclared requirement keeps rustc's `E0277`, whose suggestion writes a `HasField` bound out, and
   an unimported `Self::Error` keeps its `E0220`
@@ -383,15 +377,12 @@ reading of the compiler's state the tool does not have:
   between threads safely". The output never names `#[uses(Send)]`. Beside another requirement, a
   `[CGP-E036]` lists the trait, and the error stays
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_standard_traits.rs`).
-- **A requirement that the report writes wrongly:** a `[CGP-E036]` writes the requirement
-  `Fn(&u8) -> u8` as `Fn<(&u8,)>`, whose declaration in `#[uses]` does not compile. For two traits
-  of one name, it lists the name twice, and nothing tells the two modules apart. The same holds for
-  two types of one name in the arguments of a trait. For a provider that leaves a lifetime
-  anonymous, as `Keeper<'_, K>`, the help writes `TagFor<&K>`, and does not ask for a name. For one
-  that calls its own lifetime `'b`, beside a requirement `for<'b>`, the help writes both as `'b`,
-  which does not compile
-  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_anonymous_lifetime.rs`,
-  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs`,
+- **A requirement that the report writes unclearly:** a `[CGP-E036]` writes the requirement
+  `Fn(&u8) -> u8` as `Fn<(&u8,)>`. For two traits of one name, it lists the name twice, and nothing
+  tells the two modules apart. The same holds for two types of one name in the arguments of a trait.
+  For a provider that calls its own lifetime `'b`, beside a requirement `for<'b>`, it writes both as
+  `'b`. None of these has a help, since a declaration in that form does not compile
+  (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_under_shared_lifetime_name.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_callable.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
 - **Mismatches that follow from a missing import:** an `async` method or an associated type over
@@ -507,13 +498,10 @@ reading of the compiler's state the tool does not have:
   `tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`,
   `tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
-- **A `[CGP-E083]` whose help is not the fix:** the shorthand `?who` is written over the field's
-  key, and does not compile when the variable has another name. For an associated type of a
-  parameter or an `impl Trait`, the help writes a bound that does not compile the function. For a
-  type of a module that holds an abstract type, the help bounds the whole type, although a bound of
-  the abstract one by `Debug` is enough for `?price`. A `Vec<T>` gets no help although `T` is
-  bounded by `Debug` (`tests/ui/uncataloged/log-fields/log_field_values.rs`,
-  `tests/ui/uncataloged/log-fields/log_field_types.rs`,
+- **A `[CGP-E083]` whose help is missing or wider than the fix:** for a type of a module that holds
+  an abstract type, the help bounds the whole type, although a bound of the abstract one by `Debug`
+  is enough for `?price`. A `Vec<T>` gets no help although `T` is bounded by `Debug`
+  (`tests/ui/uncataloged/log-fields/log_field_types.rs`,
   `tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`).
 - **A `UseDyn` field of the provider trait:** `Arc<dyn Greeter<App>>` keeps rustc's two `E0038`s
   before the tool's error for the `UseDyn` bound. Each `E0038` suggests a `&self` argument that does
