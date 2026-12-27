@@ -143,11 +143,11 @@ These points need care:
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_struct_with_lifetime.rs`). The
   same stage takes the errors of the analysis. It reads the key of the marker impl at the place of
   the provider's impl, and claims an error only when that key has the derived name and is not the
-  component's. It remembers the impl of each header that it reported, and drops the second error. It
-  runs before the stage of [`CGP-E039`](trait-misuse.md), which would take the `E0277` for a
-  provider without its macro
+  component's. It remembers the impl of each header that it reported, and drops the second error
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`).
+  `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`). It runs before
+  the stage of [`CGP-E039`](trait-misuse.md). For a `#[cgp_provider]` impl, whose header the program
+  writes, that stage would take the `E0277` for a provider without its macro.
 - **The key goes by its path when that struct has the key's name,** since the header would else name
   one component as the wrong one and as the right one. A key that nothing imports has the path of
   its definition, as the compiler prints it. No attribute can name that key, so the report has no

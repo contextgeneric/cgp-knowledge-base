@@ -16,9 +16,9 @@ read off each diagnostic's primary span:
 - **Then the code, the message, and the macro calls,** for reports at one span, and then every other
   part the diagnostic prints: its labels, notes, suggestions, arguments, level, and message styles,
   each span read within its file
-  ([`cargo-cgp-emitter/src/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order.rs)
-  lists them). Two reports at one span with one code and message, such as two `E0207`s of which only
-  one carries the macro's span label, then still have one order.
+  ([`cargo-cgp-emitter/src/order_detail.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order_detail.rs)
+  has a function for each). Two reports at one span with one code and message, such as two `E0207`s
+  of which only one carries the macro's span label, then still have one order.
 - **No span last:** a diagnostic without a span comes after those with one. Within a batch of the
   queue, rustc's threads produce such diagnostics in any order, so they are ordered by their code,
   message, and the rest of their content. The flush keeps the order they reached its buffer in, so
@@ -56,13 +56,14 @@ does.
   the canonical order's key, read within a span's file, the macro calls and the detail that break a
   tie, in every arrival order, the comparison, exhaustively over small spans, the diagnostics
   without a span ordered by content in a batch and kept in their order at the flush, and the check
-  entries moved ahead of the rest.
+  entries moved ahead of the rest. One test compares the fields of rustc's `DiagInner` with a list,
+  so a field that a new nightly adds fails it until the key reads the field or the list names it.
 
 ## Source
 
 - [`cargo-cgp-order`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order):
   the key, and the check entries moved ahead.
-- [`cargo-cgp-emitter/src/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order.rs):
-  the key read off a diagnostic.
+- [`cargo-cgp-emitter/src/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order.rs)
+  and `order_detail.rs` beside it: the key read off a diagnostic, and what breaks its last tie.
 - [`cargo-cgp-emitter-context/src/check_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/check_entry.rs):
   which diagnostics sit at a check entry.

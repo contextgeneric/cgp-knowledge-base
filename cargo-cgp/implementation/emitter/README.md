@@ -50,7 +50,8 @@ The rest of its work has a document for each subject:
   pass over the buffer. Others hold which spans the core records for the `?` cascade, which headline
   for a declined failure, and how a finished diagnostic is held until the flush.
 - [`cargo-cgp-emitter-context/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter-context/tests):
-  the order of the text passes, and the names that the post-processing asks for.
+  the order of the text passes, the names that the post-processing asks for, and the stages that
+  have to come before another one.
 - [`cargo-cgp-rustc-diag/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-diag/tests):
   what `apply_reshape` writes under each span policy, the suggestions that an edit keeps, and the
   edits of a diagnostic's messages and span labels.
@@ -63,8 +64,9 @@ The rest of its work has a document for each subject:
   `deferring_emitter.rs` for the emitter that the session holds, `transform.rs` and
   `flush_diagnostics.rs` for the orchestration, `emitter_core.rs` for the shared state,
   `edit_buffer.rs` for a stage's edits of the buffer, `deferred.rs` for the queue of the analysis's
-  diagnostics, `order.rs` for the canonical order, `containment.rs`, `fallback.rs`, `output.rs`, and
-  `registry.rs` for panics, and `placement.rs` for how each diagnostic is held.
+  diagnostics, `order.rs` and `order_detail.rs` for the canonical order, `containment.rs`,
+  `fallback.rs`, `output.rs`, and `registry.rs` for panics, and `placement.rs` for how each
+  diagnostic is held.
 - [`cargo-cgp-buffer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-buffer):
   the diagnostics held until the flush.
 - [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):

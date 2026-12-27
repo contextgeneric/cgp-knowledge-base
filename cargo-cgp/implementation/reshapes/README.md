@@ -97,6 +97,24 @@ The first stage only records the span of a variant that a derive rejected, for
    without its context](module-types.md), then a
    [`?`-operator cascade](../emitter/dropped-suggestions.md#question-mark-cascades).
 
+**Only some places in the list matter.** These stages have to come before another one, since both
+claim one diagnostic. The list has a comment on each:
+
+- **A misused `#[cgp_impl]` comes before the reports on what stands in the impl.** An error in an
+  impl whose header names the wrong trait follows from the header. The stages of a generic
+  `#[default_impl]`, of a wrapped foreign error, and of a module type that is not open would report
+  it on its own.
+- **A header that derives another struct comes before a missing macro.** Both leave a provider
+  without its marker impl. The second stage passes over the headers that `#[cgp_impl]` writes, so
+  the two meet on a header under [`#[cgp_provider]`](wiring-names.md).
+- **An undeclared trait comes before an unimported inner provider.** One macro of the program can
+  write a call on the context and one on an inner provider at one place. Only the first stage reads
+  which type the error is on.
+
+No other two stages are known to claim one diagnostic, so a new stage can go anywhere, unless it
+takes an error that a present one takes too. It then needs a comment in the list and a test in
+[`stage_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/tests/emitter_context/stage_order.rs).
+
 A diagnostic that no stage claims goes to the [typed resolver](../typed-resolution/overview.md). A
 resolution that only restates [a rejected derive](rejected-derives.md) is dropped. When the resolver
 declines, a check that only restates
@@ -128,6 +146,8 @@ of them.
   its domain.
 - [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
   that every class has a plan without its `help`s, and a provider of `help`s (`classes.rs`).
+- [`cargo-cgp-emitter-context/tests/emitter_context/stage_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/tests/emitter_context/stage_order.rs):
+  each pair of stages that claim one diagnostic, run alone and then in the whole list.
 
 ## Source
 
