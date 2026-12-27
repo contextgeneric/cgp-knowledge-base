@@ -148,11 +148,6 @@ These errors keep the compiler's output because nothing in the tool starts from 
   tuple of an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), and a
   trait that is not a consumer trait as a key, or any trait in another place, whose `E0782` suggests
   `dyn` (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
-- **A private key with a namesake in the program:** a dependency exports `Sealer` and keeps
-  `SealerComponent` private, and the program has a type of that name. The macro takes that type for
-  the key, so the `[CGP-E070]` names `SealerComponent` as the wrong component and as the right one,
-  and its `help` changes nothing
-  (`tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`).
 - **A call beside a key that does not resolve:** the key can stand for any key, so the compiler does
   not settle a look-up in that table. For a component with an entry, the tool keeps rustc's `E0599`,
   which asks for `IsProviderFor` on the context, and a missing field shows once the key is right

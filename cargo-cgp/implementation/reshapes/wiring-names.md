@@ -64,10 +64,12 @@ These points need care:
   library hides one of the same name. The tool therefore asks that the crate exports the provider
   trait or the consumer trait, which the `help` then names
   (`tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`). A header names
-  its trait, and so its component, for certain. It is private whatever name the header derives,
-  since an attribute that names the key would not resolve either
+  its trait, and so its component, for certain. It is private whatever name the header derives, and
+  whatever struct of the program has that name, since an attribute that names the key would not
+  resolve either
   (`tests/ui/wiring/unresolved-wiring-name/component_key_private.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`).
+  `tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics
   to take it.

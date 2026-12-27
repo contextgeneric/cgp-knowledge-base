@@ -82,9 +82,10 @@ does not cover is kept, labelled, so no location is lost. A crate without CGP ke
 (`tests/ui/pass-through/repeated_bound_without_cgp.rs`).
 
 **An error that the tool worded is a repeat only with the same notes and helps.** The headline of a
-class can leave out what differs. Two calls on one line that need `CanPair<u8>` and `CanPair<bool>`
-share the headline of `[CGP-E030]`, and only their helps name the arguments, so both are kept
-(`tests/ui/lowering/undeclared-dependency/undeclared_calls_with_other_arguments_on_one_line.rs`).
+class can leave out what differs. Two calls of an inner provider on one line that need `Pairer<u8>`
+and `Pairer<bool>` share the headline of `[CGP-E031]`, and only their helps name the arguments, so
+both are kept
+(`tests/ui/lowering/undeclared-dependency/missing_use_provider_with_other_arguments_on_one_line.rs`).
 
 ## Tests
 

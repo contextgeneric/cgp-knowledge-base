@@ -383,7 +383,9 @@ where a check
 
 ### `CGP-E030`: trait used but not declared
 
-- **Message:** `` [CGP-E030] the trait `<Trait>` is used but not declared as a dependency ``.
+- **Message:** `` [CGP-E030] the trait `<Trait><Args>` is used but not declared as a dependency ``,
+  with the arguments when the tool can read each one, as in the `help`. Otherwise it names the trait
+  alone.
 - **Means:** a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` body calls a consumer or blanket trait
   on the context, through `self` or `Self`, without declaring it. The call can be on a clone of the
   context, or on a pointer to it, such as an `Arc<Self>`. A function that the body passes on
@@ -627,9 +629,11 @@ where a check
 - **From:** an `E0425` from name resolution on a key, or on a whole segment of an `@`-path in a key or
   value, when exactly one marker of that name exists among the traits the crate can see; two of one name
   decline. At a header, an `E0425` on the trait's name, the span the macro gives the key, whose header
-  resolves to a provider trait whose component has that name, or a private one of any name. The
-  component is read from the trait by
-  `DefId`, so two components whose provider traits share a name stay distinct. A repeat at one span
+  resolves to a provider trait whose component has that name, or a private one of any name. A struct
+  of the program can have the name that the header derives. For a private component, the errors of
+  [`CGP-E070`](#cgp-e070-derived-component-names-no-component) then get this code. The component is
+  read from the trait by `DefId`, so two components whose provider traits share a name stay
+  distinct. A repeat at one span
   prints once, and rustc's suggestions are dropped. So is the `E0275` at each call of the
   component on the context whose key it is, unless another entry wires the component there.
 - **Fix (a suggestion):** `import the component`, inserting `use <path>;` as a line where rustc
@@ -755,7 +759,8 @@ where a check
   comes from the `E0277` on the provider, whose `IsProviderFor` impl is for that struct. A struct
   that takes parameters gives the `E0107` too, and the second of the two errors is dropped. So is
   the check of a context that wires the provider, when nothing else keeps it from passing. A key of
-  the same name as the struct is written by its path in the message and the fix.
+  the same name as the struct is written by its path in the message and the fix. A key that its
+  crate does not export is a [`CGP-E041`](#cgp-e041-component-not-in-scope) instead.
 - **Fix (a suggestion):** `name the component in the attribute`, which binds the component
   explicitly in the header's own attribute: `: <Component>` after the provider of
   `#[cgp_impl(...)]`, as `#[cgp_impl(new UnitArea: AreaComponent)]`, or `(<Component>)` after a

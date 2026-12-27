@@ -70,15 +70,21 @@ so it keeps rustc's error
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_default_parameter.rs`). A call by a
   path, as `Self::format(self, 1)`, writes the receiver among its arguments, and a method call does
   not (`tests/ui/lowering/undeclared-dependency/undeclared_trait_called_by_path.rs`).
+- **The header names the bound that the help writes,** when the call fixes every argument. Two calls
+  that need one trait with other arguments then have other headers
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_with_other_arguments_on_one_line.rs`).
+  Where a parameter stays for the reader to replace, or no help is written, the header names the
+  trait alone.
 - **The message writes the trait by the module's own name for it,** which a `use … as` or a glob can
   give (`tests/ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`). The
   tool reads that name from the declarations and the `use` items of the module around the impl. It
   goes through each module once, so it can miss a name behind two globs. The imports of a function
   around the definition are not read
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`). A module
-  without a name for the trait gets that of the declaration in the header. The help then has the
-  name on the shortest public path, which a re-export can change
-  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`).
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`). In a
+  module without a name for the trait, the bound has the name on the shortest public path, which a
+  re-export can change
+  (`tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`). A header that
+  names the trait alone then has the name of the declaration.
 - **A trailing `[T]: Sized` cascade is left,** for the reason
   [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
 

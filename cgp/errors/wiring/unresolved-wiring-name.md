@@ -260,7 +260,8 @@ a header is a landmark too, though its message names nothing.
   that defines its component, or re-exporting the component. A dependency can also export a trait of
   a component without its key. The code then reads
   ``the component `SealerComponent` is private in `library` ``, for a header, a key, and a segment
-  of an `@`-path, with a `help` that asks that crate to export the key.
+  of an `@`-path, with a `help` that asks that crate to export the key. A header reads so also when
+  a type of the program has the name that it derives.
 - **`[CGP-E070]`** for a provider header that derives another component's name:
   ``the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
   and `help: name the component in the attribute`, a fix that writes
@@ -541,7 +542,7 @@ These fixtures pin the class, one group per shape:
   component whose consumer trait alone is public.
 - [`wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs):
   a component whose key the dependency keeps private, beside a type of the program with the key's
-  name; the `[CGP-E070]` names that one name twice (`usability`).
+  name; the `[CGP-E041]` replaces `rustc`'s `E0277` on the provider.
 - [`wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs):
   an undeclared key and path segment with the name of a component that a dependency hides whole; the
   `E0425` and the `[CGP-E044]` stay, and neither names the dependency (`usability`).

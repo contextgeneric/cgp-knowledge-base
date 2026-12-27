@@ -208,11 +208,11 @@ the declaration to write in a `help`, and keeps `rustc`'s own code. The codes ar
 [cargo-cgp-codes.md](../error_codes/cargo-cgp-codes.md)):
 
 - **`[CGP-E030]`** for an undeclared trait, with the trait written with the arguments the call uses:
-  ``the trait `CanFormatPair` is used but not declared as a dependency``, and
+  ``the trait `CanFormatPair<(u32, u64)>` is used but not declared as a dependency``, and
   ``help: declare it as a dependency with `#[uses(CanFormatPair<(u32, u64)>)]` ``. The arguments
   are read from the written argument types or the declared types of the parameters passed. An
   argument it cannot read stays as the trait's own parameter, and the help says to replace it:
-  "with the type the call uses in place of `SourceError`".
+  "with the type the call uses in place of `SourceError`". The headline then names the trait alone.
   Each of these messages writes a trait by the name that the module imports it by.
 - **`[CGP-E031]`** for an unimported inner provider, with a generic component's parameters written
   from the call (`AreaCalculator<Shape>`):
@@ -381,7 +381,8 @@ These fixtures pin the class, one group per shape:
   a call on the context through the guard of a `RefCell`, which keeps `rustc`'s `E0599`
   (`usability`).
 - [`lowering/undeclared-dependency/undeclared_calls_with_other_arguments_on_one_line.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_with_other_arguments_on_one_line.rs):
-  two calls on one line that need the trait with different arguments; a `[CGP-E030]` for each.
+  two calls on one line that need the trait with different arguments; a `[CGP-E030]` for each, whose
+  headline names its arguments.
 - [`lowering/undeclared-dependency/undeclared_uses_trait_captured_receiver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_captured_receiver.rs):
   `self` behind `&mut`, captured by a closure and called as an argument; `[CGP-E030]`.
 - [`lowering/undeclared-dependency/undeclared_uses_trait_in_cgp_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_uses_trait_in_cgp_module.rs):
@@ -408,8 +409,8 @@ These fixtures pin the class, one group per shape:
   a `#[cgp_fn]` inside a function that imports the trait under another name; the `[CGP-E030]` writes
   the declared name, which is not in scope there (`usability`).
 - [`lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs):
-  a trait that another crate makes public under a new name alone; the `[CGP-E030]` has that name
-  where the module imports it, and otherwise in the help alone.
+  a trait that another crate makes public under a new name alone; the `[CGP-E030]` has that name,
+  also where the module does not import the trait.
 - [`lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs):
   a trait that another crate makes public under two names, of which the help writes the one that the
   program imports.
@@ -512,6 +513,9 @@ These fixtures pin the class, one group per shape:
   replace; and
   [`missing_use_provider_lifetime_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_lifetime_component.rs),
   a component with a lifetime parameter, whose `[CGP-E031]` has no help.
+- [`lowering/undeclared-dependency/missing_use_provider_with_other_arguments_on_one_line.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_with_other_arguments_on_one_line.rs):
+  two calls of an inner provider on one line, with different arguments; a `[CGP-E031]` for each,
+  which only the helps tell apart.
 - [`lowering/undeclared-dependency/missing_use_provider_shared_method_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/missing_use_provider_shared_method_name.rs):
   two provider traits declaring `area`; the impl's own trait is named, and with neither the impl's
   own, rustc's `E0599` stays.
