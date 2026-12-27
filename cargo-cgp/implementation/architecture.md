@@ -443,10 +443,11 @@ the program's registrations from its own crate. A reader that other code calls a
 over the compiler's types, which its provider calls. `cargo-cgp-facts` also has components that no
 decision asks, for readers that the code of several domains calls.
 
-**One path can wire a whole domain.** The questions about [getters](reshapes/getters.md) have the
-prefix `@cargo_cgp.getters` in `DefaultNamespace`, which `RustcCx` joins, and the abstract types of
-the compiler's values have `@cargo_cgp.facts.types`. The crate of a domain's readers exports them as
-one provider, such as `GetterReaders`, and the context has one entry for the path:
+**One path wires a whole domain.** Where one crate of readers answers every question that a domain's
+crate defines, these questions share a prefix in `DefaultNamespace`, which `RustcCx` joins. The
+prefix has the domain's name, such as `@cargo_cgp.getters` for `cargo-cgp-getters`. The crate of the
+readers exports them as one provider, such as `GetterReaders`, and the context has one entry for the
+path. The abstract types of the compiler's values have the path `@cargo_cgp.facts.types`:
 
 ```rust
 delegate_components! {
@@ -455,7 +456,7 @@ delegate_components! {
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         @cargo_cgp.getters: GetterReaders,
-        // ... the entries of the other questions
+        // ... a path for each other domain, and the entries of the other questions
     }
 }
 ```
@@ -464,6 +465,12 @@ A new question about getters needs its prefix, an entry in `GetterReaders`, and 
 `check_components!` of `RustcCx`. Without the entry, that check fails with an error that names the
 component and `GetterReaders`. A context that joins the namespace cannot wire a component with a
 prefix by its bare name, since the two entries conflict (`E0119`).
+
+The other questions have an entry each. Among them are those of `cargo-cgp-facts`, apart from the
+types, those of the walk, and those of the domains whose answers come from several crates, such as
+`cargo-cgp-providers`. The domains with a single question, such as `cargo-cgp-partial`, have no path
+either. `CanReadCheckMacro` of `cargo-cgp-check-tables` has none because a stage asks it of its own
+context.
 
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. The own name leaves the path

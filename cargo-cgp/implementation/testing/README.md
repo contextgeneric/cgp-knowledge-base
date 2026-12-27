@@ -80,7 +80,11 @@ panic.
 entry `@cargo_cgp.facts.types: RustcFactTypes<'tcx>`, as [the compiler's
 context](../architecture.md#the-compilers-context) does. A context that needs one or two types may
 wire them directly instead. A test without the compiler can wire the same path to
-`UseType<&'static str>`, where one plain type stands for them all.
+`UseType<&'static str>`, where one plain type stands for them all. Where the types differ, it wires
+each one below the path, as `@cargo_cgp.facts.types.TyTypeProviderComponent: UseType<TestTy>`.
+
+**One entry can answer a whole domain,** such as `@cargo_cgp.getters: AnswerFromProgram` in a test
+over plain values, or `@cargo_cgp.getters: GetterReaders` in a test of the readers.
 
 **The compilations use the next-generation trait solver,** as [the driver sets it for a
 check](../driver/flags.md#choosing-the-trait-solver), so a test states the answers that the tool
