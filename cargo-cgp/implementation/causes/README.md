@@ -57,12 +57,13 @@ questions that concern one kind of cause alone. These are the questions:
 | `CanRecognizeUnimplementedProvider` | whether the cause is that a given type is no provider |
 | `CanRecognizeDataState` | whether the cause is a state of extensible data |
 
-`SharedWordings` wires the providers, and the emitter's contexts and the resolver's each delegate to
-it the components they ask. Where a question does not concern a cause, the table names a shared
-provider, such as `LeaveUnchanged`, `AnswerNo`, `NoHelp`, or `NeverGrouped`. Beside its struct and
-its variants, a new cause therefore needs a line in that table for each component but the three
-that the next paragraph names. Without one, the `check_components!` of a context that asks the
-question fails with an error that names the struct.
+`SharedWordings` wires the providers. The resolver's context reaches it by [the
+path](../architecture.md#the-compilers-context) `@cargo_cgp.wording`, and the emitter's contexts,
+which join a namespace of their own, delegate to it the components they ask. Where a question does
+not concern a cause, the table names a shared provider, such as `LeaveUnchanged`, `AnswerNo`,
+`NoHelp`, or `NeverGrouped`. Beside its struct and its variants, a new cause therefore needs a line
+in that table for each component but the three that the next paragraph names. Without one, the
+`check_components!` of a context that asks the question fails with an error that names the struct.
 
 **Three questions concern one kind of cause alone:** `CanOmitStep`, `CanNameFieldlessVariant`, and
 `CanRecognizeUnimplementedProvider`. A provider for the whole `Leaf`, in `one_cause.rs` of

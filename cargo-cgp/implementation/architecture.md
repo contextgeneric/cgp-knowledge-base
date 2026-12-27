@@ -472,6 +472,12 @@ types, those of the walk, and those of the domains whose answers come from sever
 either. `CanReadCheckMacro` of `cargo-cgp-check-tables` has none because a stage asks it of its own
 context.
 
+**The questions about causes and classes have the path `@cargo_cgp.wording`,** which `RustcCx` wires
+to `SharedWordings`. That table has an entry for each question about each cause or class. A missing
+one gives an error that names the question with the struct, such as
+`@CauseReconcilerComponent.Bound`, and the table. The emitter's contexts join the namespace
+`CgpEmitterWiring` alone, which binds the questions that they ask to `SharedWordings` instead.
+
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. The own name leaves the path
 out, and for a type of another crate it is the public name that a re-export can give. Two more print
