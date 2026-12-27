@@ -543,6 +543,9 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs):
   a component whose key the dependency keeps private, beside a type of the program with the key's
   name; the `[CGP-E041]` replaces `rustc`'s `E0277` on the provider.
+- [`wiring/unresolved-wiring-name/component_key_of_indirect_dependency.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_of_indirect_dependency.rs):
+  the same for a key that is public in a crate that the program does not depend on; the
+  `[CGP-E070]` gives the key by the path of its definition, without a `help`.
 - [`wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs):
   an undeclared key and path segment with the name of a component that a dependency hides whole; the
   `E0425` and the `[CGP-E044]` stay, and neither names the dependency (`usability`).

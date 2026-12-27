@@ -148,6 +148,11 @@ These points need care:
   provider without its macro
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`,
   `tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`).
+- **The key goes by its path when that struct has the key's name,** since the header would else name
+  one component as the wrong one and as the right one. A key that nothing imports has the path of
+  its definition, as the compiler prints it. No attribute can name that key, so the report has no
+  fix
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_of_indirect_dependency.rs`).
 - **A check behind such a header fails for the same reason,** since the provider lacks the marker
   impl for the real key. The `E0277` on the provider names that impl. The stage records it in the
   collect pass, beside [the impls that a missing macro leaves out](trait-misuse.md), and a check that

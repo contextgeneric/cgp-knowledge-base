@@ -759,8 +759,10 @@ where a check
   comes from the `E0277` on the provider, whose `IsProviderFor` impl is for that struct. A struct
   that takes parameters gives the `E0107` too, and the second of the two errors is dropped. So is
   the check of a context that wires the provider, when nothing else keeps it from passing. A key of
-  the same name as the struct is written by its path in the message and the fix. A key that its
-  crate does not export is a [`CGP-E041`](#cgp-e041-component-not-in-scope) instead.
+  the same name as the struct is written by its path in the message and the fix. Where the program
+  does not depend on the crate that exports the key, that is the path of its definition, and there
+  is no fix. A key that its crate does not export is a
+  [`CGP-E041`](#cgp-e041-component-not-in-scope) instead.
 - **Fix (a suggestion):** `name the component in the attribute`, which binds the component
   explicitly in the header's own attribute: `: <Component>` after the provider of
   `#[cgp_impl(...)]`, as `#[cgp_impl(new UnitArea: AreaComponent)]`, or `(<Component>)` after a
