@@ -7,27 +7,21 @@ that no downstream processing could recover it. The test is *sufficiency*, not r
 
 ## Open cases
 
-These fixtures have `hidden` quality, because the output lacks their cause. These keep rustc's
-error:
+These fixtures have `hidden` quality, because the output lacks their cause. Two keep rustc's "no
+method named `greet`" `E0599`, which
+[one anchor](../implementation/typed-resolution/call-site.md#methods-that-the-compiler-does-not-find)
+reads by the type of the receiver alone:
 
-- **A `#[cgp_fn]` trait required by a struct's bound:** building `Holder(app)` for a
-  `Holder<T: GetName>`, or one whose `where` clause bounds `T`, keeps rustc's `E0277`. That error
-  says that `App` does not implement `GetName`, and it never names the missing `name` field
-  (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs`,
-  `tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_where_bound.rs`).
-- **A `#[cgp_fn]` method on a tuple struct that lacks the named field:**
-  `Person(String::new()).greet()` keeps rustc's "no method named `greet`" `E0599`, which names
-  neither the field nor the trait's bound
-  (`tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs`).
-- **A consumer method called where the provider trait is not in scope:** a module that imports
-  `CanGreet` and not `Greeter` gets rustc's "no method named `greet`" `E0599`, which no anchor for a
-  consumer call reads. The error names the unmet `IsProviderFor` bound and not the missing field. A
-  check of the wiring names the field
-  (`tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`). The same
-  holds for a component that is not wired
-  (`tests/ui/hidden/unsatisfied-dependency/unwired_consumer_call_provider_trait_not_in_scope.rs`), and
-  for a `#[cgp_fn]` method that shares its name with a trait which is not imported
-  (`tests/ui/hidden/unsatisfied-dependency/method_call_with_one_of_two_traits_in_scope.rs`).
+- **A receiver without a type that the tool can read:** `self.app.greet()`, in a module that does
+  not import the provider trait, calls the method on a field access, and `Rc<App>` is no context. A
+  local variable of the type `App`, or an import of the provider trait, gets the cause
+  (`tests/ui/hidden/unsatisfied-dependency/field_call_provider_trait_not_in_scope.rs`).
+- **A receiver that only leads to a context:** `Guard` wires nothing and dereferences to `App`,
+  whose provider lacks a field. The call means the trait of `App`, so the anchor declines rather
+  than ask to wire `Guard`
+  (`tests/ui/hidden/unsatisfied-dependency/call_through_deref_provider_trait_not_in_scope.rs`).
+  Where one trait alone declares the method, the call-site anchor does ask to wire `Guard`. No
+  fixture shows that one.
 
 Two are `#[cgp_auto_dispatch]` calls:
 
@@ -39,16 +33,6 @@ Two are `#[cgp_auto_dispatch]` calls:
   `[CGP-E117]`, and does not descend the payload's own impl, so the output loses rustc's
   `Opaque: Display`
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`).
-
-One is a bound that the tool replaces with another cause:
-
-- **A hand-written entry of a table without parameters, whose bound is unmet:** the impl of
-  `DelegateComponent<GreeterComponent>` for `Bundle` asks for the entry of `SpareComponent`. rustc's
-  `E0277` on the impl names that missing entry. The tool says there that `Bundle` lacks wiring for
-  `GreeterComponent`, which is the entry that the impl writes. A check of the context passes, so no
-  other error names the cause. For a table with a parameter, the error is on the use of the entry,
-  and gets its `[CGP-E114]`
-  (`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`).
 
 One gets a report with a wrong cause:
 
@@ -69,15 +53,6 @@ One is a second mistake behind a reported one:
   drops it as a consequence of the `[CGP-E070]`. The same holds behind a `[CGP-E039]`. The field
   shows once the impl is fixed
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs`).
-
-One is a mismatch that the tool misnames:
-
-- **A field of another type under a tag of the program's own:** a provider requires
-  `HasField<Volume, Value = u64>` of a context that implements `HasField<Volume>` by hand with a
-  `u32`. The field causes read a field that a `Symbol!` or an `Index` names, so the tool takes the
-  requirement for an ordinary bound. It says that `App: HasField<Volume>` is not satisfied, although
-  it is, and drops both types from rustc's `E0271`
-  (`tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`).
 
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).

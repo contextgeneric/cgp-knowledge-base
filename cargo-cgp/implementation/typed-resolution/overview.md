@@ -130,8 +130,8 @@ extensible-data operation can fail with either before its bounds are checked, as
 finalized too early has no `finalize_build`. An `E0308` is otherwise a plain type error, so it is
 taken only when the walk finds a field or variant that is missing or in a state the operation
 rejects. The "no method named" shape also reaches
-[the dispatch-call anchor](call-site.md#calls-through-a-cgp_auto_dispatch-trait), for a call through
-a `#[cgp_auto_dispatch]` trait.
+[the dispatch-call anchor](call-site.md#methods-that-the-compiler-does-not-find), for a method of a
+`#[cgp_auto_dispatch]` trait or of a trait that is in scope at the call.
 
 ## When it runs
 

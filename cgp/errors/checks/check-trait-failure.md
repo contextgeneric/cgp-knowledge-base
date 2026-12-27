@@ -625,8 +625,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   the same for an impl of `HasField` by hand; `[CGP-E004]` names the field on the context, with the
   type that the impl gives.
 - [`checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs):
-  a field of another type under a tag of the program's own; the tool says that the `HasField` bound
-  is not satisfied and drops both types (`hidden`).
+  a field of another type under a tag of the program's own; `[CGP-E005]` names the tag and both
+  types.
 - [`checks/check-trait-failure/fields/abstract_field_type_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/abstract_field_type_missing.rs):
   a provider reads a field whose required type goes through an abstract type, on a context that lacks the field.
 - [`checks/check-trait-failure/fields/base_area_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/base_area_1.rs):
@@ -713,8 +713,7 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   the simplest missing wiring: a `check_components!` asserting a component the context does not wire at all.
 - [`checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs):
   a hand-written entry of a table without parameters, whose bound asks for an entry that the table
-  lacks; the `[CGP-E113]` on the impl names the entry that it writes, and not the missing one
-  (`hidden`).
+  lacks; the `[CGP-E113]` on the impl names the missing entry.
 - [`checks/check-trait-failure/missing-wiring/entry_needs_entry_of_its_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/entry_needs_entry_of_its_table.rs):
   a hand-written entry that asks for another entry of its table, which the table lacks, reached by a
   call; `[CGP-E114]`.

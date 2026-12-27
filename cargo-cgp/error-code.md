@@ -130,7 +130,9 @@ the fix, and the class.
 - **Means:** the owner supplies one type for an associated type and a provider requires another. A
   context wires `ErrorTypeProviderComponent` to `UseType<String>`, while a provider pins
   `#[use_type(HasErrorType.{Error = AppError})]`. A `UseType` entry and a hand-written impl read alike.
-- **From:** an `E0271` the resolver traced through the wiring to a projection other than `HasField`'s.
+- **From:** an `E0271` the resolver traced through the wiring to a projection other than that of a
+  field with a name. A field whose tag is a type of the program's own arrives here, with the tag in
+  the trait: ``associated type `Value` of `HasField<Volume>` on `App` ``.
 - **Fix:** reconcile the two sides. For a `#[cgp_type]` component a `help` names both ways:
   `` wire `<Marker>` to `UseType<<expected>>` in the wiring for `<Owner>`, or change the provider to work with `<actual>` ``.
   The `help` writes the reduced type, since it is an edit the reader types. An ordinary trait's

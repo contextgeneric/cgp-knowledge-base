@@ -26,10 +26,10 @@ gate takes any candidate:
 | [Call site](call-site.md) | The call's HIR: a consumer call whose receiver types, a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | |
 | Use site, by component | A consumer call the call-site anchor cannot type: every component the context in the spans wires | |
 | Use site, by consumer | A local non-generic consumer the spans name, reaching a namespace-joined context | |
-| Dispatch call | A call through a `#[cgp_auto_dispatch]` trait that the probe did not find | The "no method named" `E0599` only |
+| Dispatch call | A method that the probe did not find, of a `#[cgp_auto_dispatch]` trait or of a trait in scope | The "no method named" `E0599` only |
 | Data call | A call to an extensible-data operation | Also the data-call shapes |
 | Provider call | A provider trait's method called through the provider's own path | |
-| Bound call | A generic function's own bound the context fails | `E0277` and `E0271` only |
+| Bound call | A bound of a generic function or of a tuple struct that the context fails | `E0277` and `E0271` only |
 | By blanket trait | A blanket trait required as a bound elsewhere | `E0277` only |
 | Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | `E0277` only |
 
@@ -121,8 +121,13 @@ strictly inside that call's argument keeps its own diagnostic
 that fails (`where Inner: CanCompute` on a provider) at the bound, and it can fail for its own cause
 beside the impl's supertrait. So before the supertrait recovery, the anchor walks an unmet CGP
 consumer bound on a context at the caret, which de-duplicates into that context's own check
-(`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs`). A bound on a plain
-Rust trait keeps rustc's diagnostic (`tests/ui/pass-through/impl_bound_on_plain_trait.rs`).
+(`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_with_failing_bound.rs`). A bound that looks up
+an entry in a context's table reads as itself too, as `where Bundle: DelegateComponent<Spare>` on a
+hand-written entry
+(`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`). An entry
+that asks another table for its own key is left to the forwarding-entry anchor, which names the
+component. A bound on a plain Rust trait keeps rustc's diagnostic
+(`tests/ui/pass-through/impl_bound_on_plain_trait.rs`).
 
 **The tree is headed by the impl's own trait,** so it points at the code the programmer wrote. A
 wrapper that is itself a CGP consumer takes `[CGP-E001]`, and a plain one takes `[CGP-E003]`. A
@@ -191,9 +196,7 @@ local struct or enum a span lands in, re-checks every component it wires, and ke
 The anchor is not limited to method calls: any failure whose spans land on the definition reaches
 it, which is how a call on a field access resolves. A span on a generic context's definition gives
 `App<T>`, whose seed declines. The anchor takes a table without parameters for a context too, where
-a note or a `help` points at its definition. The unmet bound of a hand-written entry then reads as
-missing wiring for the entry's own component
-(`tests/ui/checks/check-trait-failure/missing-wiring/entry_bound_without_parameter.rs`).
+a note or a `help` points at its definition.
 
 Three corners matter here:
 

@@ -26,8 +26,9 @@ A field that an `Index<N>` tag names gets a field leaf only where it has another
 names it by its position, ``field `0` on `Pair` ``
 (`tests/ui/checks/check-trait-failure/field-types/tuple_field_type_mismatch.rs`). Where the struct
 lacks the position, the requirement is an ordinary bound, `[CGP-E117]`, since no field could be
-added by that name. A tag of the program's own names no field, so its requirement is an ordinary
-bound in both cases, which hides a type that differs
+added by that name. A tag of the program's own names no field, so a field that is missing is an
+ordinary bound there too. One of another type reads as an associated type, with the tag and both
+types: ``associated type `Value` of `HasField<Volume>` on `App` is `u32`, but `u64` is required``
 (`tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`).
 
 **A field of another type is named on the struct that gives it.** The compiler settles the type that

@@ -88,6 +88,7 @@ trait, or for an associated type alone, which the cases call a mismatch:
 | `ClassifyNamespaceLookup` | a lookup in a namespace that the lookup of a table led to |
 | `ClassifyUnsetField` | a read of a field that a builder does not hold |
 | `ClassifyField` | a requirement on a field that its tag names, with a mismatch too |
+| `ClassifyRemainingMismatch` | a mismatch on `HasField` whose tag names no field |
 | `ClassifyPayload` | a dispatched payload without the trait |
 | `ClassifySource` | a source error without an error kind |
 | `ClassifyOrdinaryBound` | anything else |
@@ -105,9 +106,11 @@ Some obligations fit two cases, so these places in the order are fixed:
 - **A lookup in a table comes before one in a namespace.** CGP's `DelegateComponent` has the form of
   a namespace. A [dead-end](providers.md#leaves) is therefore dropped, and not passed on.
 - **A field that is not set comes before one that is missing.** The struct declares it.
+- **A mismatch on a field comes to `ClassifyField` before `ClassifyRemainingMismatch`,** which words
+  what the first declines. Its cause has the trait with its arguments, since the tag alone tells two
+  such fields apart.
 
-`ClassifyUnmetLookup` is the only case that drops an obligation. A mismatch on a field whose tag is
-a type of the program's own, which names no field, goes on to `ClassifyOrdinaryBound`.
+`ClassifyUnmetLookup` is the only case that drops an obligation.
 
 A new kind of cause needs a case, or a place in the decision of one. For each obligation that
 another case takes too, it also needs a test in `leaf_order.rs`.

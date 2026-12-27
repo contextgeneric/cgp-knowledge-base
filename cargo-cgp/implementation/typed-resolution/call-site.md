@@ -3,10 +3,10 @@
 Five anchors recover a failure's obligation from the failing call's own HIR, reading each
 expression's type through [the expression typer](expression-typer.md). The call-site anchor reads a
 call through a consumer or blanket trait on a context. Four siblings read
-[a call through a `#[cgp_auto_dispatch]` trait](#calls-through-a-cgp_auto_dispatch-trait),
+[a method that the compiler does not find](#methods-that-the-compiler-does-not-find),
 [a call to an extensible-data operation](#calls-to-extensible-data-operations),
 [a provider's own method](#calls-to-a-providers-own-method), and
-[a bound of a called generic function](#bounds-of-a-called-generic-function).
+[a bound of a called generic function](#bounds-of-a-called-generic-function) or tuple struct.
 
 The call-site anchor is tried fifth, after the check, impl, and wrapper anchors, which recover a
 more exact obligation from the spans. It runs before the
@@ -123,21 +123,48 @@ the call or nested in an argument keeps its own diagnostic, rather than being re
 de-duplicated away (`tests/ui/hidden/unsatisfied-dependency/unrelated_error_before_call.rs`,
 `tests/ui/hidden/unsatisfied-dependency/unrelated_error_in_call_argument.rs`).
 
-## Calls through a `#[cgp_auto_dispatch]` trait
+## Methods that the compiler does not find
 
-The dispatch-call anchor, tried eighth, reads the probe's "no method named `…`" `E0599` on a call
-through a [`#[cgp_auto_dispatch]`](../../../cgp/reference/macros/cgp_auto_dispatch.md) trait. The
-macro's blanket impl bounds the enum directly, by `HasFields` and an extractor trait, so an enum
-without its data derive fails the method probe before rustc lists a bound. On a context, the anchor
-runs the call-site anchor's recovery through those traits alone. It
-[recognizes such a trait](recognizers.md#dispatch-walks) by its blanket impl, so a method that the
-probe did not find never reaches another trait of that name. The walk then names the missing derive
-(`tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs`). A receiver typed by a type
-parameter is read [as the call-site anchor reads it](#the-receiver-and-the-candidate-traits),
-through a consumer trait in scope.
+The dispatch-call anchor, tried eighth, reads the probe's "no method named `…`" `E0599`. It runs the
+call-site anchor's recovery, on a context through two kinds of trait alone:
 
-A trait out of scope gives the same `E0599`, but there the enum implements the trait, so the seed
-holds and rustc's error stands (`tests/ui/pass-through/auto_dispatch_trait_not_in_scope.rs`).
+- **A [`#[cgp_auto_dispatch]`](../../../cgp/reference/macros/cgp_auto_dispatch.md) trait:** the
+  macro's blanket impl bounds the enum directly, by `HasFields` and an extractor trait, so an enum
+  without its data derive fails the probe before rustc lists a bound. The anchor
+  [recognizes such a trait](recognizers.md#dispatch-walks) by its blanket impl, and the walk names
+  the missing derive (`tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs`).
+- **A consumer or blanket trait in scope at the call:** the probe finds no method where the module
+  imports the consumer trait and not the provider trait
+  (`tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`), and where
+  a `#[cgp_fn]` method is called on a tuple struct without the field
+  (`tests/ui/checks/check-trait-failure/fields/tuple_struct_named_field.rs`). A method that two
+  traits have stands for the one that is imported
+  (`tests/ui/hidden/unsatisfied-dependency/method_call_with_one_of_two_traits_in_scope.rs`).
+
+A receiver typed by a type parameter is read
+[as the call-site anchor reads it](#the-receiver-and-the-candidate-traits), through a consumer trait
+in scope.
+
+**The probe writes this message in two forms.** Where rustc lists several traits that declare the
+method, it puts a plain string over its translatable message, also over that of the method-bounds
+shape. A component gives two such traits, its consumer trait and its provider trait, unless the
+provider trait is imported and the call matches its function. `is_no_matching_item` therefore takes
+the plain form too, beside the message's arguments, which a
+[resolution-class `E0599`](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)
+lacks.
+
+The anchor declines in these cases:
+
+- **A trait that is not in scope:** the call cannot mean it, and rustc's own error is right
+  (`tests/ui/pass-through/consumer_not_in_scope.rs`). For a `#[cgp_auto_dispatch]` trait, the enum
+  implements the trait, so the seed holds
+  (`tests/ui/pass-through/auto_dispatch_trait_not_in_scope.rs`).
+- **A receiver that the typer cannot read,** such as a field access. The use-site anchors, which
+  take the context from the spans, do not read this message
+  ([a limit](../../issues/hidden-root-cause.md#open-cases)).
+- **A receiver that wires nothing and dereferences to a context:** the call means the context's
+  trait, so blaming the receiver
+  [would name a wrong cause](../../issues/hidden-root-cause.md#open-cases).
 
 ## Calls to extensible-data operations
 
@@ -198,9 +225,9 @@ one variant left rejects the tag as an `E0308`
 type-checked, so the solver may run. An `E0308` is taken only when every cause is a field or variant
 that is missing or in another state, since it is otherwise a plain type error
 (`tests/ui/data/extensible-data/build_field_misspelled_last_field.rs`). The "no method named" shape
-is told apart from the method-bounds `E0599`, which the same probe builds, by its translatable
-message's arguments. The result is headed `[CGP-E050]`, and the value is named plainly unless it
-carries wiring.
+is told apart from the method-bounds `E0599`, which the same probe builds, as
+[the dispatch-call anchor](#methods-that-the-compiler-does-not-find) needs too. The result is headed
+`[CGP-E050]`, and the value is named plainly unless it carries wiring.
 
 ## Calls to a provider's own method
 
@@ -234,7 +261,8 @@ error[E0599]: [CGP-E002] `Increment` implements `Computer` only with `Input = u8
 ## Bounds of a called generic function
 
 The bound-call anchor, tried eleventh and gated to `E0277` and `E0271`, reads a call to a free
-generic function by path, whose own `where` bound the context fails. Nothing in such a call invokes
+generic function by path, whose own `where` bound the context fails. The constructor of a tuple
+struct is such a function too, with the bounds of its struct. Nothing in such a call invokes
 the trait, so no receiver carries the context and no span names the trait:
 
 ```rust
@@ -249,7 +277,16 @@ The function's parameters start as fresh variables. The turbofish fills its expl
 each argument unifies with its declared input, a binding keeping its references (`greet_all(app)`
 for `app: &App` fills `&Context`). Each failing bound on a CGP consumer or blanket trait whose
 `Self` is a context is then walked, and a bound on any other trait stays as rustc wrote it. This
-case reads ``[CGP-E001] missing wiring for `ErrorRaiserComponent` on `App` ``.
+case reads ``[CGP-E001] missing wiring for `ErrorRaiserComponent` on `App` ``. Building
+`Holder(app)` for a `Holder<T: GetName>` names the field that `App` lacks
+(`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs`). A struct literal and the
+constructor of a variant are left out.
+
+**An error stands for the one bound that its note points at.** A call that fails two bounds gets an
+error for each at the same argument. Taking the first CGP bound for both would drop the other error
+as a repeat, such as the one on `Clone` in `fn keep<T: GetName + Clone>`
+(`tests/ui/hidden/unsatisfied-dependency/call_with_two_failing_bounds.rs`). A diagnostic without a
+place on a bound of the declaration still tries them all.
 
 It comes before the by-blanket-trait anchor because rustc's notes name a trait deeper in the chain,
 and the tree should start at the bound the call requires
@@ -279,7 +316,8 @@ The fixtures cited here are under
 
 - `tests/ui/hidden/unsatisfied-dependency/`: `cascade_*` and `call_site_*` for the seed,
   `generic_fn_*` for an unbounded receiver and its declines, `provider_called_directly*` for the
-  provider call, and `raise_error_unwired_call`, `consumer_bound_call`, `cgp_fn_where_bound`, and
+  provider call, `*_provider_trait_not_in_scope` for a method that is not found, and
+  `raise_error_unwired_call`, `consumer_bound_call`, `cgp_fn_where_bound`, `cgp_fn_struct_*`, and
   `generic_consumer_bound_reference_binding` for the bound call.
 - `tests/ui/data/extensible-data/`: the data-call anchor over chains, pattern bindings, and tags.
 - [`cargo-cgp-rustc-call-anchors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors/tests):

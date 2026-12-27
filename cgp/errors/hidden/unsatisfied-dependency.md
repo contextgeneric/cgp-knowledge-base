@@ -205,14 +205,19 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   the same beside another trait of the consumer's name; `[CGP-E129]` and its help name the bound
   with its module.
 - [`hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/consumer_call_provider_trait_not_in_scope.rs):
-  a consumer method called where only the consumer trait is imported; rustc's "no method named"
-  `E0599` stays, and never names the missing field (`hidden`).
+  a consumer method called where only the consumer trait is imported. rustc finds no method, and the
+  `[CGP-E001]` names the missing field.
 - [`hidden/unsatisfied-dependency/unwired_consumer_call_provider_trait_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/unwired_consumer_call_provider_trait_not_in_scope.rs):
-  the same call on a context that wires nothing; rustc's `E0599` stays, and does not name the
-  missing wiring (`hidden`).
+  the same call on a context that wires nothing; the `[CGP-E001]` names the missing wiring.
+- [`hidden/unsatisfied-dependency/field_call_provider_trait_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_call_provider_trait_not_in_scope.rs):
+  the same call on a field that holds the context; rustc's `E0599` stays, and does not name the
+  missing field (`hidden`).
+- [`hidden/unsatisfied-dependency/call_through_deref_provider_trait_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_through_deref_provider_trait_not_in_scope.rs):
+  the same call on a type that dereferences to a context; rustc's `E0599` stays, and does not name
+  the field that the context lacks (`hidden`).
 - [`hidden/unsatisfied-dependency/method_call_with_one_of_two_traits_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/method_call_with_one_of_two_traits_in_scope.rs):
-  a method that two traits have, called where one of them is imported; rustc's `E0599` stays, and
-  does not name the field that the imported trait's method reads (`hidden`).
+  a method that two traits have, called where one of them is imported; the `[CGP-E003]` names the
+  field that the imported trait's method reads.
 - [`hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_without_is_provider.rs):
   `App` wired by a hand-written `impl DelegateComponent<GreeterComponent> for App` and called: `[CGP-E128]`.
 - [`hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/hand_delegate_written_by_macro.rs):
@@ -332,6 +337,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a direct call to a `#[cgp_fn]` trait method on a type without wiring, whose blanket impl fails for two kinds of cause.
 - [`hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound.rs):
   a `#[cgp_fn]` trait required by a **struct's** bound, built with a context missing the field the trait reads.
+- [`hidden/unsatisfied-dependency/call_with_two_failing_bounds.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_with_two_failing_bounds.rs):
+  such a bound beside one on `Clone`, on a function and on a struct; the `[CGP-E003]` names the
+  field, and rustc's `E0277` on `Clone` stays beside it.
 - [`hidden/unsatisfied-dependency/path_call_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs):
   a call by path, `<App as CanShow<u8>>::show(…)`, whose provider reads a field of another type;
   rustc's `E0271` stays (`usability`).
