@@ -34,15 +34,15 @@ Two are `#[cgp_auto_dispatch]` calls:
   `Opaque: Display`
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`).
 
-One gets a report with a wrong cause:
+One is behind a limit of the tool:
 
-- **A long lookup that ends, read as one that does not:** a lookup that uses up a list reaches the
-  depth cap after some sixty steps. When its last provider lacks a field, a `[CGP-E021]` says that
-  it never resolves, where rustc asks for a higher recursion limit
-  (`tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`,
-  `tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`). A list whose state
-  doubles at each step is cut by its size after about twenty steps, and rustc's error then stays
-  without the cause. No fixture shows that one.
+- **A cause at the end of a long lookup:** a lookup that uses up a list reaches the walk's depth cap
+  after some sixty steps, and
+  [is given up](../implementation/typed-resolution/walk.md#ending-a-branch-early). When its last
+  provider lacks a field, rustc's `E0275` stays, and asks for a higher recursion limit. With that
+  limit, rustc says that the check does not hold, and the tool still gives up before the field
+  (`tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`). A list whose state doubles at
+  each step is given up for its size after about twenty steps, with the same result.
 
 One is a second mistake behind a reported one:
 

@@ -379,7 +379,8 @@ reading of the compiler's state the tool does not have:
 - **A warning that the tool causes:** on a lookup that goes past the recursion limit, the output can
   hold a warning on `recursion_depth_exceeding_limit` that rustc alone does not give. The tool's own
   questions to the solver, on the steps of the lookup, go past the limit too
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs`).
+  (`tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs`,
+  `tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`).
 - **A requirement that the report leaves out:** for two providers that one macro writes, in one call
   or in two, a `[CGP-E036]` names the first alone. For `#[extend(HasErrorType<Error = String>)]` it
   leaves out the `String`. A provider written with `#[cgp_new_provider]` over `__Context__` gets a

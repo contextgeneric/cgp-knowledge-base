@@ -270,8 +270,7 @@ ancestors. The others are for a *divergent* wiring, whose obligations grow witho
 - **The growth guard** stops at a requirement that holds three earlier ones of its stage whole, once
   the trait solver gives up on it or it has gained more than `MAX_GROWTH` parts. Two requirements
   are of one stage when they have the same trait on the same definition, whatever the arguments are.
-  The guard also stops at any requirement of more than `MAX_SIZE` parts, whose label would fill the
-  memory.
+- **`MAX_SIZE`** stops at any requirement of more parts, whose label would fill the memory.
 - **`MAX_DEPTH`** is the backstop. Do not lower the cap casually: one logical hop expands to
   several frames, so a deeply nested data type reaches its cause tens of frames down. Do not raise
   it casually either: the solver runs at every frame.
@@ -296,12 +295,21 @@ finds that failure and does not give up. A type that holds itself twice at each 
 `CanShow<(T, T)>` does, would double in the label of every step up to the depth cap
 (`tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`).
 
-**After a cut, the walk goes through the loop no third time in a later branch.** A cut subtree is
-never kept, so a lookup that grows in two branches would double the walk at each step
-(`tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches.rs`). `KnownLoops` therefore
-remembers the providers that the end of a cut path goes through round after round. A later node is
-cut when it is one of them and the path above holds each of them twice. These points follow from
-that rule:
+**A stop at `MAX_DEPTH` or `MAX_SIZE` is a cut only with the sign.** A lookup that uses up a long
+list reaches these limits too. The walk therefore says that a lookup grows only when the requirement
+at the limit holds an earlier one of its stage. Otherwise it gives the lookup up
+(`WalkEnd::GivenUp`) and says nothing of it, so rustc's error stays with its advice to raise the
+recursion limit (`tests/ui/wiring/wiring-cycle/long_lookup_that_doubles.rs`,
+[a limit](../../issues/hidden-root-cause.md#open-cases)). An endless lookup need not show the sign
+at its last step, and then keeps rustc's error as well.
+
+**After such a stop, the walk goes through the loop no third time in a later branch.** A subtree
+with a stop is never kept, so a lookup that goes on in two branches would double the walk at each
+step, whether it grows (`tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches.rs`) or was
+given up (`tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`). `KnownLoops`
+therefore remembers the providers that the end of the path goes through round after round, and which
+of the two ends it had. A later node ends in the same way when it is one of them and the path above
+holds each of them twice. These points follow from that rule:
 
 - The path has to hold the whole loop, and not one provider of it. An aggregate provider can be a
   part of the loop and also stand on every step to another mistake
@@ -312,10 +320,12 @@ that rule:
   until the growth is fixed.
 - The cache is asked first, since a result that is kept costs nothing.
 - Such a cut names no lookup. A walk always meets a named cut before it, and keeps the first.
+- A loop that was given up once and seen to grow in another branch counts as one that grows.
 
-Each cut records why it stopped (`SubResult.cut`), and the driver words an `E0275` wiring overflow
-from that reason ([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)). An overflow
-whose walk is not cut keeps rustc's wording. These points are worth attention:
+Each result records how the walk ended (`SubResult.end`), a cut with its reason, and the driver
+words an `E0275` wiring overflow from that reason
+([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)). An overflow whose walk is not
+cut keeps rustc's wording. These points are worth attention:
 
 - A provider step is named only when a wiring entry chose that provider, so a provider inside a
   higher-order provider is never named.
@@ -337,8 +347,8 @@ whose walk is not cut keeps rustc's wording. These points are worth attention:
 - A provider trait is met on the context, on a redirect, and then on the provider. That is the
   routing of one lookup, and no growth.
 - What the provider of a growing lookup lacks fails again for every larger type. Where a lookup
-  below a node grows, the walk keeps the shortest route to each cause, so the tree shows the first
-  step alone (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`,
+  below a node grows or was given up, the walk keeps the shortest route to each cause, so the tree
+  shows the first step alone (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`,
   `tests/ui/wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs`).
 - The steps are told apart by their provider and not by its impl. A provider with an impl for the
   type that leads to the loop therefore counts from that type

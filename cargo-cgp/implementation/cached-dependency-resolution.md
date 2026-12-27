@@ -67,11 +67,11 @@ path above the node: on what it holds already, how its requirements have grown, 
 is. A cut in a loop that the walk has met before depends on the earlier branches too.
 
 **A cut leaves no trace in the finished tree,** so eligibility cannot be derived from the output.
-The walk records it instead: a cut sets `incomplete` on its sub-result, and the flag rides up
-through every parent (`incomplete |= sub.incomplete`), so no ancestor that folded in the cut is
-cached. This over-approximates, since an ancestor above the cycle's entry holds the whole loop and
-is safely cacheable. Telling them apart would mean threading the collision's depth back up the
-recursion, for a few extra entries in a rare crate. Caching too little costs only a re-walk.
+The walk records it instead: a stop sets the `end` of its sub-result, and that end rides up through
+every parent (`WalkEnd::joined_with`), so no ancestor that folded in the stop is cached. This
+over-approximates, since an ancestor above the cycle's entry holds the whole loop and is safely
+cacheable. Telling them apart would mean threading the collision's depth back up the recursion, for
+a few extra entries in a rare crate. Caching too little costs only a re-walk.
 
 A cached node is therefore complete: every branch ended on a natural terminator, so no branch
 depended on the remaining depth budget. A cache hit can even return a fuller subtree than a fresh
@@ -126,9 +126,9 @@ under different environments would collide.
 - **Cost past about 120 hops:** the tool's cost grows with the square of the chain depth, from the
   [merged graph](dependency-graph-rendering.md#known-limits) rather than from the walk this cache
   memoizes.
-- **The flag of a cut shows in no output:** the walk of `divergent_wiring` is cut, but its
-  overflow is worded from the cut's reason rather than from the flag. The tests of `cargo-cgp-walk`
-  pin the flag.
+- **An end that is not complete shows in no output by itself:** the overflow of `divergent_wiring`
+  is worded from the reason of its cut, and a lookup that was given up keeps rustc's error. The
+  tests of `cargo-cgp-walk` pin that neither is kept.
 
 ## Relation to the de-duplication ledger
 
