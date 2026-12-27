@@ -47,7 +47,8 @@ component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/deriv
 | Component | What it asks |
 | --- | --- |
 | `CanDescribeCause` | the cause's sentence and its code |
-| `CanHelpCause` | its `help`s, and how a headline states it together with others |
+| `CanHelpCause` | its `help`s |
+| `CanGroupCause` | how a headline states it together with others |
 | `CanClearFix` | clearing the facts that only a `help` reads |
 | `CanReconcileCause` | folding those facts from two routes to the cause |
 | `CanOmitStep` | leaving a builder step out of an unset field's `help` |
@@ -57,9 +58,13 @@ component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/deriv
 
 `SharedWordings` wires the providers, and the emitter's contexts and the resolver's each delegate to
 it the components they ask. Where a question does not concern a cause, the table names a shared
-provider, such as `LeaveUnchanged`, `AnswerNo`, or `NoHelp`. Beside its struct and its variants, a
-new cause therefore needs a line for each component in that table. Without one, the
+provider, such as `LeaveUnchanged`, `AnswerNo`, `NoHelp`, or `NeverGrouped`. Beside its struct and
+its variants, a new cause therefore needs a line for each component in that table. Without one, the
 `check_components!` of a context that asks the question fails with an error that names the struct.
+
+**A new `help` changes the `help`s alone.** A headline and a note ask `CanDescribeCause` and
+`CanGroupCause`, and never `CanHelpCause`. A test plans each kind of cause without any `help` and
+expects the headline and the note unchanged.
 
 **The facts that only a `help` reads are not part of what identifies a cause.** `cause_identity`
 gives a leaf without them, and two leaves are the same cause when their identities are equal.
@@ -199,9 +204,10 @@ types, and an extractor's state names the variants to handle. An ordinary bound,
 item it adds, and the function that words the whole group. `merge_helps` then joins equal groups and
 lists no kinds of its own. A cause can also say that its part of a group cannot be written, and the
 group then has no `help`, since one with the other parts alone would pass for the whole fix. A
-headline that states several causes together works the same way. A
-cause's `help` and its headline can still group differently: a missing field always shares its
-headline, but shares a `help` only when adding the field is confirmed to fix the cause.
+headline that states several causes together works the same way, over the groups that
+`CanGroupCause` gives. A cause's `help` and its headline can therefore group differently: a missing
+field always shares its headline, but shares a `help` only when adding the field is confirmed to fix
+the cause.
 
 Several `help`s read a fact from the hop above the leaf, such as those of
 [a type that is not a provider](providers.md#helps), [a `UseDyn` field's value](bounds.md#helps),
@@ -236,15 +242,17 @@ this document:
   context that wires that domain alone.
 - [`cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis):
   the `help`s of causes of several domains together, the names and wordings of the groups that
-  causes share, and the facts that two routes to one cause must agree on.
+  causes share, the plan of each kind of cause without any `help`, and the facts that two routes to
+  one cause must agree on.
 - [`cargo-cgp-cause/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause/tests):
   the merging of `help`s by their group, and the list that a merged headline cuts off.
 
 ## Source
 
 - [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the crate
-  of each domain: the struct of each cause, its wording, its `help`s, the merge of two routes to it,
-  its answers to the narrower questions, and the decisions over facts.
+  of each domain: the struct of each cause, its wording, its `help`s, the headline that it shares,
+  the merge of two routes to it, its answers to the narrower questions, and the decisions over
+  facts.
 - [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
   `Leaf`, the one enum over the causes of every domain, and the model of a whole failure.
 - [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
