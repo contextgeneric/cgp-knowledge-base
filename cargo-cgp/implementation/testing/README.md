@@ -76,6 +76,12 @@ so the report itself needs a UI fixture. The check of `with_expanded_tcx` runs b
 name resolution, which the compiler prints, and only a source that does not expand makes that call
 panic.
 
+**A test context wires the compiler's types by one path.** It joins `DefaultNamespace` and has the
+entry `@cargo_cgp.facts.types: RustcFactTypes<'tcx>`, as [the compiler's
+context](../architecture.md#the-compilers-context) does. A context that needs one or two types may
+wire them directly instead. A test without the compiler can wire the same path to
+`UseType<&'static str>`, where one plain type stands for them all.
+
 **The compilations use the next-generation trait solver,** as [the driver sets it for a
 check](../driver/flags.md#choosing-the-trait-solver), so a test states the answers that the tool
 gets.

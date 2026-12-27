@@ -443,6 +443,28 @@ the program's registrations from its own crate. A reader that other code calls a
 over the compiler's types, which its provider calls. `cargo-cgp-facts` also has components that no
 decision asks, for readers that the code of several domains calls.
 
+**One path can wire a whole domain.** The questions about [getters](reshapes/getters.md) have the
+prefix `@cargo_cgp.getters` in `DefaultNamespace`, which `RustcCx` joins, and the abstract types of
+the compiler's values have `@cargo_cgp.facts.types`. The crate of a domain's readers exports them as
+one provider, such as `GetterReaders`, and the context has one entry for the path:
+
+```rust
+delegate_components! {
+    <'a, 'tcx> RustcCx<'a, 'tcx> {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.getters: GetterReaders,
+        // ... the entries of the other questions
+    }
+}
+```
+
+A new question about getters needs its prefix, an entry in `GetterReaders`, and a line in the
+`check_components!` of `RustcCx`. Without the entry, that check fails with an error that names the
+component and `GetterReaders`. A context that joins the namespace cannot wire a component with a
+prefix by its bare name, since the two entries conflict (`E0119`).
+
 **The contract of a fact says how it prints.** Two components describe a wiring key, since a type
 prints by its shortest path in one and by its own name in the other. The own name leaves the path
 out, and for a type of another crate it is the public name that a re-export can give. Two more print
