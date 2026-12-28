@@ -42,8 +42,9 @@ one part each:
 - **`walk.rs`:** the private `MethodWalk`, each method's walk trait with its `Either` and `Void`
   impls.
 - **`entry.rs`:** `DispatchEntry` and `DispatchEntryMethod`.
-- **`items.rs`:** `DispatchItems`, `build_dispatch_items`, and a component's two entry points,
-  `to_argument_dispatch_items` and `to_receiver_dispatch_items`.
+- **`walk_names.rs`:** `WalkNames`, the one source of the parameters that a walk takes for types.
+- **`items.rs`:** `DispatchItems`, `build_dispatch_items`, and a component's entry point,
+  `to_component_dispatch_items`.
 
 Each public item has one path, `cgp_macro_core::types::dispatch`, from `mod.rs`'s re-exports; the
 private `TraitShape` and `MethodWalk`, and the lifetime and projection visitors, stay inside the
@@ -59,10 +60,14 @@ holds one record per method, in order, each at the `Receiver` position exactly w
 
 - **`DispatchTarget`:** `Receiver`, or `TypeParam(P)` for a component that dispatches on an argument
   of its type parameter `P`.
-- **`DispatchPosition`:** `Receiver`, or `Argument(i)`, counting the arguments after the receiver
-  only, so the index stays the same in a provider trait, whose receiver becomes a context argument.
+- **`DispatchPosition`:** `Receiver`, or `Argument(i)`, the index among all of the method's inputs.
+  The receiver counts, so the index is the same in a provider trait, whose context argument takes
+  the receiver's place.
 - **`DispatchForm`:** `Owned`, `Ref(lifetime)`, or `Mut(lifetime)`, with the lifetime the marked
   borrow writes, which decides the extractor trait the walk uses.
+
+`DispatchRecords::method` finds a method's record by the method's name, so nothing joins the records
+and a trait's methods by position.
 
 `#[derive_dispatch]` builds the records in its marker pass. `#[cgp_auto_dispatch]` builds them with
 `receiver_records`, which marks every method's receiver with the receiver's form, names the trait's
@@ -105,17 +110,16 @@ holds:
 - **The generics and the parameter:** the trait's generics, and the dispatched parameter, which is
   `P`, a component's context under receiver dispatch, or a plain trait's `__Variants__`.
 - **The callee:** a `DispatchCallee`.
-- **The associated types:** each with its bounds, as `DispatchAssocType`.
+- **The associated types:** each with its bounds and its walk parameter, as `DispatchAssocType`.
 - **The projections:** a component's imported types under receiver dispatch, from
   `imported_projections`.
-- **The methods:** one `DispatchMethodSpec` each, with the method's name, its signature, the marked
-  index, the form, the position, and its `#[track_caller]`.
+- **The methods:** one `DispatchMethodSpec` each, with the method's signature, the position and form
+  from its record, and its `#[track_caller]`.
 
 The two constructors read different traits:
 
-- **`for_component`:** reads the provider trait, with the consumer trait for whether each method has
-  a receiver, and the records. The marked index counts the context argument when the consumer
-  method has a receiver.
+- **`for_component`:** reads the provider trait, whose signatures `#[use_type]` has rewritten, and
+  the records of the trait as the user wrote it.
 - **`for_plain_trait`:** reads the plain trait itself and its records. Each method keeps its own
   signature, with the receiver as the marked input at index 0, so the plain trait needs no rewrite
   into a provider form. The dispatched parameter is `__Variants__`, which the trait's generics do
@@ -126,10 +130,14 @@ The two constructors read different traits:
 `TraitShape::new` reads the specification once into what every generated item shares: the trait's
 generics with inline bounds moved to the `where` clause, its other parameters as declared and as
 arguments, its predicates split by whether they mention the dispatched parameter, one parameter per
-associated type, and the projections. Each associated type's parameter comes from
-`assoc_type_param`: `__X__` for `X`, or `__Xn__` with the least `n` that keeps it apart from the
-walk's own parameters, `__Extractor__`, `__Tag__`, `__Value__`, `__Rest__`, and `__Inner__`, from
-the dispatched parameter, and from the other associated types, so `type Value` takes `__Value1__`.
+associated type, and the projections.
+
+`WalkNames` gives each own and each imported type its parameter: `__X__` for `X`, or `__Xn__` with
+the least `n` that keeps it apart from every other parameter in the walk's items. These are the
+walk's fixed ones, `__Extractor__`, `__Tag__`, `__Value__`, `__Rest__`, and `__Inner__`, the trait's
+own, with a component's `__Context__` among them, the dispatched one, and those of the other types.
+So `type Value` takes `__Value1__`, and an own `Error` beside an imported one takes `__Error__`, and
+the import `__Error1__`.
 
 ## The callee
 
@@ -152,9 +160,9 @@ impl under argument dispatch cannot be built.
 ## The generated items
 
 `build_dispatch_items(spec)` emits one helper per associated type, then one walk per method, and the
-entry of the impl that starts the walks. A component's `to_argument_dispatch_items` and
-`to_receiver_dispatch_items` build the specification with `for_component` and call it, and
-`#[cgp_auto_dispatch]`'s `to_plain_trait_dispatch` builds it with `for_plain_trait`:
+entry of the impl that starts the walks. A component's `to_component_dispatch_items` builds the
+specification with `for_component` and calls it, and `#[cgp_auto_dispatch]`'s
+`to_plain_trait_dispatch` builds it with `for_plain_trait`:
 
 - **The helper** `__CgpDispatchType__{Prefix}__{Type}` has one `Either` impl, which takes the
   associated type from the first variant through the callee's `item_path`, and no `Void` impl, so an
@@ -250,7 +258,8 @@ The same type in an argument keeps its elided lifetime and compiles.
 
 **The synthetic names use the reserved double-underscore form.** `__Inner__`, `__Extractor__`,
 `__Tag__`, `__Value__`, `__Rest__`, `__Variants__`, `'__a__`, and the `__arg_i__` bindings cannot
-clash with a trait's own generics or arguments, and an associated type's parameter avoids them.
+clash with a trait's own generics or arguments. The parameters that are derived from the names of
+types avoid them through `WalkNames`.
 
 ## Tests
 

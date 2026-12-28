@@ -47,11 +47,11 @@ record.
 
 ## `PreprocessedCgpComponent`
 
-`PreprocessedCgpComponent` holds the args, the cleaned trait, and the attributes, and owns the core
-derivation. Its `eval` step builds the component marker struct (from the component name and its
-generics), the provider trait together with the provider blanket impl, and the consumer blanket
-impl. The provider trait and its blanket impl come from one call,
-`to_provider_trait_and_blanket_impl`, so the two cannot disagree. The shapes they produce are
+`PreprocessedCgpComponent` holds the args, the cleaned trait, the attributes, and what the
+`#[dispatch]` markers say, and owns the core derivation. Its `eval` step builds the component marker
+struct (from the component name and its generics), the provider trait together with the provider
+blanket impl, and the consumer blanket impl. The provider trait and its blanket impl come from one
+call, `to_provider_trait_and_blanket_impl`, so the two cannot disagree. The shapes they produce are
 described in the [entrypoint document](../entrypoints/cgp_component.md).
 
 ## `EvaluatedCgpComponent`

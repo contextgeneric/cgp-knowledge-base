@@ -12,10 +12,10 @@ reference document
 
 ## `DeriveDispatchAttribute`
 
-The attribute parses into a `DeriveDispatchAttribute`, whose one field, `records`, holds what the
-preprocessing step records and starts empty. `DeriveDispatchAttribute::parse_attribute` accepts only
-a bare `Meta::Path` and rejects any argument list with the message that tells the user to mark each
-method with `#[dispatch]`. `CgpComponentAttributes::parse` collects it into the
+The attribute parses into a `DeriveDispatchAttribute`, which has no content, since the markers hold
+it. `DeriveDispatchAttribute::parse_attribute` accepts only a bare `Meta::Path` and rejects any
+argument list with the message that tells the user to mark each method with `#[dispatch]`.
+`CgpComponentAttributes::parse` collects it into the
 `derive_dispatch: Option<DeriveDispatchAttribute>` field, and rejects a second attribute on the same
 trait, spanned on it, with `` `#[derive_dispatch]` may appear once on a component ``.
 
@@ -47,18 +47,17 @@ wording. The marker pass walks the trait's items once:
 signature, its bounds, or an associated type's bounds, and, under receiver dispatch, a supertrait
 type projected on `Self` by hand, whose message tells the user to import it with `#[use_type]`.
 
-The step's result is the stripped trait and a [`DispatchRecords`](../dispatch.md#the-records), whose
-`imported_types`, under receiver dispatch, hold the own name of each type the trait imports with
-`#[use_type]`, which `preprocess` reads from the `UseTypeAttributes` whatever alias the trait writes
-it as.
+The step's result is the stripped trait and a [`DispatchRecords`](../dispatch.md#the-records), which
+`PreprocessedCgpComponent` holds beside the attributes. Its `imported_types` hold, under receiver
+dispatch, the own name of each type the trait imports with `#[use_type]`, which `preprocess` reads
+from the `UseTypeAttributes` whatever alias the trait writes it as.
 
 ## The generator
 
-`to_dispatch_items.rs` holds the generator. `EvaluatedCgpComponent::dispatch_parts` reads the
-records and calls the [dispatch walk](../dispatch.md)'s `to_argument_dispatch_items` for a type
-parameter target or `to_receiver_dispatch_items` for the receiver target. Both build the walk's
-specification with `DispatchSpec::for_component` from the provider trait, the consumer trait, and
-the records, and return a `DispatchItems`: the helpers and walks, and the walk's entry.
+`PreprocessedCgpComponent::eval` calls the [dispatch walk](../dispatch.md)'s
+`to_component_dispatch_items` with the records and the provider trait, once `#[use_type]` has
+rewritten the signatures. The result, a `DispatchItems` with the helpers, the walks, and the walk's
+entry, goes into `EvaluatedCgpComponent`, and `to_dispatch_items.rs` emits it.
 `EvaluatedCgpComponent::to_dispatch_items` returns the items, and `to_use_dispatch_provider_impl`
 the `UseDispatch` impl, and each returns nothing for a component without the attribute.
 
@@ -80,15 +79,9 @@ The walk's own behavior, its lifetime cases, `async` methods, and `#[track_calle
 belong to the component form:
 
 **Imported projections follow the import's own name.** `imported_projections` finds each projection
-`<__Context__ as Tr>::X` in the provider trait whose `X` is in `imported_types`, and names its walk
-parameter after `X`, numbering a repeat, so `HasErrorType.{Error as Failure}` binds `__Error__`, and
-two traits' `Error` imports bind two parameters. A projection that no method names gets no
-parameter.
-
-**The receiver counts apart from the arguments.** `DispatchPosition::Argument(i)` skips the
-receiver, and `DispatchSpec::for_component` reads from the consumer trait whether each method has a
-receiver, so the walk and `UseDispatch`'s call place the context and the extractor correctly whether
-the provider method starts with a context argument or not.
+`<__Context__ as Tr>::X` in the provider trait whose `X` is in `imported_types`, and `WalkNames`
+names its walk parameter after `X`, so `HasErrorType.{Error as Failure}` binds `__Error__`, and two
+traits' `Error` imports bind two parameters. A projection that no method names gets no parameter.
 
 **`async` is read from the provider trait.** The specification copies the provider trait's
 signatures, so a method that `#[async_trait]` has already rewritten to return `impl Future` gets an
@@ -150,10 +143,10 @@ The preprocessing step and the generator have unit tests in the `dispatch_desuga
   pins which rejection a trait with several problems gets, as the marker pass runs before
   `validate_dispatch`.
 - [dispatch_desugar/generated_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_desugar/generated_items.rs)
-  checks the argument-dispatch items against `to_argument_dispatch_items`'s postcondition through
+  checks the argument-dispatch items against `to_component_dispatch_items`'s postcondition through
   the real expansion.
 - [dispatch_desugar/receiver_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_desugar/receiver_items.rs)
-  checks the receiver-dispatch items against `to_receiver_dispatch_items`'s postcondition, the walk
+  checks the receiver-dispatch items against `to_component_dispatch_items`'s postcondition, the walk
   lifetime's ties, and the imports' own names.
 - [dispatch_desugar/walk_lifetime_cases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_desugar/walk_lifetime_cases.rs)
   samples each walk lifetime case once per target in the real expansion: the lifetimes the walk

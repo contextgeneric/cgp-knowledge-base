@@ -268,10 +268,11 @@ The walk's `Either` impl there calls `<__Inner__ as AreaCalculator<__Value__>>::
 payload's own. The walk therefore takes the enum's type as a parameter named after the import's own
 name, such as `__Error__`. Its `Either` impl requires `__Value__: HasErrorType<Error = __Error__>`,
 and `UseDispatch`'s impl sets `__Error__` to `<__Context__ as HasErrorType>::Error`. Each payload
-must then use the enum's error type. An import renamed with `as` binds the renamed type, and two
-imports of one associated name take numbered parameters. A `#[use_type]` type that no method names
-gets no bound. Under argument dispatch, the context is the same in every call, so no such bound is
-needed.
+must then use the enum's error type. An import renamed with `as` binds the renamed type. The
+parameter's name avoids every other parameter of the walk, so an import of `Value` takes
+`__Value1__`, and two imports of one name differ by a number. A `#[use_type]` type that no method
+names gets no bound. Under argument dispatch, the context is the same in every call, so no such
+bound is needed.
 
 **Associated types.** Each associated type adds a helper trait,
 `__CgpDispatchType__{Provider}__{Type}`, whose `Either` impl reads the type from the first variant's
@@ -547,8 +548,7 @@ describes.
   [crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/markers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/markers.rs),
   run by `CgpComponentAttributes::preprocess` in
   [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- The shared checks and the walk: `validate_dispatch`, `to_argument_dispatch_items`, and
-  `to_receiver_dispatch_items` in
+- The shared checks and the walk: `validate_dispatch` and `to_component_dispatch_items` in
   [crates/macros/cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/).
 - The `UseDispatch` impl in
   [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs).
