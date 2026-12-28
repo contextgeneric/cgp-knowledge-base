@@ -22,8 +22,8 @@ The extra impls are built by `to_item_provider_impls`, which reads the component
 trait, and single associated type (via `extract_item_type_from_trait`, which also validates that the
 trait body is exactly one non-generic associated type) and produces two `ItemProviderImpl`s: the
 `UseType<Type>` impl and the `WithProvider<__Provider__>` impl. It clones the provider trait's
-generics, inserts the associated-type name as the leading impl parameter, and adds any
-associated-type bound as a predicate with `Self::<Type>` rewritten to the free parameter. The
+generics, inserts the parameter of an `AssocTypeParam` as the leading impl parameter, and adds its
+predicate, which holds any bound of the associated type. The
 `WithProvider` impl extends the same generics, inserting `__Provider__` ahead of the type parameter
 and adding the `__Provider__: TypeProvider<…, Type = …>` bound, so it keeps the associated-type
 bound as well. The shapes of the two impls are shown in the
@@ -53,8 +53,8 @@ emit provider impls, so `#[cgp_type]` gets the `IsProviderFor` bookkeeping for f
   [cgp-macro-core/src/types/cgp_type/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_type/item.rs).
 - The `ItemProviderImpl`/`ItemProviderImpls` helpers are in
   [cgp-macro-core/src/types/provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/provider_impl.rs).
-- The associated-type-bound rewriting is done by
-  [`get_bounds_and_replace_self_assoc_type`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/self_assoc_type.rs),
+- `AssocTypeParam` is in
+  [cgp-macro-core/src/types/assoc_type_param.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/assoc_type_param.rs),
   and the shared component types are in
   [cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/),
   documented in [asts/cgp_component.md](cgp_component.md).

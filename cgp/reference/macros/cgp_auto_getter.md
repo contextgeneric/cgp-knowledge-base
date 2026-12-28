@@ -325,6 +325,12 @@ differ in mutability") on the `#[cgp_auto_getter]` attribute. The reference, `&s
 would be to choose the conversion from the return type's mutability while keeping `get_field_mut`
 for the read. Until then, return `Option<&mut T>` from a `&mut self` getter, or take `&self`.
 
+**An associated type cannot have the name of the trait that bounds it.** With `std::error::Error`
+imported, `type Error: Error;` fails with ``E0404: expected trait, found type parameter `Error` ``,
+because the generated impl names a parameter after the type, and the parameter hides the trait. The
+plain trait is valid Rust. Until the parameter has a reserved name, write the bound by its path, as
+`type Error: std::error::Error`.
+
 `#[prefix(...)]`, `#[derive_delegate(...)]`, and [`#[derive_dyn]`](../attributes/derive_dyn.md)
 are accepted on a `#[cgp_auto_getter]` trait and dropped without an error. The macro runs the same
 attribute collector as [`#[cgp_component]`](cgp_component.md) so that

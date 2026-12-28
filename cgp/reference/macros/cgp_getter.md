@@ -249,9 +249,18 @@ with ``E0271: type mismatch resolving `<Person as HasField<Symbol<10, …>>>::Va
 different field, [`#[cgp_auto_getter]`](cgp_auto_getter.md) gives the same getter with no wiring.
 
 The getter providers share their method synthesis with [`#[cgp_auto_getter]`](cgp_auto_getter.md),
-so they share its defect. A `&mut self` getter returning a shared `Option<&T>` or `Option<&str>`
-fails with `E0308`, because the body converts with `.as_mut()` or `.as_deref_mut()`. That document's
-Known issues gives the workaround.
+so they share its defects. A `&mut self` getter returning a shared `Option<&T>` or `Option<&str>`
+fails with `E0308`, because the body converts with `.as_mut()` or `.as_deref_mut()`, and an
+associated type named after the trait that bounds it fails with `E0404`. That document's Known
+issues gives the workarounds.
+
+**The bound of an associated type cannot name `Self`, a supertrait's type, or an import.** In
+`type Name: Into<Self::Error>` on a trait with the supertrait `HasErrorType`, the generated provider
+impls copy the bound, where `Self` is the provider, so it fails with
+``E0220: associated type `Error` not found for `Self` ``. An imported type fails with errors on
+`UseFields` and `UseField<__Tag__>`. The plain trait is valid Rust, and `#[cgp_auto_getter]` and
+`#[cgp_component]` accept it. Until the bound reads the context, declare the getter with one of
+these.
 
 ## Source
 

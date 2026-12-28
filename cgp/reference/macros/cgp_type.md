@@ -79,16 +79,20 @@ type, since a path segment must be sized. The companion attributes of `#[cgp_com
 unchanged, so [`#[prefix(...)]`](../attributes/prefix.md) registers the abstract type into a
 namespace, as CGP's own [`HasErrorType`](../components/has_error_type.md) does.
 
-A bound on the associated type is preserved everywhere the type appears in the expansion. For
+**A bound on the associated type is preserved everywhere the type appears in the expansion.** For
 example, `type Scalar: Copy;` carries the `Copy` bound onto the generated provider trait and into the
-`where` clauses of the generated provider impls.
+`where` clauses of the generated provider impls. The bound may name what the bound of any associated
+type may name:
 
-**A self-referential bound is rewritten rather than rejected.** A bound that names the associated
-type it constrains, as `type Scalar: Mul<Output = Self::Scalar> + Clone;` does, stays as written on
-the consumer and provider traits, where `Self::Scalar` still means what it says. When the bound is
-copied onto the `UseType` and `WithProvider` impls, every `Self::Scalar` inside it is rewritten to the
-free parameter, so their `where` clause reads `Scalar: Mul<Output = Scalar> + Clone`. Without that
-rewrite the copied bound would name an associated type of the wrong `Self`.
+- **the type itself,** as `type Scalar: Mul<Output = Self::Scalar> + Clone;`
+- **the context,** as `type Runner: From<Self>;` on a trait with the supertrait `Sized`
+- **a supertrait's type,** as `type Price: Into<Self::Amount>;` on a trait with the supertrait
+  `HasAmountType`
+- **an imported type,** as `type Price: Into<Amount>;` under
+  [`#[use_type(HasAmountType.Amount)]`](../attributes/use_type.md)
+
+The abstract type may also be named like the trait or a type in its bound, as `type Error: Error;`
+with `std::error::Error` in scope.
 
 ## Syntax Grammar
 
@@ -130,8 +134,8 @@ The difference from a behavioral component is that every blanket impl forwards t
 rather than a method; see [`#[cgp_component]`](cgp_component.md) for that core shape.
 
 **The first extra construct is the [`UseType`](../providers/use_type.md) blanket impl, which is the
-heart of `#[cgp_type]`.** It implements the provider trait for `UseType<Scalar>` by setting the
-abstract associated type to the generic parameter `Scalar`. Starting from:
+heart of `#[cgp_type]`.** It implements the provider trait for `UseType<__Type__>` by setting the
+abstract associated type to the generic parameter `__Type__`. Starting from:
 
 ```rust
 #[cgp_type]
@@ -143,15 +147,17 @@ pub trait HasScalarType {
 the macro generates:
 
 ```rust
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
 ```
 
 This says that `UseType<T>` is a provider that supplies `T` as the abstract type. Wiring a context's
 `ScalarTypeProviderComponent` to `UseType<f64>` therefore implements `HasScalarType` for that context
 with `Scalar = f64`, with no bespoke provider needed. If the associated type carries a bound, that
-bound is copied into the impl's `where` clause, so the concrete type must satisfy it.
+bound is copied into the impl's `where` clause, so the concrete type must satisfy it. There,
+`Self::Scalar` becomes `__Type__` and any other `Self` the context, so
+`type Scalar: Mul<Output = Self::Scalar>` gives `__Type__: Mul<Output = __Type__>`.
 
 **The second extra construct is a `WithProvider` impl**, which adapts the foundational
 [`HasType`/`TypeProvider`](../components/has_type.md) machinery into this component. It implements the
@@ -159,12 +165,12 @@ provider trait for `WithProvider<__Provider__>` whenever `__Provider__` is a `Ty
 component:
 
 ```rust
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
     for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = __Type__>,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 ```
 
@@ -252,16 +258,6 @@ the associated type. It relates to these constructs:
   imports it into other definitions.
 - [`#[cgp_auto_getter]`](cgp_auto_getter.md) can declare an abstract type inline when its only role is
   to be a getter's return type.
-
-## Known issues
-
-**An associated type named after the trait that bounds it shadows that trait.** In
-`type Database: Database`, the bound resolves to the associated type being declared, a nearer
-binding, rather than to the trait in scope. Because the generated `UseType` and `WithProvider` impls
-lift the associated type into a free parameter, the compiler reports
-``E0404: expected trait, found type parameter `Database` ``, which reads as though the author had
-written a generic parameter. This is ordinary Rust name resolution rather than a macro defect; name
-the two apart, as in `type Db: Database`.
 
 ## Source
 

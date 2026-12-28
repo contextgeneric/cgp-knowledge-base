@@ -242,13 +242,12 @@ Lowering errors, in [lowering/](lowering/):
   its caret on the name the user wrote.
 - [Out-of-scope generated name](lowering/out-of-scope-generated-name.md): an `#[impl_generics]`
   parameter named in the trait's own signature, where only the generated impl declares it, so the
-  generated trait names a type it cannot see (`E0433`). It has two siblings: the abstract type whose
-  name shadows the trait bounding it (`E0404`), a name collision between a generated path and a user
-  identifier, the `Box` that the variant derives' mutable extractor names for a variant with no
-  fields, missing in a `no_std` crate that has not imported it (`E0433`), a `#[handle_error]`
-  turbofish type that the function's body declares, copied into a bound outside it (`E0425`), and a
-  `#[cgp_module]`'s attribute trait or an open import's alias that is not in scope (`E0405`,
-  `E0425`, `E0422`).
+  generated trait names a type it cannot see (`E0433`). It has these siblings: a getter's type whose
+  name shadows the trait bounding it (`E0404`), the `Box` that the variant derives' mutable
+  extractor names for a variant with no fields, missing in a `no_std` crate that has not imported it
+  (`E0433`), a `#[handle_error]` turbofish type that the function's body declares, copied into a
+  bound outside it (`E0425`), and a `#[cgp_module]`'s attribute trait or an open import's alias that
+  is not in scope (`E0405`, `E0425`, `E0422`).
 - [Provider impl without the macro](lowering/provider-impl-without-macro.md): a provider trait
   implemented for a provider struct by a plain `impl`, so the provider has no `IsProviderFor` impl
   and the compiler rejects the impl on the provider trait's supertrait (`E0277`).

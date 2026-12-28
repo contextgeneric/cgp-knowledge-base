@@ -78,28 +78,31 @@ The parameter is the wrong construct for a type the signature names. Promote the
 nameable everywhere, or, when the type genuinely need not be named, keep `#[impl_generics]` and take
 the value through an implicit argument instead of returning it.
 
-## The shadowed abstract type
+## A getter's type named like its bound
 
-A related failure has the opposite cause: the name resolves, but to the wrong thing. Giving an
-abstract type the same name as the trait that bounds it makes the bound resolve to the associated
-type being declared rather than to the trait in scope:
+A related failure has the opposite cause: the name resolves, but to the wrong thing. The generated
+impls of [`#[cgp_auto_getter]`](../../reference/macros/cgp_auto_getter.md) and
+[`#[cgp_getter]`](../../reference/macros/cgp_getter.md) have a type parameter named after the
+trait's associated type, which hides a trait of that name in the bound:
 
 ```rust
-#[cgp_type]
-pub trait HasDatabaseType {
-    type Database: Database; // the bound resolves to this very associated type
+use std::error::Error;
+
+#[cgp_auto_getter]
+pub trait HasLastError {
+    type Error: Error; // in the generated impl, the bound names the impl's parameter
+
+    fn last_error(&self) -> &Self::Error;
 }
 ```
 
 The compiler reports [`E0404`](../error_codes/e0404.md) "expected trait, found type parameter
-`Database`", a type *parameter*, because `#[cgp_type]`'s expansion carries the associated type into
-that position, with a "you might have meant to refer to this trait" note pointing at the real trait
-and a "found this type parameter" label under the declaration. Both halves of the collision are
-named, so the diagnostic is self-explanatory once read; the trap is only that the declaration reads
-naturally to an author thinking "the abstract type `Database`, which implements `Database`". The fix
-is to name them apart, which is why an abstract database type reads better as `Db`. This is not a
-CGP defect (the collision is ordinary Rust name resolution) but it is easy to walk into when naming
-an abstract type after the concrete trait it abstracts over.
+`Error`", with a "you might have meant to refer to this trait" note pointing at the real trait and a
+"found this type parameter" label under the declaration. Nobody wrote a type parameter, so the
+message misleads: Rust has no bare name for an associated type, and the trait alone would compile.
+Write the bound by its path, as `type Error: std::error::Error`, or name the two apart.
+[`#[cgp_type]`](../../reference/macros/cgp_type.md) accepts such a type, since its impls name their
+parameter `__Type__`.
 
 ## `Box` in a `no_std` crate
 
@@ -194,9 +197,6 @@ the fix is a `use` of the trait in the module's body, or of the alias beside the
   the variant and rustc's suggested import. Its working counterpart,
   [`ok/no_std_empty_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/no_std_empty_variant.rs),
   imports `Box` and compiles clean.
-- [`lowering/out-of-scope-generated-name/cgp_type_name_shadows_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/cgp_type_name_shadows_bound.rs):
-  the [shadowed abstract type](#the-shadowed-abstract-type), pinning the `E0404` and both
-  of its landmark notes.
 - [`lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs):
   the [turbofish sibling](#a-turbofish-type-declared-in-a-handle_error-body): a
   `.raise_error::<CodeError>()` naming a type the body declares, its snapshots pinning the `E0425` on

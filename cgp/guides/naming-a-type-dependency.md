@@ -211,14 +211,7 @@ every dependency of the module's functions.
 
 ## Pitfalls
 
-Four details are easy to get wrong, and three of them are about naming rather than design.
-
-**Do not give the abstract type the same name as the trait bounding it.** Declaring
-`type Database: Database` fails outright with
-``E0404: expected trait, found type parameter `Database` ``, because the bound resolves to the
-associated type being declared rather than to the trait of that name in scope. Name the type so the
-two differ, as in `type Db: Database`, which is also why an abstract database type reads better as
-`Db` than as `Database`.
+Three details are easy to get wrong.
 
 **The wiring key comes from the associated type, not the trait.** `#[cgp_type]` keys the generated
 names off the associated type, so `type Db` yields `DbTypeProviderComponent` and `type Transaction`

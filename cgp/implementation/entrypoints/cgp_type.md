@@ -66,8 +66,8 @@ parameter, so wiring a component to `UseType<f64>` supplies `f64` as the type wi
 provider:
 
 ```rust
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
 ```
 
@@ -75,29 +75,34 @@ The second is a `WithProvider` bridge that adapts the built-in `TypeProvider` ma
 component, so a `#[cgp_type]` component can be backed by any generic `TypeProvider`:
 
 ```rust
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
     for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = __Type__>,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 ```
 
 ## Behavior and corner cases
 
 A **bound on the associated type** is threaded not only into the provider trait (that comes for free
-from the shared component pipeline) but also onto both extra impls. `to_item_provider_impls` reads
-the bound with
-[`get_bounds_and_replace_self_assoc_type`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/self_assoc_type.rs),
-which rewrites any `Self::Scalar` inside the bound to the free `Scalar` parameter, then adds it as a
-`where Scalar: <bound>` predicate on both the `UseType` and `WithProvider` impls. A self-referential
-bound such as `type Scalar: Mul<Output = Self::Scalar> + Clone` therefore emits
-`where Scalar: Mul<Output = Scalar> + Clone`.
+from the shared component pipeline) but also onto both extra impls. `AssocTypeParam` builds the
+parameter `__Type__` with the bound as its predicate, from the item of the *provider* trait:
+
+- **`Self` for the context:** the provider trait has the context in its place already, so a bound on
+  `Self` or on a supertrait's or an imported type reads the context. In the two impls, `Self` would
+  be `UseType<…>` or `WithProvider<…>`.
+- **`Self::Scalar` for the type itself:** it stays `Self` in the provider trait, where it means the
+  provider's own type, and `AssocTypeParam` replaces it by the parameter. The bound
+  `type Scalar: Mul<Output = Self::Scalar> + Clone` gives
+  `where __Type__: Mul<Output = __Type__> + Clone`.
+- **The reserved name:** a parameter named after the type would hide a trait or a type of that name
+  in the bound, such as the trait of `type Error: Error`.
 
 **Generic parameters** on the trait are handled entirely by the shared component pipeline and then
-reused: `to_item_provider_impls` clones the provider trait's generics and inserts the
-associated-type name (and, for `WithProvider`, `__Provider__`) as leading impl parameters, so a
+reused: `to_item_provider_impls` clones the provider trait's generics and inserts `__Type__`
+(and, for `WithProvider`, `__Provider__`) as leading impl parameters, so a
 `?Sized` or otherwise-bounded parameter carries through onto the extra impls unchanged.
 
 The **provider-name default** is the one behavior `#[cgp_type]` adds ahead of the pipeline: an
@@ -110,30 +115,6 @@ supplied name such as `#[cgp_type(ProvideFooType)]` overrides this exactly as it
 `ItemCgpType::to_items` checks the collected attributes first and fails with a spanned error on the
 trait's name, since an abstract-type trait has no method to call through a dyn value; see
 [asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md).
-
-## Failure modes
-
-One acceptable failure is worth recording because the expansion is what shapes its wording. Naming
-the abstract type after the trait that bounds it (writing `type Database: Database` instead of
-`type Db: Database`) makes the bound resolve to the associated type being declared rather than to
-the trait in scope, since a nearer binding wins:
-
-```rust
-#[cgp_type]
-pub trait HasDatabaseType {
-    type Database: Database; // resolves to this very associated type
-}
-```
-
-The collision is ordinary Rust name resolution rather than anything CGP introduces, so the macro
-rightly does not intervene. What the expansion contributes is the *phrasing*: because the pipeline
-lifts the associated type into a free parameter on the generated `UseType` and `WithProvider` impls,
-the compiler reports `E0404` "expected trait, found **type parameter** `Database`" rather than
-naming an associated type, which can read as though the author had written a generic parameter they
-did not. The class is the
-[shadowed-abstract-type sibling](../../errors/lowering/out-of-scope-generated-name.md#the-shadowed-abstract-type),
-pinned by
-[`lowering/out-of-scope-generated-name/cgp_type_name_shadows_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/cgp_type_name_shadows_bound.rs).
 
 ## Snapshots
 
@@ -191,8 +172,8 @@ entrypoint returns `Err`:
 - Shared component pipeline it wraps:
   [cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/),
   documented in [entrypoints/cgp_component.md](cgp_component.md).
-- Associated-type-bound rewriting:
-  [`get_bounds_and_replace_self_assoc_type`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/self_assoc_type.rs).
+- The parameter with its bounds: `AssocTypeParam` in
+  [cgp-macro-core/src/types/assoc_type_param.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/assoc_type_param.rs).
 - Paired provider/`IsProviderFor` impls: `ItemProviderImpl` in
   [cgp-macro-core/src/types/provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/provider_impl.rs).
 - Fragment construction: [parse_internal!](../macros/parse_internal.md).

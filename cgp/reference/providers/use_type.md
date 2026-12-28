@@ -54,11 +54,11 @@ impl<Context, Tag, Type> TypeProvider<Context, Tag> for UseType<Type> {
   component's own provider trait:
 
 ```rust
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar>
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__>
 where
-    Scalar: Copy,
+    __Type__: Copy,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 ```
 

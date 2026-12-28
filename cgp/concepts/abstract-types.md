@@ -65,7 +65,7 @@ what lets a context pick a concrete type without writing a provider of its own.
 A context binds an abstract type to a concrete one by wiring its provider component to
 [`UseType<T>`](../reference/providers/use_type.md). Because every abstract-type provider has the
 same trivial shape, "the associated type *is* this concrete type", `#[cgp_type]` generates that
-shape once as a blanket impl of the provider trait for `UseType<Scalar>`, setting the associated
+shape once as a blanket impl of the provider trait for `UseType<__Type__>`, setting the associated
 type to the generic parameter. A context then names the concrete type directly in its delegation
 table:
 
