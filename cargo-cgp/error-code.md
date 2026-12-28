@@ -320,7 +320,8 @@ block takes no new code.
 - **Fix:** declare the trait with `#[uses(<Trait>)]`, and with the arguments that the call uses.
   Without a `help`, the trait has a lifetime or const parameter, or its name is not in scope. Write
   the argument by hand, as in `#[uses(CanGetPrefix<'a>)]` or `#[uses(TakeArray<3>)]`, or import the
-  trait first.
+  trait first. When several traits declare the function and none is in scope, the message names the
+  first of them, so check that it is the one that the body means.
 - **More:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md), and
   [the undeclared traits](implementation/reshapes/undeclared-traits.md) for how the tool decides.
 

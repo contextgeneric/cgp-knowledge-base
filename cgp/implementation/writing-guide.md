@@ -52,7 +52,8 @@ decides which failures a macro leaves to the compiler:
   failure, which is a defect. A failure is a defect when the desugaring cannot work without handling
   it, as when correct code is rejected or silently does the wrong thing.
 - Treat an acceptable failure as a rule of use: state it with the behavior that it limits, link its
-  class in the error catalog, and keep it out of Known issues.
+  class in the error catalog where [it has one](../errors/writing-guide.md#what-needs-a-class), and
+  keep it out of Known issues.
 - Apply the adjacency test: when the construct already handles the neighbouring case, ask whether
   its general rule can cover the gap too. If it can, the gap is a defect. If the gap needs a special
   case or a check beyond the limit, it goes under `## Known limitations`, with that reason.

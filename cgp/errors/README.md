@@ -53,14 +53,15 @@ macro as well, also when the *compiler* produces the error while checking the ma
 One nuance follows the
 [acceptable / problematic split](writing-guide.md#handling-the-acceptable--problematic--rejection-split):
 whether a failure is a CGP *defect*. An **acceptable** failure is one CGP leaves to the compiler,
-because the check needs a view of the whole program or because
-[a macro checks only what its desugaring needs](../implementation/writing-guide.md#documenting-failure-modes);
-its documentation lives here in full. A **problematic** failure is a CGP *defect*: the desugaring
-goes wrong on input that the macro has to handle; the observable error a user hits is cataloged here
-like any other class, but the explanation of *why it is a defect and what the fix would be* stays
-under the owning macro's `## Known issues`, cross-linked both ways. (This is orthogonal to the
-*output quality* (`acceptable`, `usability`, `hidden`, or `local`) that the backing fixture's header
-records in `cargo-cgp`; the fixture's directory mirrors its class here.)
+because the check needs a view of the whole program or because [a macro checks only what its
+desugaring needs](../implementation/writing-guide.md#documenting-failure-modes). Its documentation
+lives here in full where it has a class, and otherwise with the macro. A **problematic** failure is
+a CGP *defect*: the desugaring goes wrong on input that the macro has to handle; the observable
+error a user hits is cataloged here like any other class, but the explanation of *why it is a defect
+and what the fix would be* stays under the owning macro's `## Known issues`, cross-linked both ways.
+(This is orthogonal to the *output quality* (`acceptable`, `usability`, `hidden`, or `local`) that
+the backing fixture's header records in `cargo-cgp`; the fixture's directory mirrors its class
+here.)
 
 ## Which compiler the raw diagnostic describes
 

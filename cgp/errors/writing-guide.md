@@ -52,12 +52,14 @@ A code entry owns a Rust error code's rule, and the class documents link it:
 
 ## Handling the acceptable / problematic / rejection split
 
-The catalog documents acceptable failures in full and leaves defects and rejections with their macro:
+The catalog documents the acceptable failures that have a class in full, and leaves defects and
+rejections with their macro:
 
 - Keep a fixture's output quality, its `//@quality:` header, separate from the CGP-defect
   classification the [catalog README](README.md) describes.
-- Document an acceptable failure here in full; do not record it under a macro's Known issues or
-  Known limitations.
+- Document an acceptable failure that has a class here in full; do not record it under a macro's
+  Known issues or Known limitations. One that [needs no class](#what-needs-a-class) stays with the
+  macro.
 - Catalog a problematic failure here for the observable error, and keep the defect explanation under
   the owning macro's `## Known issues`, cross-linked.
 - Do not catalog a failure the macro catches by rejecting its input; keep it with the macro.
