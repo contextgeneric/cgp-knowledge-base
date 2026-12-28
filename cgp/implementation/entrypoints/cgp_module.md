@@ -30,13 +30,13 @@ The macro moves through two stages:
   `Error` import, resolves the trait name, and runs the checks. It then infers the module types'
   parameters, emits each type's hidden item and alias, builds the `pub` types' associated types
   with their `#[bounds]` predicates, and lowers each function: its module types rewritten by
-  `RewriteInFunctions`, its implicit arguments extracted, its `#[handle_log]` and then
+  `RewriteModuleTypes::in_functions`, its implicit arguments extracted, its `#[handle_log]` and then
   `#[handle_error]` calls rewritten, and their bounds joined across functions, each once.
 - **to_items** builds the public trait and its impl, and the private trait and its impl when the
   module has private functions, each from a `BlanketTraitBuilder`, the builder `#[cgp_fn]` shares.
   The traits take the companion attributes with module types in their trait form, as
   `Self::Amount`, and the impls take them as aliases over `Self` through
-  `RewriteInImplPredicates`; each impl's predicates then pass `rewrite_self_projections`, so an
+  `in_impl_bounds`; each impl's predicates then pass `in_lowered_impl_bounds`, so an
   implicit argument's `HasField` or getter predicate names `Amount<Self>`. The private module and
   its glob re-export follow.
 
@@ -69,13 +69,14 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
   arguments. It rejects a type or const parameter of the function in an argument's type or getter,
   and a parameter or a lifetime in a source's type, since the shared clause sees none of them.
 - **A module type as a source:** the bound names the type as `Self::Amount` after the function's
-  rewrite, and `rewrite_self_projections` turns it into `Amount<Self>`, as for a field's type.
+  rewrite, and `RewriteModuleTypes::in_lowered_impl_bounds` turns it into `Amount<Self>`, as for a
+  field's type.
 - **`#[generics]`:** the traits take the parameters with their bounds and defaults, and the impls
-  without the defaults, since an impl rejects a default. `ModuleTypeNames` keeps each parameter's
-  kind: every module type takes the module's lifetimes, before its own, and the type and const
-  parameters after its abstract types, a const declared with its type. `RewriteInTypeDefs` and the
-  forms over `Self` put the module's lifetimes before a reference's own, and the name checks hold
-  lifetimes apart from the names of types.
+  without the defaults, since an impl rejects a default. `ModuleParam` keeps each parameter's kind:
+  every module type takes the module's lifetimes, before its own, and the type and const parameters
+  after its abstract types, a const declared with its type. The hidden names and the forms over
+  `Self` put the module's lifetimes before a reference's own, and the name checks hold lifetimes
+  apart from the names of types.
 - **Private aliases inlined:** a private module alias inlined into a hidden item takes a reference's
   lifetimes for its own lifetimes and the other arguments for its type and const parameters, in
   order, with a const's default where the reference gives none; a const argument given to a type
@@ -85,9 +86,9 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
   widens each capturing type's inferred list to every module generic, and every capturing type's
   alias declares `Context`, a type over abstract types imported `in` another context included.
 - **`Self` in a module type:** `collect_type_mentions` records a bare `Self` as a mention of the
-  context, and `RewriteInTypeDefs` writes it as `__Context__` in the hidden item and `Context` in
-  the alias; the context parameters take the type's own span, so rustc's `E0091` points at the
-  user's type.
+  context, and `RewriteModuleTypes::in_type_body` writes it as `__Context__` in the hidden item and
+  `Context` in the alias; the context parameters take the type's own span, so rustc's `E0091` points
+  at the user's type.
 - **`#[async_trait]`:** copied onto both traits and both impls; the copies sit inside the module,
   so the body imports it.
 - **`#[use_provider]`:** a module type in its bound stays as written.
@@ -101,16 +102,17 @@ module trait:
 
 - **Lowering:** `take_builder_attribute` in `item.rs` takes the attribute off the function before
   its method is built, so it reaches neither the method nor rustc, and rejects a second one. The
-  function's signature after `RewriteInFunctions`, without its implicit arguments, and its `#[cfg]`
-  attributes go into a `ModuleBuilderStep`. `reject_module_builder_attributes` rejects the builder
-  attributes on the module, and `reject_item_attributes` rejects `#[builder]` on a private function
-  and `#[use_builder]` and `#[finalize]` on any function.
-- **Signature:** `QualifyModuleProjections` in `rewrite.rs` turns each `Self::Amount` of a `pub`
-  module type in the step's signature into `<Self as Module>::Amount`, since the step's trait lacks
-  the module's associated types. When an argument names a module type, the step's trait takes the
-  module trait as a supertrait. The return type needs it only in a record step, whose
-  `IsRecordBuilderStep` marker names the record. A field step's trait declares `Self::Output` in
-  the return type's place, and its marker names only the field's tag.
+  function's signature goes into a `ModuleBuilderStep` after the rewrite of its module types,
+  without its implicit arguments, and with its `#[cfg]` attributes.
+  `reject_module_builder_attributes` rejects the builder attributes on the module, and
+  `reject_item_attributes` rejects `#[builder]` on a private function and `#[use_builder]` and
+  `#[finalize]` on any function.
+- **Signature:** `RewriteModuleTypes::in_step_signatures` in `rewrite.rs` turns each `Self::Amount`
+  of a `pub` module type in the step's signature into `<Self as Module>::Amount`, since the step's
+  trait lacks the module's associated types. When an argument names a module type, the step's trait
+  takes the module trait as a supertrait. The return type needs it only in a record step, whose
+  `IsRecordBuilderStep` marker names the record. A field step's trait declares `Self::Output` in the
+  return type's place, and its marker names only the field's tag.
 - **Items:** `to_builder_step_items` in `preprocessed.rs` calls `#[cgp_fn]`'s `to_builder_items`
   with the module trait and its generics, the module's `#[use_type]` imports, its shared attributes
   with the function's `#[cfg]`, and `pub` visibility. The steps' items follow the traits inside the
@@ -237,7 +239,7 @@ target:
   a field step and an initializer in modules, a module type as a step's value and argument, a
   composite whose `#[use_type]` imports a module type, a generic module's step, an async step, a
   `#[handle_error]` module's step, and a step under `#[cfg]`; and the unit test of
-  `QualifyModuleProjections` in `cgp-macro-tests`'
+  `RewriteModuleTypes::in_step_signatures` in `cgp-macro-tests`'
   [module_types/step_signatures_qualify_projections.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/step_signatures_qualify_projections.rs).
 
 The library's `generated_docs` module and `cgp-no-std-tests` each hold a module, so the build checks

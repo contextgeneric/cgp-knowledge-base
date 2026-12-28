@@ -46,9 +46,9 @@ module. The module's lifetimes reach every type through `ModuleTypeNames::new`, 
 
 `ModuleTypeNames` (`names.rs`) maps each module type's name to whether it is `pub`, its inferred
 parameters, the module's lifetimes, and its kind: an item, or an alias with its generics and body.
-It keeps the `#[generics]` parameters as `GenericParam`s, without their bounds and with their
-defaults, so `module_generic` and `declared_param` declare a const with its type. `has_params`,
-`has_hidden_item`, and `module_generics_of` answer the rewrites' questions.
+A parameter is a `ModuleParam`: the context, an abstract type, or a module generic, which keeps
+its declaration without bounds and with its default, so a const is declared with its type.
+`has_params`, `has_hidden_item`, and `module_generics` answer the rewrites' questions.
 [`hidden_type_ident`](../functions/derive/idents.md) gives the hidden name, as `__Amount`.
 
 In `types.rs`, `hidden_item` emits a struct or an enum with parameters as `__Amount`, marked
@@ -62,20 +62,30 @@ carries the item's doc comment and `#[cfg]`, and `#[allow(dead_code)]` when priv
 
 ## The rewrites
 
-`rewrite.rs` holds the rewrites by position:
+The place of a reference decides the form of a module type's name, so `RewriteModuleTypes`
+(`rewrite.rs`) is one visitor with a constructor for each place. A constructor sets what the visitor
+reads, a bare name or a projection on `Self`, and the `NameForm` that it writes:
 
-- **`RewriteInTypeDefs`:** a hidden item's or an alias's body, where a struct or an enum becomes
-  `__Amount<Currency, Quantity, args>`, with the module's lifetimes before the reference's own, a
-  module alias becomes its body with its own lifetimes, types, and consts replaced by the
-  reference's arguments, inlined once when it is recursive, and a bare `Self` becomes `__Context__`
-  in a hidden item and `Context` in an alias.
-- **`RewriteInFunctions`:** a function, where a `pub` type becomes `Self::Amount`, a private type
-  its alias over `Self`, as `Mismatch<'a, Self, T, N>` with the module's lifetimes first, and a
-  struct or an enum in an expression or a pattern its hidden name; a nested item keeps its names.
-- **`RewriteInImplPredicates`** and **`rewrite_impl_predicate`:** a predicate the user writes for
-  the impls, where a module type becomes its alias over `Self`.
-- **`rewrite_self_projections`:** each built impl's predicates, where `Self::Amount` becomes
-  `Amount<Self>`; `module_type_in_impls` gives a `pub` type's value on the impl the same way.
+| Constructor | Place | Reads | Writes for a type with parameters |
+| --- | --- | --- | --- |
+| `in_type_body` | a hidden item or an alias | `Amount` | `__Amount<Currency, Quantity>`, or an alias's body |
+| `in_functions` | a function, and a bound on the traits | `Amount` | `Self::Amount`, or `Mismatch<Self>` for a private type |
+| `in_impl_bounds` | a bound that the author writes for the impls | `Amount` | `Amount<Self>` |
+| `in_lowered_impl_bounds` | the predicates of each built impl | `Self::Amount` | `Amount<Self>` |
+| `in_step_signatures` | a builder step's signature | `Self::Amount` | `<Self as Transfers>::Amount` |
+
+A type without parameters keeps its name in each of them, apart from a `pub` one in a projection.
+These rules go beyond the table:
+
+- **Arguments:** the module's lifetimes stand before the reference's own, and its type and const
+  generics after the context, as `Mismatch<'a, Self, T, N>`.
+- **Bodies of types:** an alias becomes its body, with its own lifetimes, types, and consts replaced
+  by the reference's arguments, inlined once when it is recursive. A bare `Self` becomes
+  `__Context__` in a hidden item and `Context` in an alias.
+- **Bodies of functions:** a struct or an enum in an expression or a pattern takes its hidden name.
+  A nested item keeps its names.
+
+`module_type_in_impls` gives a `pub` type's value on the impl in the form `Amount<Self>` too.
 
 ## `PreprocessedItemCgpModule`
 
