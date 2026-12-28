@@ -142,7 +142,8 @@ The derived name is the trait's name as the header writes it, so it names nothin
 the component's name: a trait imported under another name (`use crate::components::Greeter as G;`
 and `impl G` derive `GComponent`), or a component whose `name:` renames its key (`AreaComponent`)
 or gives it parameters, a type (`AreaCalculatorComponent<Shape>`) or a lifetime
-(`ReaderComponent<'a>`):
+(`ReaderComponent<'a>`). It can also be the name of another struct, which the macro then takes for
+the key:
 
 ```rust
 #[cgp_component {
@@ -222,6 +223,10 @@ diagnostic names it. Each shape adds suggestions of its own:
   (`impl AreaCalculator<Shape><Square>`), which does not reach the key. A key with a lifetime gives
   an [`E0726`](../error_codes/e0726.md) "implicit elided lifetime not allowed here" there, whose
   help writes `impl Reader<'_><'a>`, which is no Rust. A key with both gives both errors.
+- **A provider header whose derived name is another struct's:** the name resolves, so the macro
+  writes the provider's `IsProviderFor` impl for that struct. The error is an `E0277` on the
+  provider, `` `UnitArea: IsProviderFor<AreaKey, __Context__>` is not satisfied ``, whose help says
+  that the trait is implemented for `AreaCalculatorComponent` instead.
 - **A provider that is never declared:** an `E0425` "cannot find type `GreetHello` in this scope"
   at the `#[cgp_impl]` attribute and again at the wiring value. A misspelled value alone gets one,
   whose `help:` suggests a similarly named trait, often the provider trait (`Greeter` for

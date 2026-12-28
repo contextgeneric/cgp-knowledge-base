@@ -36,7 +36,8 @@ A source error without an error kind (`CGP-E132`) gets
 `help` follows in the form of the context's wiring. A bare key gets
 `` or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug` ``,
 and a redirect, from `open` or a `=> @path` entry, gets the source's entry under the path it reads.
-The route names no provider, and it needs a formatting trait that the solver confirms.
+The route names no provider, and it needs a formatting trait that the solver confirms. A source that
+holds a reference gets no route, since the entry could not be pasted as written.
 
 ## Tests
 

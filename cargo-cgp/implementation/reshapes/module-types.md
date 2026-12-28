@@ -60,7 +60,7 @@ argument, it is on the path in the macro's text. So the place of the path counts
 name.
 
 The `help` writes the context after the path as the body has it, so that it is in scope there, while
-the header names the type itself
+the header names the type itself, and it writes a `_` for each other parameter of the type
 (`tests/ui/lowering/module-type-parameters/cgp_module_type_under_written_paths_without_context.rs`).
 The context comes from the source around the path. It is the argument that the signature of the
 function, the type of a constant, or the header of the impl, its trait included, gives an alias of

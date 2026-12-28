@@ -132,7 +132,8 @@ These points need care:
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
 - **A raise inside a wrap is `.raise_and_wrap_error()`.** That method raises its source by the same
   call as `.raise_error()`, as the argument of the call that wraps it. The message and the help then
-  name the method that the program calls
+  name the method that the program calls. The caret is the `.` before that method, while for
+  `.raise_error()` it is the method's name
   (`tests/ui/lowering/undeclared-dependency/untyped_raise_and_wrap.rs`).
 - **The log calls of a macro are told apart by their place.** Two calls that a macro of the program
   writes have a `!` each, and two uses of the macro have a call site each

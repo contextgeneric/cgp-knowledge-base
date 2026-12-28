@@ -85,6 +85,11 @@ recursion limit, which no limit satisfies. Its `help` names the provider that cl
 loop, but only when a wiring entry chose that provider. A provider held inside a higher-order
 provider is therefore not named (`tests/ui/wiring/wiring-cycle/dispatcher_cycle.rs`).
 
+**A lookup that grows beside other causes gets a note without a code.** The error is then about the
+other causes, and the note says ``the lookup also grows at every step (`<Larger>`, …)``, since the
+reader would meet the growth only once they are fixed
+(`tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`).
+
 **An overflow the walk does not cut keeps rustc's wording,** as does one on a check that carries a
 generic parameter, whose wiring the walk cannot read
 (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). The resolver never takes an `E0275`. A walk

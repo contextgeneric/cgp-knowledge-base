@@ -72,7 +72,8 @@ These points need care:
   `tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`).
 - **`CGP-E044` replaces only the header,** since the compiler's near-miss note is right for a type.
   Only the "missing a type parameter" suggestion is dropped, since a wiring entry never has generics
-  to take it.
+  to take it. The `help` stands only for a whole segment, since a type inside a segment's arguments
+  has no lowercase form to become a symbol.
 - **The requirement is recorded before the name is judged.** A value that is declared elsewhere, or
   that is a component to import, keeps its own report, and the overflow is dropped all the same
   (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
@@ -112,6 +113,8 @@ These points need care:
   (`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`). A name or an edit inside a
   macro's body gets the plain `help` instead
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs`).
+- **An import path never goes through a `macro_prelude` module.** That module is public for the code
+  that CGP's macros write, and a path through it can be the shortest one.
 - **A provider header is read by its trait, never by the name.** The macro spans the derived key on
   the trait's last segment. The pass therefore finds the local impl whose trait path ends at the
   caret, and takes the component from that provider trait's delegation blanket. A trait that is not

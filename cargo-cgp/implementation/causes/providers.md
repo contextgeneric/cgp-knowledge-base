@@ -153,6 +153,9 @@ The fixtures are `tests/ui/checks/check-trait-failure/providers/wrong_component_
 [the premises of every `help`](README.md#the-fix-helps) say. `UseDelegate` gets its `help` only on a
 component with parameters whose trait has a `RedirectLookup` impl.
 
+**No adapter is known by its name.** An impl of the provider trait counts when its `Self` is a type
+with one argument, and that argument is a type parameter that the impl bounds by a trait.
+
 ## Tests
 
 The fixtures cited here are under
