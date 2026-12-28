@@ -1,26 +1,25 @@
 # `#[async_trait]`
 
-`#[async_trait]` rewrites each `async fn` declared in a trait into an ordinary method returning
-`impl Future`, so a trait can declare async methods without triggering the `async_fn_in_trait` lint.
+`#[async_trait]` lets a trait declare `async fn` methods without a warning, by allowing the lint
+`async_fn_in_trait` on the trait. It changes neither a signature nor a body.
 
 ## Purpose
 
-`#[async_trait]` lets a trait declare async methods in their natural form. A bare `async fn` in a
-public trait definition compiles, but the compiler warns with the `async_fn_in_trait` lint, because
-callers cannot name the auto-traits, such as `Send`, of the future it returns. The lint-clean
-alternative, `fn name(&self) -> impl Future<Output = T>`, is verbose and hides the intent. The macro
-lets the author write `async fn` and rewrites the declaration into the `impl Future` form.
+A bare `async fn` in a public trait compiles, and the compiler warns with the `async_fn_in_trait`
+lint, because callers cannot require an auto-trait, such as `Send`, of the future it returns. CGP
+declares its async methods in that form all the same, and recovers a `Send` bound
+[where one is needed](../../concepts/send-bounds.md). The attribute states that choice once for a
+trait and for what [`#[cgp_component]`](cgp_component.md) or [`#[cgp_fn]`](cgp_fn.md) generates from
+it.
 
-The rewrite costs nothing at runtime. It is a plain desugaring to return-position `impl Trait` in
-traits, with no boxing, no allocation, and no added `Send` bound, so the returned future is exactly
-the one the method body produces. This makes `#[async_trait]` the standard way to write an async
-method in a CGP trait, used alongside [`#[cgp_component]`](cgp_component.md) and
-[`#[cgp_fn]`](cgp_fn.md).
+The future is exactly the one that the method's body produces: it is not boxed, and nothing promises
+that it is `Send`. In this the attribute differs from the one of the same name in the `async-trait`
+crate, which boxes each future, as a `Send` one unless `?Send` is given. A component whose provider
+is [chosen at runtime](../attributes/derive_dyn.md#async-methods) needs that crate.
 
 ## Syntax
 
-`#[async_trait]` is an attribute on a trait definition and takes no arguments. Any tokens given as
-an argument are ignored, so it is written bare:
+`#[async_trait]` is an attribute on a trait definition and is written without arguments:
 
 ```rust
 #[async_trait]
@@ -29,23 +28,19 @@ pub trait CanFetchStorageObject {
 }
 ```
 
-Only methods declared `async` change; other methods, associated types, and associated constants pass
-through untouched.
+A method may have a default body, which is the body of an ordinary `async fn`.
 
 ### Stacking with other macros
 
-Where `#[async_trait]` goes relative to a host macro depends on what that macro needs:
+The attribute's place depends on the macro beside it:
 
-- **With `#[cgp_component]`**, the convention is to place `#[async_trait]` first, so it rewrites the
-  trait before the component macro reads it. CGP's own async components are written this way.
-  Placing it after `#[cgp_component]` also works, because the component macro forwards an
-  unrecognized attribute onto every item it generates, as its
-  [Known issues](cgp_component.md#known-issues) record. `#[async_trait]` then rewrites the consumer
-  and provider traits and passes through the generated impls. The components of the
-  [`transfer`](../../../projects/cgp-examples/transfer/reference/components.md) example crate use
-  this order, below `#[cgp_component]` and `#[prefix]`, and build without the lint firing.
-- **With `#[cgp_fn]`**, which builds the trait from a function, `#[async_trait]` goes below
-  `#[cgp_fn]` on the `async fn`. `#[cgp_fn]` copies it onto the trait and the impl it generates.
+- **With `#[cgp_component]`**, the attribute may stand above or below it. Above, it allows the lint
+  on the trait, and the component macro copies that `#[allow]` onto what it generates. Below, the
+  component macro copies the attribute itself, as its [Known issues](cgp_component.md#known-issues)
+  record for any attribute that it does not know.
+- **With `#[cgp_fn]`**, which builds the trait from a function, it goes below `#[cgp_fn]` on the
+  `async fn`, and is copied onto the trait and the impl.
+- **With [`#[cgp_module]`](cgp_module.md)**, it goes below `#[cgp_module]` on the module.
 
 The component form looks like this:
 
@@ -73,91 +68,26 @@ pub async fn fetch_storage_object(
 
 ## Expansion
 
-For each `async` method in the trait, `#[async_trait]` removes the `async` keyword and replaces the
-return type `T` with `impl ::core::future::Future<Output = T>`. The trait above expands to:
+The macro adds one attribute to the trait:
 
 ```rust
+#[allow(async_fn_in_trait)]
 pub trait CanFetchStorageObject {
-    fn fetch_storage_object(
-        &self,
-        object_id: &str,
-    ) -> impl ::core::future::Future<Output = anyhow::Result<Vec<u8>>>;
-}
-```
-
-A method without a return type is treated as returning `()`:
-
-```rust
-// async fn run(&self);
-fn run(&self) -> impl ::core::future::Future<Output = ()>;
-```
-
-### Default bodies
-
-A method with a default body keeps it, wrapped in `async move { … }`, so the body is the future the
-method returns, as the body of an `async fn` is. Each by-value parameter bound to a plain name is
-rebound inside the block, so the future owns it and drops it when it completes rather than when the
-method returns, and a `mut` on the parameter moves to the rebinding:
-
-```rust
-// async fn add(&self, mut value: u32, extra: u32) -> u32 { value += extra; value }
-fn add(&self, value: u32, extra: u32) -> impl ::core::future::Future<Output = u32> {
-    async move {
-        let mut value = value;
-        let extra = extra;
-        value += extra;
-        value
-    }
-}
-```
-
-A component's default body reaches its provider trait the same way, so an empty provider inherits
-it. A parameter written as `_` or as a destructuring pattern, and a by-value `self`, is not rebound,
-so a value the body does not use is dropped when the method returns, earlier than an `async fn`
-would drop it; give a `_` or destructured parameter a name (`_guard`) to keep it alive until the
-future completes.
-
-### Items other than traits
-
-The macro rewrites only trait definitions and returns any other item, most importantly an `impl`
-block, unchanged. This is what lets it compose with the macros that generate both a trait and its
-impls. An `async fn` is already legal in an impl on stable Rust, and only a trait declaration
-triggers the lint. So a provider keeps its natural `async fn` body while the trait carries the
-rewritten signature, and the two agree because an `async fn` desugars to exactly such a
-future-returning method.
-
-[`#[cgp_fn]`](cgp_fn.md) shows the composition. Given an async `#[cgp_fn]` carrying
-`#[async_trait]`, `#[cgp_fn]` first produces a trait and a blanket impl, and attaches
-`#[async_trait]` to both:
-
-```rust
-#[async_trait]
-pub trait FetchStorageObject {
     async fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>>;
 }
-
-#[async_trait]
-impl<__Context__> FetchStorageObject for __Context__
-where
-    Self: HasField<Symbol!("storage_client"), Value = Client>,
-{
-    async fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>> {
-        let storage_client: &Client =
-            self.get_field(PhantomData::<Symbol!("storage_client")>);
-        /* ... */
-    }
-}
 ```
 
-`#[async_trait]` then runs on each item. On the trait it rewrites the declaration to
-`fn fetch_storage_object(&self, object_id: &str) -> impl ::core::future::Future<Output = anyhow::Result<Vec<u8>>>`.
-On the impl it does nothing, so the `async fn` body stays as written and satisfies the trait's
-`impl Future` method.
+It adds the `#[allow]` after the trait's own attributes, so it overrides a `#[deny]` there and in
+the crate. On any other item, the macro does nothing. The macros that generate a trait with its
+impls rely on this, since they copy the attribute onto both.
+
+An impl of the trait writes its method as an `async fn` too, or as a method that returns
+`impl Future<Output = T>`.
 
 ## Examples
 
-The most common use declares an async component. The consumer trait carries `#[async_trait]`, so its
-method is an `impl Future` declaration, and each provider implements it with an ordinary `async fn`:
+The most common use declares an async component, whose providers implement its method with an
+ordinary `async fn`:
 
 ```rust
 use cgp::prelude::*;
@@ -189,8 +119,7 @@ impl StorageObjectFetcher {
 ```
 
 The same operation as a single implementation uses [`#[cgp_fn]`](cgp_fn.md) with `#[async_trait]`
-directly below it, as Syntax shows. In both forms the author writes only `async fn`, and the macro
-generates the lint-clean declaration.
+below it, as Syntax shows.
 
 ## Related constructs
 
@@ -200,38 +129,29 @@ These constructs are the ones `#[async_trait]` is used with:
   component.
 - [`#[cgp_fn]`](cgp_fn.md): generates an async trait and blanket impl from a function.
 - [`#[cgp_impl]`](cgp_impl.md): writes providers for an async component with ordinary `async fn`
-  bodies, which the macro's passthrough on impl blocks leaves alone.
+  bodies, which need no attribute.
 - [`delegate_components!`](delegate_components.md) and [`check_components!`](check_components.md):
   treat an async component exactly like a synchronous one, since wiring is independent of asyncness.
 
-## Known issues
+## Known limitations
 
-The generated future carries no `Send` bound. The rewrite produces a bare `impl Future<Output = T>`,
-so the future is `Send` only when the concrete future happens to be, and the trait cannot require
-it. Code that spawns the future on a multi-threaded executor, which demands `Send` futures, must
-recover the bound by other means, as described in
-[recovering `Send` bounds](../../concepts/send-bounds.md). The bound one would write,
-Return Type Notation (`App: CanFetch<fetch(..): Send>`), is unstable, and stable Rust rejects it
-with `E0658: return type notation is experimental`.
-
-**The attribute arguments are discarded, so a typo'd option gives no feedback.**
-`#[async_trait(anything)]` compiles exactly as `#[async_trait]` does, and on an `impl` block the
-attribute is a no-op, which can wrongly suggest a provider needed it.
+- **An argument, and an item other than a trait, give no error.** `#[async_trait(?Send)]` compiles
+  as `#[async_trait]` does, although `?Send` is an option of the `async-trait` crate, and the
+  attribute on a function has no effect. The macro stays simple instead of checking for either.
+- **A crate that forbids the lint cannot use the attribute.** `#![forbid(async_fn_in_trait)]` gives
+  `E0453` on each use, since Rust lets nothing lower a forbidden lint. `#![deny(async_fn_in_trait)]`
+  works.
+- **`#[track_caller]` on an `async fn` has no effect,** and Rust warns about it with
+  `ungated_async_fn_track_caller`. Write the method as `fn f(&self) -> impl Future<Output = T>`
+  where a provider reads its caller's location before it returns the future.
 
 ## Source
 
-- Entry point: `async_trait` in
-  [crates/macros/cgp-async-macro/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-async-macro/src/lib.rs),
-  a `#[proc_macro_attribute]` that discards its attribute arguments and forwards the annotated item
-  to `impl_async`.
-- Rewrite:
-  [crates/macros/cgp-async-macro/src/impl_async.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-async-macro/src/impl_async.rs):
-  it parses the item as a `syn::ItemTrait`, and on success replaces each `async` signature's output
-  with `-> impl ::core::future::Future<Output = ...>` and clears the `async` keyword; an item that
-  does not parse as a trait is returned unchanged.
+- The macro:
+  [crates/macros/cgp-async-macro/src/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-async-macro/src/),
+  with the attribute in `lib.rs` and what it adds in `allow_async_fn.rs`.
 - Prelude re-export:
   [crates/main/cgp-core/src/prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp-core/src/prelude.rs),
   so `use cgp::prelude::*;` brings it into scope.
-- Internal walkthrough (the parse-or-passthrough structure, the signature rewrite, the default-body
-  limitation, and the index of tests):
+- What a change of the macro has to keep:
   [implementation/entrypoints/async_trait.md](../../implementation/entrypoints/async_trait.md).

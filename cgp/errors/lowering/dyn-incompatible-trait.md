@@ -1,16 +1,15 @@
 # Dyn-incompatible generated trait
 
-A `#[derive_dyn]` component whose `async fn` CGP's `#[async_trait]` desugars gets a dyn-compatible
-trait that is not dyn compatible, so a field that names its dyn type fails with `E0038`.
+A `#[derive_dyn]` component with an `async fn` under CGP's `#[async_trait]` gets a trait for its
+dyn values that is not dyn compatible, so a field that names its dyn type fails with `E0038`.
 
 ## What triggers it
 
-[`#[derive_dyn]`](../../reference/attributes/derive_dyn.md) accepts an `async fn` as written and
-copies the component's other attributes onto the trait it generates, `Dyn{Provider}<Context>`. CGP's
-[`#[async_trait]`](../../reference/macros/async_trait.md) placed below `#[cgp_component]` is one of
-them, so it reaches that trait too and rewrites each `async fn` to a method returning
-`impl Future`. A method that returns `impl Trait` is not dyn compatible, so the generated trait can
-never be used as a dyn type:
+[`#[derive_dyn]`](../../reference/attributes/derive_dyn.md) accepts an `async fn` as written, and
+the trait it generates, `Dyn{Provider}<Context>`, has the same method. CGP's
+[`#[async_trait]`](../../reference/macros/async_trait.md) leaves it an `async fn`, above
+`#[cgp_component]` and below it. A trait with an `async fn` is not dyn compatible, so the generated
+trait can never be used as a dyn type:
 
 ```rust
 #[cgp_component(Fetcher)]
@@ -26,11 +25,9 @@ pub struct App {
 }
 ```
 
-The macro sees the `async fn` before either async attribute runs, so it cannot tell which one will
-desugar the method. The mistake therefore reaches the compiler as an
-[acceptable failure](../../implementation/writing-guide.md#documenting-failure-modes). CGP's
-`#[async_trait]` placed *above* `#[cgp_component]` runs first instead, and `#[derive_dyn]` rejects
-its `impl Future` return with a message naming the fix.
+The `async-trait` crate below `#[cgp_component]` would box the method's future, and the macro cannot
+tell that it is missing. The mistake therefore reaches the compiler as an
+[acceptable failure](../../implementation/writing-guide.md#documenting-failure-modes).
 
 ## The raw diagnostic
 
@@ -43,9 +40,9 @@ does not apply. A `#[derive(HasField)]` on the context repeats it with the caret
 ## Where the root cause is
 
 The root cause is **present in every copy**: a note says the trait is not dyn compatible because
-the method `fetch` references an `impl Trait` type in its return type, with its caret on the
-`#[async_trait]` line and a label on the component's provider-trait name. The note does not say that
-the `async-trait` crate would box the future instead.
+the method `fetch` is `async`, with its caret on the method's name and a label on the component's
+provider-trait name. The note's `help` suggests moving the method to another trait, and does not
+say that the `async-trait` crate would box the future instead.
 
 ## How cargo-cgp presents it
 
@@ -73,9 +70,9 @@ context reaches through `UseDyn`, and drop `#[derive_dyn]` from it.
 ## Related
 
 - [`#[derive_dyn]`](../../reference/attributes/derive_dyn.md): the attribute, whose *Async methods*
-  section gives each order of the async attributes.
-- [`#[async_trait]`](../../reference/macros/async_trait.md): CGP's attribute, which desugars to
-  `impl Future`.
+  section says which async attribute a dyn value needs.
+- [`#[async_trait]`](../../reference/macros/async_trait.md): CGP's attribute, which leaves an
+  `async fn` as it is.
 - [Ill-formed generated type](ill-formed-generated-type.md): the sibling class, where a generated
   bound names a type the compiler rejects.
 - [`E0038`](../error_codes/e0038.md): the Rust error code this class is reported under.

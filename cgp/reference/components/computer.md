@@ -62,9 +62,8 @@ The parts are these:
 
 `CanComputeRef` is identical except that `compute_ref` takes `#[dispatch] input: &Input`.
 
-The async members declare an `async` method under [`#[async_trait]`](../macros/async_trait.md),
-which rewrites it to return `impl Future<Output = Self::Output>` without boxing and without a `Send`
-bound:
+The async members declare an `async` method under [`#[async_trait]`](../macros/async_trait.md). Its
+future is not boxed, and nothing promises that it is `Send`:
 
 ```rust
 #[async_trait]

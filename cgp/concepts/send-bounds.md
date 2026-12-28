@@ -8,9 +8,8 @@ stable Rust does not yet offer.
 ## Why async trait methods lose their `Send` bound
 
 An async CGP method advertises a future whose auto-traits the caller cannot name. The standard way
-to declare an asynchronous component is to write an `async fn` in the consumer trait and let
-[`#[async_trait]`](../reference/macros/async_trait.md) rewrite it into a return-position
-`impl Future`:
+to declare an asynchronous component is to write an `async fn` in the consumer trait, under
+[`#[async_trait]`](../reference/macros/async_trait.md), which allows the lint that warns about it:
 
 ```rust
 #[cgp_component(ApiHandler)]
@@ -29,12 +28,12 @@ pub trait CanHandleApi<Api> {
 }
 ```
 
-That rewrite is faithful and zero-cost, but it drops every auto-trait bound. `handle_api` becomes
-`fn handle_api(..) -> impl Future<Output = Result<Self::Response, Self::Error>>`, with no boxing and
-no implicit bounds, and so no `Send`. The future is `Send` only when the concrete future the body
-produces happens to be, and a caller working through the trait has no way to *say* "I need it to
-be." The opacity that makes return-position `impl Trait` zero-cost is exactly what hides the
-future's auto-traits behind the trait boundary.
+An `async fn` in a trait costs nothing at runtime, but it promises no auto-trait. Rust reads
+`handle_api` as `fn handle_api(..) -> impl Future<Output = Result<Self::Response, Self::Error>>`,
+with no boxing and no implicit bounds, and so no `Send`. The future is `Send` only when the
+concrete future the body produces happens to be, and a caller working through the trait has no way
+to *say* "I need it to be." The opacity that makes return-position `impl Trait` zero-cost is
+exactly what hides the future's auto-traits behind the trait boundary.
 
 ## Why spawning needs `Send`
 
@@ -168,8 +167,8 @@ declares an `async fn`, in either its default form or its `?Send` form. Placed b
 `#[cgp_component]`, the crate's attribute is copied onto every generated trait and impl, and its
 default form rewrites each `async fn` to return
 `Pin<Box<dyn Future<Output = T> + Send + 'async_trait>>`. A dyn-compatible trait that
-[`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates can return that type, while
-CGP's `#[async_trait]` gives it `-> impl Future`, which a trait object cannot return:
+[`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates can return that type, while a
+trait object cannot serve the plain `async fn` that CGP's `#[async_trait]` leaves:
 
 ```rust
 #[cgp_component(StatusFetcher)]
@@ -215,23 +214,20 @@ pays with one boxed future per call, and a dyn provider adds one indirect call.
 
 ## Related constructs
 
-The dropped bound originates with [`#[async_trait]`](../reference/macros/async_trait.md), whose
-Known issues section records the same `Send`-less future from the macro's side. The recovered trait
-sits atop a [component](../reference/macros/cgp_component.md) defined the usual way and consumed
-through the [consumer/provider duality](consumer-and-provider-traits.md); the
+The missing bound belongs to every `async fn` in a trait.
+[`#[async_trait]`](../reference/macros/async_trait.md) allows the lint that warns about it. The
+recovered trait sits atop a [component](../reference/macros/cgp_component.md) defined the usual way
+and consumed through the [consumer/provider duality](consumer-and-provider-traits.md); the
 [`Handler`](../reference/components/handler.md) family is the built-in async component most likely
 to need this treatment when its futures are spawned. The concrete impls forward through whatever
 provider stack the context wires with
-[`delegate_components!`](../reference/macros/delegate_components.md), and the
-[higher-order providers](higher-order-providers.md) in that stack are part of what makes the
-resolved future a concrete, checkable type.
+[`delegate_components!`](../reference/macros/delegate_components.md), and the [higher-order
+providers](higher-order-providers.md) in that stack are part of what makes the resolved future a
+concrete, checkable type.
 
 ## Source
 
-The behavior this pattern compensates for lives in the `#[async_trait]` rewrite at
-[crates/macros/cgp-async-macro/src/impl_async.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-async-macro/src/impl_async.rs),
-which produces a bare `-> impl Future` with no auto-trait bounds. The recovery itself is
-application-level rather than a CGP construct: it is an ordinary trait whose method declares
-`+ Send` on its return type and whose impls are written for concrete contexts, so no macro
+The recovery is application-level rather than a CGP construct: it is an ordinary trait whose method
+declares `+ Send` on its return type and whose impls are written for concrete contexts, so no macro
 implements it. `CanSendRun` in `cgp-run` packages the trait for task runners, but its impls are
 still written per concrete context. Only Return Type Notation would make the pattern unnecessary.

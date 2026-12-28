@@ -45,9 +45,8 @@ pub trait CanHandle<Code, Input> {
 The parts are these:
 
 - **`handle`** is the async counterpart of `try_compute` and the fallible counterpart of
-  `compute_async`. `#[async_trait]` rewrites it to return
-  `impl Future<Output = Result<Self::Output, Error>>`, with no boxing and no added `Send` bound. The
-  provider trait is `Handler<Context, Code, Input>`, wired with `HandlerComponent`.
+  `compute_async`. Its future is not boxed, and nothing promises that it is `Send`. The provider
+  trait is `Handler<Context, Code, Input>`, wired with `HandlerComponent`.
 - **`#[use_type(HasErrorType.Error)]`** adds `HasErrorType` as a supertrait and rewrites the bare
   `Error` to `<Self as HasErrorType>::Error`.
 - **The `#[derive_delegate(...)]` and [`#[prefix(...)]`](../attributes/prefix.md) attributes** are

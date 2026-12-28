@@ -296,9 +296,9 @@ impl names them in its bounds.
 payload's provider that reads `Location::caller()` therefore sees the location of the dispatched
 call.
 
-**`async` methods.** The walk of an `async fn` returns `impl Future`, with an `async move` body that
-awaits each call. So does the walk of a method that [`#[async_trait]`](../macros/async_trait.md) has
-already rewritten to return `impl Future`.
+**`async` methods.** The walk of an `async fn` returns `impl Future`, with an `async move` body
+that awaits each call. So does the walk of a method that is written to return
+`impl Future<Output = T>`.
 
 An async method's walk over a marked borrow takes no `'__a__` parameter when its signature names the
 borrow only in the marked value. Its `Either` impl then bounds the extractor's value by

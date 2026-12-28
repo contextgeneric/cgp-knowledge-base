@@ -242,9 +242,8 @@ over the extractor. With the parameter, rustc cannot prove the dispatched future
 issue 100013). Without it, `Send` follows each variant's future.
 
 **`async` is read from the signature.** A method that is an `async fn`, or whose return type is an
-`impl Future` that [`#[async_trait]`](../entrypoints/async_trait.md) wrote, gets a walk method that
-returns `impl Future` with an `async move` body that awaits each call. `future_output` reads the
-future's `Output` for the walk's signature.
+`impl Future`, gets a walk method that returns `impl Future` with an `async move` body that awaits
+each call. `future_output` reads the future's `Output` for the walk's signature.
 
 **`#[track_caller]` passes through the walk.** `DispatchMethodSpec` copies the method's
 `#[track_caller]`, and the walk trait's `dispatch` declaration takes it, so every walk impl inherits

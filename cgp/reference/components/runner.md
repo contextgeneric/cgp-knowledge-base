@@ -25,9 +25,9 @@ requirement lives on this one trait. The context implements it as a thin proxy o
 ## Definition
 
 Both components are declared in `cgp-run` with [`#[cgp_component]`](../macros/cgp_component.md),
-[`#[async_trait]`](../macros/async_trait.md),
 [`#[derive_delegate(UseDelegate<Code>)]`](../attributes/derive_delegate.md), and
-[`#[use_type(HasErrorType.Error)]`](../attributes/use_type.md):
+[`#[use_type(HasErrorType.Error)]`](../attributes/use_type.md). `CanRun` has an `async fn`, and so
+takes [`#[async_trait]`](../macros/async_trait.md):
 
 ```rust
 #[cgp_component(Runner)]
@@ -39,7 +39,6 @@ pub trait CanRun<Code> {
 }
 
 #[cgp_component(SendRunner)]
-#[async_trait]
 #[derive_delegate(UseDelegate<Code>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanSendRun<Code> {

@@ -128,7 +128,7 @@ Handlers and other extra macros:
   functions.
 - [`#[cgp_auto_dispatch]`](entrypoints/cgp_auto_dispatch.md): implement a plain trait for every
   extensible enum through the dispatch walk.
-- [`#[async_trait]`](entrypoints/async_trait.md): rewrite trait `async fn` to `-> impl Future`.
+- [`#[async_trait]`](entrypoints/async_trait.md): allow the lint on `async fn` in a trait.
 - [The `snapshot_*!` family](entrypoints/snapshot_macros.md): the `cgp-macro-test-util` macros that
   pin macro expansions as `insta` snapshots.
 

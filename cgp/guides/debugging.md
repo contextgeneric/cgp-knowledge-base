@@ -138,7 +138,7 @@ cause or proves it absent:
 | a name a macro lowered out of scope (`E0433`/`E0425`) | `grep -nE 'E0433\|E0425'` | grep the **codes**, not the message: both print "cannot find type", so a text search finds one and misses the other. `E0433` (`use of undeclared type`) means the caret is in your own signature, on an `#[impl_generics]` parameter named where only the generated impl declares it; `E0425` (`not found in this scope`) means a bare generated name, most often the `…Component` key a `#[cgp_impl]` or `#[cgp_provider]` header derives from its trait, not imported or derived from the wrong trait |
 | a getter's type shadowing its own bound (`E0404`) | `grep -n 'expected trait, found'` | the associated type of a `#[cgp_auto_getter]` or `#[cgp_getter]` trait named after the trait bounding it; write the trait by its path. The paired "you might have meant to refer to this trait" note names the trait |
 | a field type disagreeing with a *wired* abstract type (`E0271`) | `grep -n 'type mismatch resolving'` | the required side is printed normalized, so a `Value == Pool<Postgres>` requirement may come from a wired `Db` rather than from anything written in the provider, so check the wiring before the provider |
-| a dyn type of a `#[derive_dyn]` component that is not dyn compatible (`E0038`) | `grep -n 'is not dyn compatible'` | a note naming a method that "references an `impl Trait` type in its return type", with its caret on CGP's `#[async_trait]`, means that attribute desugared the dyn-compatible trait's `async fn`; use the `async-trait` crate below `#[cgp_component]`, per [dyn-incompatible generated trait](../errors/lowering/dyn-incompatible-trait.md) |
+| a dyn type of a `#[derive_dyn]` component that is not dyn compatible (`E0038`) | `grep -n 'is not dyn compatible'` | a note saying "because method … is `async`" means that the component declares an `async fn` under CGP's `#[async_trait]`; use the `async-trait` crate below `#[cgp_component]`, per [dyn-incompatible generated trait](../errors/lowering/dyn-incompatible-trait.md) |
 | an enum dispatched through `UseDispatch` or `#[cgp_auto_dispatch]` whose variant is not served (`E0277`/`E0271`) | `grep -nE '__CgpDispatchWalk__|__CgpDispatchType__'` | a `required for` note on a walk trait such as `__CgpDispatchWalk__Encoder__encode`, for an `Either<Field<Symbol<…>, Bar>, …>`, names the variant whose step failed, and the error that holds it names the payload's missing provider, impl, or mismatched type; a `__CgpDispatchType__` bound on `Void` means an empty enum, per [check-trait failure](../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch) |
 
 The leaf is not always in a `help:` note: for an
@@ -382,11 +382,11 @@ this as a lookup once you have the error code and the trait it names.
   `Amount::<Self>` inside the call of another macro. See
   [Module type parameter mismatch](../errors/lowering/module-type-parameters.md).
 - **`E0038` "the trait `DynFetcher` is not dyn compatible" on a field's dyn type**: a method of the
-  dyn-compatible trait that [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates
-  returns `impl Future`, because CGP's `#[async_trait]` desugared the component's `async fn`. A
-  trait object cannot return `impl Trait`. Declare the method with the `async-trait` crate placed
-  below `#[cgp_component]`, which boxes the future. See
-  [Dyn-incompatible generated trait](../errors/lowering/dyn-incompatible-trait.md).
+  trait that [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates is an `async fn`,
+  as the component declares it under CGP's `#[async_trait]`. A trait object cannot serve an
+  `async fn`. Declare the method with the `async-trait` crate placed below `#[cgp_component]`,
+  which boxes the future. See [Dyn-incompatible generated
+  trait](../errors/lowering/dyn-incompatible-trait.md).
 - **`E0782` "expected a type, found a trait" on a `delegate_components!` key**: the key names a
   consumer trait (`CanGreet`) where its component marker (`GreeterComponent`) belongs; ignore the
   `dyn` suggestion. See [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md).

@@ -556,10 +556,9 @@ check_components! {
 Handing the handlers to an HTTP server needs one bound the component cannot provide: that each
 handler's future is `Send`. Axum runs on a multi-threaded, work-stealing runtime that may move a
 task between threads while it is suspended, so the futures it drives must be `Send`, but the
-`async fn` in `CanHandleApi` desugars to a bare `impl Future` with no such bound, and stable Rust
-has no way to require it generically. The fix is a plain trait whose method declares `+ Send`
-directly and which is implemented for the concrete context, where the compiler can verify the bound
-itself:
+`async fn` in `CanHandleApi` returns a future with no such bound, and stable Rust has no way to
+require it generically. The fix is a plain trait whose method declares `+ Send` directly and which
+is implemented for the concrete context, where the compiler can verify the bound itself:
 
 ```rust
 pub trait CanHandleApiSend<Api>:

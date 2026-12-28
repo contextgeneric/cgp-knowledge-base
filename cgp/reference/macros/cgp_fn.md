@@ -149,13 +149,12 @@ Several companion attributes refine the generated code, and each is documented s
 
 Each may be repeated, except `#[handle_error]`, `#[handle_log]`, and `#[builder]`, which may each
 appear once. `#[cgp_fn]` rejects `#[use_builder]` and `#[finalize]`, which belong to
-[`#[cgp_builder]`](cgp_builder.md). Each
-parses a comma-separated list inside one attribute, except `#[use_provider]`: its argument ends in a
-`+`-joined bound list, so a comma after it fails with ``expected `+` `` and a second binding needs a
-second attribute. `#[uses]` takes ordinary Rust traits as readily as CGP ones. An
-[`#[async_trait]`](async_trait.md) written beneath `#[cgp_fn]` on an `async fn` is not a companion
-attribute but is copied onto both generated items like any unrecognized attribute, so the trait
-declares `-> impl Future` and the impl keeps its `async fn`.
+[`#[cgp_builder]`](cgp_builder.md). Each parses a comma-separated list inside one attribute, except
+`#[use_provider]`: its argument ends in a `+`-joined bound list, so a comma after it fails with
+``expected `+` `` and a second binding needs a second attribute. `#[uses]` takes ordinary Rust
+traits as readily as CGP ones. An [`#[async_trait]`](async_trait.md) written beneath `#[cgp_fn]` on
+an `async fn` is not a companion attribute but is copied onto both generated items like any
+unrecognized attribute, and allows the lint `async_fn_in_trait` on the trait.
 
 ## Syntax Grammar
 

@@ -45,8 +45,8 @@ it stale.
 
 #### `cgp/reference/macros/`
 
-- [async_trait.md](cgp/reference/macros/async_trait.md) — rewrite a trait's `async fn` declarations
-  into the lint-clean `-> impl Future` form CGP's async methods use.
+- [async_trait.md](cgp/reference/macros/async_trait.md) — allow the lint `async_fn_in_trait` on a
+  trait, so that it declares `async fn` methods without a warning.
 - [blanket_trait.md](cgp/reference/macros/blanket_trait.md) — generate a blanket impl from a trait
   with default methods and supertrait dependencies.
 - [cgp_auto_dispatch.md](cgp/reference/macros/cgp_auto_dispatch.md) — implement a plain per-type
@@ -433,9 +433,9 @@ it stale.
   composite step its chains do not declare (`E0599`, `E0220`, `E0425`, `E0277`).
 - [lowering/wrong-component-half.md](cgp/errors/lowering/wrong-component-half.md) — a consumer trait
   named where a provider trait belongs or the reverse, or `#[cgp_impl]` on a non-component (`E0107`).
-- [lowering/dyn-incompatible-trait.md](cgp/errors/lowering/dyn-incompatible-trait.md) — the
-  dyn-compatible trait of a `#[derive_dyn]` component whose `async fn` CGP's `#[async_trait]`
-  desugars to `impl Future`, named as a dyn type (`E0038`).
+- [lowering/dyn-incompatible-trait.md](cgp/errors/lowering/dyn-incompatible-trait.md) — the trait
+  that `#[derive_dyn]` generates for a component with an `async fn` under CGP's `#[async_trait]`,
+  named as a dyn type (`E0038`).
 - [lowering/module-type-parameters.md](cgp/errors/lowering/module-type-parameters.md) — a
   `#[cgp_module]` type's generated parameters that its body leaves unused (`E0392`, `E0091`), a
   borrowed abstract type without its outlives bound (`E0309`), a private type that names `Self`
@@ -509,8 +509,8 @@ it stale.
 
 #### `cgp/implementation/entrypoints/`
 
-- [async_trait.md](cgp/implementation/entrypoints/async_trait.md) — the `async fn` → `-> impl Future`
-  rewrite.
+- [async_trait.md](cgp/implementation/entrypoints/async_trait.md) — the allowed lint, and what a
+  change of the macro has to keep.
 - [blanket_trait.md](cgp/implementation/entrypoints/blanket_trait.md) — the blanket impl generated
   from a trait with default methods.
 - [cgp_auto_dispatch.md](cgp/implementation/entrypoints/cgp_auto_dispatch.md) — the plain-trait

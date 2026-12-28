@@ -84,8 +84,7 @@ names its walk parameter after `X`, so `HasErrorType.{Error as Failure}` binds `
 traits' `Error` imports bind two parameters. A projection that no method names gets no parameter.
 
 **`async` is read from the provider trait.** The specification copies the provider trait's
-signatures, so a method that `#[async_trait]` has already rewritten to return `impl Future` gets an
-asynchronous walk too.
+signatures, and a method that returns `impl Future` gets an asynchronous walk too.
 
 **`#[track_caller]` reaches `UseDispatch`'s method through the provider trait.** The walk's
 `dispatch` declaration takes the provider method's `#[track_caller]`, and `UseDispatch`'s method

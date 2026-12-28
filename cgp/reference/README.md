@@ -24,11 +24,11 @@ the right one.
 
 These are the constructs behind almost every CGP program: defining a component, writing a provider
 for it, and wiring a context to the provider it uses. [`#[cgp_component]`](macros/cgp_component.md)
-turns one trait into a component: the consumer trait callers invoke, the provider trait implementers
-target, and the blanket impls plus component-name marker that connect them. A provider is then
-written with [`#[cgp_impl]`](macros/cgp_impl.md), the idiomatic form that keeps `self`/`Self` and
-consumer-trait signatures and desugars into the inside-out provider-trait shape; its lower-level
-layers [`#[cgp_provider]`](macros/cgp_provider.md) and
+turns one trait into a component: the consumer trait callers invoke, the provider trait
+implementers target, and the blanket impls plus component-name marker that connect them. A provider
+is then written with [`#[cgp_impl]`](macros/cgp_impl.md), the idiomatic form that keeps
+`self`/`Self` and consumer-trait signatures and desugars into the inside-out provider-trait shape;
+its lower-level layers [`#[cgp_provider]`](macros/cgp_provider.md) and
 [`#[cgp_new_provider]`](macros/cgp_new_provider.md) implement the provider trait directly (the
 latter also declaring the provider struct) and are mostly what you read rather than write. When a
 trait has a single implementation and needs no wiring, [`#[cgp_fn]`](macros/cgp_fn.md) generates a
@@ -36,9 +36,8 @@ blanket-impl trait straight from a function, [`#[cgp_module]`](macros/cgp_module
 from an inline module, whose types become its associated types,
 [`#[cgp_builder]`](macros/cgp_builder.md) chains builder steps into a composite builder, and
 [`#[blanket_trait]`](macros/blanket_trait.md) does the same from a trait with default methods and
-supertrait dependencies;
-[`#[async_trait]`](macros/async_trait.md) rewrites a trait's `async fn` declarations into the
-lint-clean `-> impl Future` form that CGP's async methods use.
+supertrait dependencies; [`#[async_trait]`](macros/async_trait.md) lets a trait declare `async fn`
+methods without the warning of the lint `async_fn_in_trait`.
 
 Wiring is where a concrete context chooses its providers.
 [`delegate_components!`](macros/delegate_components.md) builds a context's type-level table mapping
@@ -340,8 +339,8 @@ CGP code.
   blanket implementation, whose methods are its functions and whose associated types are its types.
 - [`#[cgp_builder]`](macros/cgp_builder.md): turn a function that calls builder steps into a
   composite builder, which can also start and finish a build.
-- [`#[async_trait]`](macros/async_trait.md): rewrite a trait's `async fn` declarations to
-  `-> impl Future`, the lint-clean way to declare async CGP methods.
+- [`#[async_trait]`](macros/async_trait.md): declare `async fn` methods in a trait without a
+  warning.
 - [`#[cgp_type]`](macros/cgp_type.md): define an abstract-type component.
 - [`#[cgp_getter]`](macros/cgp_getter.md): define a getter component wired through CGP.
 - [`#[cgp_auto_getter]`](macros/cgp_auto_getter.md): define a getter as a blanket impl over

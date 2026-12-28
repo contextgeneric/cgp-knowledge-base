@@ -73,9 +73,9 @@ and rejects each item below with a message on the item:
 | A `&mut self`, `self`, or `mut self` receiver, or a typed one such as `self: &Self` or `self: Box<Self>` | Rejected | `` `#[derive_dyn]` accepts only methods with a `&self` receiver `` |
 | A method with type or const parameters | Rejected | `` `#[derive_dyn]` cannot serve a method with type or const parameters, which a dyn-compatible method cannot have ``; lifetime parameters are accepted |
 | An `impl Trait` in an argument's type, at any depth, as in `Option<impl Fn()>` | Rejected | `` `#[derive_dyn]` cannot serve a method with an `impl Trait` argument, which is a type parameter that a dyn-compatible method cannot have `` |
-| An `impl Future` in the return type | Rejected | `` `#[derive_dyn]` cannot serve a method that returns `impl Future`; write an `async fn`, and place `#[async_trait]` below `#[cgp_component]` or use the `async-trait` crate `` |
+| An `impl Future` in the return type | Rejected | `` `#[derive_dyn]` cannot serve a method that returns `impl Future`; write an `async fn`, with `#[async_trait::async_trait]` from the `async-trait` crate below `#[cgp_component]` `` |
 | Any other `impl Trait` in the return type, at any depth | Rejected | `` `#[derive_dyn]` cannot serve a method that returns `impl Trait`, which a dyn-compatible method cannot return `` |
-| An `async fn` | Accepted | the attribute that desugars it decides whether the dyn type compiles, as [Async methods](#async-methods) describes |
+| An `async fn` | Accepted | the async attribute beside it decides whether the dyn type compiles, as [Async methods](#async-methods) describes |
 | An associated type without parameters | Accepted | the user names it in the dyn type, as `dyn DynTemplateRenderer<App, Output = String>` |
 | A generic associated type | Rejected | `` `#[derive_dyn]` cannot serve a trait with a generic associated type, which a dyn-compatible trait cannot have `` |
 | An associated const | Rejected | `` `#[derive_dyn]` cannot serve a trait with an associated const, which a dyn-compatible trait cannot have `` |
@@ -98,18 +98,14 @@ as Known issues records.
 
 ### Async methods
 
-An `async fn` passes the check, and whether its dyn type compiles depends on the attribute that
-desugars it. The macro sees each method as the attributes above it left it, so their order matters:
+An `async fn` passes the check, and whether its dyn type compiles depends on the async attribute
+beside it:
 
-- **CGP's [`#[async_trait]`](../macros/async_trait.md) above `#[cgp_component]`:** it runs first, so
-  the macro sees `-> impl Future<Output = T>` and rejects the method with the message that names
-  this fix.
-- **CGP's `#[async_trait]` below `#[cgp_component]`:** the macro sees `async fn` and accepts it. The
-  copied attribute then desugars the dyn-compatible trait's methods to `impl Future`, so naming the
-  dyn type of a component whose provider trait is `Fetcher` fails with
-  ``E0038 the trait `DynFetcher` is not dyn compatible``, as the
+- **CGP's [`#[async_trait]`](../macros/async_trait.md):** it leaves the method an `async fn`, in the
+  generated trait too, so naming the dyn type of a component whose provider trait is `Fetcher`
+  fails with ``E0038 the trait `DynFetcher` is not dyn compatible``, as the
   [dyn-incompatible generated trait](../../errors/lowering/dyn-incompatible-trait.md) class
-  describes.
+  describes. Its order beside `#[cgp_component]` makes no difference.
 - **The `async-trait` crate below `#[cgp_component]`:** the crate's attribute is copied onto the
   dyn-compatible trait and both impls, where it boxes each future, so the dyn type compiles and
   runs. Its default form returns a `Send` future and needs a `Sync` context, such as through

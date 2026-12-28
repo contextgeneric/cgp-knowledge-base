@@ -268,9 +268,9 @@ Lowering errors, in [lowering/](lowering/):
   (`E0309`), a private type that names `Self` in a signature without `where Self: Sized` (`E0277`),
   or an open import whose pin gives the alias the wrong arguments (`E0107`); or a use of the type
   that does not open it (`E0308`) or does not name its context (`E0284`).
-- [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md): the dyn-compatible
-  trait of a `#[derive_dyn]` component whose `async fn` CGP's `#[async_trait]` desugars to
-  `impl Future`, named as a dyn type, which the compiler rejects (`E0038`).
+- [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md): the trait that
+  `#[derive_dyn]` generates for a component with an `async fn` under CGP's `#[async_trait]`, named
+  as a dyn type, which the compiler rejects (`E0038`).
 
 Extensible-data errors, in [data/](data/):
 
