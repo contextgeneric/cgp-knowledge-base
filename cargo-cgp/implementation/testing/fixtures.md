@@ -44,7 +44,7 @@ A fixture tells the harness what to do through **directives**, line comments tha
 
 | Directive | Meaning |
 | --- | --- |
-| `//@quality: <value>` | How well the tool presents the error: `acceptable` when it leads with the cause, `usability` when the cause is present but buried, `hidden` when the cause is absent |
+| `//@quality: <value>` | How well the tool presents the error: `acceptable` when it leads with the cause, `usability` when the cause is present but buried, `hidden` when the cause is absent, and `local` for a [local mistake](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for) whose message stays as it is |
 | `//@codes: <codes>` | The exact `[CGP-Exxx]` codes in the tool's output, or `none` |
 | `//@aux-build: <crate>` | An [auxiliary crate](harness.md#auxiliary-crates) that the fixture depends on |
 | `//@json` | Also pin the JSON messages |
@@ -55,6 +55,10 @@ A fixture tells the harness what to do through **directives**, line comments tha
 Every error fixture declares its quality and its codes, apart from those under `pass-through/` and
 `robustness/`. The quality is a field and not a directory, so improving a message does not move its
 fixture.
+
+The qualities `usability` and `hidden` mark what is still open: a semantic error, a mistake in a
+wiring table that is hard to read, or a fault of the tool. A local mistake that the tool words well
+stays `acceptable`.
 
 A misspelled directive would do nothing without a warning, so the harness stops on each of these:
 
