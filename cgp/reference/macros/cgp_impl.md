@@ -253,10 +253,12 @@ Three transformations happened here:
 - The method receiver `&self` became the explicit parameter `__context__: &Context`. Every use of
   `self` in the body is rewritten to that identifier, and every use of `Self` to the context type.
 
-**The receiver identifier is the snake-cased context type wrapped in double underscores.** Both
-`Context` and the default `__Context__` become `__context__`, and a concrete context named by a plain
-identifier gets its own, so `for Rectangle` yields `__rectangle__`. A context that is not a bare
-identifier, such as `App<'a>`, falls back to `__context__`.
+**The receiver identifier is `__context__`**, whatever the context type is called, so no name in the
+body can clash with it.
+
+**`Self` means the context for every kind of type.** In a provider for `(u8, u8)`, `Self::default()`
+becomes `<(u8, u8)>::default()`, so the call reaches the tuple's function, as in an impl of an
+ordinary trait. A helper function of the provider's own is called by the provider's name.
 
 **A `Self::Item` path whose `Item` is an associated type or const the block itself declares names
 the provider's own item, not the context's.** The macro gathers those names first. It leaves a

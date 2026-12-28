@@ -54,8 +54,7 @@ consumer-style syntax into the provider impl.
 
 The lowering swaps the `Self` type to the provider, adds the context as the provider trait's leading
 type argument, and rewrites the receiver into a context parameter. A method that took `&self`
-becomes a static method taking the context by a snake-cased, double-underscored name derived from
-the context type:
+becomes a static method taking the context as `__context__`:
 
 ```rust
 // consumer-style input
@@ -71,17 +70,19 @@ impl<Context> FooProvider<Context> for ValueToString {
 ```
 
 When the `for Context` clause is omitted, the inserted parameter is `__Context__`, so the same
-rewrite produces `__context__: &__Context__`. Both the explicit `Context` and the default
-`__Context__` snake-case to the same `__context__` receiver identifier.
+rewrite produces `__context__: &__Context__`.
 
 ## Behavior and corner cases
 
-The **receiver identifier** is computed from the context type: if the context type is a bare
-identifier it is snake-cased and the result used as the parameter name, and any context type that is
-not a plain identifier falls back to the literal `__context__`. `Context` and `__Context__` both
-yield `__context__`, and a concrete context such as `for Rectangle` yields `__rectangle__`. Every
-`self` in a body is rewritten to that identifier, every `Self` type to the context type, via the
-three `replace_self` visitors run in sequence.
+The **receiver identifier** is `__context__` for every context type. Every `self` in a body is
+rewritten to that identifier, every `Self` type to the context type, via the three `replace_self`
+visitors run in sequence.
+
+**A path through `Self` names the context for every kind of type.** Before a `::`, a plain path
+stands as it is, as `App::new`, and any other type stands in angle brackets, as `<(u8, u8)>::new`. A
+`Self` left there would mean the provider, whose function of that name would then run without an
+error. The macro reads the context through parentheses and through the invisible group of a
+`macro_rules!` `$t:ty` fragment, so both count as the type inside.
 
 The rewrite is **scoped to the block's own methods and stops at any nested item.** A `struct`,
 `impl`, `trait`, or `fn` defined *inside* a method body introduces its own `self`/`Self` scope that

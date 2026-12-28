@@ -430,9 +430,8 @@ A few details of the expansion are easy to get wrong:
   parameter is literally `__Context__` unless overridden, and the provider parameter in the provider
   blanket impl is `__Provider__`. The examples here use `Context`, `context`, and `Provider` for
   legibility.
-- **The provider trait's receiver is renamed to `__context__`**, the snake-case form of the context
-  identifier. A name that does not already start with an underscore is also wrapped in double
-  underscores, so a `context: Ctx` override yields a `__ctx__` receiver.
+- **The provider trait's receiver is renamed to `__context__`**, whatever the `context` key names
+  the context parameter.
 - **A component's own generic parameters follow the context parameter** in the provider trait,
   except lifetimes, which Rust requires to lead: `HasReference<'a, T>` yields
   `ReferenceGetter<'a, __Context__, T>`.

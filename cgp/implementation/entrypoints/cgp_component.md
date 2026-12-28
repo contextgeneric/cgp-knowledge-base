@@ -146,7 +146,6 @@ lacks it and this check fires, or the trait declares it and the const-generic re
 
 The **reserved identifiers** appear literally in the output: the context parameter is `__Context__`
 (unless the `context` key overrides it), the provider-trait method's receiver is `__context__`, the
-snake-cased context name wrapped in double underscores (a `context: Ctx` key gives `__ctx__`), the
 provider parameter is `__Provider__`, and the `RedirectLookup` impl introduces `__Components__` and
 `__Path__`. These names are chosen so they never clash with a user's own type parameters.
 

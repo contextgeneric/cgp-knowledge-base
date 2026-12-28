@@ -73,12 +73,10 @@ literal `Self`, it returns the original block unchanged as a bare consumer impl,
 clause and erroring otherwise.
 
 `to_raw_item_impl` is where the rewrite happens: it swaps the block's `Self` type to the provider
-type, inserts the context type as the provider trait's leading type argument, computes the receiver
-identifier (the context type snake-cased and double-underscored, or the literal `__context__` when
-the context is not a plain identifier), and runs the `replace_self` visitors. It first collects the
-block's own associated types, so the type visitor skips rewriting `Self::Output` and other local
-associated types, and the block's own consts, which `QualifySelfConstVisitor` names through the
-provider trait.
+type, inserts the context type as the provider trait's leading type argument, and runs the
+`replace_self` visitors with the receiver identifier `__context__`. It first collects the block's
+own associated types, so the type visitor skips rewriting `Self::Output` and other local associated
+types, and the block's own consts, which `QualifySelfConstVisitor` names through the provider trait.
 
 ## `CgpProviderOrBareImpl`
 
@@ -102,9 +100,13 @@ order:
   since the consumer blanket impl gives the provider struct the consumer trait's const too. Only
   `#[cgp_impl]` runs this pass.
 - **`ReplaceSelfTypeVisitor`** rewrites the `Self` type to the context type and `Self::Foo` paths to
-  `Context::Foo`, but skips any path whose second segment is in the block's list of local associated
-  items, so a trait's own `Self::Output` is left intact. It handles macro bodies at the token level
-  too, since `VisitMut` does not see inside a `macro!( … )`.
+  `Context::Foo`, or to `<(u8, u8)>::Foo` for a context that is no plain path. A plain path stays
+  without angle brackets, since it alone can name an enum, and Rust rejects `<Shape>::V { x: 1 }`.
+  The visitor skips any path whose second segment is in the block's list of local associated items,
+  so a trait's own `Self::Output` is left intact. It handles macro bodies at the token level too,
+  since `VisitMut` does not see inside a `macro!( … )`. There, nothing tells an expression from a
+  type, so a context with arguments is written with a turbofish, as `Vec::<T>`, which Rust takes in
+  both.
 - **`ReplaceSelfReceiverVisitor`** rewrites the method receiver into an explicit context parameter,
   preserving the reference and mutability shape: `&self` becomes `__context__: &Context`,
   `&mut self` becomes `__context__: &mut Context`, `self` becomes `__context__: Context`, and

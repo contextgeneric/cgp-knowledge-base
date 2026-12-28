@@ -28,11 +28,9 @@ and `self_` gives the keyword `Self`. The message ends with the caller's `remedy
 
 ## The context argument
 
-`context_value_ident` names the argument that stands for `self` in a provider's methods, after the
-context type. It puts an underscore before each capital that does not follow an underscore or start
-the name, lowers every letter, and wraps the result as `__…__`. So `Rectangle` gives
-`__rectangle__`, and an acronym splits letter by letter. A name that starts with an underscore gets
-no others, so `__Context__` gives `__context__`.
+`context_value_ident` gives the argument that stands for `self` in a provider's methods the name
+`__context__`. The name does not follow the context type, so no variable or argument of the author
+can stand in for `self`, whatever the context is called.
 
 ## Source
 
