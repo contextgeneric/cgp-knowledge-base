@@ -182,8 +182,9 @@ signature, a `where` clause, an implicit argument's type, and every type positio
 private type as its alias over `Self`, with the module's lifetimes before `Self` and every other
 module generic after it, as `Mismatch<Self>`, `Mismatch<Self, T>`, or `Mismatch<'a, Self, T, N>`; a
 struct or enum in an expression or a pattern as its inner item, `transfers_types::Amount { .. }`,
-whose parameters the compiler infers; and a module type in the impls' predicates as its alias over
-`Self`, since `Self::Amount` there makes the impl depend on itself (`E0275`).
+whose parameters the compiler infers when the author writes none, as [Known
+limitations](#known-limitations) describes; and a module type in the impls' predicates as its alias
+over `Self`, since `Self::Amount` there makes the impl depend on itself (`E0275`).
 
 ### Types in the trait
 
@@ -502,6 +503,20 @@ The first two follow from the inner module, which stands one level deeper than t
   `transfers_types`, and a CGP module `transfers_types` beside it then fails with `E0659`. Rename
   one of them. A module by hand of that name compiles, and the parent's own name wins there, so an
   impl on a type of the first writes `transfers::transfers_types::Amount`.
+- **A turbofish on a type that captures.** For a `pub struct Tagged<V>` with a `Currency` field,
+  `Tagged::<u8> { .. }` in a function of the module fails with `E0107`,
+  "struct takes 2 generic arguments but 1 generic argument was supplied". The path names the inner
+  item, whose parameters over the abstract types stand before `V`, and rustc's help to write
+  `Tagged::<u8, V>` does not apply. The macro does not fill these parameters in, since that would be
+  a special case with a short way around it. Leave the turbofish out. Where nothing else fixes the
+  argument, annotate the type, as `let tagged: Tagged<u8> = Tagged { .. };`.
+- **Arguments of an alias that captures, in the body of another module type.** The alias's body
+  takes the place of its name there, and the macro does not compare the arguments with the alias's
+  parameters, which keeps it simple. A surplus argument is therefore dropped without an error, as in
+  `One<u8, u16>` for `type One<X> = (Currency, X);`. A missing argument fails with `E0425` at the
+  alias, on the parameter. So does a default that names an earlier parameter, as in
+  `type Pair<X, Y = X> = (Currency, X, Y);`, where `Pair<u8>` would be correct Rust. Write every
+  argument, as `Pair<u8, u8>`.
 
 ## Source
 

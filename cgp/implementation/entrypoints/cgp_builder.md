@@ -80,11 +80,14 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
 
 ## Failure modes
 
-These failures are left to the compiler. The macro cannot see which fields a step builds, which
+The macro leaves these cases to the compiler. It cannot see which fields a step builds, which
 chains the body calls, or whether the chains' outputs can agree:
 
 - **Chains that end in different partial records** compile at the definition, and every call fails
   with an `E0599` that names the composite's trait but not the cause.
+- **A success type that names an earlier step's output** compiles, and so does one that names no
+  output, such as a tuple around the last one or a concrete type. `to_items` takes it as
+  `type Output` whatever it is, and the predicates of the steps that the body leaves out stay.
 - **A body that calls its steps out of order** fails at the definition with `E0599` on the type
   parameter `__Context__`, and rustc suggests a bound on it.
 - **Two different names on a shared step** bound `__Context__` by that step's trait with both
@@ -95,10 +98,11 @@ chains the body calls, or whether the chains' outputs can agree:
   call fails with an `E0599` on the composite's method.
 
 The reference's [Known issues](../../reference/macros/cgp_builder.md#known-issues) describe them for
-users. `cargo-cgp`'s fixtures pin the first two: diverging chains in the
+users, and its
+[Checks at the definition](../../reference/macros/cgp_builder.md#checks-at-the-definition) describe
+the success type. `cargo-cgp`'s fixtures pin two of them: diverging chains in the
 [extensible-data class](../../errors/data/extensible-data.md), and the body out of order in the
-[undeclared-dependency class](../../errors/lowering/undeclared-dependency.md). No fixture pins the
-last two yet.
+[undeclared-dependency class](../../errors/lowering/undeclared-dependency.md).
 
 ## Snapshots
 

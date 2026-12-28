@@ -18,9 +18,9 @@ then build a context in one call:
 let app = App::load_app(text)?;
 ```
 
-The composite is generic over the partial record it consumes. rustc checks its body against the
-declared chains where the composite is defined, and each step's field requirements where it is
-called, on the concrete partial record.
+The composite is generic over the partial record it consumes. rustc checks each step that its body
+calls against the declared chains where the composite is defined, and each step's field requirements
+where it is called, on the concrete partial record.
 
 ## Syntax
 
@@ -135,8 +135,8 @@ type, so it adds no requirement. The impl's parts come from these rules:
   through the last output, as [`#[use_builder]`](../attributes/use_builder.md#expansion) describes.
 - **Shared types:** each `#[use_type]` import bounds every step output, as
   [Shared abstract types](#shared-abstract-types) describes.
-- **Output:** `type Output` is the last output, and the trait's signature names `Self::Output` in
-  place of the success type; under `#[finalize]`, both change as
+- **Output:** `type Output` is the function's success type, which should name the last output. The
+  trait's signature names `Self::Output` in its place. Under `#[finalize]`, both change as
   [`#[finalize]`](../attributes/finalize.md#expansion) describes.
 - **The `where` clause:** the function's own clause goes on the impl, with `#[use_type]` rewriting
   the imported aliases inside it.
@@ -224,6 +224,22 @@ help: the following trait defines an item `build_database`, perhaps you need to 
 Following rustc's help would make the composite demand the step on the context itself. The fix that
 matches the design is to call the steps in the order a chain declares them, or to declare the chain
 the body needs.
+
+A declared step that the body leaves out is not an error. In this composite, the success type names
+the output of an earlier step, and `build_cache` never runs:
+
+```rust
+#[cgp_builder]
+#[use_builder(BuildDatabase => WithDatabase, BuildCache => Built)]
+pub fn build_rest(self) -> WithDatabase {
+    self.build_database()
+}
+```
+
+It compiles, and `Output` is then `WithDatabase`. The impl still carries the predicate of
+`BuildCache`, so a context needs the fields and the wiring of a step that never runs. The macro does
+not check the success type, because its expansion does not depend on it. Name the last step's output
+there, and declare only steps that the body calls.
 
 ## Examples
 

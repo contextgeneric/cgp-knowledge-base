@@ -10,7 +10,7 @@ A composite builder is generic over the partial record it consumes. The compiler
 its body against bounds rather than against one concrete record. `#[use_builder]` states those
 bounds: each step's trait on the output of the step before it, starting from `Self`. A name after
 `=>` lets the body and the function's `where` clause refer to the partial record after that step,
-and the last step's name becomes the composite's `Output`.
+and the composite returns the last step's name, which becomes its `Output`.
 
 ## Syntax
 
@@ -121,7 +121,8 @@ These cases are rejected or worth recognizing:
   and `#[cgp_impl]` reject `#[use_builder]`.
 - **Unused chains still bind.** The impl carries every declared chain's predicates, so a context
   gets the composite only when it supports every chain, even one the body never calls; the macro
-  cannot see which chains the body calls and does not warn.
+  cannot see which chains the body calls and does not warn. The same holds for a last step that the
+  body leaves out, as [`#[cgp_builder]`](../macros/cgp_builder.md#checks-at-the-definition) shows.
 - **A step the body calls out of order** fails at the composite's definition, as
   [`#[cgp_builder]`](../macros/cgp_builder.md#checks-at-the-definition) describes.
 - **Two different names on a shared step** keep two outputs, so the composite's definition fails
