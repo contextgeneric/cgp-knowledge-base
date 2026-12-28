@@ -85,8 +85,7 @@ compiles. The headline names every parameter the key leaves out (``binds `T` and
 what uses the parameter: it is only to remove the parameter when nothing in the entry uses it, and
 it points at where the entry uses it when that is not a plain provider, such as the table a `->`
 entry forwards to. In a `for` loop whose key binds its key variable, the table's bound binds the
-provider variable of an entry that uses it, so the entry's own parameter is named alone. Around an
-entry with a fixed provider, nothing binds the provider variable, and the headline names both.
+provider variable, whether the entry uses it or not. So the entry's own parameter is named alone.
 
 What the help asks for follows from the kind of each parameter: a concrete type, a value in place of
 a const parameter, and a lifetime such as `'static`. One help covers parameters of several kinds. A
@@ -197,8 +196,8 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
   a loop over a trait written by hand with an entry for a type alone, whose `[CGP-E019]` names the
   loop's variables (`usability`).
 - [`wiring/unconstrained-generic/for_loop_entry_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/for_loop_entry_generic.rs):
-  a loop whose key uses its variable, around an entry with a parameter of its own; the `[CGP-E019]`
-  names the loop's provider variable only where the entry does not use it.
+  loops whose key uses their variable, around an entry with a parameter of its own; the `[CGP-E019]`
+  names that parameter alone, also where the entry does not use the loop's provider variable.
 - [`wiring/unconstrained-generic/default_impl_generic_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_generic_provider.rs)
   and
   [`wiring/unconstrained-generic/default_impl_explicit_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/default_impl_explicit_context.rs):

@@ -63,8 +63,9 @@ through `eval_entries` into the same flat entry list:
   inherited.
 - **`ForDelegateStatement`** (`for <Key, Provider> in SomeTable where … { … }`): a loop that pulls
   mappings out of another lookup table. Each inner mapping produces a for-entry whose
-  namespace-trait bound is reconstructed with the table type and a `Delegate = value` binding
-  appended to the namespace path's arguments.
+  namespace-trait bound is reconstructed with the table type and a `Delegate = Provider` binding
+  appended to the namespace path's arguments. `Provider` is the loop's own variable. The mapping's
+  value stands in the entry alone.
 
 The namespace and `for` forms share `EvaluatedForEntry` and `eval_delegate_entries_via_for`, which
 build the `Namespace<…, Delegate = …>` bound and the `__Key__`/`__Value__` generics before producing

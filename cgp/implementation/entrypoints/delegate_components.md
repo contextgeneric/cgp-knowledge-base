@@ -71,7 +71,9 @@ When the body carries a leading `new` keyword, the macro additionally emits the 
 nested-`UseDelegate` value lifts its inner table out into its own struct and impls, so a value like
 `UseDelegate<new Inner { … }>` contributes both the outer entry and a full inner table. The
 extraction walks the body's **statements** as well as its mappings, since a `for` loop's body holds
-mappings whose values can open a table too.
+mappings whose values can open a table too. The loop's variables are not in scope in the lifted
+table's impls, so a table that uses one declares it, as `new Inner<Provider> { X: Provider }`.
+Without that, the inner impl reports an `E0425`.
 
 The `open` header and `@Component.Key` entries lower through the
 [`RedirectLookup`](cgp_component.md) impl that every `#[cgp_component]` already generates. The
@@ -123,10 +125,12 @@ the key's and the table's. The `=>` redirect *value*, by contrast, parses as a `
 no groups at all.
 
 The `namespace`/`for` statement forms lower through a shared "for-entry" path that builds a
-`Namespace<…, Delegate = …>` bound rather than a direct `DelegateComponent` impl; these are the
-namespace machinery and are detailed in the AST document. A **`for` loop's optional `where` clause**
-is merged into every impl the loop generates, alongside that reconstructed bound, so a bound written
-on the loop constrains which keys it wires.
+`Key: Namespace<…, Delegate = Value>` bound rather than a direct `DelegateComponent` impl; these are
+the namespace machinery and are detailed in the AST document. The bound binds the loop's value
+variable to the table's entry, and never holds the value that the mapping writes, so a loop can wrap
+the entry or leave the variable out. A **`for` loop's optional `where` clause** is merged into every
+impl the loop generates, alongside that reconstructed bound, so a bound written on the loop
+constrains which keys it wires.
 
 A **declared table struct keeps a `const` parameter's kind** by two routes. A `new` target is
 written with type arguments, so `DelegateTable::eval` reads the struct from the target as an
@@ -284,20 +288,6 @@ Every bracketed or braced list in the body grammar accepts being empty and then 
 empty table, an empty array key `[]: P`, an empty `open { }`, and an empty path group. None of these
 is rejected, so a list left empty by an edit compiles silently rather than reporting the dead entry.
 
-**A nested table inside a `for` loop's body is emitted, and writing one well-formed takes care.**
-`DelegateEntries::extract_inner_tables` walks statements as well as mappings, so
-`for <T, Provider> in Table { @a.T: UseDelegate<new Inner<Provider> { … }> }` declares `Inner` and
-its impls. Two constraints meet on that value and only one shape satisfies both. The loop binds a
-provider variable the entry must mention, or the generated impl leaves it unconstrained (`E0207`);
-but the loop's variables are *not* in scope inside the lifted table's own impls, so mentioning it
-only there, as in `new Inner { X: Provider }`, fails on both counts at once, with `E0207` still on
-the outer impl and `E0425` on the `Provider` the inner impl cannot see. Declaring the variable as
-the inner table's own generic, `new Inner<Provider>`, is what puts it in both places.
-
-The combination is nonetheless redundant in practice, which is why no wiring test drives one end to
-end. A loop already yields one provider per key, so a nested table below it dispatches the same
-parameter a second time. The form is kept correct rather than recommended.
-
 ## Snapshots
 
 Every `snapshot_delegate_components!` invocation across the suite is indexed here, since these
@@ -395,8 +385,8 @@ The behavioral tests confirm the generated wiring resolves and compiles:
 - [namespaces/for_loop_nested_table.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/for_loop_nested_table.rs)
   checks that a nested table opened inside a `for` loop's body is lifted out and carries its entry,
   covering the statement half of the extraction walk. It asserts the lifted struct's
-  `DelegateComponent` entry directly rather than wiring the component through, per the redundancy
-  noted under [Known issues](#known-issues).
+  `DelegateComponent` entry directly rather than wiring the component through, since the loop
+  already dispatches the parameter that the nested table would dispatch again.
 
 The failure cases in `cgp-macro-tests` pin the attribute rejection:
 

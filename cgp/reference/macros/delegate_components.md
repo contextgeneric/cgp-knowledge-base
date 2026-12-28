@@ -344,6 +344,20 @@ delegate_components! {
 }
 ```
 
+The value of a loop's mapping is any provider, and goes into the entry as it is written. So a loop
+can wrap each provider that it copies in a [higher-order
+provider](../../concepts/higher-order-providers.md), here one called `ShowInBrackets`:
+
+```rust
+for <T, Provider> in DefaultShowComponents {
+    @test.ShowImplComponent.T: ShowInBrackets<Provider>,
+}
+```
+
+A default that is `ShowInBrackets<ShowWithDisplay>` already is wrapped a second time. A value
+without the variable, such as `@test.ShowImplComponent.T: ShowWithDisplay`, gives that provider to
+every key of the table.
+
 `namespace` and `for` belong to the namespace machinery, and [`cgp_namespace!`](cgp_namespace.md)
 owns their grammar and the per-type-default pattern `for` exists for.
 
@@ -702,8 +716,9 @@ where
 ```
 
 A `for <T, Provider> in SomeTable { … }` loop produces the same shape once per mapping in its body,
-with the loop's variables in the bound, the mapping's key and value in the impl, and any predicates
-its `where` clause adds. [`cgp_namespace!`](cgp_namespace.md) carries the worked examples.
+with the loop's variables in the bound, as `T: SomeTable<App, Delegate = Provider>`, the mapping's
+key and value in the impl, and any predicates its `where` clause adds.
+[`cgp_namespace!`](cgp_namespace.md) carries the worked examples.
 
 ## Examples
 
