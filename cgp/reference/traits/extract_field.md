@@ -151,10 +151,12 @@ for __PartialShape<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-    ) -> Result<Self::Value, Self::Remainder> {
+    ) -> ::core::result::Result<Self::Value, Self::Remainder> {
         match self {
-            __PartialShape::Circle(value) => Ok(value),
-            __PartialShape::Rectangle(value) => Err(__PartialShape::Rectangle(value)),
+            __PartialShape::Circle(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Rectangle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Rectangle(__value__))
+            }
         }
     }
 }

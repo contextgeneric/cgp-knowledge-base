@@ -59,15 +59,15 @@ For an enum `Shape { Circle(Circle), Rectangle(Rectangle) }`, the derive produce
 ```rust
 impl FromVariant<Symbol!("Circle")> for Shape {
     type Value = Circle;
-    fn from_variant(_tag: PhantomData<Symbol!("Circle")>, value: Circle) -> Self {
-        Self::Circle(value)
+    fn from_variant(_tag: PhantomData<Symbol!("Circle")>, __value__: Circle) -> Self {
+        Self::Circle(__value__)
     }
 }
 
 impl FromVariant<Symbol!("Rectangle")> for Shape {
     type Value = Rectangle;
-    fn from_variant(_tag: PhantomData<Symbol!("Rectangle")>, value: Rectangle) -> Self {
-        Self::Rectangle(value)
+    fn from_variant(_tag: PhantomData<Symbol!("Rectangle")>, __value__: Rectangle) -> Self {
+        Self::Rectangle(__value__)
     }
 }
 ```

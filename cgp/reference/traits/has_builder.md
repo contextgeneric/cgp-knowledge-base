@@ -235,12 +235,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("first_name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.first_name,
             __PartialPerson {
-                first_name: value,
+                first_name: __value__,
                 last_name: self.last_name,
             },
         )

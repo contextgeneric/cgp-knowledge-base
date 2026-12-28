@@ -86,6 +86,9 @@ help that returns a reference. For a type parameter or an abstract type, the hel
 `Copy` bound that the trait lacks. Return `&T` instead when the value is only borrowed. A getter has
 no `CloneField` opt-in.
 
+The `String` in the table is the one in scope at the trait, since `cgp` works without `alloc` and
+cannot name it. A `no_std` crate imports it, as `use alloc::string::String;`.
+
 A `&mut self` getter reads the field through `get_field_mut`, so its bound is on
 [`HasFieldMut`](../traits/has_field.md) rather than `HasField`, and each reference form has a
 mutable mirror: `&mut T`, `&mut str` (a `String` field, via `.as_mut()`), `&mut [T]` (a field

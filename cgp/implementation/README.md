@@ -421,12 +421,24 @@ introduces (`__Context__`, `__Provider__`, `__Component__`, `__Components__`, `_
 like) are wrapped in double underscores so they cannot collide with a user's own names, and a new
 identifier the codegen invents should follow the same convention.
 
-**One expansion takes a name from the caller's scope on purpose.** The variant derives build an
-empty variant's `&mut Nil` payload with `Box::leak(Box::new(Nil))`, and write `Box` bare, because
-`cgp` links no `alloc` and so has no `Box` to export. A `std` crate finds it in its prelude, and a
-`no_std` crate must import it; the
-[extractor derive's Known issues](entrypoints/derive_extract_field.md#known-issues) record the
-trade-off. Any other non-CGP name an expansion needs comes from `::core`, which every crate has.
+**Any other name comes from `::core`,** which every crate has, and is written by its path, as
+`::core::result::Result::Ok`. A bare `Ok` or `AsRef` would mean the author's own item where the
+module has one. The test
+[author_scope/without_prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/author_scope/without_prelude.rs)
+expands each macro in a module without Rust's prelude, so a new bare name fails its build. Give a
+new macro or form an input there.
+
+**Three names come from the caller's scope on purpose.** A `std` crate finds each in its prelude:
+
+- **`Box`,** with which the variant derives build an empty variant's `&mut Nil` payload, as
+  `Box::leak(Box::new(Nil))`. `cgp` links no `alloc` and so has no `Box` to export. A `no_std` crate
+  must import it; the
+  [extractor derive's Known issues](entrypoints/derive_extract_field.md#known-issues) record the
+  trade-off.
+- **`String`,** the field's type that a getter requires for a `&str` or an `Option<&str>`, for the
+  same reason. The `Option` around it is the one that the author wrote in the return type.
+- **`Sized`,** in the bound `?Sized`. It is part of Rust's syntax, so its path would only make each
+  expansion longer.
 
 ### Doc comments on generated items
 

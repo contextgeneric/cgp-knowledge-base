@@ -100,14 +100,14 @@ impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Circle(value) => __PartialShape::Circle(value),
-            Self::Rectangle(value) => __PartialShape::Rectangle(value),
+            Self::Circle(__value__) => __PartialShape::Circle(__value__),
+            Self::Rectangle(__value__) => __PartialShape::Rectangle(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialShape::Circle(value) => Self::Circle(value),
-            __PartialShape::Rectangle(value) => Self::Rectangle(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialShape::Circle(__value__) => Self::Circle(__value__),
+            __PartialShape::Rectangle(__value__) => Self::Rectangle(__value__),
         }
     }
 }
@@ -141,13 +141,15 @@ impl<__F1__: MapType> ExtractField<Symbol!("Circle")> for __PartialShape<IsPrese
     fn extract_field(
         self,
         _: PhantomData<Symbol!("Circle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Circle")>>::Value,
         <Self as ExtractField<Symbol!("Circle")>>::Remainder,
     > {
         match self {
-            __PartialShape::Circle(value) => Ok(value),
-            __PartialShape::Rectangle(value) => Err(__PartialShape::Rectangle(value)),
+            __PartialShape::Circle(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Rectangle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Rectangle(__value__))
+            }
         }
     }
 }
@@ -180,11 +182,12 @@ Self::Closed { .. } => __PartialRefStatus::Closed(Box::leak(Box::new(Nil))),
 ```
 
 The shared payload `&Nil` is a promoted constant. Rust does not promote `&mut Nil`, so the mutable
-payload leaks a `Box<Nil>`, which never allocates because `Nil` is zero-sized. `Box` is the one name
-the expansion takes from the caller's scope, since `cgp` links no `alloc`; see
-[Known issues](#known-issues). Every borrowed payload is therefore a reference, as for a newtype
-variant, so the borrowed matchers, whose handlers dereference the payload, work on empty variants
-too.
+payload leaks a `Box<Nil>`, which never allocates because `Nil` is zero-sized. `Box` is the one item
+that the expansion takes from the caller's scope, since `cgp` links no `alloc`; see [Known
+issues](#known-issues). Every other name is a path or reserved, so the derive works beside a
+module's own `Result` type, such as `use std::io::Result;`. Every borrowed payload is therefore a
+reference, as for a newtype variant, so the borrowed matchers, whose handlers dereference the
+payload, work on empty variants too.
 
 The key takeaway is that `to_extractor` yields `__PartialShape<IsPresent, IsPresent>`, each failed
 `extract_field` returns a remainder with one more `IsVoid`, and at `__PartialShape<IsVoid, IsVoid>`

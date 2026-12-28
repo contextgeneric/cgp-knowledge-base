@@ -114,14 +114,13 @@ type. The variant has no field to move or borrow, so `VariantPayload` supplies e
 pattern and payload instead. It matches `Self::V { .. }` and builds `Self::V {}`, braced forms that
 work for all three variant forms, so the codegen never branches on which form the user wrote. The
 owned extractor holds `Nil`, `from_extractor` binds the ignored payload as `_`, the shared extractor
-holds the promoted constant `&Nil`, and the mutable extractor holds `Box::leak(Box::new(Nil))`.
-Rust promotes `&Nil` but not `&mut Nil`, and the leaked box never allocates because `Nil` is
-zero-sized. Its `Box` is written bare and spanned at the empty variant, the one name a CGP expansion
-resolves in the caller's scope rather than through an `exports` marker, because `cgp` links no
-`alloc`; see the [hygiene note](../README.md#hygiene).
-Every borrowed payload thus stays a reference, which the borrowed matchers' `PromoteRef` needs,
-since it dereferences the payload, and a C-like enum, all of whose variants are empty, still uses
-the borrowed partial enum's `'__a__` and `__R__` parameters.
+holds the promoted constant `&Nil`, and the mutable extractor holds `Box::leak(Box::new(Nil))`. Rust
+promotes `&Nil` but not `&mut Nil`, and the leaked box never allocates because `Nil` is zero-sized.
+Its `Box` is written bare and spanned at the empty variant, so it resolves in the caller's scope,
+because `cgp` links no `alloc`; see the [hygiene note](../README.md#hygiene). Every borrowed payload
+thus stays a reference, which the borrowed matchers' `PromoteRef` needs, since it dereferences the
+payload, and a C-like enum, all of whose variants are empty, still uses the borrowed partial enum's
+`'__a__` and `__R__` parameters.
 
 This derive emits no `HasFields` representation impls and no `FromVariant` constructors, which come
 from [`#[derive(HasFields)]`](derive_has_fields.md) and

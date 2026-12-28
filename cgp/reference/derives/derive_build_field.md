@@ -113,9 +113,9 @@ impl<__M1__: MapType, __M2__: MapType, __F1__: MapType>
     type Value = String;
     type Mapper = __M1__;                                   // the field's prior marker
     type Output = __PartialPerson<__M2__, __F1__>;          // first_name now in state __M2__
-    fn update_field(self, _: PhantomData<Symbol!("first_name")>, value: __M2__::Map<String>)
+    fn update_field(self, _: PhantomData<Symbol!("first_name")>, __value__: __M2__::Map<String>)
         -> (__M1__::Map<String>, Self::Output)
-    { (self.first_name, __PartialPerson { first_name: value, last_name: self.last_name }) }
+    { (self.first_name, __PartialPerson { first_name: __value__, last_name: self.last_name }) }
 }
 // plus the analogous UpdateField for "last_name"
 ```

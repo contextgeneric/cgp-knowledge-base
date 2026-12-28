@@ -107,7 +107,7 @@ pub enum __PartialShape<__F0__: MapType, __F1__: MapType> {
 impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent>;     // all variants still possible
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor { /* map each variant across */ }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self { /* map back */ }
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self { /* map back */ }
 }
 
 impl FinalizeExtract for __PartialShape<IsVoid, IsVoid> {       // no variants left -> empty

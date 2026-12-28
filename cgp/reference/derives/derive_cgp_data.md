@@ -169,8 +169,8 @@ impl HasFields for Shape {
 
 impl FromVariant<Symbol!("Circle")> for Shape {
     type Value = Circle;
-    fn from_variant(_tag: PhantomData<Symbol!("Circle")>, value: Circle) -> Self {
-        Self::Circle(value)
+    fn from_variant(_tag: PhantomData<Symbol!("Circle")>, __value__: Circle) -> Self {
+        Self::Circle(__value__)
     }
 }
 // plus FromVariant for Rectangle, and FromFields/ToFields/ToFieldsRef

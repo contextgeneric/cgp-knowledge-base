@@ -109,7 +109,8 @@ parameters of their own.
   function needs, and the functions call each other in any direction.
 - **Other attributes** stay on the module, except `#[async_trait]`, which is copied onto both traits
   and both impls. The copies sit inside the module, so an `#[async_trait]` module imports it in its
-  body, as `use cgp::prelude::async_trait;`.
+  body, as `use cgp::prelude::async_trait;`. An inner attribute, such as a `//!` comment or
+  `#![allow(...)]`, stays inside the module.
 
 On an item inside the module, the companion attributes are rejected with a message that names the
 module-level form, since every function shares one impl. `#[implicit]` on an argument, doc comments,
