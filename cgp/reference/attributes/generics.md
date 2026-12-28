@@ -159,7 +159,7 @@ These cases are unsupported or left to the compiler:
 - Placement: `ItemCgpModule::preprocess` in `item.rs` builds the traits' generics and the impls'
   generics without defaults; `ModuleTypeNames::new` in `names.rs` keeps each parameter's kind and
   gives every type the module's lifetimes; `capture_module_generics` in `params.rs` gives every
-  capturing type every type and const module generic, and `hidden_item` and `context_alias` in
+  capturing type every type and const module generic, and `inner_item` and `context_alias` in
   `types.rs` declare them, the aliases with their defaults.
 - Implementation document:
   [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md).

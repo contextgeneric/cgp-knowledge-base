@@ -60,10 +60,10 @@ where
 ```
 
 The stored field type must implement `AsRef<Value>`, and may itself hold a borrow. Only the tag is
-bounded by `'static`, which every tag meets. As with `UseField`, `OutTag`, the component's marker,
-is ignored. The `MutFieldGetter` impl requires `HasFieldMut<Tag>` with a field type implementing
-both `AsRef<Value>` and `AsMut<Value>`, and returns `as_mut()`. Unlike `UseField`, `UseFieldRef`
-implements no `TypeProvider`.
+bounded by `'static`, which a `Symbol!` or an `Index` meets. As with `UseField`, `OutTag`, the
+component's marker, is ignored. The `MutFieldGetter` impl requires `HasFieldMut<Tag>` with a field
+type implementing both `AsRef<Value>` and `AsMut<Value>`, and returns `as_mut()`. Unlike `UseField`,
+`UseFieldRef` implements no `TypeProvider`.
 
 ## Examples
 

@@ -120,7 +120,7 @@ file each:
   [mentions_of_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_of_self.rs) its reading of a
   bare `Self` beside the near miss `Self::Amount`.
 - [inner_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inner_items.rs), [context_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/context_aliases.rs), and
-  [generic_aliases_take_their_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/generic_aliases_take_their_arguments.rs): the hidden
+  [generic_aliases_take_their_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/generic_aliases_take_their_arguments.rs): the inner
   items, the aliases, and a generic alias inlined with its arguments or defaults, its own lifetime
   and const included, and a const argument given to a type parameter passed as written.
 - [recursive_aliases_end.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/recursive_aliases_end.rs): a recursive alias is inlined once.

@@ -184,10 +184,11 @@ Self::Closed { .. } => __PartialRefStatus::Closed(Box::leak(Box::new(Nil))),
 The shared payload `&Nil` is a promoted constant. Rust does not promote `&mut Nil`, so the mutable
 payload leaks a `Box<Nil>`, which never allocates because `Nil` is zero-sized. `Box` is the one item
 that the expansion takes from the caller's scope, since `cgp` links no `alloc`; see [Known
-issues](#known-issues). Every other name is a path or reserved, so the derive works beside a
-module's own `Result` type, such as `use std::io::Result;`. Every borrowed payload is therefore a
-reference, as for a newtype variant, so the borrowed matchers, whose handlers dereference the
-payload, work on empty variants too.
+issues](#known-issues). Every borrowed payload is therefore a reference, as for a newtype variant,
+so the borrowed matchers, whose handlers dereference the payload, work on empty variants too.
+
+The expansion writes every other item by its path and reserves its bindings, so the derive works
+beside a module's own `Result` type, such as `use std::io::Result;`.
 
 The key takeaway is that `to_extractor` yields `__PartialShape<IsPresent, IsPresent>`, each failed
 `extract_field` returns a remainder with one more `IsVoid`, and at `__PartialShape<IsVoid, IsVoid>`

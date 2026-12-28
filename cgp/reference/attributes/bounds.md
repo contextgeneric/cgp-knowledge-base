@@ -94,6 +94,6 @@ These cases are rejected or worth recognizing:
   [crates/macros/cgp-macro-core/src/types/cgp_module/attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_module/attributes.rs),
   and the rejections in `reject_item_attributes` in `checks.rs`.
 - Emission: the associated type and its predicate in `assoc_type` in `item.rs`, and the removal of
-  the attribute in `hidden_item` in `types.rs`.
+  the attribute in `without_bounds_attribute` in `types.rs`.
 - Implementation document:
   [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md).
