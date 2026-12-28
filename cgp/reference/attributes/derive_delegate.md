@@ -266,8 +266,7 @@ component with no type parameter to dispatch on.
   parenthesized tuple).
 - Dispatcher impl: built by the same file's `to_provider_impl`, which appends `__Components__` and
   `__Delegate__` generics, emits the `DelegateComponent<(params), Delegate = __Delegate__>` and
-  `__Delegate__: ProviderTrait` bounds, and forwards each method through
-  `trait_items_to_delegated_impl_items`.
+  `__Delegate__: ProviderTrait` bounds, and forwards each method through `ForwardingImpl`.
 - Collection and emission: the attribute is collected in
   `types/attributes/cgp_component_attributes.rs` and emitted by `to_use_delegate_impls` in
   [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/item.rs).
