@@ -403,7 +403,7 @@ These fixtures pin the class, one group per shape:
 - [`lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs):
   an import without a name, one inside the function, and an inner provider whose function two
   provider traits declare; `[CGP-E030]` and `[CGP-E031]` for the trait in scope. With neither in
-  scope, the first consumer trait is named (`local`). Only a trait with a name in scope has a
+  scope, the first consumer trait is named (`usability`). Only a trait with a name in scope has a
   help.
 - [`lowering/undeclared-dependency/undeclared_trait_renamed_import.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_trait_renamed_import.rs):
   a trait imported as `Counted`, by which name the `[CGP-E030]` writes it.

@@ -275,6 +275,10 @@ simplest repair is often to leave the error to rustc:
   bound is the fix
   (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`).
+- **A `[CGP-E030]` for one of several traits:** two components declare the function, and the module
+  has neither trait in scope. The tool names the first consumer trait as the one that is missing,
+  although the program can mean the other. rustc lists both
+  (`tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`).
 - **A `[CGP-E036]` with too little or wrong advice:** for `#[extend(HasErrorType<Error = String>)]`
   it leaves out the `String`, so the import that it names leads to an `E0271`
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs`). A provider
