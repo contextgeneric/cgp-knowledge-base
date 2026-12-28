@@ -101,9 +101,9 @@ parameter `__Type__` with the bound as its predicate, from the item of the *prov
   in the bound, such as the trait of `type Error: Error`.
 
 **Generic parameters** on the trait are handled entirely by the shared component pipeline and then
-reused: `to_item_provider_impls` clones the provider trait's generics and inserts `__Type__`
-(and, for `WithProvider`, `__Provider__`) as leading impl parameters, so a
-`?Sized` or otherwise-bounded parameter carries through onto the extra impls unchanged.
+reused: `to_item_provider_impls` clones the provider trait's generics and inserts `__Type__` (and,
+for `WithProvider`, `__Provider__`) as leading impl parameters, so a `?Sized` or otherwise-bounded
+parameter carries through onto the extra impls unchanged.
 
 The **provider-name default** is the one behavior `#[cgp_type]` adds ahead of the pipeline: an
 omitted provider name becomes `{Type}TypeProvider` (from the associated type), where a bare

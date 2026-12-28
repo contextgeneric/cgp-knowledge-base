@@ -23,11 +23,10 @@ trait, and single associated type (via `extract_item_type_from_trait`, which als
 trait body is exactly one non-generic associated type) and produces two `ItemProviderImpl`s: the
 `UseType<Type>` impl and the `WithProvider<__Provider__>` impl. It clones the provider trait's
 generics, inserts the parameter of an `AssocTypeParam` as the leading impl parameter, and adds its
-predicate, which holds any bound of the associated type. The
-`WithProvider` impl extends the same generics, inserting `__Provider__` ahead of the type parameter
-and adding the `__Provider__: TypeProvider<…, Type = …>` bound, so it keeps the associated-type
-bound as well. The shapes of the two impls are shown in the
-[entrypoint document](../entrypoints/cgp_type.md).
+predicate, which holds any bound of the associated type. The `WithProvider` impl extends the same
+generics, inserting `__Provider__` ahead of the type parameter and adding the
+`__Provider__: TypeProvider<…, Type = …>` bound, so it keeps the associated-type bound as well. The
+shapes of the two impls are shown in the [entrypoint document](../entrypoints/cgp_type.md).
 
 ## `ItemProviderImpl` and `ItemProviderImpls`
 

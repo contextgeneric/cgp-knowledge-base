@@ -255,13 +255,12 @@ associated type named after the trait that bounds it fails with `E0404`. That do
 issues gives the workarounds.
 
 **The bound of an associated type cannot name `Self`, a supertrait's type, or an import.** Severity:
-high. Confidence: confirmed. In
-`type Name: Into<Self::Error>` on a trait with the supertrait `HasErrorType`, the generated provider
-impls copy the bound, where `Self` is the provider, so it fails with
-``E0220: associated type `Error` not found for `Self` ``. An imported type fails with errors on
-`UseFields` and `UseField<__Tag__>`. The plain trait is valid Rust, and `#[cgp_auto_getter]` and
-`#[cgp_component]` accept it. Until the bound reads the context, declare the getter with one of
-these.
+high. Confidence: confirmed. In `type Name: Into<Self::Error>` on a trait with the supertrait
+`HasErrorType`, the generated provider impls copy the bound, where `Self` is the provider, so it
+fails with ``E0220: associated type `Error` not found for `Self` ``. An imported type fails with
+errors on `UseFields` and `UseField<__Tag__>`. The plain trait is valid Rust, and
+`#[cgp_auto_getter]` and `#[cgp_component]` accept it. Until the bound reads the context, declare
+the getter with one of these.
 
 ## Source
 
