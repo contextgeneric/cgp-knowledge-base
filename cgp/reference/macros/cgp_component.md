@@ -537,6 +537,24 @@ the trait is unaffected: `const CONSTANT: u64;` as a trait member is an associat
 generic parameter, and is supplied by a const-generic provider struct (for example
 `UseConstant<const CONSTANT: u64>`) in the usual way.
 
+**An output cannot leave its lifetime out beside a second borrowed argument.** Severity: medium.
+Confidence: confirmed. Rust ties the output of `fn find(&self, key: &str) -> &str` to `&self`. In
+the provider trait, the receiver is an ordinary argument, `context: &__Context__`, so nothing sets
+it apart from `key`, and the definition fails with `E0106`, "missing lifetime specifier". A
+[`#[cgp_impl]`](cgp_impl.md) that leaves the lifetime out fails in the same way, also where the
+trait names it. An `#[implicit]` argument does not count, since it leaves the signature. Name the
+lifetime of the receiver in both:
+
+```rust
+fn find<'a>(&'a self, key: &str) -> &'a str;
+```
+
+The compiler's `help` gives the lifetime to `key` as well, which asks more of the caller than
+needed. [`#[cgp_fn]`](cgp_fn.md), [`#[cgp_module]`](cgp_module.md), and
+[`#[cgp_auto_dispatch]`](cgp_auto_dispatch.md) keep the receiver and accept the short form. A fix
+would name the receiver's lifetime in the provider trait and in the provider's impl, as
+[`#[derive_dyn]`](../attributes/derive_dyn.md#expansion) does in the trait that it generates.
+
 **The macro must be applied to a trait**, and anything else is rejected at parse time rather than
 lowered into non-compiling code: applying it to a struct, an enum, or a free function fails with
 ``expected `trait` ``. Three rejections come from `#[use_type]` and are worth knowing here, because

@@ -68,7 +68,7 @@ and rejects each item below with a message on the item:
 | Item in the component | Verdict | Message, or why it is accepted |
 | --- | --- | --- |
 | A method with a `&self` receiver, of any lifetime | Accepted | `UseDyn` borrows the field from the context the method receives |
-| An output that leaves its lifetime out, as `&str`, `Option<&str>`, or `Cow<'_, str>` | Accepted | it borrows from the context, as in the trait that the user wrote |
+| An output that leaves its lifetime out, as `&str`, `Option<&str>`, or `Cow<'_, str>` | Accepted | it borrows from the context, as in the trait that the user wrote. Beside a second borrowed argument, [every component](../macros/cgp_component.md#known-issues) needs the lifetime written |
 | A method without a receiver | Rejected | `` `#[derive_dyn]` needs a `&self` receiver on each method, since `UseDyn` reads the dyn value from the context `` |
 | A `&mut self`, `self`, or `mut self` receiver, or a typed one such as `self: &Self` or `self: Box<Self>` | Rejected | `` `#[derive_dyn]` accepts only methods with a `&self` receiver `` |
 | A method with type or const parameters | Rejected | `` `#[derive_dyn]` cannot serve a method with type or const parameters, which a dyn-compatible method cannot have ``; lifetime parameters are accepted |
