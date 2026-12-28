@@ -30,7 +30,7 @@ The pipeline is three stages:
   that names one of the trait's own associated types, then, at the first item that has one, an
   associated const, an associated type with generic parameters or a `where` clause, an item other
   than a method or an associated type, a method with a missing or typed receiver, and a method that
-  projects a type on `Self` through another trait than its own.
+  projects a type on `Self` through another trait than its own; and last a trait without methods.
 - **`eval`** calls `to_plain_trait_dispatch`, which records every method's receiver with
   `receiver_records`, rejects the remaining shapes with `validate_dispatch` in
   `#[cgp_auto_dispatch]`'s wording, builds the walk's specification with
@@ -56,6 +56,11 @@ The rejections each report through `Error::new_spanned` on the offending item:
 - **A projection through another trait:** `<Self as Other>::X`, which names a supertrait's type even
   beside an own `X`: "the method `other`'s signature projects a supertrait's associated type on
   `Self`, which `#[cgp_auto_dispatch]` cannot require each payload to share".
+- **A trait without methods:** "`#[cgp_auto_dispatch]` needs at least one method, since only a
+  method makes it require the trait of each variant's payload". The blanket impl's bounds on the
+  payloads all come from the methods' walks, so without one it would cover any type with
+  `HasFields` that meets the trait's own bounds. Serving such a trait would take a walk without a
+  method, which bounds each payload and compares the associated types.
 
 `validate_dispatch` then rejects `Self` outside the receiver, in an argument, a return type, or a
 method's bounds other than `where Self: Sized`, and a supertrait's type projected as `Self::X`, with

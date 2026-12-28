@@ -17,10 +17,8 @@ any order (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.r
 
 **The macro's impl is known by its definition.** The macro spans its blanket impl on the trait's
 name, which the program wrote, so the type of the impl tells who wrote it. A renamed import changes
-nothing (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs`), and
-neither does a trait without a method
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs`). An impl of the
-program that names the macro's hidden walk is still the program's
+nothing (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs`). An impl of
+the program that names the macro's hidden walk is still the program's
 (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`). So two impls that
 the program wrote keep rustc's error
 (`tests/ui/wiring/conflicting-wiring/auto_dispatch_program_impls_with_walk.rs`,
@@ -65,7 +63,7 @@ of them would be lost.
 when the trait has a blanket impl over a dispatch walk and the impl is for a type of the checked
 crate (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`). No other
 impl of that crate can cover such a type. The walk is the sign here, since the reader of the macro
-looks at local impls alone, so another crate's trait without a method keeps rustc's error.
+looks at local impls alone.
 
 A provider impl for `UseDispatch` beside the one that `#[derive_dispatch]` writes keeps rustc's
 error, since the class covers `#[cgp_auto_dispatch]` alone

@@ -32,7 +32,7 @@ pub trait HasArea {
 }
 ```
 
-The trait may carry these items and shapes:
+The trait declares at least one method, and may carry these items and shapes:
 
 - **Generics and bounds:** generic parameters, lifetimes and consts included, with or without
   defaults, supertraits, and a `where` clause that bounds `Self`, such as `where Self: Clone`, or a
@@ -54,6 +54,7 @@ The macro rejects these shapes at expansion time, each with its own message:
 | An associated type with generic parameters or a `where` clause | `` `#[cgp_auto_dispatch]` cannot serve an associated type with generic parameters or a `where` clause `` |
 | A trait `where` clause that names one of the trait's own associated types, as `where Self::Unit: Copy` | `` `#[cgp_auto_dispatch]` cannot serve a trait `where` clause that names the trait's own associated type `Unit`; bound the associated type itself, as `type Unit: …` `` |
 | A trait item other than a method or an associated type, such as a macro invocation | `Only methods and associated types are allowed in a dispatch trait` |
+| A trait without methods, such as a marker trait or one with associated types alone | `` `#[cgp_auto_dispatch]` needs at least one method, since only a method makes it require the trait of each variant's payload `` |
 | A method without a `self` receiver | `Dispatcher method must have a self argument` |
 | A typed receiver, such as `self: Box<Self>` | ``Dispatcher method receiver must be `self`, `&self`, or `&mut self` `` |
 | `Self` in an argument, in a return type, or in a method's bounds other than `Self: Sized`, as `other: &Self` or `-> Self` | `` the method `same_kind`'s signature names the dispatched type `Self` outside the receiver, which a variant's payload could not satisfy ``, or `` the method `name`'s bounds `` |
@@ -61,6 +62,10 @@ The macro rejects these shapes at expansion time, each with its own message:
 
 A trait `where` clause on an own associated type would make the enum's impl bound its own type,
 which overflows the trait solver (`E0275`), so the bound belongs on the type, as `type Unit: Copy`.
+
+Each bound on a payload comes from a method's walk. Without a method, the blanket impl would cover
+an enum whose payloads do not implement the trait. Implement a marker trait for the enum by hand
+instead.
 
 ## Expansion
 

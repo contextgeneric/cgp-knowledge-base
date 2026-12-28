@@ -22,6 +22,7 @@ trait item is a method or an associated type that the macro can dispatch:
   and a `where` clause.
 - **An associated const** fails with the shared `associated_const_error`, and any other item with
   "Only methods and associated types are allowed in a dispatch trait".
+- **A trait without methods** fails after the items, at its name.
 
 `syn` already rejects a receiver after a method's first input, so `preprocess` does not check for it.
 

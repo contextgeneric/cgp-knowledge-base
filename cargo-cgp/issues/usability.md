@@ -165,8 +165,7 @@ changes to `acceptable`, and the entry goes.
 - **An impl beside a dispatch macro that `[CGP-E023]` does not cover:** an impl of a
   `#[cgp_auto_dispatch]` trait for a type parameter keeps rustc's `E0119`, which names neither the
   macro nor a fix (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_type_parameter.rs`).
-  So does an impl of another crate's trait without a method, and a provider impl for `UseDispatch`
-  beside `#[derive_dispatch]`'s
+  So does a provider impl for `UseDispatch` beside `#[derive_dispatch]`'s
   (`tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
 
 ## Cycles and long lookups

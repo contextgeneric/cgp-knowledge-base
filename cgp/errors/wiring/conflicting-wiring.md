@@ -464,8 +464,6 @@ headline. The conflicts `cargo-cgp` rewrites:
 - [`wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs):
   impls for the extensible enum and for `String` through associated types; `[CGP-E023]` names the
   types that these stand for.
-- [`wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_trait_without_methods.rs):
-  an impl of a `#[cgp_auto_dispatch]` trait that declares no method; `[CGP-E023]`.
 - [`wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs):
   an impl whose own `where` clause names the macro's hidden walk; `[CGP-E023]` names the program's
   impl.
