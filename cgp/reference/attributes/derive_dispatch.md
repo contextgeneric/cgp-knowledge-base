@@ -77,9 +77,10 @@ every marker before it emits the consumer trait, the provider trait, and any oth
 compiler never sees one. A component's other generated items are the same as without the attribute.
 A context imports `UseDispatch` from `cgp::core::component`, since it is not in the prelude.
 
-**A trait takes the attribute when `UseDispatch` can implement every one of its methods.** The macro
-checks the trait as the user wrote it, before [`#[use_type]`](use_type.md) rewrites it. It rejects
-each shape below with a message on the item:
+**A trait takes the attribute when `UseDispatch` can implement every one of its methods.** The
+macro checks the trait as the user wrote it, before [`#[use_type]`](use_type.md) rewrites it. It
+rejects each shape below with a message on the item. [Known limitations](#known-limitations) has
+the shapes that it does not check, which fail in the generated code:
 
 | Shape | Verdict | Message, or why it is accepted |
 | --- | --- | --- |
@@ -87,7 +88,7 @@ each shape below with a message on the item:
 | A marked `self`, `&self`, or `&mut self` | Accepted | the trait dispatches on `Self`, the context |
 | A marked argument of any other type, such as `u8`, `Vec<T>`, `&&T`, or `Box<T>`, or of a method's own type parameter | Rejected | `` a `#[dispatch]` argument must have the type `P`, `&P`, or `&mut P` for a type parameter `P` of the trait `` |
 | A typed receiver, such as `self: Box<Self>` or `self: &Self` | Rejected | `` `#[derive_dispatch]` accepts only the receivers `self`, `&self`, and `&mut self`, not a typed receiver such as `self: Box<Self>` `` |
-| A method without a marker | Rejected | `` the method `size` of a `#[derive_dispatch]` trait needs one `#[dispatch]` marker on its receiver or on one argument `` |
+| A method without a marker, also one without a receiver that has a default body | Rejected | `` the method `size` of a `#[derive_dispatch]` trait needs one `#[dispatch]` marker on its receiver or on one argument `` |
 | A method with two markers | Rejected | `` the method `encode` has more than one `#[dispatch]` marker; mark exactly one receiver or argument `` |
 | Methods that mark the receiver and an argument, or arguments of two type parameters | Rejected | `` every method of a `#[derive_dispatch]` trait must dispatch on the same type: mark the receiver in every method, or an argument of the same type parameter in every method `` |
 | The dispatched type elsewhere in a signature, as `-> T`, `-> Option<T::Item>`, or `other: &T` | Rejected | `` the method `encode`'s signature names the dispatched type `T` outside the `#[dispatch]` value, which a variant's payload could not satisfy `` |
@@ -514,28 +515,6 @@ The expansion therefore fails with `E0106` (missing lifetime specifier), whose h
 own `'__a__`. Writing the lifetime, as `Cow<'_, str>`, compiles, since the walk names a written `'_`
 after the receiver.
 
-**A supertrait's projection that shares an own type's name fails at expansion.** Under receiver
-dispatch, the check counts `<Self as Tr>::X` as the trait's own type whenever the trait declares an
-`X`, whatever `Tr` names. A method that returns a supertrait's type of the same name therefore
-passes the check, and the expansion fails with an error that names the context parameter:
-
-```rust
-pub trait HasOtherUnit {
-    type Unit;
-}
-
-#[cgp_component(UnitProvider)]
-#[derive_dispatch]
-pub trait HasUnit: HasOtherUnit {
-    type Unit;
-    fn other(#[dispatch] &self) -> <Self as HasOtherUnit>::Unit;
-}
-// E0425: cannot find type `__Context__` in this scope
-```
-
-The same trait without `#[derive_dispatch]` compiles. [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md)
-rejects such a projection with a message.
-
 **The walk's name appears in errors.** A missing variant provider's error passes through the walk's
 `required for` notes, which name the hidden trait, such as `__CgpDispatchWalk__Encoder__encode`.
 `cargo-cgp` names that step ``[CGP-E105] the dispatch of `encode` to the variant `Bar` `` instead,
@@ -545,6 +524,47 @@ describes.
 
 ## Known limitations
 
+Each shape in this section compiles as a plain component and fails with the attribute. The macro
+has no check for them, because it [validates only what its desugaring
+needs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
+So rustc reports each one on the generated code, and the message may name an item that the author
+did not write.
+
+- **A method that returns `impl Trait`.** Each provider returns a type of its own, and the match
+  needs one type for all variants. For `-> impl Iterator<Item = u8>`, rustc reports `E0308`,
+  "`match` arms have incompatible types". Return a boxed value, as `Box<dyn Iterator<Item = u8>>`.
+  A returned `impl Future<Output = T>` works, because the walk awaits each provider's future.
+- **An associated type with generic parameters or a `where` clause.** The helper trait that takes
+  the type from the first variant has neither, so `type Out<'a> where Self: 'a;` and `type Out<X>;`
+  fail with `E0107` on the trait's own declaration, and `type Out where Self: Clone;` fails with
+  `E0277`. For a type that borrows, declare the target, as `type Out: ?Sized;`, and return
+  `&'a Self::Out`.
+- **An import that names the dispatched parameter,** as `#[use_type(HasOutType.Out in T)]` or
+  `#[use_type(HasOutFor<T>.Out)]`, when a method names the type. The enum and its payloads would
+  each have a type of their own there, as for `T::Out` written by hand, which the macro rejects.
+  The check runs before the import is rewritten, so the error is `E0425`, "cannot find type `T` in
+  this scope". Declare the type on the component, as `type Out;`, and let each provider set it, as
+  `type Out = T::Out;`.
+- **A supertrait's type projected by hand beside an own type of the same name.** Under receiver
+  dispatch, the check for such a projection compares the type's name alone, so it takes the
+  supertrait's `Unit` for the trait's own:
+
+  ```rust
+  pub trait HasOtherUnit {
+      type Unit;
+  }
+
+  #[cgp_component(UnitProvider)]
+  #[derive_dispatch]
+  pub trait HasUnit: HasOtherUnit {
+      type Unit;
+      fn other(#[dispatch] &self) -> <Self as HasOtherUnit>::Unit;
+  }
+  // E0425: cannot find type `__Context__` in this scope
+  ```
+
+  Import the supertrait's type under another name, as
+  `#[use_type(HasOtherUnit.{Unit as OtherUnit})]`, and return `OtherUnit`.
 - **An import without a known size works only behind a reference.** Under receiver dispatch, a
   method that returns `Box<Name>` for an imported `Name`, which the trait declares as
   `type Name: ?Sized`, fails with `E0277`, though the plain component compiles. The walk has a

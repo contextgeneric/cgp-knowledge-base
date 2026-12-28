@@ -49,7 +49,8 @@ output, and an omitted return type is `()`.
 A return type written as the bare `Result<T, E>` makes the producer fallible, as it does for
 [`#[cgp_computer]`](cgp_computer.md): `try_compute` and `handle` fail with its `Err`. `E` must then
 be the context's error type. Any other type is a plain value, a qualified
-`core::result::Result<T, E>` included.
+`core::result::Result<T, E>` included, so its error [is returned as a
+success](cgp_computer.md#known-limitations).
 
 The function must have the shape a producer can take, and the macro rejects each departure with an
 error pointing at the offending part of the signature:
@@ -62,8 +63,9 @@ error pointing at the offending part of the signature:
   `Producer functions must have empty generic parameters`.
 - **`impl Trait` in the return type**: the generated impl's `Output` type cannot hold it, so it
   fails with ``Producer functions cannot return `impl Trait` ``.
-- **A `Result` with one argument**: the macro cannot tell what an alias such as `io::Result<T>`,
-  imported as `Result<T>`, names, so it fails with
+- **A `Result` in another form than `Result<T, E>`**: an alias with one argument, such as
+  `io::Result<T>` imported as `Result<T>`, whose error the macro cannot tell, and the spellings
+  that [`#[cgp_computer]`](cgp_computer.md#syntax) rejects too. It fails with
   ``A `Result` return type must be written as `Result<T, E>`, naming its error type``.
 
 ## Syntax Grammar

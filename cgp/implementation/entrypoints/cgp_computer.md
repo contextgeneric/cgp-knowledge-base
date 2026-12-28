@@ -119,9 +119,10 @@ and checks whether the return type's first token is the identifier `Result`. If 
 demands exactly `<`, a type, `,`, a type, and `>`, and anything else after `Result`, such as the
 one-argument alias `Result<u64>`, is rejected with "A `Result` return type must be written as
 `Result<T, E>`, naming its error type". If the first token is not `Result`, any type is accepted as
-the value case, so a qualified `core::result::Result<u64, String>` is a plain value and its error is
-wrapped in `Ok` rather than propagated. Only the bare two-argument form selects the fallible
-bundles; the reference states this as the macro's rule.
+the value case, so a qualified `core::result::Result<u64, String>` is a plain value and its error
+is wrapped in `Ok` rather than propagated. Only the bare two-argument form selects the fallible
+bundles, which the reference states as [a
+limitation](../../reference/macros/cgp_computer.md#known-limitations).
 
 **A raw function name is unrawed** before it becomes the provider name, so `r#type` names `Type`.
 

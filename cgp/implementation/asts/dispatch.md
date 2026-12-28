@@ -78,7 +78,7 @@ without a receiver ("Dispatcher method must have a self argument") and a typed r
 
 ## Validation
 
-`validate_dispatch(item_trait, records, macro_)` rejects the trait shapes that a walk cannot serve,
+`validate_dispatch(item_trait, records, macro_)` rejects trait shapes that a walk cannot serve,
 whichever macro recorded the methods. `DispatchMacro`, `DeriveDispatch` or `AutoDispatch`, chooses
 each message's wording, so `#[cgp_auto_dispatch]`'s errors never name `#[dispatch]`, and
 `#[derive_dispatch]`'s keep the text that its rejection tests pin:
@@ -91,13 +91,21 @@ each message's wording, so `#[cgp_auto_dispatch]`'s errors never name `#[dispatc
   each payload is sized.
 - **The dispatched type in an associated type's bounds:** found through `first_use_in_bounds`.
 
-`find_dispatched_type(ty, target, own_associated_types)` is a `syn::visit::Visit` walker. For a type
-parameter target, it finds any path type whose first segment is `P`, so `P::Item` counts. For the
-receiver target, it finds `Self` alone as a use of the dispatched type, and `Self::X` or
+`find_dispatched_type(ty, target, own_associated_types)` is a `syn::visit::Visit` walker. For a
+type parameter target, it finds any path type whose first segment is `P`, so `P::Item` counts. For
+the receiver target, it finds `Self` alone as a use of the dispatched type, and `Self::X` or
 `<Self as Tr>::X` as a hand-written supertrait type when `X` is not one of the trait's own
 associated types, so `Self::Summary` for the trait's own `Summary` passes. `self_projection` reads
 both projection forms, with the trait's name for the qualified one; the walk's replacement of the
 own types and `#[cgp_auto_dispatch]`'s preprocessing read projections through it.
+
+**Some shapes that a walk cannot serve pass the checks,** by [the rule on simple
+macros](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
+Both references list them under Known limitations:
+[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-limitations) and
+[`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md#known-limitations).
+`find_dispatched_type` does not compare the trait of a qualified projection, which is why only
+`#[cgp_auto_dispatch]`, with a check of its own, rejects one that shares an own type's name.
 
 ## The specification
 

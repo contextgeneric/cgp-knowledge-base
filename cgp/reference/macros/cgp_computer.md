@@ -56,10 +56,13 @@ produces `Type`. The rest of the function maps onto the handler in these ways:
 
 **Only the bare two-argument `Result<T, E>` counts as fallible.** The macro reads the return type's
 tokens, not its meaning, so a return type whose first token is `Result` must be written exactly as
-`Result<T, E>`, and any other type is a plain value. A qualified `core::result::Result<u64, String>`
-is therefore a value, and a one-argument alias such as `anyhow::Result`'s `Result<u64>` is rejected
-with `` A `Result` return type must be written as `Result<T, E>`, naming its error type ``, because
-the macro cannot tell what it names. Known issues covers what a qualified `Result` does.
+`Result<T, E>`. Any other form that starts with `Result` is rejected with
+`` A `Result` return type must be written as `Result<T, E>`, naming its error type ``. Examples are
+a one-argument alias such as `anyhow::Result`'s `Result<u64>`, whose error the macro cannot tell, a
+trailing comma, as `Result<T, E,>`, the form `Result::<T, E>`, and a type of your own called
+`Result`. A return type that starts with anything else is a plain value, also when it names a
+`Result` by a path or by another name. [Known limitations](#known-limitations) says what happens to
+its error.
 
 The function must have a shape a provider can take, and the macro rejects these departures with an
 error pointing at the offending part of the signature:
@@ -277,11 +280,6 @@ whose `HasErrorType::Error` is anything but `String` fails its fallible members 
 ``E0271: type mismatch resolving `<App as HasErrorType>::Error == String` ``. Convert inside the
 function, or write a `TryComputer` provider by hand that raises through the context.
 
-**A qualified `Result` is a plain value.** Because only the bare `Result<T, E>` selects the fallible
-bundles, `core::result::Result<u64, String>`, `io::Result<u64>`, and `anyhow::Result<u64>` all select
-`PromoteComputer`, so `try_compute` and `handle` wrap the whole result in `Ok` instead of propagating
-its error. Write the bare `Result<T, E>` form in the signature of a fallible computer.
-
 **A type parameter used only in the return type fails to compile.** The function's generics move
 onto the generated impl, whose trait arguments carry only the input type, so in
 `fn parse<T: FromStr>(value: String) -> Option<T>` nothing constrains `T` and the compiler rejects
@@ -291,6 +289,18 @@ provider by hand.
 **Argument-position `impl Trait` is rejected.** It is sugar for a generic parameter, which the macro
 otherwise accepts, so the macro could rewrite it into one, but it does not. Declare the generic
 parameter explicitly instead, as the error message suggests.
+
+## Known limitations
+
+- **An error behind any other spelling of `Result` is returned as a success.** A macro sees the
+  tokens of a type and not what they name, so no rule could find every alias. One spelling counts,
+  and the others are plain values: `core::result::Result<u64, String>`, `io::Result<u64>`,
+  `anyhow::Result<u64>`, an alias such as `Res<u64>`, and a `Result<T, E>` in parentheses. Such a
+  function is wired to `PromoteComputer`, or to `PromoteAsyncComputer` when it is `async`. Its
+  `try_compute` and `handle` then give `Ok(Err(…))`, which only the output type shows: a function
+  that returns `io::Result<()>` reports a full disk as a success. Write the type out in the
+  signature of a fallible function, as `Result<(), std::io::Error>`. A rule by the last name of the
+  path would accept the qualified forms and refuse `io::Result<u64>`, which compiles today.
 
 ## Source
 

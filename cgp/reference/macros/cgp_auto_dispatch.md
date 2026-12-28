@@ -47,7 +47,8 @@ The trait declares at least one method, and may carry these items and shapes:
 - **`Self` in a method:** only in the receiver, in the trait's own associated types, and in a
   method's `where Self: Sized`.
 
-The macro rejects these shapes at expansion time, each with its own message:
+The macro rejects these shapes at expansion time, each with its own message. [Known
+limitations](#known-limitations) has two more, which fail in the generated code:
 
 | Shape | Message |
 | --- | --- |
@@ -56,13 +57,15 @@ The macro rejects these shapes at expansion time, each with its own message:
 | A trait `where` clause that names one of the trait's own associated types, as `where Self::Unit: Copy` | `` `#[cgp_auto_dispatch]` cannot serve a trait `where` clause that names the trait's own associated type `Unit`; bound the associated type itself, as `type Unit: …` `` |
 | A trait item other than a method or an associated type, such as a macro invocation | `Only methods and associated types are allowed in a dispatch trait` |
 | A trait without methods, such as a marker trait or one with associated types alone | `` `#[cgp_auto_dispatch]` needs at least one method, since only a method makes it require the trait of each variant's payload `` |
-| A method without a `self` receiver | `Dispatcher method must have a self argument` |
-| A typed receiver, such as `self: Box<Self>` | ``Dispatcher method receiver must be `self`, `&self`, or `&mut self` `` |
+| A method without a `self` receiver, also one with a default body and `where Self: Sized` | `Dispatcher method must have a self argument` |
+| A typed receiver, such as `self: Box<Self>` or `self: &Self` | ``Dispatcher method receiver must be `self`, `&self`, or `&mut self` `` |
 | `Self` in an argument, in a return type, or in a method's bounds other than `Self: Sized`, as `other: &Self` or `-> Self` | `` the method `same_kind`'s signature names the dispatched type `Self` outside the receiver, which a variant's payload could not satisfy ``, or `` the method `name`'s bounds `` |
 | A supertrait's type projected on `Self`, as `Self::Error` or `<Self as HasErrorKind>::Error`, or `<Self as Other>::Unit` beside the trait's own `Unit` | `` the method `check`'s signature projects a supertrait's associated type on `Self`, which `#[cgp_auto_dispatch]` cannot require each payload to share `` |
 
 A trait `where` clause on an own associated type would make the enum's impl bound its own type,
 which overflows the trait solver (`E0275`), so the bound belongs on the type, as `type Unit: Copy`.
+A method without a receiver has no value whose variant could choose a payload. Declare it on a
+trait of its own, which the payloads implement.
 
 Each bound on a payload comes from a method's walk. Without a method, the blanket impl would cover
 an enum whose payloads do not implement the trait. Implement a marker trait for the enum by hand
@@ -363,6 +366,23 @@ same type in an argument, as `prefix: Cow<str>`, keeps its elided lifetime and c
 parameter therefore dispatches through such a borrow only as `Enum<'static>`. A receiver borrowed
 for a trait lifetime parameter, such as `&'a self` in `CanPrefix<'a>`, takes the enum's own
 lifetime.
+
+## Known limitations
+
+The macro has no check for the shapes in this section, because it [validates only what its
+desugaring
+needs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
+So rustc reports each one on the generated code.
+
+- **A method that returns `impl Trait`.** Each payload returns a type of its own, and the match
+  needs one type for all variants. For `-> impl Iterator<Item = u32>`, rustc reports `E0308`,
+  "`match` arms have incompatible types". Return a boxed value, as
+  `Box<dyn Iterator<Item = u32> + '_>`. A returned `impl Future<Output = T>` works, because the
+  walk awaits each payload's future.
+- **A supertrait that names one of the trait's own associated types,** as
+  `trait CanConvert: Into<<Self as CanConvert>::Out>`. The enum's impl would then need its own type
+  to prove its bound, which overflows the trait solver (`E0275`), as for the trait's `where`
+  clause. Require the supertrait where the trait is used, as in `T: CanConvert + Into<T::Out>`.
 
 ## Source
 
