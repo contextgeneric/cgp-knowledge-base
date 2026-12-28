@@ -19,18 +19,18 @@ attribute identifier, or the function name in PascalCase from
 [`pascal_case_ident`](../functions/derive/idents.md)), walks the parameters, rejecting a `self`
 receiver and any `impl Trait` in a parameter type, and records each remaining parameter's type with
 a positional `arg_i` identifier spanned on that parameter. It then reads the return type with the
-shared `return_type` helper, rejects any `impl Trait` in it, re-parses it as a `MaybeResultType`,
-and records whether the function is `async`.
+shared `return_type` helper, rejects any `impl Trait` in it, reads it as a `MaybeResultType`, and
+records whether the function is `async`.
 
 ## `MaybeResultType`
 
-`MaybeResultType` is a `Parse` type that answers one question about a return type: is it the bare
-`Result<T, E>`? It forks the input and checks whether the first token is the identifier `Result`.
-If it is, it demands exactly `<`, a type, `,`, a type, and `>`, recording the error type, and turns
-any failure into the error "A `Result` return type must be written as `Result<T, E>`, naming its
-error type" on the `Result` token. Otherwise it parses any type and records no error type. The
-re-parse runs on the user's own return-type tokens with `parse2`, so an error keeps the span of the
-offending token.
+`MaybeResultType` is a `Parse` type that answers one question about a return type, for both
+function macros: is it the bare `Result<T, E>`? It forks the input and checks whether the first
+token is the identifier `Result`. If it is, it demands exactly `<`, a type, `,`, a type, and `>`,
+recording the error type, and turns any failure into the error "A `Result` return type must be
+written as `Result<T, E>`, naming its error type" on the `Result` token. Otherwise it parses any
+type and records no error type. `MaybeResultType::read` parses the user's own return-type tokens
+again, so an error keeps the span of the offending token.
 
 ## `PreprocessedCgpComputer`
 
@@ -70,9 +70,9 @@ call, so the expansion is the final code in one step.
 
 - The stack lives in
   [cgp-macro-extra-core/src/types/cgp_computer/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_computer/):
-  `ItemCgpComputer` in `item.rs`, `MaybeResultType` in `maybe_result.rs`, and
-  `PreprocessedCgpComputer` with its `eval` in `preprocessed.rs`.
-- `EvaluatedHandlerFn` is in
+  `ItemCgpComputer` in `item.rs`, and `PreprocessedCgpComputer` with its `eval` in
+  `preprocessed.rs`.
+- `EvaluatedHandlerFn` and `MaybeResultType` are in
   [cgp-macro-extra-core/src/types/handler_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/handler_fn/),
   and its lowering in
   [cgp-macro-extra-lib/src/handler_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/handler_fn.rs).

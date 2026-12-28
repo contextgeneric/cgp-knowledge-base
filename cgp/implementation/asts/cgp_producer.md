@@ -14,21 +14,24 @@ covers the types.
 function. Its `preprocess` runs the producer's signature checks, each a private `check_*` method
 that rejects through `Error::new_spanned` (no parameters, not `async`, no generic parameters),
 rejects an `impl Trait` anywhere in the return type through the `find_impl_trait` visitor, and then
-resolves the two facts the next stage needs. The provider name is the attribute identifier, or the
-function name in PascalCase from [`pascal_case_ident`](../functions/derive/idents.md). The output
-type is the return type, read as `()` when omitted, by the shared `return_type` helper.
+resolves the three facts the next stage needs. The provider name is the attribute identifier, or
+the function name in PascalCase from [`pascal_case_ident`](../functions/derive/idents.md). The
+output type is the return type, read as `()` when omitted, by the shared `return_type` helper.
+Whether the function is fallible comes from [`MaybeResultType`](cgp_computer.md#mayberesulttype),
+which rejects a `Result` with one argument.
 
 ## `PreprocessedCgpProducer`
 
-`PreprocessedCgpProducer` holds the resolved provider name, the function, and the output type. Its
-`eval` builds the [`EvaluatedHandlerFn`](cgp_computer.md#evaluatedhandlerfn) IR:
+`PreprocessedCgpProducer` holds the resolved provider name, the function, the output type, and the
+flag `is_fallible`. Its `eval` builds the
+[`EvaluatedHandlerFn`](cgp_computer.md#evaluatedhandlerfn) IR:
 
 - the provider as an `ItemCgpProvider` with `new` set and `ProducerComponent` given explicitly as
   its component, wrapping a `Producer<__Context__, __Code__>` impl whose `produce` calls the
   function, with its boundary tokens re-spanned onto the function identifier by
   `override_item_span`;
-- the wiring as a `DelegateTable` mapping all eight handler components to `PromoteProducer<Self>`
-  with the `:` operator.
+- the wiring as a `DelegateTable` mapping all eight handler components to `PromoteProducer<Self>`,
+  or to `PromoteTryProducer<Self>` for a fallible function, with the `:` operator.
 
 Both nodes are built with `parse_internal!` from quoted tokens, naming every CGP item through the
 crate's `exports` markers.

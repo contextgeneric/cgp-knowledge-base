@@ -300,7 +300,7 @@ parameter explicitly instead, as the error message suggests.
   [crates/macros/cgp-macro-extra-lib/src/cgp_computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/cgp_computer.rs).
 - The parsing and codegen:
   [crates/macros/cgp-macro-extra-core/src/types/cgp_computer/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_computer/),
-  with the `Result`-versus-value detection in `maybe_result.rs`.
+  with the `Result`-versus-value detection in `maybe_result.rs` under `types/handler_fn/`.
 - Base `Computer`/`AsyncComputer` traits:
   [crates/extra/cgp-handler/src/components/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/components/);
   the promotion bundles in

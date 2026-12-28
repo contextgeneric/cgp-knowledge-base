@@ -23,8 +23,10 @@ wiring table. The stages live in `cgp-macro-extra-core` and are documented in th
 The pipeline is two stages followed by the IR's own lowering:
 
 - **`preprocess`** validates the signature against a producer's constraints and resolves the
-  provider name and output type. Each constraint is a `check_*` method that rejects with
-  `Error::new_spanned`, so the caret covers the whole offending parameter list or generic list:
+  provider name, the output type, and whether it is the bare `Result<T, E>`, as
+  [`#[cgp_computer]`](cgp_computer.md) reads it. Each constraint is a `check_*` method that rejects
+  with `Error::new_spanned`, so the caret covers the whole offending parameter list or generic
+  list:
   - **No parameters**: a producer takes no input and no `self` receiver ("Producer functions
     cannot have parameters").
   - **Not `async`**: the `Producer` trait is synchronous ("Producer functions cannot be async").
@@ -61,12 +63,13 @@ impl<__Context__, __Code__> Producer<__Context__, __Code__> for MagicNumber {
 ```
 
 Lowering it adds the `IsProviderFor<ProducerComponent, __Context__, (__Code__)>` impl and declares
-`pub struct MagicNumber;`. The IR's wiring table routes all eight handler components to the single
-`PromoteProducer<Self>` bundle with the `:` operator, so each lowers to a `DelegateComponent` impl
-with that bundle as its `Delegate` plus the matching `IsProviderFor` forwarding impl. The eight
-include `ComputerComponent`, which `#[cgp_computer]` never delegates because there the computer
-*is* the base. Every CGP name is emitted through an `exports` marker, so the expansion resolves with
-only `cgp` in scope.
+`pub struct MagicNumber;`. The IR's wiring table routes all eight handler components to one bundle
+with the `:` operator, `PromoteProducer<Self>` or, for a function returning `Result<T, E>`,
+`PromoteTryProducer<Self>`, so each lowers to a `DelegateComponent` impl with that bundle as its
+`Delegate` plus the matching `IsProviderFor` forwarding impl. The eight include
+`ComputerComponent`, which `#[cgp_computer]` never delegates because there the computer *is* the
+base. Every CGP name is emitted through an `exports` marker, so the expansion resolves with only
+`cgp` in scope.
 
 The provider impl's boundary tokens (its `impl` keyword and its body) are re-spanned onto the
 function identifier with `override_item_span`, so an error on the impl, such as a conflict with
@@ -74,13 +77,12 @@ another provider of the same name, points at the function rather than the whole 
 
 ## Behavior and corner cases
 
-An **omitted return type** defaults to `()`. There is no `Result` analysis: the `Output` associated
-type is the return type verbatim, whether or not it is a `Result`, so a fallible shape returns a
-`Result` output wrapped in `Ok`.
+An **omitted return type** defaults to `()`. The `Output` associated type is the return type
+verbatim, whether or not it is a `Result`, which selects the bundle alone.
 
-The signature checks are the macro's only rejections, and each one rejects rather than
-reinterprets. This is stricter than `#[cgp_computer]`, which accepts parameters, `async`, and
-generics.
+The signature checks, with the one on a `Result` of one argument, are the macro's only rejections,
+and each one rejects rather than reinterprets. This is stricter than `#[cgp_computer]`, which
+accepts parameters, `async`, and generics.
 
 ## Snapshots
 
@@ -101,8 +103,8 @@ The behavioral tests exercise the generated provider across the handler family:
   an input-free function called as `produce`, `compute`, `try_compute`, `compute_async`, and
   `handle` plus their `…Ref` variants, all yielding the same value.
 - [handlers/producer_macro_output.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/handlers/producer_macro_output.rs):
-  an explicit name, an omitted return type, and a `Result` return that `try_compute` hands back as
-  `Ok(Err(..))`.
+  an explicit name, an omitted return type, a `Result` return whose `Err` is the failure of
+  `try_compute`, and a qualified `Result`, which is a plain value.
 - [handlers/raw_function_names.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/handlers/raw_function_names.rs):
   a function named `r#loop` names its provider `Loop`.
 - [handlers/macros_without_prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/handlers/macros_without_prelude.rs):
@@ -111,8 +113,8 @@ The behavioral tests exercise the generated provider across the handler family:
 The failure cases pin each rejection and its message with `assert_macro_rejects_with`:
 
 - [parser_rejections/cgp_producer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_producer.rs)
-  covers a parameter, a `self` receiver, an `async` function, a generic parameter, an
-  `impl Trait` return type, and a path as the provider name.
+  covers a parameter, a `self` receiver, an `async` function, a generic parameter, an `impl Trait`
+  return type, a one-argument `Result`, and a path as the provider name.
 
 `cargo-cgp`'s
 [`ok/handler_function_macros.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/handler_function_macros.rs)

@@ -46,6 +46,11 @@ The provider's name defaults to the function name in PascalCase, so `magic_numbe
 first, so `r#loop` produces `Loop`. The return type becomes the producer's
 output, and an omitted return type is `()`.
 
+A return type written as the bare `Result<T, E>` makes the producer fallible, as it does for
+[`#[cgp_computer]`](cgp_computer.md): `try_compute` and `handle` fail with its `Err`. `E` must then
+be the context's error type. Any other type is a plain value, a qualified
+`core::result::Result<T, E>` included.
+
 The function must have the shape a producer can take, and the macro rejects each departure with an
 error pointing at the offending part of the signature:
 
@@ -57,6 +62,9 @@ error pointing at the offending part of the signature:
   `Producer functions must have empty generic parameters`.
 - **`impl Trait` in the return type**: the generated impl's `Output` type cannot hold it, so it
   fails with ``Producer functions cannot return `impl Trait` ``.
+- **A `Result` with one argument**: the macro cannot tell what an alias such as `io::Result<T>`,
+  imported as `Result<T>`, names, so it fails with
+  ``A `Result` return type must be written as `Result<T, E>`, naming its error type``.
 
 ## Syntax Grammar
 
@@ -128,14 +136,13 @@ computer's input and calls `produce`, and the remaining components are forwarded
 `PromoteComputer<Promote<Self>>`, which derives them from that computer. So every handler shape
 returns the produced value, whatever input it is given.
 
-The expansion has one form. Unlike `#[cgp_computer]`, the macro does not look for a `Result` return,
-so there is one base trait and one bundle for every `#[cgp_producer]` function. A `Result` output is
-returned as a plain value, wrapped in `Ok` by the fallible shapes, so a producer returning
-`Err("nope")` gives `try_compute` the value `Ok(Err("nope"))`: a success carrying an error, which
-short-circuits nothing downstream. A production that can fail is a `TryComputer` or `Handler`
-provider written by hand. The fallible shapes also need the context to wire
-`ErrorTypeProviderComponent`, imported from `cgp::core::error`, while `produce` and `compute` do
-not.
+A function that returns `Result<T, E>` is wired to
+[`PromoteTryProducer<Self>`](../providers/handler_combinators.md) instead, and nothing else in the
+expansion differs. `produce`, `compute`, and `compute_async` then give the whole `Result`, and the
+fallible shapes fail with its `Err`, so a pipeline that such a producer starts stops there.
+
+The fallible shapes need the context to wire `ErrorTypeProviderComponent`, imported from
+`cgp::core::error`, while `produce` and `compute` do not.
 
 ## Examples
 
@@ -172,7 +179,7 @@ fn main() {
 
 The computer and handler shapes accept an input of any type and ignore it. The fallible shapes need
 the context's error type to form their `Result`, which is why `App` wires
-`ErrorTypeProviderComponent`, but they always return `Ok`.
+`ErrorTypeProviderComponent`. They return `Ok`, since the function returns no `Result`.
 
 ## Related constructs
 

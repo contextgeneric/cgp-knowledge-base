@@ -89,10 +89,10 @@ delegate_components! {
 }
 ```
 
-`App.compute(PhantomData::<()>, ())` returns `8080`, and `App.handle(PhantomData::<()>, ())` resolves
-to `Ok(8080)`. The fallible members need the context's error type to form their `Result`, but always
-return `Ok`. A producer function returning a `Result` is not a fallible producer: the fallible
-members wrap the whole `Result` in `Ok`, so an `Err` short-circuits nothing downstream.
+`App.compute(PhantomData::<()>, ())` returns `8080`, and `App.handle(PhantomData::<()>, ())`
+resolves to `Ok(8080)`. The fallible members need the context's error type to form their `Result`.
+They return `Ok` here, since the function returns no `Result`. A function that returns
+`Result<T, E>` is wired to `PromoteTryProducer<Self>`, whose fallible members fail with its `Err`.
 
 ## Examples
 

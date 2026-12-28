@@ -197,6 +197,9 @@ The other bundles start from other bases:
   of `PromoteComputer<Provider>`, with the `Result` as their output.
 - **`PromoteProducer<Provider>`** starts from a `Producer`. `Promote<Provider>`, which ignores the
   input, is its `Computer`, and the rest are those of `PromoteComputer<Promote<Provider>>`.
+- **`PromoteTryProducer<Provider>`** starts from a `Producer` whose `Output` is a `Result`, the base
+  `#[cgp_producer]` generates for a function returning `Result`. `Promote<Provider>` is its
+  `Computer`, and the rest are those of `PromoteTryComputer<Promote<Provider>>`.
 - **`PromoteAsyncComputer<Provider>`** starts from an `AsyncComputer`, and makes a `Handler` with
   `Promote<Provider>`.
 - **`PromoteHandler<Provider>`** starts from an `AsyncComputer` whose `Output` is a `Result`, and
@@ -205,9 +208,9 @@ The other bundles start from other bases:
 The async bundles fill in only the async members, because the synchronous ones cannot be derived
 from an async base.
 
-A `…Ref` entry passes the borrow on as the input, so it needs a base that takes `&'a Input` at every
-lifetime. A base over an owned `u64` answers no `…Ref` entry. The exception is `PromoteProducer`,
-whose computer takes any input.
+A `…Ref` entry passes the borrow on as the input, so it needs a base that takes `&'a Input` at
+every lifetime. A base over an owned `u64` answers no `…Ref` entry. The exceptions are the two
+bundles over a producer, whose computer takes any input.
 
 ## Dispatching on the input type
 
@@ -352,8 +355,7 @@ These constructs are the ones the handler combinators work with:
   `compose.rs` (`ComposeHandlers`), `pipe.rs` (`PipeHandlers` and the internal `ComposeProviders`
   fold), `return_input.rs` (`ReturnInput`), `promote.rs` (`Promote`), `promote_async.rs`
   (`PromoteAsync`), `promote_ref.rs` (`PromoteRef`), `try_promote.rs` (`TryPromote`), and
-  `promote_all.rs` (the `PromoteComputer`, `PromoteTryComputer`, `PromoteProducer`,
-  `PromoteAsyncComputer`, and `PromoteHandler` bundles).
+  `promote_all.rs` (the bundles).
 - `UseInputDelegate` is defined in
   [crates/extra/cgp-handler/src/types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/types.rs),
   and its provider impls are generated from the `#[derive_delegate(UseInputDelegate<Input>)]`
