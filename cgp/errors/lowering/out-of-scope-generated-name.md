@@ -172,11 +172,14 @@ explanation of the defect and the fix it would need stay with the attribute's
 Two names reach generated code that resolves them in another scope than the author expects. A
 [`#[cgp_module]`](../../reference/macros/cgp_module.md)'s attributes resolve inside the module,
 where its traits and impls live, so a module-level `#[use_type(HasCurrencyType.Currency)]` whose
-body does not import `HasCurrencyType` fails with `E0405` on the attribute. An
-[open import](../../reference/attributes/use_type.md) pins the type to the module's alias at the
-trait's path, so a consumer that imports the trait but not the alias fails with `E0425` and
-`E0422` on the opened name. Both are acceptable failures, and `cargo-cgp` passes them through;
-the fix is a `use` of the trait in the module's body, or of the alias beside the trait.
+body does not import `HasCurrencyType` fails with `E0405` on the attribute. An [open
+import](../../reference/attributes/use_type.md) pins the type to the module's alias at the trait's
+path, so a consumer that imports the trait but not the alias fails with `E0425` and `E0422` on the
+opened name. Both are acceptable failures, and `cargo-cgp` passes them through; the fix is a `use`
+of the trait in the module's body, or of the alias beside the trait. For the alias, rustc suggests
+two imports, as `crate::ledger::Amount` and `crate::ledger::amounts_types::Amount`. The first is
+the alias, and the right one. The second is the struct behind it. It compiles there, and then no
+context has the function, since the struct does not take a context.
 
 ## Backing fixtures
 

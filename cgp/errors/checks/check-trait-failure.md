@@ -697,8 +697,9 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   `try_compute` on a context wiring a `#[cgp_computer]` provider and no error type.
 - [`checks/check-trait-failure/handlers/matcher_wired_to_handler.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/matcher_wired_to_handler.rs):
   a value matcher, `MatchWithValueHandlers`, wired as the context's `Handler`.
-- [`checks/check-trait-failure/handlers/promote_computer_handwritten_handler.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/promote_computer_handwritten_handler.rs):
-  `PromoteComputer<Double>` wired as a handler for a hand-written `Computer` provider.
+- [`checks/check-trait-failure/handlers/promote_async_handwritten_computer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/promote_async_handwritten_computer.rs):
+  `PromoteAsync<Double>` wired as a handler for a hand-written `Computer` provider, without the step
+  to a `TryComputer`.
 - [`checks/check-trait-failure/handlers/question_mark_after_failed_handle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/question_mark_after_failed_handle.rs):
   a `BuildAndMergeOutputs` builder whose second output carries a field the target lacks, called with `?` and no check.
 - [`checks/check-trait-failure/handlers/value_matcher_on_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/handlers/value_matcher_on_struct.rs):

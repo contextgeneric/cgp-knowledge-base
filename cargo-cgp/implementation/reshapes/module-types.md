@@ -2,15 +2,19 @@
 
 Two stages reword an error on a type of a `#[cgp_module]`: `[CGP-E073]` for a type that
 `#[use_type]` does not open, and `[CGP-E074]` for one that a body names without its context. The
-macro writes a struct `Label` as a hidden item, an alias over the context, and an associated type of
-the module's trait. rustc's errors name these three, and never say that they are one type.
+macro writes a struct `Label` as an inner item in [a module of its
+own](../../../cgp/reference/macros/cgp_module.md#module-types), an alias over the context, and an
+associated type of the module's trait. rustc's errors name these three, and never say that they are
+one type.
 
 **A module is known by its macro.** `module_types` lists the types from the traits whose span comes
-from `#[cgp_module]`, by the definition of the macro. The alias is recognized in the same way, so an
-alias that a program writes itself over an abstract type keeps rustc's error
-(`tests/ui/pass-through/own_alias_over_abstract_type_without_context.rs`). The hidden item has the
-program's own tokens, so it is found by its name beside the trait. The spans are kept in a crate's
-metadata, so both errors read the same for a module of a dependency
+from `#[cgp_module]`, by the definition of the macro. The alias is recognized in the same way, so
+an alias that a program writes itself over an abstract type keeps rustc's error
+(`tests/ui/pass-through/own_alias_over_abstract_type_without_context.rs`). The inner item has the
+program's own tokens, so it is found by its name: `Label` in the module `shapes_types`, beside the
+trait of the module `shapes`. The constant `INNER_MODULE_ENDING` has that ending, which has to
+agree with the macro. The spans are kept in a crate's metadata, so both errors read the same for a
+module of a dependency
 (`tests/ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs`).
 
 ## A type that is not open
@@ -21,9 +25,9 @@ one of them has an associated type. Every other mismatch of two types is an `E03
 without a search of the traits.
 
 The decision compares the two texts. It takes out each associated type of a module's trait and each
-hidden item, by the paths that rustc prints for them, and the rest has to be equal. So `Option<…>`
+inner item, by the paths that rustc prints for them, and the rest has to be equal. So `Option<…>`
 and `&…` around a type do not hide it, and a mismatch that has another part keeps rustc's error. A
-type is reported when one text has its associated type where the other has its hidden item
+type is reported when one text has its associated type where the other has its inner item
 (`tests/ui/lowering/module-type-parameters/cgp_module_inner_type_not_open.rs`,
 `tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`). These
 conditions bound the class:
@@ -36,12 +40,12 @@ conditions bound the class:
   writes
   (`tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_component_parameter.rs`). A
   function that no macro of CGP wrote has no `#[use_type]` to change.
-- **One context:** the hidden item's arguments have to name the same one, and no associated type of
+- **One context:** the inner item's arguments have to name the same one, and no associated type of
   another. A value of another context is a mismatch that opening does not end
-  (`tests/ui/pass-through/cgp_module_type_of_another_context.rs`). A hidden item over concrete types
-  alone names none, so rustc's error stays
+  (`tests/ui/pass-through/cgp_module_type_of_another_context.rs`). An inner item over concrete
+  types alone names none, so rustc's error stays
   (`tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_beside_equality.rs`).
-- **Two open types:** a `Shape` where a `Label` belongs has a hidden item on both sides, so rustc's
+- **Two open types:** a `Shape` where a `Label` belongs has an inner item on both sides, so rustc's
   error stays (`tests/ui/pass-through/cgp_module_two_open_types_mismatch.rs`).
 
 The `help` writes the import with the arguments of the trait and of the type, as
