@@ -55,7 +55,7 @@ macros the implementation is written in, such as `parse_internal!` and `define_k
 This section is the index of implementation documents. When you add a document, register it here in
 the same change.
 
-- [Reviewing a CGP macro](review.md): the macro review procedure moved from `cgp/AGENTS.md`:
+- [Reviewing a CGP macro](review.md): the macro review procedure:
   orientation, hardening the implementation and tests, scrutinizing the codegen, keeping the views in
   sync, and asking when in doubt.
 

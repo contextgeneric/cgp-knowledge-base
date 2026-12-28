@@ -45,22 +45,22 @@ A document says what the tests leave open, and records the problems that only a 
 
 ## Documenting failure modes
 
-A failure the macro defers to the compiler is documented as acceptable only when it passes the
-adjacency test:
+[The limit on checks](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple)
+decides which failures a macro leaves to the compiler:
 
-- Separate an acceptable failure, which the macro intentionally defers to the compiler, from a
-  problematic failure, which is a defect.
+- Separate an acceptable failure, which the macro leaves to the compiler, from a problematic
+  failure, which is a defect. A failure is a defect when the desugaring cannot work without handling
+  it, as when correct code is rejected or silently does the wrong thing.
 - Treat an acceptable failure as a rule of use: state it with the behavior that it limits, link its
   class in the error catalog, and keep it out of Known issues.
-- Apply the adjacency test before calling a failure acceptable: if the construct already handles the
-  neighbouring case, the gap is a defect.
-- Distrust the justification that the macro cannot know the author's intent; only missing
-  expansion-time information or genuine ambiguity in the language justifies a deferral.
+- Apply the adjacency test: when the construct already handles the neighbouring case, ask whether
+  its general rule can cover the gap too. If it can, the gap is a defect. If the gap needs a special
+  case or a check beyond the limit, it goes under `## Known limitations`, with that reason.
+- Give the real reason for leaving a failure to the compiler, such as the limit on checks or
+  information that is missing at expansion time.
 - Record a problematic failure under `## Known issues`.
-- Give every documented case a short snippet, and update the class document and the fixture in the same
-  change.
-- Update the error catalog class and the owning macro's implementation document when you add or bless a
-  fixture.
+- Give every documented case a short snippet.
+- Update the error catalog class and the owning macro's document in the same change as a fixture.
 
 ## Alignment with the reference
 
