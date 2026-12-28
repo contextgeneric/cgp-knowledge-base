@@ -61,6 +61,8 @@ pub fn load_level(&self, path: &str) -> Result<u32, Error> {
 }
 ```
 
+> **Warning:** An attribute on a magic method is ignored, a `#[cfg]` included. The call then runs in every configuration, and nothing reports it. Put the attribute on a block around the call, as [Known limitations](#known-limitations) shows.
+
 The attribute has these effects:
 
 - **The error type:** it imports the context's abstract error as the bare `Error`, as
@@ -364,6 +366,30 @@ returning the borrow.
 **A user's `macro_rules! raise_error` is not called in a `#[handle_error]` function.** The rewrite
 treats every bare `raise_error!` in the body as the magic method, whatever macro is in scope. A
 nested item still calls the user's macro, since the rewrite skips nested items.
+
+## Known limitations
+
+- **An attribute directly on a magic method has no effect.** The macro replaces the call by new code
+  and drops the attributes that stood on it, so the first call below runs without the feature. The
+  same holds for an element of an array, for an argument, and for another attribute, such as
+  `#[allow(unused_must_use)]`. A block keeps its attribute, and so do a `let` and a statement that
+  ends in `?`:
+
+  ```rust
+  #[cfg(feature = "strict")]
+  self.verify().raise_error::<VerifyError>(); // runs in every configuration
+
+  #[cfg(feature = "strict")]
+  {
+      self.verify().raise_error::<VerifyError>()?; // removed without the feature
+  }
+  ```
+
+  CGP's macros do not support `#[cfg]`, since a context chooses its providers by its wiring. The
+  bound of a removed call also stays on the impl, because the macro reads the body before the
+  compiler decides the condition. To leave out both the code and the bound, move the code into a
+  provider that only some contexts wire. Support would have to carry the attributes over at every
+  position that Rust allows one in.
 
 ## Source
 

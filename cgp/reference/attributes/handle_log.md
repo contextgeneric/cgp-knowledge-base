@@ -45,6 +45,8 @@ pub fn serve(&self, #[implicit] name: &str, port: u16) {
 }
 ```
 
+> **Warning:** An attribute on a magic macro is ignored, a `#[cfg]` included. `#[cfg(debug_assertions)] log_debug!("…");` also logs in a release build, and nothing reports it. Wire the level's filter to `IgnoreLog`, or put the attribute on a block around the call, as [Known limitations](#known-limitations) shows.
+
 Each part of a call has these rules:
 
 - **Target:** an optional `target: "…",` comes first and names the call's target, which defaults to
@@ -329,6 +331,28 @@ as a field, as `log_info!(id = self.advance_id(); "next")` does, or compute it b
 **A user's `macro_rules! log_info` is not called in a `#[handle_log]` function.** The rewrite treats
 every bare magic macro name in the body as the magic macro, whatever macro is in scope. A nested
 item still calls the user's macro, since the rewrite skips nested items.
+
+## Known limitations
+
+- **An attribute directly on a magic macro has no effect.** The macro replaces the call by new code
+  and drops the attributes that stood on it, so the first call below logs without the feature. A
+  block keeps its attribute:
+
+  ```rust
+  #[cfg(feature = "trace-state")]
+  log_debug!("state {state:?}"); // logs in every configuration
+
+  #[cfg(feature = "trace-state")]
+  {
+      log_debug!("state {state:?}"); // removed without the feature
+  }
+  ```
+
+  CGP's macros do not support `#[cfg]`, since a context chooses by its wiring: a level whose filter
+  is wired to [`IgnoreLog`](../providers/log_providers.md) skips its calls at compile time. The
+  bounds of a removed call also stay on the impl, because the macro reads the body before the
+  compiler decides the condition. Support would have to carry the attributes over at every position
+  that Rust allows one in.
 
 ## Source
 

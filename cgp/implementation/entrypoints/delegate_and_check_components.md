@@ -117,17 +117,17 @@ array) still emits the check trait but no check impls, so it verifies nothing; t
 empty `#[check_providers()]` that `check_components!` rejects, but here it is accepted because
 skipping every entry is a legitimate, if degenerate, request.
 
-## Known issues
+## Known limitations
 
 The attribute check does not reach nested tables. `delegate_components!` runs `validate_attributes`,
 which recurses through mapping values, but this macro validates only the keys its conversion walks,
 and the conversion never descends into a `UseDelegate<new Inner { … }>` value. An attribute on an
-inner key, such as `#[skip_check]` or `#[check_params(...)]`, is therefore dropped without an error.
-It could not take effect anyway, since only the outer key becomes a check entry. The correct
-behavior is to run the same recursive validator over the whole table so the inner attribute is
-rejected; the
-[reference Known issues](../../reference/macros/delegate_and_check_components.md#known-issues)
-describe the user-visible side.
+inner key is therefore dropped without an error. A check attribute could not take effect there
+anyway, since only the outer key becomes a check entry, but the entry under a false `#[cfg]` stays
+in the table. The form is legacy and CGP's macros do not support `#[cfg]`, so the macro does not run
+the recursive validator, which would reject the attribute. The
+[reference](../../reference/macros/delegate_and_check_components.md#known-limitations) describes the
+user-visible side.
 
 ## Snapshots
 

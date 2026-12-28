@@ -239,8 +239,11 @@ the predicate lands in the impl's `where` clause, and on `#[cgp_component]` and 
 also added to the generated trait's own `where` clause, because the trait's signatures now name
 `<Context as Trait>::Assoc` and would not be well formed without it. So a component using the `in`
 form need not bound its parameter by hand: `pub trait CanCalculateArea<Types>` is enough, and
-`Types: HasScalarType` is supplied. An equality pin, by contrast, stays on the impl and is never
-added to the trait.
+`Types: HasScalarType` is supplied. A generic caller has to repeat that bound, as
+`fn total<Context: CanCalculateArea<Types>, Types: HasScalarType>(…)`, since Rust implies only the
+supertraits of a trait. Without it, the caller fails with
+``E0277: the trait bound `Types: HasScalarType` is not satisfied``. An equality pin, by contrast,
+stays on the impl and is never added to the trait.
 
 This `#[cgp_fn]` imports `Scalar` from a generic parameter `Types`:
 
@@ -530,6 +533,27 @@ One further case is a defect rather than a deliberate deferral:
   parameter mismatch](../../errors/lowering/module-type-parameters.md) shows the error.
 - **A tuple pattern with a `..` before another element,** as `Pair(.., b)`, stays as written and
   fails with `E0532`, since the struct's arity is in the module.
+
+## Known limitations
+
+- **An import replaces a generic parameter or a local type of the same name.** The substitution goes
+  by the name alone, so the declared name is never used. The attribute
+  [`#[handle_error]`](handle_error.md) imports `Error` in the same way. In a trait, this gives no
+  error:
+
+  ```rust
+  #[cgp_component(Reporter)]
+  #[use_type(HasErrorType.Error)]
+  pub trait CanReport<Error> {
+      fn report(&self, error: Error); // takes the context's error, and not the parameter
+  }
+  ```
+
+  On a `#[cgp_fn]`, the unused parameter fails with `E0207`. A parameter of a method and a type that
+  the body declares fail with a mismatch (`E0308`). Give the parameter or the type another name, or
+  import the abstract type under one, as `#[use_type(HasErrorType.Error as ContextError)]`. The
+  macro does not compare the names, since the check would have to read every parameter list and
+  every type that a body declares.
 
 ## Source
 

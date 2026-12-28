@@ -125,6 +125,28 @@ above is therefore equivalent to `impl<__Context__> AreaCalculator for __Context
 the impl generics in a way the sugar cannot express, such as a lifetime or higher-ranked bound, or to
 refer to it by a readable name.
 
+**A call through `self` or `Self` reaches the context, also for a method of the same component.** A
+provider often relies on that, as one for `Vec<T>` that calls `self.show(item)` for each `T` under
+`#[uses(CanShow<T>)]`. A provider that means its own method names itself:
+
+```rust
+#[cgp_impl(new CountInPairs)]
+impl Counter {
+    fn one(&self) -> u32 {
+        1
+    }
+
+    fn two(&self) -> u32 {
+        <CountInPairs as Counter<Self>>::one(self) * 2
+    }
+}
+```
+
+The shorter forms fail there. `self.one()` gives `E0599`, since the context has no bound for it.
+With `#[uses(CanCount)]`, the provider requires what it provides, so a context that wires it does
+not implement the trait. `CountInPairs::one(self)` is ambiguous (`E0034`) between the two traits of
+the component.
+
 **The named context in that explicit form may be a concrete type rather than a generic parameter.**
 Writing `#[cgp_impl(new RectangleAreaCalculator)] impl AreaCalculator for Rectangle` moves
 `Rectangle` into the provider trait's leading position, so the emitted impl is

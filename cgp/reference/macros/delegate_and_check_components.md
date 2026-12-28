@@ -343,15 +343,29 @@ These constructs are the ones `delegate_and_check_components!` combines or defer
   [`#[cgp_provider]`](cgp_provider.md), and [`#[cgp_fn]`](cgp_fn.md): define the components and
   providers the table wires.
 
-## Known issues
+## Known limitations
 
-An attribute on a key inside a nested inner table, as in
-`UseDelegate<new Inner { #[skip_check] Rectangle: RectangleAreaCalculator }>`, is dropped without an
-error. The derivation reads attributes only on the outer table's keys, and unlike
-[`delegate_components!`](delegate_components.md), this macro does not run the attribute validator
-over nested tables. The inner table's entries are never checked either way, since only the outer key
-becomes a check entry, so the attribute has no effect. The correct behavior would be to reject it,
-as `delegate_components!` does.
+- **An attribute on a key inside a nested table has no effect.** The macro reads the attributes of
+  the outer table's keys alone, and drops one on an inner key without an error. So this entry is in
+  the table although its condition is false:
+
+  ```rust
+  delegate_and_check_components! {
+      App {
+          #[check_params(Rectangle)]
+          AreaCalculatorComponent: UseDelegate<new AreaCalculators {
+              #[cfg(any())]
+              Rectangle: RectangleAreaCalculator,
+          }>,
+      }
+  }
+  ```
+
+  An inner `#[skip_check]` or `#[check_params(...)]` has nothing to change, since only the outer key
+  is checked. CGP's macros do not support `#[cfg]`, and a nested table is the legacy way to
+  dispatch, so the macro has no check for this case.
+  [`delegate_components!`](delegate_components.md) rejects such an attribute. To choose entries by a
+  condition, wire a context for each choice.
 
 ## Source
 

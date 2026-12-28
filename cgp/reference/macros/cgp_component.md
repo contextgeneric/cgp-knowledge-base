@@ -334,6 +334,9 @@ nothing in its block. `UseDefault` is not in the prelude and comes from `cgp::co
 impl<Context: HasName> Greeter for Context {}
 ```
 
+In a default body, `self` and `Self` mean the context, so it cannot call another method of its own
+trait, as [Known limitations](#known-limitations) explains.
+
 Third, it emits the **consumer blanket impl**, which says that any context implementing the provider
 trait *for itself* automatically gets the consumer trait. This is the bridge that lets callers write
 `context.area()`:
@@ -581,6 +584,34 @@ Give every parameter a name, such as `_value: u32`, and destructure inside a def
 `mut value` parameter or a `mut self` receiver of a default method is forwarded by its name: the
 forwarding impls leave the `mut` off their own signatures, and the default body, which a provider
 inherits, keeps it.
+
+## Known limitations
+
+- **A default body cannot call another method of its own trait.** In
+  `fn two(&self) -> u32 { self.one() * 2 }`, with `one` in the same trait, `self` becomes the
+  context, which has no bound that gives it `one`. The definition fails with
+  ``E0599: the method `one` exists for reference `&__Context__`, but its trait bounds were not satisfied``,
+  and `Self::one()` fails alike. An own const, as `Self::LIMIT`, works. Move the other method into a
+  component of its own and make it a supertrait:
+
+  ```rust
+  #[cgp_component(OneGetter)]
+  pub trait CanGetOne {
+      fn one(&self) -> u32;
+  }
+
+  #[cgp_component(Doubler)]
+  #[extend(CanGetOne)]
+  pub trait CanDouble {
+      fn two(&self) -> u32 {
+          self.one() * 2
+      }
+  }
+  ```
+
+  Otherwise, write the method in each provider. The macro has one rule for `self`, which means the
+  context in every body. A call of the provider's own method would need a second rule, and a borrow
+  written for each pair of receivers.
 
 ## Source
 

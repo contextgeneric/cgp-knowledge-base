@@ -103,17 +103,19 @@ on the derived check impl. It deliberately produces no check entries for redirec
 `@`-path keys, and the `open`/`namespace`/`for` statement forms, validating that each carries no
 attribute rather than silently dropping one. It does not descend into a nested
 `UseDelegate<new Inner { … }>` value, so an attribute on an inner key is neither checked nor
-rejected, as Known issues records.
+rejected, as Known limitations records.
 
 ## Known issues
 
-Two defects belong to these stacks and are described in their entrypoint documents.
 `derive_check_trait_ident` needs a path context, so a context such as `&'a Person` without
 `#[check_trait]` fails with `expected identifier`
-([check_components.md](../entrypoints/check_components.md#known-issues)). And
+([check_components.md](../entrypoints/check_components.md#known-issues)).
+
+## Known limitations
+
 `ToKeysWithCheckParams` never visits nested tables, so an attribute on an inner key is dropped
 without an error
-([delegate_and_check_components.md](../entrypoints/delegate_and_check_components.md#known-issues)).
+([delegate_and_check_components.md](../entrypoints/delegate_and_check_components.md#known-limitations)).
 
 ## Tests
 

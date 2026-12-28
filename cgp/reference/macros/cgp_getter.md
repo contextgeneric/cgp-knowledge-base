@@ -254,7 +254,8 @@ fails with `E0308`, because the body converts with `.as_mut()` or `.as_deref_mut
 associated type named after the trait that bounds it fails with `E0404`. That document's Known
 issues gives the workarounds.
 
-**The bound of an associated type cannot name `Self`, a supertrait's type, or an import.** In
+**The bound of an associated type cannot name `Self`, a supertrait's type, or an import.** Severity:
+high. Confidence: confirmed. In
 `type Name: Into<Self::Error>` on a trait with the supertrait `HasErrorType`, the generated provider
 impls copy the bound, where `Self` is the provider, so it fails with
 ``E0220: associated type `Error` not found for `Self` ``. An imported type fails with errors on
