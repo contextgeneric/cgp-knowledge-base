@@ -32,7 +32,9 @@ beside the other forms of the extensible builder pattern.
 
 The attribute names what the step inserts, then `=>` and the builder method's name. The builder
 trait takes the method's name in PascalCase, by the [rules of
-`#[cgp_fn]`](../macros/cgp_fn.md#syntax):
+`#[cgp_fn]`](../macros/cgp_fn.md#syntax). The attribute has no other way to name the trait, so
+choose another method name when the module already has an item of the trait's name. Two items of one
+name fail with `E0428`:
 
 ```rust
 #[cgp_fn]

@@ -81,6 +81,16 @@ pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) ->
 }
 ```
 
+**Name the trait when the default would be a name that the module already uses.** The macro does not
+look for these clashes:
+
+- **A trait of Rust's prelude:** `fn send`, `fn clone`, or `fn drop` declares a trait `Send`,
+  `Clone`, or `Drop`, which hides Rust's in that module. A bound `T: Send` below it then means the
+  new trait, often without an error. Write `#[cgp_fn(CanSend)]`.
+- **A type or trait of the same name,** which fails with `E0428`.
+- **A generic parameter of the function:** `fn scalar<Scalar>` fails with `E0404` on the function's
+  name, since the parameter hides the trait inside the impl.
+
 **Generic parameters and a `where` clause on the function are split deliberately.** Every generic
 parameter declared in the function's `<...>` list goes onto both the generated trait and the impl.
 The `where` clause, by contrast, is treated as an impl-side dependency: it lands only on the impl,

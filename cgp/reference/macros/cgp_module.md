@@ -75,6 +75,17 @@ ones:
 - **`use` declarations:** kept as written, `pub use` included, which the re-export passes on to the
   parent.
 
+### Names that reach the parent
+
+The macro re-exports the module's `pub` items into the parent with a glob import, and a name from a
+glob takes the place of Rust's prelude there. So the names of the trait and of each `pub` type are
+names of the parent too:
+
+- **The trait's default name:** `mod send` gives the parent a trait `Send`, and a bound `T: Send`
+  there means that trait. Name the trait in the attribute, as `#[cgp_module(CanSend)]`.
+- **A `pub` type such as `Result`:** `Result<u8, String>` in the parent then names the module's
+  type. A private type or alias stays inside the module.
+
 ### Module-level attributes
 
 The module takes the companion attributes [`#[cgp_fn]`](cgp_fn.md) takes, with the same meaning, and
@@ -247,7 +258,8 @@ The module rejects at expansion, each with a spanned message:
 - two implicit arguments that read one field of one type as different types;
 - an implicit argument whose type or getter names its function's generic parameter, and a
   [source](../attributes/implicit.md#sources) whose type names such a parameter or a lifetime of the
-  function;
+  function. A const parameter in an array's length, as `[u8; N]`, and a lifetime in the argument's
+  own type reach the compiler instead, which reports `E0425` and `E0261` at the argument;
 - each name that would mean two things: two module types or two functions of one name, even under
   exclusive `#[cfg]`s; a module type named `Context`, like the trait, like an imported alias, like a
   `#[generics]` parameter, or like the own name of an imported associated type; a module type's type
