@@ -68,6 +68,7 @@ and rejects each item below with a message on the item:
 | Item in the component | Verdict | Message, or why it is accepted |
 | --- | --- | --- |
 | A method with a `&self` receiver, of any lifetime | Accepted | `UseDyn` borrows the field from the context the method receives |
+| An output that leaves its lifetime out, as `&str`, `Option<&str>`, or `Cow<'_, str>` | Accepted | it borrows from the context, as in the trait that the user wrote |
 | A method without a receiver | Rejected | `` `#[derive_dyn]` needs a `&self` receiver on each method, since `UseDyn` reads the dyn value from the context `` |
 | A `&mut self`, `self`, or `mut self` receiver, or a typed one such as `self: &Self` or `self: Box<Self>` | Rejected | `` `#[derive_dyn]` accepts only methods with a `&self` receiver `` |
 | A method with type or const parameters | Rejected | `` `#[derive_dyn]` cannot serve a method with type or const parameters, which a dyn-compatible method cannot have ``; lifetime parameters are accepted |
@@ -184,8 +185,9 @@ The trait takes these parts from the provider trait:
   provider trait's generated doc line. A `#[track_caller]` method keeps reporting its caller's line
   through the dyn call, and an `async-trait` attribute reaches the trait.
 - **Changed:** each method gains the `&self` receiver, loses its default body, and loses the `mut`
-  of any parameter, which a declaration without a body may not bind. An associated type loses its
-  default.
+  of any parameter, which a declaration without a body may not bind. An output that leaves its
+  lifetime out gets the lifetime of the context, which takes the name `'__a__` unless the author
+  named it. An associated type loses its default.
 - **Removed:** the `IsProviderFor` supertrait, because the trait's implementors are values, not
   providers.
 - **Added:** a doc line of its own, after any doc copied from the consumer trait and an empty doc
@@ -194,6 +196,16 @@ The trait takes these parts from the provider trait:
 Because the provider trait has already replaced `Self` with the context, a signature such as
 `fn merge(&self, other: &Self) -> Self` names the context in the dyn-compatible trait and stays dyn
 compatible.
+
+Rust ties an output without a lifetime to `&self`, which is the stored value here. So
+`fn label(&self) -> &str` becomes a method that names the context's lifetime:
+
+```rust
+fn label<'__a__>(&self, __context__: &'__a__ __Context__) -> &'__a__ str;
+```
+
+A type of the user's own that implements the dyn-compatible trait therefore returns a borrow of the
+context there, and not of itself.
 
 Second, the **`AsDyn` impl** implements the trait for every provider's value form. Each method calls
 the provider trait's method by a qualified call, with every argument but `&self`, and each
@@ -458,6 +470,13 @@ the trait otherwise.
 attribute collector so that `#[extend]` and `#[use_type]` apply, then discards what it collected,
 so `#[derive_dyn]` on a `#[cgp_auto_getter]` trait generates nothing and reports nothing, as
 `#[prefix]` and `#[derive_delegate]` there do.
+
+## Known limitations
+
+- **An output that hides its lifetime.** `fn name(&self) -> Cow<str>` works in a plain component.
+  With the attribute, it fails with "lifetime may not live long enough" and with `E0311` on
+  `__Value__` and `__Dyn__`. The macro sees only the tokens, which do not show that `Cow` has a
+  lifetime. Write it, as `Cow<'_, str>`.
 
 ## Source
 

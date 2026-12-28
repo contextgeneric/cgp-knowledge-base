@@ -112,10 +112,12 @@ forwards the payload to an inner provider. Every adapter defaults its provider t
   `CanDowncastFields<Inner>` from [`cast`](../traits/cast.md) to narrow the input to a smaller enum
   `Inner`, and on success hands the whole `Inner` value to `Provider`; on a miss the remainder has
   every variant of `Inner` ruled out. `CanDowncastFields` works on any source that can extract each
-  of `Inner`'s variants, the extractor included, and needs `Inner: HasFields` and `FromVariant` for
-  each variant, so `Inner` derives `CgpData` and each of its variants is a variant of the input with
-  the same name and payload type. The struct names its first parameter `Input`; the impls name it
-  `Inner`.
+  of `Inner`'s variants as `Inner` holds them, an owned extractor included, and needs
+  `Inner: HasFields` and `FromVariant` for each variant, so `Inner` derives `CgpData` and each of
+  its variants is a variant of the input with the same name and payload type. The struct names its
+  first parameter `Input`; the impls name it `Inner`. The adapter serves `MatchWithHandlers` alone:
+  a borrowed extractor gives `&Circle` where `Inner` holds `Circle`, and no form of the adapter
+  takes the extra arguments of the `MatchFirstWith…` matchers.
 
 ```rust
 pub struct ExtractFieldAndHandle<Tag, Provider = UseContext>(pub PhantomData<(Tag, Provider)>);
@@ -163,11 +165,10 @@ The borrowed forms `MatchWithFieldHandlersRef`, `MatchWithValueHandlersRef`, and
 `AsyncComputer` entries key a `UseInputDelegate` on `&'a Input` or `&'a mut Input` and reach the
 borrowed matchers, whose arms hand the provider a `Field<Tag, &Value>` (or `&mut Value`), so
 `MatchWithValueHandlersRef<P>` serves `ComputerComponent` over `&Shape` with a `P` over `&Circle`.
-Their `…Ref` entries wrap the same table in [`PromoteRef`](handler_combinators.md), with
-`PromoteRef<Provider>` per payload, so `MatchWithValueHandlersRef<P>` serves `ComputerRefComponent`
-over `Shape` with a `P: ComputerRef<…, Circle>`. The `Mut` form's `…Ref` entries cannot resolve,
-because `PromoteRef` lends a shared borrow while its table keys on `&'a mut Input`. There is no
-`MatchWithFieldHandlersMut`.
+`MatchWithValueHandlersRef<P>` also serves `ComputerRefComponent` and `AsyncComputerRefComponent`
+over `Shape`, with a `P: ComputerRef<…, Circle>`, through [`PromoteRef`](handler_combinators.md).
+For a field matcher, wire `PromoteRef<MatchWithFieldHandlersRef<P>>` to these two, with a `P` that
+computes over `Field<Tag, &Circle>`. There is no `MatchWithFieldHandlersMut`.
 
 The `MatchFirstWith…` convenience matchers are six aliases over `UseInputDelegate`:
 `MatchFirstWithFieldHandlers`, `MatchFirstWithValueHandlers`, and their `Ref` and `Mut` forms. Their
@@ -263,10 +264,10 @@ where
 }
 ```
 
-`BuildAndMergeOutputs<Output, Handlers>` takes a list of plain record-producing providers instead of
-adapters. It is a delegation table that maps the handler components to
-`BuildWithHandlers<Output, Handlers::Mapped>`, after wrapping each provider in `BuildAndMerge`
-through the `ToBuildAndMergeHandler` [`MapType`](../traits/map_type.md) marker.
+`BuildAndMergeOutputs<Output, Handlers>` takes a list of plain record-producing providers instead
+of adapters. It is a delegation table that maps `ComputerComponent`, `TryComputerComponent`, and
+`HandlerComponent` to `BuildWithHandlers<Output, Handlers::Mapped>`, after wrapping each provider
+in `BuildAndMerge` through the `ToBuildAndMergeHandler` [`MapType`](../traits/map_type.md) marker.
 
 All the builders implement `Computer`, `TryComputer`, and `Handler`; the fallible forms require
 `Context: HasErrorType`.
@@ -394,29 +395,6 @@ These constructs are the ones the dispatch combinators work with:
 - The [extensible shapes](../../../examples/extensible-shapes.md),
   [expression interpreter](../../../examples/expression-interpreter.md), and
   [application builder](../../../examples/application-builder.md) examples.
-
-## Known issues
-
-Some delegation entries in the crate can never resolve, because they point at providers that lack
-the needed impl:
-
-- **The borrowed value matchers.** `MatchWithFieldHandlersRef`, `MatchWithValueHandlersRef`, and
-  `MatchWithValueHandlersMut` also route `TryComputerComponent`, `HandlerComponent`,
-  `TryComputerRefComponent`, and `HandlerRefComponent`. Those entries lead to `MatchWithHandlersRef`
-  or `MatchWithHandlersMut`, which implement only `Computer` and `AsyncComputer`, so wiring a
-  fallible component to one of these matchers fails with an unsatisfied bound, noted as
-  ``required for `MatchWithValueHandlersRef<ComputeAreaOfRef>` to implement `IsProviderFor<HandlerComponent, App, ((), &'a Shape)>` ``.
-  The owned `MatchWithValueHandlers` has the same limit without the misleading entries. The `Mut`
-  form's `ComputerRefComponent` and `AsyncComputerRefComponent` entries cannot resolve either, as
-  the convenience-matcher section explains.
-- **`BuildAndMergeOutputs`.** It routes `ComputerRefComponent`, `TryComputerRefComponent`, and
-  `HandlerRefComponent` to `BuildWithHandlers`, which implements only `Computer`, `TryComputer`, and
-  `Handler`, so the check fails on `IsProviderFor<ComputerRefComponent, …>` and
-  rustc lists the three impls it has. The builder ignores its input, so a `…Ref` route would add
-  nothing.
-
-Either the entries should be removed, or the matchers should gain fallible impls and the builder a
-`PromoteRef` route. Until then, use these providers only for the components they implement.
 
 ## Source
 

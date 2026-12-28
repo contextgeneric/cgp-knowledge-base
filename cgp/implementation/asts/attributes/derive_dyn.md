@@ -57,11 +57,12 @@ parameter, the `impl Trait` type, or the associated item.
 trait, and two methods of `EvaluatedCgpComponent` that call them:
 
 - **`to_dyn_trait(provider_trait, dyn_ident, doc)`** clones the provider trait under the new name,
-  clears its supertraits and their colon, and pushes the doc line, after an empty `#[doc = ""]` when
-  the trait carries a `#[doc = "…"]` string, so a copied summary stays its own paragraph. In each
-  method it drops the default body, sets the semicolon, strips `mut` from each parameter through
-  `strip_parameter_mutability`, and inserts `&self` as the first input; each associated type loses
-  its default. Every other item stays as it is.
+  clears its supertraits and their colon, and pushes the doc line, after an empty `#[doc = ""]`
+  when the trait carries a `#[doc = "…"]` string, so a copied summary stays its own paragraph. In
+  each method it drops the default body, sets the semicolon, strips `mut` from each parameter
+  through `strip_parameter_mutability`, ties the output to the context through
+  `tie_output_to_context`, and inserts `&self` as the first input; each associated type loses its
+  default. Every other item stays as it is.
 - **`to_as_dyn_impl(provider_trait, dyn_trait)`** implements the dyn-compatible trait for
   `AsDyn<__Provider__>`. It takes the dyn-compatible trait's generics, appends `__Provider__`, and
   adds `__Provider__: ProviderTrait<…>` to the `where` clause. Each method forwards its typed
@@ -98,6 +99,13 @@ The `AsDyn` impl implements a trait that is not a provider trait, so it has no `
 trait has already moved `Self` to the context parameter and lowered the consumer trait's supertraits
 onto it, so the dyn-compatible trait needs only the receiver added. A `Self` in a signature names
 the context there, which keeps the trait dyn compatible.
+
+**An elided output is tied to the context before `&self` goes in.** `tie_output_to_context` applies
+the `NameElidedLifetimes` visitor, which the [dispatch
+walk](../dispatch.md#behavior-and-corner-cases) uses too, to the output. Where the output changes,
+the context argument and the method's generics get the same lifetime. The provider trait keeps its
+elided signature. Each impl copies the signatures of the trait that it implements, so neither needs
+a change.
 
 **The stored provider trait lacks its generated doc line.** `to_dyn_trait` clones the
 `provider_trait` field, which `to_documented_provider_trait` documents only at emission, so the

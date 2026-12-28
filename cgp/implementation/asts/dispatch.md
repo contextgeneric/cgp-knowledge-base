@@ -32,8 +32,9 @@ one part each:
 - **`spec.rs`:** `DispatchSpec`, `DispatchAssocType`, and `DispatchMethodSpec`, with the
   constructors `for_component` and `for_plain_trait`.
 - **`callee.rs`:** `DispatchCallee`, what a matched variant calls.
-- **`lifetime.rs`:** `WalkLifetime`, `classify_walk_lifetime`, and `tie_walk_lifetime`, with the
-  lifetime visitors.
+- **`lifetime.rs`:** `WalkLifetime`, `classify_walk_lifetime`, and `tie_walk_lifetime`, with two
+  lifetime visitors. `NameElidedLifetimes` stands in the crate's `visitors/`, since `#[derive_dyn]`
+  uses it too.
 - **`future.rs`:** `future_output`, which reads an asynchronous method's output.
 - **`projections.rs`:** `Projection` and `imported_projections`, the imported types of a component's
   receiver dispatch.
