@@ -489,11 +489,13 @@ These cases are left to the compiler or unsupported, and each is worth recognizi
 
 The first two follow from the inner module, which stands one level deeper than the author's:
 
-- **A relative path in the body of a type that captures.** A field `pub rate: super::Rate` looks in
-  the author's module, and fails with `E0425` unless that module has an item of the name too. The
-  macro does not rewrite paths, which keeps its expansion easy to predict. Write `use super::Rate;`
-  in the module, and then `Rate`. A path in an attribute of the module, such as
-  `#[uses(super::CanCheck)]`, is not affected.
+- **A relative path in a type that captures.** A field `pub rate: super::Rate` looks in the author's
+  module, and fails with `E0425` unless that module has an item of the name too. An attribute of the
+  type, such as `#[derive(super::MyDerive)]`, fails with `E0433`, and a link to `super::Rate` in its
+  doc comment does not resolve. The macro does not rewrite paths, which keeps its expansion easy to
+  predict. Write `use super::Rate;` in the module, and then `Rate`, or start the path at
+  `crate::`. A path in an attribute of the module, such as `#[uses(super::CanCheck)]`, is not
+  affected.
 - **A derive that replaces one of Rust's own.** After `use derive_more::Debug;` in the module,
   `#[derive(Debug)]` on a type that captures is ambiguous (`E0659`). The inner module gets the name
   from `use super::*`, and Rust does not let a macro from such an import hide one of its prelude.

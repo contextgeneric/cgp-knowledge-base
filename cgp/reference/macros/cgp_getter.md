@@ -140,7 +140,8 @@ The bound follows the getter's shape. A `&mut self` getter requires `MutFieldGet
 bounds the value as `Value: AsRef<[T]>` (or `AsMut<[T]>`) instead of fixing it with `Value =`, and
 adds `__Provider__: 'static`. The `UseField` impl of a slice getter adds `__Tag__: 'static` in the
 same way. A tag or a provider meets that bound unless it has a shorter lifetime of its own, and the
-field itself may hold a borrow.
+field itself may hold a borrow. A function of your own that is generic over the tag and calls such
+an impl, as `UseField::<Tag>::items(context)`, declares `Tag: 'static` too, or fails with `E0310`.
 
 ### `UseFields`
 
