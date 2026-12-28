@@ -25,8 +25,8 @@ called, on the concrete partial record.
 ## Syntax
 
 `#[cgp_builder]` goes on a free function that takes `self` or `mut self`, or lacks a receiver. The
-function's name in PascalCase names the trait, unless the attribute names it, as
-`#[cgp_builder(BuildEverything)]`:
+function's name in PascalCase names the trait, by the [rules of `#[cgp_fn]`](cgp_fn.md#syntax),
+unless the attribute names it, as `#[cgp_builder(BuildEverything)]`:
 
 ```rust
 #[cgp_builder]

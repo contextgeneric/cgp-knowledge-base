@@ -37,7 +37,6 @@ one part each:
 - **`future.rs`:** `future_output`, which reads an asynchronous method's output.
 - **`projections.rs`:** `Projection` and `imported_projections`, the imported types of a component's
   receiver dispatch.
-- **`names.rs`:** `walk_trait_ident` and `assoc_helper_ident`, the hidden traits' names.
 - **`shape.rs`:** the private `TraitShape`, which every generated item reads.
 - **`assoc.rs`:** the helper trait of each associated type.
 - **`walk.rs`:** the private `MethodWalk`, each method's walk trait with its `Either` and `Void`
@@ -192,11 +191,12 @@ so the expansion resolves with only `cgp` in scope.
 `walk_trait_ident(prefix, method)` returns `__CgpDispatchWalk__{prefix}__{method}`, and
 `assoc_helper_ident(prefix, assoc_type)` returns `__CgpDispatchType__{prefix}__{assoc_type}`. The
 prefix is the provider trait's name for a component and the trait's own name for a plain trait, and
-a method's name is taken without its raw-identifier prefix, so `r#type` gives `…__type`. Each walk
-name starts with `__CgpDispatchWalk__`, each helper name with `__CgpDispatchType__`, and a walk's
-`Either` and `Void` impls are for `cgp`'s own `Either<Field<…>, …>` and `Void`. `cargo-cgp`
-recognizes a walk by its prefix and those impls, reads the method from the part after the trait's
-name, and descends through the walk to each variant's cause, as its [walk
+both functions are in the module [`names`](../functions/derive/idents.md), so a method `r#type`
+gives `…__type`. Each walk name starts with `__CgpDispatchWalk__`, each helper name with
+`__CgpDispatchType__`, and a walk's `Either` and `Void` impls are for `cgp`'s own
+`Either<Field<…>, …>` and `Void`. `cargo-cgp` recognizes a walk by its prefix and those impls, reads
+the method from the part after the trait's name, and descends through the walk to each variant's
+cause, as its [walk
 document](../../../cargo-cgp/implementation/typed-resolution/walk.md#descending-a-dispatch-walk)
 describes. A change to either function therefore changes what `cargo-cgp` matches.
 

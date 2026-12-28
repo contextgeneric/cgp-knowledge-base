@@ -173,8 +173,8 @@ the owning macro's entrypoint or AST document.
 - [`parse_is_provider_params`](functions/parse/is_provider_params.md): building the `IsProviderFor`
   params tuple from trait generics.
 - [`merge_generics`](functions/derive/generics.md): combining two `Generics` into one.
-- [Identifier case conversion](functions/derive/idents.md): the PascalCase/snake_case/reserved-name
-  helpers.
+- [Derived names](functions/derive/idents.md): the module `names`, which makes each name that a
+  macro gives to an item.
 
 ### Internal macros: [macros/](macros/)
 

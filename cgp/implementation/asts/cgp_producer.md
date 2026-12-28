@@ -11,13 +11,12 @@ covers the types.
 ## `ItemCgpProducer`
 
 `ItemCgpProducer` is the raw input stage: the attribute's optional provider name and the annotated
-function. Its `preprocess` runs the producer's signature checks, each a private `check_*` method that
-rejects through `Error::new_spanned` (no parameters, not `async`, no generic parameters), rejects an
-`impl Trait` anywhere in the return type through the `find_impl_trait` visitor, and then resolves
-the two facts the next stage needs. The provider name is the attribute identifier, or the function
-name in PascalCase from `derive_provider_ident`, which unraws a raw identifier and spans the result
-on the function identifier. The output type is the return type, read as `()` when omitted, by the
-shared `return_type` helper.
+function. Its `preprocess` runs the producer's signature checks, each a private `check_*` method
+that rejects through `Error::new_spanned` (no parameters, not `async`, no generic parameters),
+rejects an `impl Trait` anywhere in the return type through the `find_impl_trait` visitor, and then
+resolves the two facts the next stage needs. The provider name is the attribute identifier, or the
+function name in PascalCase from [`pascal_case_ident`](../functions/derive/idents.md). The output
+type is the return type, read as `()` when omitted, by the shared `return_type` helper.
 
 ## `PreprocessedCgpProducer`
 
@@ -47,7 +46,7 @@ crate's `exports` markers.
   [cgp-macro-extra-core/src/types/cgp_producer/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_producer/):
   `ItemCgpProducer` and its checks in `item.rs`, `PreprocessedCgpProducer` and its `eval` in
   `preprocessed.rs`.
-- The shared helpers `derive_provider_ident` and `return_type` are in
+- The shared helper `return_type` is in
   [cgp-macro-extra-core/src/functions/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/functions/),
   and `find_impl_trait` in
   [cgp-macro-extra-core/src/visitors/find_impl_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-core/src/visitors/find_impl_trait.rs).

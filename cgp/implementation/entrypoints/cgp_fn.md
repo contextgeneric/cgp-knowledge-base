@@ -245,16 +245,6 @@ generic rather than rejected, which is the intended limitation rather than a bug
 generics are considered an advanced case better written as an explicit blanket impl or a
 [`#[cgp_component]`](../../reference/macros/cgp_component.md) provider.
 
-**A function named with a raw identifier makes the macro panic.** `ItemCgpFn::preprocess` derives
-the default trait name by running the function name through `to_camel_case_str` without removing
-its `r#` prefix, so `fn r#type` yields the string `R#type`, and `Ident::new` panics because that is
-not a valid identifier; the compiler reports "custom attribute panicked". The correct behavior is to
-unraw the name first, as `cgp-macro-extra-core`'s `derive_provider_ident` does for
-[`#[cgp_computer]`](cgp_computer.md), giving `Type`. An explicit name, `#[cgp_fn(Type)]`, skips the
-derivation and avoids the panic. The `panics_on_raw_function_name` test in
-[parser_rejections/cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_fn.rs)
-pins the current panic.
-
 ## Snapshots
 
 Every `snapshot_cgp_fn!` invocation across the suite is indexed here, since these snapshots all
@@ -471,8 +461,7 @@ returns `Err`:
   through `get_field_mut` and so requires `&mut self`, an `Option<&[u8]>` argument, and a named
   getter on each unsupported form (`&mut`, `&str`, `&[T]`, `Option<&T>`, and `MRef`), each with its
   message. For sources, it covers each error of `find_source` and `owner_of`, `in self`, and a
-  mutable read. It also pins the raw-function-name panic from Known issues, as a `#[should_panic]`
-  test rather than a rejection.
+  mutable read.
 - [parser_rejections/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/handle_error.rs)
   covers the magic-method calls `#[handle_error]` rejects and a second `#[handle_error]`, each with
   its message.

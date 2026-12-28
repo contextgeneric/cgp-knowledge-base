@@ -1,40 +1,40 @@
-# Identifier case conversion
+# Derived names
 
-The case-conversion helpers derive one identifier from another in the naming conventions CGP's
-generated code uses: PascalCase for type and trait names, snake_case for values. `#[cgp_fn]` derives
-its trait name from the function name, `#[cgp_computer]` and `#[cgp_producer]` their provider name,
-and `#[cgp_component]` and `#[cgp_impl]` the name of the context value in a provider method.
+The module `names` makes every name that a macro gives to an item after a name in its input, such as
+the key `GreeterComponent` after the provider trait `Greeter`. A macro calls the function for the
+name it needs, and does not format one itself, so the names of all macros keep the same rules.
 
-## `to_camel_case_str`
+## Shared rules
 
-`to_camel_case_str` produces PascalCase by splitting on underscores, dropping empty segments, and
-upper-casing the first character of each segment while leaving the rest unchanged. So
-`rectangle_area` becomes `RectangleArea`, `__foo__` becomes `Foo`, and `getHTTP` becomes `GetHTTP`.
+Each function takes an `Ident` and returns one, under these rules:
 
-## `to_snake_case_str` and `to_snake_case_ident`
+- **A raw name loses its `r#`,** which cannot stand inside a longer identifier. So a record `r#type`
+  gets the builder `__Partialtype`.
+- **The result has the span of the name it starts from,** as [Error spans](../../README.md#spans)
+  requires. Only the context argument has the call-site span.
+- **The result is an identifier.** A name around another one adds a prefix or a suffix that makes it
+  so. Where the result can be none, the function returns an error or `None`.
 
-`to_snake_case_str` produces snake_case by inserting an underscore before every uppercase character
-that does not follow an underscore or start the string, then lower-casing the result. Each uppercase
-letter starts a new word, so `Context` becomes `context` but an acronym splits letter by letter:
-`HTTPServer` becomes `h_t_t_p_server`.
+## Names in PascalCase
 
-`to_snake_case_ident` adds the reserved form on top. Unless the input already starts with an
-underscore, it wraps the result as `__…__`, so `Context` becomes `__context__` and `Rectangle`
-becomes `__rectangle__`, while `__Context__` becomes `__context__` without a second wrapping. This
-is how the provider trait's receiver gets a name that cannot clash with a user's own parameters, the
-same convention behind the reserved names in
-[entrypoints/cgp_component.md](../../entrypoints/cgp_component.md). The returned identifier carries
-`Span::call_site()`.
+`pascal_case_ident` names the trait of a function, a module, or a builder step's method, and the
+provider of a `#[cgp_computer]` or `#[cgp_producer]` function. It splits the name at underscores and
+makes the first letter of each word a capital, in any script, leaving the rest unchanged. So
+`rectangle_area` gives `RectangleArea`, `getHTTP` gives `GetHTTP`, and `été` gives `Été`.
 
-## Tests
+A name whose form is no identifier is an error at the name: `_2d` gives `2d`, `__` gives nothing,
+and `self_` gives the keyword `Self`. The message ends with the caller's `remedy`, such as
+``name the trait in the attribute, as `#[cgp_fn(Name)]` ``.
 
-- These helpers have no dedicated test. The derived names appear throughout the expansion snapshots:
-  the `__context__` receiver in every `snapshot_cgp_component!`, and the PascalCase trait name in
-  [implicit_arguments/cgp_fn_greet.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_greet.rs).
+## The context argument
+
+`context_value_ident` names the argument that stands for `self` in a provider's methods, after the
+context type. It puts an underscore before each capital that does not follow an underscore or start
+the name, lowers every letter, and wraps the result as `__…__`. So `Rectangle` gives
+`__rectangle__`, and an acronym splits letter by letter. A name that starts with an underscore gets
+no others, so `__Context__` gives `__context__`.
 
 ## Source
 
-- The functions live in
-  [cgp-macro-core/src/functions/camel_case.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/camel_case.rs)
-  and
-  [cgp-macro-core/src/functions/snake_case.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/snake_case.rs).
+- The functions are in
+  [cgp-macro-core/src/names.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/names.rs).

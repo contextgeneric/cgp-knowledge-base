@@ -158,6 +158,10 @@ TraitName -> IDENTIFIER
 ```
 
 When the argument is omitted, the trait name defaults to the function name converted to PascalCase.
+A raw identifier loses its `r#` first, so `r#type` gives `Type`. A name without a PascalCase form,
+such as `_2d`, fails with
+`` `_2d` gives no name in PascalCase; name the trait in the attribute, as `#[cgp_fn(Name)]` ``.
+
 The `#[implicit]` markers on parameters and the companion attributes (`#[uses]`, `#[use_type]`,
 `#[extend]`, and the rest) are separate attributes with their own grammars, documented on their own
 pages.
@@ -357,11 +361,6 @@ trait: a bare `Db` fails with ``E0425: cannot find type `Db` in this scope`` and
 signature or to make it an abstract type; [`#[impl_generics]`](../attributes/impl_generics.md)
 records this and its other deferred failures.
 
-**A function named with a raw identifier needs an explicit trait name.** The default name is the
-function name in PascalCase, and for `fn r#type` the macro builds it from the raw spelling, so the
-compiler aborts with `custom attribute panicked` (`"R#type"` is not a valid identifier). Naming the
-trait explicitly, as `#[cgp_fn(Type)]`, avoids it.
-
 ## Source
 
 - Entry point: `cgp_fn` in
@@ -370,9 +369,9 @@ trait explicitly, as `#[cgp_fn(Type)]`, avoids it.
   `item.preprocess()?.to_items()?`.
 - Logic:
   [crates/macros/cgp-macro-core/src/types/cgp_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_fn/):
-  `item.rs` performs the PascalCase default-name derivation (`to_camel_case_str`), implicit-argument
-  extraction, and attribute parsing; `preprocessed.rs` places the function's docs and fills a
-  `BlanketTraitBuilder` with the function as its one method.
+  `item.rs` performs the PascalCase default-name derivation, implicit-argument extraction, and
+  attribute parsing; `preprocessed.rs` places the function's docs and fills a `BlanketTraitBuilder`
+  with the function as its one method.
 - Trait and impl:
   [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs):
   `BlanketTraitBuilder` builds the trait in `to_item_trait` and the blanket impl in `to_item_impl`,

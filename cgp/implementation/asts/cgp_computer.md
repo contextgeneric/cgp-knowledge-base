@@ -15,11 +15,12 @@ covers the types.
 function.
 
 Its `preprocess` reads everything the expansion depends on. It resolves the provider name (the
-attribute identifier, or `derive_provider_ident`'s unrawed PascalCase of the function name), walks
-the parameters, rejecting a `self` receiver and any `impl Trait` in a parameter type, and records
-each remaining parameter's type with a positional `arg_i` identifier spanned on that parameter. It
-then reads the return type with the shared `return_type` helper, rejects any `impl Trait` in it,
-re-parses it as a `MaybeResultType`, and records whether the function is `async`.
+attribute identifier, or the function name in PascalCase from
+[`pascal_case_ident`](../functions/derive/idents.md)), walks the parameters, rejecting a `self`
+receiver and any `impl Trait` in a parameter type, and records each remaining parameter's type with
+a positional `arg_i` identifier spanned on that parameter. It then reads the return type with the
+shared `return_type` helper, rejects any `impl Trait` in it, re-parses it as a `MaybeResultType`,
+and records whether the function is `async`.
 
 ## `MaybeResultType`
 
@@ -75,7 +76,7 @@ call, so the expansion is the final code in one step.
   [cgp-macro-extra-core/src/types/handler_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/handler_fn/),
   and its lowering in
   [cgp-macro-extra-lib/src/handler_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/handler_fn.rs).
-- The shared helpers `derive_provider_ident` and `return_type` are in
+- The shared helper `return_type` is in
   [cgp-macro-extra-core/src/functions/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/functions/),
   and `find_impl_trait` in
   [cgp-macro-extra-core/src/visitors/find_impl_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-core/src/visitors/find_impl_trait.rs).

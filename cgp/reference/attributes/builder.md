@@ -31,7 +31,8 @@ beside the other forms of the extensible builder pattern.
 ## Syntax
 
 The attribute names what the step inserts, then `=>` and the builder method's name. The builder
-trait takes the method's name in PascalCase, as `#[cgp_fn]` names its trait:
+trait takes the method's name in PascalCase, by the [rules of
+`#[cgp_fn]`](../macros/cgp_fn.md#syntax):
 
 ```rust
 #[cgp_fn]

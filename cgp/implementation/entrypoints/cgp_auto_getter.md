@@ -106,9 +106,10 @@ instead, each with the referent the getter wrote, as for `Option<&[u8]>`:
 error: `Option<&[u8]>` would read an `Option<[u8]>` field, which cannot exist because a slice is unsized; read an `Option<Vec<u8>>` field as `Option<&Vec<u8>>` instead
 ```
 
-A parenthesized trait object such as `Option<&(dyn Debug + Send)>` is read through its parentheses.
-The check is syntactic, so an unsized type written as a plain path, such as `Option<&Path>`, is not
-caught here (see [Failure modes](#failure-modes)). The rejection is shared by `#[cgp_getter]` and
+A parenthesized trait object such as `Option<&(dyn Debug + Send)>` is read through its parentheses,
+and a `macro_rules!` `$t:ty` fragment, as in `Option<&$t>`, through its invisible group. The check
+is syntactic, so an unsized type written as a plain path, such as `Option<&Path>`, is not caught
+here (see [Failure modes](#failure-modes)). The rejection is shared by `#[cgp_getter]` and
 `#[cgp_fn]` implicit arguments, which call the same parser, and the `cargo-cgp` UI fixture
 [`pass-through/option_slice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/option_slice.rs)
 pins what a user sees.

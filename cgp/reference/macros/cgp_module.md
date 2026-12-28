@@ -27,8 +27,8 @@ context chooses by wiring belongs in components instead.
 
 `#[cgp_module]` is applied as an attribute on an inline module. The attribute's optional argument
 names the trait; without it, the trait takes the module's name in PascalCase, so `transfers` gives
-`Transfers`. The environmental context `App` below fixes the abstract types the self-targeted trait
-`Transfers` imports:
+`Transfers`, by the [rules of `#[cgp_fn]`](cgp_fn.md#syntax). The environmental context `App` below
+fixes the abstract types the self-targeted trait `Transfers` imports:
 
 ```rust
 #[cgp_module]

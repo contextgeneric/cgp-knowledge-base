@@ -14,10 +14,10 @@ normalization. Its only field beyond the function is the optional trait-name `Id
 when the user wrote `#[cgp_fn]` with no argument.
 
 Its `preprocess` step does all the up-front work that the emit stage assumes is already done. It
-resolves the trait name (the attribute identifier, or the function name run through
-`to_camel_case_str` to PascalCase), moves the function's visibility aside so the trait can carry it,
-extracts the `#[implicit]` arguments and prepends their field-reading `let` bindings to the body,
-parses the companion attributes into a `FunctionAttributes` record, lowers
+resolves the trait name (the attribute identifier, or the function name in PascalCase from
+[`pascal_case_ident`](../functions/derive/idents.md)), moves the function's visibility aside so the
+trait can carry it, extracts the `#[implicit]` arguments and prepends their field-reading `let`
+bindings to the body, parses the companion attributes into a `FunctionAttributes` record, lowers
 [`#[handle_log]`](attributes/handle_log.md#what-the-host-injects) when present, which rewrites the
 body's magic macros, then [`#[handle_error]`](attributes/handle_error.md#what-the-host-injects) when
 present, which adds its error import to the record and rewrites the body's magic methods, and takes

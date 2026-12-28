@@ -47,9 +47,9 @@ module. The module's lifetimes reach every type through `ModuleTypeNames::new`, 
 `ModuleTypeNames` (`names.rs`) maps each module type's name to whether it is `pub`, its inferred
 parameters, the module's lifetimes, and its kind: an item, or an alias with its generics and body.
 It keeps the `#[generics]` parameters as `GenericParam`s, without their bounds and with their
-defaults, so `module_generic` and `declared_param` declare a const with its type. `hidden_ident`
-gives `__Amount`, and `has_params`, `has_hidden_item`, and `module_generics_of` answer the rewrites'
-questions.
+defaults, so `module_generic` and `declared_param` declare a const with its type. `has_params`,
+`has_hidden_item`, and `module_generics_of` answer the rewrites' questions.
+[`hidden_type_ident`](../functions/derive/idents.md) gives the hidden name, as `__Amount`.
 
 In `types.rs`, `hidden_item` emits a struct or an enum with parameters as `__Amount`, marked
 `#[doc(hidden)]` and without `#[bounds]`. It declares the module's lifetimes before the type's own,

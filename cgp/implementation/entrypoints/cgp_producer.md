@@ -41,8 +41,7 @@ The pipeline is two stages followed by the IR's own lowering:
   calls `#[cgp_new_provider]` and `delegate_components!` make on their own input.
 
 The provider name is the attribute identifier when one is given, otherwise the function name in
-PascalCase from `derive_provider_ident`, which unraws the name first so `r#loop` names `Loop`, and
-spans the derived name on the function identifier.
+PascalCase from [`pascal_case_ident`](../functions/derive/idents.md), so `r#loop` names `Loop`.
 
 ## Generated items
 
