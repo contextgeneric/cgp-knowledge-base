@@ -73,6 +73,77 @@ These changes make a section's documents stale, so each one carries the matching
 - Revise the matching `cargo-cgp/` document in the same change as a change to the tool's behavior, its
   argument handling, its environment contract, its driver, or its crate structure.
 
+## What belongs in a document
+
+A document saves an agent from reading code. Ask three questions of each section, and of each
+paragraph where the answers differ inside a section. Content stays when it passes all three:
+
+1. **Which task needs it?** Readers use a construct, choose between constructs, learn an idea,
+   change or review a macro, explain an error, or run or change the tool. They also look for open
+   work, write a website page, or correct the documents after a change.
+2. **What would recovering it cost?** At least one of these holds for content that stays:
+   - **Spread:** it joins several files.
+   - **Experiment:** it was found by running something, or comes from the compiler's behavior.
+   - **Reason:** it says why, and the code does not.
+   - **Absence:** it says what does not exist, is not covered, or is not supported.
+   - **Promise:** it says what users may rely on, while code shows only what happens now.
+   - **Trap:** it warns of a mistake that a reader would not know to look for.
+3. **Does this document own it?** When another document does, a link stays.
+
+These rules follow for common content:
+
+- Leave out what one search or one opened file gives: a list of tests, snapshots, or fixtures, a
+  path that follows from a construct's name, the steps of a function in order, and a second example
+  of the same form.
+- Name a test or a fixture only as the evidence beside one claim that a reader would check.
+- State a boundary or a gap in the tests in the text on the behavior, since no file shows it.
+- Keep a path to code that a reader would not guess, in the sentence that needs it.
+- Do not extend such a list where a document still has one. Read every entry before removing it, and
+  move each fact that only the list holds.
+- Judge a document by the questions above, never by its size.
+
+## Issues and limitations
+
+A recorded problem is one of three kinds, and each has its own place:
+
+- **Known issue:** an agent should fix it in future work. It goes under `## Known issues`, with its
+  severity and confidence.
+- **Known limitation:** CGP chose not to support the case, for a reason that is written down. It
+  goes under `## Known limitations`, with that reason.
+- **Rule of use:** the construct works as intended and rejects a wrong use. It goes into the text on
+  the syntax.
+
+Write the entries of the two sections in these forms:
+
+```markdown
+## Known issues
+
+- **<The problem in a few words>.** Severity: medium. Confidence: confirmed. <The input, what
+  happens, what should happen, and where a fix would start.>
+
+## Known limitations
+
+- **<What is not supported>.** <Why, what to write instead, and what a redesign would have to
+  change.>
+```
+
+Choose the kind and the values by these rules:
+
+- Look for the evidence of the choice: a design document, or a reason in the code or in another
+  document. Without a written reason, the problem is an issue. Ask the user before calling it a
+  limitation.
+- Record a poor error message on a limitation as an issue of its own.
+- Rate the severity by the effect on users. **Critical** is accepted code that silently does the
+  wrong thing, or a panic or hang on ordinary code. **High** is correct code rejected, a lost error,
+  or a wrong cause. **Medium** is a rare case with a way around it, or a confusing message. **Low**
+  has little effect.
+- Rate the confidence as **confirmed** when the problem is reproduced or the source shows it fully,
+  **likely** when one step was not checked, and **suspected** when it needs an experiment, which the
+  entry names.
+- Record one problem once: in the reference document when a user meets it, and in the implementation
+  document when only a maintainer does.
+- Remove the entry in the change that closes it.
+
 ## Verify against the source
 
 Check each claim against a source before writing it:
@@ -83,6 +154,10 @@ Check each claim against a source before writing it:
   never edit them, and never depend on them.
 - Treat a published crate's own documentation as the ground truth for its API.
 - Prefer verifying against a source over reasoning about what it probably does.
+- Ask a promise for its evidence. A sentence promises a result for every case when it says "every",
+  "any", "only", "never", "everywhere", or that a macro accepts a form. Write a program that tries
+  to break it first, and name the test or fixture that holds it. Without one, say what you looked at
+  instead. Other sentences do not need a test beside them.
 - Read the expansion snapshot when you doubt what a macro emits, rather than guessing.
 
 ## Document the present
@@ -93,7 +168,7 @@ Documents describe CGP as it is now; only the release documents and the blog rec
 - Do not record how the code reached its current state with changelog entries, version numbers attached
   to behavior, or "renamed from", "previously", "used to", or "no longer" traces.
 - Rewrite a corrected discrepancy to state the current behavior and delete the old wording.
-- Keep a current deviation only in a Known issues or limitations section.
+- Keep a current deviation only under [Known issues or Known limitations](#issues-and-limitations).
 - Exempt only [releases/](releases/README.md), each project section's `releases.md`, and
   [website/blog/](website/blog/README.md); when you need to say what something used to be, link the
   release document that records it.

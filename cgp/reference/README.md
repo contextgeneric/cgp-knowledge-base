@@ -1,15 +1,14 @@
 # CGP Construct Reference
 
 This directory documents every CGP construct: one self-contained document per construct, each
-explaining its purpose, syntax or definition, expansion or behavior, examples, related constructs,
-and source. The documents are written for agents who need precise per-construct semantics, and they
-point only at library source, never at a test. The high-level conceptual framing that connects the
-constructs lives in the sibling [concepts/](../concepts/README.md) directory; the internal mechanics
-of each macro (its pipeline, the functions that synthesize its output, and every pointer into the
-test suite) live in the sibling [implementation/](../implementation/README.md) directory, to which
-each reference document's Source section links; the `/cgp` skill remains a complementary teaching
-aid. The authoring rules, document template, and the requirement to keep these documents in sync
-with the code live in [../writing-guide.md](../writing-guide.md).
+explaining its purpose, syntax or definition, expansion or behavior, examples, and limits. The
+documents are written for agents who need precise per-construct semantics. The high-level conceptual
+framing that connects the constructs lives in the sibling [concepts/](../concepts/README.md)
+directory; the internal mechanics of each macro (its pipeline, its invariants, and the reasons
+behind them) live in the sibling [implementation/](../implementation/README.md) directory; the
+`/cgp` skill remains a complementary teaching aid. The authoring rules, document template, and the
+requirement to keep these documents in sync with the code live in
+[../writing-guide.md](../writing-guide.md).
 
 ## Summary
 

@@ -69,10 +69,10 @@ also lead with a different bound: for an unregistered namespace path, stable's p
 `PathCons<…>: DefaultNamespace<App>` lookup, while the nightly's is the
 `RedirectLookup<…>: IsProviderFor<_, App>` above it.
 
-So a class document states a raw shape as stable prints it, and a Backing fixtures bullet describes
-a `.rust.stderr` only as the nightly prints it. When the two differ in a way a reader could trip on,
-the class says so. To check a raw-diagnostic claim, compile the fixture on stable; to check a
-bullet, read the snapshot.
+So a class document states a raw shape as stable prints it, and a claim about a `.rust.stderr`
+describes it only as the nightly prints it. When the two differ in a way a reader could trip on, the
+class says so. To check a raw-diagnostic claim, compile the fixture on stable; to check a claim
+about a snapshot, read the snapshot.
 
 ## Hidden and surfaced causes
 

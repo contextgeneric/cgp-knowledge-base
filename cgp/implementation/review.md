@@ -15,8 +15,9 @@ implementation documents (the entrypoint, the AST stack, and the functions it dr
 
 ## Harden the implementation and its tests
 
-- Fix bugs and unhandled corner cases; when a corner case cannot be fixed now, capture it as a failure
-  case and record it under Known issues.
+- Fix bugs and unhandled corner cases; when a corner case cannot be fixed now, capture it as a
+  failure case and record it as an issue or a limitation, as the base's
+  [rules on them](../../AGENTS.md#issues-and-limitations) say.
 - Add tests for uncovered corner cases, in the concept target that owns the behavior, with a snapshot
   only in the macro's owning target.
 - Verify each test exercises the behavior it claims, and make an assertion where one is possible.

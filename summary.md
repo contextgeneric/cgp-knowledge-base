@@ -500,9 +500,9 @@ it stale.
   every reviewer needs: leading-generic insertion and lifetime ordering, keeping the generic kinds
   apart, spans for the compiler and the IDE, parsing with `parse_internal!`, lowering through
   another macro's IR, and hygiene.
-- [writing-guide.md](cgp/implementation/writing-guide.md) — the rules for the implementation documents:
-  keeping them in step with the code, placement and shape, the Tests and Snapshots sections and Known
-  issues, how an expansion can fail to compile, and the split with the reference.
+- [writing-guide.md](cgp/implementation/writing-guide.md) — the rules for the implementation
+  documents: keeping them in step with the code, placement and shape, gaps in the tests, issues, and
+  limitations, how an expansion can fail to compile, and the split with the reference.
 - [review.md](cgp/implementation/review.md) — the macro review procedure: orientation, hardening the
   implementation and tests, scrutinizing the codegen, keeping the views in sync, and asking when in
   doubt.

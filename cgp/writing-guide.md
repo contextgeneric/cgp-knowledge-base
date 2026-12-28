@@ -32,19 +32,23 @@ Documents here draw their code from the examples and verify it against the sourc
 A reference document records every form its construct accepts, in a fixed shape:
 
 - Follow the document shape: Purpose, Syntax, Syntax Grammar when the macro has custom syntax,
-  Expansion, Examples, Related constructs, Known issues when needed, Source, and Public pages when the
+  Expansion, Examples, Known issues and Known limitations when needed, and Public pages when the
   public reference splits the document.
+- Add a Related constructs section only for a construct that the text has no place to link.
 - Place a document by what the construct is: `macros/`, `derives/`, `attributes/`, `components/`,
   `providers/`, `traits/`, or `types/`.
 - Register a new reference document in [reference/README.md](reference/README.md) in the same
   change.
 - A component belongs in `components/`, not `traits/`.
-- Be exhaustive: document every form the parser accepts, including the rare, advanced, and legacy
-  forms.
+- Be exhaustive about accepted forms: document every form the parser accepts, including the rare,
+  advanced, and legacy forms. The [test for content](../AGENTS.md#what-belongs-in-a-document)
+  decides on every other detail.
+- State a rejected use beside the syntax that it concerns, as a rule of use.
 - Enumerate against the parser, not against the previous draft.
 - Name the independent grammar axes and say when they combine.
 - Link every mentioned construct; record an undocumented one as a gap in the index.
-- Write the Source section as a bullet list, one pointer per bullet, and never point at a test.
+- Link the source only in a sentence that needs a path a reader would not guess, without a Source
+  section.
 - Where the public reference splits the document, list its pages by their live URLs.
 
 ## Syntax Grammar conventions
@@ -99,9 +103,10 @@ A review checks every claim against the source before it improves the prose:
 
 - Review in two passes: confirm every claim against the source, then improve how the document reads.
 - Follow the implementation when the document, the skill, and the implementation disagree.
-- Verify specific behavior against the tests and snapshots, and state it in your own words without
-  citing the test.
-- Record surprising behavior, sharp edges, and bugs under Known issues; remove the note when fixed.
+- Verify specific behavior against the tests and snapshots, and state it in your own words. Name a
+  test only as the evidence beside one claim.
+- Record a problem as an issue, a limitation, or a rule of use, as the base's
+  [rules on them](../AGENTS.md#issues-and-limitations) say.
 - Rewrite a drifting document rather than adding another patch, and collapse a repeated explanation
   into the document that owns it.
 - Re-check the document's place in the section; move or split it when it keeps explaining another

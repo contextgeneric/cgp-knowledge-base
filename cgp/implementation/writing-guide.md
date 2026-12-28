@@ -6,10 +6,8 @@ knowledge base's [AGENTS.md](../../AGENTS.md) holds the rules every document fol
 
 ## Keeping a document in step with the code
 
-An implementation document changes with the code it describes and indexes every test:
+An implementation document changes with the code it describes:
 
-- Update the Tests or Snapshots section in the same change as a test or snapshot move.
-- Keep every test and snapshot pointer here; a reference document never points at a test.
 - Verify every claim against the `types/<construct>/` modules, the `functions/` helpers, and the tests.
 - Improve the code's inline docs in the same pass: add a one-line `///` to a public item that lacks
   one, correct a stale comment, and delete a comment that restates the code.
@@ -23,28 +21,27 @@ picture:
 - Place a document by the source construct it describes.
 - Make one `asts/` document cover one evaluation stack, not one type.
 - Split `functions/` by what a helper does, adding a sub-directory when a family grows.
-- Link an entrypoint to the AST stack, the functions, and the internal macros it drives.
+- Link an entrypoint to the AST stack, the functions, and the internal macros it drives. Write one
+  document for both when the macro only wraps another one.
 - Follow the document shape: a level-one heading and one-sentence summary, the prescribed middle
-  sections for the kind, and a closing Tests and Source.
-- Make Tests and Source bullet lists, one test or source pointer per bullet.
+  sections for the kind, and Known issues and Known limitations when needed.
+- Leave out lists of tests, snapshots, and sources. Name the directory of the tests once where a
+  reader could not find it from the construct's name.
+- Keep the reason for an order that matters, and leave out the order of the steps otherwise.
 - Give the high-level picture and leave the line-by-line mechanics to the code.
 - Name an internal function only as an entry point into the code.
 - Use a short before/after snippet where it makes a transform concrete.
-- Use a bullet list for a set of tests, snapshots, keys, or source pointers.
 
-## Tests, snapshots, and known issues
+## Tests, issues, and limitations
 
-The Tests, Snapshots, and Known issues sections index everything that pins the macro's behavior:
+A document says what the tests leave open, and records the problems that only a maintainer meets:
 
-- Link every behavioral test and rejection case in Tests, with a one-line note on what it pins.
-- Index every snapshot in Snapshots, describe its variant, and state the variants that have no
-  snapshot.
-- List only files that invoke the macro's `snapshot_*!`; a behavioral test without a snapshot belongs
-  under Tests.
-- Record a limitation or bug under Known issues with the current behavior, the correct behavior, and a
-  short snippet; cross-link the reference's user-visible consequence; remove the note when fixed.
-- Index a failure case captured in `cgp-macro-tests` from the relevant Known issue and from its Tests
-  section.
+- State a variant without a test or a snapshot in the text on that variant, since no file shows the
+  gap.
+- Name a test only as the evidence beside one claim that a reader would check.
+- Record a problem as an issue or a limitation, as the base's
+  [rules on them](../../AGENTS.md#issues-and-limitations) say, with a short snippet. A problem that
+  a user meets belongs in the reference document, which this document links.
 
 ## Documenting failure modes
 
@@ -53,14 +50,13 @@ adjacency test:
 
 - Separate an acceptable failure, which the macro intentionally defers to the compiler, from a
   problematic failure, which is a defect.
-- Record an acceptable failure in a `## Failure modes` section, link the error catalog class and its
-  `cargo-cgp` fixture, and keep it out of Known issues.
+- Treat an acceptable failure as a rule of use: state it with the behavior that it limits, link its
+  class in the error catalog, and keep it out of Known issues.
 - Apply the adjacency test before calling a failure acceptable: if the construct already handles the
   neighbouring case, the gap is a defect.
 - Distrust the justification that the macro cannot know the author's intent; only missing
   expansion-time information or genuine ambiguity in the language justifies a deferral.
-- Record a problematic failure under `## Known issues`, with the current behavior, the correct
-  behavior, and the offending input.
+- Record a problematic failure under `## Known issues`.
 - Give every documented case a short snippet, and update the class document and the fixture in the same
   change.
 - Update the error catalog class and the owning macro's implementation document when you add or bless a
@@ -70,8 +66,8 @@ adjacency test:
 
 The reference and the implementation document split one construct between them:
 
-- Keep in the reference document the user-facing contract, syntax, expansion, and user-visible corner
-  cases, pointing only at library source.
-- Keep in the implementation document the pipeline, the synthesizing functions, the AST types, and all
-  test and snapshot pointers.
+- Keep in the reference document the user-facing contract, syntax, expansion, and user-visible
+  corner cases, with the rejected uses and their messages.
+- Keep in the implementation document the reasons, the invariants, the parts of the code that work
+  together, and what the tests leave open. Show only what differs from the reference's expansion.
 - Update both views in the same change; cross-link rather than duplicate.

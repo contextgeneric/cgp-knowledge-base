@@ -42,24 +42,26 @@ short. This is an exception to the base's rule on [links to a member project](..
 An implementation document gives the architecture and the intention, and leaves the mechanics to the
 code:
 
-- Open with a level-one heading and a one-sentence summary, and close with Tests and Source.
+- Open with a level-one heading and a one-sentence summary.
 - Cover one subject in each document, so that a task reads only the documents on its subject.
-- Make Tests and Source bullet lists, one item per line.
-- Name directories in Tests and Source, and a file only where a reader could not find it from its
-  directory.
+- Leave out lists of tests and sources. Name a directory or a file in the sentence that needs it,
+  and only where a reader could not find it from the document's subject.
+- Leave what the user sees of an error to its class document in `cgp/errors/`. Say here how the case
+  is decided, what it excludes, and why.
 - Add a comparison with Clippy or cargo-expand only where such a tool exists; state where the design
   follows it and where it diverges.
 - Split a document that grows into a directory with a `README.md`; the parent lists the directory and
   `summary.md` lists every file.
 - Give the high-level concepts and architecture; leave the line-by-line mechanics to the code.
 - Use a short command, argument vector, or environment snippet where it makes a behavior concrete.
-- Add an optional **Further reading** section before Tests, and verify a cited URL resolves.
+- Add an optional **Further reading** section at the end, and verify a cited URL resolves.
 - Keep the code's intention, a summary for an agent that does not read the source, and the issues and
   corner cases worth attention.
-- Record a gap in the comparison section where one exists, otherwise beside the behavior.
+- State a gap in the tests, or against another tool, beside the behavior.
 - Describe a limit of a message once, in [issues/](issues/README.md), and link to it beside the
-  behavior that it qualifies. Record any other limitation beside that behavior. Remove both when the
-  limitation is closed.
+  behavior that it qualifies.
+- Record any other problem as an issue or a limitation of the document that owns the behavior, as
+  the base's [rules on them](../AGENTS.md#issues-and-limitations) say.
 
 ## Registering a category
 

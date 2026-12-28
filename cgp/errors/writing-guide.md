@@ -15,10 +15,13 @@ A class document describes one kind of failure from real compilations, backed by
 - Summarize the kind of error; never paste the verbatim output.
 - Record the diagnostic kind, whether the root cause is present, and where it sits.
 - Follow the document structure: What triggers it, the raw diagnostic, where the root cause is, how
-  cargo-cgp presents it, resolving it, notes for tooling, backing fixtures, and Related.
+  cargo-cgp presents it, resolving it, notes for tooling, and Related.
+- Describe a variant of the failure in the text on its trigger or its output, without a list of
+  fixtures. Name a fixture beside the claim that it proves.
+- Say here what the user sees and does. How the tool decides the case, what it excludes, and why
+  belong in the tool's document.
 - Omit the tooling-notes heading when the cargo-cgp section already covers the handling.
-- Back every class with at least one `cargo-cgp` UI fixture, and catalog every post-codegen
-  compile-fail fixture.
+- Back every class with at least one `cargo-cgp` UI fixture, which the document names once.
 - Add the class document and its fixture in the same change when both checkouts are present; when
   `cargo-cgp` is absent, state the fixture that needs adding.
 
@@ -43,7 +46,8 @@ The catalog documents acceptable failures in full and leaves defects and rejecti
 
 - Keep a fixture's output quality, its `//@quality:` header, separate from the CGP-defect
   classification the [catalog README](README.md) describes.
-- Document an acceptable failure here in full; do not record it under a macro's Known issues.
+- Document an acceptable failure here in full; do not record it under a macro's Known issues or
+  Known limitations.
 - Catalog a problematic failure here for the observable error, and keep the defect explanation under
   the owning macro's `## Known issues`, cross-linked.
 - Do not catalog a failure the macro catches by rejecting its input; keep it with the macro.
