@@ -34,21 +34,21 @@ A class here explains an error to its readers, and is no request that `cargo-cgp
 explains.
 
 This catalog covers only **compilation failures that occur after CGP codegen**: input a macro
-*accepts* and lowers to Rust that then fails to type-, trait-, or borrow-check. This is exactly the
-set of failures pinned by the UI fixtures in
-[`cargo-cgp`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/README.md), and the
-catalog is the canonical documentation for them: each documented class is backed by a `cargo-cgp`
-fixture, and the fixtures cross-link back to the class they exercise. Because a `cargo-cgp` fixture
-snapshots the raw compiler output *and* the tool's reshaped output side by side, each class here can
-describe both: the raw diagnostic as a fallback, and how `cargo-cgp` presents it.
+*accepts* and lowers to Rust that then fails to type-, trait-, or borrow-check. The catalog is the
+canonical documentation for the failures that the UI fixtures of
+[`cargo-cgp`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/README.md) pin: each
+documented class is backed by a `cargo-cgp` fixture, and the fixtures cross-link back to the class
+they exercise. Because a `cargo-cgp` fixture snapshots the raw compiler output *and* the tool's
+reshaped output side by side, each class here can describe both: the raw diagnostic as a fallback,
+and how `cargo-cgp` presents it. [What needs a class](writing-guide.md#what-needs-a-class) says
+which failure gets a new one.
 
 Errors a macro raises by **rejecting its input** do not belong here. When a macro refuses malformed
 or unsupported input and returns a spanned `syn::Error` during expansion, that diagnostic is a
 property of the macro's parser, and it stays in the macro's
 [implementation document](../implementation/README.md), described there and pinned by an
-`assert_macro_rejects` case in `cgp-macro-tests`. The dividing line is simple: if the macro produced
-the error, it is documented with the macro; if the *compiler* produced the error while checking the
-macro's output, it is documented here.
+`assert_macro_rejects` case in `cgp-macro-tests`. A limitation of a macro is documented with the
+macro as well, also when the *compiler* produces the error while checking the macro's output.
 
 One nuance follows the
 [acceptable / problematic split](writing-guide.md#handling-the-acceptable--problematic--rejection-split):
