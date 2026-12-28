@@ -376,10 +376,10 @@ this as a lookup once you have the error code and the trait it names.
   `where Self: Sized` on the function whose signature names the type. An `E0107` on an opened name
   means the pin gives the alias the wrong arguments: open only a type with abstract types, write a
   trait argument that a default would fill, and drop a lifetime the alias lacks. An `E0308` between
-  `<__Context__ as HasShapeTypes>::Label` and `__Label<…>` means the body does not open `Label` in
-  `#[use_type]`. An `E0284` "cannot infer type for type parameter `Context` declared on the type
-  alias" means the name lacks its context, as `Amount::<App>`, or `Amount::<Self>` inside the call
-  of another macro. See
+  `<__Context__ as HasShapeTypes>::Label` and `shape_types::shape_types_types::Label<…>` means the
+  body does not open `Label` in `#[use_type]`. An `E0284` "cannot infer type for type parameter
+  `Context` declared on the type alias" means the name lacks its context, as `Amount::<App>`, or
+  `Amount::<Self>` inside the call of another macro. See
   [Module type parameter mismatch](../errors/lowering/module-type-parameters.md).
 - **`E0038` "the trait `DynFetcher` is not dyn compatible" on a field's dyn type**: a method of the
   dyn-compatible trait that [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates

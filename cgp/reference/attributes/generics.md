@@ -83,7 +83,9 @@ bounds and without their defaults, which an impl rejects; the lifetimes come fir
 after `__Context__`, as `impl<'a, __Context__, T, const N: usize> Tags<'a, T, N> for __Context__`.
 Every module type of the module takes every parameter: the module's lifetimes before its own, and
 the type and const parameters after its abstract types, a const keeping its type. So `Pair` becomes
-`__Pair<Currency, T>`, and `Tag` above `__Tag<'a, Currency, T, const N: usize>`. The alias puts the
+`Pair<Currency, T>` in the module's
+[inner module](../macros/cgp_module.md#module-types), and `Tag` above
+`Tag<'a, Currency, T, const N: usize>`. The alias puts the
 lifetimes before `Context` and the rest after it, as `Pair<Context, T = u8>` and
 `Tag<'a, Context, T, const N: usize = 3>`, keeping the defaults when the type has no type or const
 parameters of its own. Inside the module, a `pub` type is named `Self::Pair`, as in a module without
@@ -94,7 +96,7 @@ A type that does not use every parameter, or does not name the context, holds th
 `PhantomData`, as `pub struct Wrapper { pub inner: T, pub context: PhantomData<Self> }`, where
 `Self` stands for the context; the macro adds no field, and a missing one fails with `E0392` or
 `E0091`, as [`#[cgp_module]`](../macros/cgp_module.md#module-types) describes. A type that does not
-borrow for a module lifetime holds it as `PhantomData<&'a ()>`, or fails on its hidden item with
+borrow for a module lifetime holds it as `PhantomData<&'a ()>`, or fails on its inner item with
 `E0392`, "lifetime parameter `'a` is never used"; a const needs no field, since Rust accepts an
 unused const parameter. A type that should not take every parameter belongs in a module without
 them.
@@ -140,7 +142,7 @@ These cases are unsupported or left to the compiler:
   So is a parameter named `Context`, which the module types' aliases declare beside it, and a
   parameter named like an imported alias, the name an import is written as, which the module's items
   would read as the import. A module type's own lifetime or const parameter named like a
-  `#[generics]` one is rejected too, since its hidden item and its alias would declare it twice. A
+  `#[generics]` one is rejected too, since its inner item and its alias would declare it twice. A
   lifetime `'a` leaves the name `a` free for a module type.
 - **A borrowed abstract type without the outlives bound** fails with `E0309` on the generated impl,
   which the macro does not add; see [Outlives bounds](#outlives-bounds).

@@ -1,7 +1,7 @@
 # `#[cgp_module]`: implementation
 
 `#[cgp_module]` turns an inline module into one blanket trait, with a private trait for the private
-functions, by inferring each module type's parameters, emitting its hidden item and its alias,
+functions, by inferring each module type's parameters, emitting its inner item and its alias,
 rewriting the module types in each function by position, and lowering each function as `#[cgp_fn]`
 lowers its single function. This document covers how that works internally; for the accepted syntax
 and the complete expansion a user sees, read the reference document
@@ -28,7 +28,7 @@ The macro moves through two stages:
 - **preprocess** sorts the module's items with `ModuleItems::sort`, parses `ModuleAttributes`
   (`#[generics]` beside the `FunctionAttributes` `#[cgp_fn]` parses), adds `#[handle_error]`'s
   `Error` import, resolves the trait name, and runs the checks. It then infers the module types'
-  parameters, emits each type's hidden item and alias, builds the `pub` types' associated types
+  parameters, emits each type's item and alias, builds the `pub` types' associated types
   with their `#[bounds]` predicates, and lowers each function: its module types rewritten by
   `RewriteModuleTypes::in_functions`, its implicit arguments extracted, its `#[handle_log]` and then
   `#[handle_error]` calls rewritten, and their bounds joined across functions, each once.
@@ -43,11 +43,25 @@ The macro moves through two stages:
 ## Generated items
 
 The macro emits two items: the module, private and under its own name, and `use module::*` with the
-module's visibility. The module holds, in order, the user's `use` declarations, each module type's
-hidden item or own item with its alias, the public trait and its impl, and the private trait
-`__{Trait}Private` and its impl. The public trait's generated doc reads "The trait for the
-`money` module.", and a type or a function without a doc gets one, so a crate that denies
+module's visibility. The module holds, in order, the user's `use` declarations, the inner module
+when a type moves into it, the other types and the aliases, the public trait and its impl, and the
+private trait `__{Trait}Private` and its impl. The public trait's generated doc reads "The trait for
+the `money` module.", and a type or a function without a doc gets one, so a crate that denies
 `missing_docs` accepts the expansion.
+
+The **inner module**, as `transfers_types`, holds each struct and enum with parameters, so that the
+type and its alias `Amount<Context>` can have one name. These reasons decide its form:
+
+- **Its name holds the module's own,** because the re-export carries it into the parent. With one
+  fixed name, two public modules in a parent would export it twice. rustc warns of that
+  (`ambiguous_glob_reexports`), and an impl by hand could not name either of them.
+- **It is `pub` and `#[doc(hidden)]`:** an impl by hand and a value built outside name the type in
+  it, while rustdoc shows the alias alone.
+- **`use super::*` gives it the author's names,** private imports included. The
+  [limits in the reference](../../reference/macros/cgp_module.md#known-limitations) follow from it.
+- **The re-export names the module without `self::`.** That prefix would settle the clash with a CGP
+  module called like the inner one. It would also break every CGP module inside a function, which
+  `self::` does not reach.
 
 The traits and the impls take the companion attributes in two forms, `Self::Amount` and
 `Amount<Self>`, because each place reads a module type differently. A trait's `where` clause that
@@ -74,10 +88,10 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
 - **`#[generics]`:** the traits take the parameters with their bounds and defaults, and the impls
   without the defaults, since an impl rejects a default. `ModuleParam` keeps each parameter's kind:
   every module type takes the module's lifetimes, before its own, and the type and const parameters
-  after its abstract types, a const declared with its type. The hidden names and the forms over
+  after its abstract types, a const declared with its type. The inner items and the forms over
   `Self` put the module's lifetimes before a reference's own, and the name checks hold lifetimes
   apart from the names of types.
-- **Private aliases inlined:** a private module alias inlined into a hidden item takes a reference's
+- **Private aliases inlined:** a private module alias inlined into an inner item takes a reference's
   lifetimes for its own lifetimes and the other arguments for its type and const parameters, in
   order, with a const's default where the reference gives none; a const argument given to a type
   parameter reaches rustc as written.
@@ -86,7 +100,7 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
   widens each capturing type's inferred list to every module generic, and every capturing type's
   alias declares `Context`, a type over abstract types imported `in` another context included.
 - **`Self` in a module type:** `collect_type_mentions` records a bare `Self` as a mention of the
-  context, and `RewriteModuleTypes::in_type_body` writes it as `__Context__` in the hidden item and
+  context, and `RewriteModuleTypes::in_type_body` writes it as `__Context__` in the inner item and
   `Context` in the alias; the context parameters take the type's own span, so rustc's `E0091` points
   at the user's type.
 - **`#[async_trait]`:** copied onto both traits and both impls; the copies sit inside the module,
@@ -122,7 +136,7 @@ module trait:
 
 The macro adds no field for a parameter a capturing type leaves unused and leaves the error to
 rustc, as the design decided: a module generic or lifetime left unused fails with `E0392` on the
-hidden item, pointing at the `#[generics]` parameter, and the context left unused fails with `E0091`
+inner item, pointing at the `#[generics]` parameter, and the context left unused fails with `E0091`
 on the alias, pointing at the type's name. The reference names the `PhantomData` fix. The macro adds
 no outlives bound either: a type that borrows an abstract type for a module lifetime fails with
 `E0309` on the impl until the module states the bound, as the reference describes. A private module
@@ -249,7 +263,7 @@ each with its message: a module without an inline body, each unsupported item ki
 visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
 lifetime of its own, implicit arguments that disagree on a field's type through a bare read or one
 named getter or through two sources of one type, a getter or a source that names a method generic,
-duplicate names, and each name collision, the hidden items' `__Context__`, a type's own lifetime or
+duplicate names, and each name collision, the inner items' `__Context__`, a type's own lifetime or
 const named like a `#[generics]` one, and a `#[generics]` parameter named like an import in each
 import form included, with a test that runs the macro on the near miss of each; the passing cases of
 the field check are pinned by `accepts_two_getters_on_one_field` and

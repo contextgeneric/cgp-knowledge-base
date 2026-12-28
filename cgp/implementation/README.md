@@ -457,7 +457,7 @@ enables `missing_docs` depends on it:
   the trait a generated line naming the operation. A function with no doc leaves the method with a
   generated line too.
 - **`#[cgp_module]`** keeps each function's doc on its method and each `pub` type's doc on its
-  associated type, its hidden item, and its alias, gives each trait a generated line naming the
+  associated type, its inner item, and its alias, gives each trait a generated line naming the
   module, and gives a function or a type without a doc a generated line.
 - **`#[cgp_getter]` and `#[cgp_auto_getter]`** keep the trait's and the method's own docs, and add a
   line only where one is missing. `#[cgp_getter]`'s provider trait also carries the key paragraph

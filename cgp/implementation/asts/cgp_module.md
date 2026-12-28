@@ -1,7 +1,7 @@
 # The `cgp_module` AST stack
 
 `#[cgp_module]` parses into an `ItemCgpModule`, whose `preprocess` sorts and checks the module,
-infers its types' parameters, emits their hidden items and aliases, and lowers its functions into a
+infers its types' parameters, emits their items and aliases, and lowers its functions into a
 `PreprocessedItemCgpModule`, whose `to_items` emits the module and its re-export. The
 [entrypoint document](../entrypoints/cgp_module.md) gives the pipeline; this page covers the types
 and the pure functions behind it.
@@ -48,13 +48,18 @@ module. The module's lifetimes reach every type through `ModuleTypeNames::new`, 
 parameters, the module's lifetimes, and its kind: an item, or an alias with its generics and body.
 A parameter is a `ModuleParam`: the context, an abstract type, or a module generic, which keeps
 its declaration without bounds and with its default, so a const is declared with its type.
-`has_params`, `has_hidden_item`, and `module_generics` answer the rewrites' questions.
-[`hidden_type_ident`](../functions/derive/idents.md) gives the hidden name, as `__Amount`.
+`has_params`, `has_inner_item`, and `module_generics` answer the rewrites' questions.
+[`inner_module_ident`](../functions/derive/idents.md) names the inner module, as `transfers_types`,
+and `inner_path` gives the one path that every reference to an inner item takes, as
+`transfers_types::Amount`. The path resolves inside the inner module too, through its
+`use super::*`, so no rewrite has to know which of the two modules it writes for.
 
-In `types.rs`, `hidden_item` emits a struct or an enum with parameters as `__Amount`, marked
-`#[doc(hidden)]` and without `#[bounds]`. It declares the module's lifetimes before the type's own,
-and `__Context__` first among its parameters when its body reaches `Self`; a type without parameters
-stays as written. `context_alias` emits the alias `Amount<Context, T>`, or
+In `types.rs`, `inner_item` emits a struct or an enum with parameters for the inner module, and
+`plain_item` a type without parameters, both without `#[bounds]`. An inner item declares the
+module's lifetimes before the type's own, and `__Context__` first among its parameters when its body
+reaches `Self`. It stands one module deeper than the author wrote it, so `raise_visibility` gives a
+private type or field `pub(super)`, and a path from `super` one more `super`.
+`context_alias` emits the alias `Amount<Context, T>`, or
 `Tag<'a, Context, T, const N: usize>` with module lifetimes, over the projections that
 `UseTypeAttributes::resolved_specs_for(Context)` gives. The alias declares every type and const
 module generic, with its default when the type has no type or const parameters of its own, and
@@ -68,7 +73,7 @@ reads, a bare name or a projection on `Self`, and the `NameForm` that it writes:
 
 | Constructor | Place | Reads | Writes for a type with parameters |
 | --- | --- | --- | --- |
-| `in_type_body` | a hidden item or an alias | `Amount` | `__Amount<Currency, Quantity>`, or an alias's body |
+| `in_type_body` | an inner item or an alias | `Amount` | `transfers_types::Amount<Currency, Quantity>`, or an alias's body |
 | `in_functions` | a function, and a bound on the traits | `Amount` | `Self::Amount`, or `Mismatch<Self>` for a private type |
 | `in_impl_bounds` | a bound that the author writes for the impls | `Amount` | `Amount<Self>` |
 | `in_lowered_impl_bounds` | the predicates of each built impl | `Self::Amount` | `Amount<Self>` |
@@ -81,9 +86,9 @@ These rules go beyond the table:
   generics after the context, as `Mismatch<'a, Self, T, N>`.
 - **Bodies of types:** an alias becomes its body, with its own lifetimes, types, and consts replaced
   by the reference's arguments, inlined once when it is recursive. A bare `Self` becomes
-  `__Context__` in a hidden item and `Context` in an alias.
-- **Bodies of functions:** a struct or an enum in an expression or a pattern takes its hidden name.
-  A nested item keeps its names.
+  `__Context__` in an inner item and `Context` in an alias.
+- **Bodies of functions:** a struct or an enum in an expression or a pattern becomes its inner item,
+  as `transfers_types::Amount { .. }`. A nested item keeps its names.
 
 `module_type_in_impls` gives a `pub` type's value on the impl in the form `Amount<Self>` too.
 
@@ -114,7 +119,7 @@ file each:
   `collect_type_mentions` reads, and
   [mentions_of_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_of_self.rs) its reading of a
   bare `Self` beside the near miss `Self::Amount`.
-- [hidden_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/hidden_items.rs), [context_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/context_aliases.rs), and
+- [inner_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inner_items.rs), [context_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/context_aliases.rs), and
   [generic_aliases_take_their_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/generic_aliases_take_their_arguments.rs): the hidden
   items, the aliases, and a generic alias inlined with its arguments or defaults, its own lifetime
   and const included, and a const argument given to a type parameter passed as written.
@@ -130,7 +135,7 @@ file each:
   every type of a generic module takes the context and every module generic on its alias and on
   every form over `Self`.
 - [self_names_the_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/self_names_the_context.rs): a
-  body's `Self` becomes the hidden item's `__Context__` and the alias's `Context`, also when reached
+  body's `Self` becomes the inner item's `__Context__` and the alias's `Context`, also when reached
   through another type.
 - [lifetime_and_const_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/lifetime_and_const_generics.rs): the module's
   lifetimes lead every declaration and reference, a const keeps its type, and a lifetime alone makes

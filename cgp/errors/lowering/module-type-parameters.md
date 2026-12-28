@@ -10,7 +10,7 @@ with `E0308`, and one that names the type without its context with `E0284`.
 
 ## What triggers it
 
-This class is a *lowering* failure. `#[cgp_module]` emits each capturing module type as a hidden
+This class is a *lowering* failure. `#[cgp_module]` emits each capturing module type as an
 item and an alias whose parameters the macro chooses: the context, the abstract types the type
 reaches, and every `#[generics]` parameter, lifetimes first, as
 [Module types](../../reference/macros/cgp_module.md#module-types) describes. An
@@ -31,14 +31,16 @@ pub mod tags {
     use super::HasCurrencyType;
 
     pub struct Tag {
-        pub currency: Currency, // the hidden `__Tag<Currency, T>` never uses `T`
+        pub currency: Currency, // the generated `Tag<Currency, T>` never uses `T`
     }
 }
 ```
 
-The hidden item fails with `E0392` on `T`, and a module lifetime the type does not borrow for fails
-the same way on `'a`. A type that names neither an abstract type nor `Self` leaves the alias's
-`Context` unused, and the alias fails with `E0091`.
+The macro writes the struct over its abstract types and the module's generics into a hidden
+[inner module](../../reference/macros/cgp_module.md#module-types), as
+`tags_types::Tag<Currency, T>`. This inner item fails with `E0392` on `T`, and a module lifetime the
+type does not borrow for fails the same way on `'a`. A type that names neither an abstract type nor
+`Self` leaves the alias's `Context` unused, and the alias fails with `E0091`.
 
 **A borrowed abstract type without its outlives bound.** A type that holds `&'a Currency` in a
 module with `#[generics('a)]` needs `<Self as HasCurrencyType>::Currency: 'a` on the generated impl,
@@ -59,7 +61,7 @@ pub mod views {
 
 The macro adds no such bound, so the impl fails with `E0309`.
 
-**A private type that names `Self` in a signature without `Self: Sized`.** The hidden item takes
+**A private type that names `Self` in a signature without `Self: Sized`.** The inner item takes
 the context as a type parameter, which Rust requires to be sized, while a trait's method does not
 assume `Self: Sized`. A private function's signature names a private type through its alias over
 `Self`, in the module's private trait, so the signature fails with `E0277`:
@@ -70,7 +72,7 @@ pub mod holders {
     use core::marker::PhantomData;
 
     struct Holder {
-        context: PhantomData<Self>, // the hidden `__Holder<__Context__>` needs a sized context
+        context: PhantomData<Self>, // the generated `Holder<__Context__>` needs a sized context
     }
 
     fn take(holder: Holder) -> u8 { // needs `where Self: Sized`
@@ -119,14 +121,15 @@ pub fn is_blank_shape(&self, shape: Shape) -> bool {
 }
 ```
 
-The field has the hidden type `__Label<…>`, and `is_blank` takes `<Self as HasShapeTypes>::Label`.
-Without the pin of an open import, the compiler does not take the two as one type, so the call fails
-with `E0308`. A plain import of `Label` leaves it just as opaque: a function that takes a `Label`
-and puts it into a `Shape` fails the same way, with the two types the other way round.
+The field has the type `shape_types::shape_types_types::Label<…>`, and `is_blank` takes
+`<Self as HasShapeTypes>::Label`. Without the pin of an open import, the compiler does not take the
+two as one type, so the call fails with `E0308`. A plain import of `Label` leaves it just as opaque:
+a function that takes a `Label` and puts it into a `Shape` fails the same way, with the two types
+the other way round.
 
-**A module type without its context.** The alias `Amount<Context>` stands for
-`__Amount<<Context as HasQuantityType>::Quantity>`, and many contexts can have one `Quantity`. The
-compiler therefore cannot infer `Context` from the hidden type, also where the signature names it,
+**A module type without its context.** The alias `Amount<Context>` stands for the inner item
+`Amount<<Context as HasQuantityType>::Quantity>`, and many contexts can have one `Quantity`. The
+compiler therefore cannot infer `Context` from the inner item, also where the signature names it,
 and a bare name in an expression or a pattern fails with `E0284`:
 
 ```rust
@@ -169,8 +172,8 @@ reports the mismatch as its primary error, without a note chain through CGP's tr
   attribute, where no `where` clause can go.
 - **Unsized context:** [`E0277`](../error_codes/e0277.md) "the size for values of type `Self`
   cannot be known at compilation time", with the caret on the `#[cgp_module]` attribute and a note
-  "required by an implicit `Sized` bound in `__Holder`" on the type's name. One `help:` adds
-  `where Self: Sized` to the function, and another relaxes the type's parameter as
+  "required by an implicit `Sized` bound in `holders_types::Holder`" on the type's name. One `help:`
+  adds `where Self: Sized` to the function, and another relaxes the type's parameter as
   `struct Holder: ?Sized`, which is not valid Rust for a struct.
 - **Open import:** [`E0107`](../error_codes/e0107.md) on the opened name. A type without abstract
   types gives "struct takes 0 generic arguments but 1 generic argument was supplied". A lifetime
@@ -186,9 +189,10 @@ reports the mismatch as its primary error, without a note chain through CGP's tr
   `CurrencyTypeProvider<u32>`".
 - **Type that is not open:** [`E0308`](../error_codes/e0308.md) "mismatched types", with the caret
   on the value and a note that sets the associated type
-  `<__Context__ as shape_types::HasShapeTypes>::Label` against the hidden
-  `__Label<<__Context__ as HasNameType>::Name>`. A `help:` proposes to constrain the associated type
-  to the hidden one. In a `#[cgp_impl]`, that is an edit after the attribute, where no bound can go.
+  `<__Context__ as shape_types::HasShapeTypes>::Label` against the enum
+  `shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>`. A `help:` proposes to
+  constrain the associated type to the enum. In a `#[cgp_impl]`, that is an edit after the
+  attribute, where no bound can go.
 - **Missing context:** [`E0284`](../error_codes/e0284.md) "type annotations needed", with the caret
   on the bare name and the label "cannot infer type for type parameter `Context` declared on the
   type alias `Amount`". A note adds "cannot satisfy `<_ as HasQuantityType>::Quantity == u64`".
@@ -204,8 +208,8 @@ The root cause is **present in the primary error** of each shape, though the mes
 parameters and types the user did not write: the alias's `Context` and `T`, and the impl's
 `__Context__`. The carets lead back to the user's tokens. The unused parameter's caret sits on the
 `#[generics]` parameter or on the type's name, and the outlives bound's label sits on the module's
-`'a`, with stable's note on the borrowing field. The unsized context's note names the type and its
-hidden item, and its first `help:` writes the fix on the function. An open import's caret sits on
+`'a`, with stable's note on the borrowing field. The unsized context's note names the inner
+item, and its first `help:` writes the fix on the function. An open import's caret sits on
 the opened name, and for an omitted default the note's parameter list names the trait argument the
 import left out. For a type that is not open, both sides of the note stand for one module type, and
 the missing import is named nowhere. For a missing context, the caret is at the place of the fix,
@@ -218,8 +222,8 @@ an omitted default are a consequence of the misplaced argument, not a second mis
 is not open, with a `help` that opens it, and `[CGP-E074]` the type that lacks its context, with a
 `help` that writes it. Inside the call of another macro, a note says why the macros of CGP did not
 write the context. A type that is not open beside a fixed abstract type keeps rustc's error, which
-proposes a constraint on the hidden item. Under `#[use_type(HasNameType.{Name = String})]`, that
-item reads `__Label<String>` and names no context, and a value of another context reads the same.
+proposes a constraint on the inner item. Under `#[use_type(HasNameType.{Name = String})]`, that
+item reads `Label<String>` and names no context, and a value of another context reads the same.
 
 The other shapes pass through without a `[CGP-Exxx]` code. The tool drops rustc's `where` suggestion
 from the `E0309`, which names a place the user cannot write, and keeps both of the unsized context's
@@ -250,7 +254,7 @@ Match the type's body, or the import, to the parameters the macro generates:
   takes each name once, so rename a second type of one name, as
   `Tags.{open Tagged<u8>, open Tagged<u32> as Tagged2}`. For a type of another parameter than the
   context, add an `in`, as `HasShapeTypes.{open Label} in Item`. Ignore rustc's constraint on the
-  hidden type.
+  inner item.
 - **Missing context:** write the context after the type's name, as `Amount::<App> { .. }` and
   `Balance::<App>::Held(..)`. In the call of another macro, inside a body that `#[use_type]` or
   `#[cgp_module]` rewrites, the context is `Self`, as `Slot::<Self>::Inside`. Naming the type
@@ -299,8 +303,8 @@ Match the type's body, or the import, to the parameters the macro generates:
   a call that takes `Tagged<u8>` and `Tagged<u32>` in one value, neither of them open; the snapshots
   pin one `E0308` on both (`[CGP-E073]`, `acceptable`).
 - [`lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs):
-  a plain import of a type that goes into an open struct; the snapshots pin `E0308` with the hidden
-  type as the expected one (`[CGP-E073]`, `acceptable`).
+  a plain import of a type that goes into an open struct; the snapshots pin `E0308` with the inner
+  item as the expected type (`[CGP-E073]`, `acceptable`).
 - [`lowering/module-type-parameters/cgp_module_type_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_without_context.rs):
   plain code that names a struct and an enum of a module without a context, in expressions and in a
   pattern; the snapshots pin an `E0284` for each (`[CGP-E074]`, `acceptable`).
