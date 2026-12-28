@@ -360,6 +360,11 @@ therefore fails with `E0106` (missing lifetime specifier), whose help names the 
 Writing the lifetime out as `Cow<'_, str>` compiles, and `cargo cgp check`'s help suggests it. The
 same type in an argument, as `prefix: Cow<str>`, keeps its elided lifetime and compiles.
 
+**An async method cannot return a borrow of an own associated type.** An `async fn` with the return
+type `&Self::Out` fails with `E0309` on the generated walk, although the trait alone compiles, as
+[under `#[derive_dispatch]`](../attributes/derive_dispatch.md#known-issues). Return an owned value,
+or a concrete type such as `&str`.
+
 **A borrowing enum dispatches by a quantified borrow only as `'static`.** Under `&self` or
 `&mut self` with an elided or a method lifetime, the blanket impl's `for<'__a__>` bound over
 `ExtractorRef<'__a__>` holds only for an enum that outlives every lifetime. An enum with a lifetime

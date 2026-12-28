@@ -487,6 +487,15 @@ future to be `Send` then fails with rustc's "not general enough" error on the wa
 rust-lang issue 100013. Each payload's own future is `Send`. Every other async method, over an
 owned or a borrowed value, gives a `Send` future when each variant's future is.
 
+**An async method cannot return a borrow of an abstract type.** Severity: medium. Confidence:
+confirmed. An `async fn` that returns `&Text` for an imported `Text`, or `&Self::Out` for an own
+type, fails with `E0309`, "the parameter type `__Text__` may not live long enough", on the generated
+walk. The plain component compiles, with `type Out: 'static;` for the own type. The walk returns
+`impl Future<Output = &'__a__ __Text__>`, from which Rust does not infer that `__Text__` outlives
+`'__a__`, as it does from a synchronous method's `&'__a__ __Text__`. A concrete `&str` works, and so
+does an owned `Text`. A fix would start from a bound `__Text__: '__a__` on the walk, which the
+`UseDispatch` impl then has to prove for every `'__a__`.
+
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, an enum whose variant holds the enum through `Box` dispatches when the boxed payload's
 provider is written for the concrete context. A provider generic over the context, which names the
