@@ -15,7 +15,8 @@ table instead of through the provider trait, and it leaves out two of the macro'
 
 The module declares the items a reader meets first in any component: the marker, the consumer trait,
 the provider trait with its `IsProviderFor` supertrait, and the two blanket impls that connect them.
-The provider blanket impl matches the macro's. The consumer blanket impl does not:
+The provider blanket impl matches the macro's, whose call also names its trait. The consumer blanket
+impl does not:
 
 ```rust
 impl<Context> CanGreet for Context

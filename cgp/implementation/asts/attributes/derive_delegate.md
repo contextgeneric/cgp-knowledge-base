@@ -34,7 +34,7 @@ parameters, `__Components__` (the table type) and `__Delegate__` (the resolved d
 two `where` bounds: the table lookup that resolves the key to a delegate, and the delegate's own
 provider-trait bound. Each trait method is forwarded through the shared
 [delegated-impl helpers](../../functions/derive/delegated_impls.md), so the dispatcher's bodies read
-as `<__Delegate__>::method(context, …)`:
+as `<__Delegate__ as AreaCalculator<__Context__>>::method(context, …)`:
 
 ```rust
 impl<__Context__, __Components__, __Delegate__> AreaCalculator<__Context__>

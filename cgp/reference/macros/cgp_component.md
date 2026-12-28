@@ -344,7 +344,7 @@ where
     Context: AreaCalculator<Context>,
 {
     fn area(&self) -> f64 {
-        Context::area(self)
+        <Context as AreaCalculator<Context>>::area(self)
     }
 }
 ```
@@ -362,7 +362,7 @@ where
     Provider::Delegate: AreaCalculator<Context>,
 {
     fn area(context: &Context) -> f64 {
-        Provider::Delegate::area(context)
+        <Provider::Delegate as AreaCalculator<Context>>::area(context)
     }
 }
 ```
@@ -432,6 +432,10 @@ A few details of the expansion are easy to get wrong:
   legibility.
 - **The provider trait's receiver is renamed to `__context__`**, whatever the `context` key names
   the context parameter.
+- **Each forwarding call names the trait that it calls**, so a method may share its name with a
+  method of another trait, such as `into`, `from`, or a method of a supertrait. The call also passes
+  the method's own type and const parameters on, so `fn size<T>(&self) -> usize` needs no argument
+  that mentions `T`.
 - **A component's own generic parameters follow the context parameter** in the provider trait,
   except lifetimes, which Rust requires to lead: `HasReference<'a, T>` yields
   `ReferenceGetter<'a, __Context__, T>`.

@@ -77,9 +77,9 @@ impl lets any provider that delegates the component (via
 [`DelegateComponent`](../../reference/traits/delegate_component.md)) inherit the provider trait from
 its delegate. Both forward each method body to the chosen type through the shared
 [delegated-impl helpers](../functions/derive/delegated_impls.md), which is why their bodies all read
-as `<delegate>::method(context, …)`. The `UseContext` and `RedirectLookup` provider impls are two
-more forwarding shells over the same helpers, one routing back through the context's own consumer
-impl, the other along a namespace lookup path.
+as `<delegate as Trait>::method(context, …)`. The `UseContext` and `RedirectLookup` provider impls
+are two more forwarding shells over the same helpers, one routing back through the context's own
+consumer impl, the other along a namespace lookup path.
 
 ## Behavior and corner cases
 

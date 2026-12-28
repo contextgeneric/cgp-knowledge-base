@@ -3,16 +3,17 @@
 The delegated-impl functions turn a trait's items into the body of an impl that forwards every
 method, associated type, and constant to a chosen delegate type. They are the shared machinery
 behind the forwarding impls that `#[cgp_component]` and `#[derive_delegate]` emit. `ForwardingImpl`
-describes one such impl, and `into_item_impl` renders it, so the forwarding shape is written once. A
-sibling helper, `signature_to_qualified_call_impl_item_fn`, builds the qualified calls of the impls
-that `#[derive_dyn]` emits, whose arguments differ from the method's own.
+describes one such impl, and `into_item_impl` renders it, so the forwarding shape is written once.
+`signature_to_qualified_call_impl_item_fn` builds each call, also in the impls that `#[derive_dyn]`
+emits, whose arguments differ from the method's own.
 
-Each caller supplies the delegate type, and each generated item calls the delegate's version of the
-trait item. A method `fn area(context: &Context) -> f64` gets the body `<delegate>::area(context)`,
-with `.await` appended when the signature is `async`. An associated type becomes
-`type Output = <delegate as Trait>::Output;`, and an associated const becomes
-`const N: usize = <delegate as Trait>::N;`. The callers differ only in which type fills `<delegate>`
-and which trait qualifies the projections.
+Each caller supplies the delegate type and the trait, and each generated item names the delegate's
+version of the trait item. A method `fn area(context: &Context) -> f64` gets the body
+`<delegate as Trait>::area(context)`, with `.await` appended when the signature is `async`, and a
+method `fn size<T, const N: usize>(&self)` gets `<delegate as Trait>::size::<T, N>(self)`. An
+associated type becomes `type Output = <delegate as Trait>::Output;`, and an associated const
+becomes `const N: usize = <delegate as Trait>::N;`. The callers differ only in the delegate and the
+trait.
 
 ## `ForwardingImpl`
 
@@ -42,13 +43,13 @@ for each associated type.
 ## `trait_items_to_delegated_impl_items`
 
 `trait_items_to_delegated_impl_items` maps a slice of `syn::TraitItem` to the `Vec<syn::ImplItem>`
-that forwards each one, taking the trait items, the `delegate_type`, and the `call_trait` that
-qualifies associated-type and const projections. It applies `trait_item_to_delegated_impl_items` to
-each item, which handles three kinds:
+that forwards each one, taking the trait items, the `delegate_type`, and the `call_trait` that every
+call and projection names. It applies `trait_item_to_delegated_impl_items` to each item, which
+handles three kinds:
 
 - A **function** is forwarded by `signature_to_delegated_impl_item_fn`, which keeps the signature,
-  drops the method's attributes, and builds the call from each parameter's name (`self` for the
-  receiver).
+  drops the method's attributes, and passes each parameter's name (`self` for the receiver) to
+  `signature_to_qualified_call_impl_item_fn`.
 - An **associated type** becomes
   `type Name<generics> = <delegate as call_trait>::Name<generics>;`, built by
   `trait_to_impl_item_type`, which keeps the item's attributes.
@@ -62,32 +63,31 @@ error that prints the item's debug form, so the macro fails rather than dropping
 ## `signature_to_qualified_call_impl_item_fn`
 
 `signature_to_qualified_call_impl_item_fn(signature, callee, trait_path, args)` builds an impl
-method with the given signature whose body is `<callee as trait_path>::name(args)`, with `.await`
-appended for an `async` signature. It differs from `signature_to_delegated_impl_item_fn` in two
-ways, each of which `#[derive_dyn]` needs:
+method with the given signature whose body is `<callee as trait_path>::name::<T, N>(args)`, with
+`.await` appended for an `async` signature:
 
-- **The caller supplies the arguments.** The `AsDyn` impl drops the `&self` receiver from the
-  forwarded call, and the `UseDyn` impl puts the dereferenced field before the context, so neither
-  forwards the method's own parameters one for one.
-- **The call is qualified by the trait.** `<__Provider__ as Notifier<__Context__>>::notify` names one
-  trait, while a path call such as `__Provider__::notify` fails as ambiguous (`E0034`) wherever two
-  traits with a method of that name apply to the type.
+- **The caller supplies the arguments.** `signature_to_delegated_impl_item_fn` passes the method's
+  own parameters one for one. The `AsDyn` impl drops the `&self` receiver from the forwarded call,
+  and the `UseDyn` impl puts the dereferenced field before the context.
+- **The call names the trait.** `<__Provider__ as Notifier<__Context__>>::notify` names one trait,
+  while a path call such as `__Provider__::notify` fails as ambiguous (`E0034`) wherever two traits
+  with a method of that name apply to the type. The prelude alone has such methods for every type,
+  as `into` and `from`, and a supertrait or an extension trait in scope can add others.
+- **The call passes the method's own type and const parameters,** which rustc cannot infer when no
+  argument mentions them. It leaves the lifetimes out, since rustc infers them, and refuses an
+  argument for one that the call binds late.
 
-The helper strips `mut` from each named parameter through `strip_parameter_mutability`.
-`signature_to_delegated_impl_item_fn` calls the same helper, and so does `to_dyn_trait` on each
-declaration of the dyn-compatible trait, since a declaration without a body may not bind a `mut`
-parameter. A `&mut self` receiver keeps its `mut`, which belongs to its type, while a `mut self`
-receiver loses it. The `#[derive_dyn]` builders that call
-`signature_to_qualified_call_impl_item_fn` name each argument through `arg_to_ident`, the same
-reader the other helpers use.
+The helper strips `mut` from each named parameter through `strip_parameter_mutability`. So does
+`to_dyn_trait` on each declaration of the dyn-compatible trait, since a declaration without a body
+may not bind a `mut` parameter. A `&mut self` receiver keeps its `mut`, which belongs to its type,
+while a `mut self` receiver loses it. Every caller names each argument through `arg_to_expr`, which
+reads the name with `arg_to_ident`.
 
 ## Behavior and corner cases
 
-The projections are qualified through the supplied trait path rather than the impl's own trait,
-which matters when the two differ. When the consumer blanket impl forwards to the provider trait, an
-associated type is projected as `<… as ProviderTrait>::Output`, because the value lives on the
-provider side. Method forwarding needs no qualification: it calls `<delegate>::method(args)` and
-relies on the impl's `where` clause to bring the delegate's trait into scope.
+Each item names the supplied trait path rather than the impl's own trait, which matters when the two
+differ. When the consumer blanket impl forwards to the provider trait, an associated type is
+projected as `<… as ProviderTrait>::Output`, because the value lives on the provider side.
 
 ## Rejected parameters
 
@@ -141,7 +141,7 @@ expansion snapshots, which pin the forwarding bodies.
     `trait_item_to_delegated_impl_items`.
   - `forwarding_impl.rs` holds `ForwardingImpl`.
   - `signature.rs` holds the method-forwarding builder `signature_to_delegated_impl_item_fn` and
-    the parameter reader `arg_to_ident`.
+    the parameter readers `arg_to_ident` and `arg_to_expr`.
   - `qualified_call.rs` holds `signature_to_qualified_call_impl_item_fn` and
     `strip_parameter_mutability`.
   - `item_type.rs` holds `trait_to_impl_item_type`.
