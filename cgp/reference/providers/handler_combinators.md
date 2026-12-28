@@ -162,7 +162,7 @@ A lift that takes two steps chains the combinators. A plain `Computer` becomes a
 
 A promotion bundle is a delegation table, defined with
 [`delegate_components!`](../macros/delegate_components.md), that wires every other member of the
-family to the right one-step combinator for a given base. It lets an author implement one trait and
+family to the steps that lead there from a given base. It lets an author implement one trait and
 have the bundle answer the rest. [`#[cgp_computer]`](../macros/cgp_computer.md) and
 [`#[cgp_producer]`](../macros/cgp_producer.md) wire their generated providers into one.
 
@@ -174,66 +174,40 @@ delegate_components! {
     new PromoteComputer<Provider> {
         ComputerRefComponent: PromoteRef<Provider>,
         TryComputerComponent: Promote<Provider>,
-        TryComputerRefComponent: PromoteRef<Provider>,
+        TryComputerRefComponent: PromoteRef<Promote<Provider>>,
         AsyncComputerComponent: PromoteAsync<Provider>,
-        AsyncComputerRefComponent: PromoteRef<Provider>,
-        HandlerComponent: PromoteAsync<Provider>,
-        HandlerRefComponent: PromoteRef<Provider>,
+        AsyncComputerRefComponent: PromoteRef<PromoteAsync<Provider>>,
+        HandlerComponent: PromoteAsync<Promote<Provider>>,
+        HandlerRefComponent: PromoteRef<PromoteAsync<Promote<Provider>>>,
     }
 }
 ```
 
-Several entries take their one step from a sibling rather than from the base.
-`HandlerComponent: PromoteAsync<Provider>` needs `Provider: TryComputer`, and each
-`PromoteRef<Provider>` entry other than `ComputerRefComponent` needs `Provider` to answer the
-matching owned-input member over a borrowed input. So a bundle expects its parameter to be a
-provider wired to that same bundle, which is what the macros do by passing `Self`: the generated
-provider delegates `TryComputerComponent` to `Promote<Self>`, and `PromoteAsync<Self>` then finds
-that `TryComputer`.
+Each entry names all of its steps, from the base on. So a bundle needs only the one member that its
+base implements, whether a context wires `PromoteComputer<P>` or the provider wires itself to
+`PromoteComputer<Self>`, as the macros do. If the base also has a `TryComputer` impl of its own, no
+entry uses it. To derive a member from that impl, name the step, as
+`HandlerComponent: PromoteAsync<P>`.
 
-The other bundles follow the same pattern from other bases:
+The other bundles start from other bases:
 
 - **`PromoteTryComputer<Provider>`** starts from a `Computer` whose `Output` is a `Result`, the base
-  `#[cgp_computer]` generates for a function returning `Result`. It routes `TryComputerComponent` to
-  `TryPromote<Provider>` and the rest to `PromoteComputer<Provider>`.
-- **`PromoteProducer<Provider>`** starts from a `Producer`. It routes `ComputerComponent` to
-  `Promote<Provider>`, which ignores the input, and the rest to `PromoteComputer<Provider>`.
-- **`PromoteAsyncComputer<Provider>`** starts from an `AsyncComputer`. It routes `HandlerComponent`
-  to `Promote<Provider>` and `AsyncComputerRefComponent` and `HandlerRefComponent` to
-  `PromoteRef<Provider>`.
-- **`PromoteHandler<Provider>`** starts from an `AsyncComputer` whose `Output` is a `Result`. It
-  routes `HandlerComponent` to `TryPromote<Provider>` and `AsyncComputerRefComponent` and
-  `HandlerRefComponent` to `PromoteAsyncComputer<Provider>`.
+  `#[cgp_computer]` generates for a function returning `Result`. The fallible members take their
+  step through `TryPromote<Provider>`, so an `Err` is their failure. The infallible ones are those
+  of `PromoteComputer<Provider>`, with the `Result` as their output.
+- **`PromoteProducer<Provider>`** starts from a `Producer`. `Promote<Provider>`, which ignores the
+  input, is its `Computer`, and the rest are those of `PromoteComputer<Promote<Provider>>`.
+- **`PromoteAsyncComputer<Provider>`** starts from an `AsyncComputer`, and makes a `Handler` with
+  `Promote<Provider>`.
+- **`PromoteHandler<Provider>`** starts from an `AsyncComputer` whose `Output` is a `Result`, and
+  makes a `Handler` with `TryPromote<Provider>`.
 
 The async bundles fill in only the async members, because the synchronous ones cannot be derived
 from an async base.
 
-Which entries serve a hand-written base, one not wired to the bundle, follows from how many steps
-each entry takes from the base. An entry whose combinator takes its one step from the base works for
-any provider; an entry that takes its step from a sibling component needs the base wired to the same
-bundle, as the macros wire theirs:
-
-- **`PromoteComputer<P>`:** `TryComputerComponent` (`Promote`) and `AsyncComputerComponent`
-  (`PromoteAsync`) work for any `Computer`; `HandlerComponent` (`PromoteAsync<P>`, which needs a
-  `TryComputer`) does not, and fails with
-  ``error[E0277]: the trait bound `Double: DelegateComponent<TryComputerComponent>` is not satisfied``.
-  The hand-written form is `PromoteAsync<Promote<P>>`.
-- **`PromoteTryComputer<P>`:** `TryComputerComponent` (`TryPromote`) and `AsyncComputerComponent`
-  (`PromoteAsync`, through `PromoteComputer<P>`, keeping the `Result` as its output) work for any
-  `Computer` returning `Result`; `HandlerComponent`, through `PromoteComputer<P>`, does not. The
-  hand-written form is `PromoteAsync<TryPromote<P>>`.
-- **`PromoteProducer<P>`:** `ComputerComponent` (`Promote`) works for any `Producer`; every other
-  entry, through `PromoteComputer<P>`, needs `P` wired to the bundle.
-- **`PromoteAsyncComputer<P>`** and **`PromoteHandler<P>`:** `HandlerComponent` (`Promote` and
-  `TryPromote`) works for any `AsyncComputer`, or any returning `Result` respectively.
-
-The `…Ref` entries follow the same rule, with a borrowed input. `ComputerRefComponent` in
-`PromoteComputer<P>` and `PromoteTryComputer<P>`, and `AsyncComputerRefComponent` in
-`PromoteAsyncComputer<P>` and `PromoteHandler<P>`, take one step from the base, so a hand-written
-base whose input is `&'a Input` at every lifetime answers them. Every other `…Ref` entry steps from
-a sibling, so even such a base fails there: wiring `HandlerRefComponent` to
-`PromoteAsyncComputer<P>` or `PromoteHandler<P>` fails with `E0277`, because `P` does not implement
-`DelegateComponent<HandlerComponent>`. A base over an owned `u64` answers no `…Ref` entry at all.
+A `…Ref` entry passes the borrow on as the input, so it needs a base that takes `&'a Input` at every
+lifetime. A base over an owned `u64` answers no `…Ref` entry. The exception is `PromoteProducer`,
+whose computer takes any input.
 
 ## Dispatching on the input type
 

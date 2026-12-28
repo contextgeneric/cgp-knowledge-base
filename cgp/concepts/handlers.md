@@ -98,14 +98,14 @@ Each inclusion is a one-step combinator provider:
 A lift of two steps chains them, as `PromoteAsync<Promote<P>>` makes a `Handler` from a `Computer`.
 
 The promotion bundles, such as `PromoteComputer<P>`, `PromoteTryComputer<P>`, and
-`PromoteProducer<P>`, are delegation tables that route every other handler component to the right
-one-step combinator, so one provider answers the whole family. A bundle expects `P` to be wired to
-that same bundle, because some entries reach the base through a sibling component.
+`PromoteProducer<P>`, are delegation tables that route every other handler component through the
+steps that lead there from `P`, so one provider answers the whole family. `P` needs to implement
+only the member that the bundle starts from.
 [`#[cgp_computer]`](../reference/macros/cgp_computer.md) and
-[`#[cgp_producer]`](../reference/macros/cgp_producer.md) do exactly this: they turn a plain function
-into a provider for the narrowest fitting member and wire that provider to the bundle with `Self`.
-The full catalogue, with `ReturnInput`, `ComposeHandlers`, and `PipeHandlers`, is in
-[handler combinators](../reference/providers/handler_combinators.md).
+[`#[cgp_producer]`](../reference/macros/cgp_producer.md) turn a plain function into a provider for
+the narrowest fitting member and wire that provider to the bundle with `Self`. The full catalogue,
+with `ReturnInput`, `ComposeHandlers`, and `PipeHandlers`, is in [handler
+combinators](../reference/providers/handler_combinators.md).
 
 ## Related constructs
 

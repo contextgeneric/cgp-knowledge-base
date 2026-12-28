@@ -153,12 +153,10 @@ A `Computer` whose `Output` is a `Result` over the context's error type is how
 `PromoteTryComputer` bundle routes `TryComputerComponent` to `TryPromote`, which reads that `Result`
 as the failure path, while `compute` returns the whole `Result`.
 
-The promotion bundles such as `PromoteComputer<P>` expect `P` to be wired to the same bundle, as
-[`#[cgp_computer]`](../macros/cgp_computer.md) wires its provider to `PromoteComputer<Self>`. Some
-bundle entries take one step from a sibling rather than from the base: the `Handler` entry is
-`PromoteAsync<P>`, which needs `P` to be a `TryComputer`. So wiring a context's `HandlerComponent`
-to `PromoteComputer<Double>`, for a `Double` that implements only `Computer`, fails, while
-`PromoteAsync<Promote<Double>>` spells both steps and works.
+A context can also wire a member to a [promotion
+bundle](../providers/handler_combinators.md#promotion-bundles) over a provider that implements
+`Computer` alone. `HandlerComponent: PromoteComputer<Double>` serves `Handler`, and
+`PromoteAsync<Promote<Double>>` spells the two steps that the bundle takes there.
 
 ## Examples
 

@@ -125,8 +125,8 @@ The `delegate_components!` block maps all eight handler components to
 [`PromoteProducer<Self>`](../providers/handler_combinators.md), an aggregate provider built for a
 producer base. Inside that bundle, `ComputerComponent` goes to `Promote<Self>`, which discards the
 computer's input and calls `produce`, and the remaining components are forwarded to
-`PromoteComputer<Self>`, which derives them from that computer. So every handler shape returns the
-produced value, whatever input it is given.
+`PromoteComputer<Promote<Self>>`, which derives them from that computer. So every handler shape
+returns the produced value, whatever input it is given.
 
 The expansion has one form. Unlike `#[cgp_computer]`, the macro does not look for a `Result` return,
 so there is one base trait and one bundle for every `#[cgp_producer]` function. A `Result` output is

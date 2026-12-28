@@ -99,10 +99,11 @@ than from hand-written code. Each promotion takes one step:
   passing a borrow through. The borrow direction needs a `Handler` written for `&'a Input` at every
   lifetime, and it is the `HandlerRefComponent` entry every promotion bundle ends in.
 
-A plain `Computer` takes two steps, as `PromoteAsync<Promote<P>>`. The promotion bundles and
-[`#[cgp_computer]`](../macros/cgp_computer.md) chain these steps for the author; a provider that
-`#[cgp_computer]` or [`#[cgp_producer]`](../macros/cgp_producer.md) generates is wired to its own
-bundle, so a context wires `HandlerComponent` to it directly.
+A plain `Computer` takes two steps, as `PromoteAsync<Promote<P>>`. The [promotion
+bundles](../providers/handler_combinators.md#promotion-bundles) chain these steps for the author,
+as `HandlerComponent: PromoteComputer<P>`. A provider that `#[cgp_computer]` or
+[`#[cgp_producer]`](../macros/cgp_producer.md) generates is wired to its own bundle, so a context
+wires `HandlerComponent` to it directly.
 
 ## Dispatching an enum input
 
@@ -261,15 +262,6 @@ These constructs are the ones `Handler` works with:
   [dispatching-per-type](../../guides/dispatching-per-type.md) guide.
 
 ## Known issues
-
-**A promotion bundle wired on a context expects its provider to be wired to the same bundle.** The
-`HandlerComponent` entry of `PromoteComputer<P>` is `PromoteAsync<P>`, which needs `P` to be a
-`TryComputer`. Wiring a context's `HandlerComponent` to `PromoteComputer<Double>`, for a
-hand-written `Double` that implements only `Computer`, fails at the check with
-``error[E0277]: the trait bound `Double: DelegateComponent<TryComputerComponent>` is not satisfied``
-and the note ``required for `Double` to implement `TryComputer<App, (), u64>` ``. The hand-written
-form is `PromoteAsync<Promote<Double>>`; a `#[cgp_computer]` provider needs neither, since it is
-wired to `PromoteComputer<Self>`.
 
 A concrete context calling `App::handle(…)` by bare name is ambiguous (`E0034`) when both
 `CanHandle` and the `Handler` provider trait are imported, for the reason given in

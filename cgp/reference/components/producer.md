@@ -62,18 +62,15 @@ impl<Context, Code> Producer<Context, Code> for MagicNumber {
 Promotion lifts a producer into the input-taking members. `Promote<P>` makes a
 [`Computer`](computer.md) from a producer: it accepts an input of any type, ignores it, and returns
 `P::produce(context, code)`. The `PromoteProducer<P>` bundle wires `ComputerComponent` to
-`Promote<P>` and every other handler component to `PromoteComputer<P>`, which derives them from that
-computer. Because the promoted computer accepts any input type, including a borrow, the `…Ref`
-members work too.
+`Promote<P>` and every other handler component to `PromoteComputer<Promote<P>>`, which derives them
+from that computer. Because the promoted computer accepts any input type, including a borrow, the
+`…Ref` members work too.
 
-Like the other bundles, `PromoteProducer<P>` expects `P` to be wired to the bundle itself, as
-[`#[cgp_producer]`](../macros/cgp_producer.md) wires its provider to `PromoteProducer<Self>`. Its
-`ComputerComponent` entry works for any producer, but its fallible and async entries reach `P`
-through the other components and fail if `P` answers only `Producer`. A hand-written producer can
-be wired the same way, as
-`delegate_components! { MagicNumber { [ComputerComponent, TryComputerComponent]: PromoteProducer<Self> } }`,
-after which a context wires `TryComputerComponent: MagicNumber` directly. The promotions are
-documented in [handler combinators](../providers/handler_combinators.md).
+The bundle serves any producer, so a context can wire `TryComputerComponent` to
+`PromoteProducer<MagicNumber>`. A producer can also be wired to the bundle itself, as
+[`#[cgp_producer]`](../macros/cgp_producer.md) wires its provider to `PromoteProducer<Self>`, after
+which a context wires `TryComputerComponent: MagicNumber` directly. The promotions are documented in
+[handler combinators](../providers/handler_combinators.md).
 
 Because a `#[cgp_producer]` provider is wired to its own bundle, a context wires any member of the
 family to it directly, and each member returns the produced value whatever input it is given:
@@ -156,16 +153,6 @@ These constructs are the ones `Producer` works with:
 - [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
   `Code`, replacing the legacy [`UseDelegate`](../providers/use_delegate.md) table described in
   [dispatching](../../concepts/dispatching.md).
-
-## Known issues
-
-**`PromoteProducer<P>` answers the fallible and async members only when `P` is wired to it.** A
-context wiring `TryComputerComponent` to `PromoteProducer<MagicNumber>`, for a hand-written
-`MagicNumber` that implements only `Producer`, fails at the check with
-``error[E0277]: the trait bound `MagicNumber: DelegateComponent<ComputerComponent>` is not satisfied``
-and the note ``required for `MagicNumber` to implement `Computer<App, (), ()>` ``, because the
-bundle's `TryComputerComponent` entry is `Promote<MagicNumber>`, which looks for a `Computer` through
-`MagicNumber`'s own wiring. Wire the producer to the bundle, or write it with `#[cgp_producer]`.
 
 ## Source
 
