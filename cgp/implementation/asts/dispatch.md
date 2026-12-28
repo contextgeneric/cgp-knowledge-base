@@ -25,8 +25,8 @@ one part each:
 - **`receiver_records.rs`:** `receiver_records` and `receiver_record`, the records of a plain trait.
 - **`find_type.rs`:** `find_dispatched_type`, `DispatchedTypeUse`, `self_projection`, and
   `SelfProjection`.
-- **`substitute.rs`:** `dispatched_bounds`, `where_predicate_mentions`, `bounds_mention`, and
-  `first_use_in_bounds`.
+- **`substitute.rs`:** `dispatched_bounds`, `undispatched_part`, `is_relaxed`,
+  `where_predicate_mentions`, `bounds_mention`, and `first_use_in_bounds`.
 - **`validate.rs`:** `validate_dispatch`, `DispatchMacro`, `reject_associated_consts`, and
   `associated_const_error`.
 - **`spec.rs`:** `DispatchSpec`, `DispatchAssocType`, and `DispatchMethodSpec`, with the
@@ -130,7 +130,7 @@ The two constructors read different traits:
 `TraitShape::new` reads the specification once into what every generated item shares: the trait's
 generics with inline bounds moved to the `where` clause, its other parameters as declared and as
 arguments, its predicates split by whether they mention the dispatched parameter, one parameter per
-associated type, and the projections.
+associated type and per projection, and the projections.
 
 `WalkNames` gives each own and each imported type its parameter: `__X__` for `X`, or `__Xn__` with
 the least `n` that keeps it apart from every other parameter in the walk's items. These are the
@@ -255,6 +255,20 @@ not the generated walk's.
 its method lacks a borrowed input for the lifetime to come from. The expansion therefore fails with
 `E0106`, whose help names `'__a__`. `Cow<'_, str>` compiles, since the walk renames a written `'_`.
 The same type in an argument keeps its elided lifetime and compiles.
+
+**A `?Sized` stays where a type may lack a size, and never reaches a payload.** A payload stands in
+a `Field`, which needs a size, while the walk's own parameters are sized unless they say otherwise:
+
+- **The dispatched parameter:** `dispatched_bounds` leaves each `?Sized` out of the payload's
+  bounds.
+- **Another parameter:** a predicate such as `U: ?Sized + From<P>` mentions `P`, so the walk trait
+  and its `Void` impl cannot state it. `undispatched_part` gives every item its `U: ?Sized`.
+- **An own associated type:** its walk parameter and the helper's type take `?Sized` when the
+  trait's type has it.
+- **An imported type:** its bounds are out of the macro's sight. `stands_behind_references` gives
+  its parameter `?Sized` when every method names it only as the target of a reference. An import
+  used in another place, as `Error` in `Result<_, Error>`, may need a size, so it keeps a sized
+  parameter.
 
 **The synthetic names use the reserved double-underscore form.** `__Inner__`, `__Extractor__`,
 `__Tag__`, `__Value__`, `__Rest__`, `__Variants__`, `'__a__`, and the `__arg_i__` bindings cannot

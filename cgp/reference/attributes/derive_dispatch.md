@@ -104,9 +104,11 @@ each shape below with a message on the item:
 | A marker on a trait without `#[derive_dispatch]` | Rejected | `` `#[dispatch]` marks the dispatched value of a `#[derive_dispatch]` component; add `#[derive_dispatch]` to the trait `` |
 
 A bound on `P` in the trait's generics or `where` clause, such as `trait CanSummarize<T: Debug>`, is
-copied into the walk with `P` replaced by each payload, so every payload must meet it. The trait's
-other type parameters, such as a handler's `Code`, pass through the walk unchanged, and a method's
-own type and lifetime parameters move to the walk's method with their bounds.
+copied into the walk with `P` replaced by each payload, so every payload must meet it. A `?Sized` on
+`P` is left out of the copy, since a payload always has a size, so a component that also serves
+`str` may take the attribute. The trait's other type parameters, such as a handler's `Code`, pass
+through the walk unchanged, and a method's own type and lifetime parameters move to the walk's
+method with their bounds.
 
 **`#[cgp_getter]` and `#[cgp_type]` reject the attribute.** `#[cgp_getter]` refuses it with
 `` `#[derive_dispatch]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields rather than a variant's payload ``,
@@ -271,16 +273,17 @@ and `UseDispatch`'s impl sets `__Error__` to `<__Context__ as HasErrorType>::Err
 must then use the enum's error type. An import renamed with `as` binds the renamed type. The
 parameter's name avoids every other parameter of the walk, so an import of `Value` takes
 `__Value1__`, and two imports of one name differ by a number. A `#[use_type]` type that no method
-names gets no bound. Under argument dispatch, the context is the same in every call, so no such
-bound is needed.
+names gets no bound. The parameter takes `?Sized` when the methods name the import only as the
+target of a reference, as in `&Name`, so an import may then be `str`. Under argument dispatch, the
+context is the same in every call, so no such bound is needed.
 
 **Associated types.** Each associated type adds a helper trait,
 `__CgpDispatchType__{Provider}__{Type}`, whose `Either` impl reads the type from the first variant's
-provider. Every walk then takes the agreed
-type as a parameter and bounds each variant's provider with it, as
-`__Inner__: Summarizer<__Context__, __Value__, Summary = __Summary__>`, and `UseDispatch`'s impl
-sets `type Summary = __Summary__;`. A bound on the associated type, such as `type Summary: Debug;`,
-is added to that parameter.
+provider. Every walk then takes the agreed type as a parameter and bounds each variant's provider
+with it, as `__Inner__: Summarizer<__Context__, __Value__, Summary = __Summary__>`, and
+`UseDispatch`'s impl sets `type Summary = __Summary__;`. A bound on the associated type, such as
+`type Summary: Debug;`, is added to that parameter. With `type Summary: ?Sized;`, the variants may
+agree on a type such as `str`.
 
 **Names and visibility.** Each generated item has a reserved name,
 `__CgpDispatchWalk__{Provider}__{method}` for a method's walk and
@@ -539,6 +542,16 @@ rejects such a projection with a message.
 and descends through it to the variant's own cause, as its [walk
 document](../../../cargo-cgp/implementation/typed-resolution/walk.md#descending-a-dispatch-walk)
 describes.
+
+## Known limitations
+
+- **An import without a known size works only behind a reference.** Under receiver dispatch, a
+  method that returns `Box<Name>` for an imported `Name`, which the trait declares as
+  `type Name: ?Sized`, fails with `E0277`, though the plain component compiles. The walk has a
+  parameter for the import, and the macro cannot see whether the import's own trait allows an
+  unsized type. A parameter that always did would break `Result<(), Error>`, which needs a sized
+  `Error`. Declare the type on the component instead, as `type Name: ?Sized;`. A redesign could pass
+  the enum to the walk and project the import from it, which is untried.
 
 ## Source
 

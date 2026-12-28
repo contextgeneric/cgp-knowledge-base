@@ -41,8 +41,9 @@ The trait declares at least one method, and may carry these items and shapes:
 - **Method shapes:** each method may take further arguments by value or by reference, name or elide
   lifetimes anywhere in its signature, have its own type and const parameters, have a default body,
   carry `#[track_caller]`, and be `async`.
-- **Associated types:** without parameters or a `where` clause, with bounds, named in a method as
-  `Self::Unit` or `<Self as HasUnit>::Unit`. Every payload must give each the same type.
+- **Associated types:** without parameters or a `where` clause, with bounds, `?Sized` among them,
+  named in a method as `Self::Unit` or `<Self as HasUnit>::Unit`. Every payload must give each the
+  same type.
 - **`Self` in a method:** only in the receiver, in the trait's own associated types, and in a
   method's `where Self: Sized`.
 
