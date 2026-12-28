@@ -45,9 +45,10 @@ struct used as a key, and the blanket impls that connect them.
 Two generated blanket impls bridge the consumer and provider sides, and together they make
 `context.area()` resolve to a chosen provider without the caller naming it. The **consumer blanket
 impl** says that any context which implements the provider trait *for itself* automatically gets the
-consumer trait, forwarding `context.area()` to `Context::area(self)`. The **provider blanket impl**
-says that any provider which delegates the component inherits the provider trait from whatever it
-delegates to, looked up through [`DelegateComponent`](../reference/traits/delegate_component.md).
+consumer trait, forwarding `context.area()` to the context's own `AreaCalculator` impl. The
+**provider blanket impl** says that any provider which delegates the component inherits the provider
+trait from whatever it delegates to, looked up through
+[`DelegateComponent`](../reference/traits/delegate_component.md).
 
 Wiring is what supplies that delegation. A concrete context picks one provider per component by
 becoming a type-level table whose entry for `AreaCalculatorComponent` names the chosen provider;

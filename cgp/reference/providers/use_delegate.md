@@ -56,7 +56,7 @@ where
     Delegate: AreaCalculator<Context, Shape>,
 {
     fn area(context: &Context, shape: &Shape) -> f64 {
-        Delegate::area(context, shape)
+        <Delegate as AreaCalculator<Context, Shape>>::area(context, shape)
     }
 }
 ```

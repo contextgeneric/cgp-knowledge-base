@@ -281,18 +281,17 @@ where
     Components: DelegateComponent<Input, Delegate = Delegate>,
     Delegate: Computer<Context, Code, Input>,
 {
-    type Output = Delegate::Output;
+    type Output = <Delegate as Computer<Context, Code, Input>>::Output;
 
     fn compute(context: &Context, code: PhantomData<Code>, input: Input) -> Self::Output {
-        Delegate::compute(context, code, input)
+        <Delegate as Computer<Context, Code, Input>>::compute(context, code, input)
     }
 }
 ```
 
 `Context` and `Code` pass through unchanged. The listing renames the generics for reading; the
 generated impl uses `__Context__`, `__Components__`, and `__Delegate__`, looks the table up by
-`(Input)`, the bare type rather than a one-element tuple, and names the output as
-`<__Delegate__ as Computer<__Context__, Code, Input>>::Output`. A context wires it with a nested
+`(Input)`, the bare type rather than a one-element tuple. A context wires it with a nested
 table: the outer entry routes a handler component to `UseInputDelegate<SomeTable>`, and the inner
 table maps each input type to its provider.
 
