@@ -356,7 +356,7 @@ These fixtures pin the class, one group per shape:
   a tuple struct, without a near miss, and beside a value of another type; one `[CGP-E050]` each.
 - [`data/extensible-data/misspelled_last_field_in_unread_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/misspelled_last_field_in_unread_calls.rs):
   such a tag in a call through the trait's path, given to a macro, and as `Symbol!("0")` on a tuple
-  struct; rustc's `E0308`s stay (`usability`).
+  struct; rustc's `E0308`s stay (`local`).
 - [`data/extensible-data/build_from_field_not_in_target.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/build_from_field_not_in_target.rs):
   a `build_from` source carrying `surname`, which the target lacks; `[CGP-E050]` over
   `[CGP-E110]`.

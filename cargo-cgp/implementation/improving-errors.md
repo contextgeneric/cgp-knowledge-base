@@ -31,8 +31,11 @@ code does not compile, and every change lands as a test fixture before any code.
 2. **Learn the root cause from the project's own diff.** The project carries uncommitted changes that
    comment out the trigger. Read the diff, and treat the project as read-only; re-check its `git status`
    before finishing.
-3. **Judge the gap.** Compare the output with the known root cause and decide what the message buries,
-   misnames, or omits.
+3. **Judge the gap.** First ask [whether the tool should explain the
+   error](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for).
+   A local mistake ends the loop here, without a fixture: tell the user what it is, and that rustc's
+   error stays. For a semantic error, or a fault of the tool, compare the output with the known root
+   cause and decide what the message buries, misnames, or omits.
 4. **Reproduce it as a simplified UI fixture before changing the tool.** Add a `<name>.rs` fixture under
    `tests/ui/` in its error class, with the `//@quality:` header matching the current output, bless it,
    and confirm the `.cgp.stderr` shows the shortcoming.
@@ -50,9 +53,10 @@ code does not compile, and every change lands as a test fixture before any code.
 
 ## The fixture and the catalog
 
-- Every post-codegen failure is pinned by a `cargo-cgp` UI fixture and cataloged in the
+- A semantic error that the loop improves is pinned by a `cargo-cgp` UI fixture, and its class
+  stands in the
   [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md).
 - The fixture records both the raw compiler baseline and the tool's output.
-- The class document describes the anatomy and links the fixture; the macro's implementation document
+- The class document describes the anatomy; the macro's implementation document
   records a rejection case and a defect, not the observable error class.
 - Update the class document and the fixture in the same change when both repositories are present.

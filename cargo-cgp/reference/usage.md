@@ -180,9 +180,11 @@ the errors in a different order on each run, but the check's output is the same 
 run it on one thread when it is not. When one mistake surfaces at several sites, the check shows it
 once, at its `check_components!` entry when it has one, and otherwise at the first of its sites.
 
-Some mistakes keep rustc's own headline, and [issues/usability.md](../issues/usability.md) lists them.
-For example, a check on a context with a type parameter is not traced, because the resolver works
-without that context's bounds. Fix such an error from rustc's text, or check a concrete context.
+Some errors keep rustc's own headline. Ordinary mistakes inside one definition do, since
+[the tool is for](../README.md#what-the-tool-is-for) errors whose cause lies elsewhere. Some others
+do too, and [issues/usability.md](../issues/usability.md) lists them. For example, a check on a
+context with a type parameter is not traced, because the resolver works without that context's
+bounds. Fix such an error from rustc's text, or check a concrete context.
 
 ## Editor integration (Rust Analyzer)
 

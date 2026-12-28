@@ -4,6 +4,16 @@ This guide holds the rules for writing and revising the class documents and code
 error catalog. The knowledge base's [AGENTS.md](../../AGENTS.md) holds the rules every document
 follows, and [the `cgp` writing guide](../writing-guide.md) the rules for the reference.
 
+## What needs a class
+
+The catalog explains errors to readers, and a class in it does not ask the tool for a message:
+
+- Add a class for a new kind of
+  [semantic error](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for),
+  which appears only where definitions that each compile by themselves meet.
+- Do not add a class or a fixture for a new local mistake, which is wrong inside one definition.
+- Document an input that a macro rejects, or a limitation of a macro, with the macro.
+
 ## Class documents
 
 A class document describes one kind of failure from real compilations, backed by a fixture:
@@ -21,7 +31,7 @@ A class document describes one kind of failure from real compilations, backed by
 - Say here what the user sees and does. How the tool decides the case, what it excludes, and why
   belong in the tool's document.
 - Omit the tooling-notes heading when the cargo-cgp section already covers the handling.
-- Back every class with at least one `cargo-cgp` UI fixture, which the document names once.
+- Back a new class with at least one `cargo-cgp` UI fixture, which the document names once.
 - Add the class document and its fixture in the same change when both checkouts are present; when
   `cargo-cgp` is absent, state the fixture that needs adding.
 

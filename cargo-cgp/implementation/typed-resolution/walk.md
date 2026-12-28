@@ -316,7 +316,8 @@ holds each of them twice. These points follow from that rule:
   (`tests/ui/wiring/wiring-cycle/growing_lookup_through_shared_provider.rs`).
 - The causes in a branch without the loop stay, before the growing one and after it
   (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`).
-- A cause that only a third round of a later branch has is [left out](../../issues/usability.md)
+- A cause that only a third round of a later branch has is
+  [left out](../../issues/usability.md#cycles-and-long-lookups)
   until the growth is fixed.
 - The cache is asked first, since a result that is kept costs nothing.
 - Such a cut names no lookup. A walk always meets a named cut before it, and keeps the first.
@@ -367,8 +368,9 @@ These points follow from that rule:
   the larger types read would otherwise pass for a repeat of the first field, since both are about
   `HasField` (`tests/ui/wiring/wiring-cycle/growing_lookup_lacks_another_field_later.rs`).
 - A lookup that was given up keeps all its causes, since each can be about another item of a list.
-- What is left out can still be [another mistake](../../issues/usability.md), so the block says that
-  the lookup grows. `SubResult.growing` holds the first larger requirement for that note. It is
+- What is left out can still be
+  [another mistake](../../issues/usability.md#cycles-and-long-lookups), so the block says that the
+  lookup grows. `SubResult.growing` holds the first larger requirement for that note. It is
   apart from the end of the walk, because a cycle in another branch wins there
   (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`). Without a name for what
   grows, there is no note, and nothing is left out.

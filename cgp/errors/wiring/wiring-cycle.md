@@ -119,8 +119,9 @@ A loop in the wiring of a context that a provider requires as `for<'a> View<'a>:
 same general `help:`
 ([`every_lifetime_context_cycle`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/every_lifetime_context_cycle.rs)).
 In a loop through several entries, the `help:` names the provider whose requirement closes the loop
-where the walk met it, which is not always the entry to change: the same fixture's other block names
-`EvalAdd`, while the fix is a wrapper provider for the dispatched type's entry.
+where the walk met it, and a change of another entry can end the loop too. The other block of
+`dispatcher_cycle` names `EvalAdd`. A provider for `Plus<Expr>` that is written for `Interp` alone
+ends the loop in its place, and so does a wrapper provider for the dispatched type's entry.
 
 The growing `CanShow<Vec<T>>` lookup has its own code. The walk meets ever larger requirements and
 no repeat, so the headline is `[CGP-E021]` and reads
@@ -325,7 +326,7 @@ lookup that ends, such as one that takes a long list apart item by item.
   stays, and does not name the field (`hidden`).
 - [`wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs):
   the same where each step asks for the rest of the list in two branches; the field shows once the
-  recursion limit is raised (`usability`).
+  recursion limit is raised (`hidden`).
 - [`wiring/wiring-cycle/long_lookup_that_doubles.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_that_doubles.rs):
   a lookup that uses up such a list while its state doubles, and ends; rustc's `E0275` stays, with
   its advice to raise the recursion limit.

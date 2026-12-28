@@ -217,14 +217,15 @@ an omitted default are a consequence of the misplaced argument, not a second mis
 `cargo-cgp` rewords the two mistakes at a use of a module type. Its `[CGP-E073]` names the type that
 is not open, with a `help` that opens it, and `[CGP-E074]` the type that lacks its context, with a
 `help` that writes it. Inside the call of another macro, a note says why the macros of CGP did not
-write the context. A type that is not open beside a fixed abstract type keeps rustc's error, as
-[a known issue](../../../cargo-cgp/issues/usability.md) describes.
+write the context. A type that is not open beside a fixed abstract type keeps rustc's error, which
+proposes a constraint on the hidden item. Under `#[use_type(HasNameType.{Name = String})]`, that
+item reads `__Label<String>` and names no context, and a value of another context reads the same.
 
 The other shapes pass through without a `[CGP-Exxx]` code. The tool drops rustc's `where` suggestion
 from the `E0309`, which names a place the user cannot write, and keeps both of the unsized context's
 suggestions, the `?Sized` relaxation included. For the omitted default, the tool prints the pin's
-`E0107` first and once, then the signature's, and keeps the `E0277`; that fixture records
-`usability` quality.
+`E0107` first and once, then the signature's, and keeps the `E0277`. The mistake is
+inside one signature, so its fixture has the quality `local`.
 
 ## Resolving it
 
@@ -278,7 +279,7 @@ Match the type's body, or the import, to the parameters the macro generates:
 - [`lowering/module-type-parameters/cgp_module_open_omits_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_omits_default.rs):
   an open import of a generic associated type without the trait's defaulted argument; the
   snapshots pin the `E0107` errors on the pin and the signature and the `E0277` after them
-  (`usability`).
+  (`local`).
 - [`lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs):
   an open import that gives a lifetime to a hand-written associated type and alias that take none;
   the snapshots pin both `E0107` errors on the opened name (`acceptable`).
@@ -326,7 +327,7 @@ Match the type's body, or the import, to the parameters the macro generates:
   `acceptable`).
 - [`lowering/module-type-parameters/cgp_module_type_not_open_beside_equality.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_beside_equality.rs):
   a type that is not open in a function that fixes the abstract type; the snapshots pin rustc's
-  `E0308` (`usability`).
+  `E0308` (`local`).
 
 ## Related
 

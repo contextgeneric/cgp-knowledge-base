@@ -35,7 +35,7 @@ a value of it.
 
 **A call that no chain explains keeps rustc's error,** such as a step that the chains lack, a step
 of another chain, or a call on a parameter that is in no chain
-([usability issues](../../issues/usability.md)).
+([left to rustc](../../issues/usability.md#left-to-rustc)).
 
 **What counts as a step and as a composite** decides which errors the report takes:
 

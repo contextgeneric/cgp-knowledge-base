@@ -200,8 +200,8 @@ the fix is a `use` of the trait in the module's body, or of the alias beside the
 - [`lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs):
   the [turbofish sibling](#a-turbofish-type-declared-in-a-handle_error-body): a
   `.raise_error::<CodeError>()` naming a type the body declares, its snapshots pinning the `E0425` on
-  the turbofish's type in every pass (`usability`, since the caret on a turbofish in a
-  `#[handle_error]` body is enough to find the cause).
+  the turbofish's type in every pass (`local`). The caret on a turbofish in a
+  `#[handle_error]` body is enough to find the cause.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs):
   the adjacent `E0425` shape: a `#[cgp_impl]` header names the consumer trait
   `CanCalculateArea<Rectangle>` where the provider trait `AreaCalculator` belongs, so the derived

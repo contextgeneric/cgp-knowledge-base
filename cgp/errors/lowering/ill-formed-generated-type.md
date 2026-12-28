@@ -74,11 +74,10 @@ it. The raw message does not say that the unsized type came from the `Option<&T>
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` passes this class through unchanged, which gives the fixture `usability` quality: the
-cause is present, but the headline names `[u8]` rather than `Path`, the caret points at the attribute
-rather than the return type, and the derived `E0599` adds noise. The improvement left is translation:
-drop the `E0599`, and read the synthesized `Option<Path>` back to the rule that the `Option<&T>`
-shorthand needs a sized `T`.
+`cargo-cgp` passes this class through unchanged. The mistake is inside one signature, so it [stays
+with rustc](../../../cargo-cgp/issues/usability.md#left-to-rustc), and the fixture has the quality
+`local`. Read the message with care: the headline names `[u8]` rather than `Path`, the caret points
+at the attribute rather than the return type, and a derived `E0599` follows.
 
 ## Resolving it
 

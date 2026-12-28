@@ -40,7 +40,7 @@ enums stand at one place, so the failure of the second is dropped with the first
 (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`). A macro that takes a
 variant's name as an argument changes nothing, since the compiler then gives the whole variant, as
 the macro writes it, for the place of its name. [The list of
-issues](../../issues/usability.md) has the failures that are lost this way.
+issues](../../issues/usability.md#faults-on-local-mistakes) has the failures that are lost this way.
 
 ## Tests
 

@@ -59,7 +59,9 @@ code:
   corner cases worth attention.
 - State a gap in the tests, or against another tool, beside the behavior.
 - Describe a limit of a message once, in [issues/](issues/README.md), and link to it beside the
-  behavior that it qualifies.
+  behavior that it qualifies. Record only a semantic error, a mistake in a wiring table that is hard
+  to read, or a fault of the tool. That any other mistake [stays with
+  rustc](issues/usability.md#left-to-rustc) is no limit to record.
 - Record any other problem as an issue or a limitation of the document that owns the behavior, as
   the base's [rules on them](../AGENTS.md#issues-and-limitations) say.
 

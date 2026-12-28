@@ -45,7 +45,8 @@ The headline codes come in blocks of ten, one for each family of mistakes:
 | `CGP-E080` to `CGP-E089` | Bodies that `#[handle_error]` and `#[handle_log]` rewrite | closed |
 
 A closed block words mistakes inside one definition or one table, which fail without any other code.
-The tool leaves further mistakes of that kind to rustc, so the block takes no new code.
+[The tool leaves](README.md#what-the-tool-is-for) further mistakes of that kind to rustc, so the
+block takes no new code.
 
 ### `CGP-E001`: consumer trait not implemented
 

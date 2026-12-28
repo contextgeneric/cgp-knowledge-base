@@ -18,7 +18,9 @@ error](https://github.com/contextgeneric/cargo-cgp/blob/main/docs/error-path.md)
 through the files that handle it. [Extending the
 tool](https://github.com/contextgeneric/cargo-cgp/blob/main/docs/extending.md) has the steps to add
 a question to the compiler, a root cause, or a class of mistake, and the documents here have the
-reasons and the rules behind them.
+reasons and the rules behind them. A task on a message starts with [what the tool is
+for](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for),
+since most mistakes inside one definition stay with rustc.
 
 An agent new to the source reads [Architecture](architecture.md) first, for the crates and the flow
 of a diagnostic. Each kind of task then needs these documents, and a task that covers two rows reads
@@ -27,13 +29,13 @@ both:
 | Task | Documents |
 | --- | --- |
 | Improve the message of a real failing project | [Improving error messages](improving-errors.md), then the row for the part that changes |
-| Change what the tool says about one class of mistake | [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links |
+| Change what the tool says about one class of mistake | [What the tool is for](../README.md#what-the-tool-is-for), then [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links |
 | Change which failure a resolution starts from | [Overview](typed-resolution/overview.md) and [Anchoring the starting obligation](typed-resolution/anchors.md), with [The call-site anchor](typed-resolution/call-site.md) for a failing call |
 | Change how an expression's type, or a call's parameters, are read | [The expression typer](typed-resolution/expression-typer.md) |
 | Change what counts as a CGP trait or type | [Recognizing CGP's items](typed-resolution/recognizers.md) |
 | Change how a resolution finds its causes | [Walking to the root cause](typed-resolution/walk.md) and [Cached dependency resolution](cached-dependency-resolution.md) |
 | Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain |
-| Add or change a `CGP-E` code | [The error codes](../error-code.md), then the row for the message that carries it |
+| Add or change a `CGP-E` code | [What the tool is for](../README.md#what-the-tool-is-for), then [The error codes](../error-code.md), then the row for the message that carries it |
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
 | Change how a CGP construct is spelled in a message | [Resugaring](resugaring.md) |
 | Change a text transform | [Post-processing](post-processing.md), and [the path strips](path-strips.md) for a module path |

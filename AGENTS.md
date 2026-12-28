@@ -35,6 +35,8 @@ or revising such a document:
 - **A `cargo-cgp/` document:** [cargo-cgp/writing-guide.md](cargo-cgp/writing-guide.md), and for an
   error-message improvement
   [cargo-cgp/implementation/improving-errors.md](cargo-cgp/implementation/improving-errors.md).
+  First ask [whether the tool should explain the error](cargo-cgp/README.md#what-the-tool-is-for):
+  whether each definition compiles by itself, so that the error appears only where they meet.
 - **A worked example:** [examples/writing-guide.md](examples/writing-guide.md).
 - **A related-work comparison:** [related-work/writing-guide.md](related-work/writing-guide.md).
 - **A communication-strategy document:**

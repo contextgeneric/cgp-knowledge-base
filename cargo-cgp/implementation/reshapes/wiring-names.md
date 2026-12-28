@@ -135,7 +135,8 @@ These points need care:
   the macro wrote has to carry the derived name and take a lifetime. It is read from its path in the
   HIR, since lowering the impl's types would report its other missing arguments in the middle of the
   pass. An `E0726` on a lifetime of the provider trait is at another place, because the trait always
-  has the context as an argument, and it stays ([usability](../../issues/usability.md)). The pass
+  has the context as an argument, and it stays
+  ([left to rustc](../../issues/usability.md#left-to-rustc)). The pass
   records each header beside the buffer, and the stage drops the `E0107` or the `E0277` that the
   analysis reports on it. A lifetime that the header leaves out has no text, so the `help` keeps the
   key's own name for it.

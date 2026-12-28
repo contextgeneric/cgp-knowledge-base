@@ -128,8 +128,7 @@ post-codegen error class, and its mechanics are in the
   the misspelled `Scalr` from a trait declaring `Scalar` and `Unit`; the help names the rename to
   the close one, `Scalar`.
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs):
-  an import whose trait declares two types of other names, or none; the tool adds no help
-  (`usability`).
+  an import whose trait declares two types of other names, or none; the tool adds no help.
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_in_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_in_traits.rs):
   the misspelling on a component and on a getter trait; the help names the rename at each use.
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_in_cgp_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_in_cgp_module.rs):
@@ -145,7 +144,7 @@ post-codegen error class, and its mechanics are in the
   the rename, for the trait that the import resolves to.
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_by_path.rs):
   two traits of one name, imported by their paths; the help names the rename for the one with a near
-  miss, and the other gets no help (`usability`).
+  miss, and the other gets no help.
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_renamed_trait.rs):
   a trait imported as `HasNumber`; the help names the rename in the import from `HasNumber`.
 - [`lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs):

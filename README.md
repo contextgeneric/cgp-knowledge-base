@@ -80,9 +80,9 @@ readable and shows the Rust that CGP macros generate. [reference/](cargo-cgp/ref
 the usage side (installing the tool, running its commands, diagnosing one that will not run);
 [implementation/](cargo-cgp/implementation/README.md) is the internals, from the two-executable
 split and the `rustc_driver` wrapping to the typed resolver that turns a wiring failure into a
-dependency tree; [issues/](cargo-cgp/issues/README.md) tracks the gaps the tool has not yet closed,
-each backed by a fixture that reproduces it; and [error-code.md](cargo-cgp/error-code.md) catalogs
-the `[CGP-Exxx]` codes it stamps on the messages it rewrites.
+dependency tree; [issues/](cargo-cgp/issues/README.md) records the errors that the tool should
+explain better, each with the fixture that shows it; and [error-code.md](cargo-cgp/error-code.md)
+catalogs the `[CGP-Exxx]` codes it stamps on the messages it rewrites.
 
 ### `examples/`: worked examples
 

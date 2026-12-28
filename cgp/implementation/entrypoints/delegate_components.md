@@ -415,8 +415,8 @@ compile. All are **acceptable** failures, deferred to the compiler by design and
 their anatomy is documented in the [error catalog](../../errors/README.md); the
 [Failure modes](#failure-modes) section links each to its class. `cargo-cgp` files each fixture
 under its error class and records the *quality of the output* it renders in a header field
-(`acceptable` when the tool already leads with the cause, `usability` when the cause is present but
-buried), which is independent of whether the failure is a defect:
+(such as `acceptable` when the tool already leads with the cause, and `usability` when the cause is
+present but buried), which is independent of whether the failure is a defect:
 
 - [`wiring/conflicting-wiring/duplicate_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_key.rs):
   two blocks mapping the same key expand to conflicting `DelegateComponent` impls (`E0119`).

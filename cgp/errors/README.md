@@ -29,6 +29,10 @@ the root cause buried or suppressed. Documenting these classes in one place serv
 
 ## Scope
 
+A class here explains an error to its readers, and is no request that `cargo-cgp` word it.
+[What the tool is for](../../cargo-cgp/README.md#what-the-tool-is-for) says which errors it
+explains.
+
 This catalog covers only **compilation failures that occur after CGP codegen**: input a macro
 *accepts* and lowers to Rust that then fails to type-, trait-, or borrow-check. This is exactly the
 set of failures pinned by the UI fixtures in
@@ -54,8 +58,8 @@ in full. A **problematic** failure is a CGP *defect*: input a macro should have 
 expansion that emits invalid Rust; the observable error a user hits is cataloged here like any other
 class, but the explanation of *why it is a defect and what the fix would be* stays under the owning
 macro's `## Known issues`, cross-linked both ways. (This is orthogonal to the *output quality*
-(`acceptable`, `usability`, or `hidden`) that the backing fixture's header records in `cargo-cgp`;
-the fixture's directory mirrors its class here.)
+(`acceptable`, `usability`, `hidden`, or `local`) that the backing fixture's header records in
+`cargo-cgp`; the fixture's directory mirrors its class here.)
 
 ## Which compiler the raw diagnostic describes
 

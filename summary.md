@@ -931,13 +931,13 @@ it stale.
 
 ### `cargo-cgp/issues/`
 
-- [README.md](cargo-cgp/issues/README.md) — how pending issues are organized, and the rule that every
-  issue is backed by a reproducing fixture.
+- [README.md](cargo-cgp/issues/README.md) — which problems are recorded, that the list is no queue,
+  and how the issues are divided.
 - [hidden-root-cause.md](cargo-cgp/issues/hidden-root-cause.md) — the cases where no downstream
-  consumer could recover the cause from the output: two open builder-step cases, the two kinds the
-  driver's flags defeat, and what a new case would look like.
-- [usability.md](cargo-cgp/issues/usability.md) — output that carries the cause but buries it, the
-  readability gaps that remain.
+  consumer could recover the cause from the output, the two kinds that the driver's flags defeat,
+  and what a new case would look like.
+- [usability.md](cargo-cgp/issues/usability.md) — output that carries the cause but buries it, by
+  subject, the faults on local mistakes, and the kinds of mistake that are left to rustc.
 
 ## `website/`
 

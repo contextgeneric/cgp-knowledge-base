@@ -13,8 +13,30 @@ that goes deeper and stays in sync with it.
 The member project is [`cargo-cgp`](https://github.com/contextgeneric/cargo-cgp), and
 [../sibling-projects.md](../sibling-projects.md) says where to find it and which revision to read.
 Because CGP is the tool's subject matter, this section leans on the [`cgp`](../cgp/README.md)
-section next door, above all its [error catalog](../cgp/errors/README.md), the map of every error
-class the tool recognizes or should.
+section next door, above all its [error catalog](../cgp/errors/README.md), which describes the
+errors that CGP code gives, with or without a message of the tool's own.
+
+## What the tool is for
+
+`cargo-cgp` explains wiring errors, above all to people who are new to CGP. One question decides
+whether an error is work for it: does each definition and each table compile by itself, so that the
+error appears only where they meet? Such an error is **semantic**. Any other is a **local** mistake,
+which stays with rustc. [The rule in the tool's
+repository](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for)
+has the exceptions and what follows from them.
+
+| Error | Verdict | Why |
+| --- | --- | --- |
+| `Rectangle` lacks the field `height` that a provider reads | semantic | the provider and the context each compile by themselves |
+| A component is not wired on the context | semantic | the table compiles, and lacks an entry that something else needs |
+| A wired type lacks the `Display` that a provider asks for | semantic | no change of syntax at the check helps |
+| Two components that lead back to each other | semantic | each entry is well formed |
+| A provider calls `self.name()` without `#[uses(HasName)]` | local | one line in the same definition is missing |
+| `#[cgp_impl]` names the consumer trait in its header | local | the generated header is wrong |
+| `ShowDispaly` in a table | local, in a wiring table | a misspelled name. The present message stays and is kept good |
+| Two entries for one key | local, in a wiring table | the table does not compile by itself. The present message stays and is kept good |
+| An entry with a parameter that its key does not use | local, in a wiring table | the same |
+| The tool prints one of two errors and drops the other | a fault of the tool | fix it, whatever the errors are |
 
 ## Why this exists
 
@@ -52,16 +74,16 @@ each executable is built, how they cooperate, and how the driver reaches the com
 reviewing, debugging, or extending the source. Its [catalog](implementation/README.md#catalog)
 indexes every implementation document and tracks which parts of the tool are covered.
 
-The [issues/](issues/README.md) directory is the third category, and it tracks *work* rather than
-describing the tool: the problems `cargo-cgp` is meant to solve but does not yet, foremost the CGP
-error classes it does not yet handle. Every issue is backed by a fixture under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) that reproduces it: a
-class with no reproducing fixture counts as resolved, and the issues split along one axis, whether
-the root cause is recoverable from the tool's output at all.
+The [issues/](issues/README.md) directory is the third category. It records the errors that
+`cargo-cgp` is meant to explain and does not explain well yet, so that they are known. It is not a
+queue: work on an entry needs the maintainer's word. A fixture under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) reproduces each issue,
+and the issues split along one axis, whether the root cause is recoverable from the tool's output at
+all.
 [Hidden root cause](issues/hidden-root-cause.md) is the tool-oriented sufficiency question: the
 cases where no downstream consumer could identify the root cause from the output alone.
 [Usability issues](issues/usability.md) is the human-oriented readability question: output that
-carries the cause but buries it, foremost overly verbose messages. Unlike the other categories, its
+carries the cause but buries it. Unlike the other categories, its
 entries describe absent behavior and are deleted as the tool closes each gap.
 
 Alongside those two directories sits one standalone top-level document,

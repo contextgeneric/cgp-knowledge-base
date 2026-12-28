@@ -215,7 +215,7 @@ These rules keep it from claiming a call that is not a data operation:
   (`tests/ui/data/extensible-data/build_field_misspelled_last_field_result_mismatch.rs`,
   `tests/ui/data/extensible-data/data_call_result_unmet_bound.rs`). The provider-call anchor takes
   such an error, since a component call's own failure can stand there
-  ([a limit](../../issues/usability.md)). The bound-call anchor
+  ([a limit](../../issues/usability.md#calls)). The bound-call anchor
   [leaves it too](#bounds-of-a-called-generic-function).
 - **A computed tag declines.** `Symbol!` expands to const generic arguments, read through
   `lit_to_const`, which reports nothing. A braced literal is read through its braces, and a computed

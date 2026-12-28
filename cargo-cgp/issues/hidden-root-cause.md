@@ -7,11 +7,20 @@ that no downstream processing could recover it. The test is *sufficiency*, not r
 
 ## Open cases
 
-These fixtures have `hidden` quality, because the output lacks their cause. Two keep rustc's "no
-method named `greet`" `E0599`, which
+These fixtures have `hidden` quality, because the output lacks their cause. In the first four, a
+provider or a `#[cgp_fn]` reads a field that the context lacks, and rustc's error stays without the
+field's name. The last two of them keep rustc's "no method named `greet`" `E0599`, which
 [one anchor](../implementation/typed-resolution/call-site.md#methods-that-the-compiler-does-not-find)
 reads by the type of the receiver alone:
 
+- **A generic consumer called on a field access:** for `holder.app.encode(&1u32)`, only typeck could
+  type the receiver, and the component's parameter rides in the call. rustc's `E0599` names the
+  provider and `IsProviderFor`
+  (`tests/ui/hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs`).
+- **A blanket-trait bound on a struct named only in a type:** `pub holder: Holder<App>` for a
+  `Holder<T: GetName>` has no expression to read `App` from and no span on `App`'s definition.
+  rustc's `E0277` says that `App` lacks `GetName`
+  (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`).
 - **A receiver without a type that the tool can read:** `self.app.greet()`, in a module that does
   not import the provider trait, calls the method on a field access, and `Rc<App>` is no context. A
   local variable of the type `App`, or an import of the provider trait, gets the cause
@@ -22,6 +31,14 @@ reads by the type of the receiver alone:
   (`tests/ui/hidden/unsatisfied-dependency/call_through_deref_provider_trait_not_in_scope.rs`).
   Where one trait alone declares the method, the call-site anchor does ask to wire `Guard`. No
   fixture shows that one.
+
+One is a call beside another mistake:
+
+- **A wired component beside a key that does not resolve:** the key can stand for any key, so the
+  compiler does not settle a lookup in that table. The tool keeps rustc's `E0599`, which asks for
+  `IsProviderFor` on the context. The missing field shows once the key is right
+  (`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`,
+  `tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`).
 
 Two are `#[cgp_auto_dispatch]` calls:
 
@@ -42,20 +59,22 @@ One is behind a limit of the tool:
   provider lacks a field, rustc's `E0275` stays, and asks for a higher recursion limit. With that
   limit, rustc says that the check does not hold, and the tool still gives up before the field
   (`tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`). A list whose state doubles at
-  each step is given up for its size after about twenty steps, with the same result.
+  each step is given up for its size after about twenty steps, with the same result. So is a lookup
+  that asks for the rest of its list in two branches
+  (`tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`).
 
 One is a second mistake behind a reported one:
 
 - **A need of a provider behind a mistake in its impl, for a check with a type parameter:** the
   header of the provider derives another component's name, `check_components!` checks `<T> App<T>`,
   and `App<T>` also lacks a field. rustc's `E0277` on the check does not name the field. The tool
-  [searches no causes](usability.md#errors-no-anchor-or-classifier-reaches) for such a check, and
+  [searches no causes](usability.md#checks) for such a check, and
   drops it as a consequence of the `[CGP-E070]`. The same holds behind a `[CGP-E039]`. The field
   shows once the impl is fixed
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs`).
 
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
-not because a cause is suppressed ([usability](usability.md#errors-the-tool-cannot-settle)).
+not because a cause is suppressed ([usability](usability.md#cycles-and-long-lookups)).
 
 A cause can be hidden in two ways, and each needs a different flag: the compiler **never computed
 it**, a trait-solver problem, or it computed the cause and **elided it while printing**, a
@@ -93,8 +112,9 @@ resolver reads the field name straight from the `Symbol!` and states it plainly.
 
 ## What a new case would look like
 
-A wiring mistake belongs here when its cause survives *both* flags or the tool's rewrite loses it.
-Its fixture, of `hidden` quality and in its error class's directory, proves that the text lacks the
-cause. The catalog's
-[hidden-versus-surfaced axis](../../cgp/errors/README.md#hidden-and-surfaced-causes) is the same
-distinction from the CGP side.
+A
+[semantic error](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for)
+belongs here when its cause survives *both* flags or the tool's rewrite loses it. Its fixture, of
+`hidden` quality and in its error class's directory, proves that the text lacks the cause. The
+catalog's [hidden-versus-surfaced axis](../../cgp/errors/README.md#hidden-and-surfaced-causes) is
+the same distinction from the CGP side.

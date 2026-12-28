@@ -5,7 +5,7 @@ rewrites the report to name what the programmer wrote. [The emitter](../emitter/
 when a report is transformed and printed, and the [typed resolver](../typed-resolution/overview.md) handles the
 wiring failures no stage here claims.
 
-Three rules hold across the reshapes, and a new one should keep them:
+Four rules hold across the reshapes, and a new one should keep them:
 
 - **Recover the mistake from the compiler, not from the error text.** Text may route or pre-filter a
   diagnostic, but a decision confirms it structurally. CGP's traits are matched by `DefId` or by
@@ -19,6 +19,9 @@ Three rules hold across the reshapes, and a new one should keep them:
 - **Keep the wording rustc-free.** A decision fills an owned model, and providers in the crate of
   the class's [domain](../architecture.md#the-domain-crates) word it. The wording is therefore
   tested without a compiler. A mistake with a code of its own has a struct and providers of its own.
+- **Add no reshape for a local mistake.** Many of the present ones word a mistake inside one
+  definition. They stay, and
+  [a new one is for a semantic error](../../README.md#what-the-tool-is-for).
 
 Two providers word a class, and each holds its texts:
 

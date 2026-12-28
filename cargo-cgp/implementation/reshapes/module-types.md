@@ -39,7 +39,8 @@ conditions bound the class:
 - **One context:** the hidden item's arguments have to name the same one, and no associated type of
   another. A value of another context is a mismatch that opening does not end
   (`tests/ui/pass-through/cgp_module_type_of_another_context.rs`). A hidden item over concrete types
-  alone names none, and [the list of issues](../../issues/usability.md) has that case.
+  alone names none, so rustc's error stays
+  (`tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_beside_equality.rs`).
 - **Two open types:** a `Shape` where a `Label` belongs has a hidden item on both sides, so rustc's
   error stays (`tests/ui/pass-through/cgp_module_two_open_types_mismatch.rs`).
 

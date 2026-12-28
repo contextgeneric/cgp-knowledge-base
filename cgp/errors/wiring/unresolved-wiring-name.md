@@ -358,7 +358,7 @@ These cases still keep `rustc`'s output:
   ([`provider_not_declared_other_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs)).
 - **An overflow on a context that another entry wires in part:** a call on `Shop<u8>` keeps its
   `E0275` after a misspelled key on `Shop<T>`, when `Shop<u32>` has an entry of its own
-  ([usability](../../../cargo-cgp/issues/usability.md)).
+  ([usability](../../../cargo-cgp/issues/usability.md#names-in-the-wiring)).
 - **An overflow after a name in another form:** the tool finds a name that is the whole key or
   value, or a type in an `@`-path. A call after a key or a provider named through a module, such as
   `parts::GreetHallo`, or after `GreetTwice<GreetHallo>`, keeps its `E0275` beside `rustc`'s
@@ -527,9 +527,9 @@ These fixtures pin the class, one group per shape:
   (`usability`).
 - [`wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs):
   a call of a wired component on a context that also has a key which does not resolve; rustc's
-  `E0599` stays, and the missing field shows once the key is right (`usability`).
+  `E0599` stays, and the missing field shows once the key is right (`hidden`).
 - [`wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs):
-  the same on `App<T>` (`usability`).
+  the same on `App<T>` (`hidden`).
 - [`wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs):
   the same for a component that is not wired; rustc's `E0599` stays, and asks for `IsProviderFor`
   on a type error (`usability`).
@@ -582,7 +582,7 @@ These fixtures pin the class, one group per shape:
 - [`wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs):
   headers that leave out a lifetime of the trait itself, whose `E0726` on the attribute is left
   without rustc's suggestion, one of them for a key with a lifetime, which gets its `[CGP-E070]`
-  (`usability`).
+  (`local`).
 - [`wiring/unresolved-wiring-name/names_not_imported_used.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs):
   a provider, a component, and a type of a path that are declared elsewhere, in the values of
   contexts that are called or checked; each overflow is dropped, whatever becomes of the name.

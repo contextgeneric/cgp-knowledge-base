@@ -44,7 +44,8 @@ the program wrote keep rustc's error
   the type is the program's own.
 
 Each help also offers `#[derive_dispatch]`, whose context can wire a provider for any payload. An
-impl for a type parameter keeps rustc's error ([usability issues](../../issues/usability.md)).
+impl for a type parameter keeps rustc's error
+([a usability issue](../../issues/usability.md#dispatch)).
 
 **The compiler is not asked what an associated type stands for.** It reports the error while it
 compares the impls of a trait. A question about another impl there could lead back to the same
