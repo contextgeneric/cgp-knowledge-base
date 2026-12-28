@@ -71,7 +71,7 @@ pub trait Greet {
 // derived blanket impl: the field is a bound, the binding is prepended
 impl<__Context__> Greet for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: AsRef<str>>,
 {
     fn greet(&self) {
         let name: &str = self.get_field(PhantomData::<Symbol!("name")>).as_ref();
@@ -264,12 +264,12 @@ belong to this entrypoint:
   immutable implicits may share a `&mut self` receiver.
 - [implicit_arguments/cgp_fn_slice.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_slice.rs):
   an immutable `&[u8]` implicit under a `&mut self` receiver, keeping its
-  `Value: AsRef<[u8]> + 'static` bound and `.as_ref()` read because the slice mode follows the
+  `Value: AsRef<[u8]>` bound and `.as_ref()` read because the slice mode follows the
   argument's own reference, not the receiver's; also mixes an implicit with a plain explicit
   argument.
 - [implicit_arguments/cgp_fn_mut_slice.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_mut_slice.rs):
   a mutable `&mut [u8]` implicit, reading through `HasFieldMut` with a
-  `Value: AsMut<[u8]> + 'static` bound and a `get_field_mut(...).as_mut()` read, the mutable mirror
+  `Value: AsMut<[u8]>` bound and a `get_field_mut(...).as_mut()` read, the mutable mirror
   of the shared-slice case.
 - [implicit_arguments/cgp_fn_option_mut.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/implicit_arguments/cgp_fn_option_mut.rs):
   a mutable `Option<&mut u8>` implicit, reading an `Option<u8>` field through `HasFieldMut` with a

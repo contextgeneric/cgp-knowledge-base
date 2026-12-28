@@ -150,7 +150,7 @@ where
         + for<'__log> CanLogWithContext<LevelDebug, LogEvent<'__log>>
         + CanFilterLog<LevelInfo>
         + for<'__log> CanLogWithContext<LevelInfo, LogEvent<'__log>>,
-    Self: HasField<Symbol!("name"), Value: AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: AsRef<str>>,
 {
     fn serve(&self, port: u16) {
         let name: &str = AsRef::as_ref(self.get_field(PhantomData::<Symbol!("name")>));

@@ -93,6 +93,13 @@ rewritten to the context and the generated impls read the field out of that rece
 the context. The provider impls then bound that receiver type, not the context, with the `HasField`
 requirement.
 
+**A lent slice bounds the tag or the provider by `'static`, and never the field.** The impls for
+`UseField` and `WithProvider` lend a `[T]` from a `Value` that the compiler knows only by the
+context and the generic parameter, so without the bound they fail with `E0311`. A concrete tag needs
+none, which is why the `UseFields` impl, the auto getter, and implicit arguments have no such bound.
+Putting `'static` on `Value` would compile too, but would refuse every context whose field holds a
+borrow, with an error at the caller.
+
 **A single associated return type is supported and inferred from the field.** A getter trait may
 declare one `type Name;` used as the return type; the associated type is added as an extra generic
 parameter to each provider impl, set to itself via `type Name = Name;`, and any bound on it (for
@@ -137,14 +144,14 @@ belong to this entrypoint:
 - [getters/option.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/option.rs):
   an `Option<&String>` return reading an `Option<String>` field via `.as_ref()`.
 - [getters/slice.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/slice.rs):
-  a `&[u8]` return reading any `AsRef<[u8]> + 'static` field via `.as_ref()`.
+  a `&[u8]` return reading any `AsRef<[u8]>` field via `.as_ref()`.
 - [getters/mut_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mut_getter.rs):
   a `&mut self` getter returning `&mut u32`: the `UseFields` and `UseField` impls read through
   `HasFieldMut`/`get_field_mut`, and the `WithProvider` impl delegates to a `MutFieldGetter` rather
   than a `FieldGetter`.
 - [getters/mut_slice.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mut_slice.rs):
   a `&mut self` getter returning `&mut [u32]`: the mutable-slice path, where the `UseField` and
-  `MutFieldGetter` bounds are the `AsMut<[u32]> + 'static` mirror of `slice.rs`'s `AsRef<[u32]>`.
+  `MutFieldGetter` bounds are the `AsMut<[u32]>` mirror of `slice.rs`'s `AsRef<[u32]>`.
 - [getters/non_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/non_self.rs):
   a non-`self` getter reading a field out of another type (`&Self::Foo`).
 - [getters/string_custom_name.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/string_custom_name.rs):

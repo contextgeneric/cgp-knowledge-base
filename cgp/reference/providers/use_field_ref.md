@@ -14,7 +14,7 @@ The common borrowed views do not need it. The getter macros already convert thes
 plain [`UseField`](use_field.md) works for them:
 
 - `&str` from a `String` field, through `AsRef::as_ref`.
-- `&[T]` from any `'static` field implementing `AsRef<[T]>`, through `AsRef::as_ref`.
+- `&[T]` from any field implementing `AsRef<[T]>`, through `AsRef::as_ref`.
 - `Option<&T>` from an `Option<T>` field, through `Option::as_ref`, and `Option<&str>` from an
   `Option<String>` field, through `OptionAsRef::option_as_ref`.
 
@@ -48,7 +48,8 @@ both are imported from `cgp::core::field::impls`.
 ```rust
 impl<Context, OutTag, Tag, Value> FieldGetter<Context, OutTag> for UseFieldRef<Tag, Value>
 where
-    Context: HasField<Tag, Value: AsRef<Value> + 'static>,
+    Context: HasField<Tag, Value: AsRef<Value>>,
+    Tag: 'static,
 {
     type Value = Value;
 
@@ -58,11 +59,11 @@ where
 }
 ```
 
-The stored field type must implement `AsRef<Value>` and be `'static`. As with `UseField`, `OutTag`,
-the component's marker, is ignored. The `MutFieldGetter` impl requires `HasFieldMut<Tag>` with a
-field type implementing both `AsRef<Value>` and `AsMut<Value>` and being `'static`, and returns
-`as_mut()`. Unlike
-`UseField`, `UseFieldRef` implements no `TypeProvider`.
+The stored field type must implement `AsRef<Value>`, and may itself hold a borrow. Only the tag is
+bounded by `'static`, which every tag meets. As with `UseField`, `OutTag`, the component's marker,
+is ignored. The `MutFieldGetter` impl requires `HasFieldMut<Tag>` with a field type implementing
+both `AsRef<Value>` and `AsMut<Value>`, and returns `as_mut()`. Unlike `UseField`, `UseFieldRef`
+implements no `TypeProvider`.
 
 ## Examples
 

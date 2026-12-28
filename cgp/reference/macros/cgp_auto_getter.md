@@ -74,7 +74,7 @@ recognized forms are these:
 | `&str` | `String` | `.as_ref()` |
 | `Option<&T>` | `Option<T>` | `.as_ref()` |
 | `Option<&str>` | `Option<String>` | `.option_as_ref()` |
-| `&[T]` | any `'static` value implementing `AsRef<[T]>` | `.as_ref()` |
+| `&[T]` | any type implementing `AsRef<[T]>`, such as `&'a [T]` | `.as_ref()` |
 | [`MRef<'_, T>`](../types/mref.md) | `T` | wrapped as `MRef::Ref(…)` |
 | an owned type (a path, tuple, or array) | the same type | `copy_value` (requires `Copy`) |
 

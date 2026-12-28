@@ -40,7 +40,7 @@ The `?Sized` bound is what lets `T` be `str`, which is unsized.
 An `#[implicit] nickname: Option<&str>` argument generates a bound and a binding:
 
 ```rust
-Self: HasField<Symbol!("nickname"), Value: OptionAsRef<str> + 'static>,
+Self: HasField<Symbol!("nickname"), Value: OptionAsRef<str>>,
 // ...
 let nickname: Option<&str> = OptionAsRef::option_as_ref(
     HasField::get_field(self, PhantomData::<Symbol!("nickname")>),

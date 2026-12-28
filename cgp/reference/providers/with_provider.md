@@ -72,9 +72,10 @@ where
 }
 ```
 
-A `&mut self` getter bounds the inner provider by `MutFieldGetter` instead, and a slice getter
-bounds the value by `AsRef<[T]> + 'static` rather than fixing it. Each generated impl is paired with
-an `IsProviderFor` impl, so dependencies reach the [check traits](../../concepts/check-traits.md).
+A `&mut self` getter bounds the inner provider by `MutFieldGetter` instead. A slice getter bounds
+the value by `AsRef<[T]>` rather than fixing it, and the inner provider by `'static`. Each generated
+impl is paired with an `IsProviderFor` impl, so dependencies reach the
+[check traits](../../concepts/check-traits.md).
 
 The component's own marker is the tag passed to the foundational provider, which decides what each
 alias reads:

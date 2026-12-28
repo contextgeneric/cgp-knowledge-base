@@ -171,12 +171,12 @@ all belong to this entrypoint:
   an `Option<&str>` return reading an `Option<String>` field via `OptionAsRef::option_as_ref`,
   composing the `&str` and option cases.
 - [getters/slice_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/slice_auto.rs):
-  a `&[u8]` return reading an `AsRef<[u8]> + 'static` field via `.as_ref()`.
+  a `&[u8]` return reading an `AsRef<[u8]>` field via `.as_ref()`.
 - [getters/mut_str_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mut_str_auto.rs):
   a `&mut self` getter returning `&mut str`, reading the `String` field through
   `HasFieldMut`/`get_field_mut` and calling `AsMut::as_mut`.
 - [getters/mut_slice_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mut_slice_auto.rs):
-  a `&mut self` getter returning `&mut [u32]`, bounding the field by `AsMut<[u32]> + 'static` and
+  a `&mut self` getter returning `&mut [u32]`, bounding the field by `AsMut<[u32]>` and
   calling `.as_mut()`.
 - [getters/mut_option_auto.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/mut_option_auto.rs):
   a `&mut self` getter returning `Option<&mut u32>`, reading the `Option<u32>` field via

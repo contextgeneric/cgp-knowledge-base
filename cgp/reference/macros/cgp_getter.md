@@ -137,8 +137,9 @@ where
 
 The bound follows the getter's shape. A `&mut self` getter requires `MutFieldGetter` instead of
 `FieldGetter` and reads through its `get_field_mut`. A slice getter returning `&[T]` or `&mut [T]`
-bounds the value as `Value: AsRef<[T]> + 'static` (or `AsMut<[T]>`) instead of fixing it with
-`Value =`.
+bounds the value as `Value: AsRef<[T]>` (or `AsMut<[T]>`) instead of fixing it with `Value =`, and
+adds `__Provider__: 'static`. The `UseField` impl of a slice getter adds `__Tag__: 'static` in the
+same way. Every tag and provider meets that bound, and the field itself may hold a borrow.
 
 ### `UseFields`
 

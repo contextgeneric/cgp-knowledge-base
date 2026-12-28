@@ -100,10 +100,10 @@ read. The reference forms are shared with [`#[cgp_auto_getter]`](../macros/cgp_a
 |---|---|---|
 | an owned type (a path, tuple, or array) | the same type | copied through `CopyField` as a `ValueGetter` (`T: Copy`) |
 | `&T` | `T` | none |
-| `&str` | any `'static` value implementing `AsRef<str>` | `.as_ref()` |
+| `&str` | any type implementing `AsRef<str>` | `.as_ref()` |
 | `Option<&T>` | `Option<T>` | `.as_ref()` |
-| `Option<&str>` | any `'static` `Option<U>` whose `U` implements `AsRef<str>` | `.option_as_ref()` |
-| `&[T]` | any `'static` value implementing `AsRef<[T]>` | `.as_ref()` |
+| `Option<&str>` | any `Option<U>` whose `U` implements `AsRef<str>` | `.option_as_ref()` |
+| `&[T]` | any type implementing `AsRef<[T]>` | `.as_ref()` |
 | [`MRef<'_, T>`](../types/mref.md) | `T` | wrapped as `MRef::Ref(…)` |
 
 A bare owned argument reads through [`CopyField`](../providers/copy_field.md), whose `ValueGetter`
@@ -111,6 +111,9 @@ impl requires the context's concrete field type to be `Copy`. An abstract type d
 `Clone` still works when its context wires a `Copy` type. To read a `Clone`-only field by value,
 name [`CloneField`](../providers/clone_field.md), or take a borrow such as `&str` or `&[T]`. The
 [v0.9.0 release notes](../../../releases/v0-9-0.md#breaking-changes) list the replacements.
+
+A field may itself hold a borrow. A `&str` argument reads the `&'a str` or `Cow<'a, str>` field of a
+`Request<'a>`, for a borrow of any length.
 
 Each reference form has a mutable mirror, read through [`HasFieldMut`](../traits/has_field.md) and
 `get_field_mut`: `&mut T`, `&mut str` (a field implementing `AsMut<str>`, via `.as_mut()`),
@@ -385,7 +388,7 @@ where
 The `let` bindings are inserted at the top of the body in argument order, before the original
 statements, so the names are in scope throughout. Each binding's type is the argument's declared
 type. Bare reference arguments keep their joined `Self: HasField<…>` predicate and conversion; for
-`#[implicit] name: &str`, the bound is `HasField<Symbol!("name"), Value: AsRef<str> + 'static>` and
+`#[implicit] name: &str`, the bound is `HasField<Symbol!("name"), Value: AsRef<str>>` and
 the binding is `let name: &str = self.get_field(PhantomData::<Symbol!("name")>).as_ref();`, so the
 field may be a `String`, a `Cow<str>`, or a `Box<str>` while the body works with a `&str`. A getter
 trait keeps the `String` field, because its `HasField` bound is also used by the `WithProvider`
@@ -465,7 +468,7 @@ the impl gains `CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f6
 
 A `#[cgp_impl]` block with several methods gathers the predicates of every method and removes exact
 duplicates before adding them, since all methods share one impl. Two methods that each take
-`#[implicit] name: &str` contribute one `HasField<Symbol!("name"), Value: AsRef<str> + 'static>`
+`#[implicit] name: &str` contribute one `HasField<Symbol!("name"), Value: AsRef<str>>`
 predicate, and two methods with the same bare owned `name: f64` contribute one
 `CopyField: ValueGetter<…>` predicate. The comparison covers the type that has the field, the
 field's name and type, the access form, the mutability, and the getter, so two methods reading the
