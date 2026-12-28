@@ -473,13 +473,13 @@ delegate_components! {
 
 **A borrowing enum dispatches by reference only as `'static`.** Under `&self` or `&mut self`, or a
 marked `&P`, with an elided or method lifetime, rustc proves the `for<'__a__>` bound over
-`ExtractorRef<'__a__>` only for an enum that outlives every lifetime. An enum with a lifetime
-parameter therefore dispatches through such a borrow only as `Enum<'static>`, as under
-`#[cgp_auto_dispatch]`, whose bound has the same form. An owned receiver or argument takes any
-lifetime, and so does a borrow for a trait lifetime parameter, such as `&'a self` in
-`CanPrefix<'a>`. The check fails with a bare `E0477`, as the
-[extensible-data class](../../errors/data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum)
-describes.
+`ExtractorRef<'__a__>` only for an enum that outlives every lifetime. An enum that borrows, through
+a lifetime parameter or through a type argument such as `&'a str`, therefore dispatches through
+such a borrow only when what it borrows is `'static`, as under `#[cgp_auto_dispatch]`, whose bound
+has the same form. An owned receiver or argument takes any lifetime, and so does a borrow for a
+trait lifetime parameter, such as `&'a self` in `CanPrefix<'a>`. The check fails with a bare
+`E0477`, as the [extensible-data
+class](../../errors/data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum) describes.
 
 **An async method that returns a borrow of its dispatched value gives a future that is not provably
 `Send`.** Its walk keeps `'__a__` as a parameter, since the return names the borrow. Requiring the

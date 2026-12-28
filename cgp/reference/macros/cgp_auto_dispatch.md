@@ -367,10 +367,10 @@ or a concrete type such as `&str`.
 
 **A borrowing enum dispatches by a quantified borrow only as `'static`.** Under `&self` or
 `&mut self` with an elided or a method lifetime, the blanket impl's `for<'__a__>` bound over
-`ExtractorRef<'__a__>` holds only for an enum that outlives every lifetime. An enum with a lifetime
-parameter therefore dispatches through such a borrow only as `Enum<'static>`. A receiver borrowed
-for a trait lifetime parameter, such as `&'a self` in `CanPrefix<'a>`, takes the enum's own
-lifetime.
+`ExtractorRef<'__a__>` holds only for an enum that outlives every lifetime. An enum that borrows,
+through a lifetime parameter or through a type argument such as `&'a str`, therefore dispatches
+through such a borrow only when what it borrows is `'static`. A receiver borrowed for a trait
+lifetime parameter, such as `&'a self` in `CanPrefix<'a>`, takes the enum's own lifetime.
 
 ## Known limitations
 

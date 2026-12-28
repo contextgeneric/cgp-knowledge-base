@@ -133,13 +133,13 @@ need `Default` for every field they leave unset.
 ### A view of every lifetime on a borrowed enum
 
 A bound that needs a borrowed view of an enum's fields for every lifetime
-(`for<'b> Value::FieldsRef<'b>: Debug`) holds only for an enum that outlives every borrow, which an
-enum with a lifetime parameter does not, as [`HasFieldsRef`](../../reference/traits/has_fields.md)
-records under its Known issues. `UseDispatch`'s walk for a borrowed receiver or argument bounds
-`ExtractorRef<'__a__>` the same way, so an enum with a lifetime parameter dispatches by reference
-only as `'static`, as [`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-issues)
-records. Each bound fails the check with a bare `E0477` on the entry, one for each type that
-borrows.
+(`for<'b> Value::FieldsRef<'b>: Debug`) holds only for an enum that outlives every borrow, as
+[`HasFieldsRef`](../../reference/traits/has_fields.md) records under its Known issues. An enum that
+borrows does not, whether through a lifetime parameter or through a type argument such as
+`&'a str`. `UseDispatch`'s walk for a borrowed receiver or argument bounds `ExtractorRef<'__a__>`
+the same way, so such an enum dispatches by reference only as `'static`, as
+[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-issues) records. Each
+bound fails the check with a bare `E0477` on the entry, one for each type that borrows.
 
 ## The raw diagnostic
 
