@@ -186,9 +186,8 @@ Each construct stands in one group, with the reason to open its document.
   form, with `PipeHandlers`, `ComposeHandlers`, `ReturnInput`, and the `Promote*` providers.
 - [Dispatch combinators](providers/dispatch_combinators.md): match variants and assemble records by
   handlers, where `UseDispatch` and `#[cgp_builder]` do not serve.
-- [Monad providers](providers/monad_providers.md): chain handlers that stop early, with
-  `PipeMonadic`.
-- [Monad traits](traits/monad.md): define a monad of your own for them.
+- [Monad providers](providers/monad_providers.md): chain handlers that branch on each step's output,
+  with `PipeMonadic`, and define a monad of your own.
 
 ### Extensible data
 

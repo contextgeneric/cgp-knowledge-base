@@ -66,7 +66,7 @@ the documents that feed several pages, or a page of another name:
 | `providers/error_providers` | every page of `providers/error/` |
 | `providers/handler_combinators` | every page of `providers/handler/` |
 | `providers/dispatch_combinators` | every page of `providers/dispatch/` |
-| `providers/monad_providers` | every page of `providers/monad/` |
+| `providers/monad_providers` | every page of `providers/monad/`, and every page of `traits/monad/` |
 | `providers/with_provider` | `providers/`: `with_provider`, and the alias pages `with_context`, `with_type`, `with_field`, `with_field_ref`, `with_delegated_type` |
 | `providers/use_context` | `providers/`: `use_context`, and the example of `with_context` |
 | `providers/use_type` | `providers/`: `use_type`, and the example of `with_type` |
@@ -83,7 +83,6 @@ the documents that feed several pages, or a page of another name:
 | `traits/map_type` | `traits/type-level/`: `map_type`, `map_type_ref`, `transform_map`, `transform_map_fields` |
 | `traits/default_namespace` | every page of `traits/namespace/` |
 | `traits/static_format` | every page of `traits/formatting/` |
-| `traits/monad` | every page of `traits/monad/` |
 | `types/cons` | `types/`: `cons`, `nil` |
 | `types/either` | `types/`: `either`, `void` |
 | `types/chars` | `types/chars`, and for `Symbol` the macro's page, `macros/symbol` |

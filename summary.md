@@ -206,8 +206,9 @@ it stale.
 - [log_providers.md](cgp/reference/providers/log_providers.md) — `IgnoreLog`, `EnableLog`,
   `NoCommonLogFields`, and `LogWithoutContext`, the providers of the logging components that do not
   need a logging library.
-- [monad_providers.md](cgp/reference/providers/monad_providers.md) — `PipeMonadic`, `AndThen`,
-  `OrElse`, and the identity, `and_then`, and `or_else` monad markers.
+- [monad_providers.md](cgp/reference/providers/monad_providers.md) — `PipeMonadic`, the pipeline to
+  choose for each handler component, the `IdentMonadic`, `AndThenMonadic`, and `OrElseMonadic`
+  markers with their stacks, and the traits for a monad of one's own.
 - [redirect_lookup.md](cgp/reference/providers/redirect_lookup.md) — re-route a component lookup along
   a type-level path extended by every type parameter; the namespace mechanism.
 - [use_context.md](cgp/reference/providers/use_context.md) — satisfy a provider trait through the
@@ -263,7 +264,6 @@ it stale.
   value, with `LogPrimitive`, `LogAny`, and the `LogDisplay`, `LogDebug`, and `LogOption` wrappers.
 - [map_type.md](cgp/reference/traits/map_type.md) — the present/absent/void type-mapping markers and
   transforms.
-- [monad.md](cgp/reference/traits/monad.md) — the trait layer behind monadic handler composition.
 - [optional_fields.md](cgp/reference/traits/optional_fields.md) — the builder/extractor traits for
   optional and defaulted fields.
 - [map_fields.md](cgp/reference/traits/map_fields.md) — the type-level operation `MapFields`, which
@@ -328,8 +328,8 @@ it stale.
   impl to per-type-per-provider wiring, the value-versus-environmental context and
   self-versus-parameter target axes that decide a tier, a provider chosen at runtime, and a table
   for picking the lowest tier.
-- [monadic-handlers.md](cgp/concepts/monadic-handlers.md) — chaining handlers that short-circuit
-  through a monad.
+- [monadic-handlers.md](cgp/concepts/monadic-handlers.md) — a list of handlers in which each output
+  decides whether the next one runs.
 - [namespaces.md](cgp/concepts/namespaces.md) — wiring tables that several crates fill in and many
   contexts join, why their bindings are final, and presets.
 - [send-bounds.md](cgp/concepts/send-bounds.md) — restoring the `Send` guarantee an async trait method
