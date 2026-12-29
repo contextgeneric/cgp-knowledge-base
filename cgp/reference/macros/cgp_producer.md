@@ -52,6 +52,9 @@ be the context's error type. Any other type is a plain value, a qualified
 `core::result::Result<T, E>` included, so its error [is returned as a
 success](cgp_computer.md#known-limitations).
 
+The provider is `pub` whatever the function is, so [each type in the output has to be
+`pub`](cgp_computer.md#syntax) too.
+
 The function must have the shape a producer can take, and the macro rejects each departure with an
 error pointing at the offending part of the signature:
 

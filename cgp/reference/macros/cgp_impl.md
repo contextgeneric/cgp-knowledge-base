@@ -107,13 +107,15 @@ defines the key, and a trait imported under another name, which derives a key no
 Without `new`, the provider struct must already be declared, and a wiring entry naming a struct
 nothing declares fails at the wiring. Only one block may declare a given struct: a provider that
 implements several components carries `new` on one of its `#[cgp_impl]` blocks and names the same
-struct without `new` on the rest, or declares the struct by hand above all of them. Writing `new` on
-two blocks for the same struct declares it twice and fails with `E0428`. `new` can emit only the two
-shapes [`#[cgp_new_provider]`](cgp_new_provider.md) declares (a unit struct, or a tuple struct with
-one `pub` `PhantomData` field over all the generic parameters, always `pub` and without defaults), so
-any other shape, such as a defaulted inner parameter
+struct without `new` on the rest, or declares the struct by hand above all of them. Writing `new`
+on two blocks for the same struct declares it twice and fails with `E0428`. `new` can emit only the
+two shapes [`#[cgp_new_provider]`](cgp_new_provider.md) declares (a unit struct, or a tuple struct
+with one `pub` `PhantomData` field over all the generic parameters, always `pub` and without
+defaults), so any other shape, such as a defaulted inner parameter
 `pub struct ScaledAreaCalculator<InnerCalculator = UseContext>(PhantomData<InnerCalculator>);`, is
-declared by hand and targeted with `#[cgp_impl(ScaledAreaCalculator<InnerCalculator>)]`.
+declared by hand and targeted with `#[cgp_impl(ScaledAreaCalculator<InnerCalculator>)]`. Since the
+struct is `pub`, an associated type of the impl, such as the `Output` of a `Computer`, cannot be a
+private type (`E0446`).
 
 **The `for Context` clause is optional, and omitting it is the preferred form**, since the
 unqualified `impl AreaCalculator` is what makes a provider read like an ordinary trait impl. When

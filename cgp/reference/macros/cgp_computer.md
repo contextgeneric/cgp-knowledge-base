@@ -54,6 +54,23 @@ produces `Type`. The rest of the function maps onto the handler in these ways:
 - **Generic parameters and the `where` clause** carry over to the generated impl.
 - **`async`** selects the asynchronous base trait.
 
+**Each type in the output has to be `pub`,** the error of a `Result` included. The provider is `pub`
+whatever the function is, because a `pub` context can be wired to a `pub` provider alone. A private
+or `pub(crate)` type in the output fails with ``E0446: private type `Point` in public interface`` on
+the attribute, although nobody wrote that interface:
+
+```rust
+struct Point;
+
+#[cgp_computer]
+fn origin(_input: u8) -> Point {
+    Point
+}
+```
+
+Write `pub struct Point;`. The type may stand in a private module, which it does not leave by this.
+A private type among the inputs is accepted.
+
 **Only the bare two-argument `Result<T, E>` counts as fallible.** The macro reads the return type's
 tokens, not its meaning, so a return type whose first token is `Result` must be written exactly as
 `Result<T, E>`. Any other form that starts with `Result` is rejected with
