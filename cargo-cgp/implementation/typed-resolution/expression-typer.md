@@ -4,7 +4,8 @@ The expression typer, `ExprTyper`, gives the type of an expression without type 
 arguments then fix its callee's parameters, and a parameter that the call does not fix becomes a
 placeholder. The [anchors at a call](call-site.md) read a failing call this way. The readers behind
 the decisions on [undeclared traits](../reshapes/undeclared-traits.md) and [body
-mistakes](../reshapes/body-mistakes.md) read their expressions through it too.
+mistakes](../reshapes/body-mistakes.md) read their expressions through it too. The fixtures cited
+here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Reading without type checking
 
@@ -93,9 +94,10 @@ the type from the enclosing function's signature.
 ## Unknown parameters
 
 An anchor does not invent what the call does not write. Each unconstrained parameter of its seed
-becomes a rigid placeholder, which unifies with nothing concrete. A placeholder can also cross
-between the walk's fresh inference contexts, which an inference variable cannot. [The walk](walk.md)
-treats it as unknown in both directions:
+becomes a rigid placeholder, which unifies with nothing concrete. The placeholders come from
+`unknowns.rs` in `cargo-cgp-rustc-solver`. One can also cross between the walk's fresh inference
+contexts, which an inference variable cannot. [The walk](walk.md) treats it as unknown in both
+directions:
 
 - **It descends through a bound that mentions one,** since a parameter-dependent bound can lead to
   parameter-independent needs. `HandleName`'s `Self: HasName` does not mention the input at all.
@@ -106,25 +108,3 @@ treats it as unknown in both directions:
 A seed whose trait has a const parameter declines, because this recovery cannot supply one.
 
 A placeholder prints as `_`, including one nested in a recovered tuple (`((_, _), _)`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- `tests/ui/hidden/unsatisfied-dependency/`: the shapes a call writes, and the unknown ones.
-- `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the types that
-  the readers of a rewritten body ask for.
-- [`cargo-cgp-rustc-exprs/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs/tests):
-  what the typer reads of each kind of expression, beside the type that the compiler's own type
-  checker gives it, what the lowering of a written type takes and declines, what declares a
-  variable, and what a call's arguments fix.
-
-## Source
-
-- [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs):
-  the typer in `expr_ty/`, with a file for each kind of shape; the lowering of a written type in
-  `lower.rs`; and the unification in `unify_call_inputs.rs`.
-- [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):
-  the placeholders for what a call leaves open, in `unknowns.rs`.

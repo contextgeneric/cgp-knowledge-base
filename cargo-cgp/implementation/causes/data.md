@@ -1,7 +1,8 @@
 # Extensible data
 
 An extensible-data call fails on the state of a builder or an extractor, or on a type without its
-data derive, and the leaf names the struct or enum at fault.
+data derive, and the leaf names the struct or enum at fault. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -121,44 +122,3 @@ of each unset field's list. The step's own call fails, so the step cannot set th
 
 Routes to one cause that name different steps keep none of the step `help`s. A field that a builder
 names and its struct lacks gets none either, since a merge can still leave another field unset.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`cargo-cgp-data/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data/tests):
-  the sentence of each cause, the `help`s, and the step that a `help` leaves out, over the domain
-  alone. `builder_cause.rs`, `variant_cause.rs`, and `missing_trait.rs` hold what each decision
-  names, over a program given as lists: every pair of a required state and a found one, the variants
-  that are missing, ruled out, or left, and the derive or the call that a `help` names.
-- [`cargo-cgp-rustc-partial/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-partial/tests)
-  and [`cargo-cgp-rustc-data-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data-traits/tests):
-  what a builder or an extractor holds, read from the types that the derives generate, and which
-  traits and derives belong to extensible data.
-- [`cargo-cgp-rustc-context/tests/rustc_context/data_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/data_causes.rs):
-  the cause of each unmet operation, over partial values that the compiler built.
-- [`cargo-cgp-rustc-builder-steps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-steps/tests):
-  the steps that set a field.
-- [`cargo-cgp-rustc-data/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data/tests):
-  the facts that those decisions ask for: the operation of a requirement, the name of a tag, the
-  state that an update needs, a similar variant, the calls that a program could make instead, and
-  the types that a derive applies to.
-- `tests/ui/data/extensible-data/`: the domain's causes.
-
-## Source
-
-- [`cargo-cgp-rustc-data-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data-traits)
-  and [`cargo-cgp-rustc-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-partial):
-  the extensible-data traits, and `read_partial`.
-- [`cargo-cgp-rustc-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-data):
-  what the compiler answers about a requirement, about the calls that could take its place, and
-  about a similar variant.
-- [`cargo-cgp-rustc-builder-steps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-steps):
-  the builder steps that set a field.
-- [`cargo-cgp-data`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-data):
-  the causes with their sentences, `help`s, and codes, and the decisions that name them, in
-  `data_cause.rs`, `builder_cause.rs`, `variant_cause.rs`, and `missing_trait.rs`.
-- [`cargo-cgp-partial`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-partial):
-  the state of each field or variant of a builder or an extractor, and the words for the value.

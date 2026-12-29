@@ -1,7 +1,8 @@
 # Unmet bounds
 
 An ordinary trait bound that fails is itself the cause, and so is an associated type that is another
-type than the one required.
+type than the one required. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -72,31 +73,3 @@ The fixtures are `tests/ui/checks/check-trait-failure/types/abstract_type_mismat
 `tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`, beside those that
 [the leaves](#leaves) cite. [Dispatched payloads](dispatch.md#helps) gives the `help` of a
 dispatched variant's associated type.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`cargo-cgp-bounds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds/tests):
-  the `help`s and the sentences, over the domain alone. `ordinary_bound.rs` and `assoc_type.rs`
-  hold what each decision names, over a program given as lists: the hint for a `UseDyn` field with
-  each case that gets none, and the two types of a mismatch with the key that chooses one.
-- [`cargo-cgp-rustc-bounds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bounds/tests):
-  the hint for a `UseDyn` field, each bound that gets none, and the facts behind them, over programs
-  that the compiler built.
-- [`cargo-cgp-rustc-context/tests/rustc_context/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaves.rs):
-  an associated type that the compiler cannot normalize.
-- `tests/ui/checks/check-trait-failure/constrained-key/`,
-  `tests/ui/checks/check-trait-failure/types/`, `tests/ui/checks/check-trait-failure/field-types/`,
-  `tests/ui/checks/check-trait-failure/dispatch/`, `tests/ui/checks/ordinary-trait-bound/`, and
-  `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
-
-## Source
-
-- [`cargo-cgp-rustc-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bounds):
-  what the compiler answers about a bound's text, an obligation on `UseDyn`, and a dyn trait.
-- [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
-  the causes with their sentences, `help`s, and codes, and the decisions that name them, in
-  `ordinary_bound.rs`, `dyn_field.rs`, and `assoc_type.rs`.

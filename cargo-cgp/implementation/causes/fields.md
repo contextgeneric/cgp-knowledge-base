@@ -2,7 +2,8 @@
 
 A field that a provider or a getter reads is the cause when it is absent, underived, or of another
 type, when its struct is of another crate, or when a read by value needs a `Copy` that its type
-lacks.
+lacks. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -184,40 +185,3 @@ The clone keeps the source of the read. For a field of another argument, the `he
 the attribute would read the field from the context, which compiles where the context has a field of
 the same name. Where two functions read the field from different sources, either attribute is wrong
 for one of them, so the `help` names `CloneField` alone.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`cargo-cgp-fields/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields/tests):
-  the `help`s, the sentences, and what a merge of two routes keeps, over the domain alone.
-  `field_cause.rs` and `copied_field.rs` hold what each decision names, over a program given as
-  lists: the nearest type that declares a field, the facts that a missing field has for its `help`s,
-  the read that states a cause, and what that read is from.
-- [`cargo-cgp-rustc-borrow-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape/tests):
-  which types have a borrowed form of their own.
-- [`cargo-cgp-rustc-context/tests/rustc_context/field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/field_causes.rs)
-  and [`cargo-cgp-rustc-context/tests/rustc_context/copied_field_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/copied_field_causes.rs):
-  the cause and the fix facts of a field and of a read by value, over structs that the compiler
-  built.
-- [`cargo-cgp-rustc-fields/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-fields/tests):
-  the facts about a field and about a getter that those decisions ask for, over types that the
-  compiler built.
-- `tests/ui/checks/check-trait-failure/fields/`, `tests/ui/checks/check-trait-failure/field-types/`,
-  and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
-
-## Source
-
-- [`cargo-cgp-rustc-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-fields):
-  what the compiler answers about a struct's fields and a type's `Deref` target, in `field.rs`,
-  about a read by value, in `copied_field.rs`, about the type that an impl requires of a field, in
-  `required_type.rs`, and about a similar field and a tuple field's `Index`, in `near_miss.rs`.
-- [`cargo-cgp-fields`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-fields):
-  the causes with their sentences, `help`s, and codes, and the decisions that name them, in
-  `field_cause.rs`, `find_issue.rs`, `copied_field.rs`, and `read_source.rs`.
-- [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
-  the borrowed form that the `help` on a copied field names.
-- [`cargo-cgp-rustc-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape):
-  the reading of that form from a type.

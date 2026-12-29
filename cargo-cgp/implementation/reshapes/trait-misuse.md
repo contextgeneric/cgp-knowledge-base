@@ -1,7 +1,8 @@
 # Trait misuse
 
 A definition that names the wrong trait of a component, or implements a provider trait without its
-macro, is reworded over the traits the program wrote.
+macro, is reworded over the traits the program wrote. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## A wrong component half
 
@@ -69,7 +70,8 @@ that impl for the failing type itself. An impl for `GreetWith<T>` therefore expl
 one for `GreetWith<u16>` does not
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_beside_near_failures.rs`).
 The stage looks for the mistakes in the collect pass, since a check can stand before the `E0107` in
-the analysis's queue.
+the analysis's queue. The drop itself is in the resolver, as `restates_cgp_impl_misuse`, since it
+reads the resolved causes.
 
 **The header has to take the arguments of the failure too.** An impl of `CanShow<u8>` does not serve
 a check for `u16` once its header is right, so that check keeps its report
@@ -143,36 +145,3 @@ say what the default is, so a right argument cannot be told from a wrong one
 marker impl for that struct, so the provider lacks the one for the real key. The stage of
 [`CGP-E070`](wiring-names.md) records that bound in the same memory, and its checks are dropped by
 the same rules.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse/tests):
-  each mistake's wording. The decisions run over a program given as lists, and the stages over a
-  buffer of the test's own, which shows the errors that each drops.
-- [`cargo-cgp-bound-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text/tests):
-  the comparison of a check's bound with the impl's, over text.
-- `tests/ui/lowering/wrong-component-half/` and `tests/ui/lowering/provider-impl-without-macro/`:
-  the classes, end to end.
-- [`cargo-cgp-rustc-trait-misuse/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse/tests):
-  what the compiler answers about the impls of a program that it rejects, and the comparison of the
-  bounds over what the compiler itself writes.
-- [`cargo-cgp-rustc-misdirected-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls/tests):
-  the impl with a wrong header that a type has.
-- [`cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/tests/rustc_resolver/cgp_impl_misuse.rs):
-  which resolved failures only restate a `#[cgp_impl]` mistake.
-
-## Source
-
-- [`cargo-cgp-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-trait-misuse):
-  the classes, their wording, their codes, the decisions, and the stages.
-- [`cargo-cgp-bound-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text):
-  the comparison of a bound or a type with one over parameters.
-- [`cargo-cgp-rustc-trait-misuse`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-trait-misuse):
-  the readers that answer the decisions' facts.
-- [`cargo-cgp-rustc-misdirected-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls):
-  the reader that finds the impl with a wrong header, and what it needs.
-- [`cargo-cgp-rustc-resolver/src/resolve.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/resolve.rs):
-  `restates_cgp_impl_misuse`, which drops a check re-report of a mistake.

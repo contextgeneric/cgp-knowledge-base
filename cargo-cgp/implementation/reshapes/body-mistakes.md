@@ -4,9 +4,10 @@ Four stages, one for each mistake, reword the mistakes in a body that `#[handle_
 `#[handle_log]` rewrites, `[CGP-E080]` to `[CGP-E083]`. Such a body is lowered by its host,
 `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`, into an impl over the generated `__Context__`.
 rustc's error for a mistake there therefore names that parameter or the abstract `Error`, never the
-magic method or macro that fixes it.
-[The `?` errors that the flush can drop](../emitter/dropped-suggestions.md#question-mark-cascades)
-have other messages than these, so a `?` on a foreign error is never dropped as one.
+magic method or macro that fixes it. [The `?` errors that the flush can
+drop](../emitter/dropped-suggestions.md#question-mark-cascades) have other messages than these, so a
+`?` on a foreign error is never dropped as one. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 Each stage takes the errors of one code and message, and its decision confirms the mistake. The
 error has to be in a host's impl, and what the table's third column gives has to hold. The decisions
@@ -158,28 +159,3 @@ These points need care:
   default in the `dev` profile, marks a span with the item that holds it, and the comparison leaves
   that mark out. CI runs the log fixtures a second time with `CARGO_INCREMENTAL=1`, since
   [the main run](../testing/harness.md#toolchain-and-determinism) turns it off.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-body-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes/tests):
-  each mistake's wording, when a log field's report has a `help`, and the rustc phrasings. The
-  decisions run over programs given as lists, and the stages over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-body-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-body-mistakes/tests):
-  the `?`s, the calls, the log fields, and the types that the readers find, on the compiler.
-- `tests/ui/uncataloged/handle-error-bodies/` and `tests/ui/uncataloged/log-fields/`: the mistakes,
-  end to end.
-- `tests/ui/lowering/undeclared-dependency/`: the untyped `.raise_error()` fixtures.
-
-## Source
-
-- [`cargo-cgp-rustc-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-body-mistakes):
-  the readers that answer the decisions' facts.
-- [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies)
-  and [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs):
-  the search through a program's bodies, and the type of an expression.
-- [`cargo-cgp-body-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-body-mistakes):
-  the classes with their wording and their codes, the rustc phrasings that the stages key on, the
-  decisions, and the stages.

@@ -7,8 +7,9 @@ that type. The macro implements its trait for every extensible type through the 
 impl of the trait for `Nil`, for a foreign payload such as `String`, or for the extensible enum
 overlaps it. rustc's carets point at the trait's name, where the macro spans its blanket impl, and
 at the program's impl. For `Nil` or a foreign type, rustc's notes say only that an upstream crate
-may implement `HasFields` and `HasExtractorRef` for the type. For the enum, rustc gives no notes.
-In every case, rustc names neither the macro nor a fix.
+may implement `HasFields` and `HasExtractorRef` for the type. For the enum, rustc gives no notes. In
+every case, rustc names neither the macro nor a fix. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 **The carets give the impls.** The stage runs after the duplicate-key and orphan stages. Those
 stages decline the conflict, since neither impl is a wiring entry or a namespace registration. The
@@ -68,28 +69,3 @@ looks at local impls alone.
 A provider impl for `UseDispatch` beside the one that `#[derive_dispatch]` writes keeps rustc's
 error, since the class covers `#[cgp_auto_dispatch]` alone
 (`tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-dispatch-overlaps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps/tests):
-  the wording for each kind of type, and the notes on another crate's impls. The decision runs over
-  programs given as lists, and the stage over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-dispatch-overlaps/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-overlaps/tests):
-  which impls the macro wrote, and which types are built in, on the compiler.
-- [`cargo-cgp-rustc-macro-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-macro-impls/tests):
-  the recognition of the macro by its definition.
-- `tests/ui/wiring/conflicting-wiring/`: the `auto_dispatch` fixtures.
-
-## Source
-
-- [`cargo-cgp-rustc-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-overlaps):
-  the providers of the facts on an impl's author and on a built-in type.
-- [`cargo-cgp-rustc-macro-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-macro-impls):
-  the reader that knows an impl by its macro.
-- [`cargo-cgp-rustc-dispatch-walks`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-walks):
-  what makes a trait a walk, and a trait dispatched.
-- [`cargo-cgp-dispatch-overlaps`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch-overlaps):
-  the class with its wording and its code, the decision on the impls, and the stage.

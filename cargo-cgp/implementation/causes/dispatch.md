@@ -1,7 +1,8 @@
 # Dispatched payloads
 
 A `#[cgp_auto_dispatch]` or `#[derive_dispatch]` walk reaches each variant's payload, and the cause
-is a payload that lacks the trait or gives another associated type.
+is a payload that lacks the trait or gives another associated type. The fixtures cited here are
+under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -114,43 +115,3 @@ names a type like its variant, as `String(String)`, gets a struct with a longer 
 that is printed without its lifetime, as `&str` or `Cow<'_, str>`, the `help` asks for a struct and
 does not write it
 (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_payload_with_lifetime.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`helps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/helps.rs):
-  the `help`s of local and of foreign payloads, over the domain alone.
-- [`dispatch_owner.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/dispatch_owner.rs):
-  the owner of a dispatched variant's associated type, and the search for it, over a program given
-  as lists.
-- [`payload_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-dispatch/tests/dispatch/payload_cause.rs):
-  the cause of a payload without its trait, and each bound that is passed on, over such lists.
-- [`cargo-cgp-rustc-context/tests/rustc_context/dispatch_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/dispatch_causes.rs):
-  the cause of a payload without its trait, and the search for that owner, over walks and wiring
-  that the compiler built.
-- [`cargo-cgp-rustc-dispatch/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch/tests):
-  what the compiler answers about a payload.
-- [`cargo-cgp-rustc-dispatch-walks/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch-walks/tests):
-  which traits are dispatched, and what a walk and its steps are read as.
-- [`cargo-cgp-rustc-handle/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle/tests)
-  and [`cargo-cgp-rustc-solver/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver/tests):
-  in the `bounds.rs` of each, what it answers about a bound and a provider's context, which the walk
-  asks too. The one of the solver's crate has the bounds over a lifetime.
-- `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/checks/check-trait-failure/dispatch/`: the
-  domain's causes.
-
-## Source
-
-- [`cargo-cgp-rustc-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-dispatch):
-  what the compiler answers about a payload, and which provider stands for the context.
-- [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
-  in `bound.rs`, what it answers about a bound, from which the search for a variant's type starts.
-- [`cargo-cgp-dispatch`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-dispatch):
-  the causes with their sentences, `help`s, and code, the decision on a payload in
-  `payload_cause.rs`, and the one on what gives a variant's type in `dispatch_owner.rs`,
-  `type_giver.rs`, and `wired_owner.rs`.
-- [`cargo-cgp-bounds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-bounds):
-  the question of what gives a dispatched variant's associated type, and the `help` on it.

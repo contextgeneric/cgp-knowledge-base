@@ -1,7 +1,8 @@
 # Wiring names
 
 A name in a wiring entry or a provider header that does not resolve is reworded by the position it
-holds in the wiring.
+holds in the wiring. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 A wrong name in a wiring entry (the
 [unresolved wiring name](../../../cgp/errors/wiring/unresolved-wiring-name.md) class) is hard
@@ -211,31 +212,3 @@ These points need care:
 
 **A consumer trait as a key differs in kind** (`[CGP-E040]`). Its `E0782` arises while the compiler
 lowers the impl's header, with a `TyCtxt` in scope, so the emitter recognizes it as it arrives.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names/tests):
-  each mistake's wording, when it has a note or a `help`, the texts of the fixes, and the rustc
-  phrasings about a wrong name. The plans, the decisions on a header and on a key, the fixes,
-  and the stages run over a program given as lists. The search for an attribute and the overflows
-  that count as an entry's consequence run over text.
-- [`cargo-cgp-rustc-wiring-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-names/tests):
-  what the compiler answers about a name, over programs whose names do not all resolve.
-- [`cargo-cgp-rustc-import-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-import-paths/tests):
-  the path that an import fix writes, for an item of the program and of another crate, and whether
-  the item has another path.
-- `tests/ui/wiring/unresolved-wiring-name/`: each position, end to end.
-
-## Source
-
-- [`cargo-cgp-rustc-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-names):
-  the readers that answer the decisions' facts, and the passes after name resolution, in
-  `name_resolution.rs` and `elided_lifetimes.rs`.
-- [`cargo-cgp-rustc-import-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-import-paths):
-  the search for the path of an import.
-- [`cargo-cgp-wiring-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-names):
-  the classes, their wording, their codes, the choice of an action for each name, the fixes, the
-  stages, and what reads rustc's messages about a name.

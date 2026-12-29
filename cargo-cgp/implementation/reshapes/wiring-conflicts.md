@@ -1,7 +1,8 @@
 # Wiring conflicts
 
 Colliding wiring entries, and a registration that the orphan rule rejects, are coherence errors on
-traits the program never wrote. These reshapes reword them over the entries' keys.
+traits the program never wrote. These reshapes reword them over the entries' keys. The fixtures
+cited here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Duplicate keys
 
@@ -150,43 +151,3 @@ The key prints by its own name, for the reason [the `E0207` decisions](entry-gen
 own generated parameter decides which fix is worded, and an impl without one gets the fix of a
 registration. A type with a parameter inside it, such as `Vec<T>`, reads by the parameter's name
 (`tests/ui/wiring/orphan-rule/orphan_registrations_of_generic_types.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts/tests):
-  each class's wording, how each kind of key is worded in a conflict, when a redirect collision has
-  a `help`, and the rustc phrasing of an orphan-rule error. The choice of the conflict or the
-  registration that an error is about runs over programs given as lists, and each stage over a
-  diagnostic of the test's own.
-- [`cargo-cgp-rustc-keys/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys/tests):
-  how the compiler's context describes a key, with each type by its own name or by its shortest
-  path, and how a namespace reads, over types that the compiler built.
-- [`cargo-cgp-rustc-wiring-entries/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries/tests):
-  what an entry maps its key to, and what the join of a namespace maps one key to.
-- [`cargo-cgp-rustc-wiring-conflicts/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-conflicts/tests):
-  how a namespace reads, which of two keys covers the other, which impls overlap, which macro
-  call wrote an impl, which orphan registrations a program has, and which construct or macro wrote
-  one.
-- [`cargo-cgp-rustc-handle/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle/tests):
-  which types the orphan rule takes as local.
-- [`cargo-cgp-rustc-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impls/tests):
-  which impls share a place, and in which order.
-- `tests/ui/wiring/conflicting-wiring/`, `tests/ui/wiring/namespace-override-conflict/`, and
-  `tests/ui/wiring/orphan-rule/`: the classes, end to end.
-- `tests/ui/wiring/namespace-forwarding-conflict/`: the `[CGP-E012]` of two namespaces.
-
-## Source
-
-- [`cargo-cgp-rustc-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-conflicts):
-  the readers of the facts that the decisions on a conflict and on an orphan registration ask for.
-- [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
-  `WiringKey`, the key that a conflict names.
-- [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys)
-  and [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
-  the description of a key, and the entries of a table with what each maps its key to.
-- [`cargo-cgp-wiring-conflicts`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring-conflicts):
-  the classes, their wording, and their codes, with the match of each error's message, the
-  decisions, and the stages.

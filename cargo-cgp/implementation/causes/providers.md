@@ -2,6 +2,8 @@
 
 A wired type that does not provide its component is one cause, and an unmet `DelegateComponent` is
 decided here between it and [the entries that a context or a table lacks](README.md#the-domains).
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -158,37 +160,3 @@ For a context with a lifetime, the `help` of `CGP-E128` writes `View<'_>`, which
 
 **No adapter is known by its name.** An impl of the provider trait counts when its `Self` is a type
 with one argument, and that argument is a type parameter that the impl bounds by a trait.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`helps.rs`, `describe.rs`, and `hops.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests/providers):
-  the `help`s, the sentences, and the step above a not-a-provider leaf, over the domain alone.
-- [`delegate_leaf_shape.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-providers/tests/providers/delegate_leaf_shape.rs):
-  the `DelegateComponent` leaf's shape over every combination of its facts, and the solver-backed
-  fact read only for a provider with an impl of its own.
-- [`unmet_lookup_cause.rs`, `other_arguments.rs`, `adapters.rs`, `provided_components.rs`, `core_provider.rs`, and `hand_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests/providers):
-  what each decision names, over a program given as lists: the cause of a lookup, the one rejected
-  argument, the fixes for a type that is no provider with their limits and order, and the entry
-  written by hand.
-- [`cargo-cgp-rustc-providers/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-providers/tests):
-  over programs that the compiler built: a bound read as a lookup, the other arguments, which
-  obligations are a place for a provider, and the same decisions on the fixes and on `[CGP-E128]`.
-- [`leaf_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaf_order.rs):
-  a lookup of the component and one of another key, on a provider with an impl of its own.
-- `tests/ui/checks/check-trait-failure/providers/`, `tests/ui/checks/check-trait-failure/handlers/`,
-  and `tests/ui/hidden/unsatisfied-dependency/`: most snapshots of the domain's causes.
-
-## Source
-
-- [`cargo-cgp-rustc-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-providers):
-  `adapter`, `core_provider`, `hand_wiring`, `other_arguments`, and `provided_components`, what the
-  compiler answers to the decision of the same subject, `reportable`, the reading of an unmet
-  lookup, and `known`, that of an obligation known well enough to confirm a fix.
-- [`cargo-cgp-providers`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers):
-  the causes with their sentences, `help`s, and codes, and the decisions that name them.
-  `delegate_leaf_shape.rs` holds the shape decision, and `unmet_lookup.rs` what it asks that no
-  other domain does.

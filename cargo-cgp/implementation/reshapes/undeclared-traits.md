@@ -1,7 +1,8 @@
 # Undeclared traits
 
 The error of a body that calls an undeclared trait, on the context or on an inner provider, is
-reworded over the missing declaration.
+reworded over the missing declaration. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 A CGP macro lowers a body into an impl over a generated context, and only declared dependencies
 become bounds on it. So each kind of declaration has its own code (the
@@ -127,28 +128,3 @@ that the module has for it, or else by that of its declaration
 Both decisions [ask the compiler through facts](../architecture.md#the-compilers-context). A fact
 that needs the call's expressions takes the call's identity, an abstract type, so the arguments and
 the receiver are read only once a decision asks for them.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits/tests):
-  each mistake's wording, and when its report has a `help`. The decisions run over a program given
-  as lists, and the stages over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-undeclared-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-traits/tests):
-  what the compiler answers about the receiver and the arguments of a call and about a trait.
-- [`cargo-cgp-rustc-bodies/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies/tests)
-  and [`cargo-cgp-rustc-method-traits/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits/tests):
-  the calls at a place, and the traits that a method's name can mean.
-- [`cargo-cgp-rustc-macro-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-macro-impls/tests):
-  which impls come from a definition that takes `#[uses]`, over the impls of each macro and by hand.
-- `tests/ui/lowering/undeclared-dependency/`: the class, end to end.
-
-## Source
-
-- [`cargo-cgp-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-traits):
-  the classes, their wording, their codes, the decisions, and the stages.
-- [`cargo-cgp-rustc-undeclared-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-traits):
-  the readers that answer the facts of these decisions alone. Those that other decisions ask too are
-  in other [reader crates](../architecture.md#the-reader-crates), such as `cargo-cgp-rustc-bodies`.

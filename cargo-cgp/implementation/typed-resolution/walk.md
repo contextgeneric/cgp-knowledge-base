@@ -1,9 +1,10 @@
 # Typed resolution: walking to the root cause
 
-The walk descends from the consumer obligation an [anchor](anchors.md) seeds, along
-the wiring's trait obligations, to every terminal unmet bound. [Root
-causes](../causes/README.md) covers what ends a branch and how it is worded. This document
-explains the decisions in the descent that a simpler walk would get wrong.
+The walk descends from the consumer obligation an [anchor](anchors.md) seeds, along the wiring's
+trait obligations, to every terminal unmet bound. [Root causes](../causes/README.md) covers what
+ends a branch and how it is worded. This document explains the decisions in the descent that a
+simpler walk would get wrong. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Walking the dependency graph downward
 
@@ -461,54 +462,6 @@ bind the caller:
 
 ## Further reading
 
-- [Typed root-cause resolution](overview.md): the pipeline overview, with the tests and source.
+- [Typed root-cause resolution](overview.md): the pipeline overview, and the boundaries.
 - [Panic hazards](../panic-hazards.md#contaminating-one-inference-context-with-anothers-variables): the
   rules the walk keeps when an obligation crosses inference contexts.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [The resolver's fixture directories](overview.md#tests), which pin the walk.
-- [`cargo-cgp-walk/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk/tests):
-  each rule of the walk over a context that answers from a small program without a compiler: the
-  guards, the loops that it remembers, what is kept, which causes of a growing lookup are left out,
-  the context of a node, the requirements that it follows and the order in which it looks for its
-  cause, the variant that a dispatch walk's step names, and the step that a cut names.
-- [`cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/walk_guards.rs):
-  a walk to each guard and to a cause, on the whole `RustcCx` over programs that the compiler
-  collected.
-- [`cargo-cgp-rustc-labels/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels/tests):
-  the hop that each requirement reads as.
-- [`cargo-cgp-rustc-walk/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk/tests):
-  what the compiler answers to the walk's own questions, the entry that a missing look-up names, the
-  class that heads what a walk finds, and where a walk starts.
-- [`cargo-cgp-rustc-solver/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver/tests):
-  when a requirement holds, with and without the bounds of a definition, and when it could hold for
-  a type that a call leaves open; what an associated type resolves to, and which one is another type
-  than an impl requires; and the bounds of the impl behind a requirement, with their order and a
-  parameter that stays open.
-- [`cargo-cgp-rustc-wired-types/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wired-types/tests):
-  which types can be a context, and which are providers.
-- [`cargo-cgp-rustc-misdirected-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls/tests):
-  what a provider needs whose impl names the consumer trait.
-
-## Source
-
-- [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk):
-  the entry points, and the readers of the facts that the walk alone asks, apart from those of the
-  crates below. `cargo-cgp-rustc-context` wires them all.
-- [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
-  the recursion in `node.rs`, the choice of what a node goes into in `children.rs`, the guard
-  on growth in `growth.rs` with the loops in `known_loops.rs`, the rules that both share in
-  `vocabulary.rs`, and the components of those facts, with what each one promises.
-- [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):
-  the solver queries the walk and the classifiers share, and the associated type that keeps an impl
-  from applying.
-- [`cargo-cgp-rustc-wired-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wired-types)
-  and [`cargo-cgp-rustc-misdirected-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-misdirected-impls):
-  which types can be a context, and what a provider needs whose impl names the consumer trait.
-- [`cargo-cgp-rustc-labels`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels):
-  the wording of each hop, apart from a dispatch walk's step, which `dispatch_step.rs` in the walk's
-  crate names.

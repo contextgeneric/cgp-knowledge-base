@@ -3,8 +3,8 @@
 This directory documents the resolver: the emitter transformation that turns a CGP wiring failure
 into one coded headline over a `cargo tree`-style dependency chain, by asking the trait solver what
 failed rather than parsing rustc's text. Start with the overview, which holds the worked example,
-what the resolver declines and why, its boundaries, and the tests and source of the whole directory.
-The other documents each cover one stage, in the order a failure passes through them.
+what the resolver declines and why, and its boundaries. The other documents each cover one stage, in
+the order a failure passes through them.
 
 - [Overview](overview.md): the worked example, the candidate gate, when the resolver runs, its
   stages, and the boundaries.

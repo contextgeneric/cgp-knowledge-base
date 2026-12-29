@@ -2,8 +2,9 @@
 
 A wiring entry or registration that declares a generic parameter its key never uses fails with an
 `E0207`. The compiler reports it through the items that the macro generates. Its error therefore
-names those items and offers a fix that does not apply. Each mistake is recognized from the
-generated items at the caret, by a stage of its own:
+names those items and offers a fix that does not apply. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Each mistake is
+recognized from the generated items at the caret, by a stage of its own:
 
 | Code | Mistake | Error, and what makes it safe |
 | --- | --- | --- |
@@ -64,26 +65,3 @@ These corners need care:
   the three codes
   (`tests/ui/wiring/unconstrained-generic/generic_type_key_unused_parameter.rs`,
   `tests/ui/wiring/unconstrained-generic/for_loop_generic_key_and_namespace.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-entry-generics/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-entry-generics/tests):
-  each mistake's wording, and which parameters of an impl nothing binds. The three decisions run
-  over programs given as lists, and the stages over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-entry-generics/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-entry-generics/tests):
-  which impls declare a parameter at a place and in which order, what bounds and binds the
-  parameters of an impl, and how a namespace reads by the own names of its types.
-- `tests/ui/wiring/unconstrained-generic/`: the mistakes, end to end.
-
-## Source
-
-- [`cargo-cgp-rustc-entry-generics`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-entry-generics):
-  the readers of the facts that the decisions ask for.
-- [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys)
-  and [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
-  the text of a key, a type, and a namespace, and what an entry maps its key to.
-- [`cargo-cgp-entry-generics`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-entry-generics):
-  the classes, their wording, and their codes, with the decisions and the stages.

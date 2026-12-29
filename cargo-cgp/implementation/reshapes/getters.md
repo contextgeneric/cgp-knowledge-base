@@ -4,7 +4,8 @@ A `#[cgp_auto_getter]` or `#[cgp_getter]` method copies an owned return through 
 `copy_value`, which requires `Copy`. A `String` return therefore fails with an `E0277` on
 `String: Copy` at the attribute, which names neither the getter nor a fix. The reshape `[CGP-E071]`
 names the getter and the type, with a `help` that returns a reference
-(`tests/ui/uncataloged/implicit-arguments/getter_trait_owned_string.rs`).
+(`tests/ui/uncataloged/implicit-arguments/getter_trait_owned_string.rs`). The fixtures cited here
+are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 The macro writes its `copy_value` calls with the attribute's span, so the caret and the calls share
 one expansion. The stage runs only for an `E0277` on an unmet `Copy` bound whose note names a
@@ -61,30 +62,3 @@ type and the tag that a getter can take
 An `Option<String>` return reports `String: Copy` too, so the type in rustc's message does not pick
 the getter. The return type is read from the trait's method
 (`tests/ui/uncataloged/implicit-arguments/getter_trait_owned_option_string.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-getters/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters/tests):
-  the wording, and the rustc phrasings of an unmet `Copy` bound and of its note. The decision runs
-  over a program given as lists, and the stage over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-getters/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-getters/tests):
-  which methods copy their return in what a macro call wrote, what their parameters are, and with
-  which bounds a return is `Copy`.
-- `tests/ui/uncataloged/implicit-arguments/`: the getters, end to end.
-
-## Source
-
-- [`cargo-cgp-rustc-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-getters):
-  the readers that answer the decision's facts.
-- [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies):
-  the search through a program's bodies.
-- [`cargo-cgp-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-borrow-shape):
-  the borrowed form that the `help` names.
-- [`cargo-cgp-rustc-borrow-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-borrow-shape):
-  the reading of that form from a type.
-- [`cargo-cgp-getters`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-getters):
-  the class, its wording, its code, the match of an unmet `Copy` bound's message, the decision, and
-  the stage.

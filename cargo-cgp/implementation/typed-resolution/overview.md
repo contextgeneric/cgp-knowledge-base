@@ -6,7 +6,8 @@ against generated types the programmer never wrote. The fact that matters, such 
 or an unwired component, sits under `IsProviderFor` and `CanUseComponent` scaffolding, or is
 dropped. The resolver recovers the failing obligation and walks the wiring down to each root cause
 through the trait solver. It then replaces the diagnostic with one coded headline over a
-`cargo tree`-style dependency chain.
+`cargo tree`-style dependency chain. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 The walk follows the **real consumer and provider obligations**, never the scaffolding, and a change
 must keep it that way. `IsProviderFor` exists only so that plain rustc can report a wiring failure
@@ -113,9 +114,10 @@ the text fallback.
 The gate excludes these shapes, and each exclusion prevents a false or fatal result:
 
 - **A resolution-class `E0599`** (`no variant named …`, `no associated item …`) is emitted in the
-  middle of type lowering. Running the solver there re-enters the diagnostic context and aborts the
-  compiler, the
-  [re-entrant-emission hazard](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held).
+  middle of type lowering (`tests/ui/hidden/unsatisfied-dependency/enum_hasfields_lock.rs`). Running
+  the solver there re-enters the diagnostic context and aborts the compiler, the
+  [re-entrant-emission
+  hazard](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held).
 - **A coherence conflict (`E0119`)** can name `HasField`, but two overlapping impls leave no bound
   unmet. A walk would therefore invent a missing-impl cause
   (`tests/ui/wiring/conflicting-wiring/deref_has_field_conflict.rs`).
@@ -239,88 +241,3 @@ The cost grows with the square of the chain depth past about 120 chained hops, a
   resolver must recover.
 - [Panic hazards](../panic-hazards.md): what the resolver must not do inside the emitter.
 - [Architecture](../architecture.md#the-flow-of-a-diagnostic): where this transformation sits.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui), and the comment that
-opens each one says what it shows. These directories pin the resolver:
-
-- `tests/ui/checks/check-trait-failure/`:
-  [the class](../../../cgp/errors/checks/check-trait-failure.md) that the resolver reshapes most,
-  with a directory for each kind of cause and mechanism.
-- `tests/ui/checks/higher-order-provider-layer/`: the provider-check anchor, whose tree starts at
-  the failing layer.
-- `tests/ui/hidden/unsatisfied-dependency/`: the use-site, call-site, provider-call, and bound-call
-  anchors, and `tests/ui/hidden/unsatisfied-dependency/enum_hasfields_lock.rs`, the resolution-class
-  `E0599` that the gate must decline.
-- `tests/ui/data/extensible-data/`: the data-call anchor and the partial-value leaves.
-- `tests/ui/lowering/wrong-component-half/`: the descent into a provider whose header names the
-  consumer trait.
-- `tests/ui/pass-through/`: lookalikes left as rustc wrote them.
-- [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests),
-  [`cargo-cgp-diagnosis-plan/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan/tests),
-  and
-  [`cargo-cgp-leaf/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf/tests):
-  the message of a failure over hand-built `Resolved` values, and the decisions on the model, with
-  no compiler.
-
-The tests of
-[`cargo-cgp-rustc-resolver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-resolver/tests)
-hold which diagnostics are candidates, over a context that answers in the anchors' place. The tests
-of each part's crate are listed in the document on that part: [the walk](walk.md#tests),
-[the anchors](anchors.md#tests), and [the call-site anchor](call-site.md#tests).
-
-## Source
-
-These are the parts of the resolver, from the choice of an anchor down:
-
-- [`cargo-cgp-rustc-context/src/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/anchor_list.rs):
-  the ordered anchor list, which `RustcCx` wires.
-- [`cargo-cgp-rustc-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-anchors):
-  what an anchor is, and how a list of anchors is tried.
-- [`cargo-cgp-rustc-check-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-anchors),
-  [`cargo-cgp-rustc-impl-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-impl-anchors),
-  and
-  [`cargo-cgp-rustc-use-site-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-use-site-anchors):
-  the eight span-matching anchors.
-- [`cargo-cgp-rustc-call-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors):
-  the five anchors that re-read a call from HIR.
-- [`cargo-cgp-rustc-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-seeds),
-  [`cargo-cgp-rustc-method-calls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-calls),
-  and
-  [`cargo-cgp-rustc-call-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-seeds):
-  the building of a seed, from a check's parameters or from a call.
-- [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk):
-  where the walk starts, and what it alone asks of the compiler.
-- [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
-  the recursion, its guards, what it descends into, and the memo of its results, without the
-  compiler.
-- [`cargo-cgp-rustc-context/src/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/leaf.rs):
-  the order of the cases that turn a terminal bound into a `Leaf`. The files beside it wire what the
-  cases and the walk ask.
-- [The reader crates](../architecture.md#the-reader-crates):
-  the structural recognition of CGP's traits, the one impl match and the solver queries that the
-  walk and the classifiers ask, the readers of a program's impls and bodies, the types of
-  expressions, a partial value read back into its target, what the decision on each kind of cause
-  asks, and each hop as a rustc-free `DepNode`. They decide no resolution.
-- [`cargo-cgp-rustc-context/src/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/cache.rs):
-  the types of the walk's memo
-  ([Cached dependency resolution](../cached-dependency-resolution.md)).
-- [`cargo-cgp-rustc-overflow`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-overflow):
-  the overflow walk the `E0275` wording reads.
-- [`cargo-cgp-rustc-resolver/src/resolve.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/resolve.rs):
-  the candidate gate, and the plan applied to the diagnostic.
-- [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf) and
-  [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):
-  the rustc-free model of a failure, and its message ([The transformed diagnostic](output.md)).
-- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
-  the causes that a leaf holds, with their wording ([Root causes](../causes/README.md)).
-- [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) and
-  [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
-  the causes with their chains, and the graph
-  ([Dependency-graph rendering](../dependency-graph-rendering.md)).
-- [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
-  the `cargo tree`-style renderer.
-- [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names):
-  the crate and trait names the recognition anchors to.

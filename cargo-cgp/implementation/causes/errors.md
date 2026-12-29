@@ -1,7 +1,8 @@
 # Source errors
 
 A source error that an error raiser dispatches on its kind is the cause when its type has no error
-kind.
+kind. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -38,28 +39,3 @@ A source error without an error kind (`CGP-E132`) gets
 and a redirect, from `open` or a `=> @path` entry, gets the source's entry under the path it reads.
 The route names no provider, and it needs a formatting trait that the solver confirms. A source that
 holds a reference gets no route, since the entry could not be pasted as written.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`helps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-errors/tests/errors/helps.rs):
-  the lead, the `help`s, and what a merge of two routes keeps, over the domain alone.
-- [`source_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-errors/tests/errors/source_cause.rs):
-  the cause with its format and its route, and each bound that is passed on, over a program given as
-  lists.
-- [`cargo-cgp-rustc-context/tests/rustc_context/error_causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/error_causes.rs):
-  the formats and the route that are read for a source, over wiring that the compiler collected.
-- [`cargo-cgp-rustc-errors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-errors/tests):
-  what the compiler answers about a source, its raiser, and an entry of the raiser's key.
-- `tests/ui/checks/check-trait-failure/errors/`: most snapshots of the domain's cause.
-
-## Source
-
-- [`cargo-cgp-rustc-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-errors):
-  what the compiler answers about the source and its raiser.
-- [`cargo-cgp-errors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-errors):
-  the cause with its sentence, `help`s, and code, and the decision in `source_cause.rs` and
-  `raiser_route.rs`.

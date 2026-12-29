@@ -18,7 +18,10 @@ Four rules hold across the reshapes, and a new one should keep them:
   alone.
 - **Keep the wording rustc-free.** A decision fills an owned model, and providers in the crate of
   the class's [domain](../architecture.md#the-domain-crates) word it. The wording is therefore
-  tested without a compiler. A mistake with a code of its own has a struct and providers of its own.
+  tested without a compiler. That crate also has the decisions and the stages, as
+  `cargo-cgp-check-tables`, and the reader crate beside it, as `cargo-cgp-rustc-check-tables`,
+  answers what they ask of the compiler. A mistake with a code of its own has a struct and providers
+  of its own.
 - **Add no reshape for a local mistake.** Many of the present ones word a mistake inside one
   definition. They stay, and
   [a new one is for a semantic error](../../README.md#what-the-tool-is-for).

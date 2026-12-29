@@ -1,7 +1,8 @@
 # Missing wiring
 
 A context or a delegation table that lacks an entry is the cause, named by the component marker or
-by the whole path of the key.
+by the whole path of the key. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -128,42 +129,3 @@ These keys take another `help`, or none:
 - **A fieldless variant's missing `Nil` entry** (`CGP-E113`) gets
   ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``,
   before the wiring `help`.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`helps.rs` and `describe.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring/tests/wiring):
-  the `help`s of a missing entry, a key that gets none, and the sentences, over the domain alone.
-- [`routing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-wiring/tests/wiring/routing.rs):
-  a missing component's route over every combination of its facts, and which keys lie on a path.
-- [`key_segment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/domain/cargo-cgp-wiring/tests/wiring/key_segment.rs):
-  a near miss's generic key over every near miss of a one- and two-parameter path and every set of
-  concretely wired positions, and the position at which a wired key holds a concrete type of its
-  own, over every sequence of up to three compared segments.
-- [`similar_wired_key.rs`, `missing_segment.rs`, `missing_route.rs`, `missing_entry.rs`, and `namespace_lookup.rs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring/tests/wiring):
-  which entries of a program each decision counts, and what each cause names, over a context that
-  answers from lists.
-- [`cargo-cgp-rustc-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring/tests):
-  the statement that a table's wiring lacks, the near miss of a key, its lacking segment, and a
-  bound read as a namespace lookup, over programs that the compiler built.
-- [`cargo-cgp-rustc-context/tests/rustc_context/leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaves.rs):
-  the leaf of a key that is no component's, and of a lookup in a namespace that takes no table.
-- `tests/ui/checks/check-trait-failure/missing-wiring/`,
-  `tests/ui/checks/unregistered-namespace-path/`, and `tests/ui/hidden/unsatisfied-dependency/`:
-  most snapshots of the domain's causes.
-
-## Source
-
-- [`cargo-cgp-rustc-context/src/leaf.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/leaf.rs):
-  the order in which a bound is tried as each kind of cause.
-- [`cargo-cgp-rustc-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring):
-  what the compiler answers on a table's join, a component's registration, a key's segments, and a
-  namespace lookup.
-- [`cargo-cgp-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-wiring):
-  the causes with their sentences, `help`s, and codes, and the decisions that name them.
-  `routing_hint.rs` and `key_segment_fix.rs` hold the choices over plain facts.
-- [`cargo-cgp-wiring-key`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wiring-key):
-  whether a key can be pasted as an entry.

@@ -1,7 +1,8 @@
 # Builder mistakes
 
 A `#[cgp_builder]` body that calls its steps in an order the chain does not allow is reworded over
-the steps.
+the steps. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 **A composite step called out of order (`[CGP-E072]`)** is an `E0599` in an impl that
 `#[cgp_builder]` lowered. The `#[use_builder]` chain becomes the impl's `where` clauses, such as
@@ -55,26 +56,3 @@ of another chain, or a call on a parameter that is in no chain
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`).
 - **Of several calls at one place, the last one counts**
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes/tests):
-  the wording, and the ways through the chains, over types that are letters. The decision runs over
-  a program given as lists, and the stage over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-builder-mistakes/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-mistakes/tests):
-  which impls `#[cgp_builder]` wrote, and which bounds of an impl set a type, also for a composite
-  with two chains.
-- [`cargo-cgp-rustc-bodies/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies/tests):
-  the calls at a place and their order.
-- `tests/ui/lowering/undeclared-dependency/`: the `cgp_builder` fixtures.
-
-## Source
-
-- [`cargo-cgp-rustc-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-builder-mistakes):
-  the readers that answer the facts of this decision alone. Those that it shares with the undeclared
-  traits are in other [reader crates](../architecture.md#the-reader-crates).
-- [`cargo-cgp-builder-mistakes`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-builder-mistakes):
-  the class, its wording, its code, the decision, and the stage.

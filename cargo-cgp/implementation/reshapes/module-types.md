@@ -5,7 +5,8 @@ Two stages reword an error on a type of a `#[cgp_module]`: `[CGP-E073]` for a ty
 macro writes a struct `Label` as an inner item in [a module of its
 own](../../../cgp/reference/macros/cgp_module.md#module-types), an alias over the context, and an
 associated type of the module's trait. rustc's errors name these three, and never say that they are
-one type.
+one type. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 **A module is known by its macro.** `module_types` lists the types from the traits whose span comes
 from `#[cgp_module]`, by the definition of the macro. The alias is recognized in the same way, so
@@ -84,26 +85,3 @@ the call has no part in the mistake, so the note stays out
 call of a macro that writes a whole definition has no part in it either, since CGP's macros run on
 the definition after that macro. So only a call inside the body counts
 (`tests/ui/lowering/module-type-parameters/cgp_module_type_in_macro_that_writes_definition.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-module-types/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-module-types/tests):
-  the reading of a printed type, the wording, and the rustc phrasings. The decisions run over a
-  program given as lists, and the stages over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-module-types/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-module-types/tests):
-  the types that modules declare, their aliases, and the alias that a place names, with the contexts
-  and the macro call around it.
-- `tests/ui/lowering/module-type-parameters/`: both mistakes, end to end.
-
-## Source
-
-- [`cargo-cgp-module-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-module-types):
-  the two classes, their wording, their codes, the matches of rustc's messages, the decisions, and
-  the stages.
-- [`cargo-cgp-rustc-module-types`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-module-types):
-  the readers that answer the decisions' facts.
-- [`cargo-cgp-rustc-macro-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-macro-impls):
-  whether a macro of CGP wrote an item, by the macro's definition.

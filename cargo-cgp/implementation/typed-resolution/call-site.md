@@ -2,11 +2,12 @@
 
 Five anchors recover a failure's obligation from the failing call's own HIR, reading each
 expression's type through [the expression typer](expression-typer.md). The call-site anchor reads a
-call through a consumer or blanket trait on a context. Four siblings read
-[a method that the compiler does not find](#methods-that-the-compiler-does-not-find),
-[a call to an extensible-data operation](#calls-to-extensible-data-operations),
-[a provider's own method](#calls-to-a-providers-own-method), and
-[a bound of a called generic function](#bounds-of-a-called-generic-function) or tuple struct.
+call through a consumer or blanket trait on a context. Four siblings read [a method that the
+compiler does not find](#methods-that-the-compiler-does-not-find), [a call to an extensible-data
+operation](#calls-to-extensible-data-operations), [a provider's own
+method](#calls-to-a-providers-own-method), and [a bound of a called generic
+function](#bounds-of-a-called-generic-function) or tuple struct. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 The call-site anchor is tried fifth, after the check, impl, and wrapper anchors, which recover a
 more exact obligation from the spans. It runs before the
@@ -339,37 +340,3 @@ tree is the method-call form's, through the dispatch of `unit` to `Square`
   ones.
 - [Walking to the root cause](walk.md): how a seed, placeholders included, is descended.
 - [Panic hazards](../panic-hazards.md): why `tcx.typeck` is off limits.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- `tests/ui/hidden/unsatisfied-dependency/`: `cascade_*` and `call_site_*` for the seed,
-  `generic_fn_*` for an unbounded receiver and its declines, `provider_called_directly*` for the
-  provider call, `*_provider_trait_not_in_scope` for a method that is not found, and
-  `raise_error_unwired_call`, `consumer_bound_call`, `cgp_fn_where_bound`, `cgp_fn_struct_*`, and
-  `generic_consumer_bound_reference_binding` for the bound call.
-- `tests/ui/data/extensible-data/`: the data-call anchor over chains, pattern bindings, and tags.
-- [`cargo-cgp-rustc-call-anchors/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors/tests):
-  the requirement that each kind of call stands for, over a program that does not type-check, and
-  what the data-call anchor accepts.
-- [`cargo-cgp-rustc-method-calls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-calls/tests)
-  and
-  [`cargo-cgp-rustc-call-seeds/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-seeds/tests):
-  the calls that a caret is about, the context of a call, and what its arguments fix.
-
-## Source
-
-- [`cargo-cgp-rustc-call-anchors`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-anchors):
-  `find_call.rs` and `unbounded.rs` for the call-site and the dispatch-call anchors, `data_call.rs`
-  for the data-call anchor, and `provider_call.rs` and `bound_call.rs`.
-- [`cargo-cgp-rustc-method-calls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-calls)
-  and
-  [`cargo-cgp-rustc-call-seeds`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-call-seeds):
-  the search for the call that a caret is about, its receiver's type, and its seed.
-- [`cargo-cgp-rustc-bodies`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-bodies),
-  [`cargo-cgp-rustc-exprs`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-exprs),
-  and
-  [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits):
-  the search for a call, the typer, and the search for the traits of a method.

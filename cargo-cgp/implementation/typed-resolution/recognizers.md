@@ -2,7 +2,8 @@
 
 The [reader crates](../architecture.md#the-reader-crates) tell CGP's traits and types from
 lookalikes by their shape, or by the crate that defines them, for the resolver and the readers for
-each class of mistake. A name alone never decides.
+each class of mistake. A name alone never decides. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 **An item that CGP's own crates define is matched by its name and its crate.** `DelegateComponent`,
 `HasField`, and the others are found this way, so a same-named trait elsewhere does not count. The
@@ -104,32 +105,3 @@ table, and its key. It has two forms, which `CanListWiringEntries` in `cargo-cgp
 Entries come in the compiler's order, in which this crate's entries on one table are in written
 order, after those of other crates. The reader leaves out an entry's `Delegate`. Reading it has the
 compiler lower the type, so a function that needs it reads it from the impl.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- `tests/ui/pass-through/`: the lookalikes that keep rustc's report.
-- `tests/ui/hidden/unsatisfied-dependency/` and `tests/ui/data/extensible-data/`: the blanket traits
-  and builder steps that a call or a bound names.
-- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
-  what each recognizer accepts and declines, in the `tests/` directory of its crate, over programs
-  that the compiler built. The crates are those that Source lists.
-
-## Source
-
-- [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
-  `name_anchor.rs`, which matches an item by its name and its crate.
-- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
-  the recognizers, with a crate for each kind of item: `cargo-cgp-rustc-components`,
-  `cargo-cgp-rustc-blanket-traits`, `cargo-cgp-rustc-builder-steps`,
-  `cargo-cgp-rustc-dispatch-walks`, `cargo-cgp-rustc-namespaces`, and `cargo-cgp-rustc-wired-types`
-  for the contexts.
-- [`cargo-cgp-rustc-wiring-entries`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-wiring-entries):
-  the reader of a table's entries, and what each maps its key to.
-- [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits):
-  the consumer and the blanket traits that declare a method.
-- [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names):
-  the crate and trait names that they match.

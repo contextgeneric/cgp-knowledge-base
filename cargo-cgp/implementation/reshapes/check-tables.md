@@ -2,8 +2,9 @@
 
 The compiler rejects a mistake in the shape of a `check_components!` or
 `delegate_and_check_components!` table through the items that the macro generates. Its error
-therefore names those items and offers a fix that does not apply. Each mistake is recognized from
-the generated items at the caret:
+therefore names those items and offers a fix that does not apply. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Each mistake is
+recognized from the generated items at the caret:
 
 | Code | Mistake | Error, and what makes it safe |
 | --- | --- | --- |
@@ -123,30 +124,3 @@ These corners need care:
   `CanUseComponent`
   (`tests/ui/checks/check-trait-failure/checks/check_providers_without_parameters.rs`,
   `tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables/tests):
-  each mistake's wording, and where the name of a check trait comes from. The decisions on a check
-  that conflicts, on one without parameters, and on one that names no component run over programs
-  given as lists, and the four stages over a diagnostic of the test's own.
-- [`cargo-cgp-rustc-check-tables/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables/tests):
-  which checks stand at a place, with their order, and which one an impl gives, how often a table
-  lists an entry, whether two entries wire it, which macro wrote a definition or an impl, and the
-  parameters at which a check would pass.
-- [`cargo-cgp-rustc-check-impls/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls/tests):
-  the check at the place of an entry, and which traits check a context or a provider.
-- `tests/ui/wiring/conflicting-wiring/` and `tests/ui/checks/check-trait-failure/checks/`: the
-  mistakes, end to end.
-
-## Source
-
-- [`cargo-cgp-rustc-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-tables):
-  the readers of the facts that the decisions ask for.
-- [`cargo-cgp-rustc-check-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-check-impls):
-  the search for the check at a place, and for the supertrait that makes a trait a check trait.
-- [`cargo-cgp-check-tables`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-check-tables):
-  the classes, their wording, and their codes, with the decisions and the stages.

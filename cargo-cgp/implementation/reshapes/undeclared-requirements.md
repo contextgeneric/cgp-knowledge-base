@@ -1,7 +1,8 @@
 # Undeclared requirements
 
 The error of a definition that lacks an abstract type's import, or of a provider that lacks a
-requirement of its component, is reworded over the `#[use_type]` or `#[uses]` it needs.
+requirement of its component, is reworded over the `#[use_type]` or `#[uses]` it needs. The fixtures
+cited here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 **An unimported abstract type (`[CGP-E035]`)** is `Self::Error` without `#[use_type]`, an `E0220`
 emitted while the compiler lowers the definition's types. So the readers use only HIR and trait
@@ -184,33 +185,3 @@ name](../panic-hazards.md#asking-an-item-without-a-name) for each method that re
 The decisions [ask the compiler through facts](../architecture.md#the-compilers-context). An
 `E0220` arrives while the compiler works out the definition, so the facts that its decision asks are
 answered from the program's source and from other definitions.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements/tests):
-  each mistake's wording, the help on a misspelled import, and the rustc phrasing that names it. The
-  decisions run over a program given as lists, and the stages over a diagnostic and a buffer of the
-  test's own. They show which messages name a requirement.
-- [`cargo-cgp-rustc-undeclared-requirements/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements/tests):
-  what the compiler answers about the items around a place, the bare types of an item, a
-  component's requirements, a trait's types, and the trait of a path.
-- [`cargo-cgp-bound-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text/tests):
-  the comparison of a bound with one over every lifetime.
-- `tests/ui/lowering/undeclared-dependency/` and `tests/ui/lowering/unresolved-imported-type/`: the
-  classes, end to end.
-
-## Source
-
-- [`cargo-cgp-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-undeclared-requirements):
-  the classes, their wording, their codes, the decisions, the stages with the memory that they
-  share, and the reader of an unknown associated type's message.
-- [`cargo-cgp-bound-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-bound-text):
-  the comparison of a bound with one over every lifetime.
-- [`cargo-cgp-rustc-undeclared-requirements`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-undeclared-requirements):
-  the readers that answer the decisions' facts, in `definition.rs`, and the pass after name
-  resolution, in `use_type_misspelling.rs`.
-- [`cargo-cgp-rustc-method-traits`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-method-traits):
-  the search for the traits that declare an item of a name.
