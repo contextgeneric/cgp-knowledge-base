@@ -78,16 +78,22 @@ two values at the same position, it highlights them if they differ, but if they 
 the literal string `"_"` for both, unless `opts.verbose` is set. The type and lifetime arms of `cmp`
 do the same, pushing `"_"` or `"'_"` for arguments that compare equal.
 
-For ordinary types this is a readable shorthand: `Foo<_, Bar>` says "the first argument is the same
-in both, look at the second". For a CGP `Symbol` it removes the name. The
+For ordinary types this is a readable shorthand: `Foo<_, Bar>` says "the first argument is the
+same in both, look at the second". A type that is an argument of the trait itself keeps its name,
+so two traits that share `A`, `u8`, and `Wrap<A, B>` print as `T<A, _, Wrap<_, _>, C>`. For a CGP
+`Symbol`, the elision removes the name. The
 `tests/ui/checks/check-trait-failure/fields/base_area_1.rs` fixture asks for a `height` field on a
 `Rectangle` that only has `width`, so rustc diffs `HasField<Symbol!("height")>` against
-`HasField<Symbol!("width")>`. The two symbols share the character `'h'` (fifth in `height`, last in
-`width`), so `maybe_highlight` collapses that shared `'h'` to `_` in *both* names, printing
+`HasField<Symbol!("width")>`. The two symbols share the character `'h'` (fifth in `height`, last
+in `width`), so `maybe_highlight` collapses that shared `'h'` to `_` in *both* names, printing
 `h,e,i,g,_,t` and `w,i,d,t,_`, and the field name cannot be read back from the text at all. Under
-`--verbose` the same hint prints both symbols in full, which is what the fixture's blessed
-`tests/ui/checks/check-trait-failure/fields/base_area_1.cgp.stderr` records. A `_` inside a `Symbol`
-of that snapshot is a regression.
+`--verbose` the same hint prints both symbols in full.
+
+**One snapshot guards this switch,**
+`tests/ui/robustness/ice_after_buffered_diagnostic.cgp.stderr`. It keeps the hint as rustc built
+it, because the compiler crashes before the tool transforms it, so a `_` inside a `Symbol` there
+is a regression. Most others cannot show one: the tool's own text replaces the hint, and in a
+baseline [the harness](testing/harness.md#normalization) writes each list as `Chars<..>`.
 
 ### Truncated long types
 
@@ -101,13 +107,14 @@ this treatment by calling `tcx.short_string(ty, diag.long_ty_path())` rather tha
 directly, which is common in the `E0277` builders.
 
 For CGP this truncation is common, because a `Symbol` for a normal field name or a `Product!` list
-is already long enough to exceed that width. It shows up as the `...` inside a nested type, for
-instance a similar-impl *candidate list* that reads
-`HasField<Symbol<4, Chars<'m', Chars<'a', Chars<'s', ...>>>>>`, where the tail of the name is
-replaced by `...` and moved to the file. `--verbose` sets `opts.verbose`, so
-`short_string_namespace` returns the full type inline and the field name is never sent to a temp
-file. (When the type *is* diverted to a file, the UI-test harness normalizes the hash-named path
-away; see [Normalization](testing/harness.md#normalization).)
+is already long enough to exceed that width. It shows up inside a nested type, for instance in a
+similar-impl *candidate list* that reads
+`HasField<Symbol<18, Chars<'m', Chars<'e', Chars<'s', _>>>>>`, where the tail of the name is
+replaced and moved to the file. The pinned nightly writes `_` there, and stable Rust `...`.
+`--verbose` sets `opts.verbose`, so `short_string_namespace` returns the full type inline and the
+field name is never sent to a temp file. (When the type *is* diverted to a file, the UI-test
+harness normalizes the hash-named path away; see
+[Normalization](testing/harness.md#normalization).)
 
 ### Collapsed impl candidates
 

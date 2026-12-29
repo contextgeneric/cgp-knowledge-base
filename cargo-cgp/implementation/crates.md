@@ -148,7 +148,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | `cargo-cgp-rustc-spine` | The names, paths, and positions that CGP writes as types, read back | [Resugaring](resugaring.md) |
 | `cargo-cgp-rustc-components` | The two traits and the key of a component, each found from the others | [Recognizers](typed-resolution/recognizers.md#a-components-traits) |
 | `cargo-cgp-rustc-impls` | The impls of a program, and what one implements and bounds | [The walk](typed-resolution/walk.md) |
-| `cargo-cgp-rustc-macro-impls` | Which macro of CGP wrote an impl | [Undeclared traits](reshapes/undeclared-traits.md) |
+| `cargo-cgp-rustc-macro-impls` | Which macro of CGP wrote an impl | [Recognizing CGP's items](typed-resolution/recognizers.md#what-a-macro-wrote) |
 | `cargo-cgp-rustc-builder-steps` | The steps that the builder macros write, and those that set a field | [Recognizers](typed-resolution/recognizers.md#builder-steps) |
 | `cargo-cgp-rustc-dispatch-walks` | The hidden trait that goes through an enum's variants | [Recognizers](typed-resolution/recognizers.md#dispatch-walks) |
 | `cargo-cgp-rustc-blanket-traits` | The trait of a `#[cgp_fn]` or `#[blanket_trait]` | [Recognizers](typed-resolution/recognizers.md#blanket-traits) |

@@ -1,15 +1,16 @@
 # Contained panics
 
-**A panic in the driver's own code never costs the user their diagnostics.** The fixtures cited here
-are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). The emitter
-runs compiler code as a diagnostic arrives or at the end of the analysis. It renders from `Drop`,
-while the thread unwinds from rustc's fatal-error abort. A bug in either would lose the output or
-abort the process, so both run under `catch_unwind`:
+**A panic in the driver's own code does not cost the user their diagnostics,** apart from one in
+[two steps of the flush](#known-issues). The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). The emitter runs
+compiler code as a diagnostic arrives or at the end of the analysis. It renders from `Drop`, while
+the thread unwinds from rustc's fatal-error abort. A bug in either would lose the output or abort
+the process, so the transform and the rendering run under `catch_unwind`:
 
 - **A panic in a transform** buffers that diagnostic as rustc built it, with a note naming the panic
   and the issue tracker, and the compilation goes on.
-- **A panic in the flush** emits every buffered diagnostic as rustc built it, each resolution with
-  the same note, in the canonical order.
+- **A panic in the rendering** emits every buffered diagnostic as rustc built it, each resolution
+  with the same note, in the canonical order.
 - **A `FatalErrorMarker` unwind** is rustc aborting rather than a panic of the driver's, so
   containment lets it continue (`tests/ui/robustness/fatal_after_buffered_diagnostic.rs`).
 
@@ -51,3 +52,12 @@ instead, as the front-end's `expand` does.
 a defect to fix.** `transform_or_original` and `render_or_untransformed` take the step as a closure,
 and the unit tests pass one that panics. The shipped driver carries no switch that makes it panic,
 and must not gain one.
+
+## Known issues
+
+- **Two steps of the flush are not contained.** Severity: low. Confidence: likely.
+  `flush_diagnostics` settles the pending diagnostics and sorts the buffer before the contained
+  rendering, after it has taken the buffer out of the place where the panic hook looks. A panic
+  there would lose every diagnostic, or abort the process during an unwind. No program that makes
+  either step panic is known. Both could run inside the closure that `render_or_untransformed`
+  takes.

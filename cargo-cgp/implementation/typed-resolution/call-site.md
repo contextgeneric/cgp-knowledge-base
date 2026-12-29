@@ -332,11 +332,3 @@ with
 ``[CGP-E005] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required``. Its
 tree is the method-call form's, through the dispatch of `unit` to `Square`
 (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch_generic_bound.rs`).
-
-## Further reading
-
-- [Typed root-cause resolution](overview.md): the pipeline overview, and the boundaries.
-- [Anchoring the starting obligation](anchors.md): the order of the anchors, and the span-matching
-  ones.
-- [Walking to the root cause](walk.md): how a seed, placeholders included, is descended.
-- [Panic hazards](../panic-hazards.md): why `tcx.typeck` is off limits.

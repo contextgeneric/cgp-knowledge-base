@@ -39,11 +39,27 @@ typer reads these shapes:
 - **Other shapes:** a reference, the dereference of a reference or a `Box`, a tuple, an array, a
   repeat expression, a block, and the `T` of a `Result<T, E>` or `Option<T>` that a `?` unwraps.
 
+**These common expressions give no type:**
+
+- a field access, as `config.amount`, and an index, as `list[0]`
+- the variable of a `for` loop, and a binding of a `match` arm or a `let` whose pattern is no
+  tuple struct or tuple variant, as in `let (x, y) = pair`
+- the parameter of a closure that writes no type for it
+- a method that the receiver reaches through `Deref`, as `list.first()` on a `Vec`
+- an operator, a comparison, a cast, an `if`, and a `match`
+
+As an argument, such an expression leaves the parameter that it would fix
+[unknown](#unknown-parameters), so a chain shows `CanPay<_>`. As the receiver of the failing call,
+it keeps the anchors at a call from reading the call. The code around a closure's parameter or an
+unsuffixed number decides its type, which only the type checker can follow. The other forms are
+gaps that the typer could fill.
+
 ## Calls through a name
 
-**A method call or a type-relative call is read through its candidates,** as the compiler's own
-lookup reads it. The candidates are the inherent impls' functions of the name, a primitive's such as
-`str`'s included, then the functions of the traits in scope at the call:
+**A method call or a type-relative call is read through its candidates,** in nearly the order of
+[the compiler's own lookup](#known-issues). The candidates are the inherent impls' functions of
+the name, a primitive's such as `str`'s included, then the functions of the traits in scope at the
+call:
 
 - **The receiver** of a method call must be read whole. It is tried by value, then behind `&` and
   `&mut`, at each step of dereferencing it through references.
@@ -109,4 +125,19 @@ directions:
 
 A seed whose trait has a const parameter declines, because this recovery cannot supply one.
 
-A placeholder prints as `_`, including one nested in a recovered tuple (`((_, _), _)`).
+A placeholder prints as `_`, on its own and in a tuple (`((_, _), _)`) or a list of CGP. Inside
+another type it [prints as the compiler writes it](#known-issues).
+
+## Known issues
+
+- **A trait's method is read in place of the type's own.** Severity: medium. Confidence:
+  confirmed. For a receiver `&Config`, where `Config` has a method `port` and a trait in scope
+  declares another one, the typer takes the trait's. The compiler takes the method of `Config`.
+  The call then gets another type, and the message names a cause that the program does not have.
+  The typer collects the inherent methods of one step of dereferencing at a time, and the compiler
+  those of all steps before it tries the traits. It also counts a private inherent method. A fix
+  starts in `method_ty`, in `cargo-cgp-rustc-exprs`.
+- **An unknown part of a type prints as `!2`.** Severity: medium. Confidence: confirmed. The call
+  `app.pay(&Wrap(5))` gives a chain with `CanPay<Wrap<!2>>`, where a reader expects
+  `CanPay<Wrap<_>>`. `render_ty`, in `cargo-cgp-rustc-render`, replaces a placeholder on its own,
+  in a tuple, and in a list of CGP, and leaves any other type to rustc's printer.

@@ -304,9 +304,3 @@ It takes only an error whose caret holds the bound
 It declines an entry on a generic context or for a component with type parameters, whose obligation
 needs values the entry does not name
 (`tests/ui/checks/check-trait-failure/missing-wiring/generic_component_forwarding_missing_key.rs`).
-
-## Further reading
-
-- [Typed root-cause resolution](overview.md): the pipeline overview, and the boundaries.
-- [The call-site anchor](call-site.md): the fifth anchor, and the eighth to eleventh.
-- [Walking to the root cause](walk.md): the descent every seed feeds.

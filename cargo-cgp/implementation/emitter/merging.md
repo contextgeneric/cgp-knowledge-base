@@ -24,7 +24,7 @@ report:
 suppresses a transformed diagnostic whose span-independent signature it has seen,** and it has three
 keys:
 
-- **Recovered cause:** the context, the consumer traits, and each leaf's lead, as text
+- **Recovered cause:** the context, the consumer traits, and each leaf's sentence, as text
   (`cause_signature`), since the ledger keeps all its keys in one set of strings. Two distinct
   consumers that share a cause keep separate signatures, so both survive to be coalesced.
 - **Rendered text:** for a diagnostic the resolver declined and the text rewrite changed.
@@ -41,13 +41,23 @@ kept is therefore never a key, nor is one with the code of a chain's step or roo
 `carries_class_code`, in `cargo-cgp-coded-header`, is the one test of it. The rendered-text key is
 computed only for a report with no recovered cause.
 
+**A dropped repeat leaves no trace.** Where one failure stands at several places, such as
+`app.greet()` in two functions, the block shows the first place alone, and nothing says that there
+are others. One fix of the cause settles them all.
+
+**The ledger rests on right causes.** An error whose recovered cause is wrong, and that another
+report has too, is dropped as its repeat, and the real error is lost. [The rules for an
+anchor](../typed-resolution/anchors.md) keep such causes out.
+
 ## The flush
 
-**The emitter holds every diagnostic and flushes from `Drop`,** because stating a shared cause needs
-all its sites and the `Emitter` trait has no end-of-compilation hook. `Drop` runs in the
-`DiagCtxt`'s teardown, while the inner emitter is still alive. The diagnostics were counted as they
-arrived, so cargo's summary and the visible blocks agree. An untouched `rustc` error stays a plain
-entry, emitted at its place in the [canonical order](order.md) beside the CGP blocks.
+**The emitter holds every diagnostic and flushes from `Drop`,** because stating a shared cause
+needs all its sites and the `Emitter` trait has no end-of-compilation hook. `Drop` runs in the
+`DiagCtxt`'s teardown, while the inner emitter is still alive. Cargo counts the errors that it
+receives, so its summary and the visible blocks agree. rustc counts them as they arrive, before
+any is dropped or merged, so a direct run of the driver can end with "aborting due to 2 previous
+errors" below one block. An untouched `rustc` error stays a plain entry, emitted at its place in
+the [canonical order](order.md) beside the CGP blocks.
 
 ## Groups by shared cause
 

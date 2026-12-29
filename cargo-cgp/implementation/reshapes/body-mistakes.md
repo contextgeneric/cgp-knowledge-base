@@ -20,9 +20,10 @@ error has to be in a host's impl, and what the table's third column gives has to
 | `.wrap_error()` on a foreign error | an `E0308` at the call | the call names `cgp-error`'s wrap trait, and its receiver's error is not the abstract `Error` | `CGP-E082` |
 | log fields that are no `LogValue`s | an `E0277` on `LogValue` | the expansion casts a field of the type in the message to `cgp-log-extra`'s `LogValue`, by `DefId`, and that type fails | `CGP-E083` |
 
-A host's impl is one that [`is_cgp_definition_impl`](undeclared-traits.md) recognizes, a
-`#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl therefore keeps
-rustc's error (`tests/ui/pass-through/raw_provider_question_mark_on_foreign_error.rs`,
+A host's impl is one that
+[`is_cgp_definition_impl`](../typed-resolution/recognizers.md#what-a-macro-wrote) recognizes, a
+`#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl therefore
+keeps rustc's error (`tests/ui/pass-through/raw_provider_question_mark_on_foreign_error.rs`,
 `tests/ui/pass-through/raw_provider_untyped_raise.rs`). A host is known by the macro's definition,
 so a body under a renamed import gets the same reports
 (`tests/ui/uncataloged/handle-error-bodies/handle_error_under_renamed_macro.rs`). A stage cannot

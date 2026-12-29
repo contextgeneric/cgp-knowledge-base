@@ -1,14 +1,37 @@
 # Recognizing CGP's items
 
-The [reader crates](../crates.md#the-reader-crates) tell CGP's traits and types from
-lookalikes by their shape, or by the crate that defines them, for the resolver and the readers for
-each class of mistake. A name alone never decides. The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
+The [reader crates](../crates.md#the-reader-crates) tell CGP's items from lookalikes, for the
+resolver and the readers for each class of mistake. A name alone never decides. The fixtures cited
+here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
-**An item that CGP's own crates define is matched by its name and its crate.** `DelegateComponent`,
-`HasField`, and the others are found this way, so a same-named trait elsewhere does not count. The
-items that a macro generates in a program have no such crate. Each is recognized by the shape that
-its macro generates, as the sections below give.
+There are three ways to recognize an item:
+
+- **By its name and its crate,** for an item that CGP's own crates define. `DelegateComponent`,
+  `HasField`, and the others are found this way, so a same-named trait elsewhere does not count.
+- **By its shape,** for an item that a macro generates in a program, which has no such crate. An
+  item that the program writes by hand in the same shape counts too. Most sections below give a
+  shape.
+- **By the macro that wrote it,** for [an impl whose author matters](#what-a-macro-wrote).
+
+**A new class of mistake takes the macro when its rule is about what the macro wrote,** such as an
+attribute that only the macro reads. It takes the shape when an item written by hand works alike.
+
+## What a macro wrote
+
+**The compiler keeps the macro behind each piece of an expansion,** and `is_from_macro_of_cgp`, in
+[`cargo-cgp-rustc-macro-impls`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-macro-impls),
+reads it from a span. It compares the macro's own definition. So it holds under a renaming import,
+and a program's own macro of the same name does not count. It works only once the names of the
+program are resolved.
+
+**Which span to ask depends on what the macro keeps of the program's tokens.** `#[cgp_fn]`,
+`#[cgp_module]`, and `#[cgp_builder]` write the whole impl, so the item's span tells.
+`#[cgp_impl]` keeps the program's impl and writes the path of its trait. `#[cgp_auto_dispatch]`
+puts its blanket impl on the name of the program's trait, so the type of the impl tells.
+
+**The reserved parameter `__Context__` is another sign,** which `context_param_span` finds by its
+name. The macros add it to an impl for the context. An impl of `#[cgp_impl]` that names its own
+context has none, so its absence says nothing.
 
 ## A component's traits
 
