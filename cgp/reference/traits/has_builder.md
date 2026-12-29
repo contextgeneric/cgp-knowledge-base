@@ -377,7 +377,7 @@ enum from a single variant. The conceptual overview that ties this family into t
   [crates/core/cgp-field/src/impls/map_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/map_type.rs),
   and `CanBuildFrom` in
   [crates/core/cgp-field/src/impls/build_from.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/build_from.rs).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/derive_build_field.md](../../implementation/entrypoints/derive_build_field.md).
 
 ## Public pages derived from this document

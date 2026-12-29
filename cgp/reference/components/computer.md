@@ -340,7 +340,7 @@ same applies to every handler-family member whose consumer and provider traits a
 - The `UseInputDelegate` dispatch type is in
   [crates/extra/cgp-handler/src/types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/types.rs).
 - The components are re-exported through `cgp::extra::handler`.
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_computer](../../implementation/entrypoints/cgp_computer.md).
 
 ## Public pages derived from this document

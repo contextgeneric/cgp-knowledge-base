@@ -269,6 +269,5 @@ promote the trait to a [`#[cgp_component]`](cgp_component.md).
   `__Context__: ...` predicate.
 - `Self`-to-parameter rewriting for associated types: `RemoveSelfPathVisitor` in
   [crates/macros/cgp-macro-core/src/visitors/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/visitors/).
-- Internal walkthrough (the codegen walk, the corner-case handling, and the index of tests and
-  expansion snapshots):
+- Internal walkthrough (the codegen walk and the corner-case handling):
   [implementation/entrypoints/blanket_trait.md](../../implementation/entrypoints/blanket_trait.md).

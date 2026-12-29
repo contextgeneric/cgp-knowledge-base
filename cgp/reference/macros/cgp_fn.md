@@ -389,6 +389,6 @@ records this and its other deferred failures.
   [crates/macros/cgp-macro-core/src/types/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/implicits/);
   the companion-attribute parsing in
   [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- Internal walkthrough (the pipeline stages, the function that synthesizes each generated item, the
-  corner-case handling, and the index of tests and expansion snapshots):
+- Internal walkthrough (the pipeline stages, the function that synthesizes each generated item, and
+  the corner-case handling):
   [implementation/entrypoints/cgp_fn.md](../../implementation/entrypoints/cgp_fn.md).

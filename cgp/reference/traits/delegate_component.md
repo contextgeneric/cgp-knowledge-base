@@ -183,5 +183,5 @@ These constructs are the ones `DelegateComponent` works with:
   `mapping/eval.rs`.
 - The provider blanket impl that reads the table is emitted by the `#[cgp_component]` codegen in
   [crates/macros/cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md).

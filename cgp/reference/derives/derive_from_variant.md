@@ -170,6 +170,5 @@ derive the constructor at all; wrap its fields in a struct to make it a newtype 
   [crates/macros/cgp-macro-core/src/types/cgp_data/derive_from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_from_variant.rs).
 - `FromVariant` trait:
   [crates/core/cgp-field/src/traits/from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/from_variant.rs).
-- Internal walkthrough (the per-variant codegen, the corner-case handling, and the index of tests
-  and expansion snapshots):
+- Internal walkthrough (the per-variant codegen and the corner-case handling):
   [implementation/entrypoints/derive_from_variant.md](../../implementation/entrypoints/derive_from_variant.md).

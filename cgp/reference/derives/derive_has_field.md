@@ -235,6 +235,5 @@ hand.
   [crates/core/cgp-field/src/traits/has_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field.rs)
   and
   [crates/core/cgp-field/src/traits/has_field_mut.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field_mut.rs).
-- Internal walkthrough (the codegen helper, the corner cases, and the index of tests and expansion
-  snapshots):
+- Internal walkthrough (the codegen helper and the corner cases):
   [implementation/entrypoints/derive_has_field.md](../../implementation/entrypoints/derive_has_field.md).

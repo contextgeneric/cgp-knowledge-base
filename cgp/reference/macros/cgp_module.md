@@ -534,5 +534,5 @@ The first two follow from the inner module, which stands one level deeper than t
 - Trait and impls:
   [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs),
   the builder `#[cgp_fn]` shares.
-- Internal walkthrough (the pipeline, the AST stack, and the index of tests and snapshots):
+- Internal walkthrough (the pipeline and the AST stack):
   [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md).

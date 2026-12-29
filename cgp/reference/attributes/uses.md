@@ -206,6 +206,5 @@ as `[CGP-E037]`, naming the consumer trait to declare. Leaving a trait the body 
   [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs)
   and
   [crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs).
-- Implementation document (the internal AST type, what the attribute injects into each host, and the
-  index of tests and snapshots):
+- Implementation document (the internal AST type and what the attribute injects into each host):
   [implementation/asts/attributes/uses.md](../../implementation/asts/attributes/uses.md).

@@ -331,6 +331,5 @@ that a reader can predict the registration. These cases follow:
   [crates/macros/cgp-macro-lib/src/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_impl.rs).
 - The lookup traits:
   [crates/core/cgp-component/src/namespaces.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/namespaces.rs).
-- Implementation document (the AST types, the dropped `where` clause, and the index of tests and
-  snapshots):
+- Implementation document (the AST types and the dropped `where` clause):
   [implementation/asts/attributes/default_impl.md](../../implementation/asts/attributes/default_impl.md).

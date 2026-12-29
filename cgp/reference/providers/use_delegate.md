@@ -157,5 +157,5 @@ These constructs are the ones `UseDelegate` works with:
   [crates/macros/cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/).
 - The nested-table wiring is handled by `delegate_components!` in
   [crates/macros/cgp-macro-core/src/types/delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/asts/attributes/derive_delegate.md](../../implementation/asts/attributes/derive_delegate.md).

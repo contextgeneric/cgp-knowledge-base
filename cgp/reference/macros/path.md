@@ -170,6 +170,5 @@ routes elsewhere, and a route nothing binds also compiles, surfacing only when a
   [crates/core/cgp-base-types/src/types/path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/path.rs);
   the `RedirectLookup` provider that resolves a path is in
   [crates/core/cgp-component/src/providers/redirect_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/redirect_lookup.rs).
-- Internal walkthrough (the parse-and-emit pipeline, the per-segment classification, the `PathCons`
-  fold, and the index of tests):
-  [implementation/entrypoints/path.md](../../implementation/entrypoints/path.md).
+- Internal walkthrough (the parse-and-emit pipeline, the per-segment classification, and the
+  `PathCons` fold): [implementation/entrypoints/path.md](../../implementation/entrypoints/path.md).

@@ -274,5 +274,5 @@ component with no type parameter to dispatch on.
   [crates/core/cgp-component/src/providers/use_delegate.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_delegate.rs);
   the multi-attribute form with a custom `UseInputDelegate` is used in
   [crates/extra/cgp-handler/src/components/computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/computer.rs).
-- Implementation document (the dispatcher impl it generates and the index of tests and snapshots):
+- Implementation document (the dispatcher impl it generates):
   [implementation/asts/attributes/derive_delegate.md](../../implementation/asts/attributes/derive_delegate.md).

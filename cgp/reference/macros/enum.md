@@ -173,5 +173,5 @@ These corner cases concern the shapes `Enum!` can describe and how other tools s
   [crates/macros/cgp-macro-core/src/functions/shape/validate_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/shape/validate_fields.rs).
 - Encoder shared with the derive: `enum_shape` in
   [crates/macros/cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).
-- Internal walkthrough (the variant parsing, the validation, and the index of tests):
+- Internal walkthrough (the variant parsing and the validation):
   [implementation/entrypoints/enum.md](../../implementation/entrypoints/enum.md).

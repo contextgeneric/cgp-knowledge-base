@@ -212,6 +212,5 @@ or field matcher and a provider, instead; see
 - Runtime traits: `HasExtractor`, `HasExtractorRef`, `HasExtractorMut`, `ExtractField`,
   `FinalizeExtract`, `FromVariant`, `HasFields`, `FromFields`, `ToFields` in
   [crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/).
-- Internal walkthrough (the codegen it composes, the corner-case handling, and the index of tests
-  and expansion snapshots):
+- Internal walkthrough (the codegen it composes and the corner-case handling):
   [implementation/entrypoints/derive_cgp_variant.md](../../implementation/entrypoints/derive_cgp_variant.md).

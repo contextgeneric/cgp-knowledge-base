@@ -150,9 +150,8 @@ These constructs are the ones `Chars` and `Symbol` relate to:
   [crates/core/cgp-base-types/src/traits/static_format.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/traits/static_format.rs),
   and the const-decoding `StaticString` impl that uses `LEN` is in
   [crates/core/cgp-field/src/traits/static_string.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/static_string.rs).
-- The constructing macro is [`Symbol!`](../macros/symbol.md); its implementation document,
-  [implementation/entrypoints/symbol.md](../../implementation/entrypoints/symbol.md), indexes the
-  tests.
+- The constructing macro is [`Symbol!`](../macros/symbol.md), whose implementation document is
+  [implementation/entrypoints/symbol.md](../../implementation/entrypoints/symbol.md).
 
 ## Public pages derived from this document
 

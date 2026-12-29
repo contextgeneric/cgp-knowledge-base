@@ -206,6 +206,5 @@ These details are rare, and none reads a wrong field, so the macro and the print
   [crates/core/cgp-base-types/src/types/chars.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/chars.rs)
   (`Chars<const CHAR: char, Tail>`), with `Nil` in
   [crates/core/cgp-base-types/src/types/nil.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/nil.rs).
-- Internal walkthrough (the parse-and-emit pipeline, the character fold and the `LEN` workaround,
-  and the index of tests):
+- Internal walkthrough (the parse-and-emit pipeline, the character fold, and the `LEN` workaround):
   [implementation/entrypoints/symbol.md](../../implementation/entrypoints/symbol.md).

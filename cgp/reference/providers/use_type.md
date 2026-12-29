@@ -148,7 +148,7 @@ These constructs are the ones `UseType` works with:
   [crates/core/cgp-type/src/traits/has_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/traits/has_type.rs).
 - The `#[cgp_type]`-generated `UseType` impl is built in
   [crates/macros/cgp-macro-core/src/types/cgp_type/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_type/item.rs).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_type](../../implementation/entrypoints/cgp_type.md).
 
 ## Public pages derived from this document

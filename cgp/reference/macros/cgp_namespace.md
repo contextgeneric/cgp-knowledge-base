@@ -118,9 +118,12 @@ meaning; the others are legal and rarely what a namespace wants:
   namespace, so it names a concrete table inside a definition meant to be table-generic.
 - **`open Component;`** generates exactly the entry `Component => @Component,` would, which is
   occasionally a convenient way to root a component's route at its own name.
-- **`namespace Other;`** emits a forwarding impl, but inheritance is written with the
-  `: ParentNamespace` header instead, which is the form the parent chain, its overlaps, and the
-  cycle diagnostics under Known issues are defined for.
+- **`namespace Other;`** forwards every key of `Other`, and works alone in a body. An entry beside
+  it conflicts with it (`E0119`), as `new Mine { namespace Other; LeaverComponent: Bye }` does,
+  because the forwarding serves every table, and a crate downstream may give `LeaverComponent` an
+  entry in `Other` for a table of its own. So write inheritance with the `: ParentNamespace`
+  header, whose impl also asks for an entry in the namespace's own table, and takes such entries. A
+  bare-key `for` loop conflicts in the same way.
 
 The nested-table value also works, and putting a dispatch table in the namespace is the reason to
 write it here: every context that joins the namespace inherits the per-type wiring.
@@ -492,6 +495,6 @@ clause and the inheritance header both accept a path.
   [crates/core/cgp-component/src/namespaces.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/namespaces.rs)
   and `RedirectLookup` in
   [crates/core/cgp-component/src/providers/redirect_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/redirect_lookup.rs).
-- Internal walkthrough (the pipeline, the item each entry form generates, the corner-case handling,
-  and the index of tests and expansion snapshots):
+- Internal walkthrough (the pipeline, the item each entry form generates, and the corner-case
+  handling):
   [implementation/entrypoints/cgp_namespace.md](../../implementation/entrypoints/cgp_namespace.md).

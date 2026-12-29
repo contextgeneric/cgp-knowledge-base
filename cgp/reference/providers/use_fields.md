@@ -123,5 +123,5 @@ These constructs are the ones `UseFields` works with:
 - The `UseFields` impl is built by `to_use_fields_impl` in
   [crates/macros/cgp-macro-core/src/types/cgp_getter/to_use_fields_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_getter/to_use_fields_impl.rs),
   which keys each method on its name via `Symbol::from_ident` and emits a matching `HasField` bound.
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_getter](../../implementation/entrypoints/cgp_getter.md).

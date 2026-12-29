@@ -159,5 +159,5 @@ These constructs are the ones `UseDyn` works with:
   [crates/core/cgp-component/src/providers/use_dyn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_dyn.rs).
 - The `UseDyn` impl is built by `to_use_dyn_impl` in
   [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dyn_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dyn_items.rs).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/asts/attributes/derive_dyn.md](../../implementation/asts/attributes/derive_dyn.md).

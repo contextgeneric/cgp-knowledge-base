@@ -228,7 +228,6 @@ reports the attribute as a misplaced CGP attribute.
   `BlanketTraitBuilder::to_item_impl`, in
   [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs),
   after the leading `__Context__` and the function's own generics.
-- Implementation documents (the pipeline that lowers the attribute, its failure mode, and the index
-  of tests and snapshots):
+- Implementation documents (the pipeline that lowers the attribute and its failure mode):
   [implementation/entrypoints/cgp_fn.md](../../implementation/entrypoints/cgp_fn.md) and
   [implementation/asts/cgp_fn.md](../../implementation/asts/cgp_fn.md).

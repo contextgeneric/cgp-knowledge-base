@@ -414,6 +414,5 @@ nested item still calls the user's macro, since the rewrite skips nested items.
 - Adding the error import, rewriting the bodies, and injecting the bounds on `#[cgp_impl]`:
   [crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs)
   (`ItemCgpImpl::lower`).
-- Implementation document (the visitor, the bound order, the spans, and the index of tests and
-  snapshots):
+- Implementation document (the visitor, the bound order, and the spans):
   [implementation/asts/attributes/handle_error.md](../../implementation/asts/attributes/handle_error.md).

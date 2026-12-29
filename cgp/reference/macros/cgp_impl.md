@@ -490,5 +490,5 @@ says.
 - `self`/`Self` rewriting: the `ReplaceSelfType`, `ReplaceSelfReceiver`, and `ReplaceSelfValue`
   visitors in
   [crates/macros/cgp-macro-core/src/visitors/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/visitors/).
-- Internal walkthrough (pipeline, generated items, corner cases, and the index of tests and
-  snapshots): [implementation/entrypoints/cgp_impl.md](../../implementation/entrypoints/cgp_impl.md).
+- Internal walkthrough (pipeline, generated items, and corner cases):
+  [implementation/entrypoints/cgp_impl.md](../../implementation/entrypoints/cgp_impl.md).

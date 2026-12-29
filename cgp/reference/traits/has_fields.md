@@ -183,7 +183,7 @@ providers](../../../projects/cgp-serde/reference/variants.md#known-issues).
   [crates/core/cgp-field/src/types/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/types/).
 - The derive that emits the impls is in
   [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/derive_has_fields.md](../../implementation/entrypoints/derive_has_fields.md).
 
 ## Public pages derived from this document

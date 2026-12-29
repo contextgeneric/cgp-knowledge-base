@@ -139,5 +139,5 @@ These constructs are the ones `HasType` works with:
   [crates/core/cgp-type/src/impls/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/impls/use_type.rs).
 - The `#[cgp_type]` macro that builds named components on this substrate lives in
   [crates/macros/cgp-macro-core/src/types/cgp_type/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_type/).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_type](../../implementation/entrypoints/cgp_type.md).

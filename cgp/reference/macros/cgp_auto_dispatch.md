@@ -422,5 +422,5 @@ So rustc reports each one on the generated code.
   [crates/macros/cgp-macro-core/src/types/cgp_auto_dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_auto_dispatch/).
 - The shared walk:
   [crates/macros/cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/).
-- Internal walkthrough (the stages, the blanket impl, and the index of behavioral tests):
+- Internal walkthrough (the stages and the blanket impl):
   [implementation/entrypoints/cgp_auto_dispatch.md](../../implementation/entrypoints/cgp_auto_dispatch.md).

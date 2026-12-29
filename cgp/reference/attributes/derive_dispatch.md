@@ -619,6 +619,5 @@ did not write.
 - The rejection on `#[cgp_getter]`: `ItemCgpGetter::to_items` in `types/cgp_getter/item.rs`.
 - The provider: `UseDispatch` in
   [crates/core/cgp-component/src/providers/use_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_dispatch.rs).
-- Implementation document (the preprocessing step, the generator, and the index of tests and
-  snapshots):
+- Implementation document (the preprocessing step and the generator):
   [implementation/asts/attributes/derive_dispatch.md](../../implementation/asts/attributes/derive_dispatch.md).

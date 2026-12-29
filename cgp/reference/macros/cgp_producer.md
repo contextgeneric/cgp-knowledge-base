@@ -211,6 +211,5 @@ These constructs are the ones `#[cgp_producer]` builds on or parallels:
   [crates/extra/cgp-handler/src/components/produce.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/produce.rs);
   the `PromoteProducer` bundle in
   [crates/extra/cgp-handler/src/providers/promote_all.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs).
-- Internal walkthrough (the signature validation, the generated items, and the index of behavioral
-  tests):
+- Internal walkthrough (the signature validation and the generated items):
   [implementation/entrypoints/cgp_producer.md](../../implementation/entrypoints/cgp_producer.md).

@@ -166,5 +166,5 @@ These constructs are the ones `RedirectLookup` works with:
   [crates/macros/cgp-macro-core/src/types/attributes/prefix.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/prefix.rs)
   and the redirect mapping in
   [crates/macros/cgp-macro-core/src/types/delegate_component/mapping/redirect.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/delegate_component/mapping/redirect.rs).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_component](../../implementation/entrypoints/cgp_component.md).

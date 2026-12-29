@@ -153,5 +153,5 @@ small local enum relies on `FromVariant` to rebuild each variant into the target
   [crates/macros/cgp-macro-lib/src/derive_from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/derive_from_variant.rs),
   driving `derive_from_variant_from_enum` in
   [crates/macros/cgp-macro-core/src/types/cgp_data/derive_from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_from_variant.rs).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/derive_from_variant.md](../../implementation/entrypoints/derive_from_variant.md).

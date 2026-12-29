@@ -373,6 +373,6 @@ reasons:
   [crates/macros/cgp-macro-core/src/functions/field/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/field/parse.rs),
   and
   [crates/macros/cgp-macro-core/src/types/getter/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/getter/).
-- Internal walkthrough (the pipeline stages, the function that synthesizes each generated item, the
-  corner-case handling, and the index of tests and expansion snapshots):
+- Internal walkthrough (the pipeline stages, the function that synthesizes each generated item, and
+  the corner-case handling):
   [implementation/entrypoints/cgp_auto_getter.md](../../implementation/entrypoints/cgp_auto_getter.md).

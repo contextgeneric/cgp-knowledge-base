@@ -280,6 +280,5 @@ in the error catalog as an
   [crates/core/cgp-field/src/traits/extract_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/extract_field.rs),
   `PartialData` in `partial_data.rs`, and the `MapType`/`MapTypeRef` markers in
   `crates/core/cgp-field/src/impls/`.
-- Internal walkthrough (the extractor helpers, the corner-case handling, and the index of tests and
-  expansion snapshots):
+- Internal walkthrough (the extractor helpers and the corner-case handling):
   [implementation/entrypoints/derive_extract_field.md](../../implementation/entrypoints/derive_extract_field.md).

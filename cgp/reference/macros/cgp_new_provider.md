@@ -171,5 +171,5 @@ constructs:
 - Generation logic (including the struct declaration emitted when `new` is set):
   [crates/macros/cgp-macro-core/src/types/cgp_provider/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_provider/);
   the struct shape is built in `item.rs` (`to_provider_struct`).
-- Internal walkthrough (pipeline, generated items, corner cases, and the index of tests and
-  snapshots): [implementation/entrypoints/cgp_new_provider.md](../../implementation/entrypoints/cgp_new_provider.md).
+- Internal walkthrough (pipeline, generated items, and corner cases):
+  [implementation/entrypoints/cgp_new_provider.md](../../implementation/entrypoints/cgp_new_provider.md).

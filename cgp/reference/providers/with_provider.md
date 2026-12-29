@@ -172,7 +172,7 @@ These constructs are the ones `WithProvider` works with:
   [crates/macros/cgp-macro-core/src/types/cgp_type/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_type/item.rs)
   and by `#[cgp_getter]` in
   [crates/macros/cgp-macro-core/src/types/cgp_getter/with_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_getter/with_provider.rs).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_getter](../../implementation/entrypoints/cgp_getter.md).
 
 ## Public pages derived from this document

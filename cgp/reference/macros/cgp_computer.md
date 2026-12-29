@@ -328,6 +328,5 @@ parameter explicitly instead, as the error message suggests.
   [crates/extra/cgp-handler/src/components/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/components/);
   the promotion bundles in
   [crates/extra/cgp-handler/src/providers/promote_all.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs).
-- Internal walkthrough (the sync/async and value/`Result` branching, the generated items, and the
-  index of behavioral tests):
+- Internal walkthrough (the sync/async and value/`Result` branching and the generated items):
   [implementation/entrypoints/cgp_computer.md](../../implementation/entrypoints/cgp_computer.md).

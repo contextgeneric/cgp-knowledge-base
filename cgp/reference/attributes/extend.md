@@ -214,6 +214,5 @@ These constructs are the ones `#[extend]` works with:
   which appends the bounds to the trait's supertraits.
 - For `#[cgp_fn]`: the bounds are added to the trait's supertraits and the impl's `where` clause in
   [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
-- Implementation document (what the attribute injects into each host and the index of tests and
-  snapshots):
+- Implementation document (what the attribute injects into each host):
   [implementation/asts/attributes/extend.md](../../implementation/asts/attributes/extend.md).

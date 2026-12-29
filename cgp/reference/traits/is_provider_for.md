@@ -169,5 +169,5 @@ These constructs are the ones `IsProviderFor` works with:
   [crates/macros/cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/)
   and the `#[cgp_provider]`/`#[cgp_impl]` codegen; the table forwarding impl is built in
   [crates/macros/cgp-macro-core/src/types/delegate_component/mapping/eval.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/delegate_component/mapping/eval.rs).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md).

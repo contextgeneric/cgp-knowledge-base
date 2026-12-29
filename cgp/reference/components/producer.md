@@ -163,5 +163,5 @@ These constructs are the ones `Producer` works with:
   and the `PromoteProducer` table in
   [crates/extra/cgp-handler/src/providers/promote_all.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs).
 - The component is re-exported through `cgp::extra::handler`.
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_producer](../../implementation/entrypoints/cgp_producer.md).

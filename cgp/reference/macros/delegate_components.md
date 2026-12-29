@@ -997,6 +997,6 @@ the namespace's extra hop costs more than it saves.
   whose `Type`/`Group`/`Nested` variants are the plain, bracketed, and braced forms, and
   `unipath.rs`, the group-free path a `=>` value admits.
 - Attribute rejection: `validate_attributes.rs`.
-- Internal walkthrough (the pipeline, the AST types behind each grammar form, the corner-case
-  handling, and the index of tests and expansion snapshots):
+- Internal walkthrough (the pipeline, the AST types behind each grammar form, and the corner-case
+  handling):
   [implementation/entrypoints/delegate_components.md](../../implementation/entrypoints/delegate_components.md).

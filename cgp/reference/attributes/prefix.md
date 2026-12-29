@@ -249,7 +249,7 @@ On `#[cgp_impl]` or `#[cgp_fn]` the attribute is not consumed and reaches the co
   [to_redirect_lookup_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_redirect_lookup_impl.rs).
 - Path parsing: `UniPath` and `PathElement` in
   [crates/macros/cgp-macro-core/src/types/path/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/path/).
-- Implementation documents (the component pipeline that emits the prefix impl, the namespace
-  machinery, and the index of tests and snapshots):
+- Implementation documents (the component pipeline that emits the prefix impl and the namespace
+  machinery):
   [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md)
   and [implementation/asts/namespace.md](../../implementation/asts/namespace.md).

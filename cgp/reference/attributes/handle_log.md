@@ -378,6 +378,5 @@ item still calls the user's macro, since the rewrite skips nested items.
   [crates/core/cgp-log/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log/src/),
   and the `cgp-log-extra` crate,
   [crates/core/cgp-log-extra/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log-extra/src/).
-- Implementation document (the parser, the visitor, the spans, and the index of tests and
-  snapshots):
+- Implementation document (the parser, the visitor, and the spans):
   [implementation/asts/attributes/handle_log.md](../../implementation/asts/attributes/handle_log.md).

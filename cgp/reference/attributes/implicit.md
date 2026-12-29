@@ -670,5 +670,5 @@ own:
   [crates/macros/cgp-macro-core/src/functions/field/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/field/parse.rs),
   with the conversions in
   [crates/macros/cgp-macro-core/src/types/getter/field_mode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/getter/field_mode.rs).
-- Implementation document (how implicit arguments are parsed and lowered, and the index of tests):
+- Implementation document (how implicit arguments are parsed and lowered):
   [implementation/entrypoints/cgp_fn.md](../../implementation/entrypoints/cgp_fn.md).

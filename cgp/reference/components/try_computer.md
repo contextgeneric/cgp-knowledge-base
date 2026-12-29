@@ -220,7 +220,7 @@ These constructs are the ones `TryComputer` works with:
   and the promotion combinators in
   [crates/extra/cgp-handler/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/).
 - The components are re-exported through `cgp::extra::handler`.
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_computer](../../implementation/entrypoints/cgp_computer.md).
 
 ## Public pages derived from this document

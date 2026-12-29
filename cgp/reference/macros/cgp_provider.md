@@ -314,5 +314,5 @@ context, exactly as the impl's own `IsProviderFor` path already does.
   and `Params` tuple in `provider_impl_args.rs`.
 - `IsProviderFor` derivation:
   [crates/macros/cgp-macro-core/src/types/provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/provider_impl.rs).
-- Internal walkthrough (pipeline, generated items, corner cases, and the index of tests and
-  snapshots): [implementation/entrypoints/cgp_provider.md](../../implementation/entrypoints/cgp_provider.md).
+- Internal walkthrough (pipeline, generated items, and corner cases):
+  [implementation/entrypoints/cgp_provider.md](../../implementation/entrypoints/cgp_provider.md).

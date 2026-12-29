@@ -273,6 +273,6 @@ the associated type. It relates to these constructs:
 - Runtime `HasType`, `TypeProvider`, and `UseType` definitions:
   [crates/core/cgp-type/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-type/src/)
   (`traits/has_type.rs` and `impls/use_type.rs`).
-- Internal walkthrough (the pipeline stages, the function that synthesizes each generated item, the
-  corner-case handling, and the index of tests and expansion snapshots):
+- Internal walkthrough (the pipeline stages, the function that synthesizes each generated item, and
+  the corner-case handling):
   [implementation/entrypoints/cgp_type.md](../../implementation/entrypoints/cgp_type.md).

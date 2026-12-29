@@ -579,6 +579,5 @@ One further case is a defect rather than a deliberate deferral:
   which `transform_item_impl` runs before `SubstituteAbstractTypes`.
 - Rejection of the equality form and of an open import on component traits:
   [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- Implementation document (the internal AST types, the transform, and the index of tests and
-  snapshots):
+- Implementation document (the internal AST types and the transform):
   [implementation/asts/attributes/use_type.md](../../implementation/asts/attributes/use_type.md).

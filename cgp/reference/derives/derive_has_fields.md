@@ -287,6 +287,6 @@ with the additional builder, partial-record, and field-update machinery needed f
   [crates/core/cgp-field/src/traits/from_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/from_fields.rs);
   the `Field`, `Either`, and `Void` building blocks live under
   [crates/core/cgp-field/src/types/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/types/).
-- Internal walkthrough (the codegen helpers that build the product and sum lists, the corner-case
-  handling, and the index of tests and expansion snapshots):
+- Internal walkthrough (the codegen helpers that build the product and sum lists and the
+  corner-case handling):
   [implementation/entrypoints/derive_has_fields.md](../../implementation/entrypoints/derive_has_fields.md).

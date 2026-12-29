@@ -703,5 +703,5 @@ inherits, keeps it.
   standard provider impls (`UseContext`, `RedirectLookup`, `UseDelegate`, and `#[derive_dyn]`'s
   items) in `evaluated/`.
 - Default identifiers `__Context__` and `{Provider}Component`: set in `args/component_args.rs`.
-- Internal walkthrough (pipeline stages, synthesizing functions, corner cases, and the index of tests
-  and snapshots): [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md).
+- Internal walkthrough (pipeline stages, synthesizing functions, and corner cases):
+  [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md).

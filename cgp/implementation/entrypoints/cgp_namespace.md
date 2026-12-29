@@ -229,13 +229,15 @@ compiler rejects it with `E0207`. It is the
 ## Known issues
 
 The namespace body shares two sharp edges with
-[`delegate_components!`](delegate_components.md#known-issues), because both parse `DelegateEntries`.
-A `namespace` statement inside the body names its namespace by a bare `Ident`, so
-`namespace some_mod::Ns;` fails with ``expected `;` ``, although the header's `: parent` clause and
-a `for` loop's `in` clause both accept a path. And every bracketed or braced list in the body
-accepts being empty and emits nothing, so an empty array key or path group compiles silently. The
-[reference Known issues](../../reference/macros/cgp_namespace.md#known-issues) describe the
-user-visible side of both.
+[`delegate_components!`](delegate_components.md#known-issues), because both parse
+`DelegateEntries`. A `namespace` statement inside the body names its namespace by a bare `Ident`,
+so `namespace some_mod::Ns;` fails with ``expected `;` ``, although the header's `: parent` clause
+and a `for` loop's `in` clause both accept a path. No test has such a statement in a namespace
+body, and the [reference](../../reference/macros/cgp_namespace.md) says why the `: parent` clause
+is the form to write. And every bracketed or braced list in the body accepts being empty and emits
+nothing, so an empty array key or path group compiles silently. The [reference Known
+issues](../../reference/macros/cgp_namespace.md#known-issues) describe the user-visible side of
+both.
 
 `reject_self_inheritance` compares the parent with the namespace only for a bare name or a `self::`
 path. A parent through any other path, such as `crate::Ns`, names an item the macro cannot resolve,

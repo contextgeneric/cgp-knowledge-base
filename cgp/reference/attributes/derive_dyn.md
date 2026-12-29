@@ -488,5 +488,5 @@ so `#[derive_dyn]` on a `#[cgp_auto_getter]` trait generates nothing and reports
   in `types/cgp_type/item.rs` and `types/cgp_getter/item.rs`.
 - The two types: `UseDyn` and `AsDyn` in
   [crates/core/cgp-component/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-component/src/providers/).
-- Implementation document (the checks, the builders, and the index of tests and snapshots):
+- Implementation document (the checks and the builders):
   [implementation/asts/attributes/derive_dyn.md](../../implementation/asts/attributes/derive_dyn.md).

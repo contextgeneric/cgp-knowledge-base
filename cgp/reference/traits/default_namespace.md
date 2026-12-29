@@ -255,7 +255,7 @@ picture of how namespaces and presets fit together, see [namespaces](../../conce
   [crates/macros/cgp-macro-core/src/types/attributes/default_impl/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/default_impl/).
 - The `namespace` header and `for … in` loop are handled by the `delegate_components!` codegen in
   [crates/macros/cgp-macro-core/src/types/delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/).
-- For how it is generated and the index of tests, see the implementation document
+- For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_namespace.md](../../implementation/entrypoints/cgp_namespace.md).
 
 ## Public pages derived from this document

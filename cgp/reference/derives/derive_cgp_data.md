@@ -346,8 +346,8 @@ reference [`Field`](../types/field.md), the [`product`](../macros/product.md) (`
 - Runtime traits:
   [crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/);
   the `MapType` markers in `crates/core/cgp-field/src/impls/map_type.rs`.
-- Internal walkthrough (the shape dispatch, the record and variant codegen it composes, the
-  corner-case handling, and the index of tests and expansion snapshots):
+- Internal walkthrough (the shape dispatch, the record and variant codegen it composes, and the
+  corner-case handling):
   [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).
 
 ## Public pages derived from this document
