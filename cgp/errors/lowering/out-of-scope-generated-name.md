@@ -164,9 +164,10 @@ caret: `E0425` ``cannot find type `CodeError` in this scope``, labeled `not foun
 on the turbofish's type. The message does not say that the name was copied into a bound, and
 `cargo-cgp` passes it through unchanged. Declare or import the type at the module's level.
 
-This shape is a defect of the macro, unlike the other shapes, which are acceptable failures. The
-explanation of the defect and the fix it would need stay with the attribute's [known
-limitations](../../reference/attributes/handle_error.md#known-limitations).
+This shape is an acceptable failure as well. The bound has to stand on the impl, where a type of the
+body cannot be named. The attribute's [known
+limitations](../../reference/attributes/handle_error.md#known-limitations) give the reason, with the
+other types that fail in this way.
 
 ## A `#[cgp_module]`'s attribute trait or an open import's alias
 
