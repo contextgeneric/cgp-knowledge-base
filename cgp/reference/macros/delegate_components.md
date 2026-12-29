@@ -111,8 +111,9 @@ The target is any type, such as `App`, `App<T>`, or `&'a App`. These rules hold 
   `<T: Clone> App<T> { .. }`. For `new`, it also gives a parameter its kind, as in
   `<const N: usize> new ArrayComponents<N> { .. }`. There is no `where` clause.
 - **Several blocks for one target add up,** as long as no key stands in two of them.
-- **The target or the key has to be local** to the crate, by Rust's
-  [orphan rule](../../errors/wiring/orphan-rule.md).
+- **The target or the key has to be local** to the crate, by Rust's [orphan
+  rule](../../errors/wiring/orphan-rule.md). A table for a type of another crate therefore takes
+  the crate's own components as keys, and no path.
 
 ### Dispatching per type with `open`
 

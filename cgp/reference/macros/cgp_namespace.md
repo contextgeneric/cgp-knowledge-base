@@ -363,6 +363,12 @@ Another context can join `AppNamespace` with another provider for the farewell.
   loop pass it by. The check then reports missing wiring for the key. The key's parameter in both
   impls lacks `?Sized`. Write an entry at a path, as `@app.ShowerComponent.str`, which is
   inherited. A fix starts at `EvaluatedForEntry::eval_entry`.
+- **A table in place of a namespace is reported on the whole call.** Severity: low. Confidence:
+  confirmed. When `Shapes` is a struct with a table of `delegate_components!`,
+  `namespace Shapes;`, a loop `in Shapes`, and a parent `: Shapes` fail with
+  ``E0404: expected trait, found struct `Shapes` ``, and no line is marked. A name that does not
+  exist is marked where it stands (`E0405`). Look for the struct's name in the call. A fix would
+  give the generated bound the place of the name.
 
 ## Known limitations
 

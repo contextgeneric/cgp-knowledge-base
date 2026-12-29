@@ -102,9 +102,10 @@ stands on each component, and an editor does not find the context's struct from 
 token that the macro writes, such as one of a helper item, and leaves the context where it is.
 
 **A conflict is marked from the name of the macro to the later entry.** An impl's place runs from
-its first token to the type that it is for. The macro writes the first token, whose place is the
-whole call. The wiring macros use [`override_item_span`](delegate_components.md#error-spans)
-against this, and the checks do not, which is
-[an issue in the reference](../../reference/macros/check_components.md#known-issues) too. In the
-combined macro, the conflicts of the wiring stand on the entries, and the conflict of the checks
-beside them does not.
+its first token to the type that it is for. The mark therefore ends where an unmet check would
+stand, which can also be a parameter or a provider. The macro writes the first token, whose place
+is the whole call. The wiring macros use
+[`override_item_span`](delegate_components.md#error-spans) against this, and the checks do not,
+which is [an issue in the reference](../../reference/macros/check_components.md#known-issues) too.
+In the combined macro, the conflicts of the wiring stand on the entries, and the conflict of the
+checks beside them does not.

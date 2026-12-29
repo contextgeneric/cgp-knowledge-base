@@ -68,9 +68,10 @@ show this. It is open in the table, and another crate may implement the parent f
 table of that crate, as Rust's orphan rule allows. So each entry would conflict with the
 inheritance impl (`E0119`).
 
-The marker struct belongs to the crate of the inheriting namespace. An impl of the parent for this
-struct as its table can therefore come only from that crate, or from an impl for every table, and
-the compiler sees both. When it finds none for the key, the entry is accepted:
+The marker struct belongs to the crate of the inheriting namespace, and so does the entry. For the
+entry's key, no later crate can implement the parent with this struct as the table, since neither
+type is its own. An impl for every table would have to be in a crate that the compiler already
+sees. When it finds none for the key, the entry is accepted:
 
 ```rust
 // accepted beside the entry, only because of the first bound
