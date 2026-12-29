@@ -29,14 +29,16 @@ rows reads both:
 | Task | Documents |
 | --- | --- |
 | Find a crate, or add, divide, or remove one | [The library crates](crates.md), which is a list to search, and [the order of the groups](architecture.md#the-crates) |
+| Run the tool on a project, or learn what it does for a user | [Usage](../reference/usage.md), and [Troubleshooting](../reference/troubleshooting.md) when a run fails |
+| Look up an error code, or a class of CGP's errors | the heading of the code in [the error codes](../error-code.md), and [the table by code](../../cgp/errors/README.md#the-classes-by-code) of the error catalog for the class |
 | Improve the message of a real failing project | [Improving error messages](improving-errors.md), then the row for the part that changes |
-| Change what the tool says about one class of mistake | [What the tool is for](../README.md#what-the-tool-is-for), then [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links |
+| Change what the tool says about one class of mistake | [What the tool is for](../README.md#what-the-tool-is-for), then [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links, and the class's document in the [error catalog](../../cgp/errors/README.md#the-classes-by-code) |
 | Change which failure a resolution starts from | [Overview](typed-resolution/overview.md) and [Anchoring the starting obligation](typed-resolution/anchors.md), with [The call-site anchor](typed-resolution/call-site.md) for a failing call |
 | Change how an expression's type, or a call's parameters, are read | [The expression typer](typed-resolution/expression-typer.md) |
 | Change what counts as a CGP trait or type | [Recognizing CGP's items](typed-resolution/recognizers.md) |
 | Change how a resolution finds its causes | [Walking to the root cause](typed-resolution/walk.md) and [Cached dependency resolution](cached-dependency-resolution.md) |
-| Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain |
-| Add or change a `CGP-E` code | [What the tool is for](../README.md#what-the-tool-is-for), then [The error codes](../error-code.md), then the row for the message that carries it |
+| Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain, and the class's document in the [error catalog](../../cgp/errors/README.md#the-classes-by-code) |
+| Add or change a `CGP-E` code | [What the tool is for](../README.md#what-the-tool-is-for), then [the blocks of codes](../error-code.md#codes) and the heading of the code, then the row for the message that carries it |
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
 | Change how a CGP construct is spelled in a message | [Resugaring](resugaring.md) |
 | Change a text transform | [Post-processing](post-processing.md), and [the path strips](path-strips.md) for a module path |
