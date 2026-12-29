@@ -39,8 +39,8 @@ None.
 ## `UseBoxedStdError`
 
 `UseBoxedStdError` is the aggregate provider for every error component under `@cgp.core.error`: it
-wires `UseBoxedStdErrorType` and `RaiseBoxedStdError` to the plain components, and forwards the
-components with a context to them.
+wires `UseBoxedStdErrorType` as the error type, and `RaiseBoxedStdError` as the raiser and the
+wrapper, with a context and without one.
 
 ### Definition
 
@@ -50,9 +50,12 @@ pub struct UseBoxedStdError;
 delegate_components! {
     UseBoxedStdError {
         ErrorTypeProviderComponent: UseBoxedStdErrorType,
-        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseBoxedStdError,
-        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
-        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+        [
+            ErrorRaiserComponent,
+            ErrorWrapperComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: RaiseBoxedStdError,
     }
 }
 ```

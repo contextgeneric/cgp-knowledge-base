@@ -38,8 +38,8 @@ None.
 ## `UseAnyhowError`
 
 `UseAnyhowError` is the aggregate provider for every error component under `@cgp.core.error`: it
-wires `UseAnyhowErrorType` and `RaiseAnyhowError` to the plain components, and forwards the
-components with a context to them.
+wires `UseAnyhowErrorType` as the error type, and `RaiseAnyhowError` as the raiser and the wrapper,
+with a context and without one.
 
 ### Definition
 
@@ -49,9 +49,12 @@ pub struct UseAnyhowError;
 delegate_components! {
     UseAnyhowError {
         ErrorTypeProviderComponent: UseAnyhowErrorType,
-        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
-        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
-        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+        [
+            ErrorRaiserComponent,
+            ErrorWrapperComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: RaiseAnyhowError,
     }
 }
 ```
@@ -122,7 +125,8 @@ A formatted message, `FormattedArguments`, raises as a new anyhow message holdin
 wraps as context holding its text: raising `FormattedArguments` of
 `format_args!("port {port} is taken")` with `port` set to 8080 prints `port 8080 is taken`. In a
 `#[handle_error]` function with a receiver, the message reaches the provider through
-`RaiseErrorWithoutContext`, which the aggregate wires.
+`RaiseErrorWithoutContext`, to which the provider's own entry for the component with a context
+forwards it.
 
 The raiser rejects any other source that is not a standard error, `String` included, and the
 wrapper rejects a borrowed detail; see

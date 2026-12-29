@@ -26,9 +26,10 @@ All seven are reached through `cgp::extra::error`, with `DisplayError`'s per-kin
 are imported from `cgp::core::error`.
 
 Two more providers, `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, live beside the
-components in `cgp-error` and are imported from `cgp::core::error`. They serve the components with a
-context by forwarding to the plain ones, as [The providers without a
-context](#the-providers-without-a-context) describes.
+components in `cgp-error` and are imported from `cgp::core::error`. They serve the components with
+a context by forwarding to the plain ones, as [The providers without a
+context](#the-providers-without-a-context) describes. Each of the seven serves these components
+through them.
 
 ## Providers
 
@@ -254,10 +255,33 @@ impl<SourceError> ErrorRaiserWithContext<SourceError> {
 }
 ```
 
-`WrapErrorWithoutContext` has the same shape over `ErrorWrapperWithContext` and `CanWrapError`. Each
-forwards for every source or detail type the context's plain component accepts, and keeps the
-caller's `#[track_caller]` location. Each error backend's aggregate provider, such as
-`UseAnyhowError`, wires both for the context.
+`WrapErrorWithoutContext` has the same shape over `ErrorWrapperWithContext` and `CanWrapError`.
+Each forwards for every source or detail type the context's plain component accepts, and keeps the
+caller's `#[track_caller]` location.
+
+Every raiser and wrapper on this page, and every one of the error backends, has these two in a
+table of its own, under the keys that match what it implements. One provider can therefore stand
+under both keys, with a context and without one:
+
+```rust
+delegate_components! {
+    App {
+        open {ErrorRaiserComponent, ErrorRaiserWithContextComponent};
+
+        ErrorTypeProviderComponent: UseType<String>,
+        @[ErrorRaiserComponent, ErrorRaiserWithContextComponent].String: RaiseFrom,
+        @[ErrorRaiserComponent, ErrorRaiserWithContextComponent].ParseIntError: DebugError,
+    }
+}
+```
+
+**The entry under the plain key builds the error.** The provider under the key with a context only
+forwards, so these two rules follow:
+
+- **The plain key needs its own entry.** A context that wires a raiser under the key with a context
+  alone has nothing to forward to, and a raise with a receiver fails for the missing plain raiser.
+- **Two different providers do not mix.** With `DisplayError` under the plain key and `DebugError`
+  under the key with a context, `DisplayError` formats both.
 
 ## Behavior
 

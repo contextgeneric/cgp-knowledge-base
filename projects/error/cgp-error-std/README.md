@@ -21,7 +21,7 @@ plus three types:
 
 | Item | Implements | Accepts | Produces |
 |---|---|---|---|
-| `UseBoxedStdError` | every error component, through its wiring table | — | the aggregate of the next two rows: `UseBoxedStdErrorType` as the error type, `RaiseBoxedStdError` as the raiser and the wrapper, and the components with a context forwarded to them through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` |
+| `UseBoxedStdError` | every error component, through its wiring table | — | the aggregate of the next two rows: `UseBoxedStdErrorType` as the error type, and `RaiseBoxedStdError` as the raiser and the wrapper, with a context and without one |
 | `UseBoxedStdErrorType` | `ErrorTypeProvider` | — | `Error = cgp_error_std::Error` |
 | `RaiseBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static` or a formatted message; `Detail: Display` or a formatted message | the source boxed, or a boxed `StringError` holding the message's text; a `WrapError` around the error |
 | `DebugBoxedStdError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Debug`; `Detail: Debug` | a boxed `StringError` formatted with `{:?}`; a `WrapError` with the detail formatted the same way |
@@ -29,6 +29,9 @@ plus three types:
 | `Error` | — | — | the alias `Box<dyn StdError + Send + Sync + 'static>` |
 | `StringError` | `core::error::Error` | — | an error holding only a message |
 | `WrapError` | `core::error::Error` | — | an error holding a detail and the error it wraps, returned as its `source` |
+
+The raisers and wrappers also serve the components with a context, by [forwarding to the plain
+ones](../architecture.md#the-four-roles).
 
 Each entry is documented in [reference.md](reference.md), with the per-kind traits `IntoBoxedError`
 and `IntoBoxedContext` that `RaiseBoxedStdError` dispatches through. The wiring is the same as for

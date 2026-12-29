@@ -106,8 +106,9 @@ An opened raiser looks up every source type in the table, so a context whose cod
 `#[handle_error]` gives the formatted message an entry of its own, as the last raiser entry above
 does. Without it, a call of a function that raises a message fails with `E0599`, naming the bounds
 its context does not satisfy. A context that wires the providers by key without the aggregate also
-wires the components with a context, to `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`,
-because a `#[handle_error]` function with a receiver raises through them.
+wires the components with a context, because a `#[handle_error]` function with a receiver raises
+through them. Any raiser or wrapper of the backend serves them, such as `RaiseAnyhowError`, and
+[forwards the call](../architecture.md#the-four-roles) to the entry for the plain component.
 
 A context that joins `DefaultNamespace` and routes per type writes the same entries by the path the
 error components register under, and leaves out `@cgp.core.error: UseAnyhowError`, since that entry

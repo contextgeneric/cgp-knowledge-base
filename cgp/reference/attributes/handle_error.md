@@ -34,8 +34,9 @@ which pass the context to the provider. A raiser can then add details the contex
 session ID. In a function without one, every magic method goes through `CanRaiseError` and
 `CanWrapError`. A context whose raisers do not read the context wires the two components with a
 context to `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, which forward each call to the
-plain components. Each [error backend](../../../projects/error/README.md)'s aggregate provider, such
-as `UseAnyhowError`, wires them that way for the context.
+plain components. The raisers and wrappers of `cgp::extra::error` and of the [error
+backends](../../../projects/error/README.md) forward in the same way, so such a context can name
+one of them for both kinds of call.
 
 A formatted message is a [`FormattedArguments`](../types/formatted_arguments.md) in both kinds of
 function. It is raised and wrapped like any other source error, so the context's wiring decides how

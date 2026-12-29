@@ -43,19 +43,27 @@ So the one-line wiring `[ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyh
 context whose sources are standard errors and messages, and [kind
 dispatch](#kind-dispatch-in-the-raise-role) explains how one provider serves both.
 
+The raise role and the two formatting roles serve the components with a context too. Each of these
+providers has a table with two entries, which hand the call to `RaiseErrorWithoutContext` or
+`WrapErrorWithoutContext`, and so to the raiser or wrapper that the context wires for the plain
+component. The provider under the plain key therefore builds the error, whichever backend provider
+stands under the key with a context.
+
 ## The aggregate provider
 
 Each crate's aggregate provider, `UseAnyhowError`, `UseEyreError`, or `UseBoxedStdError`, wires the
-type role and the raise role to every error component under `@cgp.core.error`, and forwards the
-components with a context to them through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`:
+type role and the raise role to every error component under `@cgp.core.error`:
 
 ```rust
 delegate_components! {
     UseAnyhowError {
         ErrorTypeProviderComponent: UseAnyhowErrorType,
-        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
-        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
-        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+        [
+            ErrorRaiserComponent,
+            ErrorWrapperComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: RaiseAnyhowError,
     }
 }
 ```

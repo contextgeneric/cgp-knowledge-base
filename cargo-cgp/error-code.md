@@ -733,7 +733,8 @@ entry has the fix.
   call:
   - **`ErrorRaiserWithContextComponent` and `ErrorWrapperWithContextComponent`:**
     `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` serve them through the context's own
-    raisers and wrappers. An error backend's aggregate provider wires both.
+    raisers and wrappers. Each raiser and wrapper of `cgp::extra::error` and of an error backend
+    does too.
   - **`LoggerWithContextComponent`:** `LogWithoutContext` serves it through the context's own
     logger.
   - **`LogFilterComponent`:** `EnableLog` keeps the calls of a level, and `IgnoreLog` removes them.

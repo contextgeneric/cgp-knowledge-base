@@ -39,9 +39,9 @@ None.
 
 ## `UseEyreError`
 
-`UseEyreError` is the aggregate provider for every error component under `@cgp.core.error`: it wires
-`UseEyreErrorType` and `RaiseEyreError` to the plain components, and forwards the components with a
-context to them.
+`UseEyreError` is the aggregate provider for every error component under `@cgp.core.error`: it
+wires `UseEyreErrorType` as the error type, and `RaiseEyreError` as the raiser and the wrapper,
+with a context and without one.
 
 ### Definition
 
@@ -51,9 +51,12 @@ pub struct UseEyreError;
 delegate_components! {
     UseEyreError {
         ErrorTypeProviderComponent: UseEyreErrorType,
-        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseEyreError,
-        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
-        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+        [
+            ErrorRaiserComponent,
+            ErrorWrapperComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: RaiseEyreError,
     }
 }
 ```

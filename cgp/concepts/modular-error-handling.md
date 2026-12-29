@@ -96,7 +96,8 @@ methods, `raise_error_with_context` and `wrap_error_with_context`, take `&self`,
 can read the context as they build or enrich the error.
 [`#[handle_error]`](../reference/attributes/handle_error.md) calls them in a function with a
 receiver. A context whose providers have no use for the context forwards them to the plain
-operations through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`.
+operations through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, or names one of CGP's
+own raisers for both, since these forward in the same way.
 
 ## Strategies as interchangeable providers
 

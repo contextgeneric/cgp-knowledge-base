@@ -21,11 +21,14 @@ and re-exports `anyhow::Error` as `cgp_error_anyhow::Error`:
 
 | Provider | Implements | Accepts | Produces |
 |---|---|---|---|
-| `UseAnyhowError` | every error component, through its wiring table | — | the aggregate of the next two rows: `UseAnyhowErrorType` as the error type, `RaiseAnyhowError` as the raiser and the wrapper, and the components with a context forwarded to them through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` |
+| `UseAnyhowError` | every error component, through its wiring table | — | the aggregate of the next two rows: `UseAnyhowErrorType` as the error type, and `RaiseAnyhowError` as the raiser and the wrapper, with a context and without one |
 | `UseAnyhowErrorType` | `ErrorTypeProvider` | — | `Error = anyhow::Error` |
 | `RaiseAnyhowError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: StdError + Send + Sync + 'static` or a formatted message; `Detail: Display + Send + Sync + 'static` or a formatted message | the source converted with `From`, or a message holding the message's text; the detail, or the message's text, added with `context` |
 | `DebugAnyhowError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Debug`; `Detail: Debug` | a new message formatted with `{:?}`; the formatted detail added with `context` |
 | `DisplayAnyhowError` | `ErrorRaiser<E>`, `ErrorWrapper<Detail>` | `E: Display`; `Detail: Display` | a new message formatted with `{}`; the formatted detail added with `context` |
+
+The raisers and wrappers also serve the components with a context, by [forwarding to the plain
+ones](../architecture.md#the-four-roles).
 
 Each entry is documented in [reference.md](reference.md), with the per-kind traits `IntoAnyhowError`
 and `IntoAnyhowContext` that `RaiseAnyhowError` dispatches through. A context in `DefaultNamespace`

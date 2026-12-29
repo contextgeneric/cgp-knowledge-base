@@ -22,8 +22,10 @@ motions: raise a foreign error into the abstract one, then wrap context onto it 
 receiver, which has the context at hand. Their methods take `&self`, so a provider can read the
 context as it builds or enriches the error, such as to add a session ID or the current action.
 [`#[handle_error]`](../attributes/handle_error.md) calls them in a function with a receiver and the
-plain traits in one without. A context whose providers have no use for the context forwards both to
-the plain traits through `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`.
+plain traits in one without. A context whose providers have no use for the context names the same
+raiser or wrapper for both kinds of call: the ready-made ones forward a call with a receiver to the
+plain traits. For a provider of its own, it wires `RaiseErrorWithoutContext` and
+`WrapErrorWithoutContext`, which do the same.
 
 ## Definition
 
@@ -107,8 +109,8 @@ own:
   `DefaultNamespace` wires a backend as `@cgp.core.error: UseAnyhowError`.
 - **The providers without a context**, `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`,
   serve the two components with a context by calling the context's own `CanRaiseError` and
-  `CanWrapError`, discarding the context. A context whose raisers do not read the context wires them
-  beside its plain raiser and wrapper.
+  `CanWrapError`, discarding the context. Each backend's and each in-tree raiser and wrapper
+  forwards through them, so a context names them itself only beside a raiser or wrapper of its own.
 - **The [in-tree error providers](../providers/error_providers.md)** in `cgp-error-extra` capture
   strategies independent of the error type, such as `RaiseFrom`, which converts with `Into`.
   `DebugError` and `DisplayError` format the source or detail into a `String` and forward it to the

@@ -123,12 +123,12 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
 
 A component that one of `cgp`'s adapters or filters serves reads as missing wiring, with a help to
 wire it and none that names a provider. `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`
-serve the error components with a context through the context's own raisers and wrappers, and an
-error backend's aggregate provider wires both. `LogWithoutContext` serves a logger with a context,
-and `EnableLog` or `IgnoreLog` serves a level's filter. Entries that the context wires where no
-lookup reaches them get a help first that adds the missing statement: `namespace DefaultNamespace;`,
-the inheritance of `DefaultNamespace` for the namespace the context joins, or the component's `open`
-statement.
+serve the error components with a context through the context's own raisers and wrappers, and so
+does each raiser and wrapper of `cgp::extra::error` and of an error backend. `LogWithoutContext`
+serves a logger with a context, and `EnableLog` or `IgnoreLog` serves a level's filter. Entries
+that the context wires where no lookup reaches them get a help first that adds the missing
+statement: `namespace DefaultNamespace;`, the inheritance of `DefaultNamespace` for the namespace
+the context joins, or the component's `open` statement.
 
 One call shape stays as rustc wrote it, because no anchor reads it: a generic consumer called on a
 field access
