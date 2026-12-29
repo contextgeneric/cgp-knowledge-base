@@ -85,13 +85,13 @@ These points need care:
 - **Keys render as the entry wrote them.** A marker is told from an ordinary type by whether a
   provider trait's blanket keys on it, so a per-type default's `String` reads as a type.
 
-**A conflict inside a namespace names neither trait.** It falls on the namespace's own lookup trait,
-so the decision recognizes it by the impls at the carets. Four constructs emit such an impl: a
-`cgp_namespace!` entry, a `#[prefix]` route, a `#[default_impl]` registration, and an inheritance
+**A conflict inside a namespace names neither trait.** It falls on the namespace's own lookup
+trait, so the decision recognizes it by the impls at the carets. Four constructs emit such an impl:
+a `cgp_namespace!` entry, a `#[prefix]` route, a `#[default_impl]` registration, and an inheritance
 blanket (`tests/ui/wiring/conflicting-wiring/namespace_duplicate_path_key.rs`,
 `tests/ui/wiring/conflicting-wiring/duplicate_default_impl.rs`,
-`tests/ui/wiring/namespace-override-conflict/inherited_override_conflict.rs`). A doubled `#[prefix]`
-is a duplicate redirect, its two entries paired at one span.
+`tests/ui/wiring/namespace-override-conflict/inherited_override_conflict.rs`). A doubled
+`#[prefix]` is a duplicate redirect too, with a caret on each path.
 
 **Binding a prefixed component by its bare marker has its own message,** a `[CGP-E013]` whose `help`
 names the entry to write. The path comes from the `#[prefix]` route's `Delegate`, or from

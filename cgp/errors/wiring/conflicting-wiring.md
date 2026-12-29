@@ -155,12 +155,11 @@ The code it stamps distinguishes the shapes this class produces:
   (`@AreaCalculatorComponent.<Shape> Shape`), since the redirect appends the component's parameters
   to its path. The `help` is left out when the provider names a generic parameter of the context.
 - The same key redirected twice (two `=>` mappings on a context, an `open` of a component the
-  joined namespace already redirects through its `#[prefix]`, one `@`-path registered twice
-  inside a `cgp_namespace!` block, or two `#[prefix]` attributes registering one component into one
+  joined namespace already redirects through its `#[prefix]`, one `@`-path registered twice inside
+  a `cgp_namespace!` block, or two `#[prefix]` attributes registering one component into one
   namespace) becomes **`[CGP-E014]` duplicate redirect**, naming both targets when they differ
   (`` conflicting wiring: `App` redirects component `FooComponent` twice, to `@app.foo` and to `@app.bar` ``).
-  The two `#[prefix]` registrations carry the attribute's span, so both carets cover
-  `#[cgp_component]`.
+  For two `#[prefix]` attributes, each caret stands on the path of one.
 - A `check_components!` table that lists one entry twice generates two identical check impls,
   which become **`[CGP-E015]`**:
   `` [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App` ``, with a `help:`
