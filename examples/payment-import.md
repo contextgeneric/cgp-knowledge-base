@@ -53,8 +53,12 @@ line 2: 11 is above the limit of 10 (batch b7)
    [`NightlyImport`](https://github.com/contextgeneric/cgp-examples/blob/main/payment-import/src/contexts/nightly_import.rs)
    chooses its currencies, and the [`anyhow`](../projects/error/README.md) and
    [`tracing`](../projects/log/README.md) backends. It wires the filter of the DEBUG level to
-   [`IgnoreLog`](../cgp/reference/providers/log_providers.md), so no subscriber can turn on the call
-   that the import makes for each line that it reads.
+   [`IgnoreLog`](../cgp/reference/providers/log_providers.md), so no subscriber can turn on the
+   call that the import makes for each line that it reads. The [test of its
+   log](https://github.com/contextgeneric/cgp-examples/blob/main/payment-import/tests/nightly_log.rs)
+   stands in a file of its own, for [a
+   reason](../projects/log/guides/choosing-a-backend.md#testing-the-log-under-tracing) that lies
+   in `tracing`.
 7. **A log that a test reads.** The
    [application of the tests](https://github.com/contextgeneric/cgp-examples/blob/main/payment-import/tests/recording.rs)
    has the same import, with any word as a currency and a logger that writes each call into a field.

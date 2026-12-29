@@ -1459,8 +1459,8 @@ it stale.
   each library's handle is reached, how each value kind is recorded, and the features.
 - [projects/log/guides/README.md](projects/log/guides/README.md) — the guide catalog.
 - [projects/log/guides/choosing-a-backend.md](projects/log/guides/choosing-a-backend.md) — which
-  backend, the wiring forms, removing a level, when `RECHECK` is needed, and building against a
-  local `cgp`.
+  backend, the wiring forms, removing a level, when `RECHECK` is needed, testing the log under
+  `tracing`, and building against a local `cgp`.
 - [projects/log/cgp-log-tracing/README.md](projects/log/cgp-log-tracing/README.md) — `tracing` with a
   registered callsite per log site: what the crate provides and its wiring.
 - [projects/log/cgp-log-tracing/reference.md](projects/log/cgp-log-tracing/reference.md) —

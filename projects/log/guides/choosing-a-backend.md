@@ -164,6 +164,21 @@ code calls `CanLog::log` or `CanLogWithContext::log_with_context` directly:
 | `EnableLog` | the backend as `<true>` | correct; the fields run before the backend's own check |
 | `IgnoreLog` | any | nothing is logged |
 
+## Testing the log under `tracing`
+
+A test that captures what `LogToTracing` records stands alone in its test binary, which means in a
+file of its own under `tests/`. A subscriber set by `tracing::subscriber::with_default` serves one
+thread, and `tracing` keeps its decision on each call for the whole process. When a process has a
+single subscriber, `tracing` takes that decision from the thread that logs the call first. If
+another test makes the same call first, on a thread without a subscriber, the call is off for every
+thread, and the capturing test misses its lines.
+
+The loss can be too rare to notice: with the capturing test of the [payment
+import](../../../examples/payment-import.md) beside the crate's other tests in one file, 5 of 3000
+runs failed. `tracing::info!` loses lines in the same way without CGP. A test that needs no
+library can wire a logger that writes into a field of the context, which any number of tests can
+do at once.
+
 ## Building against a local change to `cgp`
 
 The workspace names `cgp` by Git, so a local change to `cgp` reaches the backends through a

@@ -5,6 +5,7 @@ to remove a level. It applies to all three crates, whose design is shared and se
 [../architecture.md](../architecture.md).
 
 - [choosing-a-backend.md](choosing-a-backend.md): `tracing`, `log`, or `slog`, the wiring forms,
-  removing a level, `RECHECK`, and building a downstream project against a local change to `cgp`.
+  removing a level, `RECHECK`, testing the log under `tracing`, and building a downstream project
+  against a local change to `cgp`.
 
 **Public material derived from this:** None yet.

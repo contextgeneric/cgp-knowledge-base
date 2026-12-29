@@ -84,8 +84,8 @@ Each subproject has its own section, sized to its crate, with its own `testing.m
 per [../writing-guide.md](../writing-guide.md#the-shape-of-a-project-section). One document spans
 them:
 
-- [constructs.md](constructs.md): each CGP construct the crates use, mapped to the subproject
-  documents that show it in running code.
+- [constructs.md](constructs.md): each CGP construct the crates use, mapped to the place that
+  shows it in running code.
 
 - [transfer/](transfer/README.md): the money-transfer HTTP service:
   - [architecture/](transfer/architecture/README.md): the design on one page, and:

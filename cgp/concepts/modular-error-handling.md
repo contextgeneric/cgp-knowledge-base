@@ -206,9 +206,9 @@ delegate_components! {
 The provider formats `message.arguments`, since a `FormattedArguments` does not implement
 `Display`. The inner bound is higher-ranked because the new message borrows a `format_args!` that
 lives only for the call, shorter than the impl's `'a`. The context may itself borrow, since the
-bound that a magic method adds quantifies over the message's lifetime alone. An inner raiser that
-reads the context itself takes `ErrorRaiserWithContext<Self, …>` as its bound instead, so that
-several such providers can be nested.
+bound that a magic method adds quantifies over the message's lifetime alone. To nest several such
+providers, the outer one bounds `Inner` by `ErrorRaiserWithContext<Self, …>` instead, and passes
+the context on to it.
 
 These entries serve a context whose functions raise only messages, each with a receiver:
 
