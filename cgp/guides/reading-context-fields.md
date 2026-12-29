@@ -11,7 +11,8 @@ move from visible machinery to an ordinary-looking parameter, applied to reading
 
 Read a value from a context field with an [`#[implicit]`](../reference/attributes/implicit.md)
 argument, in a [`#[cgp_impl]`](../reference/macros/cgp_impl.md) provider method just as in a
-[`#[cgp_fn]`](../reference/macros/cgp_fn.md), rather than declaring a getter trait with
+[`#[cgp_fn]`](../reference/macros/cgp_fn.md) or a function of a
+[`#[cgp_module]`](../reference/macros/cgp_module.md), rather than declaring a getter trait with
 [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md). An implicit argument names both a
 local variable and the field it is read from, so the field access reads like an ordinary parameter
 and the `HasField` machinery stays out of sight. This is the default way to pull a field into a
@@ -47,8 +48,9 @@ impl AreaCalculator {
 }
 ```
 
-An implicit argument takes a plain `&T` by reference without cloning, and it covers
-the reads of the provider's own context, including a field that several providers each consume.
+An implicit argument copies an owned `Copy` value, as the `f64` here, and takes a `&T` by
+reference without cloning. It covers the reads of the provider's own context, including a field
+that several providers each consume.
 
 ## Read an argument's fields with a source
 
@@ -117,10 +119,13 @@ field, or cannot read it at the right time:
 On a type other than the context, the function requires the getter as a `where` bound on that type,
 as `Request: HasBasicAuthHeader<Self>`.
 
-Both idioms share the same reference access rules: `AsRef::as_ref` for a `&str` or a slice, and a
-plain `&T` by reference. Owned values are `Copy`-only by default. A bare owned implicit argument
-copies through `CopyField`, and one of a non-`Copy` type names `#[implicit(CloneField)]`. A getter
-trait's owned return copies through `copy_value` and needs `&T` for a borrowed value.
+Both idioms read a plain `&T` by reference, and a slice from any type with `AsRef<[T]>`. They
+differ on text: a `&str` argument reads any type with `AsRef<str>`, such as `Box<str>`, and [a
+`&str` getter only a `String`](../reference/macros/cgp_auto_getter.md#known-issues). An
+`Option<&str>` differs in the same way. Owned values are `Copy`-only by default. A bare owned
+implicit argument copies through `CopyField`, and one of a non-`Copy` type names
+`#[implicit(CloneField)]`. A getter trait's owned return copies through `copy_value` and needs
+`&T` for a borrowed value.
 
 Avoid [`#[cgp_getter]`](../reference/macros/cgp_getter.md) in ordinary code. It builds a full
 wireable component so the source field name can be chosen at wiring time through a

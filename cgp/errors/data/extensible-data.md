@@ -144,9 +144,10 @@ A bound that needs a borrowed view of an enum's fields for every lifetime
 An enum that borrows does not, whether through a lifetime parameter or through a type argument
 such as `&'a str`. `UseDispatch`'s walk for a borrowed receiver or argument bounds
 `ExtractorRef<'__a__>` the same way, so such an enum dispatches by reference only as `'static`, as
-[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-issues) records. Each
-bound fails the check with a bare [`E0477`](../rust-codes.md#types-that-do-not-live-long-enough)
-on the entry, one for each type that borrows.
+[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-limitations) records.
+Each bound fails the check with a bare
+[`E0477`](../rust-codes.md#types-that-do-not-live-long-enough) on the entry, one for each type
+that borrows.
 
 ## The raw diagnostic
 

@@ -79,8 +79,8 @@ A context imports `UseDispatch` from `cgp::core::component`, since it is not in 
 
 **A trait takes the attribute when `UseDispatch` can implement every one of its methods.** The
 macro checks the trait as the user wrote it, before [`#[use_type]`](use_type.md) rewrites it. It
-rejects each shape below with a message on the item. [Known limitations](#known-limitations) has
-the shapes that it does not check, which fail in the generated code:
+rejects each shape below with a message on the item. The [known limitations](#known-limitations)
+include shapes that it does not check, which fail in the generated code:
 
 | Shape | Verdict | Message, or why it is accepted |
 | --- | --- | --- |
@@ -290,9 +290,16 @@ agree on a type such as `str`.
 **Names and visibility.** Each generated item has a reserved name,
 `__CgpDispatchWalk__{Provider}__{method}` for a method's walk and
 `__CgpDispatchType__{Provider}__{Type}` for an associated type's helper, so two components in one
-module do not clash. The items carry `#[doc(hidden)]` and
-`#[allow(non_camel_case_types)]`, and take the provider trait's visibility, since `UseDispatch`'s
-impl names them in its bounds.
+module do not clash. The items carry `#[doc(hidden)]` and `#[allow(non_camel_case_types)]`, and
+take the provider trait's visibility, since `UseDispatch`'s impl names them in its bounds. The
+notes of an error name them too. `cargo-cgp` shows such a step as
+``[CGP-E105] the dispatch of `encode` to the variant `Bar` ``, and goes on to the variant's own
+cause.
+
+**An impl for `UseDispatch` by hand.** The generated impl covers every extensible type, so a
+`#[cgp_impl(UseDispatch)]` block for such a type fails with an `E0119`. One for a foreign type
+such as `String` fails too, since an upstream crate may yet make it extensible. Give the type a
+provider of its own, and wire it as `@EncoderComponent.String: EncodeText`.
 
 **`#[track_caller]` methods.** The walk's method takes the provider method's `#[track_caller]`. A
 payload's provider that reads `Location::caller()` therefore sees the location of the dispatched
@@ -302,13 +309,13 @@ call.
 that awaits each call. So does the walk of a method that is written to return
 `impl Future<Output = T>`.
 
-An async method's walk over a marked borrow takes no `'__a__` parameter when its signature names the
-borrow only in the marked value. Its `Either` impl then bounds the extractor's value by
+An async method's walk over a marked borrow takes no `'__a__` parameter when its signature names
+the borrow only in the marked value. Its `Either` impl then bounds the extractor's value by
 `Borrow<__Value__>`, or `BorrowMut<__Value__>` for `&mut`, and passes the payload as
 `Borrow::borrow(&__value__)`. `UseDispatch`'s impl keeps its `for<'__a__>` bound over the
 extractor. For a concrete context, the dispatched future is then `Send` when each variant's future
 is. An async method whose return borrows from the marked value keeps `'__a__`, as a synchronous
-method does.
+method does, and [loses the `Send`](#known-limitations).
 
 ## Examples
 
@@ -450,117 +457,72 @@ delegate_components! {
 }
 ```
 
-## Related constructs
-
-`#[derive_dispatch]` works with these constructs:
-
-- [`#[cgp_component]`](../macros/cgp_component.md): the macro it is an attribute of.
-- [`UseDispatch`](../providers/use_dispatch.md): the provider whose impl it generates.
-- [`#[derive(CgpData)]`](../derives/derive_cgp_data.md): derives the variant list and the extractors
-  that the walk reads, through [`HasFields`](../traits/has_fields.md) and the
-  [`ExtractField`](../traits/extract_field.md) extractor family.
-- [`delegate_components!`](../macros/delegate_components.md): wires each payload's provider and the
-  enum's `UseDispatch`, per type through `open`.
-- [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): implements a plain trait for every
-  extensible enum through a blanket impl, with the same walk calling each payload's own impl of the
-  trait, so it needs neither a component nor wiring; receiver dispatch covers its cases for a
-  component.
-- [Dispatch combinators](../providers/dispatch_combinators.md): the matchers that serve `Computer`
-  and `AsyncComputer` through a list of handlers.
-- [`#[derive_dyn]`](derive_dyn.md): the other companion attribute that adds a provider impl on a
-  shared struct; a component may take both.
-
 ## Known issues
 
-**A borrowing enum dispatches by reference only as `'static`.** Under `&self` or `&mut self`, or a
-marked `&P`, with an elided or method lifetime, rustc proves the `for<'__a__>` bound over
-`ExtractorRef<'__a__>` only for an enum that outlives every lifetime. An enum that borrows, through
-a lifetime parameter or through a type argument such as `&'a str`, therefore dispatches through
-such a borrow only when what it borrows is `'static`, as under `#[cgp_auto_dispatch]`, whose bound
-has the same form. An owned receiver or argument takes any lifetime, and so does a borrow for a
-trait lifetime parameter, such as `&'a self` in `CanPrefix<'a>`. The check fails with a bare
-`E0477`, as the [extensible-data
-class](../../errors/data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum) describes.
-
-**An async method that returns a borrow of its dispatched value gives a future that is not provably
-`Send`.** Its walk keeps `'__a__` as a parameter, since the return names the borrow. Requiring the
-future to be `Send` then fails with rustc's "not general enough" error on the walk's impl, under
-rust-lang issue 100013. Each payload's own future is `Send`. Every other async method, over an
-owned or a borrowed value, gives a `Send` future when each variant's future is.
-
-**An async method cannot return a borrow of an abstract type.** Severity: medium. Confidence:
-confirmed. An `async fn` that returns `&Text` for an imported `Text`, or `&Self::Out` for an own
-type, fails with `E0309`, "the parameter type `__Text__` may not live long enough", on the generated
-walk. The plain component compiles, with `type Out: 'static;` for the own type. The walk returns
-`impl Future<Output = &'__a__ __Text__>`, from which Rust does not infer that `__Text__` outlives
-`'__a__`, as it does from a synchronous method's `&'__a__ __Text__`. A concrete `&str` works, and so
-does an owned `Text`. A fix would start from a bound `__Text__: '__a__` on the walk, which the
-`UseDispatch` impl then has to prove for every `'__a__`.
-
-**A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
-confirmed. `trait CanJoin<'a, 'b: 'a>` fails with `E0478`, "lifetime bound not satisfied", and
-`fn pick<'a: 'b, 'b>(#[dispatch] &'a self, other: &'b str) -> &'b str` with "lifetime may not live
-long enough". The macro drops a lifetime's bound in the trait's parameter list, and that of the
-lifetime on a marked borrow in the method's. Write the bound in a `where` clause of the trait or the
-method, as `where 'b: 'a`, which the walk keeps. A fix would move both bounds as it moves those of
-types.
-
-**A returned future loses its further bounds.** Severity: medium. Confidence: confirmed. The walk of
-a method that returns `impl Future<Output = T> + Send` returns `impl Future<Output = T>`, so the
-generated impl fails with `E0277`, "cannot be sent between threads safely". `+ 'static` fails with
-`E0310`. Leave the bound out. The future of a concrete enum is `Send` when each variant's future is,
-but code that is generic over the context cannot rely on it. A fix would pass the bounds on to the
-walk's output.
-
-**An output cannot leave its lifetime out when the method has no receiver.** Severity: medium.
-Confidence: confirmed. `fn encode(#[dispatch] value: &T) -> &str` fails with `E0106`, "missing
-lifetime specifier", although the plain component compiles. Write the lifetime, as
-`fn encode<'a>(#[dispatch] value: &'a T) -> &'a str`. A fix would name the walk's `'__a__` in the
-output, as it does after a marked receiver.
-
-**A self-containing enum overflows with a provider generic over the context.** Under argument
-dispatch, an enum whose variant holds the enum through `Box` dispatches when the boxed payload's
-provider is written for the concrete context. A provider generic over the context, which names the
-component's consumer trait in `#[uses]`, makes `UseDispatch`'s bound depend on itself. Rustc then
-reports `E0275`, an overflow on the check's requirement, whose notes pass through `UseDispatch` and
-the walk. Under receiver dispatch, a payload's own impl without a `where` clause dispatches without
-the overflow. The [wiring-cycle class](../../errors/wiring/wiring-cycle.md) describes the error.
-
-**An enum without variants has no impl of a trait with associated types.** The helper reads each
-associated type from the first variant's provider, so `UseDispatch` does not implement such a trait
-for an empty enum. The check then fails on the helper's bound, as the
-[check-trait failure class](../../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch)
-describes.
-
-**A provider impl for `UseDispatch` by hand conflicts with the generated one.** The generated impl
-covers every extensible type, and an upstream crate may yet make a foreign type such as `String`
-extensible. So a `#[cgp_impl(UseDispatch)]` block for `Encoder<String>` fails with `E0119`, as one
-for an extensible enum does. `cargo cgp check` keeps rustc's words for it
-([`derive_dispatch_impl_beside_use_dispatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs)).
-Give the type a provider of its own, and wire it as `@EncoderComponent.String: EncodeText`.
-
-**A return type that hides its lifetime cannot be dispatched.** A return type such as `Cow<str>` in
-`fn name(#[dispatch] &self) -> Cow<str>` carries a lifetime parameter without writing it. The walk
-then lacks a lifetime to name, and its method lacks a borrowed input for the lifetime to come from.
-The expansion therefore fails with `E0106` (missing lifetime specifier), whose help names the walk's
-own `'__a__`. Writing the lifetime, as `Cow<'_, str>`, compiles, since the walk names a written `'_`
-after the receiver.
-
-**The walk's name appears in errors.** A missing variant provider's error passes through the walk's
-`required for` notes, which name the hidden trait, such as `__CgpDispatchWalk__Encoder__encode`.
-`cargo-cgp` names that step ``[CGP-E105] the dispatch of `encode` to the variant `Bar` `` instead,
-and descends through it to the variant's own cause, as its [walk
-document](../../../cargo-cgp/implementation/typed-resolution/walk.md#descending-a-dispatch-walk)
-describes.
+- **An async method cannot return a borrow of an abstract type.** Severity: medium. Confidence:
+  confirmed. An `async fn` that returns `&Text` for an imported `Text`, or `&Self::Out` for an own
+  type, fails with `E0309`, "the parameter type `__Text__` may not live long enough", on the
+  generated walk. The plain component compiles, with `type Out: 'static;` for the own type. The
+  walk returns `impl Future<Output = &'__a__ __Text__>`, from which Rust does not infer that
+  `__Text__` outlives `'__a__`, as it does from a synchronous method's `&'__a__ __Text__`. A
+  concrete `&str` works, and so does an owned `Text`. A fix would start from a bound
+  `__Text__: '__a__` on the walk, which the `UseDispatch` impl then has to prove for every
+  `'__a__`.
+- **A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
+  confirmed. `trait CanJoin<'a, 'b: 'a>` fails with `E0478`, "lifetime bound not satisfied", and
+  `fn pick<'a: 'b, 'b>(#[dispatch] &'a self, other: &'b str) -> &'b str` with "lifetime may not
+  live long enough". The macro drops a lifetime's bound in the trait's parameter list, and that of
+  the lifetime on a marked borrow in the method's. Write the bound in a `where` clause of the
+  trait or the method, as `where 'b: 'a`, which the walk keeps. A fix would move both bounds as it
+  moves those of types.
+- **A returned future loses its further bounds.** Severity: medium. Confidence: confirmed. The
+  walk of a method that returns `impl Future<Output = T> + Send` returns
+  `impl Future<Output = T>`, so the generated impl fails with `E0277`, "cannot be sent between
+  threads safely". `+ 'static` fails with `E0310`. Leave the bound out. The future of a concrete
+  enum is `Send` when each variant's future is, but code that is generic over the context cannot
+  rely on it. A fix would pass the bounds on to the walk's output.
+- **An output cannot leave its lifetime out when the method has no receiver.** Severity: medium.
+  Confidence: confirmed. `fn encode(#[dispatch] value: &T) -> &str` fails with `E0106`, "missing
+  lifetime specifier", although the plain component compiles. Write the lifetime, as
+  `fn encode<'a>(#[dispatch] value: &'a T) -> &'a str`. A fix would name the walk's `'__a__` in
+  the output, as it does after a marked receiver.
 
 ## Known limitations
 
-Each shape in this section compiles as a plain component and fails with the attribute. The macro
+Rust sets the first two limits, and the other two follow from the walk:
+
+- **An enum that borrows works by reference only as `'static`.** Under `&self`, `&mut self`, or a
+  marked `&P` or `&mut P`, the impl of `UseDispatch` needs [the borrowed extractor for every
+  lifetime](../../implementation/asts/dispatch.md#behavior-and-corner-cases), which Rust proves
+  only for an enum that outlives all of them. The borrow can be a lifetime parameter of the enum
+  or a type argument such as `&'a str`. A check fails with a bare `E0477`, as the [extensible-data
+  class](../../errors/data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum)
+  describes. Take the value itself, or a borrow for a lifetime of the trait, as `&'a self` in
+  `CanPrefix<'a>`.
+- **The future of an async method that returns a borrow of its dispatched value is not provably
+  `Send`.** Rust reports "not general enough" or "lifetime bound not satisfied", for its [issue
+  100013](https://github.com/rust-lang/rust/issues/100013). Return an owned value. The future of
+  every other async method is `Send` when each variant's is.
+- **An enum that contains itself overflows with a provider generic over the context.** When `Expr`
+  holds a `Box<Expr>`, and the provider for the box names the component's consumer trait in
+  `#[uses]`, the bound of `UseDispatch` depends on itself, and Rust gives an `E0275`. Write that
+  provider for the concrete context. The [wiring-cycle class](../../errors/wiring/wiring-cycle.md)
+  has the error. Under receiver dispatch, a plain impl for the payload works. A walk without
+  bounds on the payloads would lift the limit, and would lose the check of the wiring.
+- **An enum without variants gets no impl of a trait with an associated type,** since the type
+  comes from the first variant. The [check-trait failure
+  class](../../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch)
+  has the error. Implement the trait for the enum by hand.
+
+Each of the following shapes compiles as a plain component and fails with the attribute. The macro
 has no check for them, because it [validates only what its desugaring
 needs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
 So rustc reports each one on the generated code, and the message may name an item that the author
 did not write.
 
+- **A return type that hides its lifetime.** `fn name(#[dispatch] &self) -> Cow<str>` fails with
+  an `E0106`, "missing lifetime specifier", whose help names the walk's own `'__a__`. A macro
+  cannot see that `Cow` has a lifetime. Write `Cow<'_, str>`.
 - **A method that returns `impl Trait`.** Each provider returns a type of its own, and the match
   needs one type for all variants. For `-> impl Iterator<Item = u8>`, rustc reports `E0308`,
   "`match` arms have incompatible types". Return a boxed value, as `Box<dyn Iterator<Item = u8>>`.
@@ -603,21 +565,3 @@ did not write.
   unsized type. A parameter that always did would break `Result<(), Error>`, which needs a sized
   `Error`. Declare the type on the component instead, as `type Name: ?Sized;`. A redesign could pass
   the enum to the walk and project the import from it, which is untried.
-
-## Source
-
-- Parsing: `DeriveDispatchAttribute` and its parser in
-  [crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/attribute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/attribute.rs).
-- The preprocessing step: `extract_dispatch` and `reject_stray_dispatch_markers` in
-  [crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/markers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/markers.rs),
-  run by `CgpComponentAttributes::preprocess` in
-  [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- The shared checks and the walk: `validate_dispatch` and `to_component_dispatch_items` in
-  [crates/macros/cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/).
-- The `UseDispatch` impl in
-  [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs).
-- The rejection on `#[cgp_getter]`: `ItemCgpGetter::to_items` in `types/cgp_getter/item.rs`.
-- The provider: `UseDispatch` in
-  [crates/core/cgp-component/src/providers/use_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_dispatch.rs).
-- Implementation document (the preprocessing step and the generator):
-  [implementation/asts/attributes/derive_dispatch.md](../../implementation/asts/attributes/derive_dispatch.md).

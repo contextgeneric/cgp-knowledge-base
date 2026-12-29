@@ -24,11 +24,12 @@ reason to care about it.
 
 An implicit argument is a function parameter carrying the
 [`#[implicit]`](../reference/attributes/implicit.md) attribute, whose name doubles as the context
-field name it reads from. The attribute is meaningful inside the two macros that rewrite function
-bodies into providers: [`#[cgp_fn]`](../reference/macros/cgp_fn.md), which turns a free function
-into a trait with a single blanket implementation, and
-[`#[cgp_impl]`](../reference/macros/cgp_impl.md), which writes a provider for an existing component.
-In both, the marked argument disappears from the signature and is fetched from the context instead.
+field name it reads from. Three macros take the attribute:
+[`#[cgp_fn]`](../reference/macros/cgp_fn.md), which turns a free function into a trait with a
+single blanket implementation, [`#[cgp_module]`](../reference/macros/cgp_module.md), which does so
+for the functions of a module, and [`#[cgp_impl]`](../reference/macros/cgp_impl.md), which writes
+a provider for an existing component. In each, the marked argument disappears from the signature
+and is fetched from the context instead.
 
 ```rust
 use cgp::prelude::*;
@@ -39,19 +40,20 @@ pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) ->
 }
 ```
 
-The desugaring is the impl-side dependency pattern applied to values: each implicit argument becomes
-a predicate on the generated impl and a `let` binding that reads the value at the top of the body.
-An owned argument becomes a [`CopyField: ValueGetter<Self, Tag, Value = T>`](../reference/traits/value_getter.md)
-predicate and a `get_value` binding; a reference argument becomes a
+The desugaring is the impl-side dependency pattern applied to values: each implicit argument
+becomes a predicate on the generated impl and a `let` binding that reads the value at the top of
+the body. An owned argument becomes a
+[`CopyField: ValueGetter<Self, Tag, Value = T>`](../reference/traits/value_getter.md) predicate
+and a `get_value` binding; a reference argument becomes a
 [`HasField`](../reference/traits/has_field.md) bound and its conversion. The function above
 generates a `RectangleArea` trait whose method takes no arguments, and a blanket impl requiring
 `CopyField: ValueGetter<Self, Symbol!("width"), Value = f64>` and the matching `height` predicate,
 with `width` and `height` copied from the context before the body runs. The same rewrite happens
 identically inside a [`#[cgp_impl]`](../reference/macros/cgp_impl.md) method, where the predicates
-join the provider impl's `where` clause. The predicates are satisfied by any context that carries
-fields of the matching names, with `#[derive(HasField)]` for reference forms and a `Copy` field type
-for bare owned forms. No wiring is involved for `#[cgp_fn]`, since its blanket impl applies to every
-context that has the fields.
+join the provider impl's `where` clause. The predicates are satisfied by any context that derives
+[`HasField`](../reference/traits/has_field.md) and has fields of the matching names and types,
+where the type of a bare owned form is `Copy`. No wiring is involved for `#[cgp_fn]`, since its
+blanket impl applies to every context that has the fields.
 
 Because the argument name is the field name, the values are addressed by name through the type-level
 symbol [`HasField`](../reference/traits/has_field.md) uses internally, and the whole
@@ -111,22 +113,24 @@ implements [`FieldGetter`](../reference/traits/has_field.md), with no conversion
 form to read instead; [`#[implicit]`](../reference/attributes/implicit.md#getters) has the table and
 messages.
 
-Getter traits in [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) share the reference
-access forms, and their owned returns copy by value through `copy_value`, checking `Copy` on the
-trait's declared return type. A getter trait that returns a non-`Copy` owned value fails at its
-definition; return `&T` instead. The shared rule of thumb is that the declared type is what the body
-works with, and the macro inserts whatever conversion, a copy or an `.as_ref()`, bridges it to the
-stored field.
+Getter traits in [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) take the same
+reference forms. But a getter that returns a `&str` or an `Option<&str>` [reads only a
+`String`](../reference/macros/cgp_auto_getter.md#known-issues), while an argument also reads a
+`Box<str>`. Their owned returns copy by value through `copy_value`, checking `Copy` on the trait's
+declared return type. A getter trait that returns a non-`Copy` owned value fails at its
+definition; return `&T` instead. The shared rule of thumb is that the declared type is what the
+body works with, and the macro inserts whatever conversion, a copy or an `.as_ref()`, bridges it
+to the stored field.
 
 ## When to use which
 
-An implicit argument is the default way to read a field of the context or of another argument, and a
-getter trait is the exception for the reads that an implicit argument cannot express. Both read
-fields with the same reference access rules, so the choice is not about mechanics but about what the
-value *is*. An implicit argument treats the value as a private input to one provider: it is bound as
-a local at the top of the method and used freely from there, which covers reading a field once,
-using it throughout a body, or declaring it on each of several methods that need it. This is the
-form to reach for whenever a provider simply needs a value from its context.
+An implicit argument is the default way to read a field of the context or of another argument, and
+a getter trait is the exception for the reads that an implicit argument cannot express. Their
+[access rules](#access-rules) are nearly the same, so the choice depends on what the value *is*.
+An implicit argument treats the value as a private input to one provider: it is bound as a local
+at the top of the method and used freely from there, which covers reading a field once, using it
+throughout a body, or declaring it on each of several methods that need it. This is the form to
+reach for whenever a provider simply needs a value from its context.
 
 The form depends on where the value with the field comes from, and on how the function uses the
 field:
@@ -141,10 +145,11 @@ field:
 | through an accessor that other code names, as in `#[uses(HasName)]` or a supertrait | a getter trait |
 | with its type hidden from callers, as an associated type inferred from the field | a getter trait |
 
-An implicit argument either borrows a `&T` without cloning or names `CloneField` for an owned
-`Clone` value, and it is read before the body runs. It covers a field that several providers each
-consume, declared as the same implicit argument in each. When many functions read the same several
-fields of one type, a getter trait that groups them can still be the shorter choice.
+An implicit argument copies an owned `Copy` value, borrows a `&T` without cloning, or names
+`CloneField` for an owned `Clone` value, and it is read before the body runs. It covers a field
+that several providers each consume, declared as the same implicit argument in each. When many
+functions read the same several fields of one type, a getter trait that groups them can still be
+the shorter choice.
 
 A getter trait written with [`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) covers
 the remaining rows. On another type, the function requires it as a `where` bound on that type, as
@@ -157,18 +162,17 @@ advanced case of choosing the source field per context at wiring time.
 
 The [`#[implicit]`](../reference/attributes/implicit.md) attribute is the construct itself, usable
 inside [`#[cgp_fn]`](../reference/macros/cgp_fn.md) and
-[`#[cgp_impl]`](../reference/macros/cgp_impl.md), the former producing a single-implementation
-trait with no wiring, the latter a provider for a
-[`#[cgp_component]`](../reference/macros/cgp_component.md). They desugar reference arguments into
-[`HasField`](../reference/traits/has_field.md) bounds, which a context supplies with
-`#[derive(HasField)]`, and owned arguments into
-[`ValueGetter`](../reference/traits/value_getter.md) predicates supplied by `CopyField` or a named
-getter.
+[`#[cgp_module]`](../reference/macros/cgp_module.md), which produce a single-implementation trait
+with no wiring, and inside [`#[cgp_impl]`](../reference/macros/cgp_impl.md), which produces a
+provider for a [`#[cgp_component]`](../reference/macros/cgp_component.md). They desugar reference
+arguments into [`HasField`](../reference/traits/has_field.md) bounds, and owned arguments into
+[`ValueGetter`](../reference/traits/value_getter.md) predicates on `CopyField` or a named getter.
+A context meets both with `#[derive(HasField)]`.
 
-For the narrow cases an implicit argument cannot reach, such as a field of a returned value, a named
-shared accessor, or a getter with an inferred associated type,
-[`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) is the getter-trait counterpart that
-shares the same `.as_ref()` reference rules and copies owned returns; everywhere else, a provider
-reading a field should prefer an implicit argument. The whole model is value-level
-[impl-side dependencies](impl-side-dependencies.md): an implicit argument is a context dependency
-injected through a `where`-clause field or getter bound and dressed as a function parameter.
+For the narrow cases an implicit argument cannot reach, such as a field of a returned value, a
+named shared accessor, or a getter with an inferred associated type,
+[`#[cgp_auto_getter]`](../reference/macros/cgp_auto_getter.md) is the getter-trait counterpart;
+everywhere else, a provider reading a field should prefer an implicit argument. The whole model is
+value-level [impl-side dependencies](impl-side-dependencies.md): an implicit argument is a context
+dependency injected through a `where`-clause field or getter bound and dressed as a function
+parameter.

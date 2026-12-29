@@ -152,5 +152,5 @@ fn grow(shape: &mut Shape) {
   `&'a E`, so that `'a` is a parameter of the impl. The [borrowed
   matchers](../providers/dispatch_combinators.md#convenience-matchers) do that for an input
   `&'a E` of `Computer`. Their entries for `ComputerRef` ask for every lifetime, and so does
-  [`UseDispatch`](../attributes/derive_dispatch.md#known-issues).
+  [`UseDispatch`](../attributes/derive_dispatch.md#known-limitations).
   [`HasFieldsRef`](has_fields.md#known-limitations) has the same limit.

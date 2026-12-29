@@ -8,17 +8,21 @@ method on the current variant's payload.
 
 `#[cgp_auto_dispatch]` handles the common case of a plain trait with one impl per type that should
 also work on an enum of those types. Without it, a programmer writes a `match` arm per variant for
-each method of each enum. With it, the programmer writes only the trait, its per-payload impls, and
-the derive that makes the enum extensible, and every such enum gains the trait.
+each method of each enum. With it, the programmer writes only the trait, its per-payload impls,
+and the derive that makes the enum extensible,
+[`#[derive(CgpData)]`](../derives/derive_cgp_data.md) or
+[`#[derive(CgpVariant)]`](../derives/derive_cgp_variant.md), and every such enum gains the trait.
 
-The trait stays a plain Rust trait, with no component, provider, or wiring, so the macro suits code
-that does not otherwise use CGP's components: the enum's derive is the only part of CGP its user
-meets. Each variant's behavior is its payload's own impl, so a context cannot change how one variant
-is handled. An operation that a context should configure per variant, or whose payloads are foreign
-types or `Nil`, is a [`#[cgp_component]`](cgp_component.md) with
+The trait stays a plain Rust trait, with no component, provider, or wiring, so the macro suits
+code that does not otherwise use CGP's components: the enum's derive is the only part of CGP its
+user meets. Each variant's behavior is its payload's own impl, so a context cannot change how one
+variant is handled. An operation that a context should configure per variant, or whose payloads
+are foreign types or `Nil`, is a [`#[cgp_component]`](cgp_component.md) with
 [`#[derive_dispatch]`](../attributes/derive_dispatch.md), which generates its dispatch through the
 same [walk](../../implementation/asts/dispatch.md) and reaches each variant's provider through
-[`UseDispatch`](../providers/use_dispatch.md).
+[`UseDispatch`](../providers/use_dispatch.md). [Choosing how to
+dispatch](../../concepts/dispatching.md#choosing-how-to-dispatch) compares the two with the other
+ways.
 
 ## Syntax
 
@@ -35,9 +39,9 @@ pub trait HasArea {
 The trait declares at least one method, and may carry these items and shapes:
 
 - **Generics and bounds:** generic parameters, lifetimes and consts included, with or without
-  defaults (a bound on a lifetime goes into the [`where` clause](#known-issues)), supertraits, and a
-  `where` clause that bounds `Self`, such as `where Self: Clone`, or a supertrait's type, such as
-  `where Self::Error: Debug`.
+  defaults (a bound on a lifetime of the trait goes into the [`where` clause](#known-issues)),
+  supertraits, and a `where` clause that bounds `Self`, such as `where Self: Clone`, or a
+  supertrait's type, such as `where Self::Error: Debug`.
 - **Receivers:** each method takes `self` by value, by shared reference, or by mutable reference.
 - **Method shapes:** each method may take further arguments by value or by reference, name or elide
   lifetimes in its signature, have its own type and const parameters, have a default body, carry
@@ -252,8 +256,8 @@ fn main() {
 ```
 
 `Shape` gains both traits without an impl of its own. The generated bound requires every variant's
-payload to implement the trait, so forgetting an impl for one variant is a compile error where the
-enum's method is used. The [extensible shapes](../../../examples/extensible-shapes.md) example
+payload to implement the trait, so a forgotten impl is [an error where the enum is
+used](#errors-at-a-call). The [extensible shapes](../../../examples/extensible-shapes.md) example
 also applies this macro to a method that changes the shape, and continues with an application that
 chooses a provider for each shape.
 
@@ -271,157 +275,93 @@ pub trait CanDescribe {
 }
 ```
 
-## Related constructs
+## Errors at a call
 
-These constructs are the ones `#[cgp_auto_dispatch]` builds on or sits beside:
+The macro sees neither the enum nor the impls, so a mistake in them appears where the enum is
+used. For a method call, stable Rust gives one error to all of them,
+``E0599: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied``. The
+notes, or `cargo cgp check`, tell them apart:
 
-- [`#[derive(CgpData)]`](../derives/derive_cgp_data.md) and
-  [`#[derive(CgpVariant)]`](../derives/derive_cgp_variant.md): make the enum extensible, supplying
-  [`HasFields`](../traits/has_fields.md) and the [`HasExtractor`](../traits/extract_field.md)
-  family that the walk reads.
-- [`#[derive_dispatch]`](../attributes/derive_dispatch.md): the same walk on a `#[cgp_component]`
-  trait, whose matched variant calls an inner provider through
-  [`UseDispatch`](../providers/use_dispatch.md) instead of the payload's own impl; it serves foreign
-  payload types, fieldless variants, and dispatch that a context wires.
-- [Dispatch combinators](../providers/dispatch_combinators.md): the matchers that dispatch a
-  [`Computer`](../components/computer.md) input over a list of handlers, for per-variant behavior
-  beyond calling one method.
-- [Dispatching](../../concepts/dispatching.md): the concept this macro automates.
+- **A payload lacks the trait.** `cargo cgp check` gives the root cause,
+  ``[CGP-E130] the payload `Rectangle` of the variant `Rectangle` does not implement `HasArea` ``.
+  The notes of stable Rust show only the walk's bound on the whole variant list. A call by path,
+  as `HasArea::area(&shape)`, or a bound `T: HasArea` gives an `E0277` instead. On stable Rust,
+  that one says that `Rectangle: HasFields` is not satisfied. The solver tries the blanket impl
+  for the payload, and names the first bound of it. Implement `HasArea` for `Rectangle`, and not
+  `HasFields`.
+- **A payload has another associated type** than the first variant's. `cargo cgp check` gives the
+  root cause,
+  ``[CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required ``.
+  By path, stable Rust gives an `E0271` that names both types.
+- **The enum lacks the derive.** The notes say that `HasExtractorRef` and `HasFields` must be
+  implemented.
+
+**An impl by hand beside the blanket impl** fails where it stands, with an `E0119`. The blanket
+impl covers each extensible enum whose payloads all implement the trait, so an impl for `Shape`
+conflicts with it. While one payload lacks the trait, the blanket impl does not cover `Shape`, and
+an impl by hand compiles. `cargo cgp check` reports the conflict as
+[`[CGP-E023]`](../../../cargo-cgp/error-code.md#cgp-e023-an-impl-beside-a-cgp_auto_dispatch-blanket-impl),
+with a fix for the impl's type.
 
 ## Known issues
 
-**The blanket impl covers every extensible enum whose payloads implement the trait.** It implements
-the trait for every type with `HasFields` and the extractor traits of the trait's receivers whose
-variant list the walk serves. A hand-written impl of the trait for a type outside that set, such as
-each payload struct, coexists with it, but one for an enum whose payloads all implement the trait,
-the dispatched `Shape` included, fails with
-``E0119: conflicting implementations of trait `HasArea` for type `Shape` ``. When a payload lacks
-the impl, the compiler sees that the walk's bound fails for the enum, and the enum's own impl
-compiles.
-
-**Every payload type must be local to the crate writing the trait impls.** A crate can implement the
-dispatched trait for its own payload structs, but an impl for a foreign type fails, since an
-upstream crate may yet implement `HasFields` and the extractor traits for that type, which would
-bring it under the blanket impl:
-
-```rust
-impl HasArea for u64 {
-    fn area(&self) -> f64 { *self as f64 }
-}
-// E0119: conflicting implementations of trait `HasArea` for type `u64`
-// note: upstream crates may add a new impl of trait `HasFields` for type `u64` in future versions
-```
-
-This rules out an enum with a variant that has no fields, whose payload is CGP's own `Nil`, for
-which the same error's notes name `Nil`. A local payload struct serves either case: the fieldless
-variant takes one of its own, as `Empty(Empty)` with `pub struct Empty;`, and a foreign type is held
-in one, as `Named(Named)` with `pub struct Named(pub String);`, each with an impl of the trait. Such
-an enum can also be dispatched with `#[derive_dispatch]` and `UseDispatch`. A crate can serve that
-provider for `Nil`, because the provider is its own. `cargo cgp check` reports such a conflict as
-[`[CGP-E023]`](../../../cargo-cgp/error-code.md#cgp-e023-an-impl-beside-a-cgp_auto_dispatch-blanket-impl),
-with the fix for the impl's type. An impl for a type parameter keeps rustc's error.
-
-**A missing variant impl is reported through `HasFields`.** Omitting the impl for one payload, say
-`Rectangle`, fails where the enum's method is called with
-``E0277: the trait bound `Rectangle: HasFields` is not satisfied``. Its notes say
-``required for `Rectangle` to implement `HasArea` `` and name the walk's step for the variant, as
-``required for `Either<Field<…>, Void>` to implement `__CgpDispatchWalk__HasArea__area<…>` ``. The
-payload lacks an impl of `HasArea`, so the solver tries the blanket impl for it, and the headline
-names the blanket impl's first bound, `HasFields`. The cause is the payload's missing
-`impl HasArea for Rectangle`. `cargo cgp check` names it as
-``[CGP-E130] the payload `Rectangle` of the variant `Rectangle` does not implement `HasArea` ``,
-with a help that implements the trait for the payload. For a foreign payload or a fieldless
-variant, its help gives the variant a payload struct instead
-([`auto_dispatch_missing_variant_impl`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs)).
-
-**A mismatched associated type is reported at the call.** A payload that gives an associated type
-other than the first variant's fails where the enum's method is called, and the error's notes name
-the walk's bound on the variant list rather than the payload:
-
-```rust
-#[cgp_auto_dispatch]
-pub trait HasUnit {
-    type Unit;
-    fn unit(&self) -> Self::Unit;
-}
-
-impl HasUnit for Circle { type Unit = &'static str; fn unit(&self) -> &'static str { "cm" } }
-impl HasUnit for Square { type Unit = u32; fn unit(&self) -> u32 { 1 } }
-
-let _ = Shape::Circle(Circle).unit();
-// E0599: the method `unit` exists for enum `Shape`, but its trait bounds were not satisfied
-```
-
-`cargo cgp check` names the payload's impl as the type's owner, as
-``[CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required ``,
-with a help that dispatch takes the type from the first variant
-([`auto_dispatch_associated_type_mismatch`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_associated_type_mismatch.rs)).
-
-**An enum without the derive is reported at the call.** Omitting `#[derive(CgpData)]` fails with
-``E0599: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied``, with
-the note that `HasExtractorRef` and `HasFields` must be implemented.
-
-**A return type that hides its lifetime cannot be dispatched.** A return type such as `Cow<str>` in
-`fn name(&self) -> Cow<str>` carries a lifetime parameter without writing it. The walk then lacks a
-lifetime to name, and its method lacks a borrowed input for the lifetime to come from. The expansion
-therefore fails with `E0106` (missing lifetime specifier), whose help names the macro's own `'__a__`.
-Writing the lifetime out as `Cow<'_, str>` compiles, and `cargo cgp check`'s help suggests it. The
-same type in an argument, as `prefix: Cow<str>`, keeps its elided lifetime and compiles.
-
-**A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
-confirmed. `trait CanJoin<'a, 'b: 'a>` fails with `E0478`, and
-`fn pick<'a: 'b, 'b>(&'a self, other: &'b str) -> &'b str` with "lifetime may not live long enough".
-Write the bound in a `where` clause of the trait or the method, as
-[under `#[derive_dispatch]`](../attributes/derive_dispatch.md#known-issues).
-
-**A returned future loses its further bounds.** Severity: medium. Confidence: confirmed. A method
-that returns `impl Future<Output = T> + Send` fails with `E0277`, "cannot be sent between threads
-safely", since the walk returns the future without the bound. Leave the bound out: the future of a
-concrete enum is `Send` when each payload's is.
-
-**An async method cannot return a borrow of an own associated type.** An `async fn` with the return
-type `&Self::Out` fails with `E0309` on the generated walk, although the trait alone compiles, as
-[under `#[derive_dispatch]`](../attributes/derive_dispatch.md#known-issues). Return an owned value,
-or a concrete type such as `&str`.
-
-**A borrowing enum dispatches by a quantified borrow only as `'static`.** Under `&self` or
-`&mut self` with an elided or a method lifetime, the blanket impl's `for<'__a__>` bound over
-`ExtractorRef<'__a__>` holds only for an enum that outlives every lifetime. An enum that borrows,
-through a lifetime parameter or through a type argument such as `&'a str`, therefore dispatches
-through such a borrow only when what it borrows is `'static`. A receiver borrowed for a trait
-lifetime parameter, such as `&'a self` in `CanPrefix<'a>`, takes the enum's own lifetime.
+- **A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
+  confirmed. `trait CanJoin<'a, 'b: 'a>` fails with an `E0478`, and
+  `fn pick<'a: 'b, 'b>(&'a self, other: &'b str) -> &'b str` with "lifetime may not live long
+  enough". Write the bound in a `where` clause of the trait or the method.
+  [`#[derive_dispatch]`](../attributes/derive_dispatch.md#known-issues) has the same issue, with
+  the place of a fix.
+- **A returned future loses its further bounds.** Severity: medium. Confidence: confirmed.
+  `-> impl Future<Output = T> + Send` fails with an `E0277`, "cannot be sent between threads
+  safely", and `+ 'static` with "lifetime may not live long enough", since the walk returns the
+  future without the bound. Leave the bound out: the future of a concrete enum is `Send` when each
+  payload's is. `#[derive_dispatch]` has this issue too.
+- **An async method cannot return a borrow of an own associated type.** Severity: medium.
+  Confidence: confirmed. An `async fn` with the return type `&Self::Out` fails with an `E0309` on
+  the generated walk. Return an owned value, or a concrete type such as `&str`.
+  `#[derive_dispatch]` has this issue too.
 
 ## Known limitations
 
-The macro has no check for the shapes in this section, because it [validates only what its
-desugaring
-needs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
-So rustc reports each one on the generated code.
+The first three limits come from Rust itself, and the fourth from the walk:
 
+- **Only a type of your own crate can be a payload.** `impl HasArea for u64` fails with an
+  `E0119`, since an upstream crate may later make `u64` extensible, which would bring it under the
+  blanket impl. The note says so: "upstream crates may add a new impl of trait `HasFields` for
+  type `u64` in future versions". The same holds for `Nil`, the payload of a variant without
+  fields. Give such a variant a struct of your own, as `Empty(Empty)` or `Named(Named)` with
+  `pub struct Named(pub String);`. Or make the trait a component with
+  [`#[derive_dispatch]`](../attributes/derive_dispatch.md), which takes foreign payloads and
+  `Nil`. An impl for each enum in place of the blanket impl would lift the limit.
+- **An enum that borrows works by reference only as `'static`.** Under `&self` or `&mut self`, the
+  blanket impl needs [the borrowed extractor for every
+  lifetime](../../implementation/asts/dispatch.md#behavior-and-corner-cases), which Rust proves
+  only for an enum that outlives all of them. A call on an enum with a shorter borrow, in a
+  lifetime parameter or in a type argument such as `&'a str`, fails with an `E0597` or an `E0521`
+  whose note says "this implies a `'static` lifetime". Take `self` by value, or borrow it for a
+  lifetime of the trait, as `&'a self` in `CanPrefix<'a>`.
+- **The future of an async method that returns a borrow of its payload is not provably `Send`,**
+  [as under `#[derive_dispatch]`](../attributes/derive_dispatch.md#known-limitations). Return an
+  owned value.
+- **An enum without variants gets no impl of a trait with an associated type,** since the type
+  comes from the first variant. Implement the trait for the enum by hand.
+
+For the other shapes, the macro has no check, because it [validates only what its desugaring
+needs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
+Rust reports each one on the generated code:
+
+- **A return type that hides its lifetime.** `fn name(&self) -> Cow<str>` fails with an `E0106`,
+  "missing lifetime specifier", whose help names the macro's own `'__a__`. A macro cannot see that
+  `Cow` has a lifetime. Write `Cow<'_, str>`. As the type of an argument, `Cow<str>` works.
 - **A method that returns `impl Trait`.** Each payload returns a type of its own, and the match
-  needs one type for all variants. For `-> impl Iterator<Item = u32>`, rustc reports `E0308`,
+  needs one type for all variants. For `-> impl Iterator<Item = u32>`, rustc reports an `E0308`,
   "`match` arms have incompatible types". Return a boxed value, as
   `Box<dyn Iterator<Item = u32> + '_>`. A returned `impl Future<Output = T>` works, because the
   walk awaits each payload's future.
 - **A supertrait that names one of the trait's own associated types,** as
-  `trait CanConvert: Into<<Self as CanConvert>::Out>`. The enum's impl would then need its own type
-  to prove its bound, which overflows the trait solver (`E0275`), as for the trait's `where`
+  `trait CanConvert: Into<<Self as CanConvert>::Out>`. The enum's impl would then need its own
+  type to prove its bound, which overflows the trait solver (`E0275`), as for the trait's `where`
   clause. Require the supertrait where the trait is used, as in `T: CanConvert + Into<T::Out>`.
-- **`#[cfg]` on a method or an argument.** The generated impl keeps what the condition removes, and
-  fails with `E0407` or `E0425`. CGP's macros leave `#[cfg]` out. Put the method into a trait of its
-  own, and the condition on that trait.
-
-## Source
-
-- Entry point: `cgp_auto_dispatch` in
-  [crates/macros/cgp-macro-lib/src/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_auto_dispatch.rs),
-  forwarded from the proc-macro shim in
-  [crates/macros/cgp-macro/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro/src/lib.rs)
-  and re-exported through
-  [crates/main/cgp-core/src/prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp-core/src/prelude.rs).
-- The stages and the blanket impl:
-  [crates/macros/cgp-macro-core/src/types/cgp_auto_dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_auto_dispatch/).
-- The shared walk:
-  [crates/macros/cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/).
-- Internal walkthrough (the stages and the blanket impl):
-  [implementation/entrypoints/cgp_auto_dispatch.md](../../implementation/entrypoints/cgp_auto_dispatch.md).
+- **`#[cfg]` on a method or an argument.** The generated impl keeps what the condition removes,
+  and fails with an `E0407` or an `E0425`. CGP's macros leave `#[cfg]` out. Put the method into a
+  trait of its own, and the condition on that trait.

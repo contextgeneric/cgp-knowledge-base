@@ -254,8 +254,15 @@ binding, which the returned borrow would outlive (`E0597`).
 
 **An enum that borrows meets a quantified walk only as `'static`.** The entry's `for<'__a__>` asks
 for the borrowed extractor at every lifetime, and the enum has to outlive each. An outlives marker
-in the walk's parameters, as `&'__a__ T`, does not lift the limit. Both references record it for
-users.
+in the walk's parameters, as `&'__a__ T`, does not lift the limit. Rust has no way to write a
+bound for each lifetime that the enum outlives.
+
+**An enum that contains itself can make the bounds depend on themselves.** `UseDispatch`'s impl
+holds the bound on each payload's provider, through the walk, so that a check of the enum finds a
+missing one. A provider for `Box<Expr>` that needs the component for `Expr` from any context
+therefore asks for the enum's own impl again (`E0275`). A provider for the concrete context has no
+such bound. The blanket impl of a plain trait meets no cycle where the payload's impl has no
+bound.
 
 **`async` is read from the signature.** A method that is an `async fn`, or whose return type is an
 `impl Future`, gets a walk method that returns `impl Future` with an `async move` body that awaits

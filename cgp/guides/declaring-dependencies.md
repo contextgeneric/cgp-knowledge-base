@@ -39,11 +39,14 @@ impl<InnerCalculator> AreaCalculator {
 }
 ```
 
-Both attributes desugar to the same `where` predicates they replace. When a provider imports
-several traits, list them in one `#[uses]` separated by commas, as in
+`#[use_provider]` and `#[uses]` desugar to the `where` predicates that they replace. The implicit
+argument replaces the `HasField` bound by one on
+[`CopyField`](../reference/traits/value_getter.md), which copies the field. When a provider
+imports several traits, list them in one `#[uses]` separated by commas, as in
 `#[uses(CanTransferMoney, CanRaiseHttpError<ErrUnauthorized, String>)]`, rather than stacking the
-attribute; one combined attribute reads as a single dependency list. `#[use_provider]` takes a list
-too, as `#[use_provider(A: TraitA, B: TraitB)]`, and joins several bounds on one provider with `+`.
+attribute; one combined attribute reads as a single dependency list. `#[use_provider]` takes a
+list too, as `#[use_provider(A: TraitA, B: TraitB)]`, and joins several bounds on one provider
+with `+`.
 
 **The imported bound need not be a CGP trait.** An ordinary Rust trait the provider requires of its
 context is imported exactly the same way: `#[uses(Display)]` and `#[uses(AsRef<[u8]>)]` are

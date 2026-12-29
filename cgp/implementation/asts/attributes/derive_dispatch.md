@@ -77,8 +77,8 @@ adds the `UseDispatch` impl after the `UseDyn` impl.
 The walk's own behavior, its lifetime cases, `async` methods, and `#[track_caller]`, is in the
 [dispatch walk's Behavior and corner cases](../dispatch.md#behavior-and-corner-cases). These cases
 belong to the component form, and the
-[reference](../../../reference/attributes/derive_dispatch.md#known-issues) records what a user
-meets:
+[reference](../../../reference/attributes/derive_dispatch.md#known-limitations) records what a
+user meets:
 
 **Imported projections follow the import's own name.** `imported_projections` finds each projection
 `<__Context__ as Tr>::X` in the provider trait whose `X` is in `imported_types`, and `WalkNames`

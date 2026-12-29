@@ -48,7 +48,7 @@ adds what only a blanket impl needs:
   [error on the impl](../spans.md) points there.
 
 The macro sees neither the enum nor the other impls of the trait. So it leaves two mistakes to the
-compiler: a payload that lacks the trait, which fails where the enum's method is called, and an impl
-by hand that the blanket impl also covers. The reference has
-[both errors](../../reference/macros/cgp_auto_dispatch.md#known-issues), and `cargo-cgp` explains
+compiler: a payload that lacks the trait, which fails where the enum's method is called, and an
+impl by hand that the blanket impl also covers. The reference has [both
+errors](../../reference/macros/cgp_auto_dispatch.md#errors-at-a-call), and `cargo-cgp` explains
 them.

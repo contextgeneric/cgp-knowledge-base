@@ -48,7 +48,7 @@ generic over the context. `EvalNegate` serves `Box<Expr>` for any context that c
 Stable rustc reports
 `` overflow evaluating the requirement `App: IsProviderFor<EvaluatorComponent, App, Expr>` ``. A
 provider written for the concrete context ends the loop, as
-[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-issues) records.
+[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-limitations) records.
 
 ## The raw diagnostic
 
