@@ -199,9 +199,11 @@ These limits of the managed path are accepted:
 ## Tests
 
 Pure logic is unit-tested, and the order of the steps is tested on a
-[mock](../executable-structure.md#the-front-ends-effects), which runs no program. The managed path is
-not in the UI suite, since installing a provisioned driver is out of scope for the source-tree test
-loop. No test covers the request for the crates.io index, which needs a network.
+[mock](../executable-structure.md#the-front-ends-effects), which runs no program. The UI suite runs
+unmanaged, so a step of its CI job checks one package with the built front-end managed and the built
+driver beside it, and then with a driver that does not answer, which the preflight refuses. No test
+installs a driver with `setup`, and none covers the request for the crates.io index, which needs a
+network.
 
 - [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/preflight.rs):
   the preflight's verdicts and messages.

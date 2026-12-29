@@ -28,9 +28,9 @@ whatever toolchain it already uses for its ordinary builds.
 
 ## Platforms and CGP versions
 
-The tool is tested on **Linux** only. The front-end carries macOS and Windows branches (the
-dynamic-library variable, and `update`'s Windows fallback), but neither platform has been run, so
-treat both as untested rather than unsupported.
+The whole tool is tested on **Linux** only. The front-end has code of its own for macOS and Windows
+(the dynamic-library variable, and `update`'s Windows fallback), and its tests run on both. The
+driver has not been run on either, so treat both as untested rather than unsupported.
 
 The driver recognizes CGP's constructs by the names of the crates that define them (`cgp_component`,
 `cgp_type`, `cgp_field`, `cgp_base_types`) and of the items inside them, so it is built for the

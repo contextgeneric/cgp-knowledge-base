@@ -36,10 +36,18 @@ binary.
 `insta` snapshot,** which shows a dependency tree as it prints. The tests of `cargo-cgp-graph` are
 an example.
 
-**CI tests the crates that link no compiler on stable Rust too.** The text, model, and domain crates
-and `cargo-cgp-expand` promise in their READMEs that they build on any toolchain, and the other jobs
-use the pinned nightly alone. The job takes the crates from their directories, so a new one joins
-by its place.
+**CI tests the crates that link no compiler on the oldest supported Rust and on stable too.** The
+text, model, and domain crates, `cargo-cgp-expand`, and the three crates of the front-end promise to
+build there, and the other jobs on Linux use the pinned nightly alone. `cargo install` builds the
+front-end with the user's own Rust, so without this job a newer library function would break the
+first install command unseen. The oldest version comes from `rust-version` in the root `Cargo.toml`.
+The job takes the text, model, and domain crates from their directories, so a new one joins by its
+place.
+
+**The front-end's three crates also run their tests on macOS and Windows,** where it has code of its
+own. The driver is neither built nor run there. A test whose expected paths are those of a Unix
+system has `#![cfg(unix)]`, so the launch, the preflight's run, and `expand` are tested on a mock
+under Linux and macOS alone.
 
 Argument handling on both sides of the tool is a typical subject, because it is pure and has corner
 cases that are easy to get wrong. New argument handling should arrive with a test.
