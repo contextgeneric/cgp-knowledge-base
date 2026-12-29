@@ -50,6 +50,10 @@ does not inherit the base namespace a component was prefixed into, a `@`-path en
 or too-short segment, or a component prefixed under one path but wired under another. In every case
 the redirect resolves to a table slot that holds nothing.
 
+A type can lack its entry in the same way. A `for <T, Provider> in DefaultImpls1<ShowerComponent>`
+loop gives a table one entry for each type that a `#[default_impl]` registers, so a check for a type
+that nothing registers fails too.
+
 ## The raw diagnostic
 
 This section describes plain `cargo check`, the fallback when `cargo-cgp` is not on hand. This is a **surfaced**
@@ -64,6 +68,9 @@ The failing bound's `Self` is a `PathCons<…>` path rather than a component mar
 The nightly `cargo-cgp` pins leads one bound higher, on `RedirectLookup<App, PathCons<…>>: IsProviderFor<_, App>`,
 and drops the `DefaultNamespace` help list below, so there a `RedirectLookup` over a `PathCons` path is the
 signature.
+
+For a type that a loop does not find, the `Self` is that type, as in
+`Item: DefaultImpls1<ShowerComponent, ShowDefaults>`. The program names this trait only in the loop.
 
 Two notes confirm the reading. `` required for `App` to implement `DelegateComponent<PathCons<…>>` `` names the
 missing table entry, and `` required for `RedirectLookup<App, PathCons<…>>` to implement `IsProviderFor<GreeterComponent, App>` ``

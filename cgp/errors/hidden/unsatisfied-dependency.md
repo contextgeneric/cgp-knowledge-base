@@ -80,6 +80,12 @@ block, `GreetHello: Greeter<Person>` with the "conditionally implemented" hint, 
 `help:` names the missing `HasField<Symbol<4, Chars<'n', …>>>` and whose chain runs through `HasName` and
 `IsProviderFor`. Read it as a [check-trait failure](../checks/check-trait-failure.md).
 
+**A payload under [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md) gets a wrong
+lead.** When an enum is passed to a function with the bound `T: HasArea`, and its payload `Square`
+lacks an impl of `HasArea`, stable reports `Square: HasFields` and `Square: HasExtractorRef`. These
+are the bounds of the macro's impl for every extensible enum, which could also apply to `Square`.
+The fix is the missing impl of `HasArea`, and not a derive.
+
 The same `E0599` also arises when the wiring is missing rather than unmet: a component never wired, or an
 [unregistered namespace path](../checks/unregistered-namespace-path.md). Only a check tells the two apart.
 
