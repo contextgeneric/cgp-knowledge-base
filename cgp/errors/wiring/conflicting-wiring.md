@@ -240,9 +240,9 @@ These conflicts keep it as well:
   ([`consumer_impl_and_wired`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/consumer_impl_and_wired.rs)).
 - **A provider impl for `UseDispatch` beside `#[derive_dispatch]`'s:** the error on the provider
   trait stays, and the one on `IsProviderFor` is dropped.
-- **An impl on a struct or an enum that a derive writes too,** as `HasField` for a field of the
-  `Deref` target, or [`FromVariant`](../../reference/traits/from_variant.md) by hand beside the
-  derived one: it is no conflict of wiring.
+- **An overlap with an impl that a derive writes,** as that of `HasField` with the `Deref`
+  forwarding impl, or of [`FromVariant`](../../reference/traits/from_variant.md) with an impl by
+  hand: it is no conflict of wiring.
 - **An entry on a context of another crate that joins a namespace,** for a key that the program
   also registers into that namespace: rustc names the other crate's impl in a note alone
   ([`upstream_namespace_join_overlap`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/upstream_namespace_join_overlap.rs)).
