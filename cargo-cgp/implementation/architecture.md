@@ -78,7 +78,7 @@ internals](rustc-diagnostic-internals.md)). The [trait
 solver](driver/flags.md#choosing-the-trait-solver) is the pinned nightly's own. The driver sets no
 thread count, so rustc runs its front end on its default threads, or on the count the invocation
 sets ([running the front end on threads](driver/flags.md#running-the-front-end-on-threads)). Expand
-mode adds neither flag, because it stops before analysis.
+mode leaves `--verbose` off, because it stops before analysis.
 
 **Transform** runs in
 [`cargo-cgp-emitter/src/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/transform.rs),
