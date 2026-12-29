@@ -136,7 +136,7 @@ where
 }
 ```
 
-The walk runs over the enum's variant list, a sum list of [`Either`](../types/either.md) cells over
+The walk runs over the enum's variant list, a sum list of [`Either`](sum.md) cells over
 [`Field`](../types/field.md)s ending in `Void`, which [`HasFields`](../traits/has_fields.md) gives.
 Its `Either` impl tries one variant: it extracts the variant's field by its tag, calls the payload's
 own `HasArea::area` on a match, and passes the remainder to the rest of the list on a miss. The

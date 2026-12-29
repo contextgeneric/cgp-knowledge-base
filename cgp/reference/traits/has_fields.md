@@ -233,7 +233,7 @@ where
 
 For a `Config` with the host `a` and the port 80, `describe` gives `host=a;port=80;`. A walk over
 an enum has an impl for `Either` and one for `Void` instead, as [the document on
-`Either`](../types/either.md#behavior) describes.
+sums](../macros/sum.md#walking-a-sum) shows.
 
 ## Known issues
 

@@ -35,9 +35,9 @@ the list. The other half becomes the output of the pipeline, and the handlers af
 A step that stops the pipeline has to give the type that the whole pipeline returns. So under
 `AndThenMonadic` every step has the same error type, and none converts an error, as a `?` would.
 
-The pipeline exists in types alone. The monad is a marker, the list is a
-[type-level list](../reference/types/cons.md), and the compiler builds one provider from both. A
-call costs the branches that the same code in plain Rust would have.
+The pipeline exists in types alone. The monad is a marker, the list is a [type-level
+list](../reference/macros/product.md), and the compiler builds one provider from both. A call
+costs the branches that the same code in plain Rust would have.
 
 ## Example
 

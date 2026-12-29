@@ -91,11 +91,12 @@ it stale.
   of an enum declaration.
 - [path.md](cgp/reference/macros/path.md) — the type-level path macro behind namespaces and
   redirected lookups.
-- [product.md](cgp/reference/macros/product.md) — the type-level list type `Product!` and its
-  value-level `product!`.
+- [product.md](cgp/reference/macros/product.md) — the type-level list `Product!`, its value
+  `product!`, and the cells `Cons` and `Nil`.
 - [struct.md](cgp/reference/macros/struct.md) — `Struct!`, a struct's `HasFields` shape written as the
   body of a struct declaration, named or tuple.
-- [sum.md](cgp/reference/macros/sum.md) — the type-level sum `Sum!`, the dual of `Product!`.
+- [sum.md](cgp/reference/macros/sum.md) — the type-level choice `Sum!`, with `Either`
+  and `Void`.
 - [symbol.md](cgp/reference/macros/symbol.md) — the type-level string used as a field-name tag.
 
 #### `cgp/reference/attributes/`
@@ -268,8 +269,6 @@ it stale.
 #### `cgp/reference/types/`
 
 - [chars.md](cgp/reference/types/chars.md) — the type-level character list behind `Symbol`.
-- [cons.md](cgp/reference/types/cons.md) — the `Cons`/`Nil` product (record) list.
-- [either.md](cgp/reference/types/either.md) — the `Either`/`Void` sum (variant) list.
 - [field.md](cgp/reference/types/field.md) — a value paired with its type-level name tag.
 - [formatted_arguments.md](cgp/reference/types/formatted_arguments.md) — the formatted error message
   `FormattedArguments`.

@@ -31,9 +31,10 @@ are refused.
 ## Expansion
 
 Both partial enums are copies of the enum with a [marker](../traits/map_type.md) for each variant.
-`IsPresent` keeps the payload. `IsVoid` puts the empty type [`Void`](../types/either.md) in its
-place, so the variant cannot occur. The borrowed one also has a lifetime, and `__R__` says whether
-its references are shared (`IsRef`) or mutable (`IsMut`):
+`IsPresent` keeps the payload. `IsVoid` puts the empty type
+[`Void`](../macros/sum.md#the-end-of-a-sum) in its place, so the variant cannot occur. The
+borrowed one also has a lifetime, and `__R__` says whether its references are shared (`IsRef`) or
+mutable (`IsMut`):
 
 ```rust
 /// The partial extractor for [`Shape`].
@@ -129,8 +130,8 @@ The borrowed enum has the same impl. The extractors do not use the enum's wiring
 
 ### A variant without fields
 
-Such a variant has the payload [`Nil`](../types/cons.md). For `Status { Active(u64), Closed }`,
-the accessors write it as follows:
+Such a variant has the payload [`Nil`](../macros/product.md). For
+`Status { Active(u64), Closed }`, the accessors write it as follows:
 
 | Accessor | Arm |
 | --- | --- |

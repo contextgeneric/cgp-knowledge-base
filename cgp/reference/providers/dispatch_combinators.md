@@ -173,10 +173,10 @@ matching `MatchFirstWithHandlers…` over a list built with `MapExtractFirstFiel
 value forms wrapping the provider in `HandleFirstFieldValue`.
 
 The list comes from the enum's `HasFields::Fields`, through helper traits that a program cannot
-name. One of them, `ToFieldHandlers`, appears in errors: it turns the variants, a chain of `Either`
-that ends in [`Void`](../types/either.md), into the list of adapters. Because only the
-`Either`/`Void` list is handled, the convenience matchers apply to enums, not to structs: wiring
-one for a struct `Scene` fails with
+name. One of them, `ToFieldHandlers`, appears in errors: it turns the variants, a chain of
+`Either` that ends in [`Void`](../macros/sum.md#the-end-of-a-sum), into the list of adapters.
+Because only the `Either`/`Void` list is handled, the convenience matchers apply to enums, not to
+structs: wiring one for a struct `Scene` fails with
 ``error[E0277]: the trait bound `MatchWithHandlers<_>: Computer<App, (), Scene>` is not satisfied``,
 followed by the unsatisfied `ToFieldHandlers` bound on the struct's `Cons` field list and its
 missing `HasExtractor`.

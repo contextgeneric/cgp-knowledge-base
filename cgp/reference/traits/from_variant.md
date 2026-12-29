@@ -23,7 +23,7 @@ pub trait FromVariant<Tag> {
 ```
 
 `Tag` is the [`Symbol!`](../macros/symbol.md) of the variant's name, and `Value` its payload. A
-variant without fields has the payload [`Nil`](../types/cons.md).
+variant without fields has the payload [`Nil`](../macros/product.md).
 
 ## The tag of a call
 

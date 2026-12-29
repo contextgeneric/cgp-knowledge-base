@@ -220,7 +220,7 @@ variant is ruled out. The match is therefore exhaustive without a fallback arm. 
 rebinds every argument by position, as `__arg_0__`, `__arg_1__`, and so on, and calls the walk with
 the marked value's extractor in its place.
 
-The walk reads the enum's variant list, a sum list of [`Either`](../types/either.md) cells over
+The walk reads the enum's variant list, a sum list of [`Either`](../macros/sum.md) cells over
 [`Field`](../types/field.md)s ending in `Void`, through the extractor traits of the
 [`ExtractField`](../traits/extract_field.md) family. The marked form decides three parts of the walk:
 

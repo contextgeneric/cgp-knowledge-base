@@ -75,7 +75,7 @@ Symbol<3, Chars<'a', Chars<'b', Chars<'c', Nil>>>>
 Two type constructors from `cgp-base-types` build this.
 [`Chars<const CHAR: char, Tail>`](../types/chars.md) pairs one character with the rest of the
 string; chained through `Tail` and ending in `Nil`, it forms a type-level character list, the
-analogue of [`Cons`](../types/cons.md)/`Nil` with a `const char` head instead of a type.
+analogue of [`Cons`](product.md)/`Nil` with a `const char` head instead of a type.
 `Symbol<const LEN: usize, Chars>` wraps that list together with the string's length. The macro folds
 the characters from right to left onto `Nil` and wraps the result, so the empty string becomes
 `Symbol<0, Nil>`.

@@ -1,8 +1,8 @@
 # `MapFields`
 
 `MapFields<Mapper>` is the type-level operation that rewrites every entry of a
-[`Cons`](../types/cons.md)/`Nil` product or an [`Either`](../types/either.md)/`Void` sum through one
-[`MapType`](map_type.md) marker.
+[`Cons`](../macros/product.md)/`Nil` product or an [`Either`](../macros/sum.md)/`Void` sum through
+one [`MapType`](map_type.md) marker.
 
 ## Purpose
 

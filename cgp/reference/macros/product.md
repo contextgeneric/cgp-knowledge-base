@@ -1,44 +1,32 @@
-# `Product!` and `product!`
+# `Product!`, `Cons`, and `Nil`
 
-`Product![A, B, C]` builds a type-level list, a heterogeneous list of types encoded in the type
-system, and the lowercase `product![a, b, c]` builds a value of that type.
+`Product![A, B, C]` is a list of types, and `product![a, b, c]` is a value with one entry for each
+of them. `Cons` and `Nil` are the types behind both.
 
 ## Purpose
 
-`Product!` represents an ordered sequence of types as a single type, so a collection of fields can
-be handled generically. CGP uses it to describe the shape of a struct: its fields, in order, as one
-type. Such a list is sometimes called an anonymous product type, because like a tuple it holds
-several things at once. Unlike a tuple, it is a recursive `Cons`/`Nil` list that generic code can
-take apart one element at a time.
+Generic code cannot take a tuple apart, since each length of a tuple is a type of its own. A
+`Product!` is a first entry and the rest, so two impls serve every length. CGP uses it in two
+places:
 
-That recursion is what makes field-by-field operations possible. A struct's fields are exposed as
-one list type through [`HasFields`](../traits/has_fields.md), so a provider can iterate over,
-transform, or rebuild any struct's fields without knowing the struct, by recursing over `Cons` and
-`Nil`. Generic code cannot take a plain tuple apart this way.
+- **The shape of a struct:** [`HasFields`](../traits/has_fields.md) lists all fields of a struct
+  as one `Product!`. A derive writes it, and [`Struct!`](struct.md) names it in code.
+- **A pipeline of providers:** [`PipeHandlers`](../providers/handler_combinators.md) and its
+  relatives take their steps as a `Product!`. This is where you write one yourself.
 
-`Product!` and `product!` are the type and value halves of the same idea. `Product!` produces a type
-and is used in type position, such as an associated type, a bound, or a `type` alias. `product!`
-produces a value of the matching type and is used in expression position. The uppercase and
-lowercase names mirror Rust's split between a struct type and a struct literal.
+Take a tuple or a struct when no generic code walks the entries. [`Sum!`](sum.md) is the
+counterpart for a choice between types.
 
 ## Syntax
 
-Both macros take a comma-separated list, which may be empty. `Product!` takes types, and `product!`
-takes expressions:
+Both macros take a list that may be empty and may end with a comma. `Product!` takes types, and
+`product!` takes expressions:
 
 ```rust
-Product![u32, String, bool]                // a type
-product![1u32, "hi".to_string(), true]     // a value of that type
-Product![]                                 // the empty list type
+type Row = Product![u32, String, bool];
+
+let row: Row = product![1, "hi".to_string(), true];
 ```
-
-The two lists line up by position, so the value `product!` builds has the type `Product!` builds
-over the corresponding element types.
-
-## Syntax Grammar
-
-The two macros take a possibly empty, comma-separated list, of types for `Product!` and of
-expressions for `product!`:
 
 ```ebnf
 ProductInput -> ( Type ( `,` Type )* `,`? )?
@@ -46,147 +34,114 @@ ProductInput -> ( Type ( `,` Type )* `,`? )?
 ProductExpr  -> ( Expression ( `,` Expression )* `,`? )?
 ```
 
-`ProductInput` is the grammar of the type macro `Product!`, and `ProductExpr` that of the value
-macro `product!`. `Type` and `Expression` are Rust grammar productions, and both lists may be empty
-or end with a trailing comma.
+**The two names differ only in case,** and each fails in the place of the other:
+
+| Written | Error |
+| --- | --- |
+| `Product![1, 2]` as a value | "expected one of: `for`, parentheses, `fn`, …", the tokens that a type can begin with |
+| `Product![x, y]` as a value | "the usage of `Product!` is likely invalid in expression context" |
+| `product![u32, bool]` as a type | `E0214`, "parenthesized type parameters may only be used with a `Fn` trait" |
+
+**In a pattern, write `Cons` and `Nil`.** `product![a, b]` happens to work there for plain names,
+but not for `mut a`, `ref a`, or `a @ 1`, and CGP does not promise it.
 
 ## Expansion
 
-`Product!` expands to a right-nested chain of `Cons` ending in `Nil`:
+`Product![A, B, C]` and `product![a, b, c]` become nested cells, which end in `Nil`:
 
 ```rust
-// before
-Product![A, B, C]
-```
-
-```rust
-// after
 Cons<A, Cons<B, Cons<C, Nil>>>
-```
 
-Both building blocks come from `cgp-base-types`. [`Cons<Head, Tail>`](../types/cons.md) is the tuple
-struct `Cons<Head, Tail>(pub Head, pub Tail)`, holding the first element and the rest of the list;
-chaining it through `Tail` and ending with the unit struct `Nil` gives a list of any length. The
-macro folds the elements from right to left onto `Nil`, so an empty `Product![]` is `Nil`.
-
-The value macro `product!` expands the same way, using the `Cons` tuple-struct constructor:
-
-```rust
-// before
-product![a, b, c]
-```
-
-```rust
-// after
 Cons(a, Cons(b, Cons(c, Nil)))
 ```
 
-Because `Cons` is a real tuple struct and `Nil` a real unit struct, the result is an ordinary owned
-value whose type is exactly what `Product!` builds over the elements' types.
+An empty list is `Nil`. These are the two cells:
+
+```rust
+#[derive(Eq, PartialEq, Clone, Default, Debug)]
+pub struct Cons<Head, Tail>(pub Head, pub Tail);
+
+#[derive(Eq, PartialEq, Clone, Default, Debug)]
+pub struct Nil;
+```
+
+Code that names a cell imports it from `cgp::core::field::types`, since the prelude has only the
+macros. `Nil` also ends the characters of a [`Symbol!`](symbol.md) and the segments of a
+[path](../types/path_cons.md), and it is the payload of an enum variant without fields.
 
 ## Examples
 
-`Product!` most often appears as the `Fields` of a struct that derives
-[`HasFields`](../traits/has_fields.md), where each element is a
-[`Field<Tag, Value>`](../types/field.md) pairing a field name with its type:
+### A walk over a list
+
+A trait walks any list with one impl for `Nil`, and one for `Cons` that asks the rest of the list
+for the same trait:
 
 ```rust
+use cgp::core::field::types::{Cons, Nil};
 use cgp::prelude::*;
 
-#[derive(HasFields)]
-pub struct Person {
-    pub name: String,
-    pub age: u8,
+pub trait Len {
+    const LEN: usize;
 }
 
-// generated, among other impls:
-// impl HasFields for Person {
-//     type Fields = Product![
-//         Field<Symbol!("name"), String>,
-//         Field<Symbol!("age"), u8>,
-//     ];
-// }
+impl Len for Nil {
+    const LEN: usize = 0;
+}
+
+impl<Head, Tail: Len> Len for Cons<Head, Tail> {
+    const LEN: usize = 1 + Tail::LEN;
+}
+
+const ROW_LEN: usize = <Product![u32, String, bool] as Len>::LEN; // 3
 ```
 
-The field names are [`Symbol!`](symbol.md) type-level strings, so the whole list is a type-level
-description of `Person`'s layout that generic code can walk to build, read, or transform a `Person`.
-Code that names such a list writes it as [`Struct! { name: String, age: u8 }`](struct.md), which
-expands to exactly this `Product!`.
-The derive emits the same list again for `HasFieldsRef`, with each value a `&'a` reference, along
-with the `ToFields`, `ToFieldsRef`, and `FromFields` conversions.
+[The document on `HasFields`](../traits/has_fields.md#examples) walks the fields of a struct with
+their names. [`MapFields`](../traits/map_fields.md) rewrites every entry of a list.
 
-The one place `Product!` is written by hand in ordinary code is a handler pipeline, where the list
-is the program and its steps run left to right:
+### A pipeline
+
+The steps run from left to right:
 
 ```rust
+use cgp::extra::handler::{CanCompute, ComputerComponent, PipeHandlers};
+use cgp::prelude::*;
+
+#[cgp_computer]
+pub fn double(value: u64) -> u64 {
+    value * 2
+}
+
+#[cgp_computer]
+pub fn describe(value: u64) -> String {
+    format!("got {value}")
+}
+
+pub struct App;
+
 delegate_components! {
-    MyContext {
-        ComputerComponent:
-            PipeHandlers<Product![
-                Multiply<Symbol!("foo")>,
-                Add<Symbol!("bar")>,
-                Multiply<Symbol!("baz")>,
-            ]>,
+    App {
+        ComputerComponent: PipeHandlers<Product![Double, Describe]>,
     }
 }
 ```
 
-With `Multiply<Tag>` and `Add<Tag>` reading a `u64` field named by `Tag`, `MyContext` computes
-`((input * foo) + bar) * baz`. Everywhere else the list is generated: never write the `Cons` chain
-out, let `#[derive(HasFields)]` produce a struct's shape, and prefer a tuple or a struct when no
-generic code recurses over the list.
+`App.compute(PhantomData::<()>, 5)` gives `got 10`.
 
-A list type and a matching value can also be written directly:
+## Reading an error
 
-```rust
-type Row = Product![u32, String, bool];
-let row: Row = product![1, "hi".to_string(), true];
+A mismatch of two lists (`E0308`) prints both chains. The note below it replaces what agrees with
+`_`, so the entry that is left is the wrong one. This is the note for a function that takes
+`Product![u32, bool, u8]` and gets a `Product![u32, u8, u8]`:
+
+```text
+= note: expected struct `Cons<_, Cons<bool, _>>`
+           found struct `Cons<_, Cons<u8, _>>`
 ```
 
-## Related constructs
+- **`Nil` against a `Cons`** means that one list is shorter.
+- **`Either` against a `Cons`** means that a [sum](sum.md) stands in the place of a product.
+- **The order counts.** `Product![A, B]` and `Product![B, A]` are different types.
+- **One entry is still a list.** `Product![T]` is `Cons<T, Nil>`, and not `T`.
 
-These constructs are the ones `Product!` relates to:
-
-- [`Sum!`](sum.md): the counterpart for enum variants, with the same right-nested shape but
-  branching with `Either` and ending in `Void`.
-- [`Struct!`](struct.md): writes a `Product!` of named or positional `Field` entries as a struct
-  body.
-- [`Cons`](../types/cons.md): the list cell `Product!` expands to, with its terminator `Nil`.
-- [`Field`](../types/field.md): the usual element type, tagged by a [`Symbol!`](symbol.md) name or
-  an [`Index`](../types/index.md) position.
-- [`#[derive(HasFields)]`](../traits/has_fields.md): assigns a struct its `Product!` of
-  fields; the per-field tags come from [`#[derive(HasField)]`](../traits/has_field.md).
-- [`Chars`](../types/chars.md): the character list inside `Symbol!`, a specialized form of this
-  `Cons`/`Nil` structure.
-- [`MapFields`](../traits/map_fields.md): rewrites every entry of a list at the type level.
-
-## Known issues
-
-These corner cases report themselves in ways that do not name the cause:
-
-- **The two macros differ only in case.** `Product!` in expression position fails inside the type
-  parser with ``expected one of: `for`, parentheses, `fn`, …``, a list of type tokens, and
-  `product!` in type position expands to the constructor call `Cons(u32, …)`, which rustc rejects as
-  `E0214`, ``parenthesized type parameters may only be used with a `Fn` trait``.
-- **A one-element list is still a list.** `Product![T]` is `Cons<T, Nil>`, a distinct type from `T`.
-- **Element order is part of the type.** `Product![A, B]` and `Product![B, A]` are unrelated. A
-  name-tagged field list is consumed by name, so this matters little there, but a handler pipeline's
-  order is its execution order.
-
-## Source
-
-- Entry points: `Product` and `product` in
-  [crates/macros/cgp-macro-lib/src/product.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/product.rs).
-- Type form: the `ProductType` construct in
-  [crates/macros/cgp-macro-core/src/types/product/product_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/product/product_type.rs),
-  whose `eval` right-folds the elements with `Cons` onto `Nil`.
-- Value form: `ProductExpr` in
-  [crates/macros/cgp-macro-core/src/types/product/product_expr.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/product/product_expr.rs),
-  which does the same fold with the `Cons(..)` constructor.
-- Runtime types:
-  [crates/core/cgp-base-types/src/types/cons.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/cons.rs)
-  (`Cons<Head, Tail>`) and
-  [crates/core/cgp-base-types/src/types/nil.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/nil.rs)
-  (`Nil`).
-- How the macros of this kind work inside:
-  [implementation/entrypoints/type_level_macros.md](../../implementation/entrypoints/type_level_macros.md).
+A list of more than about 120 entries
+[passes Rust's `recursion_limit`](../traits/has_fields.md#known-limitations).

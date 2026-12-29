@@ -1,7 +1,7 @@
 # `PathCons`
 
 `PathCons<Head, Tail>` is the cell of a type-level path: a list of segments that ends in
-[`Nil`](cons.md), which a wiring table can hold as one key.
+[`Nil`](../macros/product.md), which a wiring table can hold as one key.
 
 ## Purpose
 
@@ -23,9 +23,9 @@ The type has two parameters and no data:
 pub struct PathCons<Head: ?Sized, Tail: ?Sized>(pub PhantomData<Head>, pub PhantomData<Tail>);
 ```
 
-`Head` is the first segment, and `Tail` the rest. Both may be unsized, so `str` can be a segment, as
-in `@app.ShowerComponent.str`. The elements of a [`Cons`](cons.md) list, by contrast, are values of
-a struct, which have a size.
+`Head` is the first segment, and `Tail` the rest. Both may be unsized, so `str` can be a segment,
+as in `@app.ShowerComponent.str`. The elements of a [`Cons`](../macros/product.md) list, by
+contrast, are values of a struct, which have a size.
 
 `PathCons` is not in the prelude. It comes from `cgp::core::base::types`.
 

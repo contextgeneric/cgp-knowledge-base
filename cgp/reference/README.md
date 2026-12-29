@@ -227,8 +227,7 @@ These appear mostly in expansions and errors, behind the macros that write them:
 - [`StaticFormat`](traits/static_format.md): turn such a string back into text, and join two paths.
 - [`Index`](types/index.md): a number as a type, such as the position of a tuple field.
 - [`Field`](types/field.md): a value with its name as a type.
-- [`Product!`](macros/product.md): a list of types, and `product!` for its value.
-- [`Cons` / `Nil`](types/cons.md): the list behind it.
-- [`Sum!`](macros/sum.md): a choice between types.
-- [`Either` / `Void`](types/either.md): the choice behind it.
+- [`Product!`](macros/product.md): a list of types, with `product!` for its value, and the types
+  `Cons` and `Nil` behind both.
+- [`Sum!`](macros/sum.md): a choice between types, with the types `Either` and `Void` behind it.
 - [`Life`](types/life.md): a lifetime as a type.

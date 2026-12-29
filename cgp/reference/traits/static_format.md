@@ -32,7 +32,7 @@ definitions because no two of them agree. None is in the prelude. `StaticString`
 `cgp::core::field::traits`, and `StaticFormat` and `ConcatPath`, which live in the same crate, come
 from `cgp::core::base::traits`, the module through which `cgp-core` re-exports `cgp-base`;
 `cgp-base` in turn re-exports `cgp-base-types::*`, so the same module tree also reaches
-`cgp::core::base::types` for [`Chars`](../types/chars.md), [`Cons`](../types/cons.md), `Nil`,
+`cgp::core::base::types` for [`Chars`](../types/chars.md), [`Cons`](../macros/product.md), `Nil`,
 [`PathCons`](../types/path_cons.md), and `Symbol`.
 
 `StaticFormat` is a trait with a single associated function that writes the type-level string into a

@@ -408,7 +408,7 @@ where
 ```
 
 The `FieldsSerializer` trait is the `inline for` of CGP: a recursion over the
-[`Cons`/`Nil`](../cgp/reference/types/cons.md) product list, with a recursive-step impl for a
+[`Cons`/`Nil`](../cgp/reference/macros/product.md) product list, with a recursive-step impl for a
 non-empty list and a base-case impl for the empty one:
 
 ```rust
@@ -604,16 +604,17 @@ the same underlying idea, reflected into values where CGP reflects it into types
 
 A reader who thinks in `TypeInfo`, `@typeInfo`, or `TypeId::field` holds most of CGP's structural
 machinery already, so map the vocabulary and then mark the one shift. A `#[derive(HasFields)]`
-type's `Fields` is a **compile-time type descriptor**, exactly like a `Shape`, a `std.builtin.Type`,
-or the MVP's field queries, except that it is a *type*, not a value. A generic impl recursing over
-the [`Cons`/`Nil`](../cgp/reference/types/cons.md) list, as `cgp-serde`'s `FieldsSerializer` does,
-is an **`inline for` over the fields**, resolved by the trait system instead of a `comptime` loop or
-a const-fn walk. `Tag::VALUE` is the reflected **field name**. And
-[`check_components!`](../cgp/reference/macros/check_components.md) guarantees that the generic code
-satisfies the listed concrete dependencies at the assertion site. The generic impl itself is checked
-against its declared bounds where it is defined. Framed this way, CGP is *compile-time reflection
-encoded in the type system*: the Zig `comptime` idea they know, expressed as trait resolution over
-type-level shapes, with the modular checking they may wish `comptime` and templates had.
+type's `Fields` is a **compile-time type descriptor**, exactly like a `Shape`, a
+`std.builtin.Type`, or the MVP's field queries, except that it is a *type*, not a value. A generic
+impl recursing over the [`Cons`/`Nil`](../cgp/reference/macros/product.md) list, as `cgp-serde`'s
+`FieldsSerializer` does, is an **`inline for` over the fields**, resolved by the trait system
+instead of a `comptime` loop or a const-fn walk. `Tag::VALUE` is the reflected **field name**. And
+[`check_components!`](../cgp/reference/macros/check_components.md) guarantees that the generic
+code satisfies the listed concrete dependencies at the assertion site. The generic impl itself is
+checked against its declared bounds where it is defined. Framed this way, CGP is *compile-time
+reflection encoded in the type system*: the Zig `comptime` idea they know, expressed as trait
+resolution over type-level shapes, with the modular checking they may wish `comptime` and
+templates had.
 
 Correct at once the expectation that CGP offers a reflection *API*: an object to inspect, a
 descriptor to query, a value to walk. It does not. There is no `TypeInfo` to hold, no field list to

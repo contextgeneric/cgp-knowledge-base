@@ -13,11 +13,11 @@ take part in trait resolution. CGP keys field access by a `Tag` type, so reading
 encodes, so two symbols built from the same string are the same type and two built from different
 strings are different.
 
-The encoding is a list of characters because of a limit of stable Rust: a `String` or `&str` cannot
-be a const-generic parameter, but a single `char` can. CGP therefore spells the string out one
-character at a time through a recursive `Chars` list, the way a heterogeneous list spells out its
-elements through [`Cons`/`Nil`](cons.md). `Chars` is the analogue of `Cons` whose head is a
-`const char` rather than a type.
+The encoding is a list of characters because of a limit of stable Rust: a `String` or `&str`
+cannot be a const-generic parameter, but a single `char` can. CGP therefore spells the string out
+one character at a time through a recursive `Chars` list, the way a heterogeneous list spells out
+its elements through [`Cons`/`Nil`](../macros/product.md). `Chars` is the analogue of `Cons` whose
+head is a `const char` rather than a type.
 
 These types are almost never written by hand. The [`Symbol!`](../macros/symbol.md) macro takes a
 string literal and folds it into the `Symbol`/`Chars`/`Nil` chain; that document covers the
@@ -128,8 +128,8 @@ length of zero.
 
 These constructs are the ones `Chars` and `Symbol` relate to:
 
-- [`Cons`/`Nil`](cons.md): the product list `Chars` specializes, with a `const char` head in place
-  of a type.
+- [`Cons`/`Nil`](../macros/product.md): the product list `Chars` specializes, with a `const char`
+  head in place of a type.
 - [`Symbol!`](../macros/symbol.md): the macro that builds a `Symbol`.
 - [`StaticFormat`/`StaticString`](../traits/static_format.md): turn a symbol back into a string, for
   display and as a constant.

@@ -44,7 +44,8 @@ pub enum Shape {
 struct has its position, as [`Index<0>`](../types/index.md).
 
 **A variant holds one unnamed field or none.** `Closed`, `Closed()`, and `Closed {}` all have the
-payload [`Nil`](../types/cons.md). Any other variant is refused with a message that names the fix:
+payload [`Nil`](../macros/product.md). Any other variant is refused with a message that names the
+fix:
 
 ```text
 the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`

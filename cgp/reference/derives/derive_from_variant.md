@@ -57,5 +57,5 @@ impl FromVariant<Symbol!("Closed")> for Shape {
 }
 ```
 
-A variant without fields has the payload [`Nil`](../types/cons.md), whether it is written
+A variant without fields has the payload [`Nil`](../macros/product.md), whether it is written
 `Closed`, `Closed()`, or `Closed {}`.

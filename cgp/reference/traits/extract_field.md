@@ -64,7 +64,7 @@ pub trait FinalizeExtractResult {
 A [marker](map_type.md) in the type of the extractor has the state of each variant: `IsPresent`
 while it is possible, and `IsVoid` once it is ruled out. `FinalizeExtract` can return any type,
 since nobody can have a value to call it on. It is implemented for an extractor with every marker
-at `IsVoid`, for [`Void`](../types/either.md), and for `Infallible`.
+at `IsVoid`, for [`Void`](../macros/sum.md#the-end-of-a-sum), and for `Infallible`.
 
 `finalize_extract_result` therefore also unwraps a `Result<T, Infallible>`.
 
