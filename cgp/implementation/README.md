@@ -63,9 +63,9 @@ Wiring and checking:
 
 - [`delegate_components!`](entrypoints/delegate_components.md): how every form of a wiring table
   becomes one flat entry, which the namespaces and the check macro use too.
-- [`check_components!`](entrypoints/check_components.md): compile-time wiring assertions.
-- [`delegate_and_check_components!`](entrypoints/delegate_and_check_components.md): wire and check
-  in one macro.
+- [`check_components!` and `delegate_and_check_components!`](entrypoints/check_components.md): how
+  a table becomes the impls of a check trait, which entries of a wiring table give a check, and
+  the places of the errors.
 - [`cgp_namespace!`, `#[prefix]`, and `#[default_impl]`](entrypoints/cgp_namespace.md): the
   entries of a namespace, and why each namespace has a marker struct.
 
@@ -105,7 +105,6 @@ One document per evaluation stack, grouped by the macro that owns it:
 
 - [cgp_fn](asts/cgp_fn.md), [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
   [blanket_trait](asts/blanket_trait.md).
-- [check_components](asts/check_components.md).
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
 - [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
   `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.

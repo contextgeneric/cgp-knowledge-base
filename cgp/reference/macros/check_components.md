@@ -240,6 +240,12 @@ that `Person` has no `HasField` impl for the name, which it prints as `Symbol<4,
   macro moves the context's own tokens onto each component, so that an unmet check stands there. A
   fix would give the component's place to a token that the macro writes. Until then, correct the
   name of the context.
+- **A conflict between checks is marked from the macro's name.** Severity: low. Confidence:
+  confirmed. For a check that a table has twice, the mark of the `E0119` begins at
+  `check_components!` and ends at the second entry. The `E0428` of two tables with one trait name
+  stands on the macro's name alone. Read the end of the mark, or the component in the message. A
+  fix would give each impl the place of its entry, as `delegate_components!` does, in
+  `CheckComponentsTable::eval`.
 
 ## Known limitations
 

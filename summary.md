@@ -490,10 +490,8 @@ it stale.
   `#[cgp_new_provider]`: the impl of `IsProviderFor`, the key, and the provider struct.
 - [cgp_type.md](cgp/implementation/entrypoints/cgp_type.md) — an abstract-type component, reusing the
   `cgp_component` pipeline and adding `UseType`.
-- [check_components.md](cgp/implementation/entrypoints/check_components.md) — the compile-time wiring
-  assertions.
-- [delegate_and_check_components.md](cgp/implementation/entrypoints/delegate_and_check_components.md)
-  — wiring and checking in one macro.
+- [check_components.md](cgp/implementation/entrypoints/check_components.md) — both check macros:
+  the impls of a check trait, the entries that a wiring table gives, and the places of the errors.
 - [delegate_components.md](cgp/implementation/entrypoints/delegate_components.md) — how every form
   of a wiring table becomes one flat entry, the parameters of the impls, the parser's decisions,
   and the spans.
@@ -556,8 +554,6 @@ it stale.
   checks, parameter inference, and rewrites.
 - [cgp_producer.md](cgp/implementation/asts/cgp_producer.md) — the stack behind `#[cgp_producer]`,
   evaluating into the shared handler-function IR.
-- [check_components.md](cgp/implementation/asts/check_components.md) — the check-table stacks behind
-  both checking macros.
 - [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`
   and `#[cgp_auto_dispatch]` share: its records, validation, specification, callee, lifetime cases,
   generated items, and hidden names.

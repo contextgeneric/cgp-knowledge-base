@@ -177,11 +177,12 @@ the trait's name. The generic parameters of the table and of a key stand on the 
 
 ## Known limitations
 
-- **Only plain entries are checked.** The macro cannot tell which segments of a path are parameters
-  of a component, nor which components a namespace or a loop brings. It does not judge the rest of
-  the table, so a wrong provider behind such an entry shows at its first use. Use
-  `delegate_components!` with a separate [`check_components!`](check_components.md), which names the
-  component and its parameters.
+- **Only plain entries are checked.** The macro cannot tell which segments of a path are
+  parameters of a component, nor which components a namespace or a loop brings. For a redirect
+  whose key is a component, a check would be possible, and the macro has none yet. It does not
+  judge the rest of the table, so a wrong provider behind such an entry shows at its first use.
+  Use `delegate_components!` with a separate [`check_components!`](check_components.md), which
+  names the component and its parameters.
 - **An attribute on a key inside a nested table has no effect.** The macro reads the attributes of
   the outer keys alone. So this entry is in the table although its condition is false:
 

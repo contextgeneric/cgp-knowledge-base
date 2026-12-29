@@ -1,155 +1,110 @@
-# `check_components!`: implementation
+# `check_components!` and `delegate_and_check_components!`: implementation
 
-`check_components!` turns each entry of a check table into a compile-time assertion that a context
-can use a component, by generating a check trait whose supertrait is the assertion and one empty
-impl per checked entry. This document covers how that works internally; for the accepted syntax and
-the complete expansion a user sees, read the reference document
-[reference/macros/check_components.md](../../reference/macros/check_components.md).
+Both macros build a `CheckComponentsTable`, which becomes a trait and one empty impl for each
+check. `check_components!` parses the table, and `delegate_and_check_components!` derives it from
+a wiring table. The references of
+[`check_components!`](../../reference/macros/check_components.md) and
+[`delegate_and_check_components!`](../../reference/macros/delegate_and_check_components.md) have
+the syntax, the rules of use, and the expansion. The types are in `check_components/` and
+`delegate_and_check_components/`, under `cgp-macro-core/src/types/`.
 
-## Entry point
+## From entries to impls
 
-The macro is driven by the thin `check_components` function in
-[cgp-macro-lib/src/check_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/check_components.rs).
-It parses the body into a [`CheckComponentsTables`](../asts/check_components.md), one
-`CheckComponentsTable` per context block, renders each to items, and emits them:
+`CheckComponentsTable::eval` writes the trait once. It then writes an impl for each
+`EvaluatedCheckEntry`, which has one component, its parameters, and the place for an error:
 
-```rust
-let tables: CheckComponentsTables = parse2(body)?;
-let items = tables.to_items()?;
-Ok(quote! { #( #items )* })
-```
+| Type | Written as | Gives |
+| --- | --- | --- |
+| `CheckKey` | a type or a list | one component for each element |
+| `CheckValue` | a type or a list, behind the colon | one list of parameters for each element |
+| `TypeWithGenerics` | an element of a `CheckValue` | the parameters, with the generic parameters that the element declares |
+| `CheckEntry` | a key with an optional value | each pair of a component and parameters |
+| `KeyWithCheckParams` | a key of a wiring table, with its attribute | the `CheckEntry` values of that key |
 
-All real logic lives in `cgp-macro-core`. A malformed table fails while parsing. Attribute
-validation also happens during parsing: an unknown table-level attribute (anything other than
-`#[check_trait]` or `#[check_providers]`) fails with a spanned error, as do a repeated
-`#[check_trait]`, a repeated `#[check_providers]`, and an empty `#[check_providers()]` (which would
-otherwise emit a check trait with no impls that verifies nothing).
+**A missing value stays `None` until the impl is written,** and becomes `()` there. An empty list
+of values takes the same way, which is
+[an issue in the reference](../../reference/macros/check_components.md#known-issues). An empty
+list of keys gives no pair, and so no impl.
 
-## Pipeline
+**The generic parameters of an entry and of the table are joined without a comparison,** as in
+[a wiring table](delegate_components.md#the-parameters-of-an-impl). A name that both declare fails
+with `E0403`.
 
-The macro parses into the [`check_components` AST stack](../asts/check_components.md) and then calls
-`to_items` on each table, which internally runs a single `eval` per table. Parsing splits each table
-into its attributes, an optional leading generic list, the context type, an optional `where` clause,
-and the brace-delimited check entries. `eval` builds the check trait once and then, for each
-evaluated entry, emits one impl of that trait; there is no multi-stage lowering beyond this.
-
-## Generated items
-
-Each table emits one check trait followed by one empty impl per checked entry. The trait is an alias
-whose sole supertrait is the assertion being made, and each impl compiles only if that supertrait
-holds for the entry. A bare component with no parameters lowers to a unit `__Params__`:
+**Under `#[check_providers]`, the context is an argument of the trait.** The impls are then for
+the providers, so the context needs another place. The supertrait could name it, as in
+`trait CheckGen<..>: IsProviderFor<__Component__, Gen<T>, ..>`. The generic parameters of the
+table stand on the impls alone, though, so `T` would be unknown in the trait. As an argument, the
+context stands in the impl, which declares `T`:
 
 ```rust
-// check_components! { Person { GreeterComponent } }
-trait __CheckPerson<__Component__, __Params__: ?Sized>:
-    CanUseComponent<__Component__, __Params__>
-{}
-impl __CheckPerson<GreeterComponent, ()> for Person {}
-```
-
-The impl holds only if `Person: CanUseComponent<GreeterComponent, ()>`, which routes through
-`IsProviderFor` so an unsatisfied transitive bound (a missing `HasField`, say) is what the compiler
-reports. The generic parameters are literally `__Component__` and `__Params__` in the output, and
-the check trait name defaults to `__Check{Context}`, derived from the identifier of the context
-type's final path segment.
-
-A component with parameters places them in the `__Params__` slot: a single parameter directly,
-multiple as a tuple. The `#[check_providers(...)]` form changes both the supertrait and the
-implementing type: the trait takes a third parameter, `__Context__`, and supertraits
-`IsProviderFor<__Component__, __Context__, __Params__>` instead of `CanUseComponent`, and one impl
-is written for each listed provider rather than for the context, so each provider is asserted
-independently. Each impl fills `__Context__` with the table's context type:
-
-```rust
-// #[check_trait(CheckGenProviders)] #[check_providers(RectangleArea)] <T> Gen<T> { AreaCalculatorComponent }
-trait CheckGenProviders<__Component__, __Context__, __Params__: ?Sized>:
+trait CheckGen<__Component__, __Context__, __Params__: ?Sized>:
     IsProviderFor<__Component__, __Context__, __Params__>
 {}
-impl<T> CheckGenProviders<AreaCalculatorComponent, Gen<T>, ()> for RectangleArea {}
+
+impl<T> CheckGen<AreaCalculatorComponent, Gen<T>, ()> for RectangleArea {}
 ```
 
-The context is a trait parameter rather than a type spelled into the supertrait because `eval`
-merges the table's `impl_generics` and `where` clause only onto the impls. A context naming a
-table generic, such as `Gen<T>`, therefore reaches the trait only through an impl that declares
-`T`, which is what lets a generic table check its providers at every instantiation.
+**An empty table is accepted, and checks nothing.** The macro cannot tell a table that its author
+has emptied while editing from one that is meant to be empty, and the empty one does no harm. A
+table whose entries all have `#[skip_check]` is accepted as well. An empty `#[check_providers()]`
+is refused, since it would turn off the check of each component that the table lists. The tests
+have the refusal, and no empty table.
 
-## Behavior and corner cases
+## Entries from a wiring table
 
-**Array syntax expands to the cartesian product.** A bracketed key, a bracketed value, or both,
-expand to one entry per combination before any impl is emitted, so `[A, B]: [P, Q]` yields four
-impls. The key and value sides are parsed independently (`CheckKey`, `CheckValue`), and each
-evaluated entry pairs one key with one value.
+`delegate_and_check_components!` parses the [`DelegateTable`](delegate_components.md) of
+`delegate_components!`, and emits its impls unchanged. `to_check_components` reads the check table
+from the keys:
 
-**Table-level generics and `where` clauses are merged onto every impl.** A
-`<'a, I> Context where I: Clone { … }` table threads both onto each generated impl, and a check
-parameter may itself be generic (`Component: &'a I` or a value carrying its own `<T>` list), whose
-generics merge with the table's.
+- **A key brings its generic parameters along.** `<I> FooComponent<I>: AnyFoo` needs a check
+  `impl<I> .. <FooComponent<I>, ()>`, or `I` would be unknown there. A check entry can declare
+  parameters only with its value. So a key that has some gets the value `()` with them, and each
+  type of `#[check_params]` gets them too.
+- **A parameter that the key does not name is reported once more** than under
+  `delegate_components!`, since the check's impl declares it as well (`E0207`).
+  [`entry_generic_checked`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_checked.rs)
+  in `cargo-cgp` shows it.
+- **The attributes of a list and of a key inside it are joined** by `CheckParamsAttribute::merge`.
+  It keeps a type that stands at both places twice, and the two impls conflict.
 
-**The error span is moved onto the component.** For the context-checking form the macro overrides
-the span of the context type in each impl with the span of the checked component (or parameter), so
-an unsatisfied-constraint error is highlighted on the component the user wrote rather than on the
-context. The `#[check_providers(...)]` form skips this, since it implements for the providers
-instead.
+**A path, a redirect, and a statement give no check.** A check names a component and its
+parameters. The macro does not know which segments of a path are parameters, or which components a
+namespace or a loop brings. The key of a redirect does name its component, as in
+`FooComponent => @app.FooComponent`, but the macro has no support for it yet.
+`ToKeysWithCheckParams` returns no key for these forms. It refuses an attribute on them, which
+would otherwise be lost without a word.
 
-**A component with no value** emits a single unit-params entry; a bracketed value that is empty is
-treated the same way. An empty bracketed *key* is different: `[]` or `[]: P` has no key to pair
-with, so it emits no entry at all.
+**A nested table is not visited.** The outer key is the one that is checked, so an attribute on an
+inner key has no meaning here. `delegate_components!` refuses such an attribute, by
+`validate_attributes`, and this macro does not call that function. The
+[limitation in the reference](../../reference/macros/delegate_and_check_components.md#known-limitations)
+has the reason.
 
-**The check trait name is derived from the context type's final path segment.**
-`derive_check_trait_ident` parses the context type through `PathWithTypeArgs` and prepends `__Check`
-to the last segment's identifier, so a path-qualified context such as `some_mod::Context` yields
-`__CheckContext` and is accepted rather than rejected, matching `delegate_components!`, which uses
-the context type verbatim.
+## Error spans
 
-## Failure modes
+**An unmet check stands on the component.** rustc reports an unmet supertrait at the type that the
+impl is for, which is the context. All checks of a table share the context, so each error would
+stand at the same place. `override_span` therefore moves the context's tokens onto the component.
+`CheckEntry::eval` takes the parameter in place of the component when the entry has more
+parameters than components.
 
-A few `check_components!` inputs are accepted by the macro but rejected, or silently do nothing,
-downstream, each intended behavior rather than a bug. Unlike the empty `#[check_providers()]` the
-parser rejects outright, these are left to the compiler or to the user because catching them would
-require second-guessing a legitimate, if degenerate, request.
+The fixture
+[`missing_dependency`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/missing_dependency.rs)
+of `cargo-cgp` guards this place. The snapshots of `cgp` have no spans, so they cannot show a
+change.
 
-An **unsatisfied dependency** is the central intended failure and the reason the macro exists: a
-checked component whose provider has an impl-side dependency the context cannot meet fails at the
-check site rather than lazily at the eventual call site. Its error anatomy (the `E0277` that names
-the missing bound through `IsProviderFor`, and the contrast with the hidden call-site error the
-unchecked wiring produces) is documented as the
-[check-trait failure](../../errors/checks/check-trait-failure.md) error class in the catalog. What
-*this* document pins is the **span**: the unsatisfied-bound caret lands on the component inside the
-`check_components!` block, not on the shared context type, because the check impl re-spans that one
-context token onto each listed component in turn with `override_span`. The `cargo-cgp` UI fixture
-[`checks/check-trait-failure/fields/missing_dependency.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/fields/missing_dependency.rs)
-is the regression test for that re-span; the
-[`delegate_components!` counterpart](delegate_components.md) leaves the same wiring unchecked to
-show the contrasting lazy error.
+**Under `#[check_providers]`, nothing is moved.** The impls are for the providers, so an unmet
+check stands on the provider. The message names the component.
 
-An **empty check table** (`Context { }`, an empty array key, or every entry checking nothing) emits
-the check trait with no impls, so it compiles and verifies nothing. This is not rejected because a
-table trimmed down to nothing during editing is indistinguishable from a deliberately empty one, and
-an empty table causes no harm: it simply asserts nothing.
+**The move misleads whatever else reads the place of the context.** An error on the context's name
+stands on each component, and an editor does not find the context's struct from its name. The
+[reference](../../reference/macros/check_components.md#known-issues) has this issue. A fix moves a
+token that the macro writes, such as one of a helper item, and leaves the context where it is.
 
-A **duplicate check entry**, the same component and parameters listed twice either directly
-(`Context { FooComponent, FooComponent }`) or through array expansion (`[A, A]: P`), emits two
-identical check impls and fails with `E0119`, the
-[conflicting wiring](../../errors/wiring/conflicting-wiring.md) error class. The span override aims
-the conflict at the repeated component.
-
-**Two tables for the same context with no `#[check_trait]` override** both derive the same
-`__Check{Context}` name and emit conflicting trait definitions, failing with `E0428` (the
-[conflicting wiring](../../errors/wiring/conflicting-wiring.md) error class). The fix is a
-`#[check_trait(Name)]` on one table, which is why the override exists.
-
-## Known issues
-
-`override_span` moves the context's own tokens, so an error on the name of the context stands on
-each component, and an editor does not find the context's struct. The
-[reference Known issues](../../reference/macros/check_components.md#known-issues) have the case. A
-fix gives the component's span to a token of the macro's own, such as a helper item, and leaves the
-context's tokens where they are.
-
-`derive_check_trait_ident` parses the context type as a `PathWithTypeArgs` to take its last
-identifier, so a context that is not a path, such as `&'a Person`, has no name to derive. Without
-`#[check_trait(...)]` the table fails with `expected identifier` at the context type, which does not
-say that a trait name is what is missing. A spanned error asking for `#[check_trait(Name)]` would be
-the correct behavior. The
-[reference Known issues](../../reference/macros/check_components.md#known-issues) give the
-workaround.
+**A conflict is marked from the name of the macro to the later entry.** An impl's place runs from
+its first token to the type that it is for. The macro writes the first token, whose place is the
+whole call. The wiring macros use [`override_item_span`](delegate_components.md#error-spans)
+against this, and the checks do not, which is
+[an issue in the reference](../../reference/macros/check_components.md#known-issues) too. In the
+combined macro, the conflicts of the wiring stand on the entries, and the conflict of the checks
+beside them does not.

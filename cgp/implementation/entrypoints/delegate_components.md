@@ -4,7 +4,8 @@
 to the same flat entry. The [reference](../../reference/macros/delegate_components.md) has the
 syntax, the refused forms, and the impls. The types are in
 `cgp-macro-core/src/types/delegate_component/`. [`cgp_namespace!`](cgp_namespace.md#cgp_namespace)
-and [`delegate_and_check_components!`](delegate_and_check_components.md) use them as well.
+and [`delegate_and_check_components!`](check_components.md#entries-from-a-wiring-table) use them
+as well.
 
 ## One flat entry
 
