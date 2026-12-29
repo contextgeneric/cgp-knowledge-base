@@ -28,8 +28,8 @@ it stale.
 
 ## `cgp/`
 
-- [cgp/README.md](cgp/README.md) — what this member section documents, why prose beats reading the
-  proc-macro source, and how its five parts divide.
+- [cgp/README.md](cgp/README.md) — what CGP is, which documents each kind of task needs, and how the
+  five directories differ.
 - [writing-guide.md](cgp/writing-guide.md) — the rules for writing the reference, concept, and guide
   documents: keeping a document in step with its construct, the authoring conventions, the reference
   document shape and its Syntax Grammar notation, what a concept and a guide each owe, naming the
@@ -37,8 +37,10 @@ it stale.
 
 ### `cgp/reference/`
 
-- [cgp/reference/README.md](cgp/reference/README.md) — the construct index: a grouped summary of
-  every documented construct, the directory layout, and where a new document goes.
+- [cgp/reference/README.md](cgp/reference/README.md) — the list of every construct by its job, and
+  which trait is a component.
+- [crates-and-features.md](cgp/reference/crates-and-features.md) — `no_std`, what the `alloc`
+  feature adds, and what the error backends need.
 
 #### `cgp/reference/macros/`
 
@@ -290,8 +292,7 @@ it stale.
 
 ### `cgp/concepts/`
 
-- [README.md](cgp/concepts/README.md) — the concept catalog, and how a concept differs from a
-  reference document, an example, and a guide.
+- [README.md](cgp/concepts/README.md) — the list of concepts.
 - [abstract-types.md](cgp/concepts/abstract-types.md) — associated types each context chooses for
   itself, and why a determined type propagates nowhere while a parameter propagates everywhere.
 - [aggregate-providers.md](cgp/concepts/aggregate-providers.md) — bundling component wirings into a
@@ -342,8 +343,7 @@ it stale.
 
 ### `cgp/guides/`
 
-- [README.md](cgp/guides/README.md) — the guide catalog plus a summary table condensing every
-  recommendation into one cheat-sheet.
+- [README.md](cgp/guides/README.md) — the table of recommendations, with the guide behind each one.
 - [choosing-a-component-shape.md](cgp/guides/choosing-a-component-shape.md) — what goes in `Self` and
   whether the component targets `Self` or a parameter, with the promotion refactoring worked and the
   two traps: a parameter is not always a target, and per-application choice needs no parameter.
@@ -375,8 +375,8 @@ it stale.
 
 ### `cgp/errors/`
 
-- [README.md](cgp/errors/README.md) — the catalog: why these errors are hard, the hidden-versus-
-  surfaced axis it is built around, what belongs here, and the index of every class.
+- [README.md](cgp/errors/README.md) — the classes by code and sign, with who reads them, what
+  belongs here, which compiler a class describes, and hidden and surfaced causes.
 - [writing-guide.md](cgp/errors/writing-guide.md) — the rules for the error catalog: class documents
   verified against real compilations and backed by fixtures, code entries, the acceptable / problematic
   / rejection split, and gathering an error with a sub-agent.
@@ -775,8 +775,8 @@ it stale.
 
 ## `cargo-cgp/`
 
-- [README.md](cargo-cgp/README.md) — what this member section documents, why the tool's design needs
-  prose, and how its categories divide.
+- [README.md](cargo-cgp/README.md) — what the tool is for, with examples of semantic and local
+  errors, and what each part of the section holds.
 - [writing-guide.md](cargo-cgp/writing-guide.md) — the rules for documenting the tool: keeping a
   document in step with the source, showing the example behind an error message, the implementation
   document shape, and registering a category.

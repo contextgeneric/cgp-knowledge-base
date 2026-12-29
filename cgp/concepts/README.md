@@ -1,30 +1,12 @@
-# CGP Concepts
+# CGP concepts
 
-This directory holds the high-level conceptual overviews that tie the CGP constructs together, such
-as the consumer/provider duality, dependency injection, namespaces, and handlers. Each document
-explains one cross-cutting idea and points down into the
-[reference documents](../reference/README.md) for the per-construct mechanics, so a reader can grasp
-the shape of an idea here and follow the links for the precise semantics.
-
-## How concepts differ from reference documents and examples
-
-A concept document explains an *idea that spans several constructs*, whereas a
-[reference document](../reference/README.md) explains a *single construct completely* and an
-[example](../../examples/README.md) develops a *single use case end to end*. A fourth section,
-[guides](../guides/README.md), is different again: a concept explains *what an idea is*, while a
-guide directs *which choice to make* when writing CGP code. These are complementary. The reference
-for `delegate_components!` states its syntax and exact expansion; the [coherence](coherence.md)
-concept explains *why* CGP wires components through such a table at all, and the
-[modular serialization](../../examples/modular-serialization.md) example shows the pattern solving a
-real problem. A concept document carries only enough mechanism to make the idea legible and links to
-the reference for the rest, so a reader who wants the detail follows the link while a reader who
-wants the framing stays here.
+Each document here explains one idea that spans several CGP constructs, with only the mechanism that
+the idea needs. It links the [reference](../reference/README.md) for the exact behavior of each
+construct. [The section's README](../README.md#how-it-is-organized) says how the other directories
+differ, and [the writing guide](../writing-guide.md#concept-and-guide-documents) says when an idea
+gets a document of its own.
 
 ## The catalog
-
-The authoring rules for concept documents, including when a cross-cutting idea earns its own page,
-live in [../writing-guide.md](../writing-guide.md). These documents explain the ideas that connect
-the constructs, each linking down to the per-construct references for the detail.
 
 - [Bypassing coherence](coherence.md): what Rust's coherence rules forbid, and the
   incoherent-impl-plus-local-wiring strategy CGP uses to work around them.

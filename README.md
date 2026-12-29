@@ -34,9 +34,9 @@ from. CGP is implemented almost entirely as procedural macros, so an agent readi
 sees token-stream manipulation and AST transforms rather than the meaning those transforms produce:
 "`#[cgp_component]` generates a consumer trait, a provider trait, and two blanket impls that connect
 them" has to be reconstructed by mentally running the macro. The same holds for the toolchain:
-reading `cargo-cgp`'s two binaries tells you what each function does, not why the split exists or
-what the compiler hides from a diagnostic. This knowledge base captures those reconstructions once,
-in prose, so the next agent reads the conclusion instead of re-deriving it.
+reading the crates of `cargo-cgp` tells you what each function does, not why the tool has two
+executables or what the compiler hides from a diagnostic. This knowledge base captures those
+reconstructions once, in prose, so the next agent reads the conclusion instead of re-deriving it.
 
 Gathering them into one repository answers a second problem. Documentation kept inside each project
 has to be discovered repository by repository, every cross-project reference becomes a fragile URL
@@ -72,8 +72,8 @@ cross-cutting overviews that span several constructs; [guides/](cgp/guides/READM
 prescriptive where the other two are descriptive and directs the choice between constructs;
 [errors/](cgp/errors/README.md), the catalog of the compiler errors CGP produces *after* codegen,
 organized by kind and built around whether the compiler surfaces or hides each cause; and
-[implementation/](cgp/implementation/README.md), the macro internals plus every pointer into the
-test suite.
+[implementation/](cgp/implementation/README.md), the macro internals and what their tests leave
+open.
 
 ### `cargo-cgp/`: the CGP toolchain
 

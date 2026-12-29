@@ -1,63 +1,32 @@
-# CGP Implementation Reference
+# CGP implementation reference
 
-This directory documents the *internals* of the CGP macros: how each macro is implemented in
-[crates/macros/cgp-macro-core](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core)
-and
-[crates/macros/cgp-macro-lib](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-lib),
-or, for the extra-feature macros `#[cgp_computer]` and `#[cgp_producer]`,
-in
-[crates/macros/cgp-macro-extra-core](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core)
-and
-[crates/macros/cgp-macro-extra-lib](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-lib),
-including corner-case behavior, known limitations and bugs, and the test suite that exercises each
-construct. It is the documentation an agent reviewing or maintaining the macro source reads first:
-it records the current state of the code in one place so an agent can pick up a construct's
-implementation from where the last one left off. The authoring rules, document templates, and the
-synchronization rule that binds these documents to the code live in
-[writing-guide.md](writing-guide.md).
+These documents explain how the CGP macros work inside, for an agent that reviews, debugs, or
+extends them. They have the reasons, the invariants, and what the tests leave open, while the
+[construct reference](../reference/README.md) has what a user meets. The [macros'
+source](https://github.com/contextgeneric/cgp/tree/main/crates/macros) is in `cgp-macro-core` and
+`cgp-macro-lib`, and that of `#[cgp_computer]` and `#[cgp_producer]` in `cgp-macro-extra-core` and
+`cgp-macro-extra-lib`.
 
-These documents complement the [construct reference](../reference/README.md) rather than repeating
-it. The reference explains what each construct does for a *user* (its accepted syntax and the code
-it expands to) and points only at library source. The implementation documents explain how the macro
-*produces* that behavior, and they are the sole home for every pointer into the
-[test suite](https://github.com/contextgeneric/cgp/tree/main/crates/tests): behavioral tests,
-failure cases, and macro-expansion snapshots all index from here. A reference document links to its
-implementation counterpart to elaborate a corner case; an implementation document links back to the
-reference for the user-facing semantics.
-
-Before reading any single document, skim
-[Cross-cutting implementation notes](#cross-cutting-implementation-notes) at the end of this file.
-It records the recurring, easy-to-misread mechanics that a reviewer needs in mind for every macro:
-the leading-generic insertion that survives lifetimes, how the generic kinds are kept apart, spans,
-parsing, and hygiene.
-
-## Directory layout
-
-The tree is organized by the kind of source construct each document describes, so an agent has an
-obvious place to start for "the macro entry point", "the AST type behind a stage", "a helper
-function", or "an internal macro". A new document goes in the matching subdirectory and registers
-itself in the catalog below in the same change.
-
-The [entrypoints/](entrypoints/) directory holds one document per CGP macro (the top-level
-procedural macro a programmer invokes), describing its `cgp-macro-lib` (or `cgp-macro-extra-lib`)
-entry function, the transform pipeline it drives, the items it emits, its corner cases, known
-issues, tests, and snapshots. The [asts/](asts/) directory holds one document per evaluation stack
-of AST constructs (the `cgp-macro-core` and `cgp-macro-extra-core` types implementing `Parse` or
-`ToTokens`, or serving as an intermediate representation), with the types of one pipeline grouped
-into a single document. The
-[functions/](functions/) directory holds the standalone helper functions, split into
-[functions/parse/](functions/parse/) for parsing helpers and [functions/derive/](functions/derive/)
-for code-synthesis helpers. The [macros/](macros/) directory holds the internal `macro_rules!`
-macros the implementation is written in, such as `parse_internal!` and `define_keyword!`.
+A task on a macro reads [the documents that the section names for
+it](../README.md#which-documents-a-task-needs), and [the notes that hold for every
+macro](#cross-cutting-implementation-notes) before any single document. The rules for these
+documents are in [the writing guide](writing-guide.md).
 
 ## Catalog
 
-This section is the index of implementation documents. When you add a document, register it here in
-the same change.
+Each directory holds one kind of document:
 
-- [Reviewing a CGP macro](review.md): the macro review procedure:
-  orientation, hardening the implementation and tests, scrutinizing the codegen, keeping the views in
-  sync, and asking when in doubt.
+- [entrypoints/](entrypoints/): one for each macro that a programmer invokes, with its pipeline and
+  the items that it generates.
+- [asts/](asts/): one for each stack of types that a macro parses into and evaluates.
+- [functions/](functions/): the helpers that several macros share.
+- [macros/](macros/): the internal `macro_rules!` macros.
+
+One document stands beside them:
+
+- [Reviewing a CGP macro](review.md): the review procedure: orientation, hardening the
+  implementation and tests, scrutinizing the codegen, keeping the views in sync, and asking when in
+  doubt.
 
 ### Entrypoints: [entrypoints/](entrypoints/)
 

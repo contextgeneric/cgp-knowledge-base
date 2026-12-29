@@ -1,31 +1,22 @@
-# CGP Error Catalog
+# CGP error catalog
 
-This directory is a catalog of the compiler errors a programmer encounters when using CGP, organized
-by the *kind* of error rather than by the macro that produced it. Each document describes one class
-of failure: the mistake that triggers it, the shape of the diagnostic the Rust compiler prints,
-whether that diagnostic contains the real root cause, and (when it does) where in the output to find
-it. The catalog is one of the five parts of the knowledge base's [`cgp` section](../README.md),
-alongside [reference/](../reference/README.md), [concepts/](../concepts/README.md),
-[guides/](../guides/README.md), and [implementation/](../implementation/README.md); the base's
-shared sections (the worked [examples/](../../examples/README.md) and the outward-looking
-[related-work/](../../related-work/README.md)) sit at its top level.
+This directory explains the compiler errors of CGP code that a macro accepted, by the kind of
+mistake. Each document covers one class: the mistake, the message that rustc prints, whether that
+message holds the root cause and where, how `cargo-cgp` presents it, and the fix. When you have an
+error, start from [the table by code](#the-classes-by-code).
 
-## Why this exists
+The catalog has these readers, which decide what a class holds:
 
-A CGP macro expands to ordinary Rust, so many mistakes surface only when the compiler type-checks the
-generated code. One mistake can then produce a wall of errors naming types the user never wrote, with
-the root cause buried or suppressed. Documenting these classes in one place serves three readers:
+- **An agent that debugs CGP code** has to recognize the class from the message. The
+  [debugging guide](../guides/debugging.md) has the method, from the first line to the fix.
+- **An author of a tool** such as [`cargo-cgp`](../../cargo-cgp/README.md) has to know which classes
+  hide the cause, and where it is otherwise.
+- **A sub-agent that reads a long error** returns the class, whether the cause is present, and its
+  position, as the [error-extraction
+  sub-skill](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-extraction.md)
+  asks.
 
-- **A tool author:** [`cargo-cgp`](https://github.com/contextgeneric/cargo-cgp) post-processes `rustc`'s
-  output into a root-cause-first form, and needs to know which classes hide the cause and where it sits
-  otherwise. Each class records both the raw diagnostic and how the tool reshapes it.
-- **An agent debugging CGP code:** recognizing a class on sight says what mistake to look for. Each class
-  has a signature line to grep, and the [debugging guide](../guides/debugging.md) collects them; the
-  guide is the playbook, and this catalog is its reference.
-- **A sub-agent extracting an error:** the
-  [error-extraction sub-skill](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-extraction.md)
-  returns a compact summary of the facts each document records: the class, whether the root cause is
-  present, and its position.
+[The writing guide](writing-guide.md) has the rules for these documents.
 
 ## Scope
 
@@ -128,170 +119,74 @@ second-to-last error in a cascade, since the innermost failing bound is reported
 ones. Recording the position is what lets a tool, or an agent, jump to the cause instead of reading
 the noise. The [authoring conventions](writing-guide.md#class-documents) make this rule precise.
 
-## Organization
+## The classes by code
 
-The catalog is divided into subdirectories, so a reader lands in the right class before decoding any
-type. Each document is registered in the catalog below in the same change that adds it.
+Find the code of the error in this table, and compare the sign with the message. A code with several
+rows needs the sign to tell the classes apart, and one mistake can give errors of several codes. The
+signs are those of stable `rustc`, and `__Context__` is the name that the macros give the context.
+[The code entries](error_codes/README.md) explain what each code means in plain Rust.
 
-The [hidden/](hidden/) directory holds the classes where the compiler **suppresses** the root cause:
-the errors a user meets by calling a consumer method on broken wiring rather than checking it. These are isolated precisely because their diagnostics report nothing about the true cause, so a
-reader must know not to look for one.
+| Code | Sign | Class |
+| --- | --- | --- |
+| `E0038` | ``the trait `DynFetcher` is not dyn compatible`` | [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
+| `E0091` | ``type parameter `Context` is never used``, on a type of a module | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0107` | a trait gets one generic argument too many, or "missing generics for trait" | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0107` | "missing generics for struct `…Component`", on a provider's header | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0107` | wrong arguments for a type that `#[use_type]` opens | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0117`, `E0210` | "only traits defined in the current crate", or a parameter that "must be used as an argument to some local type" | [Orphan-rule violation](wiring/orphan-rule.md) |
+| `E0119` | a concrete key, and both carets on entries of yours: one key twice, or a path that covers a longer one | [Conflicting wiring](wiring/conflicting-wiring.md) |
+| `E0119` | a concrete key, and one caret on a namespace or its join, or `ChildNs<_>` for a component or a path | [Namespace override conflict](wiring/namespace-override-conflict.md) |
+| `E0119` | the same, for namespaces that inherit from each other | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
+| `E0119` | `DelegateComponent<_>` for a context, so without a concrete key | [Overlapping namespace forwarding](wiring/namespace-forwarding-conflict.md) |
+| `E0186`, `E0207` | a method's `&self`, and an unconstrained `__Context__`, beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0207` | a parameter of an entry "is not constrained" | [Unconstrained generic](wiring/unconstrained-generic.md) |
+| `E0220` | ``associated type `Error` not found for `__Context__` ``, or for `Self` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0223`, `E0433` | `Self::Error`, or `Self`, in a type of a `#[cgp_module]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0271` | `<… as HasField<…>>::Value ==`, or an abstract type that differs from the one a provider fixes | [Check-trait failure](checks/check-trait-failure.md) |
+| `E0271` | `UpdateField<…>>::Mapper ==`, or `FromVariant<…>>::Value ==` | [Extensible data](data/extensible-data.md) |
+| `E0275` | "overflow evaluating the requirement", at a check of a component | [Wiring cycle](wiring/wiring-cycle.md) |
+| `E0275` | the same at a `cgp_namespace!`, or at a check of a context that joins it | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
+| `E0277` | `App: CanUseComponent<…>`, or a consumer trait that a called function requires, with the missing bound in a `help:` | [Check-trait failure](checks/check-trait-failure.md) |
+| `E0277` | the same, with an inner and an outer provider in the chain | [Higher-order provider layer failure](checks/higher-order-provider-layer.md) |
+| `E0277` | many such blocks at once, for components that need each other | [Verbose dependency cascade](checks/verbose-cascade.md) |
+| `E0277` | an ordinary bound in the headline, as `f64: Eq` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
+| `E0277` | `PathCons<…>: DefaultNamespace<App>` | [Unregistered namespace path](checks/unregistered-namespace-path.md) |
+| `E0277` | ``the size for values of type `[u8]` cannot be known``, on a getter macro | [Ill-formed generated type](lowering/ill-formed-generated-type.md) |
+| `E0277` | ``the size for values of type `Self` cannot be known``, on `#[cgp_module]` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0277` | `GreetHello: IsProviderFor<…>`, on a plain `impl` of a provider trait | [Provider impl without the macro](lowering/provider-impl-without-macro.md) |
+| `E0277` | `UnitArea: IsProviderFor<…>`, on a `#[cgp_impl]`, with a help that names another key | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0277` | `__Context__: HasName`, on a `#[cgp_impl]` or a `#[cgp_fn]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0277` | a bound on a partial type, as `__PartialPerson<…>: UpdateField<…>`, or on `FromVariant` | [Extensible data](data/extensible-data.md) |
+| `E0284` | ``cannot infer type for type parameter `Context` declared on the type alias`` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0308` | an associated type of a module's trait against the type behind it | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0308` | the tags of two fields or variants, labelled with a length or a character | [Extensible data](data/extensible-data.md) |
+| `E0309` | an associated type "may not live long enough", on `#[cgp_module]` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0392` | a parameter in `#[generics(...)]` "is never used" | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0404` | "expected trait, found type parameter", in a getter trait | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0405`, `E0422` | a trait in an attribute of a `#[cgp_module]`, or an opened type, is not in scope | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0425` | a key, a provider, or a type of a wiring entry, or the `…Component` of a provider trait | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0425` | the `…Component` of a consumer trait, or of a trait that is no component, beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0425` | a bare `Error` or another abstract type | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0425` | a type that a body declares, in a turbofish of `#[handle_error]`, or an opened type | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0428` | a name "is defined multiple times" | [Conflicting wiring](wiring/conflicting-wiring.md) |
+| `E0433` | "use of undeclared type", on a parameter of `#[impl_generics]`, or on `Box` without `std` | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0477` | the type of an enum that borrows "does not fulfill the required lifetime" | [Extensible data](data/extensible-data.md) |
+| `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
+| `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |
+| `E0599` | a method of a context "exists", but its bounds "were not satisfied" | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
+| `E0599` | the same on `&__Context__`, or an item not found for a type parameter | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0599` | the same on a partial type, or on an enum or a struct without its derive | [Extensible data](data/extensible-data.md) |
+| `E0726` | "implicit elided lifetime not allowed here", on a provider's header | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0782` | "expected a type, found a trait", on a key | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 
-The [checks/](checks/) directory holds the classes where a check trait **surfaces** the root cause
-through `IsProviderFor`, and the classes that are dominated by the *volume* of a surfaced cascade
-rather than by any single message.
+The first `E0599` can stand for any mistake that leaves a component without a working provider, a
+cycle or a missing entry included, so check the wiring to see which class it is.
 
-The [wiring/](wiring/) directory holds the whole-program **structural** failures (coherence
-conflicts, orphan-rule violations, wiring cycles, unconstrained generics, the namespace-specific
-coherence collisions, and names in a wiring entry that do not resolve) where the compiler reports a
-definite error code, which the catalog below gives for each class, and the difficulty is mapping
-that code back to the wiring mistake rather than a hidden or cascading cause. Because the catalog
-groups by usage as well as by error code, the namespace collisions live in their own documents even
-where they share a code (`E0119`) with a plain duplicate declaration.
+The directories group the classes by where the cause is:
 
-The [lowering/](lowering/) directory holds the classes where the failure is not in the wiring at all
-but in what a macro *lowered* the user's input into: an accepted shorthand or type combination
-expanded into Rust that is ill-formed on its own terms (an unsized type, for instance), or a
-definition whose declarations do not match what it uses or names, so the compiler rejects the
-generated code rather than any wiring decision.
-
-The [data/](data/) directory holds the failures of CGP's extensible-data operations (builders,
-extractors, casts, and the providers built on them) applied to a value whose fields or variants are
-not in the state the operation needs, or to a type without the derive it needs. The compiler reports
-them as a bound on a generated partial type, so the cause is encoded in that type's markers rather
-than stated.
-
-The directory [error_codes/](error_codes/) is a supporting *reference* rather than a class of error:
-one entry per `rustc` error code the catalog surfaces, stating what the code means in plain Rust,
-the rule behind it, and the RFC or issue that defines it. The class documents cite these entries in
-place of the raw `doc.rust-lang.org` URLs, so the Rust-language facts live in one verified place and
-the class docs carry only the CGP-specific anatomy. The same directory holds
-[cargo-cgp-codes.md](error_codes/cargo-cgp-codes.md), the pointer to `cargo-cgp`'s own `[CGP-Exxx]`
-codes that each class's *How cargo-cgp presents it* section cites.
-
-## Catalog
-
-This section indexes every error document, grouped by the subdirectory it lives in.
-
-Hidden-cause errors, in [hidden/](hidden/):
-
-- [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md): a provider's impl-side
-  dependency is unmet, and the failure is triggered by a direct consumer-trait method call, so the
-  compiler reports only that the method's bounds are unsatisfied (`E0599`) and hides the missing
-  dependency.
-
-Surfaced and cascading errors, in [checks/](checks/):
-
-- [Check-trait failure (surfaced)](checks/check-trait-failure.md): the same unmet dependency forced
-  through `check_components!`, where `IsProviderFor` surfaces the concrete missing bound (a
-  `HasField` or a CGP trait, or a `Copy` bound on a field read by value) at the wiring site.
-- [Unsatisfied ordinary trait bound (surfaced)](checks/ordinary-trait-bound.md): an impl-side
-  dependency that is an *ordinary* Rust trait (`Eq`, `Clone`, …) on an abstract type or impl
-  generic, unmet by the concrete type the context supplies; a check surfaces the ordinary bound
-  (`f64: Eq`) as the primary `E0277`.
-- [Verbose dependency cascade](checks/verbose-cascade.md): one deep mistake reported at every
-  transitively dependent provider, and how to locate the single root cause among the repeats.
-- [Higher-order provider layer failure (surfaced)](checks/higher-order-provider-layer.md): a checked
-  higher-order provider with an unmet dependency, where the diagnostic's shape (chain depth, which
-  `where` clause the caret sits on) identifies whether the inner or the outer layer is at fault.
-- [Unregistered namespace path](checks/unregistered-namespace-path.md): a component routed through a
-  joined namespace to a path that no entry ever binds, so the *lookup* finds no delegate; a check
-  surfaces it as an `E0277` on the path-keyed `DefaultNamespace`/`DelegateComponent` bound.
-
-Structural wiring errors, in [wiring/](wiring/):
-
-- [Conflicting wiring](wiring/conflicting-wiring.md): the same key or name wired or declared twice,
-  or a path key covering a longer one, producing coherence (`E0119`) or duplicate-definition
-  (`E0428`) errors.
-- [Overlapping namespace forwarding](wiring/namespace-forwarding-conflict.md): two blanket
-  forwarding impls that each cover every key (joining two namespaces, or a namespace join plus a
-  bare-key `for` loop), a fully-generic `E0119` with no downstream note.
-- [Namespace override conflict](wiring/namespace-override-conflict.md): a specific entry that claims
-  a key a namespace already claims (a context re-wiring a registered path, a child namespace
-  redefining an inherited entry, or either binding a prefixed component by its bare marker), an
-  `E0119` on a concrete key.
-- [Orphan-rule violation](wiring/orphan-rule.md): a generated impl registering into a foreign
-  namespace with no local type (`E0210`, or `E0117` on an impl written by hand), as when a
-  `#[default_impl]` or a `cgp_namespace!` re-open targets a namespace and key the crate does not
-  own.
-- [Wiring cycle](wiring/wiring-cycle.md): a delegation that chases its own tail: an `E0275` overflow
-  when forced through a check, but the hidden `E0599` when reached by a plain method call.
-- [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md): namespaces whose parent
-  chain loops (`A: B` with `B: A`): on stable an `E0275` at the `cgp_namespace!` definitions, and on
-  the nightly that `cargo-cgp` pins an `E0275` where a context that joins one is used.
-  `cgp_namespace!` rejects a self-inheriting `A: A`.
-- [Unconstrained generic](wiring/unconstrained-generic.md): a per-entry generic that never reaches
-  the key, leaving an impl parameter unconstrained (`E0207`).
-- [Unresolved wiring name](wiring/unresolved-wiring-name.md): a wiring key or value that names
-  nothing in scope (a component not imported, a key guessed from a trait's name, a provider never
-  declared), a consumer trait where a component belongs, or a component a provider header derives
-  that is not in scope or not the trait's (`E0425`, `E0726`, `E0782`, `E0107`).
-
-Lowering errors, in [lowering/](lowering/):
-
-- [Ill-formed generated type](lowering/ill-formed-generated-type.md): a macro lowers a field- or
-  argument-type shorthand over a type it cannot tell is unsized (such as `Option<&Path>`) into a
-  generated bound naming an ill-formed, unsized type, which the compiler rejects with the `E0277`
-  `Sized` form.
-- [Unresolved imported abstract type](lowering/unresolved-imported-type.md): a `#[use_type]` import
-  names an associated type the owning trait does not declare, so the rewritten
-  `<Self as Trait>::WrongName` path resolves to nothing and the compiler rejects it with `E0576`,
-  its caret on the name the user wrote.
-- [Out-of-scope generated name](lowering/out-of-scope-generated-name.md): an `#[impl_generics]`
-  parameter named in the trait's own signature, where only the generated impl declares it, so the
-  generated trait names a type it cannot see (`E0433`). It has these siblings: a getter's type whose
-  name shadows the trait bounding it (`E0404`), the `Box` that the variant derives' mutable
-  extractor names for a variant with no fields, missing in a `no_std` crate that has not imported it
-  (`E0433`), a `#[handle_error]` turbofish type that the function's body declares, copied into a
-  bound outside it (`E0425`), and a `#[cgp_module]`'s attribute trait or an open import's alias that
-  is not in scope (`E0405`, `E0425`, `E0422`).
-- [Provider impl without the macro](lowering/provider-impl-without-macro.md): a provider trait
-  implemented for a provider struct by a plain `impl`, so the provider has no `IsProviderFor` impl
-  and the compiler rejects the impl on the provider trait's supertrait (`E0277`).
-- [Undeclared dependency](lowering/undeclared-dependency.md): a `#[cgp_fn]`, `#[cgp_impl]`, or
-  `#[cgp_component]` definition that uses a trait without `#[uses]` (or, for an untyped
-  `.raise_error()`, without its source type in `#[handle_error]`), an inner provider without
-  `#[use_provider]`, or an abstract type without `#[use_type]`, or a provider that omits a
-  requirement its component places on every context, or a `#[cgp_builder]` body that calls a step
-  its chains do not declare, so the compiler reports an error on the generated `__Context__` or the
-  inner provider (`E0599`, `E0220`, `E0425`, or `E0277`) that names no declaration.
-- [Wrong component half](lowering/wrong-component-half.md): a definition that names a component's
-  consumer trait where its provider trait belongs (a `#[cgp_impl]` header, a `#[use_provider]`
-  bound) or the reverse (`#[uses]`), or applies `#[cgp_impl]` to a trait that is not a component, so a
-  trait receives the wrong number of arguments (`E0107`).
-- [Module type parameter mismatch](lowering/module-type-parameters.md): a `#[cgp_module]` type's
-  generated parameters that do not match its body or an open import: a module generic, lifetime, or
-  the context left unused (`E0392`, `E0091`), a borrowed abstract type without its outlives bound
-  (`E0309`), a private type that names `Self` in a signature without `where Self: Sized` (`E0277`),
-  or an open import whose pin gives the alias the wrong arguments (`E0107`); or a use of the type
-  that does not open it (`E0308`) or does not name its context (`E0284`).
-- [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md): the trait that
-  `#[derive_dyn]` generates for a component with an `async fn` under CGP's `#[async_trait]`, named
-  as a dyn type, which the compiler rejects (`E0038`).
-
-Extensible-data errors, in [data/](data/):
-
-- [Extensible data](data/extensible-data.md): a builder, extractor, cast, or builder step applied in
-  a state its value does not allow (a field set twice or never set, a variant left unextracted, two
-  enums whose variants do not match, a step called before the field it reads) or to a type without
-  its data derive, reported as a bound on a generated partial type (`E0277`, `E0271`, `E0599`, or
-  `E0308`).
-
-Error-code reference, in [error_codes/](error_codes/):
-
-- The [error-code reference index](error_codes/README.md) lists one entry per `rustc` code the catalog
-  surfaces, each recording what the code means in plain Rust, the rule behind it, and where CGP produces
-  it, plus [cargo-cgp-codes.md](error_codes/cargo-cgp-codes.md), the pointer to `cargo-cgp`'s
-  `[CGP-Exxx]` codes.
-
-## Relationship to the rest of the knowledge base
-
-This catalog is one of the views of CGP's truth and is bound by the
-[synchronization rule](../../AGENTS.md#the-synchronization-rule): a class whose diagnostic the code
-does not produce is a bug in the change that made it stale. It leans on the other sections rather
-than restating them. It links to the [reference](../reference/README.md) for the traits and macros a
-class involves, to the [check-traits concept](../concepts/check-traits.md) for why wiring is lazy,
-and above all to the [debugging guide](../guides/debugging.md), which is the prescriptive playbook
-this reference-style catalog supports. The rules for authoring and maintaining these documents
-(including how they stay in sync with the `cargo-cgp` fixtures and how a sub-agent extracts the
-errors they describe) live in [writing-guide.md](writing-guide.md).
+- [hidden/](hidden/): the message does not hold the cause.
+- [checks/](checks/): a check makes the compiler name the cause.
+- [wiring/](wiring/): the entries of a table conflict, lead in a circle, or name what does not
+  exist.
+- [lowering/](lowering/): the code that a macro generated from a definition does not compile.
+- [data/](data/): an operation on a record or an enum does not fit its state or its derives.
