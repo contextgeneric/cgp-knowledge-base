@@ -234,4 +234,4 @@ need no wiring, such as plain field steps and initializers.
   `UpdateField` in `update_field.rs`, `HasBuilder`/`IntoBuilder` in `has_builder.rs`, `PartialData`
   in `partial_data.rs`, and the `MapType` markers in `crates/core/cgp-field/src/impls/map_type.rs`.
 - Internal walkthrough (the builder helpers and the corner-case handling):
-  [implementation/entrypoints/derive_build_field.md](../../implementation/entrypoints/derive_build_field.md).
+  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).

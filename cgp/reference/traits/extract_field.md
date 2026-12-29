@@ -312,4 +312,4 @@ makes `'a` a parameter of the impl, and the type `&'a Input` itself implies `Inp
   and the `MapTypeRef` markers in
   [map_type_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/map_type_ref.rs).
 - For how it is generated, see the implementation document
-  [implementation/entrypoints/derive_extract_field.md](../../implementation/entrypoints/derive_extract_field.md).
+  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).

@@ -281,4 +281,4 @@ in the error catalog as an
   `PartialData` in `partial_data.rs`, and the `MapType`/`MapTypeRef` markers in
   `crates/core/cgp-field/src/impls/`.
 - Internal walkthrough (the extractor helpers and the corner-case handling):
-  [implementation/entrypoints/derive_extract_field.md](../../implementation/entrypoints/derive_extract_field.md).
+  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).

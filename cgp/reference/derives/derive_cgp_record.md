@@ -203,4 +203,4 @@ and the `MapType` markers `IsPresent`/`IsNothing`/`IsVoid`.
   `BuildField`, `HasFields`, `FromFields`, `ToFields` in
   [crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/).
 - Internal walkthrough (the codegen it composes and the corner-case handling):
-  [implementation/entrypoints/derive_cgp_record.md](../../implementation/entrypoints/derive_cgp_record.md).
+  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).

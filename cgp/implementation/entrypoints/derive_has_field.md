@@ -25,8 +25,7 @@ returned impls.
 
 There is no multi-stage transform. `ItemCgpRecord::to_has_field_impls` forwards to the single
 codegen helper `derive_has_field_impls_from_struct`, which walks the struct's fields and emits the
-getter impls. The [`cgp_data` AST stack](../asts/cgp_data.md) documents `ItemCgpRecord` and the
-`Symbol`/`Index` field-tag types the helper uses.
+getter impls. [The data derives](derive_cgp_data.md) share `ItemCgpRecord`.
 
 ## Generated items
 

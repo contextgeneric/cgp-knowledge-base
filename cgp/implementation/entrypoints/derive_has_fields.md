@@ -28,8 +28,8 @@ The struct path goes through `ItemCgpRecord`; the enum path calls the enum codeg
 
 There is no multi-stage transform. Both paths call a single codegen helper,
 `derive_has_fields_impls_from_struct` for a struct or `derive_has_fields_impls_from_enum` for an
-enum, that emits the five representation impls. The [`cgp_data` AST stack](../asts/cgp_data.md)
-documents `ItemCgpRecord` and the `Symbol`/`Index` field-tag types.
+enum, that emits the five representation impls. [The data derives](derive_cgp_data.md) share
+`ItemCgpRecord`, and [the encoder](type_level_macros.md#the-encoder) gives the tags of the fields.
 
 ## Generated items
 

@@ -80,12 +80,10 @@ Data derives:
 
 - [`#[derive(HasField)]`](entrypoints/derive_has_field.md),
   [`#[derive(HasFields)]`](entrypoints/derive_has_fields.md): field-access derives.
-- [`#[derive(CgpData)]`](entrypoints/derive_cgp_data.md),
-  [`#[derive(CgpRecord)]`](entrypoints/derive_cgp_record.md),
-  [`#[derive(CgpVariant)]`](entrypoints/derive_cgp_variant.md): the extensible-data derives.
-- [`#[derive(BuildField)]`](entrypoints/derive_build_field.md),
-  [`#[derive(ExtractField)]`](entrypoints/derive_extract_field.md),
-  [`#[derive(FromVariant)]`](entrypoints/derive_from_variant.md): builder/extractor/variant support.
+- [`#[derive(CgpData)]`](entrypoints/derive_cgp_data.md): one document on it, on
+  `#[derive(CgpRecord)]` and `#[derive(CgpVariant)]`, and on the builder, the extractor, and the
+  constructors, which `#[derive(BuildField)]`, `#[derive(ExtractField)]`, and
+  `#[derive(FromVariant)]` give alone.
 
 Handlers and other extra macros:
 
@@ -102,7 +100,6 @@ Handlers and other extra macros:
 
 One document per evaluation stack, grouped by the macro that owns it:
 
-- [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
 - [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
   `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.
 - [dispatch](asts/dispatch.md): the dispatch walk that
@@ -377,10 +374,9 @@ new macro or form an input there.
 **Three names come from the caller's scope on purpose.** A `std` crate finds each in its prelude:
 
 - **`Box`,** with which the variant derives build an empty variant's `&mut Nil` payload, as
-  `Box::leak(Box::new(Nil))`. `cgp` links no `alloc` and so has no `Box` to export. A `no_std` crate
-  must import it; the
-  [extractor derive's Known issues](entrypoints/derive_extract_field.md#known-issues) record the
-  trade-off.
+  `Box::leak(Box::new(Nil))`. `cgp` links no `alloc` and so has no `Box` to export. A `no_std`
+  crate must import it, as [the data
+  derives](entrypoints/derive_cgp_data.md#a-variant-without-fields) explain.
 - **`String`,** the field's type that a getter requires for a `&str` or an `Option<&str>`, for the
   same reason. The `Option` around it is the one that the author wrote in the return type.
 - **`Sized`,** in the bound `?Sized`. It is part of Rust's syntax, so its path would only make each

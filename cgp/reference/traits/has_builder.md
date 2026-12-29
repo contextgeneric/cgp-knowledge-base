@@ -378,4 +378,4 @@ enum from a single variant. The conceptual overview that ties this family into t
   and `CanBuildFrom` in
   [crates/core/cgp-field/src/impls/build_from.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/build_from.rs).
 - For how it is generated, see the implementation document
-  [implementation/entrypoints/derive_build_field.md](../../implementation/entrypoints/derive_build_field.md).
+  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).

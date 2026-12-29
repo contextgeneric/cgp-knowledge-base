@@ -171,4 +171,4 @@ derive the constructor at all; wrap its fields in a struct to make it a newtype 
 - `FromVariant` trait:
   [crates/core/cgp-field/src/traits/from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/from_variant.rs).
 - Internal walkthrough (the per-variant codegen and the corner-case handling):
-  [implementation/entrypoints/derive_from_variant.md](../../implementation/entrypoints/derive_from_variant.md).
+  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).

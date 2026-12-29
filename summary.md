@@ -493,18 +493,8 @@ it stale.
 - [delegate_components.md](cgp/implementation/entrypoints/delegate_components.md) — how every form
   of a wiring table becomes one flat entry, the parameters of the impls, the parser's decisions,
   and the spans.
-- [derive_build_field.md](cgp/implementation/entrypoints/derive_build_field.md) — the record-builder
-  derive.
-- [derive_cgp_data.md](cgp/implementation/entrypoints/derive_cgp_data.md) — the umbrella
-  extensible-data derive, with the forwarding impls of its partial types.
-- [derive_cgp_record.md](cgp/implementation/entrypoints/derive_cgp_record.md) — the struct-side
-  extensible-data derive.
-- [derive_cgp_variant.md](cgp/implementation/entrypoints/derive_cgp_variant.md) — the enum-side
-  extensible-data derive.
-- [derive_extract_field.md](cgp/implementation/entrypoints/derive_extract_field.md) — the
-  variant-extractor derive.
-- [derive_from_variant.md](cgp/implementation/entrypoints/derive_from_variant.md) — the
-  variant-construction derive.
+- [derive_cgp_data.md](cgp/implementation/entrypoints/derive_cgp_data.md) — the data derives: the
+  parts that each emits, what a companion type copies, `UpdateField`, the extractors, and the spans.
 - [derive_has_field.md](cgp/implementation/entrypoints/derive_has_field.md) — the per-field accessor
   derive.
 - [derive_has_fields.md](cgp/implementation/entrypoints/derive_has_fields.md) — the whole-shape
@@ -533,8 +523,6 @@ it stale.
   associated type and rewriting its bare alias.
 - [cgp_computer.md](cgp/implementation/asts/cgp_computer.md) — the stack behind `#[cgp_computer]`,
   its `Result<T, E>` detection, and the `EvaluatedHandlerFn` IR it shares with `#[cgp_producer]`.
-- [cgp_data.md](cgp/implementation/asts/cgp_data.md) — the AST family every extensible-data derive
-  parses into.
 - [cgp_producer.md](cgp/implementation/asts/cgp_producer.md) — the stack behind `#[cgp_producer]`,
   evaluating into the shared handler-function IR.
 - [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`
