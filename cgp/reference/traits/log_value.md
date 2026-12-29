@@ -92,9 +92,9 @@ The variants divide the values by who knows their type:
 - **Errors:** `Error` keeps the value an error, so a backend can pass it to its library's error path
   and a subscriber can walk its `source()` chain, which its `Display` output would lose.
 - **Other types:** a user's type implements `LogValue` by returning `LogPrimitive::Any(self)`. A
-  backend that knows the type may downcast it through `as_any`, and records it through `Display`
-  otherwise. `Any` needs a `'static` type, so a value that borrows goes through `LogDisplay` or
-  `LogDebug` instead.
+  backend that knows the type may downcast it through `as_any`, [matching the primitive by
+  value](#recovering-a-type), and records it through `Display` otherwise. `Any` needs a `'static`
+  type, so a value that borrows goes through `LogDisplay` or `LogDebug` instead.
 - **Absent values:** `Absent` tells the backend to record nothing for the field, as `tracing`
   records nothing for a `None`. `Option` itself cannot implement `LogValue`, which requires
   `Display`, so an optional value goes through `LogOption`, whose `Display` writes nothing for
@@ -150,13 +150,26 @@ assert_eq!(describe(&LogOption::<u8>(None)), "absent");
 assert_eq!(describe(&LogOption(Some(4u8))), "u64 4");
 ```
 
-A backend that knows `RequestId` recovers it from the `Any` variant:
+### Recovering a type
+
+A backend that knows `RequestId` recovers it from the `Any` variant. It matches the `LogPrimitive`
+by value, or on `*p` where it has a reference `p`, which works because `LogPrimitive` is `Copy`:
 
 ```rust
-if let LogPrimitive::Any(any) = RequestId(9).log_value() {
-    assert_eq!(any.as_any().downcast_ref::<RequestId>().map(|id| id.0), Some(9));
+fn request_id(p: &LogPrimitive<'_>) -> Option<u64> {
+    match *p {
+        LogPrimitive::Any(any) => any.as_any().downcast_ref::<RequestId>().map(|id| id.0),
+        _ => None,
+    }
 }
+
+assert_eq!(request_id(&RequestId(9).log_value()), Some(9));
 ```
+
+A match on `p` itself binds `any` as a `&&dyn LogAny`. Where `LogAny` is imported, also by a glob,
+`as_any` then takes the inner reference for the value, since a `&'static dyn LogAny` implements
+`LogAny` too. The function above then fails with `E0521`, "borrowed data escapes outside of
+function". With a `&LogPrimitive<'static>`, it compiles, and the downcast gives `None`.
 
 ## Related constructs
 
