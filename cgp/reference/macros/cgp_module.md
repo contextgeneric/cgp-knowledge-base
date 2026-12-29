@@ -1,45 +1,37 @@
 # `#[cgp_module]`
 
-`#[cgp_module]` turns an inline module into one CGP trait with a single blanket implementation: the
-module's public functions become the trait's methods, its public structs, enums, and type aliases
-become the trait's associated types, and every context that meets the module's dependencies gains
-them, with no wiring step.
+`#[cgp_module]` turns an inline module into one trait with a blanket implementation. The module's
+public functions become the trait's methods, and its public types become associated types that can
+hold the abstract types of the context.
 
 ## Purpose
 
-`#[cgp_module]` groups the concrete types an operation needs with the functions that build and read
-them. A [`#[cgp_fn]`](cgp_fn.md) gives one function a trait; a module gives a family of functions
-one trait, and lets the types they share hold the context's abstract types. An `Amount` that holds a
-`Currency` and a `Quantity` serves every context, whatever its currency and quantity types, because
-the macro emits the struct over those abstract types rather than over one concrete pair.
+A module groups the types that an operation needs with the functions that build and read them. An
+`Amount` with a currency and a quantity then serves every context, whatever types the context
+chooses for the two. With one [`#[cgp_fn]`](cgp_fn.md) for each function, the struct would need
+the abstract types as parameters, and every signature would repeat them.
 
-The module stays a real Rust module, so its body carries its own `use` declarations, as any inner
-module does. The macro emits the module private, under its own name, and re-exports its contents
-with the module's visibility, so code outside reaches the trait, the types' aliases, and the plain
-types through the parent.
-
-**The trade-off against [`#[cgp_component]`](cgp_component.md) is one implementation versus many, as
-for `#[cgp_fn]`.** Every function of a module shares one blanket impl, so a context gets the
-module's implementation or none. A module whose functions need a second implementation that a
-context chooses by wiring belongs in components instead.
-
-## Syntax
-
-`#[cgp_module]` is applied as an attribute on an inline module. The attribute's optional argument
-names the trait; without it, the trait takes the module's name in PascalCase, so `transfers` gives
-`Transfers`, by the [rules of `#[cgp_fn]`](cgp_fn.md#syntax). The environmental context `App` below
-fixes the abstract types the self-targeted trait `Transfers` imports:
+This module imports two abstract types, and any context that chooses them and has the field
+`max_quantity` gets its functions:
 
 ```rust
+#[cgp_type]
+pub trait HasCurrencyType {
+    type Currency;
+}
+
+#[cgp_type]
+pub trait HasQuantityType {
+    type Quantity: PartialOrd;
+}
+
 #[cgp_module]
 #[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity)]
-#[handle_error]
 pub mod transfers {
     use super::{HasCurrencyType, HasQuantityType};
 
     /// An amount of money in one currency.
-    #[bounds(Clone)]
-    #[derive(Clone, Debug, PartialEq)]
+    #[derive(Debug, PartialEq)]
     pub struct Amount {
         pub currency: Currency,
         pub quantity: Quantity,
@@ -51,169 +43,290 @@ pub mod transfers {
     }
 
     /// Checks an amount against the context's limit.
-    pub fn check_limit(
-        &self,
-        #[implicit] max_quantity: &Quantity,
-        amount: &Amount,
-    ) -> Result<(), Error> {
-        if amount.quantity > *max_quantity {
-            return Err(raise_error!("{} exceeds the limit", amount.quantity));
-        }
-        Ok(())
+    pub fn within_limit(&self, #[implicit] max_quantity: &Quantity, amount: &Amount) -> bool {
+        amount.quantity <= *max_quantity
     }
 }
 ```
 
-The module accepts these items, and rejects every other kind with a message that names the accepted
-ones:
+The environmental context `App` chooses the types and has the field. The functions are then
+methods and associated functions of `App`, through the self-targeted trait `Transfers`:
 
-- **Structs, enums, and type aliases:** the module types. A `pub` one also becomes an associated
-  type of the trait.
-- **Functions:** a `pub` function becomes a method of the trait, and a function without a visibility
-  a method of a private trait. A function with `self` becomes a method, and one without becomes an
-  associated function, called as `Self::name(...)` inside the module.
-- **`use` declarations:** kept as written, `pub use` included, which the re-export passes on to the
-  parent.
+```rust
+#[derive(HasField)]
+pub struct App {
+    pub max_quantity: u64,
+}
 
-### Names that reach the parent
+delegate_components! {
+    App {
+        CurrencyTypeProviderComponent: UseType<String>,
+        QuantityTypeProviderComponent: UseType<u64>,
+    }
+}
 
-The macro re-exports the module's `pub` items into the parent with a glob import, and a name from a
-glob takes the place of Rust's prelude there. So the names of the trait and of each `pub` type are
-names of the parent too:
+let app = App { max_quantity: 10 };
+let amount = App::new_amount("EUR".to_owned(), 5);
+assert!(app.within_limit(&amount));
+```
 
-- **The trait's default name:** `mod send` gives the parent a trait `Send`, and a bound `T: Send`
-  there means that trait. Name the trait in the attribute, as `#[cgp_module(CanSend)]`.
-- **A `pub` type such as `Result`:** `Result<u8, String>` in the parent then names the module's
-  type. A private type or alias stays inside the module.
+A module gives one implementation, as `#[cgp_fn]` does. Operations that a context should be able
+to replace belong in a [component](cgp_component.md).
 
-### Module-level attributes
+**A module is no component,** so it has no key to wire, and
+[`check_components!`](check_components.md) cannot name it. A field or an entry that a context
+lacks is reported at the first call, which may be in the tests alone. A library that never calls
+the module on its context builds without an error. To find the gap earlier, require the trait in a
+function, as `fn check<C: Transfers>() {}` with a call `check::<App>()`.
 
-The module takes the companion attributes [`#[cgp_fn]`](cgp_fn.md) takes, with the same meaning, and
-each applies to every item: [`#[use_type]`](../attributes/use_type.md),
-[`#[uses]`](../attributes/uses.md), [`#[extend]`](../attributes/extend.md),
-[`#[extend_where]`](../attributes/extend_where.md),
+The [payment import](../../../examples/payment-import.md) is a program with such a module, which
+also raises errors and logs.
+
+## Syntax
+
+The attribute goes on a module with a body, and takes the name of the trait as an optional
+argument. Without it, the trait has the module's name in PascalCase, by the
+[rules of `#[cgp_fn]`](cgp_fn.md#syntax). The module can hold these items:
+
+| Item | With `pub` | Without a visibility |
+| --- | --- | --- |
+| a function with `self` | a method of the trait | a method of a private trait |
+| a function without `self` | an associated function, called as `Self::new_amount(..)` in the module | the same in the private trait |
+| a struct, an enum, or a type alias | an associated type of the trait | a type for the module's own use |
+| a `use` declaration | reaches the parent module too | stays in the module |
+
+Functions call each other in any direction, always through `Self::` or `self`. A bare call such as
+`new_amount(..)` fails with an `E0425`. An `async fn` that calls itself needs a `Box::pin` around
+the call, as in plain Rust (`E0733`).
+
+Doc comments, `#[derive]`, `#[cfg]`, `#[inline]`, and other ordinary attributes stay on their
+item. [`#[implicit]`](../attributes/implicit.md) goes on an argument,
+[`#[bounds]`](../attributes/bounds.md) on a `pub` type, and [`#[builder]`](#builder-steps) on a
+`pub` function.
+
+### Attributes of the module
+
+The module takes the companion attributes of `#[cgp_fn]`:
+[`#[use_type]`](../attributes/use_type.md), [`#[uses]`](../attributes/uses.md),
+[`#[extend]`](../attributes/extend.md), [`#[extend_where]`](../attributes/extend_where.md),
 [`#[impl_generics]`](../attributes/impl_generics.md),
 [`#[use_provider]`](../attributes/use_provider.md),
 [`#[handle_error]`](../attributes/handle_error.md), and
-[`#[handle_log]`](../attributes/handle_log.md). It also takes
-[`#[generics]`](../attributes/generics.md), which gives both traits lifetime, type, and const
-parameters of their own.
+[`#[handle_log]`](../attributes/handle_log.md). [`#[generics]`](../attributes/generics.md) adds
+parameters to the trait. Each of them holds for the whole module, and is refused on a single item.
 
-- **Paths resolve inside the module.** The code the attributes generate, such as the trait's
-  supertraits and `<Self as HasCurrencyType>::Currency`, lives inside the module, so the body
-  imports the traits the attributes name, as `use super::{HasCurrencyType, HasQuantityType};`, and
-  `super::CanCheck` in an attribute names the module's parent. CGP's own names need no import.
-- **One `where` clause:** the impls carry every module-level bound, the implicit-argument bounds of
-  every function, on the context or on the type of a source, and the bounds `#[handle_error]` and
-  `#[handle_log]` collect from every body, each once. Every function therefore requires what any
-  function needs, and the functions call each other in any direction.
-- **Other attributes** stay on the module, except `#[async_trait]`, which is copied onto both traits
-  and both impls. The copies sit inside the module, so an `#[async_trait]` module imports it in its
-  body, as `use cgp::prelude::async_trait;`. An inner attribute, such as a `//!` comment or
-  `#![allow(...)]`, stays inside the module.
+- **One `where` clause serves all functions.** It has the bounds of the attributes, of every
+  implicit argument, of every raised error and log call, and of every `#[bounds]`. So a context
+  needs what any function needs, even to call another one. Divide a module whose functions have
+  different needs.
+- **The body imports the traits that the attributes name,** as `use super::HasCurrencyType;`. The
+  generated code stands inside the module, so a missing import fails with an `E0405` on the
+  attribute, "cannot find trait". `#[async_trait]`, which the macro copies to the traits and
+  impls, needs its import in the body too. A path in an attribute starts inside the module too, as
+  `#[uses(super::CanCheck)]`.
+- **Other attributes** stay on the module, and so do inner ones, as `#![allow(..)]`.
 
-On an item inside the module, the companion attributes are rejected with a message that names the
-module-level form, since every function shares one impl. `#[implicit]` on an argument, doc comments,
-`#[derive]`, `#[cfg]`, and other ordinary attributes stay where they are, and
-[`#[bounds]`](../attributes/bounds.md) goes on a `pub` module type.
+### Names that reach the parent
 
-### Module types
+The macro makes the module private, and exports its `pub` items to the parent with the module's
+visibility. The trait, the public types, and the inner module that the
+[next section](#module-types) describes are therefore names of the parent. An export like this
+takes precedence over Rust's prelude there:
 
-A module type **captures** when its body mentions an abstract type the module imports, a
-`#[generics]` parameter, or `Self`, directly or through another module type; in a module with
-`#[generics]`, every module type captures. Each capturing struct and enum moves into an **inner
-module**, which has the module's name with `_types`, and takes parameters over the abstract types it
-mentions and every module generic there, as `transfers_types::Amount<Currency, Quantity>`. Every
-capturing module type, type aliases included, also gets an alias with its own name over the
-context's projections, `Amount<Context>`, which takes the context and every module generic, whether
-or not its fields use them:
+- **`mod send`** gives the parent a trait `Send`, and a bound `T: Send` below it means that trait.
+  Name the trait in the attribute, as `#[cgp_module(CanSend)]`.
+- **`pub type Result<T>`** makes `Result<u8, String>` in the parent mean the module's type. A
+  private type stays inside.
+- **Two modules of one parent** may both have a type `Amount`. Code that names it there fails with
+  an `E0659`. Choose one with `pub use transfers::Amount;` in the parent.
 
-- **Derives:** the inner item keeps its name and the user's derives, which then bound the abstract
-  types rather than the context, so `#[derive(Clone, Debug)]` works for any context whose currency
-  and quantity implement them. A derived `Debug` prints `Amount`.
-- **Parameters:** the module's `#[generics]` lifetimes come first, then the type's own lifetimes;
-  then `__Context__` when the body reaches `Self`, the abstract types in the order of the
-  `#[use_type]` imports, and every type and const `#[generics]` parameter, a const keeping its type,
-  all before the type's own type and const parameters, as
-  `tags_types::Tag<'a, Currency, T, const N: usize>`.
-  They are computed as a fixed point, so a recursive type and two types that mention each other get
-  finite lists.
-- **Aliases:** the alias's parameters are the module's lifetimes, then the type's own lifetimes,
-  then `Context`, then every type and const module generic in declaration order, then its own type
-  and const parameters, as `Tag<'a, Context, T, const N: usize>`. A module generic keeps its
-  `#[generics]` default on the alias when the type has no type or const parameters of its own, as
-  `Tag<Context, T, U = u8>`, since Rust rejects a defaulted parameter before one without a default.
-- **`Self`:** in a module type's body, `Self` stands for the context. An inner item whose body
-  reaches `Self` takes the context as its first parameter, `__Context__`, which no module type,
-  `#[generics]` parameter, or imported alias may be named, and its alias passes `Context` for it.
-- **Unused parameters:** the macro adds no field. A capturing type that leaves a module generic
-  unused fails on its inner item with `E0392`, "type parameter `U` is never used", pointing at the
-  `#[generics]` parameter, and one that leaves the context unused fails on its alias with `E0091`,
-  "type parameter `Context` is never used", pointing at the type's name. Hold each in a
-  `PhantomData` field, as `PhantomData<U>` or `PhantomData<Self>`, and a module lifetime it does not
-  borrow for as `PhantomData<&'a ()>` ("lifetime parameter `'a` is never used", `E0392`); a module
-  const needs no field. A type that holds another module's type opened by the module's lifetime
-  still holds `PhantomData<&'a ()>`, since its inner item takes the opened type as a parameter. A
-  type without abstract types names the context as
-  `pub struct Wrapper { pub inner: T, pub context: PhantomData<(Self, U)> }`, and so does a type
-  whose abstract types are all imported `in` another context; a unit struct in a generic module
-  becomes `pub struct Marker(pub PhantomData<(Self, T)>);`. A type alias cannot hold a field, so a
-  capturing alias names the context and every module generic in its body, or moves to a module of
-  its own. A type that should not take every module generic belongs in a module without them.
-- **Outlives bounds:** a type that borrows an abstract type for a module lifetime, as
-  `&'a Currency`, needs `<Self as HasCurrencyType>::Currency: 'a` on the impl, which the macro does
-  not add; the module writes `#[uses(HasCurrencyType<Currency: 'a>)]` or
-  `#[extend_where(Currency: 'a)]`, and without either the impl fails with `E0309`, as
+## Syntax Grammar
+
+The grammar covers the argument of the attribute:
+
+```ebnf
+CgpModuleArgs -> TraitName?
+
+TraitName     -> IDENTIFIER
+```
+
+## Module types
+
+A type of the module names the abstract types bare, as `Currency`, and `Self` in it stands for the
+context. The macro turns each struct and enum of this kind into two items:
+
+- **The inner item** has the type's name and the author's derives, and takes the abstract types as
+  parameters. It stands in an **inner module**, which has the module's name with `_types`.
+- **The alias** has the type's name too, stands in the author's module, and takes the context.
+  `Amount<App>` is the amount of `App`.
+
+A type alias becomes an alias over the context alone. Types may name each other and themselves, as
+a recursive enum does. A type that mentions neither an abstract type nor `Self` stays as it is,
+except in a module with [`#[generics]`](../attributes/generics.md), where every type takes
+parameters.
+
+### Expansion
+
+A module with one type of each kind shows the items:
+
+```rust
+#[cgp_module]
+#[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity)]
+pub mod money {
+    use super::{HasCurrencyType, HasQuantityType};
+
+    pub struct Amount {
+        pub currency: Currency,
+        pub quantity: Quantity,
+    }
+
+    pub struct Marker;
+
+    pub type Limit = (Currency, Quantity);
+}
+```
+
+The macro writes the following, without the doc comments that it adds to the trait and its items:
+
+```rust
+mod money {
+    use super::{HasCurrencyType, HasQuantityType};
+
+    #[doc(hidden)]
+    pub mod money_types {
+        #[allow(unused_imports)]
+        use super::*;
+
+        pub struct Amount<Currency, Quantity> {
+            pub currency: Currency,
+            pub quantity: Quantity,
+        }
+    }
+
+    pub type Amount<Context> = money_types::Amount<
+        <Context as HasCurrencyType>::Currency,
+        <Context as HasQuantityType>::Quantity,
+    >;
+
+    pub struct Marker;
+
+    pub type Limit<Context> = (
+        <Context as HasCurrencyType>::Currency,
+        <Context as HasQuantityType>::Quantity,
+    );
+
+    pub trait Money: HasCurrencyType + HasQuantityType {
+        type Amount;
+        type Marker;
+        type Limit;
+    }
+
+    impl<__Context__> Money for __Context__
+    where
+        Self: HasCurrencyType,
+        Self: HasQuantityType,
+    {
+        type Amount = Amount<Self>;
+        type Marker = Marker;
+        type Limit = Limit<Self>;
+    }
+}
+
+pub use money::*;
+```
+
+A function adds its method to the trait and its body to the impl, as
+[`#[cgp_fn]`](cgp_fn.md#expansion) writes them. In a signature, `Amount` becomes `Self::Amount`,
+and in an expression or a pattern `money_types::Amount`. Private functions go into a second trait,
+`__MoneyPrivate`. A private field or type becomes `pub(super)` in the inner module, so its reach
+stays the same.
+
+The derives stand on the inner item, so they ask the abstract types for their bounds, and not the
+context. `#[derive(Debug)]` works for each context whose currency and quantity have `Debug`, and
+prints the name `Amount`.
+
+### What the author adds to a type
+
+The macro adds no field and no bound to a type. The author writes these where a type needs them:
+
+- **A field for what a type does not use.** This concerns `Self` and the parameters of
+  `#[generics]`, which
+  [every type of such a module takes](../attributes/generics.md#types-of-the-module).
+- **An outlives bound for a borrowed abstract type,** as `&'a Currency`, which
   [`#[generics]`](../attributes/generics.md#outlives-bounds) describes.
-- **Derives with `Self`:** an inner item that takes `__Context__` bounds it in its derives, so
-  `#[derive(Clone)]` on a type with `PhantomData<Self>` requires the context to be `Clone`; a type
-  that captures the context only through abstract types keeps it out of the inner item.
-- **Plain types:** in a module without `#[generics]`, a struct, enum, or alias that mentions no
-  abstract type and no `Self`, such as `pub struct Marker;`, stays as written in the author's
-  module, without an alias.
-- **Visibility:** the alias takes the item's visibility, and each part of the inner item is seen
-  from where it would be in the author's module: a private type or field is `pub(super)` there, and
-  a `pub(super)` field `pub(in super::super)`. The inner module is `#[doc(hidden)]`, and a private
-  alias carries `#[allow(dead_code)]`. A doc comment and `#[cfg]` reach every item generated from
-  the type.
+- **`where Self: Sized`** on a function whose signature names a private type that has `Self` in
+  it. Without the bound, the function fails with an `E0277`, "the size for values of type `Self`
+  cannot be known". A body that builds or reads the type needs no bound.
+- **A derived trait on the context itself,** when the type holds a `PhantomData<Self>`. A derive
+  asks every parameter for the trait, and the context is one there, so `#[derive(Clone)]` clones
+  the type only for a context that has `Clone`.
 
-Inside the module, a module type is named by where it appears: a `pub` type as `Self::Amount` in a
-signature, a `where` clause, an implicit argument's type, and every type position of a body; a
-private type as its alias over `Self`, with the module's lifetimes before `Self` and every other
-module generic after it, as `Mismatch<Self>`, `Mismatch<Self, T>`, or `Mismatch<'a, Self, T, N>`; a
-struct or enum in an expression or a pattern as its inner item, `transfers_types::Amount { .. }`,
-whose parameters the compiler infers when the author writes none, as [Known
-limitations](#known-limitations) describes; and a module type in the impls' predicates as its alias
-over `Self`, since `Self::Amount` there makes the impl depend on itself (`E0275`).
+### The name of a type in the module
 
-### Types in the trait
+A bare name is enough in signatures, bodies, patterns, and other types of the module. In the
+places of the table, the macro does not see the name, and the compiler reads it as the alias
+without its context. The errors are an `E0284`, "cannot infer type for type parameter `Context`",
+an `E0423`, or an `E0432`:
 
-Each `pub` module type becomes an associated type of the trait, set on the impl to its alias over
-`Self`, or to the type itself for a plain type. Code outside imports it with
-[`#[use_type]`](../attributes/use_type.md):
+| Place | Fails | Write |
+| --- | --- | --- |
+| a macro's call, as `matches!`, `vec!`, or `raise_error!` | `Outcome::Held(_)` | `Outcome::<Self>::Held(_)`, or `transfers_types::Outcome::Held(_)` |
+| a tuple struct in a macro's call | `Fee(c)` | `transfers_types::Fee(c)` |
+| a type in a macro's call | `Vec::<Amount>::new()` | `Vec::<Amount<Self>>::new()` |
+| a `use` of an enum's variants | `use Outcome::*;` | `use transfers_types::Outcome::*;` |
+| an alias in an expression | `Items::new()`, for `type Items = Vec<Currency>` | `Items::<Self>::new()` |
 
-- **A plain import,** `#[use_type(Transfers.Amount)]`, keeps the type opaque: the consumer calls the
-  module's functions, and clones the type only through the trait's
-  [`#[bounds]`](../attributes/bounds.md) or a bound of its own.
-- **An open import,** `#[use_type(Transfers.{open Amount})]`, pins the type to its alias, so the
-  consumer builds the struct with a literal and reads its fields, as [open
-  imports](../attributes/use_type_open.md) describes.
-- **A context's field** of a module type is declared through the alias, as
-  `pub balance: Amount<App>`. When an abstract type of the module has `Send` as a supertrait of its
-  trait, the field needs [another
-  form](../../concepts/abstract-types.md#abstract-types-in-a-contexts-fields).
+In a module with `#[generics]`, the parameters follow the context, as
+`Outcome::<Self, T>::Held(_)`.
 
-A module type with its own type parameters becomes a generic associated type, `type Tagged<V>;`,
-which an open import names with its own arguments, as `Tags<u8>.{open Tagged<V>}`, and a consumer
-otherwise names by hand, as `<Self as Tags<u8>>::Tagged<V>`, since a plain import takes only a bare
-name. An open import of a generic module's type takes the trait's arguments, as
-`Tags<u8>.{open Tag}` or `Tags<'a, u8, 3>.{open Tag}`, by [the order of the alias's
-arguments](../attributes/use_type_open.md#the-arguments-of-the-alias).
+### The type outside the module
 
-### Builder steps
+Code that is generic over the context imports the type with `#[use_type]`, and code that knows the
+context names the alias:
 
-[`#[builder(...)]`](../attributes/builder.md) on a `pub` function of the module also generates a
-builder step, whose trait calls the function through the module trait:
+- **A plain import,** as `#[use_type(Transfers.Amount)]`, leaves the type opaque. The definition
+  passes it to the module's functions, and can use the [`#[bounds]`](../attributes/bounds.md) that
+  the type declares. Reading a field fails with an `E0609` on
+  `<__Context__ as Transfers>::Amount`.
+- **An [open import](../attributes/use_type_open.md),** as `#[use_type(Transfers.{open Amount})]`,
+  also lets the definition build the struct and read its fields.
+- **A field of a context** has the alias as its type, as `pub balance: Amount<App>`. When an
+  abstract type of the module has `Send` as a supertrait of its trait, the field needs
+  [another form](../../concepts/abstract-types.md#abstract-types-in-a-contexts-fields).
+- **An impl by hand** stands beside the module, since the module holds no impl blocks. It names
+  the inner item with its parameters:
+
+```rust
+impl<C: Display, Q: Display> Display for transfers_types::Amount<C, Q> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", self.quantity, self.currency)
+    }
+}
+```
+
+A type with parameters of its own, as `pub struct Tagged<V>`, becomes a generic associated type.
+An open import gives it arguments, as `Tags.{open Tagged<u8>}`. A plain import takes only a bare
+name. Without an open import, a definition writes `<Self as Tags>::Tagged<u8>`, and has the trait
+in `#[extend(Tags)]` when the type stands in its signature.
+
+### The order of the parameters
+
+An impl by hand and a reader of an error need the order in which the parameters stand. Each item
+takes only the groups that it has:
+
+| Item | Order | Example |
+| --- | --- | --- |
+| the inner item | the lifetimes of `#[generics]`, the type's own lifetimes, the context, the abstract types, the types and consts of `#[generics]`, the type's own types and consts | `tags_types::Tag<'a, Currency, T, N>` |
+| the alias | the lifetimes in the same order, the context, the types and consts of `#[generics]`, the type's own types and consts | `Tag<'a, App, T, N>` |
+
+The abstract types stand in the order of the `#[use_type]` imports. The inner item takes the
+context only when the type mentions `Self`, itself or through another type of the module. The
+alias always takes it.
+
+## Builder steps
+
+[`#[builder]`](../attributes/builder.md) on a `pub` function also makes the function a builder
+step. The step's trait stands beside the module's trait and reaches the parent with it:
 
 ```rust
 #[cgp_module]
@@ -227,317 +340,138 @@ pub mod cache_setup {
 }
 ```
 
-The macro takes the attribute off the function, and emits the step's trait and impl inside the
-module, after the module's traits, so they leave through its re-export. The step's impl requires the
-module trait, `__Context__: CacheSetup`, and calls `<__Context__ as CacheSetup>::open_cache`. The
-step takes the module's `#[use_type]` imports, its `#[generics]` without their defaults, the
-attributes the module copies onto its traits, such as `#[async_trait]`, and the function's own
-`#[cfg]`. A function without a receiver makes an initializer, as outside a module.
+The step calls `open_cache` through the module's trait on the partial record, so two limits follow
+from the one `where` clause:
 
-A module type in the step's signature names the module trait, since the step's trait lacks the
-module's associated types. A value of `Report` is inserted as `<Self as Reports>::Report`. An
-argument of a module type reads `<Self as Reports>::Report` too, and the step's trait then takes the
-module trait as a supertrait. So does a record step whose record is a module type, since its marker
-names the record, as `IsRecordBuilderStep<<Self as Reports>::Report>`. Two limits follow from the
-module's one blanket impl:
+- **A step needs the fields of every function in its module.** When the second function reads the
+  field that the first one's step builds, the first step cannot run. Put such steps into modules
+  of their own, or into `#[cgp_fn]`s.
+- **A step on `&self` cannot insert a type that mentions `Self`.** The type would hold the partial
+  record in place of the finished context, and the call fails with an `E0599`. An initializer,
+  whose function takes no `self`, runs on the finished context and can insert it. A type over
+  abstract types and parameters of `#[generics]` always works, as `pub report: Report<Ledger>`,
+  since the partial record has the abstract types of its target.
 
-- **Shared requirements:** a context gets the module trait only when it meets the requirements of
-  every function in the module. A step therefore runs only on a partial record that holds every
-  field that a function of the module reads. A module whose second function reads the field its
-  first function's step builds cannot run that step on a record without the field. Steps that read
-  each other's fields go in separate modules or in `#[cgp_fn]`s.
-- **Module types:** a partial record shares the target's abstract types. A module type over them is
-  therefore one type over the partial record and over the target, and a step can insert it into
-  the target's field, as `pub report: Report<Ledger>`. A type that takes the context itself, such as
-  every type of a generic module or a type that mentions `Self`, differs between the two, and
-  `BuildField`'s `Value` bound fails for it.
+## Rejected modules
 
-`#[builder]` on the module itself, or on a private function, is rejected, since a builder trait is
-public; so are `#[use_builder]` and `#[finalize]`, on the module and on its functions.
+The macro refuses these with a message on the item:
 
-### Rejections
+- **A visibility such as `pub(crate)`** on a function or a type. Only `pub` and none have a
+  meaning here.
+- **A lifetime parameter on a `pub` type.** Make the type private, or give the lifetime to the
+  module with `#[generics]`.
+- **Every other kind of item,** such as a constant, a trait, or an impl block.
+- **An implicit argument whose type, getter, or [source](../attributes/implicit.md#sources) names
+  a parameter of its function,** since the shared `where` clause does not see it. Declare the
+  parameter in `#[generics]`.
+- **`#[builder]` on the module or on a private function,** and `#[use_builder]` and `#[finalize]`
+  anywhere in it. A builder trait is public, and the other two belong to
+  [`#[cgp_builder]`](cgp_builder.md).
+- **One field that two functions read as two types,** as `&String` and `&std::string::String`. The
+  types are compared as they are written.
 
-The module rejects at expansion, each with a spanned message:
+It also refuses a name that would have two meanings, and the message says which of the two to
+rename:
 
-- a module without an inline body, and every item kind other than the accepted ones;
-- a restricted visibility, such as `pub(crate)`, on a function or a module type;
-- a companion attribute on an item, `#[bounds]` on a function, and `#[bounds]` on a private type;
-- a `pub` module type with a lifetime parameter of its own;
-- two implicit arguments that read one field of one type as different types;
-- an implicit argument whose type or getter names its function's generic parameter, and a
-  [source](../attributes/implicit.md#sources) whose type names such a parameter or a lifetime of the
-  function. A const parameter in an array's length, as `[u8; N]`, and a lifetime in the argument's
-  own type reach the compiler instead, which reports `E0425` and `E0261` at the argument;
-- each name that would mean two things: two module types or two functions of one name, even under
-  exclusive `#[cfg]`s; a module type named `Context`, like the trait, like an imported alias, like a
-  `#[generics]` parameter, or like the own name of an imported associated type; a module type's type
-  parameter named `Context` or like an alias, a `#[generics]` parameter, or a module type; a module
-  type's own lifetime or const parameter named like a `#[generics]` one; a `#[generics]` parameter
-  named `Context`, which the aliases declare beside it, or like an imported alias, which the
-  module's items would read as the import; a module type, a `#[generics]` parameter, or an imported
-  alias named `__Context__`, the inner items' context parameter; and a method generic named like a
-  module type.
-
-## Syntax Grammar
-
-The attribute argument of `#[cgp_module]` is a single optional trait name:
-
-```ebnf
-CgpModuleArgs -> TraitName?
-
-TraitName     -> IDENTIFIER
-```
-
-The item is an inline `mod`. The companion attributes, `#[generics]`, and `#[bounds]` have their own
-grammars, documented on their own pages.
-
-## Expansion
-
-`#[cgp_module]` emits two items: the module, private and under its own name, and a glob re-export
-with the module's visibility. A module of types expands as the `cgp_modules` target's snapshot pins
-it:
-
-```rust
-#[cgp_module]
-#[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity)]
-pub mod money {
-    use super::{HasCurrencyType, HasQuantityType};
-
-    /// An amount of money.
-    pub struct Amount {
-        pub currency: Currency,
-        pub quantity: Quantity,
-    }
-
-    /// A marker without abstract types.
-    pub struct Marker;
-
-    /// A limit.
-    pub type Limit = (Currency, Quantity);
-}
-```
-
-```rust
-mod money {
-    use super::{HasCurrencyType, HasQuantityType};
-
-    #[doc(hidden)]
-    pub mod money_types {
-        #[allow(unused_imports)]
-        use super::*;
-
-        /// An amount of money.
-        pub struct Amount<Currency, Quantity> {
-            pub currency: Currency,
-            pub quantity: Quantity,
-        }
-    }
-
-    /// An amount of money.
-    pub type Amount<Context> = money_types::Amount<
-        <Context as HasCurrencyType>::Currency,
-        <Context as HasQuantityType>::Quantity,
-    >;
-
-    /// A marker without abstract types.
-    pub struct Marker;
-
-    /// A limit.
-    pub type Limit<Context> = (
-        <Context as HasCurrencyType>::Currency,
-        <Context as HasQuantityType>::Quantity,
-    );
-
-    /// The trait for the `money` module.
-    pub trait Money: HasCurrencyType + HasQuantityType {
-        /// An amount of money.
-        type Amount;
-        /// A marker without abstract types.
-        type Marker;
-        /// A limit.
-        type Limit;
-    }
-
-    impl<__Context__> Money for __Context__
-    where
-        Self: HasCurrencyType,
-        Self: HasQuantityType,
-    {
-        /// An amount of money.
-        type Amount = Amount<Self>;
-        /// A marker without abstract types.
-        type Marker = Marker;
-        /// A limit.
-        type Limit = Limit<Self>;
-    }
-}
-
-pub use money::*;
-```
-
-Functions add methods to the trait and their bodies to the impl, each lowered as `#[cgp_fn]` lowers
-its function, with the module types rewritten as [Module types](#module-types) describes. Private
-functions go into a private trait, `__MoneyPrivate`, whose supertrait is the module trait and whose
-impl repeats the module's `where` clause without `Self: Money`, which would make the module types
-opaque there. The impls' `where` clause follows `#[cgp_fn]`'s order and ends with the `#[bounds]`
-predicates. A re-export that is not `pub` carries `#[allow(unused_imports)]`, since rustc warns when
-the parent uses none of the module's names.
-
-## Examples
-
-A context that fixes the abstract types and holds the field the module reads gets every method:
-
-```rust
-#[derive(HasField)]
-pub struct App {
-    pub max_quantity: u64,
-}
-
-delegate_components! {
-    App {
-        namespace DefaultNamespace;
-
-        @cgp.core.error: UseAnyhowError,
-        CurrencyTypeProviderComponent: UseType<String>,
-        QuantityTypeProviderComponent: UseType<u64>,
-    }
-}
-
-let app = App { max_quantity: 10 };
-let amount = App::new_amount("EUR".into(), 5);
-app.check_limit(&amount)?;
-```
-
-A consumer outside the module opens the type and builds it with a literal:
-
-```rust
-#[cgp_fn]
-#[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity, Transfers.{open Amount})]
-pub fn amount_of(&self, currency: Currency, quantity: Quantity) -> Amount {
-    Amount { currency, quantity }
-}
-```
-
-An impl block cannot stand in the module. An impl by hand goes beside it, on the inner item with its
-parameters:
-
-```rust
-impl<C: Display, Q: Display> Display for transfers_types::Amount<C, Q> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}", self.quantity, self.currency)
-    }
-}
-```
-
-The [payment import](../../../examples/payment-import.md) is a program with a module of this kind,
-which also raises errors and logs.
-
-## Related constructs
-
-`#[cgp_module]` extends [`#[cgp_fn]`](cgp_fn.md) from one function to a module, and relates to these
-constructs:
-
-- [`#[cgp_fn]`](cgp_fn.md) lowers each of the module's functions and shares its companion attributes
-  and its blanket-trait builder.
-- [`#[use_type]`](../attributes/use_type.md) imports the abstract types the module types hold, and
-  imports the module's types into consumers, plain or
-  [open](../attributes/use_type_open.md).
-- [`#[generics]`](../attributes/generics.md) gives the module's traits parameters, and
-  [`#[bounds]`](../attributes/bounds.md) declares what every consumer may use of a module type.
-- [`#[blanket_trait]`](blanket_trait.md) emits the same kind of blanket impl from a trait with
-  default methods.
-- [`#[cgp_component]`](cgp_component.md) is the form for a trait with several implementations.
-- [`#[builder]`](../attributes/builder.md) makes a `pub` function also a builder step, and
-  [`#[cgp_builder]`](cgp_builder.md) chains such steps.
+- two types or two functions of one name, also under two `#[cfg]`s that exclude each other
+- a type with the name of the trait, of an imported type, or of a parameter of `#[generics]`
+- a parameter of a type with one of these names or that of another type, and a parameter of a
+  function with the name of a type
+- `Context` as a type, a parameter of a type, or a parameter of `#[generics]`, and `__Context__`
+  as a type, an import, or a parameter of `#[generics]`
 
 ## Known issues
 
-These cases are left to the compiler or unsupported, and each is worth recognizing:
-
-- **A field read under a plain import** fails with `E0609` on `<Self as Transfers>::Amount`, without
-  pointing at the open import, which is the form that reads fields.
-- **A context field typed by the trait's projection,** `<App as Transfers>::Amount`, overflows
-  (`E0275`), since working out its type needs `App: Transfers`, whose impl needs the wiring of
-  `App`, and each entry of the wiring needs `App` to be sized, and so the type of the field; declare
-  it through the alias, `Amount<App>`.
-- **A body that lacks the import of an attribute's trait** fails with "cannot find trait" on the
-  attribute, though the attribute sits outside the `mod`.
-- **`#[cfg]` on an item that adds a predicate,** a module type with `#[bounds]` or a function with
-  implicit arguments or `#[handle_error]` or `#[handle_log]` calls, is unsupported: the predicate
-  stays on the shared `where` clause, since attributes on `where` predicates are unstable.
-- **The rewrite sees only bare names,** so a module type written as `self::Amount` or inside a macro
-  invocation such as `vec![…]` is not rewritten, and a nested `fn` or `struct` in a body cannot name
-  a module type, since it cannot name `Self` (`E0401`).
-- **A supertrait from `#[extend]` that declares a module type's name** makes `Self::Amount`
-  ambiguous (`E0221`); rename the module type.
-- **Two modules in one parent that declare the same name** compile, and the clash appears only where
-  the parent names it (`E0659`).
-- **`#[bounds]` restricts the whole module:** a context that fails one module type's bound loses
-  every function, and the error names the context's type that fails the bound.
-- **A module type in a `#[use_provider]` bound** stays as written: the macro does not rewrite it to
-  the type's alias over `Self`, as it does in the other impl predicates. A generic module type's
-  `#[bounds]` declare the associated type's bounds without an impl predicate, so its own parameters
-  carry the bounds its derives need.
-- **An unused parameter** fails with `E0392` on the inner item or `E0091` on the alias, naming a
-  parameter the user did not write on the type, rather than with a message that names the missing
-  `PhantomData`; see [Module types](#module-types).
-- **A private module type that names `Self`,** directly or through another module type, needs
-  `where Self: Sized` on each function whose signature names it, since the trait's methods do not
-  assume `Self: Sized` and the inner item takes the context as a sized parameter (`E0277`, "the
-  size for values of type `Self` cannot be known at compilation time"). A body that only builds or
-  reads the type needs no bound, since it runs in the impl, where the context is sized. The
-  catalog's [module type parameter mismatch](../../errors/lowering/module-type-parameters.md) shows
-  the error.
-- **Diagnostics name the inner items,** as `transfers_types::Amount<String, u64>`, where the
-  author wrote `Amount<App>`.
+- **A type of the module is unknown to some attributes.** Severity: medium. Confidence: confirmed.
+  `#[handle_error(TransferError)]`, a pin as `HasErrorType.{Error = TransferError}`, an argument
+  as `HasOut<Amount>.Out`, `#[use_provider(Inner: Calc<Amount>)]`, `#[impl_generics]`,
+  `#[generics]`, and `#[bounds(PartialEq<Other>)]` fail with an `E0107`, "missing generics for
+  type alias". Write the context there, as `TransferError<Self>`. `#[uses]`, `#[extend]`, and
+  `#[extend_where]` take the bare name. A bound on a type's own parameter, as
+  `struct Tagged<V: Into<Amount>>`, fails with both forms, so state it on the functions.
+  `trait_attributes` and `impl_attributes` in the macro's `item.rs` rewrite three attributes
+  alone.
+- **An unsized abstract type or parameter cannot stand in a type of the module.** Severity:
+  medium. Confidence: confirmed. `pub struct Page { pub text: Box<Text> }` fails with an `E0277`
+  for `type Text: ?Sized`, and so does `Box<T>` under `#[generics(T: ?Sized)]`, since the inner
+  item drops the `?Sized`. For an abstract type, give the struct a parameter, as
+  `pub struct Page<B: ?Sized> { pub text: Box<B> }`, and write `Page<Text>` in the functions.
+- **`#[extend_where]` on a module with a builder step fails.** Severity: medium. Confidence:
+  confirmed. The step's trait lacks the predicate, so the compiler reports it as unmet, with an
+  `E0277` on the predicate itself.
+- **`#[deprecated]` on a function fails,** and `#[must_use]` gives a warning. Severity: low.
+  Confidence: confirmed. The macro copies both to the method in the impl, where Rust does not
+  allow them.
+- **rustdoc shows neither the comment of the module nor the fields of its types.** Severity:
+  medium. Confidence: confirmed. The module is private, and the inner module hidden. The comments
+  of the types and functions are shown. Describe the module and its fields in the comment of a
+  type.
+- **An error on a parameter of a type does not name the cause.** Severity: low. Confidence:
+  confirmed. `#[bounds(Clone)]` on `pub struct Tagged<V>` fails with an `E0277` for `V: Clone` on
+  the whole macro, until the parameter has the bound itself. A default on a parameter of a `pub`
+  type, as `Tagged<V = u8>`, fails with "defaults for generic parameters are not allowed here".
 
 ## Known limitations
 
-The first two follow from the inner module, which stands one level deeper than the author's:
+These follow from the way the macro reads names. It takes the bare name of a type and rewrites it,
+and looks neither into other macros nor behind a path, so that its expansion stays easy to
+predict:
 
-- **A relative path in a type that captures.** A field `pub rate: super::Rate` looks in the author's
-  module, and fails with `E0425` unless that module has an item of the name too. An attribute of the
-  type, such as `#[derive(super::MyDerive)]`, fails with `E0433`, and a link to `super::Rate` in its
-  doc comment does not resolve. The macro does not rewrite paths, which keeps its expansion easy to
-  predict. Write `use super::Rate;` in the module, and then `Rate`, or start the path at
-  `crate::`. A path in an attribute of the module, such as `#[uses(super::CanCheck)]`, is not
-  affected.
+- **A name in a macro's call, in a `use`, or of an alias in an expression** is not rewritten.
+  [The name of a type in the module](#the-name-of-a-type-in-the-module) has the form to write for
+  each.
+- **A path to a type of the module,** as `self::Amount` or `super::transfers::Amount`, fails with
+  an `E0107`. Write the bare name.
+- **An abstract type in a type of the module is written bare.** `Self::Currency` fails there with
+  an `E0223`, and `<Self as HasCurrencyType>::Currency` with an `E0277`, since the inner item has
+  a parameter in the place of the import. A macro in a type, as `Struct! { a: Currency }`, does
+  not see the import (`E0425`).
+- **An item inside a function cannot name a type of the module that takes parameters.** A nested
+  `fn` or `struct` cannot use the `Self` of the function around it. The name fails with an `E0107`
+  in a signature, and with an `E0423` as a constructor. Write a private function of the module.
+- **A turbofish on a type with parameters.** For a `pub struct Tagged<V>` with a `Currency` field,
+  `Tagged::<u8> { .. }` in the module fails with an `E0107`, "struct takes 2 generic arguments but
+  1 generic argument was supplied". The path names the inner item, whose parameter for the
+  currency stands before `V`. Leave the turbofish out, and annotate a type where nothing else
+  fixes it, as `let tagged: Tagged<u8> = Tagged { .. };`.
+- **The arguments of an alias in another type are not counted.** The alias's body takes the place
+  of its name there. A surplus argument is dropped without an error, as in `One<u8, u16>` for
+  `type One<X> = (Currency, X);`. A missing one fails with an `E0425` on the parameter, and so
+  does a default that names an earlier parameter. Write every argument.
+
+The inner module stands one level deeper than the author's, which has these effects:
+
+- **A relative path in a type.** A field `pub rate: super::Rate` looks in the author's module, and
+  fails with an `E0425` unless that module imports the name too. An attribute such as
+  `#[derive(super::MyDerive)]` fails with an `E0433`, and a link to `super::Rate` in a doc comment
+  does not resolve. Write `use super::Rate;` in the module and then `Rate`, or start the path at
+  `crate::`.
 - **A derive that replaces one of Rust's own.** After `use derive_more::Debug;` in the module,
-  `#[derive(Debug)]` on a type that captures is ambiguous (`E0659`). The inner module gets the name
-  from `use super::*`, and Rust does not let a macro from such an import hide one of its prelude.
-  Write `#[derive(derive_more::Debug)]`. A derive with a name of its own, such as `Serialize`,
-  works.
-- **A CGP module named like an inner module.** `mod transfers` with a type that captures exports
-  `transfers_types`, and a CGP module `transfers_types` beside it then fails with `E0659`. Rename
-  one of them. A module by hand of that name compiles, and the parent's own name wins there, so an
-  impl on a type of the first writes `transfers::transfers_types::Amount`.
-- **A turbofish on a type that captures.** For a `pub struct Tagged<V>` with a `Currency` field,
-  `Tagged::<u8> { .. }` in a function of the module fails with `E0107`,
-  "struct takes 2 generic arguments but 1 generic argument was supplied". The path names the inner
-  item, whose parameters over the abstract types stand before `V`, and rustc's help to write
-  `Tagged::<u8, V>` does not apply. The macro does not fill these parameters in, since that would be
-  a special case with a short way around it. Leave the turbofish out. Where nothing else fixes the
-  argument, annotate the type, as `let tagged: Tagged<u8> = Tagged { .. };`.
-- **Arguments of an alias that captures, in the body of another module type.** The alias's body
-  takes the place of its name there, and the macro does not compare the arguments with the alias's
-  parameters, which keeps it simple. A surplus argument is therefore dropped without an error, as in
-  `One<u8, u16>` for `type One<X> = (Currency, X);`. A missing argument fails with `E0425` at the
-  alias, on the parameter. So does a default that names an earlier parameter, as in
-  `type Pair<X, Y = X> = (Currency, X, Y);`, where `Pair<u8>` would be correct Rust. Write every
-  argument, as `Pair<u8, u8>`.
+  `#[derive(Debug)]` is ambiguous (`E0659`), since the inner module gets the name from
+  `use super::*`. Write `#[derive(derive_more::Debug)]`.
+- **A CGP module named like an inner module.** `mod transfers` exports `transfers_types`, and a
+  CGP module of that name beside it fails with an `E0659`. Rename one of them. A module by hand of
+  that name takes precedence in the parent, so an impl there writes
+  `transfers::transfers_types::Amount`.
 
-## Source
+These follow from Rust's rules, or were left to the author of a module:
 
-- Entry point: `cgp_module` in
-  [crates/macros/cgp-macro-lib/src/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_module.rs),
-  which parses the optional trait name and the module, then runs `item.preprocess()?.to_items()?`.
-- Logic:
-  [crates/macros/cgp-macro-core/src/types/cgp_module/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_module/):
-  `item.rs` parses and lowers, `checks.rs` holds the rejections, `params.rs` infers the module
-  types' parameters, `types.rs` emits the inner items and the aliases, `rewrite.rs` rewrites the
-  module types by position, and `preprocessed.rs` emits the module and its re-export.
-- Trait and impls:
-  [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs),
-  the builder `#[cgp_fn]` shares.
-- Internal walkthrough (the pipeline and the AST stack):
-  [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md).
+- **`#[cfg]` does not reach the shared `where` clause.** When it switches off a function with
+  implicit arguments, a context still needs their fields. When it switches off a type with
+  `#[bounds]`, the predicate names a type that is gone, and the module fails with an `E0425`. Rust
+  has no stable attribute on a predicate. A `#[cfg]` on the only field that names an abstract type
+  leaves an unused parameter behind (`E0392`). Write two modules of one name, each under its
+  `#[cfg]`.
+- **A context cannot name the projection in its own field.**
+  `pub balance: <App as Transfers>::Amount` overflows with an `E0275`, since the impl of
+  `Transfers` for `App` needs the field's type first. Use the alias, `Amount<App>`.
+- **A supertrait with a type of the same name.** `#[extend(HasAmount)]`, where that trait has a
+  type `Amount` too, makes `Self::Amount` ambiguous (`E0221`), and the macro cannot see into the
+  trait. Rename the type of the module.
+- **Unused parameters are not filled in.** A type that leaves one out fails with an `E0392` or an
+  `E0091`. The macro leaves the `PhantomData` to the author, as Rust does for a plain struct.
+- **The compiler's errors name the inner items,** as `transfers_types::Amount<String, u64>` for
+  `Amount<App>`.
+
+[Module type parameter mismatch](../../errors/lowering/module-type-parameters.md) shows the errors
+that a wrong use of these parameters gives.

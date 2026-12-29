@@ -1,31 +1,32 @@
 # `#[generics(...)]`
 
-`#[generics(...)]` gives the traits a [`#[cgp_module]`](../macros/cgp_module.md) generates lifetime,
-type, and const parameters of their own, which the module's functions and types may name.
+`#[generics(...)]` gives the trait of a [`#[cgp_module]`](../macros/cgp_module.md) lifetime, type,
+and const parameters, which every function and type of the module may name.
 
 ## Purpose
 
-A module's traits take no parameters by default: a function's own generics stay on its method, as on
-any trait method. `#[generics(...)]` adds parameters that the whole module shares, such as the tag
-of a module that every context instantiates per tag. Both traits and both impls take them, and every
-module type of the module takes the context and every parameter, so each type's alias takes the
-same arguments as the trait, with the lifetimes before the context and the rest after it.
+A parameter of one function belongs to its method, and another function of the module cannot name
+it. `#[generics]` declares a parameter for the whole module. A context then implements the trait
+once for each argument, as `Pairs<u8>` and `Pairs<String>`. Use it when a type of the module and
+the functions around it share a type that is not an abstract type of the context, or when a type
+borrows.
 
 ## Syntax
 
-The attribute is written beside `#[cgp_module]` and takes a comma-separated list of lifetime, type,
-and const parameters, each with its optional inline bounds, and a type or a const with an optional
-default:
+The attribute stands on the module, and takes the parameters with their bounds and defaults:
 
 ```rust
+#[cgp_type]
+pub trait HasCurrencyType {
+    type Currency;
+}
+
 #[cgp_module]
 #[use_type(HasCurrencyType.Currency)]
-#[generics(T: Clone + Debug + PartialEq = u8)]
+#[generics(T: PartialEq = u8)]
 pub mod pairs {
     use super::HasCurrencyType;
-    use core::fmt::Debug;
 
-    #[derive(Clone, Debug, PartialEq)]
     pub struct Pair {
         pub currency: Currency,
         pub tag: T,
@@ -34,11 +35,62 @@ pub mod pairs {
     pub fn pair(currency: Currency, tag: T) -> Pair {
         Pair { currency, tag }
     }
+
+    pub fn same_tag(first: &Pair, second: &Pair) -> bool {
+        first.tag == second.tag
+    }
 }
 ```
 
-A module over a lifetime and a const declares them the same way, here with the bound a borrowed
-abstract type needs, which [Outlives bounds](#outlives-bounds) explains:
+- **The functions and types name the parameter bare,** as `T`, and a type of the module keeps its
+  bare name too, as `Pair`.
+- **A caller names the trait with its arguments,** as
+  `<App as Pairs<u8>>::pair("EUR".to_owned(), 7)`, where the compiler cannot infer them. The type
+  is `Pair<App, u8>` there.
+- **An import gives the arguments to the trait,** as `Pairs<u8>.Pair` or,
+  [open](use_type_open.md#the-arguments-of-the-alias), `Pairs<u8>.{open Pair}`.
+- **Several attributes** add their parameters in order. A `where` clause is refused, so write each
+  bound at its parameter.
+- **A name that has another meaning in the module** is refused, as
+  [the module's reference](../macros/cgp_module.md#rejected-modules) lists.
+
+## Syntax Grammar
+
+The grammar covers the argument of the attribute:
+
+```ebnf
+GenericsArgs -> ( GenericParam ( `,` GenericParam )* `,`? )?
+```
+
+`GenericParam` is a
+[generic parameter of Rust](https://doc.rust-lang.org/reference/items/generics.html): a lifetime,
+a type, or a const, with its bounds and its default.
+
+## Types of the module
+
+Every type of the module takes the context and every parameter, whether it uses them or not. The
+[order](../macros/cgp_module.md#the-order-of-the-parameters) puts lifetimes first, as
+`Tag<'a, App, u8, 3>`. The author holds what a type does not use in a `PhantomData`, since the
+macro adds no field:
+
+| Not used | Write | Without it |
+| --- | --- | --- |
+| a type parameter `T` | `PhantomData<T>` | `E0392` on `T`, "type parameter `T` is never used" |
+| the context, in a type that names neither `Self` nor an abstract type of it | `PhantomData<Self>` | `E0091` on the type's name, "type parameter `Context` is never used" |
+| a lifetime `'a` | `PhantomData<&'a ()>` | `E0392`, "lifetime parameter `'a` is never used" |
+| a const | nothing | – |
+
+A marker then reads `pub struct Marker(pub PhantomData<(Self, T)>);`. A type alias has no fields,
+so its body has to name the context and every type parameter. Put a type that should not take the
+parameters into a module without them.
+
+The alias of a type keeps the defaults, as `Pair<Context, T = u8>`. When the type has parameters
+of its own, it has none, since Rust wants a parameter with a default last.
+
+### Outlives bounds
+
+A type that borrows an abstract type needs to know that the type lives long enough. The module
+states the bound, here with `#[uses]`:
 
 ```rust
 #[cgp_module]
@@ -62,104 +114,23 @@ pub mod tags {
 }
 ```
 
-Several `#[generics]` attributes on one module add their parameters in order.
+- **`#[uses(HasCurrencyType<Currency: 'a>)]`** puts the bound on the impls.
+- **`#[extend_where(Currency: 'a)]`** puts it on the trait too, so every user of the trait has to
+  state it.
 
-## Syntax Grammar
-
-The grammar covers the tokens inside `#[generics(...)]`:
-
-```ebnf
-GenericsArgs -> GenericParam ( `,` GenericParam )* `,`?
-```
-
-`GenericParam` is Rust's generic parameter: a lifetime with its bounds, as `'b: 'a`; a type
-parameter with its bounds and default, as `T: 'a + Clone = u8`; or a const parameter with its type
-and default, as `const N: usize = 3`.
+Without the bound, the module fails with an `E0309`, "the associated type
+`<__Context__ as HasCurrencyType>::Currency` may not live long enough". A definition that opens
+such a type [repeats the bound](use_type_open.md#lifetimes).
 
 ## Expansion
 
-The parameters go on both traits, with their bounds and defaults, and on both impls, with their
-bounds and without their defaults, which an impl rejects; the lifetimes come first and the others
-after `__Context__`, as `impl<'a, __Context__, T, const N: usize> Tags<'a, T, N> for __Context__`.
-Every module type of the module takes every parameter: the module's lifetimes before its own, and
-the type and const parameters after its abstract types, a const keeping its type. So `Pair` becomes
-`Pair<Currency, T>` in the module's
-[inner module](../macros/cgp_module.md#module-types), and `Tag` above
-`Tag<'a, Currency, T, const N: usize>`. The alias puts the
-lifetimes before `Context` and the rest after it, as `Pair<Context, T = u8>` and
-`Tag<'a, Context, T, const N: usize = 3>`, keeping the defaults when the type has no type or const
-parameters of its own. Inside the module, a `pub` type is named `Self::Pair`, as in a module without
-generics, and a private type's form over `Self` names the module's lifetimes first and every other
-module generic after `Self`, as `Mismatch<Self, T>` or `Mismatch<'a, Self, T, N>`.
+The parameters go to the module's traits with their bounds and defaults, and to the impls without
+the defaults, as `impl<'a, __Context__, T, const N: usize> Tags<'a, T, N> for __Context__`.
 
-A type that does not use every parameter, or does not name the context, holds the rest in
-`PhantomData`, as `pub struct Wrapper { pub inner: T, pub context: PhantomData<Self> }`, where
-`Self` stands for the context; the macro adds no field, and a missing one fails with `E0392` or
-`E0091`, as [`#[cgp_module]`](../macros/cgp_module.md#module-types) describes. A type that does not
-borrow for a module lifetime holds it as `PhantomData<&'a ()>`, or fails on its inner item with
-`E0392`, "lifetime parameter `'a` is never used"; a const needs no field, since Rust accepts an
-unused const parameter. A type that should not take every parameter belongs in a module without
-them.
+## Known limitations
 
-### Outlives bounds
-
-A module type that borrows an abstract type for a module lifetime, as `pub currency: &'a Currency`,
-makes the impl's associated type need `<Self as HasCurrencyType>::Currency: 'a`, which the macro
-does not add. Without it, the impl fails with `E0309`, "the associated type
-`<__Context__ as HasCurrencyType>::Currency` may not live long enough". The module states the bound
-in one of two forms:
-
-- **`#[uses(HasCurrencyType<Currency: 'a>)]`,** an associated-type bound on `Self`, which goes on
-  the impls.
-- **`#[extend_where(Currency: 'a)]`,** which goes on the traits as well as the impls, so every user
-  of the trait must prove it.
-
-A consumer that opens such a type states the bound for itself, since a bound on the module's impl
-does not reach the consumer's own impl, as [open imports](use_type_open.md#lifetimes) shows.
-
-## Examples
-
-A context implements the trait once per tag, and a consumer names the instantiation it needs:
-
-```rust
-let pair = <App as Pairs<u8>>::pair("EUR".into(), 7);
-```
-
-## Related constructs
-
-`#[generics(...)]` is specific to [`#[cgp_module]`](../macros/cgp_module.md). A function's own
-generics stay on its method, and [`#[impl_generics]`](impl_generics.md) adds parameters to the impls
-alone. A module type is imported through the trait's instantiation, as `Pairs<u8>.Pair` with
-[`#[use_type]`](use_type.md), or opened, as `Pairs<u8>.{open Pair}`, whose pin passes the trait's
-lifetimes to the alias before the context and its type and const arguments after it, as
-`Tags<'a, u8, 3>.{open Tag}` pins `Tag<'a, Self, u8, 3>`.
-
-## Known issues
-
-These cases are unsupported or left to the compiler:
-
-- **A module type named like a parameter, or with a type parameter named like one,** is rejected.
-  So is a parameter named `Context`, which the module types' aliases declare beside it, and a
-  parameter named like an imported alias, the name an import is written as, which the module's items
-  would read as the import. A module type's own lifetime or const parameter named like a
-  `#[generics]` one is rejected too, since its inner item and its alias would declare it twice. A
-  lifetime `'a` leaves the name `a` free for a module type.
-- **A borrowed abstract type without the outlives bound** fails with `E0309` on the generated impl,
-  which the macro does not add; see [Outlives bounds](#outlives-bounds).
-- **An open import that omits a defaulted argument** of a type with type or const parameters of its
-  own, as `Tags.{open Tagged<V>}` beside `#[generics(T = u8)]`, fails with `E0107` on the pin, since
-  the pin passes only the trait arguments the import writes, and that type's alias keeps no default;
-  write the argument, as `Tags<u8>.{open Tagged<V>}`.
-
-## Source
-
-- Parsing: `ModuleAttributes` in
-  [crates/macros/cgp-macro-core/src/types/cgp_module/attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_module/attributes.rs),
-  and the name checks `reject_name_collisions` in `checks.rs`.
-- Placement: `ItemCgpModule::preprocess` in `item.rs` builds the traits' generics and the impls'
-  generics without defaults; `ModuleTypeNames::new` in `names.rs` keeps each parameter's kind and
-  gives every type the module's lifetimes; `capture_module_generics` in `params.rs` gives every
-  capturing type every type and const module generic, and `inner_item` and `context_alias` in
-  `types.rs` declare them, the aliases with their defaults.
-- Implementation document:
-  [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md).
+- **The macro does not add an outlives bound.** A bound for each type and lifetime would also bind
+  those that no type borrows.
+- **A default does not fill the argument of a type with parameters of its own.**
+  `Tags.{open Tagged<V>}` beside `#[generics(T = u8)]` fails with an `E0107`. Write
+  `Tags<u8>.{open Tagged<V>}`, as [open imports](use_type_open.md#known-limitations) explain.
