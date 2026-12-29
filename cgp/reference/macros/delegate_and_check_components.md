@@ -25,27 +25,12 @@ providers the derivation cannot infer from a delegation. A standalone block supp
 through `#[check_providers(...)]`, concrete parameters for generic keys, and checks over opened or
 namespaced wiring.
 
-For an [aggregate provider](../../concepts/aggregate-providers.md) the macro is not merely
-unnecessary but wrong. An aggregate provider, a `new SomeComponents { … }` table that other contexts
-delegate to as a bundle, is a provider and never a context. The derived
-`CanUseComponent<Component, Params>` assertion asks whether the target can use the component as a
-context, which is the wrong question, and it goes wrong in one of two ways depending on the bundled
-provider:
-
-- **The provider needs nothing from its context.** Its impl is generic over every context, so the
-  assertion holds and the check passes while proving nothing.
-- **The provider needs a field or an abstract type.** The assertion fails and blames the bundle:
-  `the trait bound 'GeometryComponents: CanUseComponent<AreaCalculatorComponent>' is not satisfied`,
-  with a note that `RectangleAreaCalculator` must implement
-  `IsProviderFor<AreaCalculatorComponent, GeometryComponents>` and a help line that the bundle lacks
-  the `HasField` impl the provider reads.
-
-Neither result says the target was never meant to be a context. Wire an aggregate provider with
-plain `delegate_components!`, and verify it through a real context that delegates to it, or directly
-with a [`check_components!`](check_components.md) `#[check_providers(...)]` block that asserts
-[`IsProviderFor`](../traits/is_provider_for.md) on it for a real context. Either way, every
-context's wiring is checked somehow; this macro is the beginner's way to guarantee that for simple
-contexts, and the two separate macros are the way that scales.
+Never use the macro on an [aggregate provider](../../concepts/aggregate-providers.md), a
+`new SomeComponents { … }` table that other contexts delegate to. The derived check asks whether the
+bundle can use each component as a context, which it never does. So the check either passes without
+proving anything, or blames the bundle for a field that the real context has. Wire the bundle with
+plain `delegate_components!`, and [check it through a real
+context](../../concepts/aggregate-providers.md#checking-an-aggregate-as-a-context).
 
 ## Syntax
 
@@ -327,22 +312,6 @@ The fused derivation can check only the context, so the skipped stack gets a sta
 `#[check_providers(...)]` block: a dependency missing from the inner `RectangleAreaCalculator` fails
 on both providers, and one missing only from the wrapper fails on the wrapper alone.
 
-## Related constructs
-
-These constructs are the ones `delegate_and_check_components!` combines or defers to:
-
-- [`delegate_components!`](delegate_components.md): the wiring half and its grammar; use it alone
-  for an [aggregate provider](../../concepts/aggregate-providers.md).
-- [`check_components!`](check_components.md): the checking half; use a standalone block when a check
-  needs `#[check_providers(...)]` or other control beyond `#[check_params]` and `#[skip_check]`.
-- [`DelegateComponent`](../traits/delegate_component.md),
-  [`IsProviderFor`](../traits/is_provider_for.md), and
-  [`CanUseComponent`](../traits/can_use_component.md): the traits the two halves implement and
-  assert.
-- [`#[cgp_component]`](cgp_component.md), [`#[cgp_impl]`](cgp_impl.md),
-  [`#[cgp_provider]`](cgp_provider.md), and [`#[cgp_fn]`](cgp_fn.md): define the components and
-  providers the table wires.
-
 ## Known limitations
 
 - **An entry that gets no check is accepted without a message.** This is so for a path, a `=>`, an
@@ -372,23 +341,3 @@ These constructs are the ones `delegate_and_check_components!` combines or defer
   dispatch, so the macro has no check for this case.
   [`delegate_components!`](delegate_components.md) rejects such an attribute. To choose entries by a
   condition, wire a context for each choice.
-
-## Source
-
-- Entry point: `delegate_and_check_components` in
-  [crates/macros/cgp-macro-lib/src/delegate_and_check_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/delegate_and_check_components.rs),
-  which parses the table, evaluates the delegation half via the shared `DelegateTable`, derives a
-  `CheckComponentsTable` from the keys, and emits both.
-- Logic:
-  [crates/macros/cgp-macro-core/src/types/delegate_and_check_components/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_and_check_components/):
-  the `__CanUse{Context}` default name and `#[check_trait]` handling in `item.rs`, the
-  `#[check_params]`/`#[skip_check]` parsing, merging, and mutual exclusion in `check_params.rs`, the
-  per-key conversion to check entries in `key_with_check_params.rs`, and the walk over delegation
-  entries in `to_keys_with_check_params.rs`.
-- Reused tables: the `DelegateTable` from
-  [delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/)
-  and the `CheckComponentsTable` from
-  [check_components/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/check_components/).
-- Internal walkthrough (the two reused pipelines, the key-to-check derivation, the corner-case
-  handling, and the index of expansion snapshots):
-  [implementation/entrypoints/delegate_and_check_components.md](../../implementation/entrypoints/delegate_and_check_components.md).

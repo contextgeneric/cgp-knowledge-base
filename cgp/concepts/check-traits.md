@@ -1,8 +1,8 @@
 # Check traits
 
-Check traits are compile-time-only assertions that a context's CGP wiring is complete, written to
-turn the vague errors that lazy wiring produces into readable ones that name the actual missing
-dependency.
+Check traits are compile-time assertions that a context's CGP wiring is complete. They report a
+missing dependency beside the wiring, and name it, where a method call on the same context can hide
+it.
 
 ## Why CGP wiring is lazy
 
@@ -22,55 +22,50 @@ first call to a consumer trait method fails, often far from the wiring that caus
 `name` field, a missing abstract type, an unsatisfied transitive bound three providers deep: none of
 these surface where the mistake was made.
 
-## Why the resulting errors are poor
+## What a method call hides
 
-When a lazily-wired context is finally used and a dependency is missing, the compiler reports the
-outermost unmet conclusion and hides the reasoning behind it. Asking the plain question "does this
-context implement the consumer trait?" makes Rust answer with the last link in the chain, typically
-that the provider does not implement the provider trait for this context, without explaining *why*
-the provider's bounds were not met. The root cause, often a single missing getter or type, is buried
-beneath a conclusion that points at the provider rather than at the gap. Worse, the relevant type
-names are expanded into their full type-level forms (the verbose `Symbol<…, Chars<…>>` spelling of a
-field name, for instance), so even the surface error is hard to read.
+**On stable Rust, a method call on a context with broken wiring does not say what is missing.** Take
+a `GreetHello` provider that reads a `name` field, and a `Person` that has none. The call
+`person.greet()` fails with an `E0599`. Its notes name `Person: CanGreet` and
+`Person: Greeter<Person>`, and stop there, so the field does not appear at all. rustc looks up a
+method here, and does not say which `where` bound of a blanket impl failed. The
+[hidden unsatisfied dependency](../errors/hidden/unsatisfied-dependency.md) class describes the
+output, and what the nightly that [`cargo-cgp`](../../cargo-cgp/reference/usage.md) pins adds to it.
 
-The fix is to force the compiler to evaluate the provider's bounds *and report them in detail*, at a
-location the author controls, the wiring site, rather than wherever the component happens to be used
-first.
+## What a check adds
 
-## How check traits force readable errors
-
-A check trait is a dummy trait whose supertrait is the requirement being asserted; implementing it
-for a context with an empty body compiles only if that requirement holds. The hand-written form is
-plain Rust:
+A check trait is a dummy trait whose supertrait is the requirement being asserted. The hand-written
+form is plain Rust:
 
 ```rust
 trait CanUsePerson: CanGreet {}
 impl CanUsePerson for Person {}
 ```
 
-The `impl` block has nothing to prove on its own, so it succeeds exactly when `Person: CanGreet`
-holds and fails to compile otherwise. Placed next to the wiring, it converts a latent gap into an
-immediate compile error at a known line. But asserting the consumer trait directly is not enough,
-because it reproduces the same vague error described above: it tells you the provider trait is not
-implemented without saying why. The remedy is to route the assertion through
-[`CanUseComponent`](../reference/traits/can_use_component.md) instead of the consumer trait.
+The empty impl compiles exactly when `Person: CanGreet` holds. Otherwise, the error stands at this
+line, which can be beside the wiring, and it names the missing `name` field. The compiler has to
+prove a bound here instead of looking up a method, so it reports the requirement that failed. A
+function with the bound `T: CanGreet` that is called with a `Person` gives the same detail.
 
-`CanUseComponent` is satisfied only when the context both delegates the component and the delegated
-provider satisfies [`IsProviderFor`](../reference/traits/is_provider_for.md) for that context. The
-crucial property is that `IsProviderFor` is generated to carry the provider's *real* `where` bounds,
-the same bounds the provider needs to implement its provider trait. Routing a check through
-`CanUseComponent` therefore forces the compiler to evaluate those bounds and, because they are
-stated explicitly on the marker, to report the specific one that failed. A missing `name` field
-surfaces as an unsatisfied `HasField` bound pointing at the context, not as a bare "provider not
-implemented." `IsProviderFor` is otherwise a near-invisible marker; its whole purpose is to make
-this error-surfacing work, and check traits are where it earns its keep.
+**The error reaches the field because of
+[`IsProviderFor`](../reference/traits/is_provider_for.md).** A provider trait has two impls that
+could apply to a provider: the provider's own, and the generated one that reads a wiring table.
+Where stable Rust cannot choose between them, it stops at the provider trait. `IsProviderFor` is a
+supertrait of every provider trait, with one impl for each provider that repeats the provider's
+`where` bounds. So the compiler follows it, and reports the bound that failed. Without the marker,
+stable Rust loses the cause once one provider requires another.
 
-The marker also travels with the wiring. Every provider trait requires it as a supertrait, and
+The marker also travels with the wiring.
 [`delegate_components!`](../reference/macros/delegate_components.md) writes an `IsProviderFor` impl
 beside each table entry that forwards to the chosen provider's, which the generated impl that reads
-the table requires. That is how a check on a context reaches the provider its entry names;
-[consumer and provider traits](consumer-and-provider-traits.md) describes the requirement in the
-lookup's blanket impl.
+the table requires. That is how a check on a context reaches the provider its entry names; [consumer
+and provider traits](consumer-and-provider-traits.md) describes the requirement in the lookup's
+blanket impl.
+
+**[`CanUseComponent`](../reference/traits/can_use_component.md) is the bound that CGP's macros
+assert.** It holds when the context delegates the component, and the chosen provider satisfies
+`IsProviderFor` for the context. It names the component's key instead of the consumer trait, so one
+check trait serves every component, and each error stands at the component's own line in the check.
 
 ## Writing checks with the macros
 
@@ -87,38 +82,20 @@ check_components! {
 }
 ```
 
-The generated impl compiles only if `Person: CanUseComponent<GreeterComponent, ()>`, which in turn
-drags in the delegated provider's `IsProviderFor` bounds and reports the first that fails. A
-successful build *is* the passing assertion; these checks have no runtime existence. For components
-with generic parameters, the parameters to test are listed after a colon, since the check must name
-them explicitly to have anything concrete to verify.
+The generated impl compiles only if `Person: CanUseComponent<GreeterComponent, ()>`. A successful
+build is the passing assertion, and the check leaves nothing at runtime. For a component with
+generic parameters, the parameters to test follow a colon, since the check has to name them.
 
 For basic wiring, and especially while getting started with CGP,
-[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md) removes
-that bookkeeping by fusing the two. It wires each entry exactly as
-[`delegate_components!`](../reference/macros/delegate_components.md) would and derives a check for
-each `:` or `->` entry, so a simple context is proven the moment it is written and a newcomer cannot
-forget the check. Its check trait is named `__CanUse{Context}`, while `check_components!` names its
-trait `__Check{Context}`, so both can appear once in the same module.
+[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md) wires each
+entry and derives a check for it, so a newcomer cannot forget the check. It checks plain keys alone.
+An `@`-path key, an `open`, `namespace`, or `for` statement, and a `=>` mapping are wired without a
+check. Larger codebases therefore keep `delegate_components!` and a standalone `check_components!`,
+which can check those cases.
 
-Its reach stops at plain key entries. An `@`-path key, an `open`, `namespace`, or `for` statement,
-and a `=>` mapping are wired but not checked, so larger codebases keep `delegate_components!` and a
-standalone [`check_components!`](../reference/macros/check_components.md), which can check those
-cases and use `#[check_providers]` for per-layer checks.
-
-Plain `delegate_components!` with no check remains right for
-[aggregate providers](aggregate-providers.md), the `new`-keyword bundles that other contexts
-delegate to but that are not contexts themselves. Using `delegate_and_check_components!` on one is
-incorrect, not just unnecessary. Its `CanUseComponent` check asks whether the bundle can use each
-component *as a context*, a role the bundle never plays, so the answer carries no information:
-
-- **A leaf provider that needs nothing from its context** implements its provider trait for every
-  context, the bundle included, so the check passes while proving nothing.
-- **A leaf provider that needs a field or an abstract type** makes the check fail, blaming the
-  bundle for lacking what the real context would supply.
-
-Verify an aggregate provider through a real context that delegates to it, or with a
-`#[check_providers]` block that asserts `IsProviderFor` on it for a concrete context.
+An [aggregate provider](aggregate-providers.md#checking-an-aggregate-as-a-context) is never checked
+as a context, since the answer says nothing about its use. Check a real context that delegates to
+it.
 
 A provider that a context chooses at runtime needs the same kind of check. A context that wires a
 component to [`UseDyn`](../reference/providers/use_dyn.md) calls whichever provider its field holds,
@@ -138,30 +115,3 @@ each verified on their own impl. This localizes failures: a dependency missing f
 on the wrapper alone, which narrows down where in a nested stack the gap lives. Provider-level
 checks are the practical tool for debugging the composition described in
 [higher-order providers](higher-order-providers.md).
-
-## Related constructs
-
-Check traits verify the wiring produced by
-[`delegate_components!`](../reference/macros/delegate_components.md), and the two macros that write
-them are [`check_components!`](../reference/macros/check_components.md) for a standalone check and
-[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md) for
-wiring-and-checking in one step. The assertion they generate is built on
-[`CanUseComponent`](../reference/traits/can_use_component.md), which combines
-[`DelegateComponent`](../reference/traits/delegate_component.md) (the lazy table entry whose
-acceptance is the source of the problem) with
-[`IsProviderFor`](../reference/traits/is_provider_for.md) (the marker that carries a provider's real
-bounds so the compiler reports them). The `#[check_providers]` variant of `check_components!`
-asserts `IsProviderFor` directly on providers, which is the right tool for the
-[higher-order providers](higher-order-providers.md) it most often checks.
-
-## Source
-
-The runtime traits live in
-[crates/core/cgp-component/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-component/src/traits/)
-(`CanUseComponent` in `can_use_component.rs`, `IsProviderFor` in `is_provider.rs`,
-`DelegateComponent` in `delegate_component.rs`); the check-table macros are in
-[crates/macros/cgp-macro-core/src/types/check_components/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/check_components/)
-and
-[delegate_and_check_components/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_and_check_components/),
-with expansion snapshots in
-[crates/tests/cgp-tests/tests/checking/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/checking/).

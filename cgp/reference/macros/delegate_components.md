@@ -69,11 +69,9 @@ provider whose table dispatches each component to a sub-provider, so other conte
 whole group of components to it at once.
 
 An aggregate provider is a provider rather than a context, so it is wired with plain
-`delegate_components!` and never with
-[`delegate_and_check_components!`](delegate_and_check_components.md). The fused macro's check asks
-whether the target can use each component as a context, which is the wrong question for a bundle: it
-passes vacuously when the bundled providers need nothing from their context and blames the bundle
-when they do. That macro's reference works both outcomes through.
+`delegate_components!`, never with
+[`delegate_and_check_components!`](delegate_and_check_components.md), whose check [says nothing
+about a bundle](../../concepts/aggregate-providers.md#checking-an-aggregate-as-a-context).
 
 A leading `<...>` generic list makes the whole table generic, so one table wires a family of context
 types. `delegate_components! { <T> MyContext<T> { ... } }` wires every `MyContext<T>`, and the list

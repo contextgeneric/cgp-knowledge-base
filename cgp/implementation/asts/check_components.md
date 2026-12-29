@@ -116,30 +116,3 @@ rejected, as Known limitations records.
 `ToKeysWithCheckParams` never visits nested tables, so an attribute on an inner key is dropped
 without an error
 ([delegate_and_check_components.md](../entrypoints/delegate_and_check_components.md#known-limitations)).
-
-## Tests
-
-- Both stacks are exercised by the expansion snapshots indexed in the
-  [`check_components!`](../entrypoints/check_components.md) and
-  [`delegate_and_check_components!`](../entrypoints/delegate_and_check_components.md) entrypoint
-  documents; each is a compile-only test, so a successful build is the passing assertion.
-- [parser_rejections/check_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/check_components.rs)
-  pins the table-attribute rejections in `CheckComponentsTable::parse`, and
-  [parser_rejections/delegate_and_check_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/delegate_and_check_components.rs)
-  the `CheckParamsAttribute` rejections: a `Skip` merged with a `Multi`, two check attributes on one
-  key, `#[skip_check]` with arguments, an unknown attribute, and `#[check_providers]` on the table.
-
-## Source
-
-- The `check_components` stack lives in
-  [cgp-macro-core/src/types/check_components/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/check_components/):
-  the tables in `tables.rs` and `table.rs` (with the trait build, attribute parsing, name
-  derivation, supertrait choice, and span override in `table.rs`), the entries in `entries.rs` and
-  `entry.rs`, the key and value in `key.rs` and `value.rs`, `TypeWithGenerics` in
-  `type_with_generics.rs`, and `EvaluatedCheckEntry` in `evaluated_check_entry.rs`.
-- The `delegate_and_check_components` stack lives in
-  [cgp-macro-core/src/types/delegate_and_check_components/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_and_check_components/):
-  the wrapper item in `item.rs`, the attributes in `check_params.rs`, the per-key conversion in
-  `key_with_check_params.rs`, and the entry walk in `to_keys_with_check_params.rs`. It reuses the
-  [`DelegateTable`](delegate_component.md).
-- All impls are built with [parse_internal!](../macros/parse_internal.md).

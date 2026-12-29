@@ -7,11 +7,11 @@ dependency is reported as a readable compiler error instead of being hidden.
 ## Purpose
 
 `IsProviderFor` makes missing dependencies diagnosable. A provider implements its provider trait
-under a `where` clause listing what it needs from the context. When that clause is unmet, asking
-whether the provider implements the provider trait gets an unhelpful answer: Rust reports only that
-the trait is not implemented. The provider blanket impl from
+under a `where` clause listing what it needs from the context. When that clause is unmet, stable
+Rust can report only that the provider trait is not implemented. The provider blanket impl from
 [`#[cgp_component]`](../macros/cgp_component.md) is a second candidate for the same trait, and when
-more than one impl could apply, Rust withholds the reasons each one failed.
+more than one impl could apply, Rust withholds the reasons each one failed. The next-generation
+trait solver, which the nightly of `cargo-cgp` uses, names the cause in more of these cases.
 
 `IsProviderFor` is an independent path with only one candidate. The macros implement it for a
 provider under exactly the provider trait impl's `where` bounds, and since no blanket impl competes,

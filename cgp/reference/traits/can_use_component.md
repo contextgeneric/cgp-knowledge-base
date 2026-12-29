@@ -6,17 +6,15 @@ one bound to assert that yields readable wiring errors.
 
 ## Purpose
 
-`CanUseComponent` asks whether a context can use a component with every dependency met, which is not
-the same as asking whether it implements the consumer trait. Asking about the consumer trait makes
-the compiler report only the outermost failure, usually that the provider trait is not implemented,
-and hide the reasoning, because the provider blanket impl competes with the real provider impl. The
-root cause, often one missing getter or abstract type, never appears.
+`CanUseComponent` asks whether a context can use a component with every dependency met. It is the
+bound that [`check_components!`](../macros/check_components.md) emits, so a wiring mistake is
+reported at the wiring site rather than at a distant call. Application code never names it.
 
-`CanUseComponent` routes the same question through [`IsProviderFor`](is_provider_for.md), which
-carries the provider's real `where` bounds on a path with no competing impl, so the compiler reports
-the failing bound. Application code never names the trait; it is the bound
-[`check_components!`](../macros/check_components.md) emits, so a wiring mistake is reported at the
-wiring site rather than at a distant call.
+The trait names the component by its key, so one check trait serves every component. It asks for
+[`IsProviderFor`](is_provider_for.md), which carries the provider's real `where` bounds, and the
+compiler then reports the bound that fails. A bound on the consumer trait reports it too, since
+`IsProviderFor` is a supertrait of every provider trait. A method call on stable Rust does not, as
+[check traits](../../concepts/check-traits.md#what-a-method-call-hides) describes.
 
 ## Definition
 

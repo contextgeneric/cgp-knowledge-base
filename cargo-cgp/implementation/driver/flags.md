@@ -12,9 +12,11 @@ included. A test of the driver reads the compiler's default, so a bump to a nigh
 fails there.
 
 **That solver finds a cause that stable Rust does not report.** On stable, a consumer method call's
-failure stops at the provider trait (`Person: Greeter<Person>`) and never reaches the missing
-bound. That nightly names the bound in a note, with the field name elided and under method-probe
-advice. With `--verbose`, the name is whole: `Person: HasField<Symbol!("name")>`
+failure stops at the provider trait (`Person: Greeter<Person>`) and never reaches the missing bound.
+That nightly names the bound in a note, with the field name elided and under method-probe advice,
+unless the provider reads the field [through an `#[implicit]` argument of type
+`&str`](../../../cgp/errors/hidden/unsatisfied-dependency.md#where-the-root-cause-is). With
+`--verbose`, the name is whole: `Person: HasField<Symbol!("name")>`
 (`tests/ui/hidden/unsatisfied-dependency/unsatisfied_dependency.rs`).
 
 **The next-generation solver and the old one of stable Rust are not fully compatible, an accepted

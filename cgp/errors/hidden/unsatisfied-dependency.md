@@ -89,10 +89,19 @@ On stable, the root cause is **not present in the `E0599` output**, so a reader 
 failing dependency. The most specific thing it names is the provider trait (`Person: Greeter<Person>`) or the
 consumer trait (`Person: CanGreet`).
 
-**The nightly `cargo-cgp` pins descends further.** It prints the same `E0599` with a
-`note: trait bound … was not satisfied` naming the leaf: `Person: HasField<Symbol<4, Chars<..>>>` for the missing
-field, or `f64: Eq` for an ordinary bound. The fixtures' `.rust.stderr` snapshots come from that nightly, so they
-show the leaf, though the chain between the consumer trait and the leaf is still missing.
+**The nightly `cargo-cgp` pins descends further, and usually reaches the leaf.** It prints the same
+`E0599` with a note on a trait bound that was not satisfied:
+
+- **For most dependencies,** the note names the leaf, as `Person: HasField<Symbol<4, Chars<..>>>` in
+  the example above, or `f64: Eq` for an ordinary bound. The chain between the consumer trait and
+  the leaf is still missing.
+- **For an [`#[implicit]`](../../reference/attributes/implicit.md) argument of type `&str` or
+  `&[T]`,** whose bounds also ask that the field gives text or a slice, the note names
+  `GreetHello: IsProviderFor<GreeterComponent, Person>`, and the missing field stands nowhere. The
+  marker is not the cause. It says only that a bound of `GreetHello` is unmet.
+
+The fixtures' `.rust.stderr` snapshots come from that nightly. A
+[check](../../concepts/check-traits.md#what-a-check-adds) names the leaf on both compilers.
 
 ## How cargo-cgp presents it
 

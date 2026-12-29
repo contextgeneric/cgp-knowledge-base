@@ -13,18 +13,16 @@ context. The [`DelegateComponent`](../traits/delegate_component.md) impl is acce
 the provider's `where` bounds are tested only when something uses the component. A context can
 therefore look fully wired and still fail the first time a consumer trait is called.
 
-A failure far from the wiring is hard to read. Asking only whether the context implements the
-consumer trait makes the compiler report the outermost unmet bound, usually that the provider does
-not implement the provider trait, without saying why. The root cause, often one missing field or
-type, stays hidden.
+A failure at a method call is also hard to read. On stable Rust, it stops at the provider trait and
+does not name the missing field or type, as
+[check traits](../../concepts/check-traits.md#what-a-method-call-hides) describes.
 
-`check_components!` turns the question into a [`CanUseComponent`](../traits/can_use_component.md)
-check instead. `CanUseComponent` holds only when the context delegates the component and the
-delegated provider satisfies [`IsProviderFor`](../traits/is_provider_for.md) for that context.
-`IsProviderFor` carries the provider's real `where` bounds, so routing the check through it makes
-the compiler evaluate and report them: an unmet transitive requirement appears as an error naming
-the missing dependency. The checks are compile-time only, so a successful build is the passing
-assertion.
+`check_components!` asserts [`CanUseComponent`](../traits/can_use_component.md) for each listed
+component instead, beside the wiring. That bound holds only when the context delegates the component
+and the delegated provider satisfies [`IsProviderFor`](../traits/is_provider_for.md) for that
+context. `IsProviderFor` carries the provider's real `where` bounds, so an unmet requirement appears
+as an error that names the missing dependency, at the component's line in the check. The checks are
+compile-time only, so a successful build is the passing assertion.
 
 ## Syntax
 
@@ -180,9 +178,8 @@ impl __CheckPerson<GreeterComponent, ()> for Person {}
 The impl compiles only if `Person: CanUseComponent<GreeterComponent, ()>`, which requires that
 `Person` delegates `GreeterComponent` and that the delegate satisfies
 `IsProviderFor<GreeterComponent, Person, ()>`. If the provider needs a `name` field the context
-lacks, the compiler reports the unmet `HasField` bound rather than a bare "provider trait not
-implemented", which is the point of routing through `CanUseComponent`. The check trait is private to
-its module, and its parameters are literally `__Component__` and `__Params__`.
+lacks, the compiler reports the unmet `HasField` bound. The check trait is private to its module,
+and its parameters are literally `__Component__` and `__Params__`.
 
 The `?Sized` bound on `__Params__` is required, not defensive. A component's parameter is an
 ordinary type argument and may be unsized, so a component declared over `str`, checked as
@@ -312,24 +309,6 @@ check_components! {
 This verifies `MyApp: CanCalculateAreaOfShape<Rectangle>` and
 `MyApp: CanCalculateAreaOfShape<Circle>` in one table.
 
-## Related constructs
-
-These constructs are the ones `check_components!` works with:
-
-- [`delegate_components!`](delegate_components.md): produces the wiring this macro checks, for
-  components defined with [`#[cgp_component]`](cgp_component.md).
-- [`CanUseComponent`](../traits/can_use_component.md): the trait the default check asserts, built on
-  [`DelegateComponent`](../traits/delegate_component.md) and
-  [`IsProviderFor`](../traits/is_provider_for.md).
-- [`delegate_and_check_components!`](delegate_and_check_components.md): fuses wiring and checking in
-  one step for basic contexts; its default check trait is `__CanUse{Context}`, so it can share a
-  module with this macro's `__Check{Context}`.
-
-A standalone `check_components!` next to `delegate_components!` is the form larger codebases rely
-on, because it can check what the fused macro cannot: generic keys, opened or namespaced wiring, and
-individual provider layers through `#[check_providers(...)]`, which suits the
-[higher-order providers](../../concepts/higher-order-providers.md) such layers come from.
-
 ## Known issues
 
 A context that is not a path, such as a reference `&'a Person`, cannot yield a derived check-trait
@@ -345,18 +324,3 @@ which breaks the table. A context without its generic arguments gives `E0107` in
 and an editor's "go to definition" on the context does not reach its struct. The macro moves the
 context's own tokens onto each component, so that an unmet check stands there. A fix would give the
 component's place to a token that the macro writes. Until then, correct the name of the context.
-
-## Source
-
-- Entry point: `check_components` in
-  [crates/macros/cgp-macro-lib/src/check_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/check_components.rs),
-  which parses `CheckComponentsTables` and emits their items.
-- Logic:
-  [crates/macros/cgp-macro-core/src/types/check_components/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/check_components/):
-  table parsing, the `#[check_trait]`/`#[check_providers]` attributes, the `__Check{Context}` name
-  derivation, and the choice between `CanUseComponent` and `IsProviderFor` supertraits in
-  `table.rs`; key and value parsing (including the bracketed forms) in `key.rs` and `value.rs`; and
-  the cartesian-product expansion of entries in `entry.rs`.
-- Internal walkthrough (the pipeline, the AST types behind each grammar form, the corner-case
-  handling, and the index of expansion snapshots):
-  [implementation/entrypoints/check_components.md](../../implementation/entrypoints/check_components.md).
