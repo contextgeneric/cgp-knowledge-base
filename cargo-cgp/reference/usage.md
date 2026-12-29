@@ -75,6 +75,10 @@ under the tool. It says so on stderr when it replaces one:
 warning: RUSTC_WORKSPACE_WRAPPER is set to `/usr/local/bin/my-wrapper`; cargo-cgp replaces it with its driver for this run, so that wrapper does not run
 ```
 
+Cargo takes a workspace wrapper from two other places too, the variable
+`CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER` and the key `build.rustc-workspace-wrapper` of its
+configuration. The tool replaces such a wrapper without the warning.
+
 A user's `RUSTC_WRAPPER`, such as `sccache`, does compose with the driver: cargo runs the wrapper
 with the driver and the real `rustc` as its next two arguments, so the driver still sees wrapper
 mode and rewrites as usual, and `sccache` does not cache a failing compilation, so it never replays
@@ -243,39 +247,25 @@ followed by the command's stderr, so a preflight failure arrives with its
 
 ## Running on a project outside this repository
 
-To exercise the tool on CGP source in another location, run it through Nix, and **prefer a local
-`cargo-cgp` checkout whenever one is available**: you are usually working inside this repository or
-beside it, and the local build reflects the current code, including any uncommitted changes, which a
-freshly fetched release would not. Point the flake reference at the local checkout and run its
-default app from the target project's directory:
+To exercise the tool on CGP source in another location, **prefer a local `cargo-cgp` checkout
+whenever one is available**: you are usually working inside this repository or beside it, and the
+local build reflects the current code, including any uncommitted changes, which a freshly fetched
+release would not. [Installing from source](installation.md#installing-from-source) has the
+commands, with Nix and without it.
 
-```sh
-cd /path/to/the/target/project                 # a cargo package/workspace that uses `cgp`
-nix run /path/to/the/local/cargo-cgp -- check   # local checkout, which reflects current code
-```
-
-Only when no local checkout is available, fall back to the published flake:
+Only when no local checkout is available, fall back to the published flake, from the target
+project's directory:
 
 ```sh
 nix run github:contextgeneric/cargo-cgp/v0.2.0 -- check
 ```
 
-Either way this builds (or reuses a cached) `cargo-cgp` and `cargo-cgp-driver` under the pinned
-nightly and runs `cargo cgp check` in the current directory, with everything after `--` forwarded to
-the check as usual. Running through the flake makes it work from *any* directory: the flake
-wraps the front-end to force the pinned nightly and run unmanaged, so it needs no rustup and leaves
-the target project's own toolchain and `target/` untouched.
-
-When the local binaries are already built and the pinned nightly is the active toolchain, drive them
-directly with the overrides under [Installing from source](installation.md#installing-from-source),
-skipping the flake build. That relies on the ambient toolchain matching the driver's embedded compiler,
-which the flake otherwise guarantees.
-
 ## Environment overrides
 
 A few environment variables change how the front-end behaves, for local development and unusual
-setups. They are summarized here; the full contract is in
-[Distribution](../implementation/distribution/provisioning.md#escape-hatches-for-local-development).
+setups.
+[Distribution](../implementation/distribution/provisioning.md#escape-hatches-for-local-development)
+says why each exists.
 
 - `CARGO_CGP_NO_MANAGE`: when set, skip the preflight and the toolchain forcing, and trust whatever
   driver and toolchain the environment already provides. Any value counts, the empty one included,
@@ -340,23 +330,24 @@ through `nix shell` or a built `result/bin`. To replay a full compilation with i
 `CARGO_CGP_SYSROOT` as below, and running the whole check through the flake is usually easier.
 
 To debug an actual compilation, reproduce the exact command cargo hands the driver rather than
-building one by hand. Run the failing check verbosely and cargo prints each driver invocation in
-full:
+building one by hand. Run the failing check with `-vv` and cargo prints each driver invocation in
+full, with the variables that it sets for the crate:
 
 ```sh
-cargo cgp check -v
+cargo cgp check -vv
 ```
 
-Each `Running …` line, showing a full `cargo-cgp-driver … rustc --crate-name …` command, is a
-complete, replayable invocation. (If none prints, the crate was cached; touch a source file or clean
-`target/cgp` to force a recompile.) Copy one and run it directly, with the two environment values
-the front-end passes reconstructed: the sysroot, which the driver reads from `CARGO_CGP_SYSROOT` to
-inject `--sysroot`, and the library path above:
+Each `Running …` line has a full `CARGO=… cargo-cgp-driver … rustc --crate-name …` command that can
+be replayed. With a single `-v`, the line lacks the variables, and a crate that reads one, as
+`env!("CARGO_PKG_NAME")` does, fails in the replay with an error of its own. (If none prints, the
+crate was cached; touch a source file or clean `target/cgp` to force a recompile.) Copy one and run
+it directly, with the two environment values the front-end passes reconstructed: the sysroot, which
+the driver reads from `CARGO_CGP_SYSROOT` to inject `--sysroot`, and the library path above:
 
 ```sh
 SYSROOT=$(rustc --print sysroot)
 LD_LIBRARY_PATH=$SYSROOT/lib CARGO_CGP_SYSROOT=$SYSROOT \
-  cargo-cgp-driver /path/to/rustc --crate-name … <the rest of the printed args>
+  <the printed command, with its variables>
 ```
 
 Run this way the driver behaves as it does under cargo, but in isolation, where you can add

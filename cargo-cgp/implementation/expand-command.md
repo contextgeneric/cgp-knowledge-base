@@ -116,8 +116,9 @@ imports.
 created exclusively for the one run under the system temp directory (mode 0700 on Unix) and removed
 afterward. A fixed name in the shared temp directory would let another user place a symlink for the
 driver's write to follow, and a fresh directory means no earlier run's output can be printed by
-mistake. Using a file rather than stdout keeps the content from interleaving with cargo's progress,
-and leaves the front-end relaying output without parsing it.
+mistake. A run that a signal ends leaves its directory behind, for the system to clear. Using a file
+rather than stdout keeps the content from interleaving with cargo's progress, and leaves the
+front-end relaying output without parsing it.
 
 ## How a run fails
 

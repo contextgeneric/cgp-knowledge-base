@@ -103,17 +103,14 @@ untransformed one only where it recovers a CGP encoding.
 
 ## Comparison with Clippy
 
-The driver follows `clippy-driver` in its skeleton: both detect wrapper mode the same way, inject
-`--sysroot` only when absent, and run `compiler_entrypoint` inside `catch_with_exit_code`
-([`external/rust/src/tools/clippy/src/driver.rs`](../../../../external/rust/src/tools/clippy/src/driver.rs)).
+The driver follows `clippy-driver` in its skeleton, and [Executable
+structure](../executable-structure.md#comparison-with-clippy) compares that, with the handling of
+the sysroot. This section has what differs inside the driver.
 
 The transformations diverge where the purpose does. Clippy's `config` callback calls
 `register_lints` to add lint passes that emit *new* diagnostics. `cargo-cgp`'s `config` callback
 installs a diagnostic *emitter* that *rewrites* the compiler's existing notes. The driver therefore
-reads the `TyCtxt` from a custom emitter, where Clippy reads it from a lint pass. The `--sysroot`
-handling also diverges, because `cargo-cgp-driver` is out-of-tree while `clippy-driver` ships inside
-the toolchain. [Executable structure](../executable-structure.md#comparison-with-clippy) covers that
-difference.
+reads the `TyCtxt` from a custom emitter, where Clippy reads it from a lint pass.
 
 The remaining differences are where the driver is simpler than Clippy, or does more:
 
@@ -126,7 +123,10 @@ The remaining differences are where the driver is simpler than Clippy, or does m
   `cargo-cgp` also wraps the ICE hook, so a panic its emitter contains is not reported and a real
   crash prints the buffered diagnostics first ([Contained panics](../emitter/containment.md)).
   Clippy emits as it goes and needs neither. Clippy also has a `--rustc` passthrough, which
-  `cargo-cgp` lacks.
+  `cargo-cgp` lacks. Neither driver can install rustc's handler for a stack overflow, which
+  `rustc_driver_impl` keeps private. An overflow therefore ends [without rustc's
+  advice](../../reference/troubleshooting.md#a-stack-overflow-in-the-compiler) to set
+  `RUST_MIN_STACK`.
 - **Info-query handling.** Clippy detects cargo's info queries (`-vV`, `--print`) and its
   `--cap-lints=allow` / `--no-deps` cases to *skip* running its lints for them. The driver already
   skips *flag injection* for `-vV` and `--print`. Its emitter's rewrite is a no-op on the

@@ -4,8 +4,9 @@ The UI suite runs on a custom test harness, the crate
 [`crates/cargo-cgp-ui-tests`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests).
 Its `ui` target sets `harness = false` and has its own `fn main`, as Clippy's
 `tests/compile-test.rs` does. The crate is a member of the workspace, so `cargo test` runs it. It
-starts `cargo` and `cargo-cgp` as programs, and links none of the tool's libraries. The fixtures
-cited here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
+starts `cargo` and `cargo-cgp` as programs, and links none of the tool's code for diagnostics. It
+takes the name of one variable from `cargo-cgp-handshake`. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 A run needs a sibling `cgp` checkout at `../cgp` and a sibling `cgp-crates` checkout at
 `../cgp-crates`. The second is needed even for a run of one fixture, because the harness writes out

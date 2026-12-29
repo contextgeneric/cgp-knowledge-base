@@ -16,18 +16,17 @@ code does not compile, and every change lands as a test fixture before any code.
 
 ## Read first
 
-[Usage](../reference/usage.md#running-on-a-project-outside-this-repository) says how to run the tool
-on a project, and [UI fixtures](testing/fixtures.md) how the output is pinned. Then read the
-documents that [the table of tasks](README.md#which-documents-a-task-needs) names for the class or
-the cause at hand, and for the part of the tool that the change touches. The `/cgp` skill has the
-constructs.
+[Installing from source](../reference/installation.md#installing-from-source) says how to run a
+checkout of the tool on a project, and [UI fixtures](testing/fixtures.md) how the output is pinned.
+Then read the documents that [the table of tasks](README.md#which-documents-a-task-needs) names for
+the class or the cause at hand, and for the part of the tool that the change touches. The `/cgp`
+skill has the constructs.
 
 ## The loop
 
 1. **Reproduce the failure in the target project.** Run the check with the local build from the
-   project's directory, and capture the exact message. The local build runs [through
-   Nix](../reference/usage.md#running-on-a-project-outside-this-repository) where the host has it,
-   and otherwise [from the checkout](../reference/installation.md#installing-from-source).
+   project's directory, and capture the exact message. The local build runs through Nix where the
+   host has it, and otherwise with the binaries of the checkout.
 2. **Learn the root cause from the project's own diff.** The project carries uncommitted changes that
    comment out the trigger. Read the diff, and treat the project as read-only; re-check its `git status`
    before finishing.

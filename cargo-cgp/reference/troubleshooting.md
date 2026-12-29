@@ -125,7 +125,7 @@ This is the most common and most confusing failure, because the driver aborts *b
 runs and the message comes from the operating system's loader:
 
 ```text
-cargo-cgp-driver: error while loading shared libraries: librustc_driver-a1ed262f84b24882.so: cannot open shared object file: No such file or directory
+cargo-cgp-driver: error while loading shared libraries: librustc_driver-<hash>.so: cannot open shared object file: No such file or directory
 ```
 
 The driver links `librustc_driver-<hash>.so` from the pinned nightly, and the `<hash>` is fixed at
@@ -152,7 +152,7 @@ driver's pinned nightly: the driver embeds, say, `nightly-2026-12-18`, but the a
 ```text
 error: process didn't exit successfully: `…/cargo-cgp-driver …/stable/…/rustc -vV` (exit status: 127)
 --- stderr
-…/cargo-cgp-driver: error while loading shared libraries: librustc_driver-a1ed262f84b24882.so: cannot open shared object file
+…/cargo-cgp-driver: error while loading shared libraries: librustc_driver-<hash>.so: cannot open shared object file
 ```
 
 The fix is to run under the pinned nightly. Managed mode forces this for you; in unmanaged mode make
@@ -204,7 +204,7 @@ driver problem, having already confirmed the toolchain exists, and keeps the loa
 ```text
 error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) could not run under toolchain `nightly-2026-12-18` (it was likely built against a different nightly):
 
-  /home/you/.cargo/bin/cargo-cgp-driver: error while loading shared libraries: librustc_driver-a1ed262f84b24882.so: cannot open shared object file: No such file or directory
+  /home/you/.cargo/bin/cargo-cgp-driver: error while loading shared libraries: librustc_driver-<hash>.so: cannot open shared object file: No such file or directory
 
 help: run `cargo cgp setup`
 ```
@@ -304,6 +304,19 @@ flags to tell whose bug it is:**
   [cargo-cgp's issue tracker](https://github.com/contextgeneric/cargo-cgp/issues) with the output of
   both runs and of `cargo cgp check -v`.
 
+## A stack overflow in the compiler
+
+A check that ends in `` thread 'rustc' … has overflowed its stack `` met a limit of the compiler, as
+on very deep types or expressions. Give the compiler a larger stack:
+
+```sh
+RUST_MIN_STACK=67108864 cargo cgp check
+```
+
+Plain `cargo check` overflows on such code too, and its message names the variable. The driver
+cannot print that advice, since rustc keeps the handler that prints it to itself. Double the value
+when it is not enough.
+
 ## Symptom index
 
 This table maps the distinctive fragment of each error to the section that covers it. Match the text
@@ -323,6 +336,7 @@ you see, then read the section for the fix.
 | `out of lockstep` / `was built against` | front-end and driver versions/builds differ | [Preflight failures](#preflight-failures) |
 | `could not parse the` … `--version` output | an old or foreign driver binary | [Preflight failures](#preflight-failures) |
 | `rustup was not found on PATH` | no rustup for the preflight or `setup` | [Preflight failures](#preflight-failures), [Provisioning failures](#provisioning-failures) |
+| `has overflowed its stack` | deep types or expressions, beyond the compiler's stack | [A stack overflow in the compiler](#a-stack-overflow-in-the-compiler) |
 | `caller raced calls to put()` | a race in rustc | [Hangs and unstable output](#hangs-and-unstable-output) |
 | `does not have an unique index` | an incremental cache that the same race broke | [Hangs and unstable output](#hangs-and-unstable-output) |
 | no error: a check hangs, or its errors change between runs | a bug under rustc's parallel front end | [Hangs and unstable output](#hangs-and-unstable-output) |

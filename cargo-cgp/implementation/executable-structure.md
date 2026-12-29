@@ -51,16 +51,8 @@ The wrapped command differs from a plain cargo run in these ways:
   wrapper the user had set, as in `cargo clippy`, and the front-end warns that it did not run. A
   variable that is empty, or that names the driver already, gives no warning.
 - **The target directory:** the `cgp` subdirectory of the directory cargo would use, unless the
-  caller forwards `--target-dir`, so a check does not wait on the lock other cargo runs hold
-  ([why](distribution/rust-analyzer-integration.md)). The front-end asks `cargo metadata --no-deps`,
-  which reads manifests and configuration without resolving dependencies, so the directory follows
-  `CARGO_TARGET_DIR` and `build.target-dir`. Cargo locks a configured `build.build-dir` too, so
-  where the answer names one, the tool passes that directory's own `cgp` subdirectory as a
-  `--config` after the user's, since the last value of a key wins. A path with a brace is left out,
-  because cargo reads `{…}` in that key as a variable. The query runs under the wrapped command's
-  `RUSTUP_TOOLCHAIN`, so rustup never resolves, or installs, the toolchain the project pins. When
-  cargo cannot answer, as with no package or a broken manifest, the relative `target/cgp` is used,
-  and the wrapped command reports the problem itself.
+  caller forwards `--target-dir`, so a check does not wait on the lock other cargo runs hold ([how
+  it is found](distribution/rust-analyzer-integration.md#the-target-directory)).
 - **The toolchain and the environment:** the [contract below](#the-environment-contract).
 
 The front-end never sees a diagnostic. It inherits cargo's stdio, so progress lines and the compiler's
@@ -150,8 +142,9 @@ toolchain's `bin`). The compiler cannot infer from that location what it normall
 cross the boundary:
 
 - **The toolchain:** the front-end forces `RUSTUP_TOOLCHAIN` to the pinned nightly, so the sysroot
-  and the `librustc_driver` the driver loads both belong to the nightly it embeds, whatever the
-  project pins. It also sets `RUSTC` to the compiler in that sysroot. A `RUSTC` of the user's own
+  and the `librustc_driver` the driver loads both belong to the nightly it embeds. Rustup ranks that
+  variable above a `rust-toolchain.toml`, so it wins over whatever the project pins, and leaves the
+  file untouched. It also sets `RUSTC` to the compiler in that sysroot. A `RUSTC` of the user's own
   would build the dependencies with another compiler, whose output the driver cannot read. A
   preflight confirms a matching driver first. `CARGO_CGP_NO_MANAGE` turns all of this off and uses
   the ambient compiler ([why this is internal](distribution/provisioning.md#the-pinned-toolchain)).

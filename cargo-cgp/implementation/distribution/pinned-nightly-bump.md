@@ -2,7 +2,7 @@
 
 The bump itself is a one-line edit to the `channel` in
 [`rust-toolchain.toml`](https://github.com/contextgeneric/cargo-cgp/blob/main/rust-toolchain.toml),
-the single source of truth. Everything else derives from that file, but a new compiler forces
+the single source of truth. The builds and CI derive from that file, but a new compiler forces
 follow-ups in the same change.
 
 ## What derives from the pin
@@ -30,7 +30,13 @@ packages as a regular file. It is not named `rust-toolchain.toml`, because docs.
 - **Run the suite under threads,** with `--threads default --iterations 3` and `--threads 8`, since
   a new rustc can change how its front end splits work between threads, and with it the order
   diagnostics arrive in ([parallel runs](../testing/harness.md#parallel-runs)).
+- **Read again what the code assumes of the compiler's passes.** The contract in `deferred.rs` of
+  `cargo-cgp-emitter` names the nightly on which their order was read.
 - **Refresh the flake,** as below.
+
+The date also stands in quoted output, in [Usage](../../reference/usage.md),
+[Troubleshooting](../../reference/troubleshooting.md), and the README of `cargo-cgp-handshake`. Any
+date is right there, so a bump may leave it.
 
 A released tool reaches users through `setup` and `update`, which install whatever nightly the
 release pins.

@@ -40,33 +40,41 @@ These behaviors are easy to break:
 
 - **The directory comes from `cargo metadata`,** so it is the same anywhere in the package and
   follows `CARGO_TARGET_DIR` or `build.target-dir`. Each gets the `cgp` subdirectory, since each is
-  shared with other cargo runs.
+  shared with other cargo runs. The front-end asks with `--no-deps`, which reads manifests and
+  configuration without resolving dependencies.
 - **A configured `build.build-dir` gets the subdirectory as well.** Cargo holds a lock on that
   directory too. With the target directory moved alone, a check waited 6.6 seconds for a running
-  build, where it takes 40 ms.
+  build, where it takes 40 ms. The tool passes the subdirectory as a `--config` after the user's,
+  since the last value of a key wins. A path with a brace is left out, because cargo reads `{…}` in
+  that key as a variable.
 - **The query runs under the forced toolchain,** or rustup's proxy could install the toolchain the
   project pins, which the check never uses.
-- **A failed query falls back to the relative `target/cgp`,** and the wrapped command reports the
-  problem.
+- **A failed query falls back to the relative `target/cgp`,** as with no package or a broken
+  manifest, and the wrapped command reports the problem.
 - **An explicit `--target-dir` is taken as given,** and the build directory then stays with the
   caller too. One after a `--` is rustc's, so it does not count.
 
 ## Quick fixes from the check
 
 Rust Analyzer turns a check's suggestion into a quick fix anchored at the suggestion's own spans,
-whether the suggestion is machine-applicable or maybe correct, and marks a machine-applicable one as
-the preferred fix. So a fix appears in the menu only where one of its parts sits. `CGP-E041`'s
-import carries an unchanged part over the name the error points at, which puts it on a provider
-header's trait name and on a wiring key, as [Wiring names](../reshapes/wiring-names.md) records. The
-fix's title is its message followed by every replacement, so it shows the inserted `use` line and
-the unchanged name. Under plain `cargo check`, rustc's own import suggestion has a part only on the
-module's first `use` line, so its fix appears there alone, while Rust Analyzer's own import assist
-works on a key written in the source, such as a wiring key or a `#[cgp_impl(... : Key)]` attribute,
-but not on a key a header derives, which has no token of its own.
+whether rustc marks the suggestion `MachineApplicable` or `MaybeIncorrect`, and makes a
+machine-applicable one the preferred fix. So a fix appears in the menu only where one of its parts
+sits. `CGP-E041`'s import carries an unchanged part over the name the error points at, which puts it
+on a provider header's trait name and on a wiring key, as [Wiring
+names](../reshapes/wiring-names.md) records. The fix's title is its message followed by every
+replacement, so it shows the inserted `use` line and the unchanged name. Under plain `cargo check`,
+rustc's own import suggestion has a part only on the module's first `use` line, so its fix appears
+there alone, while Rust Analyzer's own import assist works on a key written in the source, such as a
+wiring key or a `#[cgp_impl(... : Key)]` attribute, but not on a key a header derives, which has no
+token of its own.
+
+Rust Analyzer's own "Qualify as" fails on a provider header whose trait is not imported. It rebuilds
+the path from the macro's output, where `#[cgp_impl]` has added the context, and so writes
+`Greeter<__Context__>`. Its "Import" beside it is right. No span that the macro writes changes this.
 
 ## When the editor and the check disagree
 
-Rust Analyzer's inline analysis uses the project's toolchain and default solver, while the check
-uses the pinned nightly and its next-generation solver, so either can show a diagnostic the other
-does not. This has no fix. It is the [divergence the tool
-accepts](../driver/flags.md#choosing-the-trait-solver) on the command line.
+Rust Analyzer analyzes the code by itself while the user types, and the check runs the rustc of the
+pinned nightly, so either can show a diagnostic that the other does not. Both use the
+next-generation trait solver, which Rust Analyzer has built in, but the analysis around it is not
+rustc's. This has no fix.

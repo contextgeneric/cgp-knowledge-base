@@ -5,8 +5,8 @@ tool is two binaries and one exact nightly compiler, delivered to a user whose p
 Start with provisioning, the path most users take. The others cover the alternative package, the
 maintainer's bump, and the editor.
 
-- [Provisioning through cargo and rustup](provisioning.md): installing both binaries in lockstep, `setup`
-  and `update`, the read-only preflight in `check`, and how the design compares to Clippy.
+- [Provisioning through cargo and rustup](provisioning.md): installing both binaries in lockstep,
+  `setup` and `update`, and the read-only preflight in `check`.
 - [The Nix package](nix-package.md): the flake for a machine without rustup, which builds both binaries
   under the pinned nightly.
 - [Bumping the pinned nightly](pinned-nightly-bump.md): every consumer of the pin, and what a bump must do

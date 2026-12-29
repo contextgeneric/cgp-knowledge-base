@@ -38,10 +38,11 @@ breaking change, and has an installer do the toolchain setup, since
 `rustc_plugin`'s tools require the analyzed project to pin the same one. For a tool that mostly runs
 `check`, that requirement would be an imposition on the user's repository.
 
-The front-end sets `RUSTUP_TOOLCHAIN` on the wrapped `cargo check`. Rustup ranks that variable above
-`rust-toolchain.toml`, so it wins over whatever the project pins and leaves the file untouched. The
-sysroot is queried through rustup too, so the driver's embedded compiler, the injected sysroot, and
-the loaded library come from one toolchain by construction.
+[The environment contract](../executable-structure.md#the-environment-contract) has the variables
+that do so. The sysroot is queried through rustup too, so the driver's embedded compiler, the
+injected sysroot, and the loaded library come from one toolchain by construction. The front-end
+finds the library at run time, and not by a build-time rpath as `rustc_plugin` does, because it has
+to discover the sysroot anyway.
 
 A program could compile under the project's toolchain and fail under the pinned nightly, or the
 reverse. That is an accepted trade-off of a fixed diagnostic compiler, and the [difference between
@@ -152,32 +153,18 @@ rather than ignoring it.
 ## Escape hatches for local development
 
 Developing the tool means running an unreleased front-end against a just-built driver. Three
-variables allow that:
+variables allow that, and [Usage](../../reference/usage.md#environment-overrides) says what each one
+does:
 
-- **`CARGO_CGP_DRIVER`** names a driver that sits neither beside the front-end nor on `PATH`.
-- **`CARGO_CGP_NO_MANAGE`** turns off the preflight and the toolchain forcing, and trusts the
-  environment's toolchain. The UI suite and the [Nix package](nix-package.md) set it.
-- **`CARGO_CGP_TOOLCHAIN`** overrides the pin for `setup` and for a managed `check` or `expand`, for
-  testing a bump before the constant changes. The driver must be built under it, as a `setup` with
-  the same override does. It has no effect on a check with `CARGO_CGP_NO_MANAGE`, which forces no
-  toolchain.
-
-An empty `CARGO_CGP_DRIVER` or `CARGO_CGP_TOOLCHAIN` counts as one that is not set.
-`CARGO_CGP_NO_MANAGE` counts with any value, the empty one included.
-
-## Loading the compiler at runtime
-
-The front-end finds `librustc_driver` by discovering the sysroot and prepending its `lib` to the
-dynamic-library path ([the contract](../executable-structure.md#the-environment-contract)). It prefers
-this to `rustc_plugin`'s build-time rpath because it must discover the sysroot anyway, to inject the
-`--sysroot` an out-of-tree driver needs.
+- **`CARGO_CGP_DRIVER`** serves a driver that sits neither beside the front-end nor on `PATH`.
+- **`CARGO_CGP_NO_MANAGE`** serves the UI suite and the [Nix package](nix-package.md), which bring
+  their own toolchain.
+- **`CARGO_CGP_TOOLCHAIN`** serves the test of a bump before the pin changes.
 
 ## Comparison with Clippy
 
 Distribution is where `cargo-cgp` cannot follow Clippy, and this is not a gap to close. Clippy ships
-inside the toolchain as a rustup component, which an out-of-tree project cannot do, so it gets
-everything here for free. `cargo-cgp` pins a nightly instead of being built with one, installs it
-separately, injects a sysroot, and runs a preflight.
+inside the toolchain as a rustup component, which an out-of-tree project cannot do.
 
 ## Known limitations
 

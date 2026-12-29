@@ -9,10 +9,10 @@ the toolchain is pinned and how the binaries stay in lockstep) is in
 [Distribution](../implementation/distribution/provisioning.md).
 
 If your goal is only to *run* the current tool (the usual case for an agent testing or demonstrating
-it), you do not install a release at all: use a local checkout through Nix or from source, as
-[Usage](usage.md#running-on-a-project-outside-this-repository) describes. The install paths below
-are for provisioning the tool as a durable command; prefer the local build over a published release
-whenever a checkout is available, since it reflects the current code.
+it), you do not install a release at all: use a local checkout, as [Installing from
+source](#installing-from-source) describes. The install paths below are for provisioning the tool as
+a durable command; prefer the local build over a published release whenever a checkout is available,
+since it reflects the current code.
 
 ## Which path to use
 
@@ -32,12 +32,11 @@ The whole tool is tested on **Linux** only. The front-end has code of its own fo
 (the dynamic-library variable, and `update`'s Windows fallback), and its tests run on both. The
 driver has not been run on either, so treat both as untested rather than unsupported.
 
-The driver recognizes CGP's constructs by the names of the crates that define them (`cgp_component`,
-`cgp_type`, `cgp_field`, `cgp_base_types`) and of the items inside them, so it is built for the
-`cgp` v0.9 line, the only one that its test suite runs on. Code on an older `cgp` compiles under the
-tool as it would under `cargo check`, but the rewriting of its errors is not tested. In a trial of
-one mistake, a context without a field that its provider reads, the tool named the missing field on
-`cgp` v0.8.0, and only the unmet `HasField` bound on v0.7.0.
+The driver recognizes CGP's constructs by the names of the crates that define them and of the items
+inside them, so it is built for the `cgp` v0.9 line, the only one that its test suite runs on. Code
+on an older `cgp` compiles under the tool as it would under `cargo check`, but the rewriting of its
+errors is not tested. In a trial of one mistake, a context without a field that its provider reads,
+the tool named the missing field on `cgp` v0.8.0, and only the unmet `HasField` bound on v0.7.0.
 
 ## Installing with Nix
 
@@ -103,9 +102,19 @@ rather than doing any slow or stateful work itself.
 
 ## Installing from source
 
-To run the current tool from a checkout, clone the
-repository and build both binaries, which the pinned `rust-toolchain.toml` compiles under the
-correct nightly automatically:
+A checkout runs on another project through its flake, or through the binaries that cargo builds.
+With Nix, run the flake's default app from the other project's directory:
+
+```sh
+cd /path/to/your/project                       # a cargo package or workspace that uses `cgp`
+nix run /path/to/the/local/cargo-cgp -- check
+```
+
+This builds both binaries under the pinned nightly, or takes them from the cache, and forwards
+everything after `--` to the check. It works from any directory, and leaves the project's own
+toolchain untouched, since the flake's wrapper sets what the next form sets by hand.
+
+Without Nix, build both binaries in the checkout, whose `rust-toolchain.toml` selects the nightly:
 
 ```sh
 git clone https://github.com/contextgeneric/cargo-cgp
@@ -113,21 +122,20 @@ cd cargo-cgp
 cargo build
 ```
 
-Then run the freshly built front-end from the other project's directory, pointing it at the built
-driver and skipping the management preflight. Unmanaged mode also skips the toolchain forcing, so
-set `RUSTUP_TOOLCHAIN` to the pinned nightly (the `channel` in the checkout's `rust-toolchain.toml`)
-yourself. Without it the project's own toolchain runs, and the driver fails to load
+Then run the front-end from the other project's directory, pointing it at the built driver and
+skipping the management preflight. Unmanaged mode also skips the toolchain forcing, so set
+`RUSTUP_TOOLCHAIN` to the pinned nightly yourself, which is the `channel` in the checkout's
+`rust-toolchain.toml`. Without it the project's own toolchain runs, and the driver fails to load
 `librustc_driver`:
 
 ```sh
 cd /path/to/your/project
-RUSTUP_TOOLCHAIN=nightly-2026-12-18 CARGO_CGP_NO_MANAGE=1 \
+RUSTUP_TOOLCHAIN=<pinned-nightly> CARGO_CGP_NO_MANAGE=1 \
   CARGO_CGP_DRIVER=/path/to/cargo-cgp/target/debug/cargo-cgp-driver \
   /path/to/cargo-cgp/target/debug/cargo-cgp check
 ```
 
-For most from-source use the [Nix flake](#installing-with-nix) is easier, since it wires these
-environment overrides for you.
+[Usage](usage.md#environment-overrides) describes each of these variables.
 
 ## Uninstalling
 
