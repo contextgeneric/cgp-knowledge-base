@@ -3,12 +3,12 @@
 The attribute modifiers (`#[uses]`, `#[use_type]`, `#[use_provider]`, `#[extend]`,
 `#[extend_where]`, `#[impl_generics]`, `#[handle_error]`, `#[handle_log]`, `#[derive_delegate]`,
 `#[derive_dyn]`, `#[derive_dispatch]`, `#[prefix]`, and `#[default_impl]`) are not standalone
-macros; each is an `#[…]` attribute that a host macro strips off its input, parses into an AST type,
-and folds into the code it generates. This directory documents one modifier per page: each page
+macros; each is an `#[…]` attribute that a host macro strips off its input, parses into an AST
+type, and folds into the code it generates. This directory has a page for most of them: each page
 covers that modifier's AST types, what it parses from, and what it injects into its host's output.
 This overview covers what the modifiers share (how a host collects them and which host accepts
-which) so the per-modifier pages can stay focused on their own types. For the user-facing syntax and
-expansion of each, read the reference documents in the [reference `attributes/`
+which) so the per-modifier pages can stay focused on their own types. For the user-facing syntax
+and expansion of each, read the reference documents in the [reference `attributes/`
 subdirectory](../../../reference/attributes/uses.md); for how the hosts drive them, see
 [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md),
 [entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md),
@@ -17,7 +17,8 @@ subdirectory](../../../reference/attributes/uses.md); for how the hosts drive th
 
 ## The pages
 
-Each modifier has its own page in this directory, apart from `#[derive_delegate]`:
+Each modifier has its own page in this directory, apart from `#[derive_delegate]`, `#[prefix]`,
+and `#[default_impl]`:
 
 - [`#[uses]`](uses.md): import `Self` trait bounds onto a provider impl, reading like a `use`
   statement.
@@ -40,8 +41,10 @@ Each modifier has its own page in this directory, apart from `#[derive_delegate]
   trait's `AsDyn` impl, and a `UseDyn` provider impl.
 - [`#[derive_dispatch]`](derive_dispatch.md): strip and record each method's `#[dispatch]` marker,
   then generate the [shared variant walks](../dispatch.md) and a `UseDispatch` provider impl.
-- [`#[prefix]`](prefix.md): register a component into a namespace under a path prefix.
-- [`#[default_impl]`](default_impl.md): register a provider as a namespace's per-path default.
+- [`#[prefix]`](../../entrypoints/cgp_namespace.md#prefix): register a component into a namespace
+  under a path prefix, covered by the document on namespaces.
+- [`#[default_impl]`](../../entrypoints/cgp_namespace.md#default_impl): register a provider as a
+  namespace's default for a key, covered by the same document.
 
 ## How a host collects a modifier
 
@@ -112,13 +115,13 @@ therefore appears only in the collectors of the hosts that consume it:
 | `#[builder]` | | rejected | ✓ |
 | `#[use_builder]`, `#[finalize]` | | rejected | rejected |
 
-Two of the modifiers in the table above are lowered by their hosts rather than by the pipeline of a
-construct of their own. `CgpComponentAttributes` collects [`#[prefix(...)]`](prefix.md) into
-`PrefixAttribute` values, whose namespace impls the component pipeline in
+Two of the modifiers in the table above are lowered by their hosts rather than by the pipeline of
+a construct of their own. `CgpComponentAttributes` collects
+[`#[prefix(...)]`](../../entrypoints/cgp_namespace.md#prefix) into `PrefixAttribute` values, whose
+namespace impls the component pipeline in
 [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md) appends after its standard
-provider impls; the namespace machinery those impls plug into is in
-[asts/namespace.md](../namespace.md). `FunctionAttributes` collects
-[`#[impl_generics(...)]`](impl_generics.md) as a bare list of generic parameters that the
-`#[cgp_fn]` pipeline in [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md) injects into the impl's
-generic list. Each has a reference document of its own under
+provider impls. `FunctionAttributes` collects [`#[impl_generics(...)]`](impl_generics.md) as a
+bare list of generic parameters that the `#[cgp_fn]` pipeline in
+[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md) injects into the impl's generic list. Each
+has a reference document of its own under
 [reference/attributes/](../../../reference/attributes/prefix.md), as `#[default_impl]` does.

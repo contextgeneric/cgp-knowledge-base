@@ -66,8 +66,8 @@ Wiring and checking:
 - [`check_components!`](entrypoints/check_components.md): compile-time wiring assertions.
 - [`delegate_and_check_components!`](entrypoints/delegate_and_check_components.md): wire and check
   in one macro.
-- [`cgp_namespace!`](entrypoints/cgp_namespace.md): reusable, inheritable wiring tables via
-  `RedirectLookup`.
+- [`cgp_namespace!`, `#[prefix]`, and `#[default_impl]`](entrypoints/cgp_namespace.md): the
+  entries of a namespace, and why each namespace has a marker struct.
 
 Type-level construction macros:
 
@@ -105,8 +105,7 @@ One document per evaluation stack, grouped by the macro that owns it:
 
 - [cgp_fn](asts/cgp_fn.md), [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
   [blanket_trait](asts/blanket_trait.md).
-- [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md),
-  [namespace](asts/namespace.md).
+- [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md).
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
 - [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
   `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.
@@ -123,10 +122,9 @@ One document per evaluation stack, grouped by the macro that owns it:
   [`#[impl_generics]`](asts/attributes/impl_generics.md),
   [`#[handle_error]`](asts/attributes/handle_error.md),
   [`#[handle_log]`](asts/attributes/handle_log.md),
-  [`#[derive_dyn]`](asts/attributes/derive_dyn.md),
-  [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md),
-  [`#[prefix]`](asts/attributes/prefix.md), and
-  [`#[default_impl]`](asts/attributes/default_impl.md).
+  [`#[derive_dyn]`](asts/attributes/derive_dyn.md), and
+  [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md). [`#[prefix]` and
+  `#[default_impl]`](entrypoints/cgp_namespace.md) are with the namespaces.
 
 ### Internal macros: [macros/](macros/)
 

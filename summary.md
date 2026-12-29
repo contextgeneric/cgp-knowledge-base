@@ -481,8 +481,9 @@ it stale.
 - [cgp_module.md](cgp/implementation/entrypoints/cgp_module.md) — one blanket trait from an inline
   module, with the module types' inference, emission, and rewrite by position, and its functions'
   builder steps.
-- [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — reusable, inheritable wiring
-  tables via `RedirectLookup`.
+- [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — the entries of a namespace
+  as `cgp_namespace!`, `#[prefix]`, and `#[default_impl]` write them, the marker struct, and the
+  spans.
 - [cgp_producer.md](cgp/implementation/entrypoints/cgp_producer.md) — a `Producer` provider from a
   function.
 - [cgp_provider.md](cgp/implementation/entrypoints/cgp_provider.md) — `#[cgp_provider]` and
@@ -520,8 +521,6 @@ it stale.
 
 - [attributes/README.md](cgp/implementation/asts/attributes/README.md) — what the attribute modifiers
   share: how a host collects them, and which host accepts which.
-- [attributes/default_impl.md](cgp/implementation/asts/attributes/default_impl.md) — registering a
-  provider as a namespace's per-path default.
 - [attributes/derive_dispatch.md](cgp/implementation/asts/attributes/derive_dispatch.md) — stripping
   and recording `#[derive_dispatch]`'s markers and wrapping the shared walk in the `UseDispatch`
   impl.
@@ -537,8 +536,6 @@ it stale.
   function's magic log macros and rewriting each into a log filter check and a log call.
 - [attributes/impl_generics.md](cgp/implementation/asts/attributes/impl_generics.md) — adding generic
   parameters to a `#[cgp_fn]` impl alone, and the failures the compiler catches for it.
-- [attributes/prefix.md](cgp/implementation/asts/attributes/prefix.md) — registering a component into
-  a namespace under a path prefix, and the `call_site` span its impl still carries.
 - [attributes/use_provider.md](cgp/implementation/asts/attributes/use_provider.md) — completing an
   inner provider's bound for a higher-order provider.
 - [attributes/uses.md](cgp/implementation/asts/attributes/uses.md) — importing `Self` trait bounds
@@ -567,7 +564,6 @@ it stale.
   generated items, and hidden names.
 - [ident.md](cgp/implementation/asts/ident.md) — the restricted argument and parameter types that
   replace `syn`'s lenient generic lists.
-- [namespace.md](cgp/implementation/asts/namespace.md) — the namespace table and its evaluated form.
 - [path.md](cgp/implementation/asts/path.md) — the types behind every path that a macro takes,
   `Path!` included: segments, groups, and how a path ends.
 

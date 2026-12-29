@@ -1,98 +1,62 @@
-# `cgp_namespace!`: implementation
+# Namespaces: implementation
 
-`cgp_namespace!` builds a reusable, inheritable wiring table, a *namespace*, by parsing a
-`delegate_components!`-style body with a namespace header and emitting a lookup trait, an optional
-marker struct, and one `impl` of that trait per entry. This document covers how that works
-internally; for the accepted syntax and the complete expansion a user sees, read the reference
-document [reference/macros/cgp_namespace.md](../../reference/macros/cgp_namespace.md).
+`cgp_namespace!`, `#[prefix]`, and `#[default_impl]` write the same kind of impl: one entry of a
+namespace, for its key. This document covers all three. The references on
+[`cgp_namespace!`](../../reference/macros/cgp_namespace.md),
+[`#[prefix]`](../../reference/attributes/prefix.md), and
+[`#[default_impl]`](../../reference/attributes/default_impl.md) have the syntax, the expansion,
+and the rules of use.
 
-## Entry point
+## One impl for each entry
 
-The macro is driven by the thin `cgp_namespace` function in
-[cgp-macro-lib/src/cgp_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_namespace.rs).
-Unlike the attribute macros, it is a function-like macro: it parses the whole body into a single
-`NamespaceTable`, evaluates it, and renders the result.
+Every entry is an `impl Namespace<Table> for Key` with one associated type, `Delegate`. The macros
+differ in what they put into it:
 
-```rust
-let namespace_table: NamespaceTable = parse2(body)?;
-Ok(namespace_table.eval()?.to_token_stream())
-```
+| Written by | Key | `Delegate` | Table parameter |
+| --- | --- | --- | --- |
+| an entry of `cgp_namespace!` | as in a wiring table, where a path ends in `__Wildcard__` | the provider, or a `RedirectLookup` | `__Table__` |
+| `: Parent` in the header | `__Key__`, bounded by the parent | the parent's answer | `__Table__` |
+| `#[prefix]` | the component's marker | a `RedirectLookup` to the path with the marker behind it | `__Components__` |
+| `#[default_impl]` | the type, or a path that ends in `Nil` | the provider | `__Components__` |
 
-There is no separate attribute to parse: the header (`new`, the namespace name, the optional
-`: parent`, and the generic list) and the entry table are all part of the one `NamespaceTable`,
-whose `Parse` impl enforces the grammar. A malformed header or entry is rejected there.
+**The table is a parameter of every impl.** So one entry serves each context that joins, and a
+redirect continues in the table of that context, also when a parent namespace has the entry.
 
-## Pipeline
+[How a path ends](../asts/path.md#the-end-of-a-path) decides which longer paths a key covers.
 
-The macro is a two-step pipeline: parse into a `NamespaceTable`, then `eval` into an
-`EvaluatedNamespaceTable` that renders itself with `ToTokens`. The
-[`namespace` AST stack](../asts/namespace.md) documents those types in full.
+## `cgp_namespace!`
 
-- **parse** reads the header and the entry table. The entry table is the same `DelegateEntries` type
-  that `delegate_components!` parses, so a namespace body accepts the same mappings, array keys,
-  `open`/`namespace`/`for` statements, and `=>` redirects. The table is optional: when nothing
-  follows the header, the entries default to the empty table.
-- **eval** builds each output item: the lookup trait (only with `new`), the marker struct (only with
-  `new`), one `impl` per evaluated entry, and, when a parent is named, a leading inheritance `impl`.
-  These are collected into the `EvaluatedNamespaceTable`, which emits them in a fixed order through
-  its `ToTokens`.
+The macro parses its input into a `NamespaceTable`, in `cgp-macro-core/src/types/namespace/`, and
+evaluates it into the items. The entries are the `DelegateEntries` of
+[`delegate_components!`](delegate_components.md). Both macros lower them to the same
+`EvaluatedDelegateEntry`, and only the last step differs: `build_namespace_impl` writes the one
+impl above in place of the two of a wiring table.
 
-## Generated items
+These points follow from the shared body, or differ from it:
 
-A `new` namespace emits, in order, the marker struct `__{Namespace}Components`, the lookup trait
-`{Namespace}<__Table__>` carrying a single `type Delegate;`, and one
-`impl {Namespace}<__Table__> for {Key}` per entry; omitting `new` emits only the per-entry impls, so
-the trait and struct must already be declared elsewhere. When the header names a parent
-(`: DefaultNamespace`), an inheritance impl is inserted ahead of the entry impls. The
-struct-then-trait-then-impls order is what the canonical snapshots pin. The struct, the trait, and
-the associated type each carry a `#[doc]` line, so a crate that enables `missing_docs` does not
-report them.
+- **A nested table is lifted out in both macros.** `NamespaceTable::eval` repeats the loop of
+  `DelegateTable::eval`. Without it, an entry with `UseDelegate<new Inner { .. }>` would name a
+  struct that nothing declares.
+- **Attributes parse, and are then refused.** The key parsers accept them for
+  `delegate_and_check_components!`, so the entry point calls `validate_attributes`, which also
+  looks into loops.
+- **The table can be missing.** The parser takes an input that ends after the header as an empty
+  table. The braces of `delegate_components!` are always required.
 
-Each entry lowers to one impl of the lookup trait, keyed on the entry's key type, whose `Delegate`
-associated type is the entry's target. A `=>` redirect points the delegate at a `RedirectLookup`
-along the entry's type-level path, while a plain `:` mapping points it straight at a provider. So a
-redirect and a direct mapping produce the same shape of impl with a different `Delegate`:
+**Inheritance is a loop over the parent.** `InheritNamespaceStatement` builds the same
+`EvaluatedForEntry` as a `for` loop and a `namespace` statement, with `__Key__` as the key and one
+more bound, which the next section explains.
 
-```rust
-// new MyNamespace { FooProviderComponent => @MyApp.MyFooComponent, }
-impl<__Table__> MyNamespace<__Table__> for FooProviderComponent {
-    type Delegate = RedirectLookup<__Table__, PathCons<MyApp, PathCons<MyFooComponent, Nil>>>;
-}
+**A namespace that inherits itself is refused by name.** `reject_self_inheritance` compares the
+parent with the name in the header, bare or behind `self::`. The arguments do not count, because
+every instance has the same parent: `<T> new A<T>: A<u32>` would ask `A<u32>` again. Any other
+path may lead to another item, so `crate::A` is left to the compiler, which reports an
+unconstrained `__Value__` (`E0207`).
 
-// new DefaultShowComponents { [String, u64]: ShowWithDisplay, }
-impl<__Table__> DefaultShowComponents<__Table__> for String {
-    type Delegate = ShowWithDisplay;
-}
-```
+No test has a `namespace` statement in the body of a namespace. A `for` loop there is covered by
+the fixtures of `cargo-cgp` alone.
 
-The `@`-path in a redirect desugars along the same rules as elsewhere in CGP: a lowercase segment
-(`@my_app`) becomes a `Symbol!` in the `PathCons` list, an uppercase segment (`@MyApp`) stays a type
-name, and the segments nest right-to-left into `PathCons<…, Nil>`. An array key expands to one impl
-per component in the array, all sharing the same `Delegate`.
-
-The **inheritance impl** is what makes a namespace extend a parent. It is built through the same
-for-entry machinery `delegate_components!` uses, and lowers a parent-namespace clause into a blanket
-impl that reads each of the parent's entries and re-emits it under the child, so the child inherits
-every wiring the parent defines:
-
-```rust
-// new ExtendedNamespace: DefaultNamespace
-impl<__Table__, __Key__, __Value__> ExtendedNamespace<__Table__> for __Key__
-where
-    __Key__: DefaultNamespace<__ExtendedNamespaceComponents>,
-    __Key__: DefaultNamespace<__Table__, Delegate = __Value__>,
-{
-    type Delegate = __Value__;
-}
-```
-
-A `=>` entry in the child body then layers a *path-prefix rewrite* on top of the inheritance: an
-entry like `@cgp.core.error => @app` emits an impl keyed on the `PathCons` list of the source prefix
-followed by a `__Wildcard__` tail, whose delegate redirects to the same wildcard under the rewritten
-prefix. This is how a child namespace shadows one branch of an inherited path without touching the
-rest.
-
-### The marker struct
+## The marker struct
 
 `new Ns` declares the struct `__NsComponents`, which holds no table. Its one use is the first
 bound of the inheritance impl, `__Key__: Parent<__NsComponents>`. **Without this bound, a
@@ -119,161 +83,75 @@ where
 impl<__Table__, __Wildcard__> Child<__Table__> for PathCons<Symbol!("app"), __Wildcard__> { .. }
 ```
 
-The reason holds for both trait solvers. On stable Rust, the bound also makes a cycle of parents
-fail at the definitions. The newer solver accepts the definitions, so do not take the cycle as the
-reason for the bound.
+The reason holds for both trait solvers. On stable Rust, the bound also makes a
+[cycle of parents](../../errors/wiring/namespace-inheritance-cycle.md) fail at the definitions.
+The newer solver accepts the definitions, so do not take the cycle as the reason for the bound.
 
-## Behavior and corner cases
+## `#[prefix]`
 
-The **`new` keyword** is the switch between defining a namespace and extending an existing one. With
-`new`, the trait and marker struct are emitted; without it, only the entry impls are, and the caller
-is responsible for having declared the trait. This is why an inheriting namespace and a plain
-grouping both start with `new` in practice.
+`PrefixAttribute::to_namespace_impl` runs in the pipeline of
+[`#[cgp_component]`](cgp_component.md), which knows the marker. It adds the marker to the path,
+and the marker's own parameters to the impl.
 
-The **`__Table__` parameter** threads the caller's own table through every impl, so a namespace is
-not tied to one context: the lookup trait is generic over `__Table__`, each entry impl carries it,
-and a `RedirectLookup` delegate re-routes lookups back through it. That is what lets many contexts
-share one namespace, each supplying its own `__Table__`.
+**A path that already ends in the marker is refused,** by `check_last_segment`. The route would
+hold the marker twice. For a component with type parameters, no entry at the author's path would
+then match. Without them, the entry matches the longer route by chance. The check compares names,
+since a macro cannot resolve a path. It therefore reads only a segment that is a plain name, and
+leaves `other::GreeterComponent` alone. `@app.Self` gives the same doubled route, and is accepted.
 
-The **reserved identifiers** appear literally in the output. The lookup trait's table parameter is
-`__Table__`; the inheritance impl introduces `__Key__` and `__Value__`; and a path-prefix rewrite
-introduces `__Wildcard__` for the inherited tail. The marker struct is always
-`__{Namespace}Components`, formed by prefixing the namespace identifier with `__` and suffixing
-`Components`.
+## `#[default_impl]`
 
-The body **reuses the `delegate_components!` grammar wholesale**: array keys, `@`-path keys with
-their bracketed and braced groups, the leading `open`/`namespace`/`for` statements, and all three
-of the `:`, `->`, and `=>` mappings parse, because the entries are a `DelegateEntries`. Anything
-`delegate_components!` accepts in a table, a namespace body accepts too, lowered to
-`impl Namespace<__Table__> for Key` rather than to a `DelegateComponent` impl.
+`DefaultImplAttribute::to_item_impl` runs in the pipeline of
+[`#[cgp_impl]`](cgp_impl.md#pipeline), and takes the parameters of the provider's impl over.
 
-**A nested `Wrapper<new Inner { … }>` value is lifted out here exactly as it is in a delegation
-table.** `NamespaceTable::eval` runs the same `ExtractInnerDelegateTables` walk
-`DelegateTable::eval` does, emitting each inner table's `EmptyStruct` into `inner_structs` and its
-`DelegateComponent`/`IsProviderFor` impls onto `item_impls`. The entry's own `Delegate` is the
-wrapper over the generated table type, so the namespace holds the dispatch table and every context
-joining it inherits the per-type wiring without restating it. The walk is not optional: the two
-macros share `DelegateEntries`, so a namespace body accepts the value whether or not the evaluation
-emits its table, and skipping it leaves the entry naming a struct nothing declares: an `E0425` on
-the inner table's name, which reads like a typo rather than a dropped table.
+**It drops the `where` clause.** By then, the companion attributes have added their bounds there,
+such as `Self: HasErrorType` for `#[use_type]`. In the provider's impl, `Self` is the context. In
+the registration it is the key, so the bound would ask whether a path has an error type. The
+registration would never hold, and every context that joins would lack the entry.
+[`default_impl_use_type.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impl_use_type.rs)
+has the case.
 
-**A header-only namespace omits its braces.** `NamespaceTable::parse` checks whether the input is
-exhausted after the optional `: parent` clause and, if so, takes `DelegateEntries::default()` as the
-body instead of demanding a brace pair. `new Child: Parent` therefore emits the struct, the trait,
-and the inheritance impl, identical to `new Child: Parent { }`, and `new Ns` alone emits just the
-struct and the trait. The check runs only on exhausted input, so a token that is not a `{` fails
-inside `braced!` with `expected curly braces`. The optional body is specific to the namespace
-header; `delegate_components!`, the nested-table value, and the `for` loop keep their braces even
-when the body is empty.
-
-**Attributes are rejected**, matching `delegate_components!`. The entry grammar parses `#[..]`
-attributes on keys (a `DelegateEntries` reuses the same key parsers), but no attribute is supported,
-so the entry point calls `entries.validate_attributes()` after parsing to fail with a spanned
-"unsupported attribute" error rather than silently dropping one. The check recurses through the
-statement forms, so an attribute on a key inside a `for` loop is rejected too.
-
-A **`for` loop's optional `where` clause** is applied. `ForDelegateStatement` parses a
-`WhereClause?` after the `in` table, and `eval_for_entries` merges its predicates into every
-generated impl alongside the reconstructed `__Key__: Namespace<…, Delegate = __Value__>` bound, so a
-bound written on the loop constrains which keys it wires. This applies wherever a `for` loop
-appears, in a namespace body or in a context's `delegate_components!` table.
+**It copies every parameter,** with the bounds beside it. A parameter that the key does not name
+is an error of the compiler. The
+[limitations of the reference](../../reference/attributes/default_impl.md#known-limitations)
+follow from this, and from the order in `#[cgp_impl]`: a named context is still a parameter of the
+block when the registration is built, and `Self` as the provider is not looked at.
 
 ## Error spans
 
-Each generated namespace impl is re-spanned onto the entry that produced it, so a coherence
-conflict (`E0119`) between two entries mapping the same key points at the offending entry rather
-than at the whole `cgp_namespace!` block. The impls are built with `parse_internal!`, whose tokens
-carry the macro's `call_site` span; `build_namespace_impl` therefore re-spans each finished impl's
-boundary tokens (its `impl` keyword and `{ … }` body) onto the entry's `span`, leaving the
-interior, including the mapped value and any per-entry generic, at its own spans. This is the same
-`respan_impl` technique the `DelegateComponent`/`IsProviderFor` impls use, described in
-[delegate_components.md](delegate_components.md#error-spans). This matters most for a `=>`
-prefix-rewrite entry, whose key type is a synthesized `PathCons<..>` nest at `call_site`; the entry
-instead sources its span from the path segments the user wrote, so the caret lands on the
-duplicated path leaf. The `#[prefix(...)]` attribute impl is built separately, by
-`PrefixAttribute::to_namespace_impl`, and takes the span of its path in the same way.
+Each impl consists of generated tokens, whose place is the whole macro call.
+[`override_item_span`](delegate_components.md#error-spans) moves the first and the last token of
+the impl to one place, and the compiler reports a conflict (`E0119`) there. The tokens between
+keep their own places, so the error on an unconstrained parameter still stands at the parameter:
 
-## Failure modes
+| Impl | Place |
+| --- | --- |
+| an entry | its key. For a path, the segments that the author wrote |
+| the inheritance | the name of the parent |
+| `#[prefix]` | the path. Two prefixes for one namespace then have a caret each |
+| `#[default_impl]` | the key |
 
-Some namespace input is accepted by the macro but fails to compile downstream, deferred to the
-compiler because it lacks the whole-program view the check needs. Each is intended behavior, not a
-bug, and its full anatomy lives in the [error catalog](../../errors/README.md); the
-[Error spans](#error-spans) section above covers how each caret is aimed at the offending entry.
+On stable Rust, the last segment stands for a path, since
+[joining spans](../asts/path.md#segments) needs a nightly.
 
-Three distinct namespace mistakes all surface as `E0119`, and the catalog splits them by usage
-rather than by the shared error code. A **duplicate key**, the same key mapped twice in one
-`cgp_namespace!` block, is a plain [conflicting wiring](../../errors/wiring/conflicting-wiring.md).
-**Overriding a key a namespace already claims**, whether a context wiring a path the joined
-namespace registers or a child namespace redefining a key it inherits, is the
-[namespace override conflict](../../errors/wiring/namespace-override-conflict.md): a `namespace N;`
-header emits a blanket `impl<Key> DelegateComponent<Key> for Ctx where Key: N<Ctx>` covering every
-path `N` resolves, and the inheritance impl covers every key the parent binds, so a specific entry
-for a claimed key overlaps one of them; to override, target a path the namespace routes *to* but
-does not terminate. **Emitting two blanket forwardings**, by joining two namespaces or by writing a
-bare-key `for <Key, Value> in Table { Key: Value }` loop alongside a `namespace` join, is the
-[overlapping namespace forwarding](../../errors/wiring/namespace-forwarding-conflict.md): each
-covers every key, so the two overlap, which is why a context joins one namespace and a loop key must
-sit inside a path.
+The error on a namespace that inherits itself stands on the path of the parent without its
+arguments. The parser rebuilds the brackets around them with the macro's span, so an error on all
+of it would mark the whole call.
 
-**Registering into a namespace the crate does not own, keyed on a type it does not own**, fails the
-orphan rule (`E0210`), the [orphan-rule violation](../../errors/wiring/orphan-rule.md) error class.
-This covers a [`#[default_impl]`](../asts/attributes/default_impl.md) on a *prefixed* component
-(`impl Namespace<_> for PathCons<..>`, offending parameter `__Components__`), a `#[default_impl]`
-keyed on a foreign *unprefixed* component marker (`impl Namespace<_> for GreeterComponent`), and a
-`cgp_namespace!` block *without* `new` re-opening a foreign namespace
-(`impl ForeignNamespace<_> for Key`, offending parameter `__Table__`, caret on the whole block).
-Each is an impl of a foreign trait for a foreign type. The orphan-safe alternatives are owning
-either end: register from the namespace's crate, key on a local component, use a namespace body
-entry, or inherit the namespace into a new local one.
+## Errors left to the compiler
 
-**Joining a namespace that routes a component to a path no entry binds** produces an `E0277` when
-the wiring is checked, the
-[unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) error class. A
-`#[prefix]` registers the *routing* (the namespace resolves the component to a `RedirectLookup`
-along the path) but not a provider at the path's leaf; if nothing (a `#[default_impl]`, a body
-entry, or a direct `@path:` line) ever binds one, the `RedirectLookup` finds no `DelegateComponent`
-entry and the lookup fails. This is a *lookup* failure, distinct from an unsatisfied *dependency*.
+The macros see one invocation, and these mistakes need more. The classes of the error catalog have
+the messages:
 
-**A circular namespace parent chain** through two or more namespaces (`new A: B` together with
-`new B: A`) overflows the trait solver with `E0275`, the [namespace inheritance
-cycle](../../errors/wiring/namespace-inheritance-cycle.md) error class. The inheritance blanket
-impl's `where` clause requires the parent's lookup trait, so a looping parent chain yields a
-`where` clause that never discharges; unlike the lazy `UseContext` [wiring
-cycle](../../errors/wiring/wiring-cycle.md), stable `rustc` catches it *eagerly* while checking
-each generated inheritance impl, so both `cgp_namespace!` definitions carry the overflow with no
-use site required. The newer trait solver, which `cargo-cgp` uses, accepts the definitions and
-reports a context that joins one. A self-inheriting `new A: A`, the one cycle a single invocation
-shows, never reaches the compiler: `NamespaceTable`'s parser rejects a parent path that is the
-namespace's own name, the caret on the parent's path (its `<…>` is rebuilt with the macro's span,
-which would widen the caret to the whole invocation). The compiler would report it only as an
-`E0207` on the inheritance impl's unconstrained `__Value__`, spanning the whole block, since the
-bound that would determine it is a projection of the very trait the impl defines. The parent's
-type arguments do not matter, since every instance has the same parent rule:
-`<T> new A<T>: A<u32>` would ask `A<u32>` again and `A<Vec<T>>` an ever larger instance, which
-stable `rustc` reports as `E0275` overflows, one without a location for each namespace, and which
-the pinned nightly accepts.
+| Mistake | Class |
+| --- | --- |
+| one key twice in a namespace | [conflicting wiring](../../errors/wiring/conflicting-wiring.md) |
+| an entry for a key that the namespace or its parent answers | [namespace override conflict](../../errors/wiring/namespace-override-conflict.md) |
+| two namespaces joined, or a loop with a bare key beside one | [overlapping namespace forwarding](../../errors/wiring/namespace-forwarding-conflict.md) |
+| an entry in another crate's namespace for a key that is not local | [orphan rule](../../errors/wiring/orphan-rule.md) |
+| a route without a provider at its end | [unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) |
+| a parameter that the key does not name | [unconstrained generic](../../errors/wiring/unconstrained-generic.md) |
+| namespaces that inherit from each other | [namespace inheritance cycle](../../errors/wiring/namespace-inheritance-cycle.md) |
 
-**A per-entry generic that never reaches the key**, as in `<T> GreeterComponent: GreetWith<T>`,
-lowers to an impl of the namespace's lookup trait for the key whose `T` nothing binds, so the
-compiler rejects it with `E0207`. It is the
-[unconstrained generic](../../errors/wiring/unconstrained-generic.md) error class, pinned by
-[`namespace_entry_generic`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/namespace_entry_generic.rs).
-
-## Known issues
-
-The namespace body shares two sharp edges with
-[`delegate_components!`](delegate_components.md#known-issues), because both parse
-`DelegateEntries`. A `namespace` statement inside the body names its namespace by a bare `Ident`,
-so `namespace some_mod::Ns;` fails with ``expected `;` ``, although the header's `: parent` clause
-and a `for` loop's `in` clause both accept a path. No test has such a statement in a namespace
-body, and the [reference](../../reference/macros/cgp_namespace.md) says why the `: parent` clause
-is the form to write. And every bracketed or braced list in the body accepts being empty and emits
-nothing, so an empty array key or path group compiles silently. The [reference Known
-issues](../../reference/macros/cgp_namespace.md#known-issues) describe the user-visible side of
-both.
-
-`reject_self_inheritance` compares the parent with the namespace only for a bare name or a `self::`
-path. A parent through any other path, such as `crate::Ns`, names an item the macro cannot resolve,
-so `new Ns: crate::Ns` reaches the compiler, which rejects the cycle with an `E0207` on the
-generated `__Value__`, pinned by
-[`namespace_self_inherit_crate_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/namespace_self_inherit_crate_path.rs).
+The reference has the [known issues](../../reference/macros/cgp_namespace.md#known-issues) of the
+macro, with the function where each fix starts.

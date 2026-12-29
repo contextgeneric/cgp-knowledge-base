@@ -51,8 +51,7 @@ two do not forward one for one, so their attributes build them:
 arguments, and [`#[derive_dispatch]`](../asts/attributes/derive_dispatch.md) starts a walk over
 the variants. `ItemProviderImpls` then writes an `IsProviderFor` impl beside each of the five,
 with [the bound that it adds](../../reference/traits/is_provider_for.md#behavior). The impls that
-[`#[prefix]`](../asts/attributes/prefix.md) and `AsDyn` need implement other traits, and have
-none.
+[`#[prefix]`](cgp_namespace.md#prefix) and `AsDyn` need implement other traits, and have none.
 
 ### The items
 
