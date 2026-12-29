@@ -573,8 +573,8 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
 - [`checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/user_error_raised_under_default_namespace.rs):
   the same type raised through `UseBoxedStdError` in `DefaultNamespace`; the impl help alone.
 - [`checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs):
-  an `ErrorImplKind` bound that a program's own provider writes; `[CGP-E117]` names the bound,
-  without the error-kind helps.
+  an `ErrorImplKind` bound that a program's own provider writes; the headline names
+  `std::error::Error`, which it needs, and `[CGP-E117]` the bound, without the error-kind helps.
 - [`checks/check-trait-failure/errors/error_kind_mismatch_in_raiser.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/errors/error_kind_mismatch_in_raiser.rs):
   a source error whose kind is `IsImplemented`, below a raiser that takes only `IsUnimplemented`;
   `[CGP-E116]` names the mismatch of `Kind`, without the error-kind helps.

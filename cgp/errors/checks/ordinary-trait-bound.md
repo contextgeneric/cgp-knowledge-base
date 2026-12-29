@@ -103,9 +103,10 @@ tree. The [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defin
 Where the bound fails behind an impl for the type, the tree goes through that impl. For
 `Json<Receipt>: IntoResponse`, it has the hop
 ``[CGP-E104] trait impl `IntoResponse` for `Json<Receipt>` `` and ends at `Receipt: Serialize`. An
-impl with several unmet needs gives one cause for each. A blanket impl such as `From` behind
-`String: Into<MyError>` is not followed, so there the tree ends at the bound that the provider
-names.
+impl with several unmet needs gives one cause for each. A blanket impl is not followed. For
+`Dollars: Into<Cents>`, the tree ends at that bound, and the headline names what it needs,
+``the trait bound `Cents: From<Dollars>` is not satisfied``. At a call that gives an `E0599`,
+the headline stays at the bound of the provider.
 
 The tree stops at the bound, without saying that `Scalar` resolves to `f64`, so following the
 abstract-type component to its `UseType<…>` entry remains the reader's step.

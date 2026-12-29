@@ -131,7 +131,9 @@ that the bound is read through (`is_met_by_impl_for_type`):
   (`tests/ui/checks/ordinary-trait-bound/several_needs_of_wrapper_impl.rs`).
 - **A blanket impl,** whose `Self` is a bare parameter, takes any type, so it can match by chance.
   An ordinary bound such as `f64: Eq` must stay the leaf, because `impl<F: FnPtr> Eq for F` would
-  otherwise fabricate an `f64: FnPtr` step. Only the clauses below are followed.
+  otherwise fabricate an `f64: FnPtr` step. Only the clauses below are followed. Where rustc's own
+  headline names what such a bound needs,
+  [it is kept](output.md#the-coded-headline).
 - **An impl without a clause that fails, or no impl,** leaves the bound as the
   [terminal leaf](../causes/README.md#the-leaf-shapes). The negative impl behind `Rc<u8>: Send` is
   one.
@@ -159,7 +161,7 @@ These clauses of a blanket impl are followed, because their cause is only deeper
   (`tests/ui/checks/check-trait-failure/fields/getter_on_request_with_context_type.rs`). `HasField`
   is CGP's own trait, so no `std` impl leads there. Only a struct, or a reference to one, can have a
   field (`can_have_fields`), so an enum or a `u8` keeps the bound as its leaf. A field that is
-  [behind a second trait](../../issues/hidden-root-cause.md#open-cases) with a blanket impl is not
+  [behind a second trait](../../issues/usability.md#checks) with a blanket impl is not
   followed.
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the

@@ -80,10 +80,18 @@ changes to `acceptable`, and the entry goes.
   (`tests/ui/checks/check-trait-failure/missing-wiring/provider_asks_for_its_own_component.rs`).
 - **A matcher where a handler or an enum belongs:** a value matcher wired as a `Handler` names its
   expansion, `MatchWithHandlers<Product![ExtractFieldAndHandle<…>, …]>`, as the type that is not a
-  provider, and one applied to a struct ends at a bound on the internal `HasFieldHandlers` trait.
+  provider, and one applied to a struct names bounds on the internal `HasFieldHandlers` traits.
   Neither says which construct the program wrote wrong
   (`tests/ui/checks/check-trait-failure/handlers/matcher_wired_to_handler.rs`,
   `tests/ui/checks/check-trait-failure/handlers/value_matcher_on_struct.rs`).
+- **A need of a request type behind a second trait:** the provider asks for `Login: HasOwner`, whose
+  blanket impl requires the getter `Login: HasUser`. The chain ends at `HasOwner`, and the headline
+  has rustc's ``Login: HasField<Symbol!("user")>``, not a missing field `user`. A `#[cgp_fn]` on the
+  request that reads a `u64` field as a `&str` is the same case. The headline says that
+  `u64: AsRef<str>` is not satisfied, and nothing names the field.
+  [The walk](../implementation/typed-resolution/walk.md#which-obligations-the-walk-follows) does not
+  follow a blanket impl there
+  (`tests/ui/checks/check-trait-failure/fields/request_field_behind_second_trait.rs`).
 - **Two fields of the wrong type in one provider:** the walk takes one associated type of another
   type from each impl, a field before any other. The first field is reported alone, and the other
   mistake shows in the next run

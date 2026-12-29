@@ -96,17 +96,44 @@ An `E0271` traced to anything else is a consequence rather than a mismatch: a `S
 wrapper's opaque future, say, whose `type mismatch resolving …` is unreadable. It takes the anchor's
 class (`tests/ui/checks/check-trait-failure/duplication/foreign_wrapper_chain.rs`).
 
-**rustc's headline survives in two cases:**
+**rustc's headline survives in three cases:**
 
-- **It states a recovered leaf,** such as an ordinary bound like `f64: Eq` the solver descended to,
-  so it already names the cause. The one change is an empty list, which rustc prints as `Nil` or
-  `Void` and the leaf writes `Product![]` or `Sum![]`, so the headline takes the leaf's wording,
-  uncoded (`tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key.rs`,
-  `tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key_empty_sum.rs`).
+- **It states a recovered leaf,** such as an ordinary bound like `f64: Eq` the solver descended
+  to, so it already names the cause. [The two printings](#comparing-a-headline-with-a-cause) can
+  still differ.
+- **It lies below the only cause,** which is an ordinary bound. The walk ends at a bound behind
+  [a blanket impl](walk.md#which-obligations-the-walk-follows), such as `Dollars: Into<Cents>`,
+  while rustc goes on to `Cents: From<Dollars>`. A note of rustc's,
+  ``required for `Dollars` to implement `Into<Cents>` ``, shows that the headline is what the cause
+  itself needs. The chain still ends at the cause
+  (`tests/ui/checks/ordinary-trait-bound/bound_below_blanket_impl.rs`).
 - **It is no trait bound and names no class,** such as an unrelated `E0308`.
 
-A headline that states a mid-chain symptom, an ordinary bound that is no recovered leaf, is
-replaced: naming the trait the context fails to implement is truer than leaking the symptom.
+Any other ordinary bound in a headline is a mid-chain symptom, above the cause, and is replaced:
+naming the trait the context fails to implement is truer than leaking the symptom. Beside several
+causes, a headline below one of them is replaced as well, by the count of the causes. The
+method-bounds `E0599` at a call also names a bound, but not its place in the chain, so the message
+there keeps the bound of the provider.
+
+### Comparing a headline with a cause
+
+`bound_leaf` finds the cause that a headline states, and leaves out what differs between the
+compiler's printing and the leaf's:
+
+- **An empty list:** rustc prints `Nil` or `Void`, and the leaf writes `Product![]` or `Sum![]`. The
+  headline takes the leaf's wording, uncoded
+  (`tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key.rs`,
+  `tests/ui/checks/check-trait-failure/constrained-key/constrained_delegate_key_empty_sum.rs`).
+- **A lifetime:** the walk erases it from the leaf, so `&'static u8: Shown` and
+  `for<'x> &'x u8: Shown` both read `&u8: Shown` there. The headline keeps rustc's text, which alone
+  tells the two apart. Only the `+ 'static` of a trait object, which the program does not write,
+  gives way to the leaf's wording.
+- **The path of a trait:** a trait with a message of its own can name itself there by a path, as
+  `serde::Serialize` does. The leaf has a bare name only where one trait has it, so the last
+  segments decide then. A leaf with a path has to match the whole path.
+
+One fixture has each form of the last two
+(`tests/ui/checks/ordinary-trait-bound/bounds_with_lifetimes.rs`).
 
 ## The root-cause notes
 
@@ -126,10 +153,10 @@ A lead is worded by why its leaf is unmet, and [the document of each domain of
 causes](../causes/README.md#the-domains) gives the readings of its leaves.
 
 **A lead is dropped only where the headline was worded from that very leaf:** a mismatch class, a
-variant payload of the wrong type, or a kept rustc headline restating the ordinary bound. Every
-other block keeps its `root cause:` line, even though its headline states the same cause, so the
-tree sits under a line naming where it ends. The header's wording comes from the test rather than
-from the kind of leaf.
+variant payload of the wrong type, or a kept rustc headline that restates the ordinary bound or lies
+below it. Every other block keeps its `root cause:` line, even though its headline states the same
+cause, so the tree sits under a line naming where it ends. The header's wording comes from the test
+rather than from the kind of leaf.
 
 ## The names in a message
 

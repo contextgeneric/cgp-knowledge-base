@@ -788,8 +788,8 @@ variant give that one.
 ### `CGP-E117`: ordinary trait bound
 
 - **Message:** `` the trait bound `<S: Trait>` is not satisfied ``, in the compiler's own words. An
-  empty list reads `Product![]`. When rustc's headline already says this, the tool keeps the
-  headline without a code.
+  empty list reads `Product![]`. When rustc's headline already says this, or names what the bound
+  itself needs, the tool keeps the headline without a code.
 - **Means:** a provider needs a trait that is no component, and the type does not implement it.
 - **Fix:** implement or derive the trait for the type, or choose another type or provider. For a
   field that `UseDyn` reads, hold a `dyn Dyn{Provider}<Context>` in it. A dyn provider does not work
