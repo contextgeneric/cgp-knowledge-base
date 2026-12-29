@@ -172,11 +172,11 @@ These clauses of a blanket impl are followed, because their cause is only deeper
   `HasField` clause that fails there, and looks for a field of another type
   (`tests/ui/checks/check-trait-failure/fields/getter_on_request_type.rs`). It does so beside the
   clauses on the context, so one block can name both
-  (`tests/ui/checks/check-trait-failure/fields/getter_on_request_with_context_type.rs`). `HasField`
-  is CGP's own trait, so no `std` impl leads there. Only a struct, or a reference to one, can have a
-  field (`can_have_fields`), so an enum or a `u8` keeps the bound as its leaf. A field that is
-  [behind a second trait](../../issues/usability.md#checks) with a blanket impl is not
-  followed.
+  (`tests/ui/checks/check-trait-failure/fields/getter_on_request_with_context_type.rs`).
+  `HasField` is CGP's own trait, so no `std` impl leads there. Only a struct, or a reference to
+  one, can have a field (`can_have_fields`), so an enum or a `u8` keeps the bound as its leaf. A
+  field that is [behind a second trait](../../issues/usability.md#wired-providers) with a blanket
+  impl is not followed.
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the
   `f64: Eq` guarantee, since a foreign leaf's impl dependency is a different trait.

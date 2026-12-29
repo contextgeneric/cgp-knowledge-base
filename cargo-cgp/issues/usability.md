@@ -1,8 +1,10 @@
 # Usability issues
 
-This document lists the errors whose cause `cargo-cgp` prints but buries. A careful reader could
-find it in the output, so the work on such an error is to state it better. A cause that the output
-lacks is a [hidden root cause](hidden-root-cause.md).
+This document lists the errors whose cause `cargo-cgp` prints but buries, and the faults of the
+tool's own messages. A buried cause is one that a careful reader could find in the output, so the
+work on such an error is to state it better. A fault is a false statement, advice that fails, or
+an error that the tool loses beside another one. A cause that the output lacks for another reason
+is a [hidden root cause](hidden-root-cause.md).
 
 An entry is here for one of three reasons, by [what the tool is
 for](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for): its
@@ -11,9 +13,10 @@ than rustc's own. [Left to rustc](#left-to-rustc) names the kinds of mistake tha
 the tool. [The index](README.md) says when an entry may be worked on.
 
 Each entry names the fixtures that show it, under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui), and an entry without
-one says so. Their headers have the quality `usability`. When a message reaches the bar, the header
-changes to `acceptable`, and the entry goes.
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui), and an entry
+without one says so. Most of their headers have the quality `usability`. A few have `acceptable`
+or `local`, since the fixture was written for something else and shows the entry beside it. When a
+message reaches the bar, the header changes to `acceptable`, and the entry goes.
 
 ## Checks
 
@@ -421,22 +424,10 @@ fixture shows them:
 ## Faults on local mistakes
 
 The mistakes behind these entries are local, and the tool's report is worse than rustc's. The
-simplest repair is often to leave the error to rustc:
+simplest repair is often to leave the error to rustc.
 
-- **A provider trait called unimplemented, though its impl is there:** the `[CGP-E039]` covers only
-  an impl whose trait reference the program wrote, for a struct, an enum, or a union by its own
-  name. The other impls without `#[cgp_provider]` get the `[CGP-E002]` text rewrite, which says
-  that the provider trait is not implemented, where only the marker is missing. It calls the impl's
-  parameter a context, over rustc's list of `IsProviderFor` implementors. This happens to an impl
-  that a `macro_rules!` macro writes
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs`), one whose
-  `IsProviderFor` impl covers fewer contexts
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs`), and a
-  provider that is a tuple, a primitive, or an alias
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). A
-  check of a provider wired without its default argument, as `ShowAs` for `ShowAs<u8>`, gets it too
-  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`).
-  So does an impl of an ordinary trait that has `IsProviderFor` as its supertrait.
+### Missing declarations
+
 - **A `[CGP-E031]` for the type of a value:** the tool takes such a parameter for an inner provider
   when a `#[cgp_fn]` calls through its own parameter, or when the provider's own type names the
   component's parameter, as `ShowAs<Value>`. The help then imports a provider, where an ordinary
@@ -469,6 +460,27 @@ simplest repair is often to leave the error to rustc:
   two traits of one name, or two types of one name in the arguments of a trait, it lists the name
   twice without the modules that rustc names
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_of_two_same_names.rs`).
+- **A misspelled import that is not there:** for an `E0576` on a path that a macro of the program
+  writes, each `#[use_type(…)]` before it in the file counts, also one of another definition or in
+  a comment. The `help` then asks to rename the type in that import, and rustc's own edit, which
+  is right, is gone. No fixture shows this.
+
+### Component halves and provider impls
+
+- **A provider trait called unimplemented, though its impl is there:** the `[CGP-E039]` covers only
+  an impl whose trait reference the program wrote, for a struct, an enum, or a union by its own
+  name. The other impls without `#[cgp_provider]` get the `[CGP-E002]` text rewrite, which says
+  that the provider trait is not implemented, where only the marker is missing. It calls the impl's
+  parameter a context, over rustc's list of `IsProviderFor` implementors. This happens to an impl
+  that a `macro_rules!` macro writes
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs`), one whose
+  `IsProviderFor` impl covers fewer contexts
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_with_partial_marker.rs`), and a
+  provider that is a tuple, a primitive, or an alias
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). A
+  check of a provider wired without its default argument, as `ShowAs` for `ShowAs<u8>`, gets it too
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`).
+  So does an impl of an ordinary trait that has `IsProviderFor` as its supertrait.
 - **A `[CGP-E037]` for a component with a type parameter:** `#[uses(AreaCalculator)]` for
   `CanCalculateArea<Shape>` has no argument for `Shape`, so the help names the consumer trait bare,
   `#[uses(CanCalculateArea)]`, which does not compile either
@@ -482,15 +494,14 @@ simplest repair is often to leave the error to rustc:
   the context. For `#[extend(Greeter)]`, its `help` turns a supertrait into a hidden requirement,
   and on a component it leads to an error, since a component does not take `#[uses]`. No fixture
   shows these.
-- **A misspelled import that is not there:** for an `E0576` on a path that a macro of the program
-  writes, each `#[use_type(…)]` before it in the file counts, also one of another definition or in
-  a comment. The `help` then asks to rename the type in that import, and rustc's own edit, which
-  is right, is gone. No fixture shows this.
 - **A `[CGP-E038]` for a misspelled provider:** for `pub struct GreetHello;` and
   `#[cgp_impl(GreetHelo)]`, the report says to declare `GreetHelo` with `new`, and drops rustc's
   edit to `GreetHello`. The advice makes a second provider, and leaves the wired one without its
   impl. Two impls of one undeclared provider each get the advice, and following both gives an
   `E0428`. No fixture shows either.
+
+### Keys of a provider header
+
 - **A `[CGP-E041]` with a path that fails, for a component of a dependency:** the tool takes the
   shortest public path without asking whether a program can write it. The path can end in `_`,
   after a `pub use … as _`. It can lack the `r#` of a module, or start with the library's own name
@@ -502,8 +513,42 @@ simplest repair is often to leave the error to rustc:
   (`tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`). Where the macro
   also takes the provider as an argument, a `#[use_provider(...)]` below the `#[cgp_impl]` is
   taken for the provider's attribute. No fixture shows that one.
-- **A `[CGP-E070]` for an attribute under a `cfg_attr`:** the attribute in the `help` lacks its
-  last parenthesis. No fixture shows it.
+- **A `[CGP-E070]` for an attribute under a `cfg_attr`:** a `cgp_impl` there comes back with its
+  `cfg_attr`, which lacks its last parenthesis. For a `cgp_new_provider`, the `help` writes
+  `#[cgp_provider(…)]`, which declares no struct, so following it gives an `E0425`. No fixture
+  shows these.
+
+### Getters, module types, and rewritten bodies
+
+- **A `[CGP-E071]` over two abstract types of one name:** a getter that returns the `Name` of two
+  traits is told to declare `Self::Name: Copy` twice, which gives an `E0221`. No fixture shows it.
+- **A `[CGP-E074]` with the context of another value:** a definition takes a `Slot<Peer>`, and its
+  body builds a `Slot::Empty` for its own context. The tool takes the one context that the
+  signature gives, and writes `Slot::<Peer>`, which leads to an `E0308`. The fix is
+  `Slot::<Self>`. No fixture shows this.
+- **A `[CGP-E080]` to a `[CGP-E082]` that does not fit the body:** a raise bound on another type
+  than the context counts as the context's, so the help leaves out the type that the call needs
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`). Calls of the
+  raise and wrap traits by hand are worded as magic methods
+  (`tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`). For a concrete
+  context, a `[CGP-E082]` speaks of an abstract `Error` that is a concrete type
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`). Two more
+  cases have no fixture. A declared `&'static str` counts for a `&str`, so the advised
+  `.raise_error()?` gives an `E0521`. A mismatch in an argument of `wrap_error`, called by its
+  path, is lost beside the `[CGP-E082]`.
+- **A `[CGP-E083]` on an abstract type:** the `help` leaves out the arguments of its trait, as
+  `HasItemType<Item: LogValue>` for `HasItemType<u8>`, and names the trait by its declaration
+  where the module imports it under another name. Neither compiles. No fixture shows these.
+- **A name that a macro made in a headline:** a `[CGP-E083]` can name the type
+  `Held<<__Context__ as HasUserType>::User>`, and a `[CGP-E072]` the output `__Chain0Step0__` of a
+  step that the chain leaves unnamed
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
+- **A `help` that leaves out the `r#` of a name:** it writes `?type` for a log field `r#type`,
+  `fn type(&self)` for a getter, and `type::State::<App>` for a type of the module `r#type`. None
+  of them parses. No fixture shows these.
+
+### Errors that are lost or repeated
+
 - **A type error of the program's own beside a misused `#[cgp_impl]`:** an `E0308` that names
   `__Context__`, as for `let width: u8 = self;`, is dropped with a `[CGP-E032]` or a `[CGP-E034]` in
   that impl, since nothing tells it from one that the mistake causes. It shows once the trait is
@@ -534,32 +579,6 @@ simplest repair is often to leave the error to rustc:
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`). Each `[CGP-E080]`
   to `[CGP-E082]` names the first function's source
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
-- **A `help` that leaves out the `r#` of a name:** it writes `?type` for a log field `r#type`,
-  `fn type(&self)` for a getter, and `type::State::<App>` for a type of the module `r#type`. None
-  of them parses. No fixture shows these.
-- **A `[CGP-E071]` over two abstract types of one name:** a getter that returns the `Name` of two
-  traits is told to declare `Self::Name: Copy` twice, which gives an `E0221`. No fixture shows it.
-- **A `[CGP-E083]` on an abstract type:** the `help` leaves out the arguments of its trait, as
-  `HasItemType<Item: LogValue>` for `HasItemType<u8>`, and names the trait by its declaration
-  where the module imports it under another name. Neither compiles. No fixture shows these.
-- **A name that a macro made in a headline:** a `[CGP-E083]` can name the type
-  `Held<<__Context__ as HasUserType>::User>`, and a `[CGP-E072]` the output `__Chain0Step0__` of a
-  step that the chain leaves unnamed
-  (`tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
-- **A `[CGP-E074]` with the context of another value:** a definition takes a `Slot<Peer>`, and its
-  body builds a `Slot::Empty` for its own context. The tool takes the one context that the
-  signature gives, and writes `Slot::<Peer>`, which leads to an `E0308`. The fix is
-  `Slot::<Self>`. No fixture shows this.
-- **A `[CGP-E080]` to a `[CGP-E082]` that does not fit the body:** a raise bound on another type
-  than the context counts as the context's, so the help leaves out the type that the call needs
-  (`tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`). Calls of the
-  raise and wrap traits by hand are worded as magic methods
-  (`tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`). For a concrete
-  context, a `[CGP-E082]` speaks of an abstract `Error` that is a concrete type
-  (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`). Two more
-  cases have no fixture. A declared `&'static str` counts for a `&str`, so the advised
-  `.raise_error()?` gives an `E0521`. A mismatch in an argument of `wrap_error`, called by its
-  path, is lost beside the `[CGP-E082]`.
 
 ## Left to rustc
 

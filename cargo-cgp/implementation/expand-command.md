@@ -31,7 +31,10 @@ where
     __Context__: HasField<Symbol!("height"), Value = f64>,
 {
     fn width(&self) -> f64 {
-        self.get_field(::core::marker::PhantomData::<Symbol!("width")>).clone()
+                copy_value(
+            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("width")>),
+        )
+
     }
     …
 }

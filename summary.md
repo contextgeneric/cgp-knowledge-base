@@ -805,8 +805,8 @@ it stale.
 - [hidden-root-cause.md](cargo-cgp/issues/hidden-root-cause.md) — the cases where no downstream
   consumer could recover the cause from the output, the two kinds that the driver's flags defeat,
   and what a new case would look like.
-- [usability.md](cargo-cgp/issues/usability.md) — output that carries the cause but buries it, by
-  subject, the faults on local mistakes, and the kinds of mistake that are left to rustc.
+- [usability.md](cargo-cgp/issues/usability.md) — output that carries the cause but buries it, and
+  the tool's own faults, by subject, with the kinds of mistake that are left to rustc.
 
 ## `website/`
 

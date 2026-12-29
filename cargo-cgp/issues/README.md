@@ -33,11 +33,12 @@ re-presenting present information is post-processing. Each fixture records it in
 header.
 
 - [Hidden root cause](hidden-root-cause.md): cases where the output lacks the cause, such as calls
-  whose receiver the tool cannot follow, two `#[cgp_auto_dispatch]` calls, and a long lookup. The
-  page also describes the two kinds that the pinned nightly and the driver's `--verbose` defeat, so
-  they are recognized again.
-- [Usability issues](usability.md): output that carries the cause but buries it, by subject, and the
-  faults on local mistakes. The harness lists these fixtures with
+  whose receiver the tool cannot follow, a `#[cgp_auto_dispatch]` call whose future is not `Send`,
+  and a long lookup. The page also describes the two kinds that the pinned nightly and the
+  driver's `--verbose` defeat, so they are recognized again.
+- [Usability issues](usability.md): output that carries the cause but buries it, and the tool's
+  false statements, failing advice, and lost errors, by subject. The faults on local mistakes have
+  a section of their own. The harness lists these fixtures with
   `cargo test -p cargo-cgp-ui-tests --test ui -- --list`.
 
 The [CGP error catalog](../../cgp/errors/README.md) maps every error class and whether its cause is

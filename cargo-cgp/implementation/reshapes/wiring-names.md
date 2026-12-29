@@ -211,7 +211,7 @@ A call gives an `E0599` instead, which stays with rustc's notes
 after the `#[cgp_impl]` provider, or as the provider attribute's argument. The attribute is found
 in the source text above the impl, since the macro consumed it and the HIR does not hold it.
 `attribute_naming` makes that search over the text alone. The search [can be
-misled](../../issues/usability.md#faults-on-local-mistakes), and an edit would then change the
+misled](../../issues/usability.md#keys-of-a-provider-header), and an edit would then change the
 attribute of another item. These rules guide it:
 
 - **The attribute of this impl:** one counts only when nothing but attributes and comments stands
@@ -221,9 +221,11 @@ attribute of another item. These rules guide it:
   `tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`). A raw string
   with a quote or a backslash in such an attribute can mislead it, since it reads strings as
   ordinary ones. So can the character `'"'`, whose quote it takes for the start of a string.
-- **No attribute found:** where the search finds no provider attribute, as for one inside
-  `cfg_attr`, the `help` writes a plain `#[cgp_provider]`
-  (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`).
+- **No attribute found:** where the search finds no provider attribute, as for a `#[cgp_provider]`
+  inside `cfg_attr`, the `help` writes a plain `#[cgp_provider]`
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). The
+  search takes a `cgp_impl` there for the attribute itself, and [cuts it
+  short](../../issues/usability.md#keys-of-a-provider-header).
 - **A provider from a macro's call:** a macro can pass the provider to the attribute, as in
   `#[cgp_impl(new $provider)]`. The provider then stands at the call, and the attribute above the
   impl in the macro. The attribute holds the provider only when the provider comes before the impl

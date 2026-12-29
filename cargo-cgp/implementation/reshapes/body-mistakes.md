@@ -24,6 +24,8 @@ through facts](../architecture.md#the-compilers-context):
 | `.wrap_error()` on a foreign error | an `E0308` at the call | the call names `cgp-error`'s wrap trait, and its receiver's error is not the abstract `Error` | `CGP-E082` |
 | log fields that are no `LogValue`s | an `E0277` on `LogValue` | the expansion casts a field of the type in the message to `cgp-log-extra`'s `LogValue`, by `DefId`, and that type fails | `CGP-E083` |
 
+## Which errors count
+
 A host's impl is one that
 [`is_cgp_definition_impl`](../typed-resolution/recognizers.md#what-a-macro-wrote) recognizes, a
 `#[cgp_module]` impl included. A raw `#[cgp_provider]` or `#[cgp_new_provider]` impl therefore
@@ -33,7 +35,26 @@ tell which companion attribute rewrote an impl, so the helps are worded to hold 
 body carries the attribute. The `[CGP-E080]` help names `.raise_error()?` as a magic method of
 `#[handle_error]`, and the `[CGP-E083]` help names `#[handle_log]`'s macros.
 
-These points need care:
+These rules bound the class further:
+
+- **Only the context's own error counts.** The magic methods raise the error of the impl's
+  context, so a `?` into `Other::Error` keeps rustc's `E0277`. So does one in a nested function,
+  which the attribute does not rewrite. Such a function is an item of no impl, also where its own
+  parameter repeats the context's name
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn_with_same_parameter.rs`).
+- **Only a `?` asks for a context that is a type parameter.** In a provider for a concrete
+  context, an untyped `.raise_error()` and a `.wrap_error()` on a foreign error are reworded all
+  the same.
+- **A concrete error is plain Rust.** A function whose error type is concrete, such as
+  `Result<u16, String>`, keeps rustc's `E0277` on a `?`, and an `E0308` at `.wrap_error()` on a
+  `Result` that holds the abstract `Error` is another mismatch
+  (`tests/ui/pass-through/handle_error_wrap_error_result_mismatch.rs`).
+- **CGP's traits are known by their crate.** A program's own `HasErrorType` or `CanRaiseError` keeps
+  rustc's errors (`tests/ui/pass-through/error_traits_of_the_programs_own.rs`).
+
+## The source of an error
+
+These points decide which source and which method the help writes:
 
 - **The source type comes from [the expression typer](../typed-resolution/expression-typer.md).**
   `[CGP-E080]` reads the `?`'s operand. For `[CGP-E081]` and `[CGP-E082]`, the magic method lowers
@@ -44,31 +65,6 @@ These points need care:
   method's turbofish and a primitive's inherent methods, so `raw.parse::<u16>()` reads as
   `Result<u16, ParseIntError>`. `[CGP-E081]` writes `E` for a receiver the typer does not read,
   such as a closure's call.
-- **A declared source changes the help.** When a clause of the impl raises the source, by the
-  trait that the function's magic methods call, the helps of `[CGP-E080]` and `[CGP-E082]` leave
-  the type out, and otherwise they write it, as `.raise_error::<ParseIntError>()?`, since an
-  untyped call would fail next. A function with a receiver calls `CanRaiseErrorWithContext`, and
-  one without `CanRaiseError`. Only a clause that the impl states itself counts, over the type as
-  it is written there. A source that a supertrait declares, or that is written as an associated
-  type, is named at the call
-  (`tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`).
-- **A returned type is resolved where it is no `Result`.** A function can name its `Result` through
-  an associated type, which is then resolved under the function's own bounds. The error itself stays
-  as the function writes it, so one that `#[use_type]` pins still counts as the context's
-  (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`).
-- **An error that borrows is declared by a bound.** rustc rejects a `'_` at the call and in the
-  attribute, so the help writes the magic method without a type and [bounds the source over every
-  lifetime](../../../cgp/reference/attributes/handle_error.md#known-limitations), as
-  `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
-  (`tests/ui/uncataloged/handle-error-bodies/foreign_errors_with_lifetimes_in_hosts.rs`). The
-  typer erases every lifetime, so a `&'static str` gets such a bound too, which holds for it. The
-  lifetime of a trait object, as in `Box<dyn Error>`, is left out, as a program leaves it out.
-- **CGP's traits are known by their crate.** A program's own `HasErrorType` or `CanRaiseError` keeps
-  rustc's errors (`tests/ui/pass-through/error_traits_of_the_programs_own.rs`).
-- **A concrete error is plain Rust.** A function whose error type is concrete, such as
-  `Result<u16, String>`, keeps rustc's `E0277` on a `?`, and an `E0308` at `.wrap_error()` on a
-  `Result` that holds the abstract `Error` is another mismatch
-  (`tests/ui/pass-through/handle_error_wrap_error_result_mismatch.rs`).
 - **A closure in the body is read through its function.** A mistake inside a closure has the
   closure as its body owner. A closure has no name, and only typeck gives its signature. A `?`
   there or in an `async` block returns from there, so it keeps rustc's `E0277`. The body of an
@@ -77,6 +73,34 @@ These points need care:
   the function that holds the closure, whose attribute lists the sources. It writes `E` when the
   closure's parameter has no written type, and a `.wrap_error()` on such a receiver keeps rustc's
   `E0308`. A log field that a closure takes as a parameter is read through the typer.
+- **A returned type is resolved where it is no `Result`.** A function can name its `Result` through
+  an associated type, which is then resolved under the function's own bounds. The error itself stays
+  as the function writes it, so one that `#[use_type]` pins still counts as the context's
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`).
+- **A declared source changes the help.** When a clause of the impl raises the source, by the
+  trait that the function's magic methods call, the helps of `[CGP-E080]` and `[CGP-E082]` leave
+  the type out, and otherwise they write it, as `.raise_error::<ParseIntError>()?`, since an
+  untyped call would fail next. A function with a receiver calls `CanRaiseErrorWithContext`, and
+  one without `CanRaiseError`. Only a clause that the impl states itself counts, over the type as
+  it is written there. A source that a supertrait declares, or that is written as an associated
+  type, is named at the call
+  (`tests/ui/uncataloged/handle-error-bodies/question_mark_declared_in_other_ways.rs`).
+- **An error that borrows is declared by a bound.** rustc rejects a `'_` at the call and in the
+  attribute, so the help writes the magic method without a type and [bounds the source over every
+  lifetime](../../../cgp/reference/attributes/handle_error.md#known-limitations), as
+  `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
+  (`tests/ui/uncataloged/handle-error-bodies/foreign_errors_with_lifetimes_in_hosts.rs`). The
+  typer erases every lifetime, so a `&'static str` gets such a bound too, which holds for it. The
+  lifetime of a trait object, as in `Box<dyn Error>`, is left out, as a program leaves it out.
+- **A raise inside a wrap is `.raise_and_wrap_error()`.** That method raises its source by the
+  same call as `.raise_error()`, as the argument of the call that wraps it. The message and the
+  help then name the method that the program calls. The caret is the `.` before that method, while
+  for `.raise_error()` it is the method's name.
+
+## Log fields
+
+`[CGP-E083]` reads the fields of the call at the caret, and their types:
+
 - **A log field is read from the expansion.** `#[handle_log]` puts what it writes for a call at the
   macro's `!`. It binds each value, and calls `LogFields::new` with the `__CGP_LOG_KEYS` const and a
   list of the values as `&dyn LogValue`. The reader takes the keys and the values from that call, so
@@ -91,6 +115,12 @@ These points need care:
   type (`tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`). An inner item is known by
   its module, which is hidden and has the name that the macro gives. A module that the program
   hides itself does not count, so a type in it is named.
+- **The type of a log field holds no lifetime of its function.** The type of a parameter has one
+  inside it where the function leaves the lifetime out, as in `Option<&str>`, `&[&str]`,
+  `Name<'_>`, and the trait object of a `&dyn Debug`, and where a method declares it. The
+  signature binds that lifetime, and the solver [panics on a type that keeps
+  it](../panic-hazards.md#feeding-escaping-bound-variables-to-inference-has_escaping_bound_vars),
+  so the reader erases it with every other lifetime.
 - **The form of the type decides the help.** It is a type parameter, a projection on a type
   parameter, whose trait the `#[uses]` bound names, or a concrete type, whose `Debug` and
   `Display` the solver confirms. A projection on another type and a hidden type have no form, and
@@ -108,34 +138,21 @@ These points need care:
   stays, such as one on a value that the tool does not read
   (`tests/ui/uncataloged/log-fields/log_field_unread_values.rs`). The types are not compared when
   all fields are read and one type alone fails, since the error can be about no other.
-- **Only the context's own error counts.** The magic methods raise the error of the impl's
-  context, so a `?` into `Other::Error` keeps rustc's `E0277`. So does one in a nested function,
-  which the attribute does not rewrite. Such a function is an item of no impl, also where its own
-  parameter repeats the context's name
-  (`tests/ui/uncataloged/handle-error-bodies/question_mark_in_nested_fn_with_same_parameter.rs`).
+
+## Several mistakes at one place
+
+A caret can stand for several candidates:
+
 - **One of several decides.** Of the `?`s that end at the caret, the first one in a function that
   returns a `Result` does. One in a constant has no such function and is passed over
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_in_constant_and_method.rs`). Of the
   calls that overlap the caret, the shortest decides, since the calls of a chain lie inside one
   another. Of two equal ones, as a macro can write them, the first counts.
-- **A raise inside a wrap is `.raise_and_wrap_error()`.** That method raises its source by the
-  same call as `.raise_error()`, as the argument of the call that wraps it. The message and the
-  help then name the method that the program calls. The caret is the `.` before that method, while
-  for `.raise_error()` it is the method's name.
 - **The log calls of a macro are told apart by their place.** Two calls that a macro of the
   program writes have a `!` each, and two uses of the macro have a call site each. The calls that
   a repetition in the macro writes share both. Their fields are searched together, and the type of
   the error tells which one it is about
   (`tests/ui/uncataloged/log-fields/log_calls_by_repetition.rs`).
-- **Only a `?` asks for a context that is a type parameter.** In a provider for a concrete
-  context, an untyped `.raise_error()` and a `.wrap_error()` on a foreign error are reworded all
-  the same.
-- **The type of a log field holds no lifetime of its function.** The type of a parameter has one
-  inside it where the function leaves the lifetime out, as in `Option<&str>`, `&[&str]`,
-  `Name<'_>`, and the trait object of a `&dyn Debug`, and where a method declares it. The
-  signature binds that lifetime, and the solver [panics on a type that keeps
-  it](../panic-hazards.md#feeding-escaping-bound-variables-to-inference-has_escaping_bound_vars),
-  so the reader erases it with every other lifetime.
 - **The places of a log call are compared without their items.** An incremental compilation, cargo's
   default in the `dev` profile, marks a span with the item that holds it, and the comparison leaves
   that mark out. CI runs the log fixtures a second time with `CARGO_INCREMENTAL=1`, since
