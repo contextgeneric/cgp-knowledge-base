@@ -8,7 +8,7 @@ for an enum a type-level [`Sum`](../macros/sum.md) of named variants.
 ## Purpose
 
 `#[derive(HasFields)]` exists to expose a type's complete field structure as one type, rather than
-one entry per field. Where [`#[derive(HasField)]`](derive_has_field.md) answers "give me *this*
+one entry per field. Where [`#[derive(HasField)]`](../traits/has_field.md) answers "give me *this*
 field by name," `HasFields` answers "describe *all* the fields at once": it produces a single
 associated `Fields` type that is the type-level list of every field, each tagged with its name. This
 aggregate view is what lets generic code fold over a context's fields uniformly: serialization,
@@ -223,7 +223,7 @@ each supertrait one of those and add a single method (`to_fields`, `from_fields`
 ## Examples
 
 Deriving `HasFields` lets generic code treat any context as a record without naming its concrete
-type. A common pairing is to derive it alongside [`HasField`](derive_has_field.md) so the same
+type. A common pairing is to derive it alongside [`HasField`](../traits/has_field.md) so the same
 struct supports both indexed and structural access:
 
 ```rust
@@ -259,7 +259,7 @@ struct or enum body written in place, so `Struct! { name: String, age: u8 }` is 
 `Person` above without declaring `Person`.
 
 `#[derive(HasFields)]` is the structural counterpart to
-[`#[derive(HasField)]`](derive_has_field.md): `HasField` gives indexed, single-field access for
+[`#[derive(HasField)]`](../traits/has_field.md): `HasField` gives indexed, single-field access for
 dependency injection, while `HasFields` gives the aggregate view of the whole type. The `Fields`
 type it produces is built from [`Product`](../macros/product.md) for structs and
 [`Sum`](../macros/sum.md) for enums, with named entries tagged by [`Symbol!`](../macros/symbol.md).

@@ -85,7 +85,7 @@ a programmer's existing intuition.
 Impl-side dependencies inject values as readily as they inject trait implementations, through the
 same `where`-clause mechanism keyed on fields instead of traits. A provider that needs a `name`
 value declares `Context: HasField<Symbol!("name"), Value = String>` in its `where` clause and reads
-it with `get_field`; any context that derives [`HasField`](../reference/derives/derive_has_field.md)
+it with `get_field`; any context that derives [`HasField`](../reference/traits/has_field.md)
 and happens to have a matching field satisfies the bound, with the field never appearing in any
 interface. The field requirement is injected at the impl exactly as a trait requirement is.
 

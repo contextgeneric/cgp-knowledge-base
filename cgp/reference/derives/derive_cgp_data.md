@@ -63,7 +63,7 @@ part:
 
 | Derive | On | Gives |
 | --- | --- | --- |
-| [`HasField`](derive_has_field.md) | a struct | access to one field by its tag |
+| [`HasField`](../traits/has_field.md) | a struct | access to one field by its tag |
 | [`HasFields`](derive_has_fields.md) | either | the shape and its conversions |
 | [`BuildField`](derive_build_field.md) | a struct | the builder |
 | [`ExtractField`](derive_extract_field.md) | an enum | the extractors |

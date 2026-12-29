@@ -72,7 +72,7 @@ the documents that feed several pages, or a page of another name:
 | `providers/use_field` | `providers/`: `use_field`, and the example of `with_field` |
 | `providers/use_field_ref` | `providers/`: `use_field_ref`, and the wiring form and the example of `with_field_ref` |
 | `providers/use_delegated_type` | `providers/`: `use_delegated_type`, and the wiring form and the example of `with_delegated_type` |
-| `traits/has_field` | `traits/field-access/`: `has_field`, `has_field_mut`, `field_getter`, `mut_field_getter`, `field_mapper` |
+| `traits/has_field` | `traits/field-access/`: `has_field`, `has_field_mut`, `field_getter`, `mut_field_getter`, `field_mapper`, and `derives/derive_has_field` |
 | `traits/value_getter` | `traits/field-access/value_getter`, and `providers/`: `copy_field`, `clone_field` |
 | `traits/has_fields` | every page of `traits/shape/` |
 | `traits/has_builder` | every page of `traits/builder/` |

@@ -3,7 +3,7 @@
 `#[derive(HasField)]` gives a struct tag-keyed field access by emitting one `HasField` impl and one
 `HasFieldMut` impl per field, each keyed by the field's type-level name. This document covers how
 that codegen works; for the accepted syntax and the full expansion a user sees, read the reference
-document [reference/derives/derive_has_field.md](../../reference/derives/derive_has_field.md).
+document [reference/traits/has_field.md](../../reference/traits/has_field.md).
 
 ## Entry point
 
@@ -113,9 +113,6 @@ among them, so a regression that drops the re-span changes those snapshots.
 
 ## Known issues
 
-A struct that implements `Deref` cannot derive `HasField` for a field name its `Deref` target also
-exposes. The blanket `HasField` impl over `Deref` targets already covers every tag the target has,
-so the derived impl for the same tag overlaps it and fails with `E0119`. The derive has no way to
-see the `Deref` impl, so it cannot skip the colliding field; the
-[reference Known issues](../../reference/derives/derive_has_field.md#known-issues) give the
-workarounds.
+A struct with a `Deref` impl of its own can derive `HasField` only beside some targets, as [the
+reference](../../reference/traits/has_field.md#reading-through-a-pointer) says. The derive cannot
+see the `Deref` impl, so it cannot skip a field.

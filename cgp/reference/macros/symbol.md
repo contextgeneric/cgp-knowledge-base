@@ -20,7 +20,7 @@ picks the right one from the tag alone. The same device drives
 time, it appears as a `Symbol!`.
 
 A type-level string is distinct from the type-level number used for tuple fields. An unnamed
-tuple-struct field has no name, so [`#[derive(HasField)]`](../derives/derive_has_field.md) tags it
+tuple-struct field has no name, so [`#[derive(HasField)]`](../traits/has_field.md) tags it
 with [`Index`](../types/index.md) instead: `Index<0>`, `Index<1>`, and so on. A field is keyed by
 `Symbol!` when it has a name and by `Index` when it has only a position.
 

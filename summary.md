@@ -160,8 +160,6 @@ it stale.
   variant.
 - [derive_from_variant.md](cgp/reference/derives/derive_from_variant.md) — generic construction of an
   enum from a named variant.
-- [derive_has_field.md](cgp/reference/derives/derive_has_field.md) — per-field accessors keyed by
-  `Symbol!`/`Index`.
 - [derive_has_fields.md](cgp/reference/derives/derive_has_fields.md) — the whole-struct or whole-enum
   field-list view.
 
@@ -247,8 +245,8 @@ it stale.
 - [from_variant.md](cgp/reference/traits/from_variant.md) — generic construction of an enum from a
   named variant.
 - [has_builder.md](cgp/reference/traits/has_builder.md) — the incremental-builder trait family.
-- [has_field.md](cgp/reference/traits/has_field.md) — tag-keyed field access, with `HasFieldMut` and
-  the provider-side `FieldGetter`.
+- [has_field.md](cgp/reference/traits/has_field.md) — tag-keyed field access: `#[derive(HasField)]`,
+  `HasFieldMut`, reads through `Deref`, and the provider-side `FieldGetter`.
 - [value_getter.md](cgp/reference/traits/value_getter.md) — by-value field access for owned
   `#[implicit]` arguments, with the providers `CopyField` and `CloneField`.
 - [option_as_ref.md](cgp/reference/traits/option_as_ref.md) — borrows the value inside an `Option` as a `&T`, the bound an `Option<&str>` implicit argument generates.

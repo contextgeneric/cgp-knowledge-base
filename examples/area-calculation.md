@@ -21,7 +21,7 @@ The crate [`area`](https://github.com/contextgeneric/cgp-examples/tree/main/area
    [`functions.rs`](https://github.com/contextgeneric/cgp-examples/blob/main/area/src/functions.rs)
    is a [`#[cgp_fn]`](../cgp/reference/macros/cgp_fn.md) with
    [`#[implicit]`](../cgp/reference/attributes/implicit.md) arguments. Every shape that derives
-   [`HasField`](../cgp/reference/derives/derive_has_field.md) and has a `width` and a `height` gets
+   [`HasField`](../cgp/reference/traits/has_field.md) and has a `width` and a `height` gets
    it, without an impl for each shape.
 2. **A function on top of another.** `scaled_rectangle_area` imports the first one with
    [`#[uses(RectangleArea)]`](../cgp/reference/attributes/uses.md), the trait that the macro names

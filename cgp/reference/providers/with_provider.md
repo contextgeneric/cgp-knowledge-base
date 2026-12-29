@@ -135,8 +135,10 @@ delegate_components! {
 }
 ```
 
-`WithField<Symbol!("first_name")>` is `WithProvider<UseField<Symbol!("first_name")>>`. The generated
-`WithProvider` impl forwards `name()` to `UseField`'s `FieldGetter::get_field`, which reads
-`first_name`. For this getter the plain `UseField<Symbol!("first_name")>` works as well, through the
-`UseField` impl `#[cgp_getter]` also generates. The aliases matter for providers that exist only as
-a foundational impl.
+`WithField<Symbol!("first_name")>` is `WithProvider<UseField<Symbol!("first_name")>>`. The
+generated `WithProvider` impl forwards `name()` to `UseField`'s `FieldGetter::get_field`, which
+reads `first_name`. For this getter the plain `UseField<Symbol!("first_name")>` works as well,
+through the `UseField` impl `#[cgp_getter]` also generates. The aliases matter for providers that
+exist only as a foundational impl. A `FieldGetter` that you write yourself is one: wired as
+`WithProvider<ReadName>` it serves the getter, and wired bare it fails with an `E0277`, since it
+does not implement `NameGetter`.

@@ -437,8 +437,7 @@ the log through a second handle to the same `Arc`.
   value from a field.
 - [`AsDyn`](../providers/as_dyn.md): the value form of a provider, for which it implements the
   dyn-compatible trait.
-- [`HasField`](../traits/has_field.md) and [`#[derive(HasField)]`](../derives/derive_has_field.md):
-  the field access `UseDyn` reads through.
+- [`HasField`](../traits/has_field.md) and its derive: the field access `UseDyn` reads through.
 - [`check_components!`](../macros/check_components.md): checks the `UseDyn` entry, and through
   `#[check_providers]` each provider the context may choose.
 - [`#[derive_delegate]`](derive_delegate.md): a companion attribute that adds a provider impl to a

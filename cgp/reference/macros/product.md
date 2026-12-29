@@ -155,7 +155,7 @@ These constructs are the ones `Product!` relates to:
 - [`Field`](../types/field.md): the usual element type, tagged by a [`Symbol!`](symbol.md) name or
   an [`Index`](../types/index.md) position.
 - [`#[derive(HasFields)]`](../derives/derive_has_fields.md): assigns a struct its `Product!` of
-  fields; the per-field tags come from [`#[derive(HasField)]`](../derives/derive_has_field.md).
+  fields; the per-field tags come from [`#[derive(HasField)]`](../traits/has_field.md).
 - [`Chars`](../types/chars.md): the character list inside `Symbol!`, a specialized form of this
   `Cons`/`Nil` structure.
 - [`MapFields`](../traits/map_fields.md): rewrites every entry of a list at the type level.

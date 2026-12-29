@@ -1,33 +1,58 @@
 # `HasField`
 
-`HasField<Tag>` is the trait for reading one named field out of a context by a type-level tag.
-`HasFieldMut<Tag>` adds mutable access, `FieldGetter` and `MutFieldGetter` are the provider-side
-mirrors used in wiring, and `FieldMapper` lets chained accesses borrow correctly.
+`HasField<Tag>` reads the field that the type `Tag` names. `#[derive(HasField)]` implements it for
+each field of a struct.
 
 ## Purpose
 
-`HasField` lets a provider demand a value from its context without naming the context's type. A
-provider is generic over the context but still needs a `name`, a `port`, or another field, and it
-cannot reach into a struct it does not know. `HasField<Tag>` keys each field with a tag type
-standing for the field's name, so a provider writes
-`Context: HasField<Symbol!("name"), Value = String>` in its `where` clause and receives the field
-through the trait system. Field access becomes an impl-side dependency rather than part of a public
-interface: any context with a matching field satisfies the bound. See
-[impl-side dependencies](../../concepts/impl-side-dependencies.md) for why this constraint-based
-style is the heart of CGP.
+A provider that is generic over its context cannot write `context.name`. It asks for the field by
+name in a bound instead, `Context: HasField<Symbol!("name"), Value = String>`, and any context
+with such a field satisfies it.
 
-The trait is small because the value-injection macros stand on it.
-[`#[derive(HasField)]`](../derives/derive_has_field.md) generates the impls from a struct's fields,
-and `#[cgp_auto_getter]`, `#[cgp_getter]` through [`UseField`](../providers/use_field.md), and the
-reference forms of `#[implicit]` arguments desugar into `HasField` bounds and `get_field` calls.
-Bare owned `#[implicit]` arguments read through [`ValueGetter`](value_getter.md) instead, whose
-`CopyField` default borrows the field through `FieldGetter`.
+You rarely write that bound yourself. [`#[implicit]`](../attributes/implicit.md) arguments and the
+[getter macros](../macros/cgp_auto_getter.md) generate it. The context only needs the derive.
+[`HasFields`](has_fields.md) describes all fields at once.
+
+## The derive
+
+The derive goes on a struct, and takes no arguments. An enum or a union is refused with
+``expected `struct` ``:
+
+```rust
+use cgp::prelude::*;
+
+#[derive(HasField)]
+pub struct Person {
+    pub name: String,
+    pub age: u8,
+}
+```
+
+The tag of a named field is the [`Symbol!`](../macros/symbol.md) of its name, without the `r#` of
+a raw name. The tag of a tuple field is its position, as [`Index<0>`](../types/index.md). A struct
+without fields gets no impls.
+
+Each field has two impls, as those of `name`:
+
+```rust
+impl HasField<Symbol!("name")> for Person {
+    type Value = String;
+
+    fn get_field(&self, key: PhantomData<Symbol!("name")>) -> &Self::Value {
+        &self.name
+    }
+}
+
+impl HasFieldMut<Symbol!("name")> for Person {
+    fn get_field_mut(&mut self, key: PhantomData<Symbol!("name")>) -> &mut Self::Value {
+        &mut self.name
+    }
+}
+```
+
+They keep the struct's generic parameters and its `where` clause.
 
 ## Definition
-
-`HasField<Tag>` carries the field's type as an associated `Value` and returns a reference to it,
-taking a `PhantomData<Tag>` argument that exists only to disambiguate which field is meant when
-several `HasField` impls are in scope:
 
 ```rust
 pub trait HasField<Tag> {
@@ -35,129 +60,24 @@ pub trait HasField<Tag> {
 
     fn get_field(&self, _tag: PhantomData<Tag>) -> &Self::Value;
 }
-```
 
-The `Tag` parameter is a type-level name. A named struct field is keyed by
-[`Symbol!("field_name")`](../macros/symbol.md), the type-level string of its identifier; a tuple
-field is keyed by [`Index<N>`](../types/index.md), the type-level natural number of its position.
-Because the tag is a type and not a value, `get_field` receives `PhantomData<Tag>` purely to tell
-the compiler which impl to select.
-
-`HasFieldMut<Tag>` is the mutable extension. It supertraits `HasField<Tag>` and adds a method
-returning `&mut Self::Value`:
-
-```rust
 pub trait HasFieldMut<Tag>: HasField<Tag> {
     fn get_field_mut(&mut self, tag: PhantomData<Tag>) -> &mut Self::Value;
 }
 ```
 
-Neither trait carries a `#[diagnostic::on_unimplemented]` note; a missing field is reported as an
-unsatisfied `HasField<Symbol<…>>` bound, whose tag spells the field name, and
-[cargo-cgp](../../../cargo-cgp/reference/usage.md) turns it into a "missing field" message. Only the
-`HasField` derive is in the prelude; `HasField`, `HasFieldMut`, `FieldGetter`, `MutFieldGetter`, and
-`FieldMapper` are imported from `cgp::core::field::traits`.
+The derive is in the prelude. The traits come from `cgp::core::field::traits`. The `PhantomData`
+argument has no value. It only says which field is meant.
 
-Field access has a provider-side mirror, so it can be wired like a component rather than only
-implemented on the context. `FieldGetter<Context, Tag>` corresponds to `HasField`, taking the
-context as an explicit argument instead of `&self`:
-
-```rust
-pub trait FieldGetter<Context, Tag> {
-    type Value;
-
-    fn get_field(context: &Context, _tag: PhantomData<Tag>) -> &Self::Value;
-}
-pub trait MutFieldGetter<Context, Tag>: FieldGetter<Context, Tag> {
-    fn get_field_mut(context: &mut Context, tag: PhantomData<Tag>) -> &mut Self::Value;
-}
-```
-
-[`ValueGetter`](value_getter.md) is the by-value provider-side mirror used by owned
-`#[implicit]` arguments and its `CopyField` and `CloneField` providers. It is a plain trait beside
-`FieldGetter`, in `cgp::core::field::traits`.
-
-`FieldMapper` adds a variant that borrows through a closure. It organizes lifetime inference:
-chaining two reads would otherwise ask how long the type of the first field lives, so `map_field`
-applies a `for<'a> FnOnce(&'a Self::Value) -> &'a T` closure to the borrowed field:
-
-```rust
-pub trait FieldMapper<Context, Tag>: FieldGetter<Context, Tag> {
-    fn map_field<T>(
-        context: &Context,
-        _tag: PhantomData<Tag>,
-        mapper: impl for<'a> FnOnce(&'a Self::Value) -> &'a T,
-    ) -> &T;
-}
-```
-
-## Behavior
-
-The consumer impls of `HasField` come almost entirely from `#[derive(HasField)]`. The trait files
-add blanket impls that make access compose:
-
-- **A `Deref` forwarding impl.** A type that dereferences to a target with the field inherits it, so
-  a `HasField` bound passes through smart pointers and newtypes. A private `DerefMap` helper keeps
-  the target free of a `'static` bound.
-- **A `DerefMut` forwarding impl** for `HasFieldMut`, which does require the target to be `'static`.
-
-Both carry `#[diagnostic::do_not_recommend]`, so the compiler does not suggest the blanket path in
-errors.
-
-The provider side connects field access to wiring. `UseContext` implements
-`FieldGetter<Context, Tag>` for any context that has the field under the same tag:
-
-```rust
-impl<Context, Tag, Field> FieldGetter<Context, Tag> for UseContext
-where
-    Context: HasField<Tag, Value = Field>,
-{
-    type Value = Field;
-    fn get_field(context: &Context, _tag: PhantomData<Tag>) -> &Self::Value {
-        context.get_field(PhantomData)
-    }
-}
-```
-
-The tag `UseContext` reads is the tag it is asked under. Through
-[`WithContext`](../providers/with_provider.md), a getter component asks under its own marker, so the
-context must implement `HasField<NameGetterComponent>` for `WithContext` to apply.
-
-A getter component reaches a `FieldGetter` provider through
-[`WithProvider`](../providers/with_provider.md). For a one-method getter,
-[`#[cgp_getter]`](../macros/cgp_getter.md) emits an impl of the getter's provider trait for
-`WithProvider<P>` bounded on `P: FieldGetter<Context, NameGetterComponent, Value = T>`, asking under
-the component's own marker, or on `MutFieldGetter` when the method takes `&mut self`.
-`#[cgp_getter]` does not generate `FieldGetter`; it consumes it. `UseField<Tag>` implements
-`FieldGetter` and `MutFieldGetter` for every tag it is asked under, reading its own `Tag`, so
-`WithField<Tag>` (an alias for `WithProvider<UseField<Tag>>`, imported from
-`cgp::core::field::impls`) serves any getter, read or mutable. A bare `UseField<Tag>` entry works as
-well, through a separate impl `#[cgp_getter]` emits for `UseField` directly. `UseFieldRef` also
-implements `MutFieldGetter`; `UseContext` implements only `FieldGetter`, so a mutable getter cannot
-go through `WithContext`. A hand-written `FieldGetter` provider, such as one reading a field of a
-nested value, is an ordinary impl on a marker type wired as `WithProvider<ReadDisplayName>`; wired
-bare, it fails with
-``the trait bound `ReadDisplayName: IsProviderFor<NameGetterComponent, Account>` is not satisfied``,
-since it does not implement the getter's provider trait.
-
-`FieldMapper` has a blanket impl for every `FieldGetter` whose getter and tag are `'static`. It
-exists because a chained read fails in generic code: for `Context: HasField<A, Value = Inner>` and
-`Inner: HasField<B>`, `context.get_field(..).get_field(..)` fails with
-``error[E0311]: the parameter type `Inner` may not live long enough``. rustc suggests naming the
-lifetime and adding `Inner: 'a`, which works in a free function, but a provider trait's method has
-its lifetimes fixed by the trait. There, `map_field` on [`UseField`](../providers/use_field.md)
-reads through, as
-`<UseField<A>>::map_field(self, PhantomData::<()>, |inner| inner.get_field(PhantomData::<B>))`.
-[`ChainGetters`](../providers/chain_getters.md) is built on `FieldMapper` and is wired as
-`WithProvider<ChainGetters<Product![UseField<A>, UseField<B>]>>`. The two sides follow CGP's
-consumer and provider split: generic code bounds on `HasField` and `HasFieldMut`, while
-`FieldGetter` and `MutFieldGetter` are what gets wired, with
-[`UseField`](../providers/use_field.md) as the usual implementation.
+**A wrong tag gives one of two errors,** by the number of fields. A struct with several gives an
+unmet bound (`E0277`), whose tag spells the name. With a single field, rustc takes the only impl
+there is, and reports the tag as a mismatched argument (`E0308`). It compares the lengths of the
+names, "expected `4`, found `5`", or, for names of one length, the first two characters that
+differ, "expected `'a'`, found `'m'`".
 
 ## Examples
 
-A provider that needs a value from its context expresses the need as a `HasField` bound and reads
-the field with `get_field`:
+A provider with the bound written by hand:
 
 ```rust
 use cgp::core::field::traits::HasField;
@@ -182,46 +102,111 @@ where
 pub struct Person {
     pub name: String,
 }
-delegate_components! {
+
+delegate_and_check_components! {
     Person {
         GreeterComponent: GreetHello,
     }
 }
 ```
 
-`Person` derives `HasField`, so it implements `HasField<Symbol!("name"), Value = String>`, the bound
-`GreetHello` requires, and `person.greet()` prints the name. The explicit bound is rarely
-hand-written; `#[cgp_auto_getter]`, `#[cgp_getter]`, and `#[implicit]` arguments generate it.
+The bare `PhantomData` works here because the bound names one tag. `#[implicit] name: &str` gives
+the same provider without the bound and the call.
 
-## Related constructs
+## Reading through a pointer
 
-`HasField` is generated by [`#[derive(HasField)]`](../derives/derive_has_field.md), which emits one
-`HasField` and one `HasFieldMut` impl per struct field. Its tags come from
-[`Symbol!`](../macros/symbol.md) for named fields and [`Index<N>`](../types/index.md) for tuple
-fields. The provider-side [`UseField`](../providers/use_field.md) provider is the wiring-side
-implementation of `FieldGetter` that `#[cgp_getter]` targets, and field access in general is the
-canonical example of [impl-side dependencies](../../concepts/impl-side-dependencies.md). Owned reads
-use [`ValueGetter`](value_getter.md), with `CopyField` and `CloneField` as its providers. For the
-whole-struct structural view rather than single-field access, see [`HasFields`](has_fields.md).
+A type has every field that its `Deref` target has. A `Box<Person>`, an `Arc<Person>`, a lock
+guard, and a newtype with a `Deref` impl all answer `get_field`. `HasFieldMut` does the same
+through `DerefMut`.
+
+**A context with a `Deref` impl of its own can clash with the derive.** The impl through `Deref`
+and the derived one would cover the same tag (`E0119`). The target decides which fields can
+derive:
+
+| `Deref` target | Fields that derive |
+| --- | --- |
+| a struct of your crate, or a `Box` of one | those whose names the target does not derive |
+| an unsized type, such as `str`, `[u8]`, or a trait object | all |
+| any other type of another crate, such as `String`, `Vec<u8>`, or `Arc<T>` | none |
+| a type parameter | none |
+
+A `String` has no `HasField` impl at all. Rust refuses the derive beside it because its crate
+could add one later. For a context around a `String`, `type Target = str` is therefore the form
+that works.
+
+## The provider side
+
+A getter component reads a field through a provider. These traits, in the same module, are what
+such a provider implements. [`WithProvider`](../providers/with_provider.md) wires one to a
+component:
+
+| Trait | Reads |
+| --- | --- |
+| `FieldGetter<Context, Tag>` | a borrow, as `HasField` does |
+| `MutFieldGetter<Context, Tag>` | a mutable borrow, as `HasFieldMut` does |
+| [`ValueGetter`](value_getter.md) | an owned value |
+| `FieldMapper<Context, Tag>` | a borrow of a part of the field, which a closure picks |
+
+[`UseField<Tag>`](../providers/use_field.md) is the usual provider. It reads its own `Tag`,
+whatever tag it is asked for. `UseContext` reads the tag that it is asked for, from the context's
+own `HasField`.
+
+### A field of a field
+
+Two reads after one another fail in a provider that is generic over the inner type:
+
+```rust
+#[cgp_impl(new ReadPort)]
+impl<Config> PortReader
+where
+    Self: HasField<Symbol!("config"), Value = Config>,
+    Config: HasField<Symbol!("port"), Value = u16>,
+{
+    fn port(&self) -> &u16 {
+        self.get_field(PhantomData::<Symbol!("config")>).get_field(PhantomData)
+    }
+}
+```
+
+rustc says that "the parameter type `Config` may not live long enough" (`E0311`), and proposes the
+bound `Config: 'a`. A free function can take it. The method of a component cannot, since its trait
+fixes the lifetimes. `map_field` reads both fields in one borrow, and needs no bound:
+
+```rust
+<UseField<Symbol!("config")>>::map_field(self, PhantomData::<()>, |config| {
+    config.get_field(PhantomData)
+})
+```
+
+[`ChainGetters`](../providers/chain_getters.md) does the same for a list of getters, without a
+provider of your own.
 
 ## Known issues
 
-A type that implements `Deref` cannot also have a derived or hand-written `HasField` impl for a tag
-its `Deref` target implements. The `Deref` forwarding impl already covers that tag, so the two impls
-overlap and fail with `E0119`: conflicting implementations of `HasField` for the type, at a tag
-whose `Symbol<…>` spells the field's name. Tags the target lacks are unaffected. See
-[`#[derive(HasField)]`](../derives/derive_has_field.md#known-issues).
+- **A mutable read through a pointer needs a `'static` target.** Severity: medium. Confidence:
+  confirmed. For a context that holds a borrow, such as `Request<'a>`, a `&mut Box<Request>` or a
+  lock guard does not implement `HasFieldMut` (`E0597` at the caller, or `E0310` in generic code).
+  A shared read works. Pass the target, as `f(&mut *request)`. A fix would give `DerefMap` in
+  `has_field.rs` a mutable counterpart.
+- **`UseContext` does not implement `MutFieldGetter`.** Severity: low. Confidence: confirmed. A
+  getter with `&mut self` cannot be wired to `WithContext` for that reason (`E0277`). Use
+  `WithField<Tag>`. A fix is one impl over `HasFieldMut`.
+- **A constant called `key` breaks the derive.** Severity: low. Confidence: confirmed. The
+  generated methods have a parameter of that name, which Rust reads as the constant (`E0308`).
+  Rename the constant. A fix would reserve the name, as `__key__`.
+- **A deprecated struct warns at its own derive.** Severity: low. Confidence: confirmed. The impls
+  use the struct, and do not carry `#[allow(deprecated)]`.
 
-## Source
+## Known limitations
 
-- The consumer traits and their blanket impls are in
-  [crates/core/cgp-field/src/traits/has_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field.rs)
-  (`HasField`, `FieldGetter`, the `Deref` forwarding impl, and the `UseContext` provider impl) and
-  [crates/core/cgp-field/src/traits/has_field_mut.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field_mut.rs)
-  (`HasFieldMut`, `MutFieldGetter`, the `DerefMut` forwarding impl).
-- The `FieldMapper` lifetime helper is in
-  [crates/core/cgp-field/src/traits/field_mapper.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/field_mapper.rs).
-- The `UseField` provider lives in
-  [crates/core/cgp-field/src/impls/use_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/use_field.rs).
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/derive_has_field.md](../../implementation/entrypoints/derive_has_field.md).
+- **A private type in a public struct.** The impl of a public trait shows the field's type, which
+  Rust refuses for a private one (`E0446`). Make the type `pub` inside a private module, or the
+  struct less visible. A redesign would have to leave out marked fields.
+- **A last field without a size,** such as `[u8]` or `T: ?Sized` (`E0277`). `type Value` has the
+  usual `Sized` bound, since each user of `Value` would otherwise have to write it. Put the field
+  into a `Box`.
+- **A `#[repr(packed)]` struct** with a field that needs alignment (`E0793`). Rust allows no
+  reference to such a field. Write the impls for the aligned fields by hand.
+- **`map_field` with a generic tag** needs `Tag: 'static` (`E0310`). Rust proves how long the
+  field lives from the context and the tag, and the trait cannot name the lifetime of the call.
+  Every tag of CGP is `'static`.

@@ -58,10 +58,9 @@ Each construct stands in one group, with the reason to open its document.
 
 - [`#[implicit]`](attributes/implicit.md): take an argument from a field of the context, or of an
   earlier argument. This is the default way to read a field.
-- [`#[derive(HasField)]`](derives/derive_has_field.md): give a struct the field access that every
-  read rests on.
-- [`HasField`](traits/has_field.md): the trait behind it, with `HasFieldMut` and the provider-side
-  `FieldGetter`.
+- [`HasField` and `#[derive(HasField)]`](traits/has_field.md): give a struct the field access that
+  every read rests on, read a field by its tag, or write a getter of your own (`HasFieldMut`,
+  `FieldGetter`, `MutFieldGetter`, `FieldMapper`).
 - [`ValueGetter`, `CopyField`, `CloneField`](traits/value_getter.md): read a field by value, with a
   copy or a clone.
 - [`OptionAsRef`](traits/option_as_ref.md): borrow the value inside an `Option`, the bound of an

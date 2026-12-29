@@ -157,11 +157,11 @@ advanced case of choosing the source field per context at wiring time.
 
 The [`#[implicit]`](../reference/attributes/implicit.md) attribute is the construct itself, usable
 inside [`#[cgp_fn]`](../reference/macros/cgp_fn.md) and
-[`#[cgp_impl]`](../reference/macros/cgp_impl.md), the former producing a single-implementation trait
-with no wiring, the latter a provider for a
+[`#[cgp_impl]`](../reference/macros/cgp_impl.md), the former producing a single-implementation
+trait with no wiring, the latter a provider for a
 [`#[cgp_component]`](../reference/macros/cgp_component.md). They desugar reference arguments into
-[`HasField`](../reference/traits/has_field.md) bounds, which a context supplies by deriving
-[`#[derive(HasField)]`](../reference/derives/derive_has_field.md), and owned arguments into
+[`HasField`](../reference/traits/has_field.md) bounds, which a context supplies with
+`#[derive(HasField)]`, and owned arguments into
 [`ValueGetter`](../reference/traits/value_getter.md) predicates supplied by `CopyField` or a named
 getter.
 

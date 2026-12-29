@@ -119,9 +119,7 @@ These constructs are the ones `Field` relates to:
   positional one.
 - [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and
   [`HasFields`](../traits/has_fields.md): assign and expose a type's list of entries.
-- [`HasField`](../traits/has_field.md), derived by
-  [`#[derive(HasField)]`](../derives/derive_has_field.md): single-field access against a matching
-  tag.
+- [`HasField`](../traits/has_field.md): single-field access against a matching tag.
 
 ## Source
 

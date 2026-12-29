@@ -137,7 +137,7 @@ Introduce constructs in the order the [prerequisite
 ladder](../../communication-strategy/readers.md#the-comprehension-barriers) allows. Lead with the
 forms that show no generics and no traits: [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md) with
 [`#[implicit]`](../../cgp/reference/attributes/implicit.md) arguments and
-[`#[derive(HasField)]`](../../cgp/reference/derives/derive_has_field.md), which give a working
+[`#[derive(HasField)]`](../../cgp/reference/traits/has_field.md), which give a working
 program with no wiring. Then [`#[uses]`](../../cgp/reference/attributes/uses.md), read as importing
 a trait. Then, when a second implementation is genuinely needed,
 [`#[cgp_component]`](../../cgp/reference/macros/cgp_component.md) and

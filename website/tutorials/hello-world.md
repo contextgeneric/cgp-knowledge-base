@@ -57,9 +57,8 @@ consistent with [vocabulary.md](../../communication-strategy/vocabulary.md).
 
 The constructs are [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md) with
 [`#[implicit]`](../../cgp/reference/attributes/implicit.md) arguments and
-[`#[derive(HasField)]`](../../cgp/reference/derives/derive_has_field.md) over
-[`HasField`](../../cgp/reference/traits/has_field.md); the idea is
-[implicit arguments](../../cgp/concepts/implicit-arguments.md), and the appendix's blanket impl is
+[`#[derive(HasField)]`](../../cgp/reference/traits/has_field.md); the idea is [implicit
+arguments](../../cgp/concepts/implicit-arguments.md), and the appendix's blanket impl is
 [impl-side dependencies](../../cgp/concepts/impl-side-dependencies.md). The tutorial follows
 [reading-context-fields](../../cgp/guides/reading-context-fields.md): an implicit argument, not a
 getter trait, reads a context's own field.

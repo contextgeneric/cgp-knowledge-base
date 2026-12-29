@@ -46,14 +46,15 @@ by keying one code on its own beside keys for the same code, or for every code, 
 
 The same shape appears with an `open` header colliding with an explicit mapping, a `@`-path
 duplicated under a `namespace` header, a duplicate `cgp_namespace!` entry, a
-`#[cgp_component]`-derived marker clashing with a hand-declared type, a duplicate `#[default_impl]`
-key, or a duplicate `check_components!` entry. A hand-written impl of a `#[cgp_auto_dispatch]`
-trait overlaps the macro's blanket impl in the same way, when the impl is for `Nil`, for a foreign
-or built-in payload, or for the extensible enum itself. So does a provider impl for `UseDispatch`
-beside the one that `#[derive_dispatch]` writes, when its dispatched type is one of these. A
-consumer trait that a context implements by hand and also wires overlaps the blanket impl of
-`#[cgp_component]`. A derived `HasField` impl overlaps the forwarding impl of a [`Deref`
-target](../../reference/traits/has_field.md) that has the same field.
+`#[cgp_component]`-derived marker clashing with a hand-declared type, a duplicate
+`#[default_impl]` key, or a duplicate `check_components!` entry. A hand-written impl of a
+`#[cgp_auto_dispatch]` trait overlaps the macro's blanket impl in the same way, when the impl is
+for `Nil`, for a foreign or built-in payload, or for the extensible enum itself. So does a
+provider impl for `UseDispatch` beside the one that `#[derive_dispatch]` writes, when its
+dispatched type is one of these. A consumer trait that a context implements by hand and also wires
+overlaps the blanket impl of `#[cgp_component]`. A derived `HasField` impl overlaps the one
+through the context's own `Deref` impl, when the target has the same field or [is a type of
+another crate](../../reference/traits/has_field.md#reading-through-a-pointer), such as `String`.
 
 Two namespace collisions that also produce `E0119` are documented separately, because their mistake
 is not a duplicate declaration but a namespace usage: two blanket forwardings that overlap (joining

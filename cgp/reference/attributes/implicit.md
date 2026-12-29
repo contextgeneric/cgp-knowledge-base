@@ -36,7 +36,7 @@ fn print_description(rectangle: &Rectangle) {
 ```
 
 The text is borrowed, and the two numbers are copied. `Rectangle` is a value context here. Every
-other type that derives [`HasField`](../derives/derive_has_field.md) and has the three fields gets
+other type that derives [`HasField`](../traits/has_field.md) and has the three fields gets
 the method as well.
 
 An implicit argument is the default way to read a field of a function's own context.

@@ -108,7 +108,7 @@ machinery that lets a failure explain itself. `DelegateComponent` is still never
 The constructs are [`#[cgp_fn]`](../../cgp/reference/macros/cgp_fn.md),
 [`#[implicit]`](../../cgp/reference/attributes/implicit.md),
 [`#[uses]`](../../cgp/reference/attributes/uses.md),
-[`#[derive(HasField)]`](../../cgp/reference/derives/derive_has_field.md),
+[`#[derive(HasField)]`](../../cgp/reference/traits/has_field.md),
 [`#[cgp_component]`](../../cgp/reference/macros/cgp_component.md),
 [`#[cgp_impl]`](../../cgp/reference/macros/cgp_impl.md),
 [`delegate_components!`](../../cgp/reference/macros/delegate_components.md), and
