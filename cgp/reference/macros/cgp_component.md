@@ -442,9 +442,8 @@ impl does not look up `__Path__` directly. It requires `__Path__: ConcatPath<Pat
 and looks up the *extended* path `<__Path__ as ConcatPath<PathCons<Shape, Nil>>>::Output`, so the
 component's parameters, gathered into a [`Path!`](path.md) in declaration order
 (`PathCons<Shape, PathCons<Scalar, Nil>>` for two), are appended to whatever path the lookup arrived
-on. Only **type** parameters take part; lifetimes and const parameters are filtered out, since
-neither can key a path. A component with no type parameters gets the simpler form, which looks
-`__Path__` up unchanged.
+on. Only **type** parameters take part, and lifetimes are left out. A component with no type
+parameters gets the simpler form, which looks `__Path__` up unchanged.
 
 A few details of the expansion are easy to get wrong:
 

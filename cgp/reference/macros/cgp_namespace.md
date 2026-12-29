@@ -423,8 +423,8 @@ These constructs are the ones `cgp_namespace!` sits between:
 - [`delegate_and_check_components!`](delegate_and_check_components.md): also joins a namespace, but
   checks only the entries written directly in its block; the merged wiring is verified with a
   standalone [`check_components!`](check_components.md).
-- [`RedirectLookup`](../providers/redirect_lookup.md): resolves each redirect entry, walking
-  [`DelegateComponent`](../traits/delegate_component.md) tables along the path.
+- [`RedirectLookup`](../providers/redirect_lookup.md): resolves each redirect entry, by looking the
+  whole path up in the table as one key.
 - [`DefaultNamespace` and `DefaultImpls1`](../traits/default_namespace.md): the built-in namespace
   and the per-type default registries in `cgp-component`.
 

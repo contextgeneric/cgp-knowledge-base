@@ -676,7 +676,7 @@ target in the `open` impl to `Path!(@AreaCalculatorComponent)` but prints each e
 raw `PathCons` list, so one expansion shows the same kind of type in both spellings.
 
 A component with several type parameters appends them all, in declaration order, through the
-`ConcatPath` bound on its `RedirectLookup` impl; lifetime and const parameters are not appended. So
+`ConcatPath` bound on its `RedirectLookup` impl; lifetime parameters are not appended. So
 `@ComputerComponent.<Code> Code.Plus<MathExpr>: EvalAdd` expands to an impl generic over both the
 entry's `Code` and the wildcard, answering `CanCompute<Code, Plus<MathExpr>>` for every `Code`:
 

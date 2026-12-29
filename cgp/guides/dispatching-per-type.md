@@ -56,7 +56,10 @@ Choose between `open` and a namespace by scope. Prefer `open` for a self-contain
 its own components directly; it folds the per-type entries into the context's own table with no
 separate type. Reach for a [namespace](namespaces-and-prefixes.md) when a reusable, inheritable
 dispatch table is worth sharing across contexts, or when a single generic component is served by
-several providers whose per-type entries you want to merge into one flat table.
+several providers whose per-type entries you want to merge into one flat table. A component that the
+joined namespace already redirects, as one with a [`#[prefix]`](../reference/attributes/prefix.md),
+cannot be opened. The two redirects conflict (`E0119`), so write its entries at the full path, as
+`@app.ShowerComponent.u8: ShowAny`.
 
 ## Dispatch on a later parameter
 

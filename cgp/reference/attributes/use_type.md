@@ -116,7 +116,7 @@ pub trait HasScalarType {
 
 #[cgp_fn]
 #[use_type(HasScalarType.Scalar)]
-fn rectangle_area(
+pub fn rectangle_area(
     &self,
     #[implicit] width: Scalar,
     #[implicit] height: Scalar,

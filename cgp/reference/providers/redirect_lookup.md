@@ -68,7 +68,7 @@ where
 
 When the consumer trait has type parameters, the impl first appends them to the path with
 [`ConcatPath`](../types/path_cons.md). Every type parameter is appended, in declaration order;
-lifetime and const parameters are skipped. For `CanCompute<Code, Input>` the bound is
+lifetime parameters are skipped. For `CanCompute<Code, Input>` the bound is
 `__Path__: ConcatPath<PathCons<Code, PathCons<Input, Nil>>>`, so a redirect rooted at
 `@ComputerComponent` looks up `@ComputerComponent.Code.Input`:
 
