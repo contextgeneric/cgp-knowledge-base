@@ -85,6 +85,10 @@ is the same: `` required for `CompareScalars` to implement `IsProviderFor<Scalar
 pointing at the `Scalar: Eq` bound, then `CanUseComponent`, then the bound in the generated `__CheckApp`
 trait.
 
+The diagnostic does not say which wired type is at fault when the bound is on an abstract type. The
+leaf names `f64` and a note names `Scalar: Eq`, so connect them through the
+`ScalarTypeProviderComponent: UseType<f64>` wiring.
+
 Exercised by calling the consumer method, the same wiring produces the
 [hidden `E0599`](../hidden/unsatisfied-dependency.md), which never mentions `f64: Eq`, because the method probe
 drops a nested bound of any kind.
@@ -95,13 +99,6 @@ type `&'a str` does not fulfill the required lifetime", on the check entry. It n
 provider nor its bound, and `cargo-cgp` [leaves it as it
 is](../../../cargo-cgp/issues/usability.md)
 ([`borrowed_detail`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/ordinary-trait-bound/borrowed_detail.rs)).
-
-## Where the root cause is
-
-The root cause is **present at the very top** of the checked output, and the caret lands on the checked entry.
-The diagnostic does not say which wired type is at fault when the bound is on an abstract type: the leaf names
-`f64` and a note names `Scalar: Eq`, so the reader connects them through the
-`ScalarTypeProviderComponent: UseType<f64>` wiring.
 
 ## How cargo-cgp presents it
 

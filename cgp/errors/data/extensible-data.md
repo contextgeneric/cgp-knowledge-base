@@ -1,9 +1,10 @@
 # Extensible data
 
-An operation on an extensible record or enum (a builder, an extractor, a cast, a builder step, or a
-provider that builds or matches one) is applied to a value whose fields or variants are not in the
-state the operation needs, or to a type that lacks the data derive it needs, so the compiler rejects
-a bound on a generated partial type (`E0277`, `E0271`, `E0599`, or `E0308`).
+An operation on an [extensible record](../../concepts/extensible-records.md) or
+[enum](../../concepts/extensible-variants.md) (a builder, an extractor, a cast, a builder step, or
+a provider that builds or matches one) is applied to a value whose fields or variants are not in
+the state the operation needs, or to a type that lacks the data derive it needs, so the compiler
+rejects a bound on a generated partial type (`E0277`, `E0271`, `E0599`, or `E0308`).
 
 ## What triggers it
 
@@ -208,14 +209,12 @@ twice), a merge's stray field is an `UpdateField` bound on stable and a `FieldsB
 nightly, and `build_with_default` with an unset field names `Port: Default` on stable and only the
 `CanFinalizeWithDefault` bound on the nightly.
 
-## Where the root cause is
-
-The cause is in the partial type's marker list and the tag of the failing bound. The markers follow
-the struct's fields or the enum's variants in declaration order, so
-`__PartialPerson<IsPresent, IsNothing>` says `first_name` is set and `last_name` is not, and the tag
-(`Symbol<10, …>`, decoded as `first_name`) names the field the operation wanted. A reader who knows the encoding can recover the
-mistake, but no line states it. Two shapes carry less: an `E0599` "no method named" names only the
-method and the partial type, and a missing `Default` on the nightly names no field at all.
+To read the cause, take the partial type's marker list and the tag of the failing bound. The
+markers follow the struct's fields or the enum's variants in declaration order, so
+`__PartialPerson<IsPresent, IsNothing>` says `first_name` is set and `last_name` is not, and the
+tag (`Symbol<10, …>`, decoded as `first_name`) names the field the operation wanted. Two shapes
+carry less: an `E0599` "no method named" names only the method and the partial type, and a missing
+`Default` on the nightly names no field at all.
 
 ## How cargo-cgp presents it
 
@@ -248,9 +247,9 @@ builder type. It states both types, and does not name the field
 
 The headline states the cause after the code its anchor gives:
 
-- **Through a check or a consumer call**, the block keeps the consumer class
-  (``[CGP-E001] field `port` of `Config` is not set``), its tree running through the builder or
-  matcher provider to the cause.
+- **Through a check or a consumer call**, the block keeps the [consumer
+  class](../checks/check-trait-failure.md) (``[CGP-E001] field `port` of `Config` is not set``),
+  its tree running through the builder or matcher provider to the cause.
 - **A call to one of CGP's data operations** takes the extensible-data class:
   ``[CGP-E050] missing variant `Bar` on `Big` ``. The call may be made on a constructed value, on a
   builder or an extractor that a chain of data operations produced
@@ -293,6 +292,15 @@ comparison, a `{:?}`, or an `unwrap` of a whole extraction result, a missing imp
 and a field transform without a conversion for a marker
 ([`transform_map_fields_missing_marker`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/transform_map_fields_missing_marker.rs)).
 The headlines of the last two name what is missing.
+
+A data operation on a value that the tool cannot type keeps rustc's error too, as one on a field
+access, `holder.small.upcast(…)`. So does a call whose tag is written with a computed const
+argument, as `Index<{ 0 + 0 }>`, and one with a misspelled tag through the trait's path, as
+`BuildField::build_field(…)`, or in the argument of a macro of the program
+([`misspelled_last_field_in_unread_calls`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/misspelled_last_field_in_unread_calls.rs)).
+[Calls to extensible-data
+operations](../../../cargo-cgp/implementation/typed-resolution/call-site.md#calls-to-extensible-data-operations)
+has what the tool reads.
 
 A builder step's call takes `[CGP-E051]`. The tool recognizes the step by the marker supertrait
 that `#[builder]` and `#[cgp_builder]` give its trait. It types the builder a chain produces and
@@ -350,32 +358,3 @@ Each shape has its own fix, named by the cause:
 - **A module step that needs another step's field**: move the function that reads the field to
   another module or a `#[cgp_fn]`.
 - **Chains that end in different records**: make every chain build the same set of fields.
-
-## Notes for tooling
-
-The tool types a data operation's value with its [expression
-typer](../../../cargo-cgp/implementation/typed-resolution/expression-typer.md), since the emitter
-cannot read typeck results (see [Typed resolution: the call-site
-anchor](../../../cargo-cgp/implementation/typed-resolution/call-site.md#calls-to-extensible-data-operations)).
-The typer reads the value through the calls that built it. A value of a shape the typer does not
-read, such as a field access, stays untyped, and so does a tag written with a computed const
-argument (`Index<{ 0 + 0 }>`). Such a call passes through as rustc wrote it. So does one with a
-misspelled tag through the trait's path, as `BuildField::build_field(…)`, or with the tag as the
-argument of a macro of the program
-([`misspelled_last_field_in_unread_calls`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/misspelled_last_field_in_unread_calls.rs)).
-A call by a name a data operation shares (`builder`, `set`) is read as one only when the data trait
-is in scope at the call, as the compiler's own method lookup requires.
-
-## Related
-
-- [Extensible records](../../concepts/extensible-records.md) and
-  [extensible variants](../../concepts/extensible-variants.md): the builder and extractor patterns
-  these operations implement.
-- [`MapType`](../../reference/traits/map_type.md): the presence markers the partial types carry.
-- [`HasBuilder`](../../reference/traits/has_builder.md),
-  [`ExtractField`](../../reference/traits/extract_field.md), and
-  [the casts](../../reference/traits/cast.md): the operations and where each misuse surfaces.
-- [`#[derive(CgpData)]`](../../reference/derives/derive_cgp_data.md): the derive that generates the
-  partial types and every trait these operations need.
-- [Check-trait failure](../checks/check-trait-failure.md): the class a data mistake behind a provider
-  reaches through, when a check asserts the component.

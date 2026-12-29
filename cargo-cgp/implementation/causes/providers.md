@@ -147,13 +147,9 @@ The `help`s read as follows, for `CGP-E115` where the row names no code:
 | `UseDyn<Tag>` without `#[derive_dyn]` | `` add `#[derive_dyn]` to `CanGreet` `` |
 | Wiring without `IsProviderFor` (`CGP-E128`) | `` replace the hand-written `DelegateComponent` impl with `delegate_components! { App { GreeterComponent: GreetHello } }` `` |
 
-The fixtures are `tests/ui/checks/check-trait-failure/providers/wrong_component_provider_check.rs`,
-`tests/ui/checks/check-trait-failure/providers/field_getter_wired_bare.rs`,
-`tests/ui/checks/check-trait-failure/providers/getter_multi_method_use_field.rs`, and
-`tests/ui/checks/check-trait-failure/providers/use_delegate_without_derive.rs`, beside those that
-[the leaves](#leaves) cite. The solver confirms an adapter, another component, and `UseFields`, as
-[the premises of every `help`](README.md#the-fix-helps) say. `UseDelegate` gets its `help` only on a
-component with parameters whose trait has a `RedirectLookup` impl.
+The solver confirms an adapter, another component, and `UseFields`, as [the premises of every
+`help`](README.md#the-fix-helps) say. `UseDelegate` gets its `help` only on a component with
+parameters whose trait has a `RedirectLookup` impl.
 
 For a context with a lifetime, the `help` of `CGP-E128` writes `View<'_>`, which compiles
 (`tests/ui/hidden/unsatisfied-dependency/hand_delegate_of_borrowing_context.rs`).

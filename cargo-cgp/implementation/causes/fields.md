@@ -147,9 +147,7 @@ The `help`s read as follows:
 | Copied field not `Copy` (`CGP-E131`) | `` borrow the field, as `nick: Option<&str>`, or clone it, as `#[implicit(CloneField)] nick: Option<String>` with `use cgp::core::field::impls::CloneField;` `` |
 
 The derive goes on the struct that holds the field, which can be a `Deref` target of the context
-(`tests/ui/checks/check-trait-failure/fields/field_via_deref.rs`). The other fixtures are
-`tests/ui/checks/check-trait-failure/fields/missing_dependency.rs`,
-`tests/ui/checks/check-trait-failure/fields/getter_use_field_typo.rs`, and those cited below.
+(`tests/ui/checks/check-trait-failure/fields/field_via_deref.rs`).
 
 A missing field (`CGP-E110`) gets a `help` only where adding the field would work. Its struct has
 named fields and derives `HasField` for another field. An enum cannot have the field

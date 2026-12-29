@@ -46,7 +46,9 @@ pub enum MathExpr {
 }
 ```
 
-Its `HasFields` shape is a sum of one `Field` per variant, each tagged by the variant name:
+[`#[derive(CgpData)]`](../reference/derives/derive_cgp_data.md) includes all three. The
+`HasFields` shape of `MathExpr` is a sum of one `Field` per variant, each tagged by the variant
+name:
 
 ```rust
 type Fields = Sum![
@@ -146,10 +148,10 @@ list, derive one extract-and-handle step per variant, and run them as a monadic 
 short-circuits on the first matching variant and threads the remainder forward otherwise. Each
 variant is handled by a [`Computer`](../reference/components/computer.md) or
 [`ComputerRef`](../reference/components/computer.md) provider, so the operation composes with the
-rest of CGP, and the dispatcher's optional provider parameter defaults to
-[`UseContext`](../reference/providers/use_context.md) so a context can override the handling of
-individual variants in its wiring. Wiring an enum to a matcher names one provider per variant in a
-table and routes the whole enum through the dispatcher:
+rest of the [handler family](handlers.md), and the dispatcher's optional provider parameter
+defaults to [`UseContext`](../reference/providers/use_context.md) so a context can override the
+handling of individual variants in its wiring. Wiring an enum to a matcher names one provider per
+variant in a table and routes the whole enum through the dispatcher:
 
 ```rust
 delegate_components! {
@@ -176,38 +178,3 @@ handlers see every such variant as the same `Nil`, while the field matchers, whi
 `Field<Tag, Nil>`, still tell them apart by tag. The routing mechanism is described in full in
 [dispatching](dispatching.md), and the monadic pipeline that sequences the per-variant steps in
 [monadic handlers](monadic-handlers.md).
-
-## Related constructs
-
-Extensible variants are the sum half of CGP's extensible data; the product half is
-[extensible records](extensible-records.md), and the two share their `MapType` markers, their
-casting traits, and their dispatch machinery. An enum's shape comes from
-[`#[derive(HasFields)]`](../reference/traits/has_fields.md) (or the all-in-one
-[`#[derive(CgpData)]`](../reference/derives/derive_cgp_data.md)), construction from
-[`FromVariant`](../reference/traits/from_variant.md) via
-[`#[derive(FromVariant)]`](../reference/derives/derive_from_variant.md), and deconstruction from the
-[extractor family](../reference/traits/extract_field.md) via
-[`#[derive(ExtractField)]`](../reference/derives/derive_extract_field.md). The presence markers are
-[`MapType`](../reference/traits/map_type.md) implementations, conversions are
-`CanUpcast`/`CanDowncast` from [casting](../reference/traits/cast.md), and the visitor dispatchers
-are among the [dispatch combinators](../reference/providers/dispatch_combinators.md), built on the
-[handler families](handlers.md) and [monadic handlers](monadic-handlers.md). The worked examples are
-the [expression interpreter](../../examples/expression-interpreter.md), which applies the pattern to
-a recursive language, and [extensible shapes](../../examples/extensible-shapes.md), which applies it
-to a non-recursive enum.
-
-## Source
-
-The variant traits live in
-[crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/)
-(`extract_field.rs`, which also holds `HasExtractor` and `FinalizeExtract`, and `from_variant.rs`),
-with the casting recursion in
-[crates/core/cgp-field/src/impls/cast.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/cast.rs),
-and the `IsVoid` marker in
-[crates/core/cgp-field/src/impls/map_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/map_type.rs).
-The visitor dispatchers and their monadic pipeline are in
-[crates/extra/cgp-dispatch/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-dispatch/src/providers/)
-and
-[crates/extra/cgp-monad/src/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-monad/src/).
-End-to-end tests are under
-[crates/tests/cgp-tests/tests/extensible_variants/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/extensible_variants/).

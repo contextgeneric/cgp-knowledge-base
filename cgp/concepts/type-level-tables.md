@@ -198,8 +198,9 @@ CGP's wiring is these pieces under other names:
   behind `open` and [namespaces](namespaces.md); its table's entries are keyed by
   [`PathCons`](../reference/types/path_cons.md) paths that end in a generic tail, so a shorter path
   covers every longer one beneath it.
-- **`InTable<Table>`** is the shape of a namespace entry, which `#[prefix]` writes from the
-  component's side.
+- **`InTable<Table>`** is the shape of a namespace entry, such as one of
+  [`DefaultNamespace`](../reference/traits/default_namespace.md), which `#[prefix]` writes from
+  the component's side.
 
 ## What a table cannot do
 
@@ -215,11 +216,3 @@ The lookup's limits follow from its being trait resolution:
   adds compile-time work. A CGP table whose entry names
   [`UseDyn`](../reference/providers/use_dyn.md) stays fixed too; the provider it selects reads a
   trait object from a field, which can change.
-
-## Related constructs
-
-[`DelegateComponent`](../reference/traits/delegate_component.md) is the table trait, and
-[`RedirectLookup`](../reference/providers/redirect_lookup.md), [`UseDelegate`](../reference/providers/use_delegate.md),
-and [`DefaultNamespace`](../reference/traits/default_namespace.md) read tables keyed by paths,
-parameters, and namespace keys. The examples compile in the website's
-`example-code/tests/concepts/type_level_tables.rs`.

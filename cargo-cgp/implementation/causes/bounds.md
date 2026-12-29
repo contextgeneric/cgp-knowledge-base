@@ -69,7 +69,5 @@ the bound to add. Of the ordinary bounds, only a `UseDyn` field's value has a `h
 | The same on a partial context | `` dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set `` |
 | Unbounded type parameter (`CGP-E129`) | `` add the bound `Context: CanGreet` to `run` `` |
 
-The fixtures are `tests/ui/checks/check-trait-failure/types/abstract_type_mismatch.rs` and
-`tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound.rs`, beside those that
-[the leaves](#leaves) cite. [Dispatched payloads](dispatch.md#helps) gives the `help` of a
-dispatched variant's associated type.
+[Dispatched payloads](dispatch.md#helps) gives the `help` of a dispatched variant's associated
+type.

@@ -46,8 +46,8 @@ pub trait CanNotify {
 }
 ```
 
-This component gets `DynNotifier<Context>`. A form with an argument names the trait explicitly, for
-a component whose default name would clash with another item:
+This component gets `DynNotifier<Context>`. A form with an argument names the trait explicitly,
+for a component whose default name would clash with another item of the module (`E0428`):
 
 ```rust
 #[cgp_component(Announcer)]
@@ -93,8 +93,12 @@ they collect it, and each refuses it with a message on the trait's name:
 `` `#[derive_dyn]` does not apply to a `#[cgp_type]` trait, which declares an abstract type and no method to call through a dyn value ``,
 and
 `` `#[derive_dyn]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields, so a dyn value would have nothing to choose ``.
-[`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md) instead drops the attribute without an error,
-as Known issues records.
+[`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md#known-limitations) instead drops the attribute
+without an error.
+
+A component can take the attribute beside [`#[derive_delegate]`](derive_delegate.md), which chooses
+a provider per type at compile time, and [`#[derive_dispatch]`](derive_dispatch.md), which matches a
+value on its enum variant.
 
 ### Async methods
 
@@ -134,7 +138,9 @@ The attribute adds three items to what [`#[cgp_component]`](../macros/cgp_compon
 the dyn-compatible trait and its `AsDyn` impl, emitted right after the component marker, and the
 `UseDyn` provider impl, emitted after the `UseContext`, `RedirectLookup`, and `UseDelegate` impls
 with an [`IsProviderFor`](../traits/is_provider_for.md) impl under the same bounds. A component
-without the attribute expands exactly as before. Starting from this component:
+without the attribute expands exactly as before. [The implementation
+document](../../implementation/asts/attributes/derive_dyn.md) has the checks and the builders
+behind the items. Starting from this component:
 
 ```rust
 #[cgp_component(TemplateRenderer)]
@@ -428,46 +434,15 @@ impl<Context: HasErrorType> DynNotifier<Context> for RecordingNotifier {
 An `App` whose `notifier` holds an `Arc<RecordingNotifier>` records each call, and the test reads
 the log through a second handle to the same `Arc`.
 
-## Related constructs
-
-`#[derive_dyn]` works with these constructs:
-
-- [`#[cgp_component]`](../macros/cgp_component.md): the macro it is an attribute of.
-- [`UseDyn`](../providers/use_dyn.md): the provider whose impl it generates, which reads the dyn
-  value from a field.
-- [`AsDyn`](../providers/as_dyn.md): the value form of a provider, for which it implements the
-  dyn-compatible trait.
-- [`HasField`](../traits/has_field.md) and its derive: the field access `UseDyn` reads through.
-- [`check_components!`](../macros/check_components.md): checks the `UseDyn` entry, and through
-  `#[check_providers]` each provider the context may choose.
-- [`#[derive_delegate]`](derive_delegate.md): a companion attribute that adds a provider impl to a
-  component, choosing a provider per type at compile time.
-- [`#[derive_dispatch]`](derive_dispatch.md): a companion attribute that adds a `UseDispatch`
-  provider impl, matching a value on its enum variant; a component may take both.
-
 ## Known issues
 
-**A provider the context cannot satisfy fails at its conversion, unless a check names it.**
-`check_components!` on a `UseDyn` entry checks only the field. Without `#[check_providers]`, a
-provider whose field `App` lacks fails first where its value form becomes the trait object, as in
-`Arc::new(AsDyn::<P>::new())`. That `E0277` leads with the provider and its provider trait, as
-``the trait bound `P: Notifier<App>` is not satisfied``, and names the missing field only in a
-`help:` note on the provider, as a truncated `HasField<Symbol<…>>` bound. On stable `rustc`, the
-`#[check_providers]` check in Examples names the field in its headline instead, as an `E0277` on
-an unsatisfied `App: HasField<Symbol<…>>` bound. The fixtures
-[`as_dyn_conversion_unsatisfied_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs)
-and
-[`check_providers_unsatisfied_dyn_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs)
-of `cargo-cgp` pin the two cases.
-
-**The default name can clash with a user's item.** `Dyn{Provider}` is an ordinary identifier, so a
-module that already declares an item of that name fails with `E0428`. `#[derive_dyn(Name)]` names
-the trait otherwise.
-
-**`#[cgp_auto_getter]` drops the attribute without an error.** The macro runs the component's
-attribute collector so that `#[extend]` and `#[use_type]` apply, then discards what it collected,
-so `#[derive_dyn]` on a `#[cgp_auto_getter]` trait generates nothing and reports nothing, as
-`#[prefix]` and `#[derive_delegate]` there do.
+- **A provider that the context cannot satisfy fails with a poor message at its conversion.**
+  Severity: medium. Confidence: confirmed. `check_components!` on a `UseDyn` entry checks only the
+  field. A provider whose own field `App` lacks fails where its value form becomes the trait object,
+  as in `Arc::new(AsDyn::<P>::new())`. That `E0277` leads with
+  ``the trait bound `P: Notifier<App>` is not satisfied``, and names the missing field only in a
+  `help:`, as a truncated `HasField<Symbol<…>>` bound. Name each provider in a `#[check_providers]`
+  check, as in [Examples](#examples), whose error leads with the field.
 
 ## Known limitations
 
@@ -475,20 +450,3 @@ so `#[derive_dyn]` on a `#[cgp_auto_getter]` trait generates nothing and reports
   With the attribute, it fails with "lifetime may not live long enough" and with `E0311` on
   `__Value__` and `__Dyn__`. The macro sees only the tokens, which do not show that `Cow` has a
   lifetime. Write it, as `Cow<'_, str>`.
-
-## Source
-
-- Parsing: `DeriveDynAttribute` and its parser in
-  [crates/macros/cgp-macro-core/src/types/attributes/derive_dyn/attribute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dyn/attribute.rs).
-- The checks: `check_dyn_component` and `check_dyn_method` in
-  [crates/macros/cgp-macro-core/src/types/attributes/derive_dyn/check.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dyn/check.rs).
-- Collection: `CgpComponentAttributes::parse` in
-  [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- The generated items: `to_dyn_trait`, `to_as_dyn_impl`, and `to_use_dyn_impl` in
-  [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dyn_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dyn_items.rs).
-- The rejection on the other component macros: `ItemCgpType::to_items` and `ItemCgpGetter::to_items`
-  in `types/cgp_type/item.rs` and `types/cgp_getter/item.rs`.
-- The two types: `UseDyn` and `AsDyn` in
-  [crates/core/cgp-component/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-component/src/providers/).
-- Implementation document (the checks and the builders):
-  [implementation/asts/attributes/derive_dyn.md](../../implementation/asts/attributes/derive_dyn.md).

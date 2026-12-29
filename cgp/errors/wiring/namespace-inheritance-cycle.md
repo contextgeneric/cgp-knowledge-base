@@ -69,12 +69,8 @@ at its check.
 The `help` that stable `rustc` prints, to raise the recursion limit, does not apply, since the
 chain has no end at any depth, as [Overflows](../rust-codes.md#overflows) explains.
 
-## Where the root cause is
-
-The cause is the pair of parents in the two `cgp_namespace!` definitions. Stable `rustc` points
-straight at it: its carets are on the definitions, and its notes name both namespaces. On the pinned
-nightly, the error at a check or a call says only that the lookup does not end, so look at the
-parents of the namespaces that the context joins.
+The cause is the pair of parents in the two definitions. Stable `rustc` points at them, and on the
+pinned nightly you have to look at the parents of the namespaces that the context joins.
 
 ## How cargo-cgp presents it
 
@@ -87,9 +83,11 @@ The tool prints what its nightly rejects:
 - **An entry in the cycle** is a `[CGP-E011]`, such as
   ``conflicting wiring: `NamespaceA` wires component `GreeterComponent`, which `NamespaceB` already covers``.
 
-Neither message names the cycle, and both mislead about the fix. The `help` of the `[CGP-E020]` asks
-for another provider, although the context names none, and the `[CGP-E011]` says that the parent
-covers a component which it never names. Both are recorded as [usability
+Neither message names the cycle, and both mislead about the fix. The first is the headline of a
+[wiring cycle](wiring-cycle.md), and the second that of [conflicting
+wiring](conflicting-wiring.md). The `help` of the `[CGP-E020]` asks for another provider, although
+the context names none, and the `[CGP-E011]` says that the parent covers a component which it
+never names. Both are recorded as [usability
 issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups).
 
 ## Resolving it
@@ -100,12 +98,3 @@ or, when both namespaces genuinely need a shared set of entries, factor those en
 base namespace that both inherit from, rather than having them inherit each other. Raising
 `#![recursion_limit]` is the wrong move: the chain has no terminating step, so no limit is high
 enough.
-
-## Related
-
-- [Wiring cycle](wiring-cycle.md): the sibling class, where the wiring itself leads back through
-  [`UseContext`](../../reference/providers/use_context.md). Its `[CGP-E020]` has the same headline.
-- [Conflicting wiring](conflicting-wiring.md): the usual cause of a `[CGP-E011]`.
-- [`cgp_namespace!`](../../reference/macros/cgp_namespace.md): the inheritance impl whose `where`
-  clause the cycle runs through.
-- [Debugging CGP compile errors](../../guides/debugging.md): how to read an overflow.

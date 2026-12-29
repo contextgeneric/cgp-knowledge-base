@@ -73,11 +73,14 @@ signature.
 For a type that a loop does not find, the `Self` is that type, as in
 `Item: DefaultImpls1<ShowerComponent, ShowDefaults>`. The program names this trait only in the loop.
 
-Two notes confirm the reading. `` required for `App` to implement `DelegateComponent<PathCons<…>>` `` names the
-missing table entry, and `` required for `RedirectLookup<App, PathCons<…>>` to implement `IsProviderFor<GreeterComponent, App>` ``
-names the [`RedirectLookup`](../../reference/providers/redirect_lookup.md) provider the redirect resolved to. A
-`Self` that is one of these, rather than a provider struct, means the failure is in the lookup. The compiler
-elides the path and names a `long-type-….txt` file that holds it in full.
+Two notes confirm the reading.
+`` required for `App` to implement `DelegateComponent<PathCons<…>>` `` names the missing table
+entry, and
+`` required for `RedirectLookup<App, PathCons<…>>` to implement `IsProviderFor<GreeterComponent, App>` ``
+names the [`RedirectLookup`](../../reference/providers/redirect_lookup.md) provider the redirect
+resolved to. A `Self` that is one of these, rather than a provider struct, means the failure is in
+the lookup. The compiler elides the path and names a `long-type-….txt` file that holds it in full,
+which says which path is unbound.
 
 The `help:` list reads at first like a contradiction. `the following other types implement trait DefaultNamespace<Components>`
 lists markers the namespace resolves, which can include the bare `GreeterComponent`. A marker that implements the
@@ -88,11 +91,6 @@ The lookup is the first obligation to fail. Proving `App: CanUseComponent<Greete
 `RedirectLookup`, which implements the provider trait only where `App: DelegateComponent<Path>`, and no impl exists at
 that path. In a [check-trait failure](check-trait-failure.md), by contrast, a provider is found and the solver
 descends into its `where` clause.
-
-## Where the root cause is
-
-The root cause is **present at the top**, in the primary `E0277` and its first `required for … DelegateComponent<PathCons<…>>`
-note. The `PathCons<…>` key says which path is unbound; read the `long-type-….txt` file for its full form.
 
 Exercised by a call on the context, the same wiring produces the
 [hidden `E0599`](../hidden/unsatisfied-dependency.md), naming only `App: CanGreet`, because the method probe drops the

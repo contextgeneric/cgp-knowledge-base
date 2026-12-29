@@ -2,17 +2,19 @@
 
 The dispatch combinators are the `cgp-dispatch` providers that route an extensible-data value to
 per-variant or per-field handlers: the matchers take an enum apart and hand each variant's payload
-to a handler, and the builders assemble a record with one handler per field. Most enums and records
-need none of them by name: wire an enum to [`UseDispatch`](use_dispatch.md), and build a record with
-[`#[cgp_builder]`](../macros/cgp_builder.md). [Choosing how to
+to a handler, and the builders assemble a record with one handler per field. Most enums and
+records need none of them by name: wire an enum to [`UseDispatch`](use_dispatch.md), implement a
+plain trait for it with [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md), and build a
+record with [`#[cgp_builder]`](../macros/cgp_builder.md). [Choosing how to
 dispatch](../../concepts/dispatching.md#choosing-how-to-dispatch) lists the cases that call for a
 combinator.
 
 ## Purpose
 
-The dispatch combinators handle an arbitrary enum or record generically, when the variants or fields
-are known only at the type level and the logic for each lives in its own provider. A hand-written
-`match` names every variant in one place. The matchers instead drive the extractor traits of
+The dispatch combinators handle an arbitrary [enum](../../concepts/extensible-variants.md) or
+[record](../../concepts/extensible-records.md) generically, when the variants or fields are known
+only at the type level and the logic for each lives in its own provider. A hand-written `match`
+names every variant in one place. The matchers instead drive the extractor traits of
 [`extract_field`](../traits/extract_field.md), trying one variant at a time and proving the match
 exhaustive without a wildcard arm. The builders drive the builder traits of
 [`has_builder`](../traits/has_builder.md), starting from an empty partial record and filling one
@@ -329,10 +331,11 @@ delegate_components! {
 ```
 
 `App` computes a `Circle` or `Rectangle` directly with `ComputeArea`. For a `Shape` it runs
-`MatchWithValueHandlers`, whose `UseContext` provider asks `App` again for the payload's type, which
-reaches `ComputeArea`. For this owned enum, `UseDispatch` in the matcher's place gives the same
-result. Existing code writes the same table as
-`ComputerComponent: UseInputDelegate<new AreaComputers { … }>`.
+`MatchWithValueHandlers`, whose `UseContext` provider asks `App` again for the payload's type,
+which reaches `ComputeArea`. For this owned enum, `UseDispatch` in the matcher's place gives the
+same result. An enum that contains itself needs a wrapper around either one, as the [expression
+interpreter](../../../examples/expression-interpreter.md) has it. Existing code writes the same
+table as `ComputerComponent: UseInputDelegate<new AreaComputers { … }>`.
 
 The builder side assembles an `App { db_url, max_connections, user_agent }` on an `AppBuilder`
 context that holds the configuration. `BuildDatabaseConfig` builds a
@@ -368,14 +371,3 @@ pattern with `BuildAndMergeOutputs` over real subsystems.
   `finalize_extract` and `finalize_build` serve both types by hand. A fix would implement both
   traits for `Nil`. A matcher then needs a step that fixes its output type, which nothing gives
   for an empty list.
-
-## Related constructs
-
-These documents have what the sections above do not link:
-
-- [Extensible variants](../../concepts/extensible-variants.md) and
-  [extensible records](../../concepts/extensible-records.md): the concepts these combinators serve.
-- [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): implements a plain trait for every
-  extensible enum through a variant walk, without these combinators.
-- The [expression interpreter](../../../examples/expression-interpreter.md) example, whose
-  contexts wire a matcher in a wrapper.

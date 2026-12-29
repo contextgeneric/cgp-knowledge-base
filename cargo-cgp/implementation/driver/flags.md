@@ -16,7 +16,7 @@ fails there.
 failure stops at the provider trait (`Person: Greeter<Person>`) and never reaches the missing bound.
 That nightly names the bound in a note, with the field name elided and under method-probe advice,
 unless the provider reads the field [through an `#[implicit]` argument of type
-`&str`](../../../cgp/errors/hidden/unsatisfied-dependency.md#where-the-root-cause-is). With
+`&str`](../../../cgp/errors/hidden/unsatisfied-dependency.md#the-raw-diagnostic). With
 `--verbose`, the name is whole: `Person: HasField<Symbol!("name")>`
 (`tests/ui/hidden/unsatisfied-dependency/unsatisfied_dependency.rs`).
 

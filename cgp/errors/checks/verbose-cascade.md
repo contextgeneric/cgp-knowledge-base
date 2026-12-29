@@ -56,8 +56,6 @@ obligations already printed, rather than omitting a distinct cause.
 Direct consumer calls instead of a check give one `E0599` per call, none reaching the cause on stable: the
 [hidden](../hidden/unsatisfied-dependency.md) failure, multiplied.
 
-## Where the root cause is
-
 The root cause is **present and repeated**, in every `CanUseComponent` block's `help:`. Find it by
 structure rather than position: **look for a block whose `help:` names a concrete missing item (a
 `HasField`, an abstract type) rather than a provider trait like `ProvideFoo: Foo<App>`.** When

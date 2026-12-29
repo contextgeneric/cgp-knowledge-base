@@ -84,14 +84,9 @@ block, `GreetHello: Greeter<Person>` with the "conditionally implemented" hint, 
 payload lacks the trait gives this error too, or a bound with a wrong lead.
 [A variant that dispatch cannot serve](../checks/enum-dispatch.md#under-cgp_auto_dispatch) has both.
 
-The same `E0599` also arises when the wiring is missing rather than unmet: a component never wired, or an
-[unregistered namespace path](../checks/unregistered-namespace-path.md). Only a check tells the two apart.
-
-## Where the root cause is
-
-On stable, the root cause is **not present in the `E0599` output**, so a reader or tool must not scan it for the
-failing dependency. The most specific thing it names is the provider trait (`Person: Greeter<Person>`) or the
-consumer trait (`Person: CanGreet`).
+The same `E0599` also arises when the wiring is missing rather than unmet: a component without an
+entry in the context's [table](../../reference/traits/delegate_component.md), or an [unregistered
+namespace path](../checks/unregistered-namespace-path.md). Only a check tells the two apart.
 
 **The nightly `cargo-cgp` pins descends further, and usually reaches the leaf.** It prints the same
 `E0599` with a note on a trait bound that was not satisfied:
@@ -189,26 +184,3 @@ check_components! {
 The check requires `GreetHello: IsProviderFor<GreeterComponent, Person>` as a direct bound, so the compiler reports the
 chain down to the missing field: the [check-trait failure](../checks/check-trait-failure.md) class. The
 [debugging guide](../../guides/debugging.md) prescribes this move.
-
-## Notes for tooling
-
-A text-only post-processor cannot recover the cause, since the text never held it. It can recognize the class: an
-`E0599` "method exists but its trait bounds were not satisfied" whose unmet bound is `Context: SomeProvider<Context>`.
-Only re-driving the solver, or promoting to a check, finds the cause.
-
-## Related
-
-- [Check-trait failure (surfaced)](../checks/check-trait-failure.md): the same unmet dependency
-  forced through a check, where the cause *is* reported; the two are the two halves of one
-  phenomenon.
-- [Unsatisfied ordinary trait bound (surfaced)](../checks/ordinary-trait-bound.md): the surfaced
-  class for the ordinary-trait-bound flavor of this hidden failure.
-- [Debugging CGP compile errors](../../guides/debugging.md): the playbook: read the error's shape,
-  then move the error to the wiring site with a check to surface a hidden cause.
-- [`IsProviderFor`](../../reference/traits/is_provider_for.md) and
-  [`DelegateComponent`](../../reference/traits/delegate_component.md): the traits every wiring error
-  is ultimately about; `IsProviderFor` is the supertrait a check uses to defeat the suppression
-  heuristic.
-- [`check_components!`](../../reference/macros/check_components.md) and the
-  [check-traits concept](../../concepts/check-traits.md): why wiring is lazy and how a check forces
-  a readable error at the wiring site.

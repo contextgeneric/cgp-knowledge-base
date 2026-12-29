@@ -81,9 +81,6 @@ none, since its headline names the key and the table already:
 | Missing wiring (`CGP-E113`) | `` wire `CredentialTypeProviderComponent` to a provider in the wiring of `App` `` |
 | A near miss | `` a similar key exists in the wiring of `App`: `@app.GreeterComponent` `` |
 
-The fixtures are `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`
-and `tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`.
-
 **Only the entries of the context's own instance count,** for a near miss and for the statements
 below. An entry of `<T> Store<T>` is one of `Store<u8>`, and one of `Store<u16>` is not
 (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,

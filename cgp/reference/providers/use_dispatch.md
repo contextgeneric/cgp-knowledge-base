@@ -16,9 +16,10 @@ implementation.
 
 The `Inner` parameter decides how each payload is served:
 
-- **`UseDispatch`, with the default `Inner = UseContext`:** each payload goes back through the
-  context's own wiring, so the context's entry for the payload's type decides. A payload that is
-  itself an enum wired to `UseDispatch` dispatches again.
+- **`UseDispatch`, with the default `Inner = UseContext`:** through
+  [`UseContext`](use_context.md), each payload goes back through the context's own wiring, so the
+  context's entry for the payload's type decides. A payload that is itself an enum wired to
+  `UseDispatch` dispatches again.
 - **`UseDispatch<Provider>`:** one provider serves every variant, without an entry per payload, as
   `UseDispatch<EncodeDebug>` for a provider that formats any `Debug` value.
 
@@ -30,8 +31,8 @@ then sends each payload to the payload's own entry.
 `UseDispatch` is the first choice for an enum that a context wires. It chooses by the payload's
 type, and matches a value that is the enum itself. So it does not serve an enum in a tuple with
 other arguments, a reference as the input of `CanCompute`, or a provider that needs the variant's
-name. [Choosing how to dispatch](../../concepts/dispatching.md#choosing-how-to-dispatch) names what
-does.
+name. [Choosing how to dispatch](../../concepts/dispatching.md#choosing-how-to-dispatch) names
+what does, in most cases a [dispatch combinator](dispatch_combinators.md).
 
 ## Definition
 
@@ -51,17 +52,18 @@ context and other arguments.
 
 `UseDispatch` has no impls of its own. A component opts in with `#[derive_dispatch]`, and
 [`#[cgp_component]`](../macros/cgp_component.md) then generates an impl of its provider trait for
-`UseDispatch<__Inner__>`. Beside it, a hidden walk trait per method tries each variant of the enum's
-[`HasFields`](../traits/has_fields.md) list in turn, through
-[`ExtractField`](../traits/extract_field.md). For a component that dispatches on `value: &T`, the
-impl requires `T: HasFields + HasExtractorRef` and the walk over `T::Fields` for every extractor
-lifetime. Its method calls the walk with `value.extractor_ref()`. [`#[derive_dispatch]`'s
-Expansion](../attributes/derive_dispatch.md#expansion) gives the full expansion, for each marked
-form and for receiver dispatch.
+`UseDispatch<__Inner__>`. Beside it, a hidden walk trait per method tries each variant of the
+enum's [`HasFields`](../traits/has_fields.md) list in turn, through
+[`ExtractField`](../traits/extract_field.md).
+[`#[derive(CgpData)]`](../derives/derive_cgp_data.md) gives an enum both. For a component that
+dispatches on `value: &T`, the impl requires `T: HasFields + HasExtractorRef` and the walk over
+`T::Fields` for every extractor lifetime. Its method calls the walk with `value.extractor_ref()`.
+[`#[derive_dispatch]`'s Expansion](../attributes/derive_dispatch.md#expansion) gives the full
+expansion, for each marked form and for receiver dispatch.
 
-The impl is paired with an `IsProviderFor` impl under the same bounds, so the
-[check traits](../../concepts/check-traits.md) name the payload whose provider is missing or
-disagrees on an associated type. An unwired `Bar` gives an unsatisfied
+The impl is paired with an `IsProviderFor` impl under the same bounds, so a
+[`check_components!`](../macros/check_components.md) on the enum's entry names the payload whose
+provider is missing or disagrees on an associated type. An unwired `Bar` gives an unsatisfied
 `UseContext: Encoder<Partial, Bar>`. A `Bar` provider whose `Summary` differs from the other
 variants' gives a type mismatch resolving
 `<UseContext as Summarizer<Mismatched, Bar>>::Summary == String`.
@@ -91,20 +93,3 @@ delegate_components! {
 
 `FooBar`'s variants reach `WriteDebug` through their own entries, while `Nested`'s reach it
 directly, without an entry for each payload type; `WriteDebug` needs only each payload's `Debug`.
-
-## Related constructs
-
-These constructs are the ones `UseDispatch` works with:
-
-- [`#[derive_dispatch]`](../attributes/derive_dispatch.md): generates its impl for a component, with
-  the `#[dispatch]` markers that choose the dispatched value.
-- [`UseContext`](use_context.md): its default inner provider, which sends each payload back through
-  the context's wiring.
-- [`#[derive(CgpData)]`](../derives/derive_cgp_data.md): derives the variant list and the extractors
-  it reads.
-- [`UseDyn`](use_dyn.md): the other shared provider that a companion attribute implements, which
-  calls a provider stored in a field.
-- [Dispatch combinators](dispatch_combinators.md): the matchers, for the cases that `UseDispatch`
-  leaves out.
-- [`check_components!`](../macros/check_components.md): checks the enum's entry, and through it
-  each payload's provider.

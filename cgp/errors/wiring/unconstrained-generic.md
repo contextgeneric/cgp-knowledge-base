@@ -5,13 +5,15 @@ generated impl leaves the parameter unconstrained and the compiler rejects it wi
 
 ## What triggers it
 
-An entry in a wiring table may introduce its own generic parameters, but a per-entry generic is
-well-formed only when it reaches the *key*, where `DelegateComponent<Key<…>>` binds it. Writing one
-that appears only in the provider value never binds it, and CGP lowers the entry faithfully rather
-than second-guessing it, so the compiler rejects the free parameter exactly as it would a
-hand-written impl with an unused parameter. The same holds for an entry in
-`delegate_and_check_components!`, and for one in a `cgp_namespace!` body, which lowers to an impl of
-the namespace's lookup trait for its key.
+An entry of [`delegate_components!`](../../reference/macros/delegate_components.md) may introduce
+its own generic parameters, but a per-entry generic is well-formed only when it reaches the *key*,
+where [`DelegateComponent<Key<…>>`](../../reference/traits/delegate_component.md) binds it.
+Writing one that appears only in the provider value never binds it, and CGP lowers the entry
+faithfully rather than second-guessing it, so the compiler rejects the free parameter exactly as
+it would a hand-written impl with an unused parameter. The same holds for an entry in
+`delegate_and_check_components!`, and for one in a
+[`cgp_namespace!`](../../reference/macros/cgp_namespace.md) body, which lowers to an impl of the
+namespace's lookup trait for its key.
 
 ```rust
 delegate_components! {
@@ -57,15 +59,7 @@ the impl is for ([RFC
 447](https://github.com/rust-lang/rfcs/blob/master/text/0447-no-unused-impl-parameters.md)). Here
 `T` reaches only the `Delegate` value, `GreetWith<T>`, and `DelegateComponent<GreeterComponent>`
 names no `T`. [Parameters of an impl](../rust-codes.md#parameters-of-an-impl) says which places
-determine a parameter.
-
-## Where the root cause is
-
-The root cause is **present and precise**: the caret sits on the offending generic parameter, and
-the message states exactly why it is rejected. This is the most localized class in the catalog: the
-diagnostic needs no tracing and hides nothing. The raw message lacks the CGP-specific remedy: it
-describes the constraint in impl terms rather than in terms of the wiring entry, and its
-suggestions do not compile.
+determine a parameter. The message speaks of the impl, and not of the entry that became one.
 
 ## How cargo-cgp presents it
 
@@ -133,11 +127,3 @@ wiring, register a concrete provider with no per-entry generic at all. For a gen
 registered as a per-type default, write the provider's impl for the registered type alone, in the
 concise `#[cgp_impl]` form, since the default position cannot bind the provider's parameter. For a
 `for` loop, write the loop's key variable in the key, where the type the loop covers goes.
-
-## Related
-
-- [Conflicting wiring](conflicting-wiring.md), [Orphan-rule violation](orphan-rule.md),
-  [Wiring cycle](wiring-cycle.md): the sibling structural classes.
-- [`delegate_components!`](../../reference/macros/delegate_components.md),
-  [`cgp_namespace!`](../../reference/macros/cgp_namespace.md), and
-  [`DelegateComponent`](../../reference/traits/delegate_component.md).

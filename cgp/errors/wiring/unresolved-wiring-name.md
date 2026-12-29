@@ -37,7 +37,9 @@ delegate_components! {
 }
 ```
 
-`CanGreet` resolves, but to a trait, and a trait cannot stand where the impl expects a type.
+`CanGreet` resolves, but to a trait, and a trait cannot stand where the impl expects a type. The
+same confusion in the header of a provider is the [wrong component
+half](../lowering/wrong-component-half.md).
 
 ### A component that is not in scope
 
@@ -231,16 +233,6 @@ diagnostic names it. Each shape adds suggestions of its own:
   whose `help:` suggests a similarly named trait, often the provider trait (`Greeter` for
   `GreetHi`), which cannot be a value.
 
-## Where the root cause is
-
-The root cause is **present and at the caret**: the error names exactly the token to change. The
-output does not say what the token should be, and its suggestions point elsewhere: a `dyn`, a type
-parameter, a similarly named trait or component, none of which is a wiring fix. The landmark is an
-`E0425` or `E0782` whose caret sits on a key or a value inside a `delegate_components!` block, on
-the provider of a `#[cgp_impl]` header, or on the provider trait's name in a `#[cgp_impl]` or
-`#[cgp_provider]` header, whose message names a `…Component`. An `E0726` on the trait's name in such
-a header is a landmark too, though its message names nothing.
-
 ## How cargo-cgp presents it
 
 `cargo-cgp` reshapes each shape into one error that says what the name is and carries the fix in a
@@ -344,18 +336,3 @@ Name what the position takes, in scope:
   `#[cgp_impl(new UnitArea: AreaComponent)]` or `#[cgp_provider(AreaComponent)]`.
 - **A private key:** nothing in the program can name it, so the library has to export the key beside
   its provider trait.
-
-## Related
-
-- [`delegate_components!`](../../reference/macros/delegate_components.md): the table whose entries
-  carry the names, and its Known issues on an undeclared provider.
-- [`#[cgp_component]`](../../reference/macros/cgp_component.md) and
-  [`#[cgp_type]`](../../reference/macros/cgp_type.md): how a component's marker is named.
-- [`#[cgp_impl]`](../../reference/macros/cgp_impl.md): the `new` keyword that declares a provider,
-  and the component a header derives from its provider trait's path.
-- [`#[cgp_provider]`](../../reference/macros/cgp_provider.md): the same derivation for a raw provider
-  impl.
-- [Conflicting wiring](conflicting-wiring.md): the sibling class, where the names resolve but two
-  entries claim one key.
-- [Wrong component half](../lowering/wrong-component-half.md): the same consumer/provider confusion
-  in a provider definition rather than a wiring key.

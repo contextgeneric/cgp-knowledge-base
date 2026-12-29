@@ -65,7 +65,8 @@ provider hides them in the `where` clause of its provider impl, where they are a
 [`IsProviderFor`](../reference/traits/is_provider_for.md) so a missing one is reported clearly. In
 both cases the dependency is a constraint on the implementation that the public interface does not
 mention. The difference is only that a component admits many alternative providers selected by
-wiring, while a function has exactly one implementation.
+wiring, as [consumer and provider traits](consumer-and-provider-traits.md) explains, while a
+function has exactly one implementation.
 
 A supertrait is the opposite: it is part of the interface. A trait `CanDescribe: Clone + Debug`
 lets every caller clone and print the value, so its author cannot drop a bound without breaking
@@ -135,23 +136,3 @@ writes a bare `Error` in place of `<Self as HasErrorType>::Error`, adding the su
 `where` bound at the same time. Which of the two homes a type dependency belongs in, and the two
 conditions that force the climb from an inferred `#[impl_generics]` parameter to an abstract type,
 are the subject of [naming a type dependency](../guides/naming-a-type-dependency.md).
-
-## Related constructs
-
-[`#[cgp_fn]`](../reference/macros/cgp_fn.md) is the pattern in its smallest form: one function
-gives a trait and the blanket impl that hides the function's dependencies.
-[`#[cgp_component]`](../reference/macros/cgp_component.md) extends the pattern to providers, where
-the hidden constraints live in each provider's `where` clause and many providers can coexist. See
-[consumer and provider traits](consumer-and-provider-traits.md) for that duality, and
-[`IsProviderFor`](../reference/traits/is_provider_for.md) for how the hidden dependencies are
-surfaced in error messages.
-
-The injection is declared idiomatically through [`#[uses(...)]`](../reference/attributes/uses.md)
-for trait dependencies, through [`HasField`](../reference/traits/has_field.md) for value
-dependencies, and through [`#[use_type]`](../reference/attributes/use_type.md) over a
-[`#[cgp_type]`](../reference/macros/cgp_type.md) component for type dependencies. Each has a concept
-of its own that develops one leg in full: [implicit arguments](implicit-arguments.md) dresses
-`HasField` reads as ordinary function parameters, and [abstract types](abstract-types.md) does the
-same for the types a context chooses. The prescriptive companion for the type leg, inferred
-parameter or abstract type and what forces the choice, is
-[naming a type dependency](../guides/naming-a-type-dependency.md).

@@ -67,14 +67,9 @@ lands on the outer provider's `Self: HasScaleFactor`, and its chain runs from
 `ScaledArea<BaseArea>`'s `IsProviderFor` straight to `CanUseComponent`, without a redundancy note or the
 inner `BaseArea`, since the outer layer fails before it delegates inward.
 
-## Where the root cause is
-
-The root cause is **present** in the `help:` note of the `CanUseComponent` block in both cases. The
-failing layer shows first in the `unsatisfied trait bound introduced here` caret, on the `where`
-clause of the provider whose dependency is unmet, and then in the chain: both providers'
-`IsProviderFor` with a redundancy note for an inner failure, the outer provider's alone for an
-outer one. The intermediate block of the inner case points inward too, but a reader skips it to
-reach the block with the leaf, as in a [verbose cascade](verbose-cascade.md).
+In both cases, read the caret of `unsatisfied trait bound introduced here` first, which stands on
+the `where` clause of the failing layer. The intermediate block of the inner case points inward too,
+but holds no leaf, as in a [verbose cascade](verbose-cascade.md).
 
 ## How cargo-cgp presents it
 

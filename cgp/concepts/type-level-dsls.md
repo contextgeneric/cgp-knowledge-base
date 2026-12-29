@@ -51,11 +51,11 @@ deliberately holding no information about how any fragment behaves.
 
 ## A computation component as the interpreter interface
 
-The interpreter is a single CGP component whose `Code` type parameter is the program fragment being
-run. The [handler family](handlers.md) is built for exactly this: each component threads a phantom
-`Code` tag alongside an `Input`, and produces an associated `Output`. The general member,
-[`Handler`](../reference/components/handler.md#definition), is async and fallible. Its consumer
-trait `CanHandle<Code, Input>` has this method:
+The interpreter is a single CGP component whose `Code` type parameter is the program fragment
+being run. The [handler family](handlers.md) is built for exactly this: each component threads a
+phantom `Code` tag alongside an `Input`, and produces an associated `Output`. The general member,
+[`Handler`](../reference/components/handler.md#definition), is async and fallible. Its [consumer
+trait](consumer-and-provider-traits.md) `CanHandle<Code, Input>` has this method:
 
 ```rust
 async fn handle(&self, _tag: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
@@ -98,11 +98,12 @@ where
 ```
 
 Matching `Handler<Checksum<Hasher>, …>` for any `Hasher` lets the one provider cover an entire
-family of fragments, and because the provider never names a concrete error or runtime type it
-interprets the same fragment under any context that can satisfy its bounds. This is where syntax and
-semantics finally meet: the fragment `Checksum<Hasher>` says *what*, the provider says *how*, and
-the binding between them is made only at wiring time. Swapping the provider re-interprets every
-program that uses the fragment, without editing a single program.
+family of fragments, and because the provider names the error and the runtime as [abstract
+types](abstract-types.md), it interprets the same fragment under any context that can satisfy its
+bounds. This is where syntax and semantics finally meet: the fragment `Checksum<Hasher>` says
+*what*, the provider says *how*, and the binding between them is made only at wiring time.
+Swapping the provider re-interprets every program that uses the fragment, without editing a single
+program.
 
 ## Assembling an interpreter by dispatching on the syntax
 
@@ -182,25 +183,3 @@ error in one fragment surfaces as a trait-resolution failure that can be verbose
 the [check traits](check-traits.md) help localize during development but do not entirely tame. The
 pattern fits best where the language is fixed at build time and the value of zero-cost,
 type-checked, retargetable programs outweighs the friction of compile-time error messages.
-
-## Related constructs
-
-A type-level DSL is an assembly of constructs documented on their own. The interpreter interface is
-a member of the [handler family](handlers.md), usually
-[`Handler`](../reference/components/handler.md) or
-[`Computer`](../reference/components/computer.md), which rests on the
-[consumer/provider trait duality](consumer-and-provider-traits.md). Fragment interpreters are
-providers written with [`#[cgp_impl]`](../reference/macros/cgp_impl.md) that draw their needs from
-the context as [impl-side dependencies](impl-side-dependencies.md), and a fragment parameterized by
-an abstract type uses [abstract types](abstract-types.md) to stay decoupled from concrete ones. The
-abstract syntax is built from type-level data, [`Product!`](../reference/macros/product.md) lists
-and [`Symbol!`](../reference/macros/symbol.md) strings, and dispatched on with the `open` statement
-of [`delegate_components!`](../reference/macros/delegate_components.md) through
-[`RedirectLookup`](../reference/providers/redirect_lookup.md), or with the legacy
-[`UseDelegate`](../reference/providers/use_delegate.md) tables. Composition uses the
-[handler combinators](../reference/providers/handler_combinators.md), and the language is bundled
-and extended through [namespaces](namespaces.md) defined with
-[`cgp_namespace!`](../reference/macros/cgp_namespace.md) and joined with
-[`delegate_components!`](../reference/macros/delegate_components.md). The
-[shell-scripting DSL example](../../examples/shell-scripting-dsl.md) is a complete worked instance
-of the whole pattern.

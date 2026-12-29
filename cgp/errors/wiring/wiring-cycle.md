@@ -41,6 +41,9 @@ A lookup that grows without ever repeating overflows the same way, though no obl
 provider of `CanShow<T>` that requires `CanShow<Vec<T>>` of its context asks for `CanShow<Vec<T>>`,
 then `CanShow<Vec<Vec<T>>>`, and so on without end.
 
+Two namespaces that inherit from each other lead in a circle too, and are [a class of their
+own](namespace-inheritance-cycle.md).
+
 An enum holding itself through `Box` loops the same way under
 [`UseDispatch`](../../reference/providers/use_dispatch.md) when its boxed payload's provider is
 generic over the context. `EvalNegate` serves `Box<Expr>` for any context that can evaluate `Expr`.
@@ -64,26 +67,16 @@ loop is visible in the chain. That is stable's output: the nightly `cargo-cgp` p
 step earlier, on the check's `Person: CanUseComponent<GreeterComponent>`, and prints no chain.
 
 Exercised instead by a plain method call on the context, the same cycle does *not* overflow: the
-method probe treats the unresolvable requirement as simply unsatisfied and reports a
-[hidden `E0599`](../hidden/unsatisfied-dependency.md) (`no method named` on stable) with no hint that
-a cycle is the reason. So a wiring cycle is `E0275` when checked and a hidden `E0599` when called, and
-only the checked form actually reveals the cause.
+method probe treats the unresolvable requirement as simply unsatisfied and reports a [hidden
+`E0599`](../hidden/unsatisfied-dependency.md) (`no method named` on stable) with no hint that a
+cycle is the reason. So a wiring cycle is `E0275` when checked and a hidden `E0599` when called,
+and only the checked form reveals the cause. Neither form states the remedy.
 
 rustc stops at this cycle when it meets the same requirement again. A lookup that grows runs to the
 recursion limit instead, and so do some cycles, such as that of a dispatcher wired for the type
 that it dispatches. These come with a `help:` to raise the limit, which does not apply, since
 neither ends at any depth. [Overflows](../rust-codes.md#overflows) tells them from a long lookup,
 which does end.
-
-## Where the root cause is
-
-The cause (the cycle) is **present in the checked (`E0275`) form** and readable from the note chain:
-the requirement that overflows and the intervening `Greeter<Person>` / `CanGreet` / `UseContext`
-notes together trace the loop, so the participants (the component, the consumer trait, and
-`UseContext`) are all named. What the diagnostic does *not* state is the remedy. In the hidden
-(`E0599`) form the cause is absent, exactly as for any
-[hidden unsatisfied dependency](../hidden/unsatisfied-dependency.md), which is itself a reason to
-reach for a check when a `UseContext` wiring is suspect.
 
 ## How cargo-cgp presents it
 
@@ -199,15 +192,3 @@ replacement that produces the value itself, and a lookup that grows needs a prov
 requirement stays at a fixed type. Raising `#![recursion_limit = "…"]` is the wrong fix, because
 neither shape terminates at any depth, so no limit is high enough. It is the right fix only for a
 lookup that ends, such as one that takes a long list apart item by item.
-
-## Related
-
-- [Unsatisfied dependency (hidden)](../hidden/unsatisfied-dependency.md): the `E0599` shape the same
-  cycle takes when exercised by a method call instead of a check.
-- [Namespace inheritance cycle](namespace-inheritance-cycle.md): the sibling `E0275` cycle through
-  circular namespace inheritance rather than `UseContext` delegation. Stable `rustc` reports that
-  one at the namespace definitions, where this one waits for a check.
-- [Conflicting wiring](conflicting-wiring.md), [Orphan-rule violation](orphan-rule.md),
-  [Unconstrained generic](unconstrained-generic.md): the sibling structural classes.
-- [`UseContext`](../../reference/providers/use_context.md): the provider whose misuse most often
-  causes the cycle.

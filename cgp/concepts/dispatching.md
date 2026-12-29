@@ -37,6 +37,10 @@ For a record, choose by where a step takes its inputs from:
 | Independent subsystems, which each context puts together in its wiring | `BuildAndMergeOutputs` |
 | The same, with a step that sets a single field | `BuildWithHandlers` with a list |
 
+The [application builder](../../examples/application-builder.md) builds a record in this way. The
+[extensible shapes](../../examples/extensible-shapes.md) and the
+[expression interpreter](../../examples/expression-interpreter.md) dispatch an enum.
+
 An enum that itself borrows, as `Event<'a>`, has one more limit. A component that takes a
 reference, such as `CanComputeRef`, dispatches it only when what it borrows is `'static`, through
 `UseDispatch` and the matchers alike. `MatchWithValueHandlersRef` under `CanCompute`, whose input
@@ -106,9 +110,9 @@ fields.
 
 Dispatching is the top of a stack, each layer supplying what the layer above needs:
 
-1. **The extensible-data derives** give an enum the extractor traits and a record the builder
-   traits, and expose the variant or field list through
-   [`has_fields`](../reference/traits/has_fields.md).
+1. **The extensible-data derives** give [an enum](extensible-variants.md) the extractor traits and
+   [a record](extensible-records.md) the builder traits, and expose the variant or field list
+   through [`has_fields`](../reference/traits/has_fields.md).
 2. **The [`extract_field`](../reference/traits/extract_field.md) and
    [`has_builder`](../reference/traits/has_builder.md) families** turn those into per-variant
    extraction with a remainder and per-field set-and-finalize.
@@ -137,13 +141,3 @@ wires `AreaCalculatorComponent: UseDispatch`. The handler components carry the a
 `UseDispatch` also serves `TryComputer` and `Handler`, which the matchers do not implement. The
 walk's errors name the payload whose provider is missing. `#[cgp_auto_dispatch]` generates its
 dispatch through the same walk, with the payload's own impl in the provider's place.
-
-## Related constructs
-
-These documents continue where this page ends:
-
-- [Extensible records](extensible-records.md) and [extensible variants](extensible-variants.md): the
-  data-type view behind the two directions.
-- The [application builder](../../examples/application-builder.md),
-  [extensible shapes](../../examples/extensible-shapes.md), and
-  [expression interpreter](../../examples/expression-interpreter.md) examples.
