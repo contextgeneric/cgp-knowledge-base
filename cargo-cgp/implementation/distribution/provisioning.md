@@ -64,6 +64,10 @@ part of that second command has a reason:
 - **`--locked` builds the published lockfile,** including the `syn` and `prettyplease` versions
   whose output the expand snapshots pin.
 - **`--root` places the driver beside the front-end,** where the lookup finds it.
+- **`--force` replaces a driver that the preflight refuses.** Cargo keeps a program of the version
+  it is asked for, whatever compiler built it, and a driver of another compiler does not run. So
+  `setup` runs the preflight on the driver in that place first, and leaves the flag out when it
+  passes or when no driver is there.
 
 Each published crate's `LICENSE` is a symlink to the workspace file, and cargo packages the file it
 points to. The `pinned-toolchain.toml` of `cargo-cgp-front-end` and of the driver is one to
@@ -107,9 +111,17 @@ correct install.
 ### Updating with `cargo cgp update`
 
 `update` reinstalls the front-end, then runs the *new* binary's `setup`. This is the only order that
-works: a release may bump the nightly, and only the new binary knows the new pin. There is no
+works: a release may bump the nightly, and only the new binary knows the new pin. The reinstall
+therefore has to replace the running program, and gets its root as `--root`. There is no
 self-replacing installer, so it stays a thin layer over cargo. These details are worth attention:
 
+- **It serves an install by cargo alone.** It stops before the install, with the reason, when the
+  front-end is in a directory that is not named `bin`, where `cargo install` places nothing, and
+  when `CARGO_CGP_NO_MANAGE` is set, as in the [Nix package](nix-package.md). Otherwise the new
+  front-end would go to another place, and the old one would run its own `setup` and report success.
+- **It builds under the toolchain of the directory it is started in,** since rustup hands that down.
+  A project that pins a Rust below the front-end's `rust-version` makes the install fail with
+  cargo's reason.
 - **It reads its own path before the reinstall,** because on Linux `current_exe` afterward names the
   replaced binary `<path> (deleted)`.
 - **It reads the crates.io index rather than asking cargo,** because `cargo search` and `cargo info`
@@ -117,9 +129,9 @@ self-replacing installer, so it stays a thin layer over cargo. These details are
   pre-release install takes any newer one, so it can reach the release it previewed. The index
   reading follows the `crates-index` crate's shape, written over `ureq` and `serde_json` rather than
   adding that dependency.
-- **A failed reinstall prints the manual commands,** whatever its cause. They exist for Windows,
-  where a running executable is locked; on Unix, `cargo install` replaces the running binary
-  atomically.
+- **A failed reinstall prints the manual commands,** whatever its cause, with the same `--root`.
+  They exist for Windows, where a running executable is locked, and only there does the message name
+  the lock; on Unix, `cargo install` replaces the running binary atomically.
 - **An interrupted update degrades safely,** since a new front-end against an old driver is the
   mismatch the preflight catches.
 - **Network access stays on this path.** The check and the driver never use `ureq`.
@@ -162,9 +174,9 @@ These limits of the managed path are accepted:
   driver.
 - **Superseded toolchains stay,** unreported, since another tool may depend on that nightly.
 - **Co-location falls back outside a `bin` directory.** `setup` warns and uses cargo's default
-  location, which may not place the driver beside the front-end.
-- **`setup` is idempotent only because** `rustup` and `cargo install` treat "already installed" as
-  success.
+  location, which may not place the driver beside the front-end. It then judges the driver on
+  `PATH`. When that one is refused and lies outside cargo's location, it stays, and each `setup`
+  builds the driver again.
 - **The managed path assumes rustup.** Other Rust installs are out of scope, apart from
   [Nix](nix-package.md).
 - **`update` reads `index.crates.io` directly,** so it ignores a configured mirror. The manual

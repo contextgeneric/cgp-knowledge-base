@@ -233,11 +233,13 @@ error: could not parse the `--version` output of the cargo-cgp-driver at /nix/pr
 help: run `cargo cgp setup`
 ```
 
-Every one of these but the missing rustup is resolved by `cargo cgp setup`, which reinstalls the
-pinned toolchain and rebuilds the driver against it at the front-end's own version. If you are
-deliberately running an unprovisioned build (from source, or a hand-picked toolchain), set
-`CARGO_CGP_NO_MANAGE` to skip the preflight and trust the environment instead, but then the
-toolchain-match responsibility is yours, per the section above.
+`cargo cgp setup` resolves every one of these but two. It installs the pinned toolchain, and builds
+a driver of the front-end's own version against it, in place of one that the preflight refuses. The
+missing rustup is the first exception. The other is a driver from `CARGO_CGP_DRIVER`, which `setup`
+does not touch: change the variable, or unset it. If you are deliberately running an unprovisioned
+build (from source, or a hand-picked toolchain), set `CARGO_CGP_NO_MANAGE` to skip the preflight and
+trust the environment instead, but then the toolchain-match responsibility is yours, per the section
+above.
 
 ## Provisioning failures
 

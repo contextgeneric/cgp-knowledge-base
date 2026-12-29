@@ -95,10 +95,11 @@ into the front-end, so you never type a nightly date.
 rather than running, and refuses any other argument with an error naming it, since both install
 things and a mistyped flag should not start an install.
 
-You run `cargo cgp setup` once after installing, and again only when told to: `cargo cgp check` runs
-a fast, read-only preflight before each check and, if it finds the driver missing, the toolchain
-absent, or the two out of step, stops with an error naming `cargo cgp setup` as the fix rather than
-doing any slow or stateful work itself.
+You run `cargo cgp setup` once after installing, and again only when told to. A second run keeps a
+driver that fits and replaces one that does not. You are told when it is needed: `cargo cgp check`
+runs a fast, read-only preflight before each check and, if it finds the driver missing, the
+toolchain absent, or the two out of step, stops with an error naming `cargo cgp setup` as the fix
+rather than doing any slow or stateful work itself.
 
 ## Installing from source
 
@@ -163,15 +164,19 @@ cargo cgp update
 
 It reads the crates.io index for the front-end, picks the highest published version your release
 channel allows, and does nothing if you already have the newest. Otherwise it reinstalls the
-front-end at exactly that version and re-runs the new `setup` to bring the driver and toolchain up
-to match. On Windows the running binary is locked and cannot replace itself, so `update` prints the
-two commands (`cargo install cargo-cgp --version <version> --locked` then `cargo cgp setup`) to run
+front-end at exactly that version, in the place of the running one, and runs the new `setup` to
+bring the driver and toolchain up to match. The install builds under the toolchain of the directory
+you start it in, so start it outside a project that pins a Rust older than 1.96. On Windows the
+running binary is locked and cannot replace itself, so `update` prints the two commands
+(`cargo install cargo-cgp --version <version> --locked --root <root>` then `cargo cgp setup`) to run
 by hand from a shell where the tool is not running.
 
-On the Nix path there is no `cargo cgp update`; you upgrade by refreshing the flake instead. For an
-installed profile, upgrade it (`nix profile upgrade`); for the tool pinned as an input in another
-flake, run `nix flake update cargo-cgp` there to pull the newer release. Each nightly bump ships as
-a new release of the flake, so updating the input is all that is needed.
+`update` serves only an install by cargo. For a front-end in a directory not named `bin`, such as a
+source build's `target/debug`, and for one from Nix, it stops with an error and installs nothing. On
+the Nix path, you upgrade by refreshing the flake instead. For an installed profile, upgrade it
+(`nix profile upgrade`); for the tool pinned as an input in another flake, run
+`nix flake update cargo-cgp` there to pull the newer release. Each nightly bump ships as a new
+release of the flake, so updating the input is all that is needed.
 
 ## Further reading
 

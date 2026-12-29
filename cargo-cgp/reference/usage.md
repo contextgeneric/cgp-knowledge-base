@@ -279,10 +279,10 @@ setups. They are summarized here; the full contract is in
   that is not provisioned through rustup.
 - `CARGO_CGP_DRIVER`: an explicit path to the driver executable, bypassing the sibling lookup. Point
   it at a freshly built `target/debug/cargo-cgp-driver`.
-- `CARGO_CGP_TOOLCHAIN`: override the pinned nightly at runtime, for testing a toolchain bump. `setup`
-  reads it too, so it installs the overriding toolchain and builds the driver under it, and the
-  preflight then compares the driver with that toolchain. It has no effect on a check run with
-  `CARGO_CGP_NO_MANAGE`, which forces no toolchain.
+- `CARGO_CGP_TOOLCHAIN`: override the pinned nightly at runtime, for testing a toolchain bump.
+  `setup` reads it too, so it installs the overriding toolchain and builds the driver under it, in
+  place of one that another compiler built, and the preflight then compares the driver with that
+  toolchain. It has no effect on a check run with `CARGO_CGP_NO_MANAGE`, which forces no toolchain.
 - `CARGO_TARGET_DIR`: moves the project's target directory, and the check builds in its `cgp`
   subdirectory. Pass `--target-dir` to choose the check's directory exactly.
 
