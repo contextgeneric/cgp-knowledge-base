@@ -125,7 +125,7 @@ derive:
 
 | `Deref` target | Fields that derive |
 | --- | --- |
-| a struct of your crate, or a `Box` of one | those whose names the target does not derive |
+| a struct of your crate, a reference to one, or a `Box` or a `Pin` of one | those whose names the target does not derive |
 | an unsized type, such as `str`, `[u8]`, or a trait object | all |
 | any other type of another crate, such as `String`, `Vec<u8>`, or `Arc<T>` | none |
 | a type parameter | none |
@@ -192,9 +192,10 @@ provider of your own.
   getter with `&mut self` cannot be wired to `WithContext` for that reason (`E0277`). Use
   `WithField<Tag>`. A fix is one impl over `HasFieldMut`.
 - **A constant called `key` breaks the derive.** Severity: low. Confidence: confirmed. The
-  generated methods have a parameter of that name, which Rust reads as the constant (`E0308`).
-  Rename the constant. A fix would reserve the name, as `__key__`. The names `tag` and `_tag`
-  [break other derives](../derives/derive_cgp_data.md#known-issues).
+  generated methods have a parameter of that name, which Rust reads as the constant (`E0308`). A
+  const parameter `key` of the struct does the same. Rename it. A fix would reserve the name, as
+  `__key__`. The names `tag` and `_tag` [break other
+  derives](../derives/derive_cgp_data.md#known-issues).
 - **A deprecated struct warns at its own derive.** Severity: low. Confidence: confirmed. The impls
   use the struct, and do not carry `#[allow(deprecated)]`.
 

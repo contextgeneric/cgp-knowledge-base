@@ -166,6 +166,11 @@ over `Shape`, with a `P: ComputerRef<…, Circle>`, through [`PromoteRef`](handl
 For a field matcher, wire `PromoteRef<MatchWithFieldHandlersRef<P>>` to these two, with a `P` that
 computes over `Field<Tag, &Circle>`. There is no `MatchWithFieldHandlersMut`.
 
+**An enum that borrows needs `ComputerComponent`.** A `Token<'a>` with a variant `Word(&'a str)`
+works as the input `&Token<'a>` there. Through `ComputerRefComponent`, whose entry asks for every
+lifetime of the borrow, the same enum works only when it is `'static`. The error is an `E0597` at
+the call, or an `E0477` in a check.
+
 The `MatchFirstWith…` convenience matchers are six aliases over `UseInputDelegate`:
 `MatchFirstWithFieldHandlers`, `MatchFirstWithValueHandlers`, and their `Ref` and `Mut` forms. Their
 tables key on `(Input, Args)`, `(&'a Input, Args)`, or `(&'a mut Input, Args)` and map to the
