@@ -285,6 +285,15 @@ marks `-Zthreads` as replaced by `--jobs-frontend`.
   [UI suite](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui) marks
   `tests/ui/robustness/fatal_after_buffered_diagnostic.rs` with `//@varies-under-threads:` for it.
 
+**A known race in rustc's parallel front end has two forms.** It is
+[rust-lang/rust#162316](https://github.com/rust-lang/rust/issues/162316), and plain `cargo check` on
+the pinned nightly can meet it too:
+
+- **A panic with `caller raced calls to put()`,** in `vec_cache.rs`. Run the check again.
+- **A panic with "A dep graph node (type_of) does not have an unique index".** An earlier check
+  wrote a broken incremental cache, so each further one fails. Delete the check's directory, with
+  `cargo clean --target-dir target/cgp`, and run the check again.
+
 **When the problem goes away on one thread, run plain `cargo +<pinned nightly> check` without the
 flags to tell whose bug it is:**
 
@@ -313,6 +322,8 @@ you see, then read the section for the fix.
 | `out of lockstep` / `was built against` | front-end and driver versions/builds differ | [Preflight failures](#preflight-failures) |
 | `could not parse the` … `--version` output | an old or foreign driver binary | [Preflight failures](#preflight-failures) |
 | `rustup was not found on PATH` | no rustup for the preflight or `setup` | [Preflight failures](#preflight-failures), [Provisioning failures](#provisioning-failures) |
+| `caller raced calls to put()` | a race in rustc | [Hangs and unstable output](#hangs-and-unstable-output) |
+| `does not have an unique index` | an incremental cache that the same race broke | [Hangs and unstable output](#hangs-and-unstable-output) |
 | no error: a check hangs, or its errors change between runs | a bug under rustc's parallel front end | [Hangs and unstable output](#hangs-and-unstable-output) |
 
 ## Further reading
