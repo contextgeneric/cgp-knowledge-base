@@ -41,17 +41,15 @@ The component and provider macros:
 
 Functions and getters:
 
-- [`#[cgp_fn]`](entrypoints/cgp_fn.md): a trait with a single blanket implementation, with
-  `#[implicit]` argument lowering.
+- [`#[cgp_fn]`](entrypoints/cgp_fn.md): a trait with a single blanket implementation, with the
+  builder that writes it for several macros, and the lowering of `#[implicit]` arguments.
 - [`#[cgp_module]`](entrypoints/cgp_module.md): one trait with a single blanket implementation
   from an inline module, with the names and the parameters of its types.
 - [Builder functions](entrypoints/builder_functions.md): the step that `#[builder]` adds to a
   function, and the composite of `#[cgp_builder]`, with its chains and the wrapper of
   `#[finalize]`.
-- [`#[cgp_getter]`](entrypoints/cgp_getter.md): a getter component wired through CGP, adding
-  `UseField`/`UseFields` provider impls.
-- [`#[cgp_auto_getter]`](entrypoints/cgp_auto_getter.md): a getter as a blanket impl over
-  `HasField`.
+- [`#[cgp_getter]` and `#[cgp_auto_getter]`](entrypoints/cgp_getter.md): one document on both
+  getter macros, with the forms of a read that implicit arguments share, and the four impls.
 
 Abstract types and blanket traits:
 
@@ -104,8 +102,6 @@ Handlers and other extra macros:
 
 One document per evaluation stack, grouped by the macro that owns it:
 
-- [cgp_fn](asts/cgp_fn.md), [cgp_getter](asts/cgp_getter.md),
-  [blanket_trait](asts/blanket_trait.md).
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
 - [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
   `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.
@@ -115,16 +111,14 @@ One document per evaluation stack, grouped by the macro that owns it:
 - [path](asts/path.md): the types behind every path that a macro takes.
 - [ident](asts/ident.md): the restricted argument and parameter types (`TypeArg`,
   `PathWithTypeArgs`, `IdentWithTypeGenerics`, and kin) that replace `syn`'s lenient generic lists.
-- [attributes/](asts/attributes/README.md): the modifier-attribute AST stacks, one page per
-  modifier: [`#[uses]`](asts/attributes/uses.md), [`#[use_type]`](asts/attributes/use_type.md),
-  [`#[use_provider]`](asts/attributes/use_provider.md), [`#[extend]`](asts/attributes/extend.md),
-  [`#[extend_where]`](asts/attributes/extend_where.md),
-  [`#[impl_generics]`](asts/attributes/impl_generics.md),
+- [attributes/](asts/attributes/README.md): the attribute modifiers. The overview says which host
+  takes which, and what `#[uses]`, `#[extend]`, `#[extend_where]`, and `#[impl_generics]` become.
+  A document each covers [`#[use_type]`](asts/attributes/use_type.md),
+  [`#[use_provider]`](asts/attributes/use_provider.md),
   [`#[handle_error]`](asts/attributes/handle_error.md),
   [`#[handle_log]`](asts/attributes/handle_log.md),
   [`#[derive_dyn]`](asts/attributes/derive_dyn.md), and
-  [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md). [`#[prefix]` and
-  `#[default_impl]`](entrypoints/cgp_namespace.md) are with the namespaces.
+  [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md).
 
 ### Internal macros: [macros/](macros/)
 

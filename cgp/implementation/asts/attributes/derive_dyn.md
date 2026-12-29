@@ -115,9 +115,8 @@ trait's.
 **`#[cgp_type]` and `#[cgp_getter]` reject the attribute before they emit any item.**
 `ItemCgpType::to_items` and `ItemCgpGetter::to_items` each check `derive_dyn` first and return a
 spanned error on the consumer trait's identifier. `#[cgp_auto_getter]` discards the collected
-attributes, so it drops `#[derive_dyn]` without an error, as its
-[entrypoint document](../../entrypoints/cgp_auto_getter.md#known-issues) records for `#[prefix]` and
-`#[derive_delegate]`.
+attributes, so it drops `#[derive_dyn]` without an error, which is [a limitation in its
+reference](../../../reference/macros/cgp_auto_getter.md#known-limitations).
 
 **The synthetic parameters use the reserved double-underscore form.** `__Provider__`, `__Tag__`,
 `__Value__`, and `__Dyn__` cannot clash with the component's own generics, which precede them.

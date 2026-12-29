@@ -15,12 +15,10 @@ holds only a sized value, so it is well-formed only when `T` is sized.
 
 The macros reject the optional references whose shape shows the referent is unsized:
 `Option<&[T]>` and `Option<&dyn Trait>`, with their `&mut` forms, fail at expansion with a message
-naming the sized container to read instead (see the
-[`#[cgp_auto_getter]` implementation document](../../implementation/entrypoints/cgp_auto_getter.md#behavior-and-corner-cases)).
-A type named by a path carries no such mark. Whether `Path`, `OsStr`, `CStr`, or a program's own
-dynamically sized struct is sized is known only to the compiler, so the macro lowers an optional
-reference to one by the `Option<&T>` rule, and the resulting bound names an ill-formed type that
-only the compiler catches:
+naming the sized container to read instead. A type named by a path carries no such mark. Whether
+`Path`, `OsStr`, `CStr`, or a program's own dynamically sized struct is sized is known only to the
+compiler, so the macro lowers an optional reference to one by the `Option<&T>` rule, and the
+resulting bound names an ill-formed type that only the compiler catches:
 
 ```rust
 #[cgp_auto_getter]
@@ -95,7 +93,8 @@ catch the shapes they can see, and the compiler catches the rest.
   [`#[cgp_fn]`](../../reference/macros/cgp_fn.md), and
   [reading context fields](../../guides/reading-context-fields.md): the macros whose shared
   `parse_field_type` lowers the shorthands, and the field-type forms they support.
-- [`cgp_auto_getter` implementation document](../../implementation/entrypoints/cgp_auto_getter.md):
-  the shapes the parser rejects at expansion, and why a path type reaches the compiler instead.
+- [The implementation of the getter
+  macros](../../implementation/entrypoints/cgp_getter.md#the-forms-of-a-read): the forms that the
+  shared parser recognizes.
 - [`HasField`](../../reference/traits/has_field.md): the trait the generated bound targets, whose
   value type must be `Sized` here.

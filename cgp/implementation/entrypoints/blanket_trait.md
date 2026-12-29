@@ -1,107 +1,35 @@
 # `#[blanket_trait]`: implementation
 
-`#[blanket_trait]` turns a trait whose items carry default definitions into an extension trait by
-emitting the trait unchanged and generating the blanket impl that forwards those defaults, hiding
-the trait's supertraits behind its `where` clause. This document covers how that works internally;
-for the accepted syntax and the full expansion, read the reference document
-[reference/macros/blanket_trait.md](../../reference/macros/blanket_trait.md).
+`#[blanket_trait]` emits the trait as it is written, and an impl for every type with its
+supertraits, which takes the default of each method and constant.
+[The reference](../../reference/macros/blanket_trait.md) has the syntax, the refused items, and
+the expansion.
 
-## Entry point
+The macro has one stage, `ItemBlanketTrait::to_items` in `types/blanket_trait.rs`. It copies the
+items of a trait, while the other macros with a blanket impl fill
+[the shared builder](cgp_fn.md#the-shared-builder), whose file is beside it. A change to that
+builder does not reach this macro. The two also differ in the order of the parameters: here, the
+context stands after those of the trait.
 
-The macro is driven by the `blanket_trait` function in
-[cgp-macro-lib/src/blanket_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/blanket_trait.rs).
-It parses the attribute argument as an optional context identifier, defaulting to the reserved
-`__Context__` when the attribute is empty, and the item as a `syn::ItemTrait`, then builds an
-`ItemBlanketTrait` and renders it directly.
+**An associated type becomes a parameter of the impl,** because the macro cannot tell which
+supertrait fixes the type. The impl has the parameter `FooBar` with `type FooBar = FooBar;`, and
+the bound of the supertrait, such as `HasFooTypeAt<Bar, Foo = FooBar>`, fixes it. When no
+supertrait does, rustc reports the parameter (`E0207`).
 
-```rust
-let context_ident = if attr.is_empty() {
-    Ident::new("__Context__", Span::call_site())
-} else {
-    parse2(attr)?
-};
-let item_blanket_impl = ItemBlanketTrait { context_ident, item_trait };
-let items = item_blanket_impl.to_items()?;
-```
+`RemoveSelfPathVisitor` first replaces each `Self::FooBar` in the whole trait, so that the
+supertraits, the bounds, the signatures, and the default bodies agree. It knows only this
+spelling, which is
+[an issue in the reference](../../reference/macros/blanket_trait.md#known-issues).
 
-Two failures surface here: a non-identifier attribute argument fails at `parse2`, and a non-trait
-item fails at `syn::parse2::<ItemTrait>`. Unlike `#[cgp_component]`, this macro has no multi-stage
-pipeline: the single `to_items` call does all the work.
+**The predicate on the context is always written.** A trait without supertraits gives
+`__Context__:`, an empty bound that Rust accepts.
 
-## Pipeline
+**The impl repeats the attributes of the trait and of each item, and the `unsafe` of the trait.**
+An `unsafe trait` needs an `unsafe impl`. For some attributes the copy is wrong, as the same issue
+list says.
 
-There is only one transform. `ItemBlanketTrait::to_items` emits two items: the trait, cloned
-verbatim from the input, and the blanket impl produced by `to_item_impl`. Because the trait is
-emitted unchanged, its declarations keep their default bodies as the user wrote them; the derivation
-happens only on the impl side. The [`blanket_trait` AST stack](../asts/blanket_trait.md) documents
-`ItemBlanketTrait`.
+## What no test covers
 
-## Generated items
-
-The macro emits the trait unchanged followed by one blanket impl over the context type. The impl is
-where all the derivation happens: it forwards each trait item's default into an impl item, requires
-the trait's supertraits on the context, and lifts each associated type into a fresh impl generic.
-The impl generics are the trait's own generics plus the context parameter plus one parameter per
-associated type, and the trait's supertraits become a `#context: <supertraits>` predicate.
-
-For a method-carrying trait the impl copies each default method body verbatim, so every qualifying
-context inherits the body:
-
-```rust
-// #[blanket_trait] pub trait FooBar: Foo + Bar { fn foo_bar(&self) { self.foo(); self.bar(); } }
-
-impl<__Context__> FooBar for __Context__
-where
-    __Context__: Foo + Bar,
-{
-    fn foo_bar(&self) { self.foo(); self.bar(); }
-}
-```
-
-An **associated type** is handled specially, because lifting one out of a supertrait is the
-pattern's main use. Each associated type in the trait becomes a new generic parameter on the impl; a
-`RemoveSelfPathVisitor` pass rewrites `Self::FooBar` references (in the supertrait's associated-type
-equality, for instance) to name that free parameter; and the impl assigns the parameter back to the
-associated type:
-
-```rust
-// #[blanket_trait] pub trait HasFooTypeAtBar: HasFooTypeAt<Bar, Foo = Self::FooBar> { type FooBar; }
-
-impl<__Context__, FooBar> HasFooTypeAtBar for __Context__
-where
-    __Context__: HasFooTypeAt<Bar, Foo = FooBar>,
-{
-    type FooBar = FooBar;
-}
-```
-
-An **associated constant** is forwarded like a method: its default expression becomes the impl's
-constant definition.
-
-## Behavior and corner cases
-
-A **method or constant without a default** is a hard error: `to_item_impl` calls `ok_or_else` on the
-missing `default`, so the macro rejects it with a spanned `syn::Error` ("function item require
-implementation block" / "const item require implementation expression") rather than emitting a
-broken impl. An **associated type** needs no default, because the macro supplies the assignment
-itself from the lifted parameter.
-
-A **bound on an associated type** is moved onto the lifted parameter in the impl's `where` clause:
-`type FooBar: Clone` adds `FooBar: Clone` alongside the supertrait predicate, so the blanket impl
-only applies when the underlying type is `Clone`. The bound is collected from the trait item before
-its `default` is stripped for the impl copy.
-
-The **supertraits** of the trait become the hidden dependency: they are cloned into a single
-`#context: <supertraits>` `where`-predicate on the impl, which is what shields callers from naming
-`Foo + Bar`. The trait keeps its supertraits in the declaration too, since the trait is emitted
-unchanged.
-
-Any trait item other than a type, method, or constant, such as a macro invocation, is rejected with
-an "unsupported trait item" error.
-
-## Known issues
-
-None beyond the pattern's own limits, which the
-[reference Known issues](../../reference/macros/blanket_trait.md#known-issues) describe: the three
-rejected item shapes above, and the `E0119` conflict any hand-written impl of the trait meets
-against the blanket impl.
+- **A trait with parameters of its own, an `unsafe trait`, and a trait with an attribute,** such
+  as `#[async_trait]`. Each works, as tried by hand.
+- **An associated type that no supertrait fixes.**

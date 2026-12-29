@@ -1,128 +1,95 @@
-# The attribute-modifier AST stacks
+# The attribute modifiers
 
-The attribute modifiers (`#[uses]`, `#[use_type]`, `#[use_provider]`, `#[extend]`,
-`#[extend_where]`, `#[impl_generics]`, `#[handle_error]`, `#[handle_log]`, `#[derive_delegate]`,
-`#[derive_dyn]`, `#[derive_dispatch]`, `#[prefix]`, and `#[default_impl]`) are not standalone
-macros; each is an `#[…]` attribute that a host macro strips off its input, parses into an AST
-type, and folds into the code it generates. This directory has a page for most of them: each page
-covers that modifier's AST types, what it parses from, and what it injects into its host's output.
-This overview covers what the modifiers share (how a host collects them and which host accepts
-which) so the per-modifier pages can stay focused on their own types. For the user-facing syntax
-and expansion of each, read the reference documents in the [reference `attributes/`
-subdirectory](../../../reference/attributes/uses.md); for how the hosts drive them, see
-[entrypoints/cgp_component.md](../../entrypoints/cgp_component.md),
-[entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md),
-[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md), and
-[entrypoints/cgp_module.md](../../entrypoints/cgp_module.md).
+An attribute modifier, such as `#[uses]` or `#[use_type]`, is no macro of its own. A host macro
+takes it off its input, parses it, and changes what it generates. This document covers what the
+modifiers share: how a host collects them, which host takes which, and what the simple ones
+become. The others have a document each:
 
-## The pages
+- [`#[use_type]`](use_type.md) and [`#[use_provider]`](use_provider.md)
+- [`#[handle_error]`](handle_error.md) and [`#[handle_log]`](handle_log.md)
+- [`#[derive_dyn]`](derive_dyn.md) and [`#[derive_dispatch]`](derive_dispatch.md)
+- [`#[derive_delegate]`](../../entrypoints/cgp_component.md#the-wrapper-of-derive_delegate), with
+  the components
+- [`#[prefix]`](../../entrypoints/cgp_namespace.md#prefix) and
+  [`#[default_impl]`](../../entrypoints/cgp_namespace.md#default_impl), with the namespaces
+- [`#[builder]`, `#[use_builder]`, and `#[finalize]`](../../entrypoints/builder_functions.md),
+  with the builder functions
+- `#[bounds]` and `#[generics]`, with
+  [the modules](../../entrypoints/cgp_module.md#the-parameters-of-a-type)
 
-Each modifier has its own page in this directory, apart from `#[derive_delegate]`, `#[prefix]`,
-and `#[default_impl]`:
-
-- [`#[uses]`](uses.md): import `Self` trait bounds onto a provider impl, reading like a `use`
-  statement.
-- [`#[use_type]`](use_type.md): import an abstract associated type: rewrite the bare alias
-  everywhere and add the owning trait as a bound.
-- [`#[use_provider]`](use_provider.md): complete an inner provider's bound for a higher-order
-  provider.
-- [`#[extend]`](extend.md): add *supertrait* bounds to a generated trait.
-- [`#[extend_where]`](extend_where.md): add `where` predicates to a generated trait definition.
-- [`#[impl_generics]`](impl_generics.md): add generic parameters to a `#[cgp_fn]`'s impl alone, or to
-  a `#[cgp_module]`'s impls.
-- [`#[handle_error]`](handle_error.md): import the abstract error and rewrite a function's magic
-  methods into calls of the error components.
-- [`#[handle_log]`](handle_log.md): rewrite a function's magic macros into a log filter check and a
-  log call.
-- [`#[derive_delegate]`](../../entrypoints/cgp_component.md#the-wrapper-of-derive_delegate):
-  generate a `UseDelegate` dispatcher provider impl for a component, covered by the component's
-  document.
-- [`#[derive_dyn]`](derive_dyn.md): check a component, then generate its dyn-compatible trait, the
-  trait's `AsDyn` impl, and a `UseDyn` provider impl.
-- [`#[derive_dispatch]`](derive_dispatch.md): strip and record each method's `#[dispatch]` marker,
-  then generate the [shared variant walks](../dispatch.md) and a `UseDispatch` provider impl.
-- [`#[prefix]`](../../entrypoints/cgp_namespace.md#prefix): register a component into a namespace
-  under a path prefix, covered by the document on namespaces.
-- [`#[default_impl]`](../../entrypoints/cgp_namespace.md#default_impl): register a provider as a
-  namespace's default for a key, covered by the same document.
+The [references](../../../reference/README.md) have the syntax and the expansion of each.
 
 ## How a host collects a modifier
 
-The modifiers do not parse themselves out of the token stream on their own; a host collects them
-first. Each host macro owns a collector type that walks the item's attribute list once, matches the
-leading identifier (`uses`, `use_type`, …) of every attribute, parses that attribute's arguments
-into the corresponding AST type, and passes any unrecognized attribute through untouched onto the
-generated code. There are three collectors:
+Each host reads the attributes of its item once, through a collector that matches their names:
 
-- `CgpComponentAttributes` (in `cgp_component_attributes.rs`) collects the modifiers
-  `#[cgp_component]` accepts, during its `preprocess` stage.
-- `CgpImplAttributes` (in `cgp_impl_attributes.rs`) collects the modifiers `#[cgp_impl]` accepts,
-  during `ItemCgpImpl::lower`.
-- `FunctionAttributes` (in `function.rs`) collects the modifiers `#[cgp_fn]` accepts, during
-  `ItemCgpFn::preprocess`, and the builder attributes
-  [`#[builder]`](../../../reference/attributes/builder.md),
-  [`#[use_builder]`](../../../reference/attributes/use_builder.md), and
-  [`#[finalize]`](../../../reference/attributes/finalize.md), whose types live in `builder.rs`.
-  `#[cgp_builder]` collects through it as well, and rejects the modifiers a composite does not take,
-  as [Builder functions](../../entrypoints/builder_functions.md) describes.
+| Collector | Hosts |
+| --- | --- |
+| `CgpComponentAttributes` | `#[cgp_component]`, and through its stages `#[cgp_type]` and `#[cgp_getter]`; `#[cgp_auto_getter]` |
+| `CgpImplAttributes` | `#[cgp_impl]` |
+| `FunctionAttributes` | `#[cgp_fn]`, `#[cgp_builder]`, and through `ModuleAttributes` `#[cgp_module]` |
 
-`#[cgp_module]` reuses `FunctionAttributes` through `ModuleAttributes`, which reads its own
-`#[generics]` first and passes the rest on, so a module takes every modifier `#[cgp_fn]` takes,
-for all its items. The module itself reads [`#[bounds]`](../../../reference/attributes/bounds.md)
-on a module type. Which attributes have the module's types rewritten is in [its own
-document](../../entrypoints/cgp_module.md#the-attributes).
+- **An attribute that a collector does not know passes through** onto the generated code.
+  `#[allow(...)]` and `#[async_trait]` rely on it. A modifier of another host passes through as
+  well, and rustc then reports that it "cannot find attribute", since `cgp` exports none of them.
+- **A collector may know an attribute only to refuse it.** Its message says where the attribute
+  belongs, as for `#[uses]` on a trait.
+- **A host that shares a collector has to look at each field of it.** `#[cgp_auto_getter]` uses
+  the result of `#[extend]` and `#[use_type]` alone, and so drops four other attributes
+  [without a message](../../../reference/macros/cgp_auto_getter.md#known-limitations).
+  `#[cgp_fn]`, `#[cgp_builder]`, and `#[cgp_module]` each refuse what they do not use.
+- **`#[uses]`, `#[use_type]`, `#[use_provider]`, and `#[extend]` are parsed in several
+  collectors,** each with its own copy of the match. A change to the grammar of one belongs in
+  each.
 
-The macros built on the component pipeline reuse `CgpComponentAttributes`: `#[cgp_type]` and
-`#[cgp_getter]` through `ItemCgpComponent::preprocess`, and `#[cgp_auto_getter]` by calling
-`CgpComponentAttributes::preprocess` directly. `#[cgp_auto_getter]` generates no component, so it
-applies `#[extend]` and `#[use_type]` but discards `#[prefix]`, `#[derive_delegate]`,
-`#[derive_dyn]`, and `#[derive_dispatch]` without an error, as its [entrypoint
-document](../../entrypoints/cgp_auto_getter.md#known-issues) records.
+## Which host takes which modifier
 
-An unrecognized attribute is never an error: a collector that does not match an attribute's leading
-identifier pushes it back onto a `raw_attributes` list (or straight back onto the item, for the
-component collector), which the host re-attaches to the generated code. This is what lets
-`#[async_trait]`, `#[allow(...)]`, and any other foreign attribute ride through a host macro
-untouched. The exceptions are `#[uses(...)]`, `#[handle_error]`, and `#[handle_log]` on a trait
-definition: the component collector recognizes each to reject it, `#[uses(...)]` with a message
-naming `#[extend(...)]` and the other two with one naming the hosts that take them, since a
-provider's dependency attribute or a body rewrite there is a mistake rather than a foreign
-attribute. `CgpImplAttributes` likewise rejects `#[builder]`, `#[use_builder]`, and `#[finalize]` on
-a provider, with a message naming the hosts that take them.
+In this table, "yes" means that the host applies the attribute, and "refused" that it reports a
+message of its own. An empty cell leaves the attribute to rustc, as said above:
 
-## Which host accepts which modifier
+| Modifier | `cgp_component` | `cgp_type` | `cgp_getter` | `cgp_auto_getter` | `cgp_impl` | `cgp_fn` | `cgp_module` | `cgp_builder` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `#[uses]` | refused | refused | refused | refused | yes | yes | yes | refused |
+| `#[use_type]` | yes | yes | yes | yes | yes | yes | yes | yes |
+| `#[use_provider]` | | | | | yes | yes | yes | refused |
+| `#[extend]` | yes | yes | yes | yes | | yes | yes | refused |
+| `#[extend_where]` | | | | | | yes | yes | refused |
+| `#[impl_generics]` | | | | | | yes | yes | refused |
+| `#[handle_error]` | refused | refused | refused | refused | yes | yes | yes | refused |
+| `#[handle_log]` | refused | refused | refused | refused | yes | yes | yes | refused |
+| `#[derive_delegate]` | yes | yes | yes | dropped | | | | |
+| `#[derive_dyn]` | yes | refused | refused | dropped | | | | |
+| `#[derive_dispatch]` | yes | refused | refused | dropped | | | | |
+| `#[prefix]` | yes | yes | yes | dropped | | | | |
+| `#[default_impl]` | | | | | yes | | | |
+| `#[builder]` | | | | | refused | yes | on a function | refused |
+| `#[use_builder]` | | | | | refused | refused | refused | yes |
+| `#[finalize]` | | | | | refused | refused | refused | yes |
+| `#[generics]` | | | | | | | yes | |
+| `#[bounds]` | | | | | | | on a type | |
 
-Which modifiers a host accepts differs, because a modifier is only meaningful on the construct that
-can consume it: `#[derive_delegate]`, `#[derive_dyn]`, and `#[derive_dispatch]` need a component's
-provider trait to generate a provider impl from, `#[default_impl]` needs a provider to register, and
-`#[extend_where]` needs a generated trait whose own `where` clause it can extend. A modifier
-therefore appears only in the collectors of the hosts that consume it:
+A `#[cgp_module]` takes its modifiers on the module, for all items. It refuses those of
+`MODULE_LEVEL_ATTRIBUTES` on a function or a type inside.
 
-| Modifier | `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]` | `#[cgp_impl]` | `#[cgp_fn]` |
-|---|:---:|:---:|:---:|
-| `#[uses]` | | ✓ | ✓ |
-| `#[use_type]` | ✓ | ✓ | ✓ |
-| `#[use_provider]` | | ✓ | ✓ |
-| `#[extend]` | ✓ | | ✓ |
-| `#[extend_where]` | | | ✓ |
-| `#[derive_delegate]` | ✓ | | |
-| `#[derive_dyn]` | ✓, rejected by `#[cgp_type]` and `#[cgp_getter]` | | |
-| `#[derive_dispatch]` | ✓, rejected by `#[cgp_type]` and `#[cgp_getter]` | | |
-| `#[default_impl]` | | ✓ | |
-| `#[prefix]` | ✓ | | |
-| `#[impl_generics]` | | | ✓ |
-| `#[handle_error]` | | ✓ | ✓ |
-| `#[handle_log]` | | ✓ | ✓ |
-| `#[builder]` | | rejected | ✓ |
-| `#[use_builder]`, `#[finalize]` | | rejected | rejected |
+## What the simple modifiers become
 
-Two of the modifiers in the table above are lowered by their hosts rather than by the pipeline of
-a construct of their own. `CgpComponentAttributes` collects
-[`#[prefix(...)]`](../../entrypoints/cgp_namespace.md#prefix) into `PrefixAttribute` values, whose
-namespace impls the component pipeline in
-[entrypoints/cgp_component.md](../../entrypoints/cgp_component.md) appends after its standard
-provider impls. `FunctionAttributes` collects [`#[impl_generics(...)]`](impl_generics.md) as a
-bare list of generic parameters that the `#[cgp_fn]` pipeline in
-[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md) injects into the impl's generic list. Each
-has a reference document of its own under
-[reference/attributes/](../../../reference/attributes/prefix.md), as `#[default_impl]` does.
+These four are lists of `syn` nodes, which a host adds to its output as they are:
+
+| Modifier | Parsed as a list of | Added to |
+| --- | --- | --- |
+| `#[uses]` | `TypeParamBound` | the bounds on `Self` of the impl |
+| `#[extend]` | `TypeParamBound` | the supertraits of the trait, and in `#[cgp_fn]` and `#[cgp_module]` also the bounds on `Self` of the impl |
+| `#[extend_where]` | `WherePredicate` | the `where` clause of the trait, and that of the impl |
+| `#[impl_generics]` | `GenericParam` | the parameters of the impl, after those of the function |
+
+- **`#[extend]` is needed on the impl too,** since an impl for every context has to show that the
+  context has the supertraits (`E0277`). A component needs the attribute on the trait alone,
+  because its impls copy [the supertraits of the trait](../../entrypoints/cgp_component.md) as a
+  bound.
+- **On a component, `#[extend]` becomes a supertrait before any later stage reads the trait.** The
+  attribute and a supertrait written by hand are the same from there on.
+- **Each accepts all that its `syn` node does,** such as a binding or a higher-ranked bound in
+  `#[uses]`. A default in `#[impl_generics]` parses too, and Rust refuses it.
+
+A new attribute of this kind needs a field in each collector whose hosts take it, and a place in
+[the order of the `where` clause](../../entrypoints/cgp_fn.md#the-shared-builder).

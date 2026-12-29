@@ -466,16 +466,14 @@ it stale.
   `#[builder]` over its source, the chains of a `#[cgp_builder]`, and the wrapper of `#[finalize]`.
 - [cgp_auto_dispatch.md](cgp/implementation/entrypoints/cgp_auto_dispatch.md) — the plain-trait
   dispatch macro's stages, the checks of its own, and its blanket impl around the shared walk.
-- [cgp_auto_getter.md](cgp/implementation/entrypoints/cgp_auto_getter.md) — a getter as a blanket impl
-  over `HasField`.
 - [cgp_component.md](cgp/implementation/entrypoints/cgp_component.md) — the macro that defines a
   component: its stages, its forwarding impls, the provider trait, and `#[derive_delegate]`.
 - [cgp_computer.md](cgp/implementation/entrypoints/cgp_computer.md) — a `Computer` provider from a
   function.
-- [cgp_fn.md](cgp/implementation/entrypoints/cgp_fn.md) — a blanket-impl trait from a function, with
-  `#[implicit]` argument lowering.
-- [cgp_getter.md](cgp/implementation/entrypoints/cgp_getter.md) — a getter component, adding the
-  `UseField`/`UseFields` provider impls.
+- [cgp_fn.md](cgp/implementation/entrypoints/cgp_fn.md) — a blanket-impl trait from a function:
+  the shared builder of a trait and its impl, and the lowering of `#[implicit]` arguments.
+- [cgp_getter.md](cgp/implementation/entrypoints/cgp_getter.md) — both getter macros: the forms of
+  a read, the four impls, and the associated type.
 - [cgp_impl.md](cgp/implementation/entrypoints/cgp_impl.md) — turning a block in the form of the
   consumer trait into a provider impl: the header, the rewrite of `self` and `Self`, and the spans.
 - [cgp_module.md](cgp/implementation/entrypoints/cgp_module.md) — one blanket trait from an inline
@@ -518,38 +516,25 @@ it stale.
 
 #### `cgp/implementation/asts/`
 
-- [attributes/README.md](cgp/implementation/asts/attributes/README.md) — what the attribute modifiers
-  share: how a host collects them, and which host accepts which.
+- [attributes/README.md](cgp/implementation/asts/attributes/README.md) — the attribute modifiers:
+  how a host collects them, which host takes which, and what the simple ones become.
 - [attributes/derive_dispatch.md](cgp/implementation/asts/attributes/derive_dispatch.md) — stripping
   and recording `#[derive_dispatch]`'s markers and wrapping the shared walk in the `UseDispatch`
   impl.
 - [attributes/derive_dyn.md](cgp/implementation/asts/attributes/derive_dyn.md) — checking a
   component for `#[derive_dyn]` and building its dyn-compatible trait and `AsDyn` and `UseDyn` impls.
-- [attributes/extend.md](cgp/implementation/asts/attributes/extend.md) — adding supertrait bounds to a
-  generated trait.
-- [attributes/extend_where.md](cgp/implementation/asts/attributes/extend_where.md) — adding `where`
-  predicates to a generated trait definition.
 - [attributes/handle_error.md](cgp/implementation/asts/attributes/handle_error.md) — rewriting a
   function's magic methods into error-component calls, with their bound order and spans.
 - [attributes/handle_log.md](cgp/implementation/asts/attributes/handle_log.md) — parsing a
   function's magic log macros and rewriting each into a log filter check and a log call.
-- [attributes/impl_generics.md](cgp/implementation/asts/attributes/impl_generics.md) — adding generic
-  parameters to a `#[cgp_fn]` impl alone, and the failures the compiler catches for it.
 - [attributes/use_provider.md](cgp/implementation/asts/attributes/use_provider.md) — completing an
   inner provider's bound for a higher-order provider.
-- [attributes/uses.md](cgp/implementation/asts/attributes/uses.md) — importing `Self` trait bounds
-  onto a provider's impl.
 - [attributes/use_type.md](cgp/implementation/asts/attributes/use_type.md) — importing an abstract
   associated type and rewriting its bare alias.
-- [blanket_trait.md](cgp/implementation/asts/blanket_trait.md) — the single-type stack behind
-  `#[blanket_trait]`.
 - [cgp_computer.md](cgp/implementation/asts/cgp_computer.md) — the stack behind `#[cgp_computer]`,
   its `Result<T, E>` detection, and the `EvaluatedHandlerFn` IR it shares with `#[cgp_producer]`.
 - [cgp_data.md](cgp/implementation/asts/cgp_data.md) — the AST family every extensible-data derive
   parses into.
-- [cgp_fn.md](cgp/implementation/asts/cgp_fn.md) — the stack behind `#[cgp_fn]`.
-- [cgp_getter.md](cgp/implementation/asts/cgp_getter.md) — the shared stack behind `#[cgp_getter]` and
-  `#[cgp_auto_getter]`.
 - [cgp_producer.md](cgp/implementation/asts/cgp_producer.md) — the stack behind `#[cgp_producer]`,
   evaluating into the shared handler-function IR.
 - [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`

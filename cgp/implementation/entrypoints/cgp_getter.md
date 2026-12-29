@@ -1,131 +1,98 @@
-# `#[cgp_getter]`: implementation
+# `#[cgp_getter]` and `#[cgp_auto_getter]`: implementation
 
-`#[cgp_getter]` builds a full getter component (everything `#[cgp_component]` produces) and then
-appends three field-reading provider impls (`UseFields`, `UseField<Tag>`, `WithProvider<Provider>`)
-so a context can bind each getter to a source field by wiring rather than by method name. This
-document covers how that works internally; for the accepted syntax and the complete expansion a user
-sees, read the reference document
-[reference/macros/cgp_getter.md](../../reference/macros/cgp_getter.md).
+Both getter macros turn each method of a trait into the read of a field. `#[cgp_auto_getter]`
+writes one blanket impl for it, and `#[cgp_getter]` a [component](cgp_component.md) with three
+provider impls. The references of
+[`#[cgp_auto_getter]`](../../reference/macros/cgp_auto_getter.md) and
+[`#[cgp_getter]`](../../reference/macros/cgp_getter.md) have the syntax, the refused methods, and
+the expansions.
 
-## Entry point
+`parse_getter_fields` reads the trait for both macros and gives a `GetterField` for each method:
+the name, the type of the field, the form of the read, and the receiver. `#[cgp_getter]` first
+runs the stages of `#[cgp_component]`, and `ItemCgpGetter` adds its impls to the evaluated
+component.
 
-The macro is driven by the `cgp_getter` function in
-[cgp-macro-lib/src/cgp_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_getter.rs),
-which parses the attribute into `CgpComponentRawArgs` and the item into a `syn::ItemTrait`, then
-reuses the `#[cgp_component]` pipeline before layering the getter-specific impls on top.
+## The forms of a read
 
-```rust
-let evaluated = ItemCgpComponent { args, item_trait }.preprocess()?.eval()?;
-let item_getter = ItemCgpGetter::try_from(evaluated)?;
-let items = item_getter.to_items()?;
-```
+`parse_field_type_with` maps the return type of a getter, or the type of an implicit argument, to
+a `FieldMode`. `FieldMode::apply` is the one place that writes the conversion:
 
-Before building the component, the entry function derives the default provider name specific to
-getters: if the user gave no provider identifier and the trait name begins with `Has`, the provider
-defaults to the remainder plus `Getter` (so `HasName` yields `NameGetter`, component
-`NameGetterComponent`). Only after that does it hand off to the shared component args conversion,
-so a trait whose name does not start with `Has`, or is exactly `Has`, and that names no provider
-fails there with "the `provider` key must be given", which no test drives through this macro.
-Applying the macro to a non-trait item fails at `parse2::<ItemTrait>`, and a malformed attribute is
-rejected by the `CgpComponentRawArgs` parser.
+| `FieldMode` | Type | Shared read | Mutable read |
+| --- | --- | --- | --- |
+| `Reference` | `&T` | the field | the field |
+| `Str` | `&str` | `AsRef::as_ref` | `AsMut::as_mut` |
+| `Slice` | `&[T]` | `AsRef::as_ref` | `AsMut::as_mut` |
+| `OptionRef` | `Option<&T>` | `Option::as_ref` | `Option::as_mut` |
+| `OptionStr` | `Option<&str>` | `OptionAsRef::option_as_ref` | `Option::as_deref_mut` |
+| `MRef` | `MRef<'_, T>` | `MRef::Ref` | |
+| `Copy` | an owned `T` | `copy_value` | |
 
-## Pipeline
+- **The type beside the mode is not always the type of the field.** For `Slice` it is the element.
+  For `Str` and `OptionStr` it is `str` in an implicit argument, apart from `Option<&mut str>`,
+  and `String` or `Option<String>` in a getter. `HasFieldBound` tells the two apart by comparing
+  the printed type with `"str"`, so a change of either side has to keep that text.
+- **A `&str` getter asks for a `String`** because `parse_field_type` leaves `borrow_str` off. The
+  code has no reason for it, and
+  [the reference](../../reference/macros/cgp_auto_getter.md#known-issues) records it as an issue.
+- **`copy_value` takes a `T: Copy` and does not call `Clone`.** A type can be `Copy` and have a
+  `Clone` that returns another value. The test `getters/copy_concern.rs` has one. `CopyField`
+  calls the function too.
+- **An `Option` keeps the path that the author wrote.** The field of a
+  `core::option::Option<&str>` is a `core::option::Option<String>`, so the form works where the
+  bare name is not in scope.
+- **Each read and each conversion is a call by path.** With `self.get_field(..)`, a method
+  `get_field` of the context's own would be called instead.
 
-The macro runs the entire `#[cgp_component]` pipeline and then a getter-specific emit stage; the
-getter-side AST types are documented in the [`cgp_getter` AST stack](../asts/cgp_getter.md) and
-the component stages with [`#[cgp_component]`](cgp_component.md#pipeline).
+**The receiver of a getter decides whether the read is mutable,** while the type decides it for an
+implicit argument. `parse_getter_method` drops the `mut` that the type gives. A shared `Option`
+under `&mut self` therefore gets the mutable conversion, which is [a known
+issue](../../reference/macros/cgp_auto_getter.md#known-issues).
 
-- **preprocess, then eval** are the `#[cgp_component]` stages unchanged: they strip the CGP modifier
-  attributes off the trait, then derive the provider trait, the two routing blanket impls, and the
-  component marker, producing an `EvaluatedCgpComponent`.
-- **parse getter fields** happens in `ItemCgpGetter::try_from`, which parses each method of the
-  consumer trait into a `GetterField` (its field name, field type, return type, receiver mode, and
-  field mode) and captures an optional single associated return type.
-- **to_items** emits the component's own items first, then appends the three getter provider impls.
+## The four impls
 
-## Generated items
+The impls differ in who is asked for the field, and under which tag:
 
-`#[cgp_getter]` emits the five core `#[cgp_component]` items plus the standard
-`UseContext`/`RedirectLookup` provider impls, and then adds three more provider impls that all read
-from `HasField`. The reference document shows the full expansion; the point worth understanding here
-is what distinguishes the three added impls.
+| Impl for | Written by | Who has the field | Tag | Methods |
+| --- | --- | --- | --- | --- |
+| `__Context__`, of `#[cgp_auto_getter]` | `derive_blanket_impl` | the receiver's type | the method's name | any number |
+| `UseFields` | `to_use_fields_impl` | the receiver's type | the method's name | any number |
+| `UseField<__Tag__>` | `derive_use_field_impl` | the receiver's type | `__Tag__` | one |
+| `WithProvider<__Provider__>` | `derive_with_provider_impl` | `__Provider__`, a `FieldGetter` | the component's key | one |
 
-- **`UseFields`** implements the getter by reading the field named after the method. That is the
-  same behavior a `#[cgp_auto_getter]` blanket impl gives, but expressed as a provider a context can
-  wire.
-- **`UseField<__Tag__>`** implements the getter by reading the field named `__Tag__`, a *free*
-  generic parameter, so wiring `UseField<Symbol!("first_name")>` makes the getter read `first_name`
-  regardless of the method name. This is the whole reason `#[cgp_getter]` exists rather than
-  `#[cgp_auto_getter]`.
-- **`WithProvider<__Provider__>`** implements the getter by delegating to an inner
-  `FieldGetter`/`MutFieldGetter` provider, so the field access itself can be supplied by another
-  provider.
+The receiver's type is the context for `&self`, and the written type for a getter of another type.
+The bound and the read both use it, so such a getter needs no further rule.
 
-Each of these reads the field through the same getter-method body the auto-getter uses: a
-`get_field(PhantomData::<Tag>)` call with the field-mode conversion appended. The `UseField` impl
-keys on `__Tag__`:
+**A change to one impl usually belongs in all four.** The functions share `derive_getter_method`
+and `HasFieldBound`, and repeat the rest: the receiver's type, the associated type with its
+bounds, and the predicate.
 
-```rust
-// for `fn foo(&self) -> &str` reading a String field
-impl<__Context__, __Tag__> FooGetter<__Context__> for UseField<__Tag__>
-where
-    __Context__: HasField<__Tag__, Value = String>,
-{
-    fn foo(__context__: &__Context__) -> &str {
-        ::core::convert::AsRef::as_ref(__context__.get_field(PhantomData::<__Tag__>))
-    }
-}
-```
+**A lent slice bounds the tag or the provider by `'static`.** The compiler knows the field's type
+there only by the context and a parameter of the impl, and refuses to lend from it without the
+bound (`E0311`). An impl with a concrete tag needs none, which leaves out the first two rows and
+the implicit arguments. A bound on the field would compile as well, and then refuse each context
+whose field holds a borrow, with an error at the caller (`E0597`).
 
-Every provider-trait impl is paired with a matching `IsProviderFor` impl carrying the same bounds,
-exactly as the component macro pairs its own impls, so wiring failures still name the missing
-`HasField` bound.
+## The associated type
 
-## Behavior and corner cases
+**The type becomes a parameter of each impl, with its own name.** The field's bound fixes the
+parameter, and the impl has `type Name = Name;`. So the impl learns the type from the context,
+without a rule on what it is.
 
-**The `UseField` and `WithProvider` impls are only emitted for a single-getter trait.** Both
-`to_use_field_impl` and `to_with_provider_impl` return `None` when the trait declares more than one
-getter method, because a per-field tag or per-field inner provider is meaningless once several
-fields are in play; the `UseFields` impl, keyed by method name, is always emitted.
+Two limits follow from how little is rewritten:
 
-**A getter can read a field of a type other than the context.** When a method takes a typed receiver
-rather than `&self`, as in `fn foo_bar(foo: &Self::Foo) -> &Self::Bar`, the receiver's `Self` is
-rewritten to the context and the generated impls read the field out of that receiver type instead of
-the context. The provider impls then bound that receiver type, not the context, with the `HasField`
-requirement.
+- **Only `Self::Name` in the type's own bounds becomes the parameter.** Any other `Self` stays,
+  and means the provider in the impls of a component, which is
+  [an issue](../../reference/macros/cgp_getter.md#known-issues). The `where` clause and the
+  supertraits of the trait are not rewritten at all.
+- **The check of the return type looks at the field's type, and not at the type as written.** For
+  a slice, that is the element. `&[Self::Item]` therefore passes and fails with an `E0207`, while
+  `Option<&Self::Item>` is refused with a message.
+  [The reference](../../reference/macros/cgp_auto_getter.md#known-limitations) has the forms.
 
-**A lent slice bounds the tag or the provider by `'static`, and never the field.** The impls for
-`UseField` and `WithProvider` lend a `[T]` from a `Value` that the compiler knows only by the
-context and the generic parameter, so without the bound they fail with `E0311`. A concrete tag needs
-none, which is why the `UseFields` impl, the auto getter, and implicit arguments have no such bound.
-Putting `'static` on `Value` would compile too, but would refuse every context whose field holds a
-borrow, with an error at the caller.
+## What no test covers
 
-**A single associated return type is supported and inferred from the field.** A getter trait may
-declare one `type Name;` used as the return type; the associated type is added as an extra generic
-parameter to each provider impl, set to itself via `type Name = Name;`, and any bound on it (for
-example `Name: Display`) is carried onto the impl with `Self::Name` rewritten to the parameter. More
-than one associated type, or an associated type alongside more than one method, is rejected during
-field parsing.
-
-**The return-type shorthands are shared with the auto-getter.** The `&str`-reads-`String`,
-`Option<&T>`-reads-`Option<T>`, `&[T]`-reads-`AsRef<[T]>`, `MRef<'_, T>`, and owned-`copy_value`
-conversions, along with their mutable mirrors under a `&mut self` receiver
-(`&mut [T]`-reads-`AsMut<[T]>`, `Option<&mut T>` via `.as_mut()`, `Option<&mut str>` via
-`.as_deref_mut()`), all come from the shared field-mode parsing, so `#[cgp_getter]` and
-[`#[cgp_auto_getter]`](cgp_auto_getter.md) treat a given signature identically. They differ only in
-the items they emit around the shared getter-method body.
-
-**`#[derive_dyn]` is rejected before any item is emitted.** The shared collector accepts it, so
-`ItemCgpGetter::to_items` checks the collected attributes first and fails with a spanned error on
-the trait's name, since a getter reads the context's field and a dyn value would have nothing to
-choose; see [asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md).
-
-## Known issues
-
-The shared getter-method body has the defect recorded for
-[`#[cgp_auto_getter]`](cgp_auto_getter.md#known-issues): a `&mut self` getter returning a shared
-`Option<&T>` or `Option<&str>` fails with `E0308`, because `GetterField` picks the option conversion
-from the receiver's mutability. It affects the `UseFields`, `UseField`, and `WithProvider` impls
-alike. The [reference Known issues](../../reference/macros/cgp_getter.md#known-issues) give the
-workaround.
+- **The message for a trait without a leading `Has`,** which comes from the arguments of the
+  component.
+- **A `&mut str`, an `Option<&mut T>`, or an `Option<&mut str>` through `#[cgp_getter]`.** The
+  tests have these returns for `#[cgp_auto_getter]` alone. All three work with each of the
+  providers, as tried by hand.
