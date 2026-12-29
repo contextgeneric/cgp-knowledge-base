@@ -64,8 +64,8 @@ pub trait CanCalculateArea {
 
 The key is declared beside the traits. Code that wires the component imports the key, and so does
 a provider in another module, whose header names it without showing it, as
-[`#[cgp_impl]`](cgp_impl.md#syntax) describes. A module that re-exports the traits therefore
-re-exports the key with them:
+[`#[cgp_impl]`](cgp_impl.md#importing-the-component-key) describes. A module that re-exports the
+traits therefore re-exports the key with them:
 
 ```rust
 pub use crate::components::{AreaCalculator, AreaCalculatorComponent, CanCalculateArea};

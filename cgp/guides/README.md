@@ -40,7 +40,8 @@ form only when a construct genuinely cannot express the case. Most rows below ar
 **When an explicit form is still right.** Keep a hand-written `where` clause for an
 associated-type-equality bound on a trait you would not `#[use_type]` from (`Iterator<Item = u8>`,
 `From<X>`), but move an *abstract-type* pin like `Self: HasErrorType<Error = AppError>` into the
-`#[use_type]` equality form. Name the context explicitly (`impl<Context> Trait for Context`) only
-for a lifetime or higher-ranked bound the sugar cannot carry, or reach for `#[cgp_getter]` only when
-a context must choose per-wiring which field a getter reads. And a construct's own local associated
-type stays qualified as `Self::Output` always; it is never a `#[use_type]` import.
+`#[use_type]` equality form. Name the context (`impl<Context> Trait for Context`) for an `unsafe`
+component trait, and otherwise only when a name reads better, since the short header takes every
+bound on `Self`. Use `#[cgp_getter]` only when a context must choose per-wiring which field a
+getter reads. And a construct's own local associated type stays qualified as `Self::Output`
+always; it is never a `#[use_type]` import.

@@ -53,9 +53,9 @@ The attribute takes one optional argument, the **component type** used in the ge
 `IsProviderFor` impl. When omitted, the component defaults to the provider trait's path with
 `Component` appended to its last segment, so implementing `AreaCalculator` targets
 `AreaCalculatorComponent`, and implementing `crate::shapes::AreaCalculator` targets
-`crate::shapes::AreaCalculatorComponent`, which the module need not import. The key carries the span
-of the trait's name, so a key that does not resolve is reported there, as for
-[`#[cgp_impl]`](cgp_impl.md#syntax).
+`crate::shapes::AreaCalculatorComponent`, which the module need not import. The key carries the
+span of the trait's name, so a key that does not resolve is reported there, as for
+[`#[cgp_impl]`](cgp_impl.md#importing-the-component-key).
 
 A provider in another module than its component therefore imports the key beside the provider
 trait, as `use crate::shapes::{AreaCalculator, AreaCalculatorComponent};` above the impl, or names the

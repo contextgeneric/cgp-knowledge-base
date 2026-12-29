@@ -45,11 +45,10 @@ impl AreaCalculator {
 
 `#[cgp_impl]` desugars back to `#[cgp_provider]`/`#[cgp_new_provider]`, so the raw forms are still
 what the reference documents show in their Expansion sections and what you read in generated code.
-Write the raw form yourself only when you need the inside-out shape itself, for instance to state a
-bound the sugar cannot express. Neither a concrete context nor a provider struct that `new` cannot
-express is a reason on its own: `#[cgp_impl]` reaches a concrete context through its
-explicit-context form, and a struct that `new` cannot express is declared by hand and then targeted
-by `#[cgp_impl(ProviderName)]` without `new`.
+Write the raw form yourself only when you need the inside-out shape itself. Neither a concrete
+context nor a provider struct that `new` cannot express is a reason on its own: `#[cgp_impl]`
+reaches a concrete context through its explicit-context form, and a struct that `new` cannot
+express is declared by hand and then targeted by `#[cgp_impl(ProviderName)]` without `new`.
 
 ## Omit the context parameter
 
@@ -71,9 +70,10 @@ where
 }
 ```
 
-only when you must name it: to bound it with a lifetime or higher-ranked bound the sugar cannot
-spell, or to refer to it by a readable name. Otherwise write the shorter form and declare the bound
-with [`#[uses(...)]`](declaring-dependencies.md):
+only when the name helps a reader, or when the component trait is `unsafe`, whose impl Rust
+accepts only with a `for`. The shorter form takes every bound on the context, also one for a
+lifetime, as `where for<'a> &'a Self: IntoIterator`. Declare a trait with
+[`#[uses(...)]`](declaring-dependencies.md):
 
 ```rust
 #[cgp_impl(new RectangleArea)]
