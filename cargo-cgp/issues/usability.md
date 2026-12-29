@@ -407,10 +407,24 @@ simplest repair is often to leave the error to rustc:
   bound is the fix
   (`tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_in_fn.rs`,
   `tests/ui/lowering/undeclared-dependency/missing_use_provider_value_parameter_of_provider.rs`).
-- **A `[CGP-E030]` for one of several traits:** two components declare the function, and the module
-  has neither trait in scope. The tool names the first consumer trait as the one that is missing,
-  although the program can mean the other. rustc lists both
-  (`tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`).
+- **A `[CGP-E031]` that names the wrong thing:** in an impl whose header names the consumer trait,
+  `Self::make()` gets a report on "the inner provider `__Context__`", with an import of it, beside
+  the `[CGP-E032]`. Where a macro writes calls on two inner providers at one place, each error
+  names the last one, so the other is lost until the next run. When the provider's own component
+  has a function of the called name, the `help` imports its trait, also where the arguments fit
+  another component's function alone. It also names a provider trait that the module does not
+  import, which leads to an `E0405`. No fixture shows these.
+- **A `[CGP-E030]` for one of several traits:** two components declare the function, and the
+  module has neither trait in scope. The tool names the first consumer trait as the one that is
+  missing, although the program can mean the other. rustc lists both
+  (`tests/ui/lowering/undeclared-dependency/undeclared_items_chosen_by_scope.rs`). With both
+  traits in scope, the `help` declares the first one too, which no fixture shows.
+- **A name that means another item in the module:** a `[CGP-E030]`, `[CGP-E035]`, or `[CGP-E036]`
+  writes a trait or a type by its plain name where the module has none for it, although that name
+  can stand for another item there. A provider with `#[uses(HasName)]` is then told to declare
+  `HasName`, where the component requires `other::HasName`. The import that a `[CGP-E035]` advises
+  leads to an `E0576` in this case. Two calls that need `CanTake<first::Mark>` and
+  `CanTake<second::Mark>` on one line share one report. No fixture shows these.
 - **A `[CGP-E036]` with too little or wrong advice:** for `#[extend(HasErrorType<Error = String>)]`
   it leaves out the `String`, so the import that it names leads to an `E0271`
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_with_equality.rs`). A provider
@@ -423,6 +437,19 @@ simplest repair is often to leave the error to rustc:
   `CanCalculateArea<Shape>` has no argument for `Shape`, so the help names the consumer trait bare,
   `#[uses(CanCalculateArea)]`, which does not compile either
   (`tests/ui/lowering/wrong-component-half/uses_provider_trait_generic_bare.rs`).
+- **A `help` for a wrong component half that does not fit:** the `[CGP-E032]`, `[CGP-E034]`, and
+  `[CGP-E037]` copy the arguments as the program has them. So `impl CanGreet<u8>` gets
+  `impl Greeter<u8>` for a component without parameters, and a header that leaves a lifetime out
+  gets `impl Reader<>`. A `#[uses(Reader)]` without the lifetime gets `#[uses(CanRead<Reader>)]`.
+  A `[CGP-E033]` asks to put `#[cgp_component]` on a trait that cannot take it, such as `Display`,
+  or the one that a `#[cgp_fn]` generates. A `[CGP-E037]` speaks of `#[uses]` for each bound on
+  the context. For `#[extend(Greeter)]`, its `help` turns a supertrait into a hidden requirement,
+  and on a component it leads to an error, since a component does not take `#[uses]`. No fixture
+  shows these.
+- **A misspelled import that is not there:** for an `E0576` on a path that a macro of the program
+  writes, each `#[use_type(…)]` before it in the file counts, also one of another definition or in
+  a comment. The `help` then asks to rename the type in that import, and rustc's own edit, which
+  is right, is gone. No fixture shows this.
 - **A `[CGP-E038]` for a misspelled provider:** for `pub struct GreetHello;` and
   `#[cgp_impl(GreetHelo)]`, the report says to declare `GreetHelo` with `new`, and drops rustc's
   edit to `GreetHello`. The advice makes a second provider, and leaves the wired one without its
@@ -445,6 +472,11 @@ simplest repair is often to leave the error to rustc:
   `__Context__`, as for `let width: u8 = self;`, is dropped with a `[CGP-E032]` or a `[CGP-E034]` in
   that impl, since nothing tells it from one that the mistake causes. It shows once the trait is
   corrected. No fixture shows this.
+- **A second mistake behind a wrong header:** a check of a provider with a `[CGP-E032]` is dropped
+  when the header, once it is right, seems to take the checked type. An array or an associated
+  type in the header counts for every type, as `impl CanShow<[u8; 2]>` for a check of `[u16; 2]`.
+  A bound on a type inside an argument is not read, as in `impl<T: Copy> CanShow<Vec<T>>` for a
+  type that is not `Copy`. The mistake shows once the header is corrected. No fixture shows these.
 - **A `?` lost around a failed call:** in `count(app.greet())?`, where `count` returns `usize`, the
   `?` is wrong by itself. When `app.greet()` fails for a CGP reason, the tool takes the error on the
   `?` for its consequence and drops it, so it shows only in the next run. No fixture shows this.
@@ -486,11 +518,17 @@ the quality `local`:
 - **An abstract type that is not imported,** where no requirement names its trait, where two traits
   declare the name, in a type of a `#[cgp_module]`, or in a name that a macro's argument gives.
 - **A requirement that a provider does not declare,** when it comes from the component of its
-  inner provider, in a header that names its own context, for `Send`, `Iterator`, or `Display`, or
-  in a form that no attribute can hold, and any other bound on the generated `__Context__` beside
-  it.
-- **The wrong half of a component,** in a header or a bound that names its context, that a macro of
-  the program writes, or that has further arguments.
+  inner provider, in a header that names its own context, for `Send`, `Iterator`, or `Display`, on
+  another type than the context, for a lifetime, or in a form that no attribute can hold, and any
+  other bound on the generated `__Context__` beside it.
+- **The wrong half of a component,** in a header or a bound that names its context, that a macro
+  of the program writes, or that has further arguments; in a header that leaves out the argument
+  of its component; for a provider that is an alias or a primitive; and for the inner provider of
+  a `#[cgp_fn]`.
+- **A call of a provider whose impl has a report,** which goes with the fix of the impl: an
+  `E0599` beside a `[CGP-E039]`
+  (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs`), and an
+  `E0308` beside a `[CGP-E032]`, where a body calls the provider by its path.
 - **A call on a type parameter without a bound,** where several traits could give the method, or
   where the bound needs an argument that the call does not fix.
 - **A step that a `#[cgp_builder]` body calls outside its chain,** and a method that belongs to a
