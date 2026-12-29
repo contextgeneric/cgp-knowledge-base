@@ -52,8 +52,10 @@ namespace (the key is local), or add entries to a namespace whose trait it owns;
 foreign does the impl become an orphan.
 
 A wiring table on a type of another crate meets the same rule through the traits of the table.
-`delegate_components! { Vec<u8> { … } }` compiles for a component of the program's own. For a
-component of another crate, it fails with both codes.
+`delegate_components! { Vec<u8> { … } }` compiles for a component of the program's own, when the
+entry names the component's key itself. It fails with both codes for a component of another crate,
+and for a key that is a path, since the path is foreign also when it holds a component of the
+program's own. So `open` and a joined namespace do not work on such a type.
 
 ## The raw diagnostic
 

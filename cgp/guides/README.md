@@ -21,7 +21,7 @@ form only when a construct genuinely cannot express the case. Most rows below ar
 
 | When you… | Prefer | Instead of |
 |---|---|---|
-| define a component ([guide](choosing-a-component-shape.md)) | an operation about the application, self-targeted on an environmental context, and a `Value` parameter only when the target type is one you do not own | inheriting whichever shape the last example you read used |
+| define a component ([guide](choosing-a-component-shape.md)) | an operation about the application, self-targeted on an environmental context, and the data as a parameter when the operation needs the application beside it or applications treat it differently | inheriting whichever shape the last example you read used |
 | decide which items go in one component ([guide](sizing-a-component.md)) | the items one provider choice decides together: a method, plus an associated type only that provider fixes | grouping decisions a context would want to make separately, as an entity trait does |
 | write a provider ([guide](writing-providers.md)) | `#[cgp_impl]` with the header `impl Trait` (omit `for Context`, keep `self`/`Self`) | raw `#[cgp_provider]`/`#[cgp_new_provider]` in inside-out shape |
 | require a trait on the context or an inner provider ([guide](declaring-dependencies.md)) | `#[uses(Trait)]` / `#[use_provider(P: Trait)]`: several traits or providers comma-separated in one attribute; `#[uses]` covers ordinary Rust traits too (`#[uses(AsRef<[u8]>)]`) | hand-written `Self:`/`P: Trait<Self>` `where` bounds |

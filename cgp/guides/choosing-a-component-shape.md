@@ -35,10 +35,10 @@ delegate_components! { TestApp { StorageObjectFetcherComponent: FetchLocalObject
 ```
 
 `App` and `TestApp` are **environmental contexts**: types whose job is to carry choices and whatever
-data the providers need, frequently no data at all, so `pub struct App;` is a complete context.
-Because both are types you define, "one wiring per type" is not a limit: when one choice is not
-enough you define a second context. Reach for a parameter only when this shape genuinely cannot
-express the case, which the two sections below identify.
+data the providers need, frequently no data at all, so `pub struct App;` is a complete context. When
+one choice is not enough, define a second context, since [the number of choices is the number of
+context types](../concepts/modularity-hierarchy.md#the-context-and-the-target). The two sections
+below give the cases that this shape does not fit.
 
 ## Use a value context for the data's operations
 
@@ -59,19 +59,50 @@ delegate_components! { Rectangle { AreaCalculatorComponent: RectangleArea } }
 The cost is the one thing this shape cannot do: **the wired type gets one provider for the whole
 program.** That is fine for `Rectangle`, which you own and which has one sensible area. It is a real
 constraint for a foreign type: `Vec<u8>` wired to one encoder cannot be encoded differently by two
-applications, and the [orphan rule](../concepts/coherence.md) additionally requires the
-`delegate_components!` entry to live in a crate owning either the trait or the type. Choose this
-shape knowing that limit, not by inheriting it.
+applications, and the crate of the entry has to own the component and name its key without a path,
+as [the tier of this shape](../concepts/modularity-hierarchy.md#tier-3-one-provider-per-wired-type)
+explains. Choose this shape knowing that limit, not by inheriting it.
 
-## Move a foreign target into a parameter
+## Take the target as a parameter
 
-**Add a `Value` parameter when the operation is about a type you do not own *and* different
-applications must treat it differently.** That combination is the only thing the parameter buys; if
-either half is missing, the shapes above are simpler and sufficient.
+**Take the data as a parameter when the operation needs the application beside the data, or when
+applications treat one type differently.** Each reason is enough by itself. Without either, the
+shapes above are simpler and sufficient.
 
-Serialization is the canonical case: the encoded types are foreign, and two services genuinely need
-the same `Vec<u8>` sent as hexadecimal by one and base64 by the other. Making the component
-**parameter-targeted** leaves `Self` free to be an application:
+The first reason also holds for your own types. The area of a shape on a map depends on the scale of
+the map, which belongs to the application and not to each `Rectangle`. With the shape as a
+parameter, `Self` is the application, and the provider reads the factor from it:
+
+```rust
+#[cgp_component(AreaCalculator)]
+pub trait CanCalculateArea<Shape> {
+    fn area(&self, shape: &Shape) -> f64;
+}
+
+#[cgp_impl(new ScaledRectangleArea)]
+impl AreaCalculator<Rectangle> {
+    fn area(&self, #[implicit] scale_factor: f64, shape: &Rectangle) -> f64 {
+        shape.width * shape.height * scale_factor * scale_factor
+    }
+}
+
+#[derive(HasField)]
+pub struct MapView {
+    pub scale_factor: f64,
+}
+
+delegate_components! {
+    MapView {
+        open AreaCalculatorComponent;
+        @AreaCalculatorComponent.Rectangle: ScaledRectangleArea,
+    }
+}
+```
+
+An abstract type of the application, such as its error type, and its other components are within
+reach in the same way. Serialization has the second reason: two services need the same `Vec<u8>`
+sent as hexadecimal by one and as base64 by the other. Such a component is **parameter-targeted**
+too:
 
 ```rust
 #[cgp_component(Encoder)]
@@ -159,8 +190,8 @@ delegate_components! {
 
 The payoff is the last two blocks: `ApiServer` and `Firmware` encode the same `String` differently,
 which the self-targeted version could not express at any price. What did *not* change is worth
-noting too: the providers are the same two implementations with the same bounds, so the refactoring
-moves the choice rather than rewriting the logic.
+noting too: `EncodeAsText` keeps its bound and its logic, so the refactoring moves the choice rather
+than rewriting the provider.
 
 ## Two traps
 
@@ -171,11 +202,10 @@ selects which computation runs, and
 [`CanRaiseError<SourceError>`](../reference/components/can_raise_error.md) dispatches on the source
 error. A component may carry both kinds at once, so count the roles rather than the parameters.
 
-**Do not climb to a parameter to get per-application choice**, which is the most common
-over-application of this decision. Per-application choice comes from the wired type being a type you
-define, so the self-targeted shape on an environmental context already has it. The parameter is for
-foreign *target* types, and reaching for it earlier buys wiring entries and a harder-to-read
-provider for nothing.
+**An operation about the application needs no parameter to vary by application.** The self-targeted
+shape on an environmental context already has that choice. Ask whether the provider's body uses the
+context beside the data, or whether two applications treat the data differently. If neither holds, a
+parameter only adds wiring entries and a provider that is harder to read.
 
 ## Related guides
 
@@ -187,7 +217,6 @@ provider for nothing.
   `#[uses]` import while a bound on the target parameter stays an explicit `where` clause.
 - [Organizing wiring with namespaces and prefixes](namespaces-and-prefixes.md): how to keep a
   parameter-targeted component's per-type entries from overwhelming a context's table.
-- [Modularity hierarchy](../concepts/modularity-hierarchy.md): the concept behind this decision, with the
-  five tiers, the two axes, and why vanilla Rust idiomatically supports only one of the three
-  shapes.
+- [Modularity hierarchy](../concepts/modularity-hierarchy.md): the concept behind this decision,
+  with the three shapes, the five tiers, and a table from each case to its form.
 - [Guides summary](README.md#summary): the cheat-sheet across all the guides.

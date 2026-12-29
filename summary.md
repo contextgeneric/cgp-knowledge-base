@@ -325,10 +325,10 @@ it stale.
 - [modular-error-handling.md](cgp/concepts/modular-error-handling.md) — the error type, its
   construction, and its detail as three independent wiring decisions, formatted messages, and
   details from the context.
-- [modularity-hierarchy.md](cgp/concepts/modularity-hierarchy.md) — the hierarchy from one blanket impl
-  to per-type-per-provider wiring, the value-versus-environmental context and self-versus-parameter
-  target axes that decide a tier, why vanilla Rust idiomatically supports only one of the three shapes,
-  and how to pick the lowest tier.
+- [modularity-hierarchy.md](cgp/concepts/modularity-hierarchy.md) — the hierarchy from one blanket
+  impl to per-type-per-provider wiring, the value-versus-environmental context and
+  self-versus-parameter target axes that decide a tier, a provider chosen at runtime, and a table
+  for picking the lowest tier.
 - [monadic-handlers.md](cgp/concepts/monadic-handlers.md) — chaining handlers that short-circuit
   through a monad.
 - [namespaces.md](cgp/concepts/namespaces.md) — reusable, inheritable wiring tables as CGP's preset
