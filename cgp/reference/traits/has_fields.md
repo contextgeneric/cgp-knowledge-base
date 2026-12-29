@@ -185,15 +185,3 @@ providers](../../../projects/cgp-serde/reference/variants.md#known-issues).
   [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/derive_has_fields.md](../../implementation/entrypoints/derive_has_fields.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **5 pages**
-rather than one: [`has_fields`](https://contextgeneric.dev/docs/reference/traits/shape/has_fields),
-[`has_fields_ref`](https://contextgeneric.dev/docs/reference/traits/shape/has_fields_ref),
-[`to_fields`](https://contextgeneric.dev/docs/reference/traits/shape/to_fields),
-[`from_fields`](https://contextgeneric.dev/docs/reference/traits/shape/from_fields),
-[`to_fields_ref`](https://contextgeneric.dev/docs/reference/traits/shape/to_fields_ref). A change
-here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

@@ -172,12 +172,3 @@ These constructs are the ones `Either` and `Void` relate to:
   [crates/core/cgp-field/src/traits/extract_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/extract_field.rs),
   and the enum `HasFields` derive that emits a `Sum!` of `Field` branches is in
   [crates/macros/cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).
-
-## Public pages derived from this document
-
-The public reference is organized one page per type, so this document feeds two pages:
-[`Either`](https://contextgeneric.dev/docs/reference/types/either) and
-[`Void`](https://contextgeneric.dev/docs/reference/types/void), both under `types/`. A change here
-is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

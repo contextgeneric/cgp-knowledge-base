@@ -313,17 +313,3 @@ makes `'a` a parameter of the impl, and the type `&'a Input` itself implies `Inp
   [map_type_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/map_type_ref.rs).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/derive_extract_field.md](../../implementation/entrypoints/derive_extract_field.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **6 pages**
-rather than one:
-[`extract_field`](https://contextgeneric.dev/docs/reference/traits/variant/extract_field),
-[`has_extractor`](https://contextgeneric.dev/docs/reference/traits/variant/has_extractor),
-[`has_extractor_ref`](https://contextgeneric.dev/docs/reference/traits/variant/has_extractor_ref),
-[`has_extractor_mut`](https://contextgeneric.dev/docs/reference/traits/variant/has_extractor_mut),
-[`finalize_extract`](https://contextgeneric.dev/docs/reference/traits/variant/finalize_extract),
-[`finalize_extract_result`](https://contextgeneric.dev/docs/reference/traits/variant/finalize_extract_result).
-A change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

@@ -142,14 +142,3 @@ same wiring as the [handler combinators](../providers/handler_combinators.md) `C
 - Their implementations for each monad marker are in
   [crates/extra/cgp-monad/src/monadic/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-monad/src/monadic/)
   (`ident.rs`, `and_then.rs`, `or_else.rs`).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **3 pages**
-rather than one:
-[`monadic_bind`](https://contextgeneric.dev/docs/reference/traits/monad/monadic_bind),
-[`monad_layer`](https://contextgeneric.dev/docs/reference/traits/monad/monad_layer),
-[`monadic_trans`](https://contextgeneric.dev/docs/reference/traits/monad/monadic_trans). A change
-here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

@@ -123,11 +123,3 @@ These constructs are the ones `Index` relates to:
   [crates/macros/cgp-macro-core/src/types/cgp_data/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/),
   and the `HasField` trait it targets is in
   [crates/core/cgp-field/src/traits/has_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field.rs).
-
-## Public pages derived from this document
-
-This document feeds the public [`Index`](https://contextgeneric.dev/docs/reference/types/index_type)
-page, which is named `index_type` on the site because `index.md` there is the Types section
-overview. A change here is propagated to it, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping is recorded in
-[website/pages/reference.md](../../../website/pages/reference.md).

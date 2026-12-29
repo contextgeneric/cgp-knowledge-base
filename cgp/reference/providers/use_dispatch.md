@@ -108,10 +108,3 @@ These constructs are the ones `UseDispatch` works with:
   leaves out.
 - [`check_components!`](../macros/check_components.md): checks the enum's entry, and through it
   each payload's provider.
-
-## Public pages derived from this document
-
-The public reference gives this provider the page
-[`use_dispatch`](https://contextgeneric.dev/docs/reference/providers/use_dispatch), which its
-rustdoc links. A change here is propagated to that page, per the [synchronization
-rule](../../../AGENTS.md#the-synchronization-rule).

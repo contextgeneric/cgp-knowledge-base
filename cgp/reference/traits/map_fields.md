@@ -101,11 +101,3 @@ These constructs are the ones `MapFields` relates to:
 
 - `MapFields` is defined in
   [crates/core/cgp-field/src/traits/map_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/map_fields.rs).
-
-## Public pages derived from this document
-
-This document feeds the page
-[`map_fields`](https://contextgeneric.dev/docs/reference/traits/type-level/map_fields). A change
-here is propagated to it, by the [synchronization
-rule](../../../AGENTS.md#the-synchronization-rule); the mapping is recorded in
-[website/pages/reference.md](../../../website/pages/reference.md).

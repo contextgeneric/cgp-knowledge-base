@@ -82,10 +82,3 @@ pub struct App {
 - The trait and its blanket impl are in
   [crates/core/cgp-field/src/traits/option_as_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/option_as_ref.rs),
   re-exported through `cgp::core::field::traits`.
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds
-[`option_as_ref`](https://contextgeneric.dev/docs/reference/traits/field-access/option_as_ref). A
-change here is propagated to it, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule).

@@ -257,17 +257,3 @@ picture of how namespaces and presets fit together, see [namespaces](../../conce
   [crates/macros/cgp-macro-core/src/types/delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_namespace.md](../../implementation/entrypoints/cgp_namespace.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **3 pages**
-rather than one:
-[`default_namespace`](https://contextgeneric.dev/docs/reference/traits/namespace/default_namespace),
-[`default_impls1`](https://contextgeneric.dev/docs/reference/traits/namespace/default_impls1),
-[`default_impls2`](https://contextgeneric.dev/docs/reference/traits/namespace/default_impls2). A
-change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md). The
-`#[default_impl(...)]` attribute that registers into these traits has its own document,
-[attributes/default_impl.md](../attributes/default_impl.md), and its own public page under
-`attributes/`.

@@ -119,10 +119,3 @@ or `&str`.
   [crates/core/cgp-field/src/functions/copy_value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/functions/copy_value.rs).
 - The implicit-read decision that selects `CopyField` for bare owned arguments is in
   [crates/macros/cgp-macro-core/src/types/implicits/read.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/implicits/read.rs).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds
-[`copy_field`](https://contextgeneric.dev/docs/reference/providers/copy_field). A change here is
-propagated to it, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule).

@@ -154,12 +154,3 @@ These constructs are the ones `Cons` and `Nil` relate to:
   [crates/macros/cgp-macro-core/src/types/product/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/product/),
   and the `HasFields` trait whose `Fields` is such a list is in
   [crates/core/cgp-field/src/traits/has_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_fields.rs).
-
-## Public pages derived from this document
-
-The public reference is organized one page per type, so this document feeds two pages:
-[`Cons`](https://contextgeneric.dev/docs/reference/types/cons) and
-[`Nil`](https://contextgeneric.dev/docs/reference/types/nil), both under `types/`. A change here is
-propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

@@ -246,15 +246,3 @@ and both `upcast` and `downcast` to convert between sibling shape enums in the
 - The underlying extractor and builder traits are under
   [crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/)
   (`extract_field.rs`, `from_variant.rs`, `has_builder.rs`).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **4 pages**
-rather than one:
-[`can_upcast`](https://contextgeneric.dev/docs/reference/traits/casting/can_upcast),
-[`can_downcast`](https://contextgeneric.dev/docs/reference/traits/casting/can_downcast),
-[`can_downcast_fields`](https://contextgeneric.dev/docs/reference/traits/casting/can_downcast_fields),
-[`can_build_from`](https://contextgeneric.dev/docs/reference/traits/casting/can_build_from). A
-change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

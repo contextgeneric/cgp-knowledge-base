@@ -150,12 +150,3 @@ These constructs are the ones `UseType` works with:
   [crates/macros/cgp-macro-core/src/types/cgp_type/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_type/item.rs).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_type](../../implementation/entrypoints/cgp_type.md).
-
-## Public pages derived from this document
-
-This document feeds two public pages:
-[`use_type`](https://contextgeneric.dev/docs/reference/providers/use_type) and its alias page
-[`with_type`](https://contextgeneric.dev/docs/reference/providers/with_type), which carries the
-`WithType` wiring example. The alias family itself is documented in
-[with_provider.md](with_provider.md). A change here is propagated to both, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule).

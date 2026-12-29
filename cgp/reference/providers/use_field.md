@@ -169,12 +169,3 @@ These constructs are the ones `UseField` works with:
   [crates/macros/cgp-macro-core/src/types/cgp_getter/use_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_getter/use_field.rs).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_getter](../../implementation/entrypoints/cgp_getter.md).
-
-## Public pages derived from this document
-
-This document feeds two public pages:
-[`use_field`](https://contextgeneric.dev/docs/reference/providers/use_field) and its alias page
-[`with_field`](https://contextgeneric.dev/docs/reference/providers/with_field), which carries the
-`WithField` wiring example. The alias family itself is documented in
-[with_provider.md](with_provider.md). A change here is propagated to both, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule).

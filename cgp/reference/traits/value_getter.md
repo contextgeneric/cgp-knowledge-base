@@ -117,10 +117,3 @@ fn call(person: &Person) {
 - The implicit-read decision that generates the bounds is in
   [crates/macros/cgp-macro-core/src/types/implicits/read.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/implicits/read.rs),
   documented in [implementation/entrypoints/cgp_fn.md](../../implementation/entrypoints/cgp_fn.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds
-[`value_getter`](https://contextgeneric.dev/docs/reference/traits/field-access/value_getter). A
-change here is propagated to it, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule).

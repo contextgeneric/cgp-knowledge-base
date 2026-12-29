@@ -185,12 +185,3 @@ These constructs are the ones the runner components work with:
   reached from the facade as `cgp::extra::run`.
 - The `#[cgp_component]` and `#[derive_delegate]` expansions they rely on live under
   [crates/macros/cgp-macro-core/src/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **2 pages**:
-[`runner`](https://contextgeneric.dev/docs/reference/components/runner) for `CanRun`/`Runner` and
-[`send_runner`](https://contextgeneric.dev/docs/reference/components/send_runner) for the
-`Send`-future variant `CanSendRun`/`SendRunner`. A change here is propagated to both, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the granularity rule behind the
-split is recorded in [website/pages/reference.md](../../../website/pages/reference.md).

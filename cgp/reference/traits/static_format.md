@@ -187,14 +187,3 @@ routing surface as ordinary strings and paths.
   [crates/core/cgp-base-types/src/traits/concat_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/traits/concat_path.rs),
   and `PathCons` in
   [crates/core/cgp-base-types/src/types/path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/path.rs).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **3 pages**
-rather than one:
-[`static_format`](https://contextgeneric.dev/docs/reference/traits/formatting/static_format),
-[`static_string`](https://contextgeneric.dev/docs/reference/traits/formatting/static_string),
-[`concat_path`](https://contextgeneric.dev/docs/reference/traits/formatting/concat_path). A change
-here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

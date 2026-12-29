@@ -349,14 +349,3 @@ reference [`Field`](../types/field.md), the [`product`](../macros/product.md) (`
 - Internal walkthrough (the shape dispatch, the record and variant codegen it composes, and the
   corner-case handling):
   [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **3 pages**
-rather than one:
-[`derive_cgp_data`](https://contextgeneric.dev/docs/reference/derives/derive_cgp_data),
-[`derive_cgp_record`](https://contextgeneric.dev/docs/reference/derives/derive_cgp_record),
-[`derive_cgp_variant`](https://contextgeneric.dev/docs/reference/derives/derive_cgp_variant). A
-change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

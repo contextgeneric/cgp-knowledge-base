@@ -198,13 +198,3 @@ These constructs are the ones the monad providers work with:
   [crates/extra/cgp-monad/src/monadic/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-monad/src/monadic/):
   `ident.rs` for `IdentMonadic`, `or_else.rs` for `OrElseMonadic` / `OrElseMonadicTrans` / `OrElse`,
   and `and_then.rs` for `AndThenMonadic` / `AndThenMonadicTrans` / `AndThen`.
-
-## Public pages derived from this document
-
-The public reference gives each provider here its own page, so this document feeds the [monad
-providers overview](https://contextgeneric.dev/docs/reference/providers/monad/) and three construct
-pages: [`and_then`](https://contextgeneric.dev/docs/reference/providers/monad/and_then),
-[`or_else`](https://contextgeneric.dev/docs/reference/providers/monad/or_else), and
-[`pipe_monadic`](https://contextgeneric.dev/docs/reference/providers/monad/pipe_monadic). A change
-here is propagated to each page it touches, per the [synchronization
-rule](../../../AGENTS.md#the-synchronization-rule).

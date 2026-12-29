@@ -142,13 +142,3 @@ These constructs are the ones `HasRuntime` works with:
   and reached from the facade as `cgp::extra::runtime`.
 - The `#[cgp_type]` and `#[cgp_getter]` expansions these rely on live under
   [crates/macros/cgp-macro-core/src/types/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **2 pages**:
-[`has_runtime`](https://contextgeneric.dev/docs/reference/components/has_runtime) for the
-`HasRuntime` getter component and
-[`has_runtime_type`](https://contextgeneric.dev/docs/reference/components/has_runtime_type) for the
-`HasRuntimeType` abstract-type component. A change here is propagated to both, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the granularity rule behind the
-split is recorded in [website/pages/reference.md](../../../website/pages/reference.md).

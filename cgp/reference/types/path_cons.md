@@ -147,10 +147,3 @@ These constructs are the ones `PathCons` relates to:
   [crates/macros/cgp-macro-core/src/types/path/unipath.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/path/unipath.rs).
 - `RedirectLookup`, which consumes a path at resolution time, is in
   [crates/core/cgp-component/src/providers/redirect_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/redirect_lookup.rs).
-
-## Public pages derived from this document
-
-This document feeds the public
-[`PathCons`](https://contextgeneric.dev/docs/reference/types/path_cons) page under `types/`, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping is recorded in
-[website/pages/reference.md](../../../website/pages/reference.md).

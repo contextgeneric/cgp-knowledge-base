@@ -222,14 +222,3 @@ These constructs are the ones `TryComputer` works with:
 - The components are re-exported through `cgp::extra::handler`.
 - For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_computer](../../implementation/entrypoints/cgp_computer.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **2 pages**
-under the handler family:
-[`try_computer`](https://contextgeneric.dev/docs/reference/components/handler/try_computer) for
-`TryComputer` and
-[`try_computer_ref`](https://contextgeneric.dev/docs/reference/components/handler/try_computer_ref)
-for its by-reference variant `TryComputerRef`. A change here is propagated to both, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the granularity rule behind the
-split is recorded in [website/pages/reference.md](../../../website/pages/reference.md).

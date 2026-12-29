@@ -272,14 +272,3 @@ These constructs are the ones the four error traits work with:
 - The pluggable providers that implement them live in
   [crates/error/](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/) of the `cgp-crates` repository,
   documented in [projects/error/](../../../projects/error/README.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **2 pages**:
-[`can_raise_error`](https://contextgeneric.dev/docs/reference/components/can_raise_error) for
-`CanRaiseError` and
-[`can_wrap_error`](https://contextgeneric.dev/docs/reference/components/can_wrap_error) for its
-companion `CanWrapError`. The traits with a context and the two forwarding providers have no public
-page yet. A change here is propagated to both, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the granularity rule behind the
-split is recorded in [website/pages/reference.md](../../../website/pages/reference.md).

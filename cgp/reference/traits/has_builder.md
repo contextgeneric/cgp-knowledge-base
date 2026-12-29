@@ -379,18 +379,3 @@ enum from a single variant. The conceptual overview that ties this family into t
   [crates/core/cgp-field/src/impls/build_from.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/build_from.rs).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/derive_build_field.md](../../implementation/entrypoints/derive_build_field.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **7 pages**
-rather than one:
-[`has_builder`](https://contextgeneric.dev/docs/reference/traits/builder/has_builder),
-[`into_builder`](https://contextgeneric.dev/docs/reference/traits/builder/into_builder),
-[`update_field`](https://contextgeneric.dev/docs/reference/traits/builder/update_field),
-[`build_field`](https://contextgeneric.dev/docs/reference/traits/builder/build_field),
-[`take_field`](https://contextgeneric.dev/docs/reference/traits/builder/take_field),
-[`partial_data`](https://contextgeneric.dev/docs/reference/traits/builder/partial_data),
-[`finalize_build`](https://contextgeneric.dev/docs/reference/traits/builder/finalize_build). A
-change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

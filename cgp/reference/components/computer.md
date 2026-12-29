@@ -342,18 +342,3 @@ same applies to every handler-family member whose consumer and provider traits a
 - The components are re-exported through `cgp::extra::handler`.
 - For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_computer](../../implementation/entrypoints/cgp_computer.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **4 pages**,
-all under the handler family:
-[`computer`](https://contextgeneric.dev/docs/reference/components/handler/computer) for `Computer`,
-and its variant pages
-[`computer_ref`](https://contextgeneric.dev/docs/reference/components/handler/computer_ref) for
-`ComputerRef`,
-[`async_computer`](https://contextgeneric.dev/docs/reference/components/handler/async_computer) for
-`AsyncComputer`, and
-[`async_computer_ref`](https://contextgeneric.dev/docs/reference/components/handler/async_computer_ref)
-for `AsyncComputerRef`. A change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the granularity rule behind the
-split is recorded in [website/pages/reference.md](../../../website/pages/reference.md).

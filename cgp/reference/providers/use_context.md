@@ -195,12 +195,3 @@ These constructs are the ones `UseContext` works with:
   which forwards each provider-trait method to the consumer trait through `ForwardingImpl`.
 - For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_component](../../implementation/entrypoints/cgp_component.md).
-
-## Public pages derived from this document
-
-This document feeds two public pages:
-[`use_context`](https://contextgeneric.dev/docs/reference/providers/use_context) and its
-`WithProvider`-adapted alias page
-[`with_context`](https://contextgeneric.dev/docs/reference/providers/with_context). The alias family
-itself is documented in [with_provider.md](with_provider.md). A change here is propagated to both,
-per the [synchronization rule](../../../AGENTS.md#the-synchronization-rule).

@@ -226,16 +226,3 @@ whose `Symbol<…>` spells the field's name. Tags the target lacks are unaffecte
   [crates/core/cgp-field/src/impls/use_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/use_field.rs).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/derive_has_field.md](../../implementation/entrypoints/derive_has_field.md).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **5 pages**
-rather than one:
-[`has_field`](https://contextgeneric.dev/docs/reference/traits/field-access/has_field),
-[`has_field_mut`](https://contextgeneric.dev/docs/reference/traits/field-access/has_field_mut),
-[`field_getter`](https://contextgeneric.dev/docs/reference/traits/field-access/field_getter),
-[`mut_field_getter`](https://contextgeneric.dev/docs/reference/traits/field-access/mut_field_getter),
-[`field_mapper`](https://contextgeneric.dev/docs/reference/traits/field-access/field_mapper). A
-change here is propagated to each of them, per the [synchronization
-rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity rule behind it
-are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

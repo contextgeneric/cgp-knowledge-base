@@ -111,10 +111,3 @@ pub fn first_greeting(
   [crates/core/cgp-field/src/impls/clone_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/clone_field.rs).
 - The implicit-read decision that names a getter is in
   [crates/macros/cgp-macro-core/src/types/implicits/read.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/implicits/read.rs).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds
-[`clone_field`](https://contextgeneric.dev/docs/reference/providers/clone_field). A change here is
-propagated to it, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule).

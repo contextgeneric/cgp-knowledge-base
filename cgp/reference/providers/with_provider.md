@@ -174,20 +174,3 @@ These constructs are the ones `WithProvider` works with:
   [crates/macros/cgp-macro-core/src/types/cgp_getter/with_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_getter/with_provider.rs).
 - For how it is generated, see the implementation document
   [implementation/entrypoints/cgp_getter](../../implementation/entrypoints/cgp_getter.md).
-
-## Public pages derived from this document
-
-The public reference gives each provider alias its own page, so this document feeds **six pages**
-rather than one:
-[`with_provider`](https://contextgeneric.dev/docs/reference/providers/with_provider), and the five
-`With…` aliases [`with_context`](https://contextgeneric.dev/docs/reference/providers/with_context),
-[`with_type`](https://contextgeneric.dev/docs/reference/providers/with_type),
-[`with_field`](https://contextgeneric.dev/docs/reference/providers/with_field),
-[`with_field_ref`](https://contextgeneric.dev/docs/reference/providers/with_field_ref), and
-[`with_delegated_type`](https://contextgeneric.dev/docs/reference/providers/with_delegated_type).
-Each alias page also draws its worked example from the alias's inner-provider document. A change to
-the alias family here is propagated to each page, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the granularity rule behind the
-split is recorded in
-[website/writing-guides/reference.md](../../../website/writing-guides/reference.md#granularity)
-and the mapping in [website/pages/reference.md](../../../website/pages/reference.md).

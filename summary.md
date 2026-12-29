@@ -929,8 +929,8 @@ it stale.
   the specifications of three.
 - [comparisons.md](website/pages/comparisons.md) — the twelve comparison pages, what each must
   preserve, and where their code differs from the internal documents.
-- [reference.md](website/pages/reference.md) — the construct reference: its groups and the map from
-  each internal document to its pages.
+- [reference.md](website/pages/reference.md) — the construct reference: its groups, and the map from
+  the internal documents to their pages.
 - [compile-errors.md](website/pages/compile-errors.md) — the reference's consolidated error page.
 - [glossary.md](website/pages/glossary.md) — the reference's term lookup and the rules for linking
   its terms.

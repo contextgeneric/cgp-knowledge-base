@@ -152,12 +152,3 @@ These constructs are the ones `Chars` and `Symbol` relate to:
   [crates/core/cgp-field/src/traits/static_string.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/static_string.rs).
 - The constructing macro is [`Symbol!`](../macros/symbol.md), whose implementation document is
   [implementation/entrypoints/symbol.md](../../implementation/entrypoints/symbol.md).
-
-## Public pages derived from this document
-
-This document feeds the public [`Chars`](https://contextgeneric.dev/docs/reference/types/chars) page
-under `types/`. The `Symbol` type it also documents is covered on the
-[`Symbol!`](https://contextgeneric.dev/docs/reference/macros/symbol) macro page rather than a page
-of its own, so a change to `Symbol` here is propagated there. Both are bound by the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping is recorded in
-[website/pages/reference.md](../../../website/pages/reference.md).

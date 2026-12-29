@@ -365,23 +365,3 @@ These documents have what the sections above do not link:
   extensible enum through a variant walk, without these combinators.
 - The [extensible shapes](../../../examples/extensible-shapes.md) and
   [expression interpreter](../../../examples/expression-interpreter.md) examples.
-
-## Public pages derived from this document
-
-The public reference gives each provider here its own page, so this document feeds the [dispatch
-combinators overview](https://contextgeneric.dev/docs/reference/providers/dispatch/) and eleven
-construct pages:
-[`build_and_merge`](https://contextgeneric.dev/docs/reference/providers/dispatch/build_and_merge),
-[`build_and_merge_outputs`](https://contextgeneric.dev/docs/reference/providers/dispatch/build_and_merge_outputs),
-[`build_and_set_field`](https://contextgeneric.dev/docs/reference/providers/dispatch/build_and_set_field),
-[`build_with_handlers`](https://contextgeneric.dev/docs/reference/providers/dispatch/build_with_handlers),
-[`downcast_and_handle`](https://contextgeneric.dev/docs/reference/providers/dispatch/downcast_and_handle),
-[`extract_field_and_handle`](https://contextgeneric.dev/docs/reference/providers/dispatch/extract_field_and_handle),
-[`handle_field_value`](https://contextgeneric.dev/docs/reference/providers/dispatch/handle_field_value),
-[`match_first_with_handlers`](https://contextgeneric.dev/docs/reference/providers/dispatch/match_first_with_handlers),
-[`match_with_field_handlers`](https://contextgeneric.dev/docs/reference/providers/dispatch/match_with_field_handlers),
-[`match_with_handlers`](https://contextgeneric.dev/docs/reference/providers/dispatch/match_with_handlers),
-and
-[`match_with_value_handlers`](https://contextgeneric.dev/docs/reference/providers/dispatch/match_with_value_handlers).
-A change here is propagated to each page it touches, per the [synchronization
-rule](../../../AGENTS.md#the-synchronization-rule).

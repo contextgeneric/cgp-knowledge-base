@@ -128,14 +128,3 @@ These constructs are the ones `UseFieldRef` works with:
   [crates/core/cgp-field/src/traits/has_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field.rs),
   and `HasFieldMut`/`MutFieldGetter` are in
   [crates/core/cgp-field/src/traits/has_field_mut.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field_mut.rs).
-
-## Public pages derived from this document
-
-This document feeds two public pages:
-[`use_field_ref`](https://contextgeneric.dev/docs/reference/providers/use_field_ref), which keeps
-the foundational mechanism, and its alias page
-[`with_field_ref`](https://contextgeneric.dev/docs/reference/providers/with_field_ref), which
-carries the wiring form and worked example, since `UseFieldRef` is wired only through the
-`WithFieldRef` alias. The alias family itself is documented in [with_provider.md](with_provider.md).
-A change here is propagated to both, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule).

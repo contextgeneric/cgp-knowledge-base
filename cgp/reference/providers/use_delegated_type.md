@@ -118,13 +118,3 @@ These constructs are the ones `UseDelegatedType` works with:
   [crates/core/cgp-type/src/traits/has_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/traits/has_type.rs),
   and `DelegateComponent` is in
   [crates/core/cgp-component/src/traits/delegate_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/traits/delegate_component.rs).
-
-## Public pages derived from this document
-
-This document feeds two public pages:
-[`use_delegated_type`](https://contextgeneric.dev/docs/reference/providers/use_delegated_type),
-which keeps the foundational mechanism, and its alias page
-[`with_delegated_type`](https://contextgeneric.dev/docs/reference/providers/with_delegated_type),
-which carries the wiring form and worked example for `#[cgp_type]` components. The alias family
-itself is documented in [with_provider.md](with_provider.md). A change here is propagated to both,
-per the [synchronization rule](../../../AGENTS.md#the-synchronization-rule).

@@ -48,23 +48,48 @@ page is added or split.
 
 ## The map from internal documents
 
-The mapping is one internal document to one or more pages, depending on the group. In `macros/`,
-`attributes/`, `components/`, and `providers/` the file names match and most relative links port
-unchanged. In `derives/`, `traits/`, and `types/` the site's [one page per named
-construct](../writing-guides/reference.md#granularity) splits a family document across pages:
-`traits/has_builder.md` feeds seven, `traits/extract_field.md` six, `traits/optional_fields.md`
-eight. Each internal document names the pages it feeds in a note under its Source section. The
-special cases:
+A document of [cgp/reference/](../../cgp/reference/README.md) feeds the page with its file name, in
+the subdirectory of the same kind or below it, as `traits/from_variant.md` feeds
+`traits/variant/from_variant`. A change to the document goes to each of its pages. This table has
+the documents that feed several pages, or a page of another name:
 
-- `derives/derive_cgp_record.md` and `derives/derive_cgp_variant.md` both come from
-  [derive_cgp_data.md](../../cgp/reference/derives/derive_cgp_data.md).
-- `cgp_provider.md` covers `#[cgp_new_provider]` too, the one surviving consolidation.
-- The internal `type_level_spines.md` is split into one page per list type.
-- The internal `chars.md`, which documents `Chars` and `Symbol`, feeds the `chars` page; the
-  `Symbol` type stays on the [`Symbol!`](../../cgp/reference/macros/symbol.md) macro page.
-- The internal `index.md` becomes `index_type.md`.
-- `PhantomData` has no internal document; its page is authored on the site.
-- `use_field.md` became `use_field`, `use_field_ref`, and `use_fields`.
+| Document | Pages under `docs/reference/` |
+| --- | --- |
+| `macros/cgp_new_provider` | `macros/cgp_provider`, which it shares with the document of that name |
+| `derives/derive_cgp_data` | `derives/`: `derive_cgp_data`, `derive_cgp_record`, `derive_cgp_variant` |
+| `components/can_raise_error` | `components/`: `can_raise_error`, `can_wrap_error` |
+| `components/has_runtime` | `components/`: `has_runtime`, `has_runtime_type` |
+| `components/runner` | `components/`: `runner`, `send_runner` |
+| `components/computer` | `components/handler/`: `computer`, `computer_ref`, `async_computer`, `async_computer_ref` |
+| `components/try_computer` | `components/handler/`: `try_computer`, `try_computer_ref` |
+| `components/handler` | `components/handler/`: `handler`, `handler_ref` |
+| `providers/error_providers` | every page of `providers/error/` |
+| `providers/handler_combinators` | every page of `providers/handler/` |
+| `providers/dispatch_combinators` | every page of `providers/dispatch/` |
+| `providers/monad_providers` | every page of `providers/monad/` |
+| `providers/with_provider` | `providers/`: `with_provider`, and the alias pages `with_context`, `with_type`, `with_field`, `with_field_ref`, `with_delegated_type` |
+| `providers/use_context` | `providers/`: `use_context`, and the example of `with_context` |
+| `providers/use_type` | `providers/`: `use_type`, and the example of `with_type` |
+| `providers/use_field` | `providers/`: `use_field`, and the example of `with_field` |
+| `providers/use_field_ref` | `providers/`: `use_field_ref`, and the wiring form and the example of `with_field_ref` |
+| `providers/use_delegated_type` | `providers/`: `use_delegated_type`, and the wiring form and the example of `with_delegated_type` |
+| `traits/has_field` | `traits/field-access/`: `has_field`, `has_field_mut`, `field_getter`, `mut_field_getter`, `field_mapper` |
+| `traits/has_fields` | every page of `traits/shape/` |
+| `traits/has_builder` | every page of `traits/builder/` |
+| `traits/optional_fields` | every page of `traits/optional/` |
+| `traits/extract_field` | every page of `traits/variant/` but `from_variant` |
+| `traits/cast` | every page of `traits/casting/` |
+| `traits/map_type` | `traits/type-level/`: `map_type`, `map_type_ref`, `transform_map`, `transform_map_fields` |
+| `traits/default_namespace` | every page of `traits/namespace/` |
+| `traits/static_format` | every page of `traits/formatting/` |
+| `traits/monad` | every page of `traits/monad/` |
+| `types/cons` | `types/`: `cons`, `nil` |
+| `types/either` | `types/`: `either`, `void` |
+| `types/chars` | `types/chars`, and for `Symbol` the macro's page, `macros/symbol` |
+| `types/index` | `types/index_type`, since `index.md` is the overview there |
+
+`types/phantom_data` has no document, and is written on the site. The rustdoc links the pages by
+these names too, so a page that moves needs a redirect.
 
 ## What to keep
 
@@ -83,7 +108,10 @@ special cases:
 ## What is owed
 
 - **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules, dyn
-  providers, builder functions, `#[derive_dispatch]`, `#[handle_error]`, the logging constructs, and
-  the field providers among them.
+  providers, builder functions, `#[derive_dispatch]`, `#[handle_error]`, the error components with a
+  context, the logging constructs, and the field providers among them. The rustdoc already links
+  some of those pages.
 - **The pages for what v0.9.0 changes describe v0.8.0.** They say that an owned implicit argument or
   getter clones its field, use the monads' old names, and show the earlier `#[cgp_auto_dispatch]`.
+  `map_field`, `append_product`, `concat_product`, `contains_value`, and `lift_value` are the pages
+  of traits that v0.9.0 removes.

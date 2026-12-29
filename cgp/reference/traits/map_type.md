@@ -236,14 +236,3 @@ variants](../../concepts/extensible-variants.md).
   [crates/core/cgp-field/src/traits/transform_map.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/transform_map.rs).
 - The default-filling transform built on this machinery lives in
   [crates/extra/cgp-field-extra/src/impls/build_default.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-field-extra/src/impls/build_default.rs).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **4 pages**
-rather than one: [`map_type`](https://contextgeneric.dev/docs/reference/traits/type-level/map_type),
-[`map_type_ref`](https://contextgeneric.dev/docs/reference/traits/type-level/map_type_ref),
-[`transform_map`](https://contextgeneric.dev/docs/reference/traits/type-level/transform_map),
-[`transform_map_fields`](https://contextgeneric.dev/docs/reference/traits/type-level/transform_map_fields).
-A change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

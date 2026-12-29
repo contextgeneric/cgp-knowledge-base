@@ -32,8 +32,7 @@ Documents here draw their code from the examples and verify it against the sourc
 A reference document records every form its construct accepts, in a fixed shape:
 
 - Follow the document shape: Purpose, Syntax, Syntax Grammar when the macro has custom syntax,
-  Expansion, Examples, Known issues and Known limitations when needed, and Public pages when the
-  public reference splits the document.
+  Expansion, Examples, and Known issues and Known limitations when needed.
 - Add a Related constructs section only for a construct that the text has no place to link.
 - Place a document by what the construct is: `macros/`, `derives/`, `attributes/`, `components/`,
   `providers/`, `traits/`, or `types/`.
@@ -49,7 +48,9 @@ A reference document records every form its construct accepts, in a fixed shape:
 - Link every mentioned construct; record an undocumented one as a gap in the index.
 - Link the source only in a sentence that needs a path a reader would not guess, without a Source
   section.
-- Where the public reference splits the document, list its pages by their live URLs.
+- Leave out which pages of the website the document feeds. [The website's
+  record](../website/pages/reference.md#the-map-from-internal-documents) has the map, and a new
+  document that feeds several pages, or a page of another name, gets a row there.
 
 ## Syntax Grammar conventions
 

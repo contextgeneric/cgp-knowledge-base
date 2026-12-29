@@ -51,8 +51,9 @@ Two consequences follow:
 
 - **Cross-link instead of repeating:** where two pages would say the same thing, one says it and the
   other links.
-- **The mapping to the internal reference is not one to one:** one internal document feeds several
-  pages, and each internal document names them in a note under its Source section.
+- **The mapping to the internal reference is not one to one:** one internal document can feed
+  several pages. [The map](../pages/reference.md#the-map-from-internal-documents) names them, and
+  changes with a page that is added, renamed, or split.
 
 The rule's edges:
 

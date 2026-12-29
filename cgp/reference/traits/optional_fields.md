@@ -502,19 +502,3 @@ variant is [`ExtractField`](extract_field.md).
   (`UpdateField`, `BuildField`, `FinalizeBuild`, `PartialData`, `HasFields`, `TransformMap`,
   `TransformMapFields`) and the `MapType` markers in
   [crates/core/cgp-field/src/impls/map_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/map_type.rs).
-
-## Public pages derived from this document
-
-The public reference is organized one page per named construct, so this document feeds **8 pages**
-rather than one:
-[`has_optional_builder`](https://contextgeneric.dev/docs/reference/traits/optional/has_optional_builder),
-[`to_optional`](https://contextgeneric.dev/docs/reference/traits/optional/to_optional),
-[`set_optional`](https://contextgeneric.dev/docs/reference/traits/optional/set_optional),
-[`finalize_optional`](https://contextgeneric.dev/docs/reference/traits/optional/finalize_optional),
-[`can_finalize_with_default`](https://contextgeneric.dev/docs/reference/traits/optional/can_finalize_with_default),
-[`can_build_with_default`](https://contextgeneric.dev/docs/reference/traits/optional/can_build_with_default),
-[`transform_map_default`](https://contextgeneric.dev/docs/reference/traits/optional/transform_map_default),
-[`transform_optional`](https://contextgeneric.dev/docs/reference/traits/optional/transform_optional).
-A change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).
