@@ -70,17 +70,3 @@ Rust Analyzer's inline analysis uses the project's toolchain and default solver,
 uses the pinned nightly and its next-generation solver, so either can show a diagnostic the other
 does not. This has no fix. It is the [divergence the tool
 accepts](../driver/flags.md#choosing-the-trait-solver) on the command line.
-
-## Tests
-
-- [`front_end/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/command.rs):
-  the directory query and its fallback.
-- [`front_end/forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/forwarded_flag.rs):
-  reading a flag from forwarded arguments.
-
-## Source
-
-- [`launch/build_dirs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/build_dirs.rs):
-  the directories and their query.
-- [`launch/forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/forwarded_flag.rs):
-  the forwarded flags.

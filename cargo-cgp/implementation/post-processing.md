@@ -1,10 +1,11 @@
 # Post-processing
 
 Post-processing is the text pass over each message, which shows CGP's encodings in the form a
-programmer writes. It runs after the [typed resolver](typed-resolution/overview.md) and the
-[text rewrite](reshapes/text-rewrite.md). Its transforms are pure functions in
-[the text crates](architecture.md#the-text-crates), and the driver runs them over each diagnostic as
-a list of CGP providers.
+programmer writes. It runs after the [typed resolver](typed-resolution/overview.md) and the [text
+rewrite](reshapes/text-rewrite.md). Its transforms are pure functions in [the text
+crates](architecture.md#the-text-crates), and the driver runs them over each diagnostic as a list of
+CGP providers. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Where post-processing sits in the pipeline
 
@@ -27,9 +28,10 @@ such a diagnostic as plain `cargo check` prints it, except for a raw `Symbol`, `
 
 **In a crate that does not use CGP, an untransformed diagnostic is never post-processed,** so the
 crate's own `Symbol` or `HasField` is never taken for CGP's. A crate that declares `cgp` but never
-names it does not use it. The driver can ask only once the crate store is frozen, so it also skips
-an untransformed diagnostic that arrives earlier, during name resolution
-([the hazard](panic-hazards.md#freezing-the-crate-store-during-name-resolution-data-should-not-be-frozen)).
+names it does not use it. The driver can ask only once the crate store is frozen, and it keeps the
+first answer for the rest of the compilation. It therefore also skips an untransformed diagnostic
+that arrives earlier, during name resolution ([the
+hazard](panic-hazards.md#freezing-the-crate-store-during-name-resolution-data-should-not-be-frozen)).
 
 Text that the [flush](emitter/merging.md#the-flush) builds is post-processed there: each
 `root cause:` note on its own, and each merged block as a whole.
@@ -124,43 +126,3 @@ transforms. Keeping them in rustc-free crates makes them testable without the co
 
 - [Architecture](architecture.md#the-flow-of-a-diagnostic): the steps around this pass.
 - [CGP error catalog](../../cgp/errors/README.md): the error classes that the transforms recognize.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Their `.cgp.stderr`
-snapshots hold what the pass leaves of each message. These tests cover this document:
-
-- [`cargo-cgp-text-pass/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-text-pass/tests):
-  what a list of passes returns.
-- [`cargo-cgp-postprocess/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess/tests):
-  the whole pass, its order, and the `Origin` rule.
-- [`cargo-cgp-strip-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/tests),
-  [`cargo-cgp-resugar-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/tests), and
-  [`cargo-cgp-missing-field/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field/tests):
-  each transform with what it must leave alone.
-- [`cargo-cgp-emitter-context/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter-context/tests):
-  the emitter's own list of passes, and the names that each origin reads.
-- [`cargo-cgp-rustc-diag/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-diag/tests):
-  the fact that the missing-field reword needs, and the pass over span labels.
-- [`cargo-cgp-emitter/tests/emitter/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/crate_facts.rs):
-  a crate without CGP keeping its untransformed diagnostics, and a fact that is asked until the
-  compiler answers.
-
-## Source
-
-- [`cargo-cgp-postprocess`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-postprocess):
-  the strip, the passes after it, and the `Origin` rule.
-- [`cargo-cgp-text-pass`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-text-pass):
-  the component of one pass, and `EachPass`.
-- [`cargo-cgp-emitter-context/src/message_cx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/message_cx.rs):
-  `MessageCx`, with the order of the passes, and the provider that builds it.
-- [`cargo-cgp-strip-paths`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths),
-  [`cargo-cgp-resugar-text`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text), and
-  [`cargo-cgp-missing-field`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-missing-field):
-  the transforms. The second also holds the split of a type-level cell that the path and list
-  resugarings read (`spine.rs`).
-- [`cargo-cgp-rustc-diag/src/text.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-diag/src/text.rs):
-  the caller, which applies the transforms to a `DiagInner`.
-- [`cargo-cgp-emitter/src/crate_facts.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/crate_facts.rs):
-  whether the crate uses CGP, and its ambiguous names, each asked of the compiler until it answers.

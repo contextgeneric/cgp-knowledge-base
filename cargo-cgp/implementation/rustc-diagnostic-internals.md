@@ -9,6 +9,8 @@ Every path here points into the read-only checkout at [`../external/rust`](../..
 When that checkout is at another version than the driver's pinned nightly, read the same path in the
 nightly's `rustc-dev` component. This document names **functions** instead of lines, because these
 internals move between nightlies. When a reference is out of date, search for the function's name.
+The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Where diagnostics are built
 
@@ -84,7 +86,8 @@ in both, look at the second". For a CGP `Symbol` it removes the name. The
 `width`), so `maybe_highlight` collapses that shared `'h'` to `_` in *both* names, printing
 `h,e,i,g,_,t` and `w,i,d,t,_`, and the field name cannot be read back from the text at all. Under
 `--verbose` the same hint prints both symbols in full, which is what the fixture's blessed
-`tests/ui/checks/check-trait-failure/fields/base_area_1.cgp.stderr` records.
+`tests/ui/checks/check-trait-failure/fields/base_area_1.cgp.stderr` records. A `_` inside a `Symbol`
+of that snapshot is a regression.
 
 ### Truncated long types
 
@@ -113,9 +116,9 @@ others". The cutoff is in `report_similar_impl_candidates` in `fulfillment_error
 them all when `opts.verbose` is on. The tool wants to keep this one elision: a CGP crate implements
 `IsProviderFor` hundreds of times, so the help would list them all. The primary "not implemented
 for" line carries the failing bound anyway, so the driver's emitter cuts the list back to rustc's
-eight and the count (`bound_candidate_list`, see
-[The injected flags](driver/flags.md#un-eliding-the-diagnostic)), restoring the text plain rustc
-prints.
+eight and the count (`bound_candidate_list`, see [The injected
+flags](driver/flags.md#un-eliding-the-diagnostic)), restoring the text plain rustc prints
+(`tests/ui/pass-through/many_implementors.rs`).
 
 ### Internal debug printing
 
@@ -155,17 +158,3 @@ that as a known limitation.
   how a diagnostic is assembled, the level above the string-pushing this document describes.
 - [Errors and lints, in the Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/diagnostics.html):
   the emission pipeline and the crates involved.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- `tests/ui/checks/check-trait-failure/fields/base_area_1.rs`: the `_` elision turned off. A `_`
-  returning inside its `Symbol` is a regression.
-- `tests/ui/pass-through/many_implementors.rs`: the implementor list cut back to rustc's length.
-
-## Source
-
-- [`config/rustc_flags.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/config/rustc_flags.rs):
-  the injected flags.

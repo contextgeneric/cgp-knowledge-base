@@ -4,7 +4,8 @@ The tree beneath a `root cause:` note comes from folding the resolver's per-caus
 rustc-free **dependency graph** and rendering it `cargo tree`-style. The resolver emits a flat path
 of structured nodes for each way it reaches a cause. This layer merges the nodes several paths
 share, and marks with `(*)` a subtree already drawn. It reads only owned data and its context's
-wording of a leaf, so every shape is unit-tested without a compiler.
+wording of a leaf, so every shape is unit-tested without a compiler. The fixtures cited here are
+under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 **The nodes and the graph name no concrete root cause.** They are types over a context's
 `HasLeafType`, and the graph asks that context for the sentence and the code of each leaf. The
@@ -191,44 +192,3 @@ one tree inside another, which is simpler. The
 - [The model crates](architecture.md#the-model-crates), which hold the causes and the graph.
 - [De-duplicating and coalescing](emitter/merging.md): how the emitter builds the coalesced block's
   note.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`cargo-cgp-graph/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph/tests):
-  every shape as `insta` inline snapshots over a leaf of the tests' own, including a within-path
-  repeat, a cyclic input, and the cross-block elision.
-- [`cargo-cgp-cause/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause/tests):
-  the label of each kind of hop, the empty lists below a fieldless variant, and the `Causes` set
-  over a leaf of the tests' own: grouping, the union's fold and associativity, and `headed_by`.
-- [`causes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/causes.rs):
-  the `Causes` set over the shipped leaf: a lead that names one field once although several
-  consumers read it, the lead and the `help` of coalesced fields, and routes that differ in `help`
-  facts alone.
-- [`cargo-cgp-providers/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain/cargo-cgp-providers/tests):
-  the hop above a type that is no provider.
-- [`coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/coalesce.rs):
-  merging underived fields while keeping each path.
-- [`notes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis/notes.rs):
-  the note assembly over the graph.
-- `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`, and the
-  fixtures cited above: the graph end to end through the compiler.
-
-## Source
-
-- [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
-  the structured nodes and their label templates in `node.rs`, `Cause` and `Causes` with the
-  functions that merge them in `causes.rs`, the abstract leaf type, and what a context is asked
-  about a cause.
-- [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
-  `DependencyGraph`, its merge, the root rule, and the elision.
-- [`note.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-diagnosis-plan/src/note.rs):
-  `cause_notes`.
-- [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
-  the `DependencyTree` renderer the graph expands into, and `render_dependency_forest`, which draws
-  several roots as the branches of one root without a label.
-- [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
-  the flush that renders each note against one shared `seen`, and the coalesced block.

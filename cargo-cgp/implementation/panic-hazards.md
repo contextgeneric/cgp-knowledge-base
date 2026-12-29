@@ -13,7 +13,8 @@ use of the compiler against every hazard below.
 Each compiler path here points into the read-only checkout at
 [`../external/rust`](../../../external/rust). When that checkout is at another version than the
 driver's pinned nightly, read the same path in the nightly's `rustc-dev` component. This document
-names **functions** instead of lines, because these internals move between nightlies.
+names **functions** instead of lines, because these internals move between nightlies. The fixtures
+cited here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Re-entering the diagnostic context (`lock was already held`)
 
@@ -62,7 +63,8 @@ The resolver keeps itself safe by the kind of diagnostic it accepts, in the gate
 ([the overview](typed-resolution/overview.md)):
 
 - **Declined:** a resolution-class `E0599` (`no variant named …`, `no associated item …`), which is
-  emitted in the middle of `clauses_of`.
+  emitted in the middle of `clauses_of`
+  (`tests/ui/hidden/unsatisfied-dependency/enum_hasfields_lock.rs`).
 - **Accepted, from the check of a body:** the `E0599`s of the method probe, and an `E0308` on a
   call's argument. The `E0599`s are the method-bounds shape and the "no method named" shape, which
   the data-call and the dispatch-call anchors take. `report_no_match_method_error` in
@@ -134,7 +136,7 @@ Enter the binder with `InferCtxt::enter_forall_and_leak_universe` instead. It pu
 regions in place of the bound ones. Inference regions would not do, because a projection through the
 bound lifetime, such as `<&'a Value as IntoIterator>::Item`, normalizes against a rigid region and
 stalls against an inference one. The placeholders therefore also let a *nested* higher-ranked hop
-resolve.
+resolve (`tests/ui/checks/check-trait-failure/resolution/higher_ranked_descent.rs`).
 
 A trait reference that keeps such a lifetime cannot become an obligation again either:
 `Binder::dummy` asserts that it has none.
@@ -206,40 +208,12 @@ trait one associated type for each method that returns an `impl Trait` or is an 
 `opt_name` answers `None` for such a type
 ([`rustc_middle/src/ty/assoc.rs`](../../../external/rust/compiler/rustc_middle/src/ty/assoc.rs)). A
 reader that lists the types of any trait must ask by `opt_name`, or only ask of traits without such
-a method. The reader behind the help on
-[a misspelled import](reshapes/undeclared-requirements.md#misspelled-imports) asks by `opt_name`.
+a method. The reader behind the help on [a misspelled
+import](reshapes/undeclared-requirements.md#misspelled-imports) asks by `opt_name`
+(`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_beside_returned_impl.rs`).
 
 ## The safe interaction
 
 **The resolver may run the trait solver on a fresh `InferCtxt`,** even while a diagnostic is being
 emitted. Every other use of the compiler falls under one of the hazards above until it is shown to
 be safe.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- `tests/ui/hidden/unsatisfied-dependency/enum_hasfields_lock.rs`: a resolution-class `E0599`, which
-  the resolver must decline.
-- `tests/ui/checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs` and
-  `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs`: a
-  component with a lifetime parameter, where a read of the context by raw position would raise a
-  `bug!` under the lock.
-- `tests/ui/checks/check-trait-failure/resolution/higher_ranked_descent.rs`: a higher-ranked
-  obligation, which panics the generalizer unless its binder is instantiated.
-- `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_beside_returned_impl.rs`: a
-  trait with a type that has no name, which the pass over misspelled imports leaves out.
-- `tests/ui/lowering/undeclared-dependency/undeclared_consumer_on_other_parameter.rs`: a parameter
-  of an impl, which has no name, so the call-site anchor leaves the call alone.
-
-## Source
-
-- [`cargo-cgp-rustc-resolver/src/resolve.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/resolve.rs):
-  `try_resolve`, the gate that declines a resolution-class `E0599`.
-- [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
-  `crate_uses_cgp`, in `cgp_crates.rs`.
-- [`cargo-cgp-rustc-solver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-solver):
-  the binder instantiated before a match relates it, in `impl_match.rs`, and the placeholders for
-  leftover variables, in `unknowns.rs`.

@@ -1,11 +1,12 @@
 # The expand command
 
 `cargo cgp expand` shows a CGP programmer the ordinary Rust their CGP macros generate: a full macro
-expansion in the style of `cargo-expand`, with CGP's type-level sugar resugared by the driver, so a field
-name reads as `Symbol!("height")` rather than as a six-deep `Chars` list. It reuses the split in
-[Executable structure](executable-structure.md) and adds a second hook to the callbacks in
-[The driver](driver/program.md). Its reference implementation is `cargo-expand`, checked out read-only at
-[`../external/cargo-expand`](../../../external/cargo-expand), rather than Clippy.
+expansion in the style of `cargo-expand`, with CGP's type-level sugar resugared by the driver, so a
+field name reads as `Symbol!("height")` rather than as a six-deep `Chars` list. It reuses the split
+in [Executable structure](executable-structure.md) and adds a second hook to the callbacks in [The
+driver](driver/program.md). Its reference implementation is `cargo-expand`, checked out read-only at
+[`../external/cargo-expand`](../../../external/cargo-expand), rather than Clippy. The fixtures cited
+here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## What the command shows
 
@@ -137,9 +138,17 @@ decides it, and running each case gave:
 The second row surprises readers: the compilation reaches `after_expansion` after those errors, and
 the listing omits what the failed macro would have generated. The third row's `macro_rules!` case
 differs because a call matching no rule counts in `nb_macro_errors`, on which rustc aborts after
-expansion ([`rustc_interface/src/passes.rs`](../../../external/rust/compiler/rustc_interface/src/passes.rs)),
+expansion
+([`rustc_interface/src/passes.rs`](../../../external/rust/compiler/rustc_interface/src/passes.rs)),
 while the CGP macros' rejections, in the runs above, do not stop it. The driver's reshaping of
 name-resolution errors runs only in a check, so those errors print as rustc wrote them.
+
+The [UI suite](testing/harness.md#three-passes-per-fixture) expands every fixture, and requires the
+command to fail exactly when it reported an error. For the second row,
+`tests/ui/pass-through/compile_error_macro.rs` and `tests/ui/pass-through/recovered_syntax_error.rs`
+pin what is still printed. For the third row,
+`tests/ui/pass-through/macro_rules_no_matching_rule.rs` and
+`tests/ui/pass-through/unclosed_delimiter.rs` pin that nothing is.
 
 The driver prints the `--item` miss straight to stderr rather than as a diagnostic, for two reasons.
 It is not about the code, so it should not fail the compilation in cargo's eyes. And the
@@ -308,45 +317,3 @@ Two references explain mechanisms the design relies on:
 - [Macro expansion, in the Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/macro-expansion.html):
   the fixed-point process and its interleaving with name resolution, the reason there is no
   per-macro switch.
-
-## Tests
-
-The resugaring is pure text-to-text, so unit tests pin it without a compiler. The launching and
-printing halves are tested on a [mock](executable-structure.md#the-front-ends-effects), and the UI
-suite runs them for real.
-
-- [`crates/cargo-cgp-expand/tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
-  each construct and its decline cases, the overlap hazards, the outermost-first fold, the spacing,
-  the prelude strip with both qualified-path shapes, unparsable input, and sugar named inside a
-  literal or a comment.
-- [`crates/cargo-cgp-expand/tests/expand/agreement.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/agreement.rs): this
-  crate and the diagnostic text resugaring agreeing on every construct.
-- [`crates/cargo-cgp-expand/tests/expand/select.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/select.rs): the
-  selection rules, a path matching nothing, the path parser, and an unnamed constant's block.
-- [`crates/cargo-cgp-driver/tests/driver/expand.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/expand.rs): the
-  marker flags recovered and stripped, and a stray item flag never reaching the compiler.
-- [`crates/cargo-cgp-front-end/tests/front_end/expand.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/expand.rs): the exit code, the
-  profile detection, the output directory, and the `--item` extraction; `stdout.rs` holds the
-  closed-pipe rule the expansion is written with.
-- [`crates/cargo-cgp-front-end/tests/front_end/expand_run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/expand_run.rs): the
-  cargo that the command starts, the expansion that it prints, and each failure.
-- [`crates/cargo-cgp-front-end/tests/front_end/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/invocation.rs): the
-  marker flags after one `--`.
-- [`crates/cargo-cgp-front-end/tests/front_end/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/help.rs): what the expand help
-  documents.
-- The [UI suite](testing/harness.md#three-passes-per-fixture) expands **every fixture**, comparing with its
-  `<name>.expand.rs` and requiring the command to fail exactly when it reported an error. The
-  `pass-through/` fixtures `macro_rules_no_matching_rule`, `unclosed_delimiter`,
-  `recovered_syntax_error`, and `compile_error_macro` pin the kinds of failure.
-
-## Source
-
-- [`crates/cargo-cgp-front-end/src/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/expand): the subcommand, the `--item` extraction, the
-  private directory, and the profile decision.
-- [`crates/cargo-cgp-front-end/src/launch/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/launch): the launch both reading subcommands share.
-- [`crates/cargo-cgp-driver/src/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/expand): the marker flags, and printing
-  the expanded crate.
-- [`crates/cargo-cgp-driver/src/callbacks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/callbacks.rs): the
-  `after_expansion` hook.
-- [`crates/cargo-cgp-expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand): the resugaring passes, the spacing pass, and `select.rs`
-  ([Resugaring](resugaring.md)).

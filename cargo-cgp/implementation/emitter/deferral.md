@@ -2,10 +2,11 @@
 
 **The emitter transforms the diagnostics of rustc's analysis once the analysis ends, outside the
 diagnostic lock.** rustc emits each diagnostic while it holds its `DiagCtxt`'s lock. A transform
-forces queries, so a query that emits would re-enter that lock
-([the hazard](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)).
-The crate is type-checked during the analysis, and nearly every diagnostic the tool rewrites arrives
-then.
+forces queries, so a query that emits would re-enter that lock ([the
+hazard](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)). The crate is
+type-checked during the analysis, and nearly every diagnostic the tool rewrites arrives then. The
+fixture cited here is under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## The two hooks
 
@@ -65,27 +66,3 @@ from a diagnostic transformed as it arrives, outside the analysis, would therefo
 compilation, where one thread would end it with a contained panic. The resolver's rules against
 forcing a query that emits apply to that path too, and the suite's timeout check fails a fixture
 that hangs.
-
-## Tests
-
-- [`cargo-cgp-emitter/tests/emitter/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/deferred.rs):
-  the processing of the queue: the order taken, the next batch, the cap, an unwind out of a
-  transform, a fatal error kept outside the transforms, which stops them, and the check-entry lookup
-  and the first batch's read, whose panic is contained and whose fatal error is kept until the queue
-  is buffered.
-- [`cargo-cgp-emitter/tests/emitter/own_questions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/own_questions.rs):
-  the lint that is left out, on a marked thread alone, and the mark after a panic.
-- [`cargo-cgp-emitter/tests/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/transform.rs):
-  a diagnostic still queued when the session's emitter is dropped, which is emitted as it stands.
-
-## Source
-
-- [`cargo-cgp-emitter/src/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferred.rs):
-  the queue and its batches.
-- [`cargo-cgp-emitter/src/own_questions.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/own_questions.rs):
-  the mark of the thread, and the lint that is left out.
-- [`cargo-cgp-emitter/src/deferring_emitter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferring_emitter.rs):
-  the session's emitter, which queues or transforms each diagnostic, and buffers what is still
-  queued when it is dropped.
-- [`callbacks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/callbacks.rs):
-  the wrapped query and the `after_analysis` hook.

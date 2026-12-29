@@ -4,7 +4,9 @@ Resugaring reverses CGP's type-level expansions, so every construct that `cargo-
 spelled as the programmer wrote it. A programmer writes `Symbol!("height")`, and the compiler prints
 `Symbol<6, Chars<'h', Chars<'e', …>>>`. Three implementations exist because there are three
 different inputs, and this document is the one specification of all three. A change to what a
-construct resugars to, or to what counts as an exact match, belongs in all three at once.
+construct resugars to, or to what counts as an exact match, belongs in all three at once. The
+fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 The expanded form hides the fact that the reader needs. A missing-field error exists to name the
 field, and a `Chars` list makes that name hard to read. rustc may also leave out part of the list,
@@ -28,6 +30,13 @@ Each approach reads the same construct in another representation, so no two can 
 
 All three read the names of CGP's types from
 [`cargo-cgp-item-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-item-names).
+
+**A test compares the text and the syntax-tree approaches, and none compares the typed one with
+them.** `agreement.rs`, in the tests of `cargo-cgp-expand`, gives one type to both: to the passes
+that an untransformed diagnostic runs, and to the syntax-tree pass as the right-hand side of a type
+alias. The typed approach needs the compiler, so its agreement rests on its own tests, the fixtures,
+and this document. Its reading of a path segment is a rule that only it can break, and
+`tests/ui/wiring/conflicting-wiring/qualified_path_segment.rs` pins it for a qualifier.
 
 ### The typed approach
 
@@ -383,60 +392,3 @@ checking a rule: [`Symbol!`](../../cgp/reference/macros/symbol.md),
 [`Sum!`](../../cgp/reference/macros/sum.md), [`Struct!`](../../cgp/reference/macros/struct.md),
 [`Enum!`](../../cgp/reference/macros/enum.md), [`Field`](../../cgp/reference/types/field.md), and
 [`HasFields`](../../cgp/reference/traits/has_fields.md).
-
-## Tests
-
-**What is not guarded:** the typed implementation needs the compiler, so no test compares it with
-the other two directly, and its agreement rests on its own tests, the fixtures below, and this
-document. A rule only it can break is its reading of a path segment, in
-[`render_path`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys),
-which `tests/ui/wiring/conflicting-wiring/qualified_path_segment.rs` pins for a qualifier.
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`cargo-cgp-resugar-text/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/tests):
-  the text implementations, with every decline above.
-- [`cargo-cgp-shape/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape/tests):
-  the shared spelling rules.
-- [`cargo-cgp-rustc-spine/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine/tests):
-  the typed reading of a `Symbol!`, with its declines, on types that the compiler built.
-- [`cargo-cgp-rustc-render/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render/tests)
-  and [`cargo-cgp-rustc-keys/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys/tests):
-  the typed rendering of lists, tuples, and empty lists, and of a path.
-- [`tests/expand/resugar.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/resugar.rs):
-  the syntax-tree implementation through the driver's whole pipeline, including both `Nil` overlap
-  hazards.
-- [`tests/expand/agreement.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-expand/tests/expand/agreement.rs):
-  the text and syntax-tree implementations compared on the same constructs. They share spelling
-  rules but walk different inputs, so only this test keeps their results in step: each case feeds
-  one type to the text pass through the chain an untransformed diagnostic runs, which spells a path
-  in its `Path!(@…)` form, and to the syntax-tree pass as a type alias's right-hand side.
-- Each fixture's `.expand.rs` in the [UI suite](testing/harness.md#three-passes-per-fixture): the
-  syntax-tree pass over real macro output, the widest coverage of the three.
-- `tests/ui/checks/check-trait-failure/fields/base_area_1.rs`,
-  `tests/ui/checks/check-trait-failure/missing-wiring/record_field_chain.rs`,
-  `tests/ui/checks/check-trait-failure/missing-wiring/sum_variant_chain.rs`,
-  `tests/ui/checks/check-trait-failure/missing-wiring/enum_variant_shapes_chain.rs`, and
-  `tests/ui/checks/unregistered-namespace-path/`: the typed pass, construct by construct.
-- `tests/ui/checks/check-trait-failure/resolution/fallback_shape_resugar.rs`: the text fold on
-  rustc's own rendering.
-- `tests/ui/ok/shape_macros.rs`: `Struct!` and `Enum!` by hand, against the forms the syntax-tree
-  pass prints.
-
-## Source
-
-- [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render),
-  [`cargo-cgp-rustc-spine`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine),
-  [`cargo-cgp-rustc-keys`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-keys),
-  and
-  [`cargo-cgp-rustc-handle`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-handle):
-  the typed pass, its symbol decode, the spelling of a path, and its `DefId` anchor.
-- [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape):
-  the shared `Struct!` and `Enum!` rules.
-- [`cargo-cgp-resugar-text/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-resugar-text/src):
-  the text passes, one module each.
-- [`cargo-cgp-expand/src/resugar/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/src/resugar):
-  the syntax-tree passes, one module per construct, with `spacing/` for the post-print pass and
-  `file.rs` for the order.

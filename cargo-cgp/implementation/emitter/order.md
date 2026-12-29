@@ -1,10 +1,11 @@
 # The canonical order
 
 **The emitter decides and prints in one canonical order, whatever order rustc produced the
-diagnostics in.** Under threads, errors from different items arrive in a different order on each
-run. Several choices keep the first of several reports: which copy of a re-reported failure the
-ledger keeps, which block a repeat merges into, and which subtrees a note elides against the blocks
-before it. The order is
+diagnostics in.** The fixture cited here is under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Under threads, errors
+from different items arrive in a different order on each run. Several choices keep the first of
+several reports: which copy of a re-reported failure the ledger keeps, which block a repeat merges
+into, and which subtrees a note elides against the blocks before it. The order is
 [`OrderKey`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order),
 read off each diagnostic's primary span:
 
@@ -18,7 +19,9 @@ read off each diagnostic's primary span:
   each span read within its file
   ([`cargo-cgp-emitter/src/order_detail.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order_detail.rs)
   has a function for each). Two reports at one span with one code and message, such as two `E0207`s
-  of which only one carries the macro's span label, then still have one order.
+  of which only one carries the macro's span label, then still have one order. The function that
+  reads these parts lists them by hand, so a test compares the fields of rustc's `DiagInner` with a
+  list, and fails when a nightly changes them.
 - **No span last:** a diagnostic without a span comes after those with one. Within a batch of the
   queue, rustc's threads produce such diagnostics in any order, so they are ordered by their code,
   message, and the rest of their content. The flush keeps the order they reached its buffer in, so
@@ -47,23 +50,3 @@ every run. The flush then sorts its whole buffer, the diagnostics transformed as
 included, so the blocks, the elision across them, and the merged repeats follow it too. The cost is
 that the tool's output can list the same untouched errors in another order than plain `cargo check`
 does.
-
-## Tests
-
-- [`cargo-cgp-emitter/tests/emitter/canonical_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/canonical_order.rs)
-  and
-  [`cargo-cgp-order/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order/tests):
-  the canonical order's key, read within a span's file, the macro calls and the detail that break a
-  tie, in every arrival order, the comparison, exhaustively over small spans, the diagnostics
-  without a span ordered by content in a batch and kept in their order at the flush, and the check
-  entries moved ahead of the rest. One test compares the fields of rustc's `DiagInner` with a list,
-  so a field that a new nightly adds fails it until the key reads the field or the list names it.
-
-## Source
-
-- [`cargo-cgp-order`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-order):
-  the key, and the check entries moved ahead.
-- [`cargo-cgp-emitter/src/order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/order.rs)
-  and `order_detail.rs` beside it: the key read off a diagnostic, and what breaks its last tie.
-- [`cargo-cgp-emitter-context/src/check_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/check_entry.rs):
-  which diagnostics sit at a check entry.

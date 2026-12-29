@@ -21,7 +21,9 @@ The two levels follow the two kinds of logic in the tool:
   compiler can be tested at this level too, on a small program that the test compiles itself
   ([Tests on the compiler](#tests-on-the-compiler)).
 - **The UI suite** guards what happens when a real `cargo` drives a real compiler through the
-  driver. Only a run of the whole tool shows that.
+  driver. Only a run of the whole tool shows that. Cargo asks for JSON, so no fixture shows what the
+  driver prints in the human-readable format. The driver's own tests run its binary in both formats,
+  in `run.rs`.
 
 ## Unit tests
 
@@ -35,6 +37,18 @@ binary.
 **A test pins short output with `assert_eq!`, and rendered output of several lines with an inline
 `insta` snapshot,** which shows a dependency tree as it prints. The tests of `cargo-cgp-graph` are
 an example.
+
+**A match of a phrasing is tested with the similar message that it must refuse.** Where a domain of
+classes keeps its matches in `signals.rs`, its tests have a file of that name for them.
+
+**The tests of `cargo-cgp-wording-wiring` cover what needs the wording of every cause and class.**
+Among them, `codes.rs` finds a `CGP-E` code that two crates declare, and `classes.rs` holds that
+every class of mistake has a plan and a provider of `help`s.
+
+**The example in the README is the only test of three crates.** `cargo-cgp-item-names` holds
+constants alone. The `FirstTake` of `cargo-cgp-claim` runs in the tests of `cargo-cgp-stage` and
+`cargo-cgp-leaf-case`, over lists of their own. The reader of `cargo-cgp-stage-testing` is plain on
+reading.
 
 **CI tests the crates that link no compiler on the oldest supported Rust and on stable too.** The
 text, model, and domain crates, `cargo-cgp-expand`, and the three crates of the front-end promise to
@@ -81,9 +95,9 @@ a field when `TestDiag` does not hold the answer.
 - **`with_resolved_tcx`** compiles up to the end of name resolution, for code that reads a program
   with a type error, such as a failing call.
 - **`with_expanded_tcx`** compiles as far, for code that asks about a name that does not resolve.
-- **`place_of`** finds the place of a text in a program, for code that reads a caret, and
-  **`last_place_of`** that of a text that stands several times. **`definition_of`** finds a
-  definition by its path.
+- **`place_of`** finds the place of a text that stands once in a program, for code that reads a
+  caret, and **`last_place_of`** that of a text that stands several times. **`definition_of`** finds
+  a definition by its path.
 
 **A source of any of these compilations can use `cgp`,** which the crate has cargo build. It passes
 the `.rmeta` of each library on to the compiler, because the `.rlib` beside it holds only a stub of
@@ -97,6 +111,11 @@ tool reports, and the call panics when a name does not resolve. Neither runs the
 so the report itself needs a UI fixture. The check of `with_expanded_tcx` runs beside the errors of
 name resolution, which the compiler prints, and only a source that does not expand makes that call
 panic.
+
+**A test that asks a provider wires a small context for it,** in `support.rs` or in the test itself.
+The context holds the compiler handle and the providers that the test needs. The tests of
+`cargo-cgp-rustc-context` ask the tool's whole context instead. A test of a cause there classifies
+an unmet obligation, which the helper in `causes.rs` builds from the names of its trait and types.
 
 **A test context wires the compiler's types by one path.** It joins `DefaultNamespace` and has the
 entry `@cargo_cgp.facts.types: RustcFactTypes<'tcx>`, as [the compiler's
@@ -119,82 +138,3 @@ test has set the thread-safe mode, as the test of the emitter's registry does. F
 a test that needs the other mode cannot share a process with either call. The check itself runs on
 one thread, so the runs under threads of the UI suite are what covers the emitter under the parallel
 front end.
-
-## Tests
-
-Each crate has one target of unit tests, and the UI suite has a target of its own:
-
-- [`crates/cargo-cgp-front-end/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/tests/front_end):
-  the front-end's helpers, and its four subcommands on a mock context, which runs no program
-  ([Executable structure](../executable-structure.md#tests),
-  [Provisioning](../distribution/provisioning.md#tests),
-  [The expand command](../expand-command.md#tests)).
-- [`crates/cargo-cgp/tests/binary/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/tests/binary):
-  the front-end's binary on a pipe whose reader has closed it.
-- [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
-  the driver's arguments, its help, the request of expand mode, and the compiler's default solver.
-  `run.rs` runs the driver's binary on a crate in each output format, since cargo asks for JSON and
-  no UI fixture shows the human-readable one ([The driver](../driver/program.md#tests)).
-- [`crates/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter):
-  each [emitter crate](../architecture.md#the-emitter-crates), in its `tests/` directory. Most need
-  the compiler's types but no compilation, such as the containment of a panic and the flush. Where a
-  test needs a context, `support.rs` or the test itself wires a small one, which answers in the
-  compiler's place ([The emitter](../emitter/README.md)).
-- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
-  what each [reader crate](../architecture.md#the-reader-crates) answers, in its `tests/` directory,
-  over programs that the compiler built. Where a test asks a provider, `support.rs` wires a context
-  that holds the compiler handle, with the providers that the crate's tests need. A test there can
-  run a domain's decision over the compiler too, as `routes.rs` of `cargo-cgp-rustc-wiring` does.
-  The context of an anchor's test gives the walk by hand, so a test sees from which requirement the
-  walk would start. The programs of these tests need not type-check, since `with_resolved_tcx`
-  builds them. The tests of `cargo-cgp-rustc-context` ask the whole context about a program. A
-  module on causes there, such as `data_causes.rs`, classifies an unmet obligation, which the helper
-  in `causes.rs` builds from the names of its trait and types.
-- [`cargo-cgp-rustc-testing/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing/tests):
-  `with_tcx`: that a check sees its own source with `cgp`'s macros expanded, also in a process in
-  the thread-safe mode, that it does not run on a source with an error, and that such a source and a
-  failed check each fail the test. `with_expanded_tcx`: that a check runs beside a name that does
-  not resolve, and that a source with a syntax error fails the test. `with_resolved_tcx`: that a
-  check runs beside a type error, and that an unknown name fails the test. `place_of` and
-  `last_place_of`: that a place holds its text, and that a text that stands twice fails the test of
-  the first. `definition_of`: that the whole path tells a definition from another of its name, and
-  that an unknown path fails the test.
-- [`cargo-cgp-wording-wiring/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests):
-  what needs the wording of every cause, over hand-built values: the plan of a resolved failure, and
-  each operation over every kind of cause. `codes.rs` holds that no two crates declare one `CGP-E`
-  code, and `classes.rs` that every class of mistake has a plan and a provider of `help`s.
-- [`crates/text/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text),
-  [`crates/model/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model), and
-  [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the
-  subject of each [text crate](../architecture.md#the-text-crates), of each [model
-  crate](../architecture.md#the-model-crates), and of each [domain
-  crate](../architecture.md#the-domain-crates), in the crate's `tests/` directory. Where a domain of
-  classes has a `signals.rs`, it holds the similar message that each match of the compiler's or a
-  derive's phrasing must refuse. Each domain of classes also runs its decisions and stages over
-  contexts that answer their facts from lists. `cargo-cgp-wiring`, `cargo-cgp-providers`,
-  `cargo-cgp-bounds`, `cargo-cgp-fields`, `cargo-cgp-data`, `cargo-cgp-dispatch`, and
-  `cargo-cgp-errors` each run their decisions over such a context.
-  `cargo-cgp-providers` runs one of them over every combination of its facts too, and
-  `cargo-cgp-walk` runs the walk over small programs that such a context holds. The example in
-  such a crate's README runs as a documentation test. It is the only test of four of them:
-  `cargo-cgp-item-names`, which holds constants alone, `cargo-cgp-claim`, whose `FirstTake` the
-  tests of `cargo-cgp-stage` and `cargo-cgp-leaf-case` run over lists of their own,
-  `cargo-cgp-facts`, whose questions the tests of the reader crates ask the compiler, and
-  `cargo-cgp-stage-testing`, whose reader is plain on reading.
-- [`crates/cargo-cgp-expand/tests/expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand/tests/expand):
-  the resugaring and the selection of items ([The expand command](../expand-command.md#tests)).
-- [`crates/cargo-cgp-handshake/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-handshake/tests):
-  the version record, from the driver's writer to the front-end's parser
-  ([Distribution](../distribution/provisioning.md#tests)).
-- [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):
-  the harness's own library ([The UI harness](harness.md#tests)).
-- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures, which
-  the harness runs.
-
-## Source
-
-- [`cargo-cgp-rustc-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-testing):
-  `with_source`, `with_tcx`, `with_subject`, `with_resolved_tcx`, `with_expanded_tcx`, `place_of`,
-  `last_place_of`, and `definition_of`.
-- [`cargo-cgp-stage-testing`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage-testing):
-  `TestDiag` and `ReadTestDiag`.

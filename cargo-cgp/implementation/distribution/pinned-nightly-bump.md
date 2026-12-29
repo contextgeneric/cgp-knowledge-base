@@ -72,18 +72,3 @@ check. They hold as long as rustc prints the name, and some of them the bound ar
 `rust-overlay` knows only the nightlies its locked revision carries, so a newer date fails to find
 its manifest. Run `nix flake update rust-overlay` after the edit, commit `flake.lock` in the same
 change, and confirm with `nix build` and `nix flake check`.
-
-## Tests
-
-- [`front_end/preflight.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/preflight.rs):
-  the constant matches the file.
-- The [UI snapshot suite](../testing/fixtures.md): fails on any diagnostic a new compiler words differently.
-
-## Source
-
-- [`rust-toolchain.toml`](https://github.com/contextgeneric/cargo-cgp/blob/main/rust-toolchain.toml):
-  the pin.
-- [`crates/cargo-cgp-front-end/build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/build.rs)
-  and
-  [`crates/cargo-cgp-driver/build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/build.rs):
-  read it.

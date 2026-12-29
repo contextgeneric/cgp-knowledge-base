@@ -1,9 +1,10 @@
 # De-duplicating and coalescing
 
-One mistake surfaces at many sites because CGP wiring is lazy, so the emitter removes repeats in
-two steps: de-duplication as each diagnostic is transformed, and coalescing at the flush. The first
-step removes re-reports of one failure, and the second states a cause once for the different
-failures that share it, and names the place of each.
+One mistake surfaces at many sites because CGP wiring is lazy, so the emitter removes repeats in two
+steps: de-duplication as each diagnostic is transformed, and coalescing at the flush. The first step
+removes re-reports of one failure, and the second states a cause once for the different failures
+that share it, and names the place of each. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 Four rules of the emitter can remove an error, so look here first when one is lost. A
 [stage](../reshapes/README.md#the-stages) can drop one too, when it restates a mistake that has a
@@ -126,41 +127,3 @@ second table
 (`tests/ui/checks/check-trait-failure/checks/same_mistake_in_two_tables_on_one_line.rs`). Where a
 macro of the program writes both tables, and the wrong name with them, the two places are the same,
 so the block shows the first call of the macro alone.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`cargo-cgp-buffer/tests/buffer/pending.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-buffer/tests/buffer/pending.rs):
-  the flush's drop of a `?` cascade and of a declined report, in either arrival order.
-- [`cargo-cgp-emitter/tests/emitter/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/emitter_core.rs):
-  the class headline that a resolved report records, the drop of a repeated one, and which declined
-  reports are held.
-- [`cargo-cgp-flush/tests/flush/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/tests/flush/repeats.rs):
-  each condition of `merge_repeats`.
-- [`cargo-cgp-flush/tests/flush/flush_blocks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/tests/flush/flush_blocks.rs):
-  grouping, a merged block's shape, elision across blocks, and a note's place before the `help`s.
-- [`cargo-cgp-dedup/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup/tests):
-  the ledger's keys.
-- [`cargo-cgp-coded-header/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-coded-header/tests):
-  which headlines carry a class's code.
-- [`group.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-diagnosis-plan/tests/diagnosis_plan/group.rs):
-  the groups of failures that share a cause, also with different facts for a `help`, and the context
-  that keys an ordinary bound.
-- `tests/ui/checks/verbose-cascade/`: one cause at several sites.
-
-## Source
-
-- [`cargo-cgp-dedup`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-dedup):
-  the ledger.
-- [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush)
-  and
-  [`cargo-cgp-buffer/src/buffer.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-buffer/src/buffer.rs):
-  the grouping, the rendering, and the diagnostics held until then.
-- [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):
-  the groups of failures that share a cause (`group.rs`), the signature of a failure
-  (`signature.rs`), and the headline of a merged block (`headline.rs`).
-- [`cargo-cgp-flush/src/repeats.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/src/repeats.rs):
-  the merge of rustc's own repeats.

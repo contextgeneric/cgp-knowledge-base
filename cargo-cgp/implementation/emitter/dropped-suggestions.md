@@ -2,7 +2,8 @@
 
 The emitter drops or edits text that does not belong in its output: a `?` error that restates a
 failure, a suggestion that no edit of the source can apply, and the footer's code of an error that
-is not shown.
+is not shown. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Question-mark cascades
 
@@ -123,44 +124,3 @@ and the flush writes the result. It filters the footer's own codes rather than b
 since rustc lists only codes with an extended explanation. If it parses no code from any footer
 line, rustc reworded them, so the footer stays as written. A stale footer is a smaller fault than a
 deleted one.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-emitter/tests/emitter/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/generated_names.rs):
-  an `E0106` suggestion's generated lifetime written as `'_`, alone, beside another alternative, and
-  twice, and dropped outside an `E0106`.
-- [`cargo-cgp-rustc-diag/tests/rustc_diag/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-diag/tests/rustc_diag):
-  in `attribute_splices.rs`, the places of an attribute where an insertion is dropped, and in
-  `suggestions.rs`, the suggestion of a call dropped by its candidate.
-- [`cargo-cgp-rustc-method-calls/tests/rustc_method_calls/left_out_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-method-calls/tests/rustc_method_calls/left_out_context.rs):
-  which calls leave out the context, for the function of a provider trait and of other traits.
-- [`cargo-cgp-flush/tests/flush/footers.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-flush/tests/flush/footers.rs):
-  the footer rebuilt in a list of diagnostics, whose errors stay.
-- [`cargo-cgp-emitter/tests/emitter/emitter_core.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/emitter_core.rs):
-  the spans recorded for the `?` cascade, by a reshaped error and by a repeated one.
-- [`cargo-cgp-emitter/tests/emitter/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/tests/emitter/transform.rs):
-  the `?` cascade of an error that a stage reshaped, dropped by the whole transform.
-- [`cargo-cgp-macro-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names/tests):
-  which names count as generated, and the text with a generated lifetime elided.
-- [`cargo-cgp-explain-footer/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer/tests):
-  the footer lines read and written, which lines and codes the rebuilt footer keeps, and a reworded
-  footer, which gives no code.
-- `tests/ui/hidden/unsatisfied-dependency/`: the `?` cascade.
-- `tests/ui/uncataloged/macro-defects/` and `tests/ui/pass-through/`: the suggestions dropped and
-  kept.
-
-## Source
-
-- [`cargo-cgp-emitter/src/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/generated_names.rs),
-  [`cargo-cgp-rustc-diag/src/attribute_splice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-diag/src/attribute_splice.rs),
-  [`cargo-cgp-rustc-method-calls/src/left_out_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-method-calls/src/left_out_context.rs),
-  [`cargo-cgp-buffer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-buffer),
-  and [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
-  the edits and the drops.
-- [`cargo-cgp-macro-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names)
-  and
-  [`cargo-cgp-explain-footer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer):
-  the rustc-free rules on generated names and on the footer's text.

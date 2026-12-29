@@ -2,7 +2,8 @@
 
 A path strip shortens each path in a message to the item it names, unless the qualifier tells two
 items apart. It is the first step of [post-processing](post-processing.md#the-transforms), because
-the [resugaring](resugaring.md) after it matches bare type names.
+the [resugaring](resugaring.md) after it matches bare type names. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 The strip is also needed for its own effect. rustc shortens a path only when the name is unique in
 the build and no glob import brought it in. The CGP types that a crate imports through
@@ -100,22 +101,3 @@ The expand command strips differently, on purpose. It removes the `cgp::macro_pr
 that the macros emit, but **keeps** general module qualifiers. In printed source, a qualifier
 carries information that a reader may want
 ([The expand command](expand-command.md#the-rustc-free-resugaring)).
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`cargo-cgp-strip-paths/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/tests):
-  the paths that a strip collapses and those it leaves (`strip_modules.rs`), and the ambiguous names
-  (`ambiguous.rs`).
-- [`cargo-cgp-rustc-ambiguous-names/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-ambiguous-names/tests):
-  which names of a program need their module, with and without the items behind each `*`.
-
-## Source
-
-- [`cargo-cgp-strip-paths/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-strip-paths/src):
-  the two strips (`strip_modules.rs`), and `AmbiguousNames` (`ambiguous.rs`).
-- [`cargo-cgp-rustc-ambiguous-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-ambiguous-names):
-  what the driver reads from the compiler.

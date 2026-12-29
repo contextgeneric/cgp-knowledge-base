@@ -3,7 +3,9 @@
 The typed resolver memoizes its walk at every node, so each distinct obligation resolves once and
 its result is reused wherever it recurs, without changing a byte of the output. The soundness of
 that reuse is the point of this document: a node's result is not a pure function of the node, so two
-guards complete the key.
+guards complete the key. The cache only saves work, so a change of it that changes a snapshot is a
+bug. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Why cache the resolution at all
 
@@ -78,6 +80,10 @@ A cached node is therefore complete: every branch ended on a natural terminator,
 depended on the remaining depth budget. A cache hit can even return a fuller subtree than a fresh
 bounded walk from a deep position would.
 
+`tests/ui/wiring/wiring-cycle/cycle_cut_rechecked.rs` fails without this guard. Within one walk a
+cut loses no cause, so the fixture checks both components of a cycle, and the second walk must
+resolve afresh what the first left incomplete.
+
 ### Consultation
 
 **A cached subtree is reused only when no current ancestor is in its reachable set.** Completeness
@@ -91,7 +97,9 @@ Within one root context this check never declines. If a complete subtree of `N` 
 `A`, then `A` reaches `N` and `N` reaches `A`, so `N`'s own walk met the loop and was cut, and a cut
 subtree is never cached. A decline needs the loop's obligation walked under two root contexts:
 `Outer: Linked` is a leaf in `Inner`'s walk, while `Outer`'s own walk descends it
-(`tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`).
+(`tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`). That fixture fails without
+this guard. Its sibling `cross_context_cycle_reuse` merges into one block, so it does not show the
+splice.
 
 ## The cache key
 
@@ -158,40 +166,3 @@ checks and releases, computes with no borrow held, then borrows again to insert.
 - [Typed root-cause resolution](typed-resolution/overview.md) and
   [its walk](typed-resolution/walk.md): the descent being cached.
 - [Architecture](architecture.md#the-compilers-context): the `RustcCx` that carries the cache.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-The suite is the primary guard: the cache is pure memoization, so any snapshot change would be a
-bug. The first two fixtures below each fail when their guard is removed.
-
-- `tests/ui/wiring/wiring-cycle/cycle_cut_rechecked.rs`: the population guard. Within one walk a cut
-  loses no cause, so the fixture checks both components of a cycle, and the second walk must resolve
-  afresh what the first left incomplete.
-- `tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`: the reuse guard. Its sibling
-  `cross_context_cycle_reuse` merges into one block, so it does not show the splice.
-- `tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs`: a cycle cut in a walk that still
-  resolves, reporting the missing field down the other branch.
-- `tests/ui/checks/check-trait-failure/resolution/diamond_shared_trait.rs`: an interior hit is
-  output-preserving.
-- [`cargo-cgp-walk/tests/walk/guards.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-walk/tests/walk/guards.rs):
-  which nodes of a walk the cache holds, that neither a cut one nor a terminal leaf is among them,
-  and below which obligations a kept result is used, over a context without a compiler.
-- [`cargo-cgp-rustc-walk/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk/tests):
-  what the key and the fingerprint tell apart.
-
-## Source
-
-- [`cargo-cgp-rustc-context/src/cache.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/cache.rs):
-  the types of the store.
-- [`cargo-cgp-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-walk):
-  `sub_result.rs` has the owned values, `node_cache.rs` the store, and `node.rs` memoizes each node
-  and applies both guards.
-- [`cargo-cgp-rustc-walk`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-walk):
-  `node_key.rs` has the key and the fingerprint, and `entry.rs` the fold of the root's result into a
-  `Resolved`.
-- [`cargo-cgp-emitter-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter-context):
-  `memory.rs`, which holds the store, and `fact_cx.rs`, which builds the compiler's context over it.

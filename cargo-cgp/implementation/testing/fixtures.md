@@ -110,14 +110,3 @@ whose *content* changed without explaining it first:
   snapshots, and compare what remains. Re-bless in the same change that edits the header, or a
   regression hides among the mismatches.
 - **A fixture that no longer tests what it claims,** such as one whose `//@aux-build:` was removed.
-
-## Tests
-
-- [The harness's passes and checks](harness.md#three-passes-per-fixture), which every fixture goes
-  through.
-
-## Source
-
-- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures.
-- [`crates/cargo-cgp-ui-tests/src/directives.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-ui-tests/src/directives.rs):
-  the directives.

@@ -68,7 +68,9 @@ answers. It then lives in a rustc-free crate and asks for each answer as
 Every transformation runs inside the driver, in three steps, because only the driver can reach the
 live `TyCtxt`. A front-end that saw only cargo's serialized output could not name the traits behind
 a component marker or re-run a check obligation, so the front-end plays no part beyond launching
-cargo and letting its output stream through.
+cargo and letting its output stream through. [The path of an
+error](https://github.com/contextgeneric/cargo-cgp/blob/main/docs/error-path.md) follows one error
+through the files that take these steps.
 
 **Configure** adds `--verbose` to each workspace crate's check, which changes how the compiler
 produces diagnostics rather than rewriting what it built. It stops rustc compressing the deep
@@ -510,33 +512,3 @@ output out unchanged, so neither processes output in its front-end. Clippy regis
 keeps the compiler's default emitter, while `cargo-cgp` wraps that emitter in one that edits each
 diagnostic first. The
 [driver's comparison](driver/program.md#comparison-with-clippy) gives the detail.
-
-## Tests
-
-The UI snapshot suite covers this document's own concern: every fixture's `.cgp.stderr` holds the
-output the whole tool, front-end and driver printed. Each subsystem's document lists its own tests.
-
-- [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui): the fixtures,
-  compiled through the tool and compared with their snapshots
-  ([The UI harness](testing/harness.md)).
-
-## Source
-
-The crates are listed above, and these are the entry points into the flow:
-
-- [`crates/cargo-cgp-front-end/src/launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/command.rs):
-  the wrapped cargo command.
-- [`crates/cargo-cgp-driver/src/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/run.rs):
-  the driver's entry point, with its flags.
-- [`cargo-cgp-emitter/src/transform.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/transform.rs):
-  the transform of one diagnostic and the buffering.
-- [`cargo-cgp-emitter-context/src/wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter-context/src/wiring.rs):
-  the stage list.
-- [`cargo-cgp-emitter/src/deferred.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/deferred.rs):
-  the queue of the analysis's diagnostics and the code that transforms it.
-- [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
-  the flush.
-- [`cargo-cgp-rustc-context/src/anchor_list.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/anchor_list.rs):
-  the anchor list.
-- [`cargo-cgp-rustc-context/src/ctx.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/src/ctx.rs):
-  `RustcCx`.

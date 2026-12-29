@@ -4,9 +4,10 @@
 compiler in-process through `rustc_driver`. Only in-process can it install the callbacks and the
 emitter that read and rewrite diagnostics, which is why the driver exists. Aside from the injected
 flags, that emitter, and expand mode, it compiles exactly as `rustc` would. The front-end that
-invokes it and the environment contract between them are in
-[Executable structure](../executable-structure.md), and the flow its transformations sit within is
-in [Architecture](../architecture.md).
+invokes it and the environment contract between them are in [Executable
+structure](../executable-structure.md), and the flow its transformations sit within is in
+[Architecture](../architecture.md). The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## How cargo invokes the driver
 
@@ -148,31 +149,3 @@ The remaining differences are where the driver is simpler than Clippy, or does m
 - [Tracking issue for crates that are compiler dependencies (#27812), rust-lang/rust](https://github.com/rust-lang/rust/issues/27812),
   is the `rustc_private` feature's tracking issue, the background for why linking the compiler
   crates needs a nightly toolchain with the `rustc-dev` component.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`tests/driver/args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/args.rs):
-  wrapper-mode stripping, flag injection in each spelling, the info-query skips, `@file` expansion,
-  and a thread count kept in each spelling.
-- [`tests/driver/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/run.rs):
-  a non-Unicode argument exits with rustc's error rather than a panic, a closed stdout ends the
-  driver without a panic or an ICE file, and an error is printed in each output format.
-- [`tests/driver/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/help.rs):
-  the help flags and text.
-- [`tests/driver/solver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/solver.rs):
-  the pinned compiler's default trait solver.
-
-## Source
-
-- [`src/run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/run.rs):
-  the entrypoint, in the order this document gives.
-- [`src/args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/args.rs):
-  `expand_arg_files`, `rustc_args`, and `is_wrapper_mode`.
-- [`src/callbacks.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/callbacks.rs):
-  the three hooks.
-- [`src/lib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/src/lib.rs):
-  the feature gate and the `extern crate` lines.

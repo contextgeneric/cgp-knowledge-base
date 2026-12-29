@@ -21,6 +21,11 @@ build-time fact, and a user upgrades by updating the flake input.
   which holds the front-end's error backend, but no hash of their sources. So the flake gives one
   for each source under `outputHashes`, which covers every crate of that source. When a revision
   changes, `nix build` fails and prints the new hash.
+- **No test builds the flake,** because the package build runs no tests, and the UI suite needs a
+  sibling `cgp` checkout that a sandboxed build lacks. So run `nix build`, which builds and wraps
+  both binaries, and `nix flake check`, which evaluates the outputs, after a change of the flake or
+  the manifests. A nightly bump needs [one more
+  step](pinned-nightly-bump.md#updating-the-nix-packages-for-a-new-nightly).
 
 ## A library collision the front-end wrapper prevents
 
@@ -31,22 +36,3 @@ version, not by hash, so this is harmless until the two versions match. Then the
 rustup's copy and exits 127 before printing a sysroot. So the failure appears only in a project
 tracking the same Rust version as the pin. A rustup-managed install is immune, since its probe runs
 through `rustup run`.
-
-## Tests
-
-No test builds the flake, because the package build runs no tests and the UI suite needs a sibling
-`cgp` checkout a sandboxed build lacks. These commands are the checks to run after changing the
-flake or the manifests:
-
-- `nix build`: builds and wraps both binaries.
-- `nix flake check`: evaluates the outputs.
-
-A nightly bump needs
-[one more step](pinned-nightly-bump.md#updating-the-nix-packages-for-a-new-nightly).
-
-## Source
-
-- [`flake.nix`](https://github.com/contextgeneric/cargo-cgp/blob/main/flake.nix): the package and
-  its wrappers.
-- [`flake.lock`](https://github.com/contextgeneric/cargo-cgp/blob/main/flake.lock): the locked
-  revisions.

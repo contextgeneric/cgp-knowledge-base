@@ -2,7 +2,8 @@
 
 The driver injects one flag that changes how the compiler produces a diagnostic, `--verbose`. It
 leaves the choice of the trait solver to the pinned nightly, and the front end's thread count as the
-invocation set it.
+invocation set it. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Choosing the trait solver
 
@@ -55,10 +56,10 @@ others", because a CGP crate implements `IsProviderFor` hundreds of times
 `opts.verbose` is fixed once the session is built, so a diagnostic the tool leaves alone also prints
 un-elided: a `#[cgp_impl]` signature mismatch names `__Context__` where rustc prints `_`
 (`tests/ui/pass-through/provider_wrong_signature.rs`), and a crate's own
-`Symbol<1, Chars<'a', Nil>>` prints in full (`tests/ui/pass-through/lookalike_cgp_names.rs`).
-Without the flag, a diagnostic the resolver declines loses its field names. Re-eliding the text
-afterward cannot work, because the text does not record which arguments the two compared types
-shared.
+`Symbol<1, Chars<'a', Nil>>` prints in full (`tests/ui/pass-through/lookalike_cgp_names.rs`). Both
+fixtures declare [`//@rewrites-falsely:`](../testing/fixtures.md#directives). Without the flag, a
+diagnostic the resolver declines loses its field names. Re-eliding the text afterward cannot work,
+because the text does not record which arguments the two compared types shared.
 
 ## Running the front end on threads
 
@@ -82,18 +83,3 @@ with rustc's default ([parallel runs](../testing/harness.md#parallel-runs)).
 
 - [Next-gen trait solving, in the Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/solve/trait-solving.html),
   explains how the solver evaluates goals.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- `tests/ui/pass-through/`: diagnostics the tool leaves alone matching plain `cargo check`, and the
-  `--verbose` limitation, marked `//@rewrites-falsely:`. [The driver's tests](program.md#tests)
-  cover the injection itself, and the compiler's default solver.
-
-## Source
-
-- [`src/config/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/config):
-  the injected flag in `rustc_flags.rs`, beside the address of a crash report.

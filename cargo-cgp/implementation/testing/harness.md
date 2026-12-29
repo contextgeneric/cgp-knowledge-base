@@ -4,7 +4,8 @@ The UI suite runs on a custom test harness, the crate
 [`crates/cargo-cgp-ui-tests`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests).
 Its `ui` target sets `harness = false` and has its own `fn main`, as Clippy's
 `tests/compile-test.rs` does. The crate is a member of the workspace, so `cargo test` runs it. It
-starts `cargo` and `cargo-cgp` as programs, and links none of the tool's libraries.
+starts `cargo` and `cargo-cgp` as programs, and links none of the tool's libraries. The fixtures
+cited here are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 A run needs a sibling `cgp` checkout at `../cgp` and a sibling `cgp-crates` checkout at
 `../cgp-crates`. The second is needed even for a run of one fixture, because the harness writes out
@@ -213,20 +214,3 @@ compiles gives the tool no error to explain.
 - [`ui_test`](https://github.com/oli-obk/ui_test): the library that Clippy's harness is built on.
 - [`trybuild`](https://docs.rs/trybuild): the general harness for compile-fail snapshots of Rust
   crates.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [`crates/cargo-cgp-ui-tests/tests/harness/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests/tests/harness):
-  the harness's library, with a file for each of its modules. `passes.rs` covers the checks and the
-  reduced JSON, `capture.rs` a timeout that ends a command and its children, and `baseline.rs` and
-  `tool_env.rs` the `RUSTFLAGS` of each pass.
-
-## Source
-
-- [`crates/cargo-cgp-ui-tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-ui-tests):
-  `src/suite.rs` runs the suite, `src/passes/` holds the passes and checks, `src/harness/` the
-  commands and the workers' crates, and `src/normalize.rs` the normalization.

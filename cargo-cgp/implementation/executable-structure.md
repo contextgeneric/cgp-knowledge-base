@@ -33,12 +33,13 @@ cargo cgp check --workspace   →  cargo-cgp  cgp  check --workspace   (cargo in
 cargo-cgp check --workspace   →  cargo-cgp       check --workspace   (invoked directly)
 ```
 
-Only a *leading* `cgp` is dropped, so a later argument with that value survives. There are four
-subcommands: `check`, `expand`, and the provisioning commands `setup` and `update`
-([Distribution](distribution/provisioning.md)). Arguments after `check` go to `cargo check` as written.
-No subcommand or a help flag prints the help and succeeds, so a bare `cargo cgp` is an overview rather
-than an error. `setup` and `update` install things, so they refuse any argument other than `--help`
-rather than ignore it.
+Only a *leading* `cgp` is dropped, so a later argument with that value survives. An argument that is
+not valid Unicode is an error that names its position, where `std::env::args` would panic. There are
+four subcommands: `check`, `expand`, and the provisioning commands `setup` and `update`
+([Distribution](distribution/provisioning.md)). Arguments after `check` go to `cargo check` as
+written. No subcommand or a help flag prints the help and succeeds, so a bare `cargo cgp` is an
+overview rather than an error. `setup` and `update` install things, so they refuse any argument
+other than `--help` rather than ignore it.
 
 The wrapped command differs from a plain cargo run in these ways:
 
@@ -46,8 +47,9 @@ The wrapped command differs from a plain cargo run in these ways:
   running front-end, since `cargo install` and `setup` put the two together, else on `PATH`.
   Messages say which it was, so a stale driver found on `PATH` is not mistaken for the installed
   one.
-- **A replaced wrapper:** cargo runs one workspace wrapper, so the driver takes the place of a wrapper
-  the user had set, as in `cargo clippy`, and the front-end warns that it did not run.
+- **A replaced wrapper:** cargo runs one workspace wrapper, so the driver takes the place of a
+  wrapper the user had set, as in `cargo clippy`, and the front-end warns that it did not run. A
+  variable that is empty, or that names the driver already, gives no warning.
 - **The target directory:** the `cgp` subdirectory of the directory cargo would use, unless the
   caller forwards `--target-dir`, so a check does not wait on the lock other cargo runs hold
   ([why](distribution/rust-analyzer-integration.md)). The front-end asks `cargo metadata --no-deps`,
@@ -92,7 +94,8 @@ driver's is `cargo-cgp`'s too.
 
 Each function that asks something of the operating system, such as to start a program or to read a
 variable, runs on a context, and the context chooses who answers. So a test can run a whole
-subcommand on a context that answers from its own fields, without a toolchain or a network.
+subcommand on a context that answers from its own fields, without a toolchain or a network. The
+tests' mock also logs the programs that a subcommand runs and what it prints, in order.
 `cargo-cgp-front-end` holds a component for each kind of effect, beside the provider that `CargoCgp`
 wires, which asks the operating system itself:
 
@@ -119,7 +122,8 @@ run raises an error into that type, or wraps one with a message, through
 One that fails without asking for an effect, such as the reading of `--item`, takes no receiver, and
 a test calls it on a context's type alone. The toolchain query and the decisions of the preflight
 return a failure of their own instead. The preflight words and raises it, unless it already holds
-the context's error, which then keeps its own message.
+the context's error, which then keeps its own message. A test runs the front-end on a context whose
+errors are plain text.
 
 The binary words an error with `CanReportError`. Its provider, `ReportAnyhowChain`, prints the
 message and each cause of an `anyhow::Error`. It is the only part of `cargo-cgp-front-end` that
@@ -155,8 +159,9 @@ cross the boundary:
   as `--sysroot` unless the invocation carries one, because a `rustc_driver` binary outside a toolchain
   has no other way to find `std`.
 - **The library path:** the sysroot's `lib` directory goes first on the dynamic-library search path
-  (`LD_LIBRARY_PATH` or its platform equivalent), so the loader finds `librustc_driver` when cargo spawns
-  the driver. Nothing else would put it there.
+  (`LD_LIBRARY_PATH` or its platform equivalent), so the loader finds `librustc_driver` when cargo
+  spawns the driver. Nothing else would put it there. A directory whose path holds the separator of
+  that list cannot be an entry, so it is an error.
 
 `expand`'s requests are flags rather than environment variables, placed after cargo's `--`, so cargo
 scopes them to the one target ([The expand command](expand-command.md)).
@@ -200,95 +205,3 @@ The Cargo Book states the protocol the front-end drives and the driver decodes i
   artifact hash, so wrapped builds cache separately.
 
 [The driver's reading list](driver/program.md#further-reading) collects the compiler-side references.
-
-## Tests
-
-The front-end's helpers are tested directly, and each subcommand is tested on a mock context, which
-runs no program and needs no network. The UI snapshot suite exercises the end-to-end wrapping, since
-it runs every fixture through the real front-end ([The UI harness](testing/harness.md)). The files
-for the preflight, `setup`, and `update` belong to
-[Distribution](distribution/provisioning.md#tests), and those for `expand` to
-[The expand command](expand-command.md#tests). These are the files under
-[`crates/cargo-cgp-front-end/tests/front_end/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/tests/front_end):
-
-- [`args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/args.rs): the invocation forms, and a
-  non-Unicode argument reported by position.
-- [`command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/command.rs): the target directory, read
-  from `cargo metadata` under the forwarded configuration.
-- [`dispatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dispatch.rs): the answers that the
-  front-end gives itself, and the arguments that it refuses.
-- [`driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/driver_path.rs): the order of the
-  driver's locations.
-- [`dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/dylib.rs): the sysroot library first, and a
-  directory holding the list separator reported instead of panicking.
-- [`environment.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/environment.rs): a
-  variable read as text, and the default for one that is unset or not valid Unicode.
-- [`error_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/error_type.rs): the
-  front-end run on a context whose errors are plain text.
-- [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/exit.rs): an exit code passed through, and a
-  signal turned into 128 plus its number.
-- [`forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/forwarded_flag.rs): reading a flag
-  from the forwarded arguments, in either form and only before a separator.
-- [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/help.rs): what the help texts list.
-- [`invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/invocation.rs): the order of a wrapped
-  command's arguments, with one separator.
-- [`mock.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/mock.rs): the mock, which logs the programs
-  that a subcommand runs and what it prints, in order.
-- [`process.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/process.rs): the
-  provider that starts a real program, with its output captured and passed through.
-- [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/report.rs): the message forms.
-- [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/stdout.rs): a closed
-  pipe accepted as the end of the output.
-- [`sysroot.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/sysroot.rs): a failed sysroot probe's
-  stderr quoted in its error, and the query through `rustup run` under a forced toolchain.
-- [`workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/workspace_wrapper.rs): the
-  warning for a replaced wrapper, and silence when it is unset, empty, or already the driver.
-- [`wrapped_launch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/tests/front_end/wrapped_launch.rs): the cargo that
-  `check` starts, managed and unmanaged, and what the front-end does when a question before it has
-  no answer.
-
-One test runs the binary itself, in the crate that holds it:
-
-- [`crates/cargo-cgp/tests/binary/stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp/tests/binary/stdout.rs):
-  each of the front-end's answers ending successfully on a closed pipe.
-
-## Source
-
-These are the front-end's modules, which sit under
-[`crates/cargo-cgp-front-end/src/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src); the driver's are in
-[its Source section](driver/program.md#source).
-
-- [`crates/cargo-cgp/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp): the binary, and the context
-  in `src/context.rs`.
-- [`run.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/run.rs), [`args.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/args.rs),
-  [`help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/help.rs):
-  the entry point, the normalization, the dispatch, and the help texts.
-- [`launch/command.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/command.rs): the request for
-  the wrapped cargo command that both reading subcommands run.
-- [`launch/invocation.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/invocation.rs),
-  [`launch/forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/forwarded_flag.rs): its arguments,
-  and the one scan that reads a flag from the forwarded ones.
-- [`launch/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/driver_path.rs),
-  [`launch/workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/workspace_wrapper.rs): locating
-  the driver, and the warning for a replaced wrapper.
-- [`launch/build_dirs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/build_dirs.rs):
-  the isolated directories.
-- [`launch/sysroot.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/sysroot.rs),
-  [`launch/dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/dylib.rs): the sysroot and the search path.
-- [`launch/preflight/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/launch/preflight): the read-only pre-check
-  ([Distribution](distribution/provisioning.md)).
-- [`check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/check.rs), [`expand/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/expand):
-  the two reading subcommands.
-- [`toolchain.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/toolchain.rs),
-  [`setup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/setup.rs),
-  [`update/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/update): toolchain resolution and provisioning.
-- [`effect/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/effect):
-  the components for the effects, each with its provider.
-- [`exit.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/exit.rs), [`report.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/report.rs),
-  [`stdout.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/stdout.rs):
-  the exit code, the message forms, and the writes to stdout.
-- [`crates/cargo-cgp-handshake/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-handshake):
-  the names and the version record that the front-end shares with the driver.
-- [`config.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/config.rs),
-  [`build.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/build.rs): the front-end's other names, and the baked-in
-  `PINNED_TOOLCHAIN` read from `rust-toolchain.toml`.
