@@ -285,8 +285,9 @@ Match the type's body, or the import, to the parameters the macro generates:
   takes, the `PhantomData` fields, the outlives bound, and `where Self: Sized`.
 - [Open imports](../../reference/attributes/use_type_open.md): the pin and its arguments, and the
   known limitations, a macro body among them.
-- [`cgp_module` implementation document](../../implementation/entrypoints/cgp_module.md#failure-modes):
-  the failure modes the macro leaves to the compiler.
+- [`#[cgp_module]`:
+  implementation](../../implementation/entrypoints/cgp_module.md#the-parameters-of-a-type): how
+  the macro finds the parameters of a type, and what it leaves to the compiler.
 - [Out-of-scope generated name](out-of-scope-generated-name.md#a-cgp_modules-attribute-trait-or-an-open-imports-alias):
   the sibling lowering class for a module's attribute trait or an open import's alias that is not in
   scope (`E0405`, `E0425`, `E0422`).

@@ -65,8 +65,8 @@ it stale.
   source field is chosen by wiring.
 - [cgp_impl.md](cgp/reference/macros/cgp_impl.md) — write a provider in consumer-trait shape, the
   idiomatic form; includes the `#[cgp_impl(Self)]` direct-impl form.
-- [cgp_module.md](cgp/reference/macros/cgp_module.md) — turn an inline module into one blanket trait,
-  with hidden module types over the abstract types and their aliases over the context.
+- [cgp_module.md](cgp/reference/macros/cgp_module.md) — turn an inline module into one blanket
+  trait, whose types become items over the abstract types with aliases over the context.
 - [cgp_namespace.md](cgp/reference/macros/cgp_namespace.md) — define a reusable, inheritable wiring
   table; also documents the `#[prefix(...)]` registration attribute, and which of
   `delegate_components!`'s shared body forms mean something here.
@@ -479,7 +479,8 @@ it stale.
 - [cgp_impl.md](cgp/implementation/entrypoints/cgp_impl.md) — turning a block in the form of the
   consumer trait into a provider impl: the header, the rewrite of `self` and `Self`, and the spans.
 - [cgp_module.md](cgp/implementation/entrypoints/cgp_module.md) — one blanket trait from an inline
-  module, with the module types' inference, emission, and rewrite by position.
+  module: the names of its types by place, their parameters, the shared `where` clause, and the
+  inner module.
 - [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — the entries of a namespace
   as `cgp_namespace!`, `#[prefix]`, and `#[default_impl]` write them, the marker struct, and the
   spans.
@@ -549,8 +550,6 @@ it stale.
 - [cgp_fn.md](cgp/implementation/asts/cgp_fn.md) — the stack behind `#[cgp_fn]`.
 - [cgp_getter.md](cgp/implementation/asts/cgp_getter.md) — the shared stack behind `#[cgp_getter]` and
   `#[cgp_auto_getter]`.
-- [cgp_module.md](cgp/implementation/asts/cgp_module.md) — the stack behind `#[cgp_module]`, with its
-  checks, parameter inference, and rewrites.
 - [cgp_producer.md](cgp/implementation/asts/cgp_producer.md) — the stack behind `#[cgp_producer]`,
   evaluating into the shared handler-function IR.
 - [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`

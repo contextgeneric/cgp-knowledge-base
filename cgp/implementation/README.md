@@ -43,8 +43,8 @@ Functions and getters:
 
 - [`#[cgp_fn]`](entrypoints/cgp_fn.md): a trait with a single blanket implementation, with
   `#[implicit]` argument lowering.
-- [`#[cgp_module]`](entrypoints/cgp_module.md): one trait with a single blanket implementation from
-  an inline module, with hidden module types and their aliases.
+- [`#[cgp_module]`](entrypoints/cgp_module.md): one trait with a single blanket implementation
+  from an inline module, with the names and the parameters of its types.
 - [Builder functions](entrypoints/builder_functions.md): the step that `#[builder]` adds to a
   function, and the composite of `#[cgp_builder]`, with its chains and the wrapper of
   `#[finalize]`.
@@ -104,7 +104,7 @@ Handlers and other extra macros:
 
 One document per evaluation stack, grouped by the macro that owns it:
 
-- [cgp_fn](asts/cgp_fn.md), [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
+- [cgp_fn](asts/cgp_fn.md), [cgp_getter](asts/cgp_getter.md),
   [blanket_trait](asts/blanket_trait.md).
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
 - [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the

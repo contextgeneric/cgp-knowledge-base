@@ -1,151 +1,165 @@
 # `#[cgp_module]`: implementation
 
-`#[cgp_module]` turns an inline module into one blanket trait, with a private trait for the private
-functions, by inferring each module type's parameters, emitting its inner item and its alias,
-rewriting the module types in each function by position, and lowering each function as `#[cgp_fn]`
-lowers its single function. This document covers how that works internally; for the accepted syntax
-and the complete expansion a user sees, read the reference document
-[reference/macros/cgp_module.md](../../reference/macros/cgp_module.md).
+`#[cgp_module]` turns an inline module into a trait with a blanket impl, and adds a private trait
+when the module has private functions. It lowers each function as [`#[cgp_fn]`](cgp_fn.md) lowers
+its one function. Its own work is on the types of the module: which parameters each one takes, and
+which name it has at each place. The references of
+[`#[cgp_module]`](../../reference/macros/cgp_module.md),
+[`#[bounds]`](../../reference/attributes/bounds.md), and
+[`#[generics]`](../../reference/attributes/generics.md) have the syntax, the refused forms, and
+the expansion.
 
-## Entry point
+The code is in `cgp-macro-core/src/types/cgp_module/`. `ItemCgpModule::preprocess` checks the
+module, writes its types, and lowers its functions. `PreprocessedItemCgpModule::to_items` then
+writes the traits, the impls, and the re-export.
+[Builder functions](builder_functions.md#a-step-in-a-module) has the steps that `#[builder]` adds.
 
-The macro is driven by the thin `cgp_module` function in
-[cgp-macro-lib/src/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_module.rs),
-which parses the item into a `syn::ItemMod` and the attribute into an optional trait-name `Ident`,
-then runs the two-stage pipeline:
+**A trait and its impl come from two values of `BlanketTraitBuilder`,** where `#[cgp_fn]` needs
+one. The two take a type of the module under different names, and an impl takes `#[generics]`
+without its defaults, which Rust refuses there.
 
-```rust
-let item_cgp_module = ItemCgpModule { ident, item_mod };
-let items = item_cgp_module.preprocess()?.to_items()?;
-```
+**The implicit arguments are read twice.** The checks read them before the types are rewritten, so
+that a message prints the type as the author wrote it. The lowering reads them again after the
+rewrite.
 
-All real logic lives in `cgp-macro-core`, in the [`cgp_module` AST stack](../asts/cgp_module.md).
+## The names of a type
 
-## Pipeline
+A type with parameters can be named in three ways. For the `Amount` of a module `transfers`, they
+are:
 
-The macro moves through two stages:
+- **the inner item,** `transfers_types::Amount<Currency, Quantity>`
+- **the alias over the context,** `Amount<Self>`
+- **the projection,** `Self::Amount`, which only a `pub` type has
 
-- **preprocess** sorts the module's items with `ModuleItems::sort`, parses `ModuleAttributes`
-  (`#[generics]` beside the `FunctionAttributes` `#[cgp_fn]` parses), adds `#[handle_error]`'s
-  `Error` import, resolves the trait name, and runs the checks. It then infers the module types'
-  parameters, emits each type's item and alias, builds the `pub` types' associated types
-  with their `#[bounds]` predicates, and lowers each function: its module types rewritten by
-  `RewriteModuleTypes::in_functions`, its implicit arguments extracted, its `#[handle_log]` and then
-  `#[handle_error]` calls rewritten, and their bounds joined across functions, each once.
-- **to_items** builds the public trait and its impl, and the private trait and its impl when the
-  module has private functions, each from a `BlanketTraitBuilder`, the builder `#[cgp_fn]` shares.
-  The traits take the companion attributes with module types in their trait form, as
-  `Self::Amount`, and the impls take them as aliases over `Self` through
-  `in_impl_bounds`; each impl's predicates then pass `in_lowered_impl_bounds`, so an
-  implicit argument's `HasField` or getter predicate names `Amount<Self>`. The private module and
-  its glob re-export follow.
+The place decides between them, because the other names fail there:
 
-## Generated items
+| Place | Name | Why no other name |
+| --- | --- | --- |
+| the body of another type | the inner item | the alias needs the context as a parameter of that type, and a derive would then ask the context for its trait |
+| an expression or a pattern | the inner item | the alias alone leaves its context open (`E0284`). A tuple struct has a constructor only under this name (`E0423` for the alias, `E0599` for the projection), and a private type has no projection |
+| a signature | the projection | a consumer that imports the type plainly holds the projection, and an alias in the signature does not match it (`E0308`) |
+| a private type in a signature | the alias | the trait has no such associated type (`E0220`) |
+| a bound on the traits | the projection | as for a signature. The bare name lacks its argument (`E0107`) |
+| a predicate of an impl | the alias | the projection makes the impl depend on itself (`E0275`) |
+| the signature of a builder step | `<Self as Transfers>::Amount` | the step's trait lacks the associated type (`E0220`) |
 
-The macro emits two items: the module, private and under its own name, and `use module::*` with the
-module's visibility. The module holds, in order, the user's `use` declarations, the inner module
-when a type moves into it, the other types and the aliases, the public trait and its impl, and the
-private trait `__{Trait}Private` and its impl. The public trait's generated doc reads "The trait for
-the `money` module.", and a type or a function without a doc gets one, so a crate that denies
-`missing_docs` accepts the expansion.
+`RewriteModuleTypes` is one visitor for all of them, with a constructor for each place:
 
-The **inner module**, as `transfers_types`, holds each struct and enum with parameters, so that the
-type and its alias `Amount<Context>` can have one name. These reasons decide its form:
+| Constructor | Used on | Reads | Writes |
+| --- | --- | --- | --- |
+| `in_type_body` | the inner items, the types without parameters, and the aliases | `Amount` | the inner item |
+| `in_functions` | the functions, and the bounds on the traits | `Amount` | the projection, or the alias for a private type; the inner item in an expression or a pattern |
+| `in_impl_bounds` | the bounds that the author writes for the impls | `Amount` | the alias |
+| `in_lowered_impl_bounds` | the `where` clause of each finished impl | `Self::Amount` | the alias |
+| `in_step_signatures` | the signature of a builder step | `Self::Amount` | the qualified projection |
 
-- **Its name holds the module's own,** because the re-export carries it into the parent. With one
-  fixed name, two public modules in a parent would export it twice. rustc warns of that
-  (`ambiguous_glob_reexports`), and an impl by hand could not name either of them.
-- **It is `pub` and `#[doc(hidden)]`:** an impl by hand and a value built outside name the type in
+A type in a function's body is written as in a signature. There, the compiler knows that the
+projection and the alias are one type.
+
+The last two constructors run after `in_functions`. The bound of an implicit argument comes from
+the argument's rewritten type, so it has the projection and has to be turned back.
+
+- **A type without parameters** keeps its name everywhere, apart from the projection of a `pub`
+  one.
+- **An alias of the module has no inner item.** In the body of another type, its own body takes
+  its place, with the reference's arguments in place of its parameters. An alias that names itself
+  is written out once and then left as it is, so that the macro ends and rustc reports the cycle
+  (`E0391`).
+- **An item inside a function is not visited,** since it cannot name the `Self` of that function.
+
+### The attributes
+
+`trait_attributes` and `impl_attributes` in `item.rs` rewrite the types in the attributes of the
+module, and only in these:
+
+| Attribute | On the traits | On the impls |
+| --- | --- | --- |
+| `#[extend]`, `#[extend_where]` | the projection | the alias |
+| `#[uses]` | – | the alias |
+
+In every other attribute, a bare name stays as written and fails, which is
+[an issue in the reference](../../reference/macros/cgp_module.md#known-issues). A fix belongs in
+these two functions, and for `#[bounds]` in `assoc_type`.
+
+## The parameters of a type
+
+**A type takes what it can reach.** `collect_type_mentions` reads the names in each type: the
+abstract types, `Self`, the parameters of `#[generics]`, and the other types of the module.
+`infer_module_type_params` then adds to each type the parameters of the types that it names, until
+nothing changes. A recursive type therefore ends with a finite list. The unit test
+[`inference_matches_reachability.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_matches_reachability.rs)
+compares the result with a model on every graph of three module types and two abstract types.
+
+**The reading and the rewrite have to see the same names,** which are paths of one segment without
+a macro around them. A name that only the rewrite saw would write a parameter that the type does
+not declare.
+
+**In a module with `#[generics]`, every type takes all of its parameters,** also those that it
+does not mention. `capture_module_generics` adds the types and consts, and `ModuleTypeNames::new`
+the lifetimes. An
+[open import](../../reference/attributes/use_type_open.md#the-arguments-of-the-alias) gives the
+alias the arguments of the trait's path, and cannot see which of them a type uses. The rule also
+covers a const in an expression, as the `N` of `[u8; N]`, which the reading passes over.
+
+**The macro leaves an unused parameter to rustc.** The error of an unused context (`E0091`) stands
+on the author's type, because the generated parameter takes the span of the type's name. That of
+an unused parameter of `#[generics]` (`E0392`) stands on its declaration in the attribute. The
+class [module type parameter mismatch](../../errors/lowering/module-type-parameters.md) has both.
+
+The reference has
+[the order of the parameters](../../reference/macros/cgp_module.md#the-order-of-the-parameters).
+
+## The shared `where` clause
+
+**The functions share one `where` clause, so that they can call each other in any direction.**
+With a trait for each function, each impl would require the traits of the functions that it calls.
+Two functions that call each other would then wait for one another, as two `#[cgp_fn]`s do. Those
+compile, and fail at the call, with an `E0275` when it goes through the trait's path.
+
+These parts of the macro follow from the shared clause:
+
+- **`reject_conflicting_implicit_fields`** refuses one field that two functions read as two types.
+  The clause would have two equality bounds on it (`E0284`). The key of the check has the type
+  that has the field, the field's name, and a named getter. An argument of type `&str` or `&[T]`
+  pins no type, since its bound asks only for a conversion.
+- **`reject_implicit_method_generics`** refuses an implicit argument whose type names a type or
+  const parameter of its function, which the clause does not see. It does not look into
+  expressions, so the `N` of `[u8; N]` is left to the compiler (`E0425`).
+- **A bound of `#[handle_error]` or `#[handle_log]`** is kept once, compared by its tokens.
+- **The impl of the private trait does not require the public trait,** although its functions may
+  call the public ones. With the bound `Self: Transfers`, the compiler takes `Self::Amount` from
+  the bound, which does not say what the type is, and reading a field fails with an `E0609`.
+  Without it, the compiler finds the blanket impl and sees the type.
+- **`#[bounds]` on a type with parameters of its own adds no predicate,** since the clause would
+  name a parameter that only the type declares (`E0425`). The bound then stands on the associated
+  type alone.
+
+## The inner module
+
+The inner module holds each struct and enum with parameters, so that the item and its alias can
+have one name. These reasons decide its form:
+
+- **Its name begins with the module's own,** because the re-export carries it into the parent.
+  With one fixed name, two public modules of a parent would export it twice. rustc warns of that
+  (`ambiguous_glob_reexports`), and an impl by hand in the parent could not name either by it
+  (`E0659`).
+- **It is `pub` and `#[doc(hidden)]`.** An impl by hand and a value built outside name the item in
   it, while rustdoc shows the alias alone.
-- **`use super::*` gives it the author's names,** private imports included. The
-  [limits in the reference](../../reference/macros/cgp_module.md#known-limitations) follow from it.
-- **The re-export names the module without `self::`.** That prefix would settle the clash with a CGP
-  module called like the inner one. It would also break every CGP module inside a function, which
-  `self::` does not reach.
+- **`use super::*` gives it the author's names,** private imports included. It also makes the path
+  `transfers_types::Amount` resolve inside the inner module, so the rewrite does not have to know
+  in which of the two modules it writes.
+  [Limits in the reference](../../reference/macros/cgp_module.md#known-limitations) follow from
+  it.
+- **The re-export names the module without `self::`.** That prefix would settle the clash with a
+  CGP module called like the inner one. It would also break every CGP module inside a function
+  (`E0432`), since `self::` starts at the module around the function.
 
-The traits and the impls take the companion attributes in two forms, `Self::Amount` and
-`Amount<Self>`, because each place reads a module type differently. A trait's `where` clause that
-named the bare alias would lack its argument (`E0107`), and an impl predicate that named
-`Self::Amount` would make the impl depend on itself (`E0275`).
+A path to an inner item takes the span of the name that the author wrote, so that an error stands
+there.
 
-## Behavior and corner cases
+## What no test covers
 
-- **The shared `where` clause:** the implicit-argument bounds, the error bounds, and the log bounds
-  of every function join one list each, so both impls require what any function needs, and the
-  functions call each other in any direction. An `async fn` that recurses needs a `Box::pin`, as in
-  plain Rust (`E0733`). The private impl leaves out `Self: Trait`, which would make the module
-  types opaque in the private functions (`E0609`).
-- **Implicit arguments of one field:** two functions that read one field as different types would
-  give the shared clause two equality bounds (`E0284`), so `reject_conflicting_implicit_fields`
-  rejects them. Its key holds the type that has the field, the field name, and a named getter's
-  tokens. Predicates on different getters or on fields of two types therefore do not conflict, and
-  a `&str` or a `&[T]` argument asks only for a conversion and pins nothing.
-- **A function's own parameters:** `reject_implicit_method_generics` runs on the extracted
-  arguments. It rejects a type or const parameter of the function in an argument's type or getter,
-  and a parameter or a lifetime in a source's type, since the shared clause sees none of them.
-- **A module type as a source:** the bound names the type as `Self::Amount` after the function's
-  rewrite, and `RewriteModuleTypes::in_lowered_impl_bounds` turns it into `Amount<Self>`, as for a
-  field's type.
-- **`#[generics]`:** the traits take the parameters with their bounds and defaults, and the impls
-  without the defaults, since an impl rejects a default. `ModuleParam` keeps each parameter's kind:
-  every module type takes the module's lifetimes, before its own, and the type and const parameters
-  after its abstract types, a const declared with its type. The inner items and the forms over
-  `Self` put the module's lifetimes before a reference's own, and the name checks hold lifetimes
-  apart from the names of types.
-- **Private aliases inlined:** a private module alias inlined into an inner item takes a reference's
-  lifetimes for its own lifetimes and the other arguments for its type and const parameters, in
-  order, with a const's default where the reference gives none; a const argument given to a type
-  parameter reaches rustc as written.
-- **The capture rule:** a module type captures when it reaches an abstract type, a module generic,
-  or `Self`, and every type of a module with `#[generics]` captures; `capture_module_generics`
-  widens each capturing type's inferred list to every module generic, and every capturing type's
-  alias declares `Context`, a type over abstract types imported `in` another context included.
-- **`Self` in a module type:** `collect_type_mentions` records a bare `Self` as a mention of the
-  context, and `RewriteModuleTypes::in_type_body` writes it as `__Context__` in the inner item and
-  `Context` in the alias; the context parameters take the type's own span, so rustc's `E0091` points
-  at the user's type.
-- **`#[async_trait]`:** copied onto both traits and both impls; the copies sit inside the module,
-  so the body imports it.
-- **`#[use_provider]`:** a module type in its bound stays as written.
-- **Generic module types:** a `pub` type with its own type parameters becomes a generic associated
-  type, and its `#[bounds]` declare the associated type's bounds without an impl predicate.
-
-## Builder steps
-
-A `pub` function with [`#[builder]`](../../reference/attributes/builder.md) also gives a step over
-the module's trait, as [Builder functions](builder_functions.md#a-step-in-a-module) describes.
-
-## Failure modes
-
-The macro adds no field for a parameter a capturing type leaves unused and leaves the error to
-rustc, as the design decided: a module generic or lifetime left unused fails with `E0392` on the
-inner item, pointing at the `#[generics]` parameter, and the context left unused fails with `E0091`
-on the alias, pointing at the type's name. The reference names the `PhantomData` fix. The macro
-adds no outlives bound either: a type that borrows an abstract type for a module lifetime fails
-with `E0309` on the impl until the module states the bound, as the reference describes. A private
-module type that names `Self` needs `where Self: Sized` on the functions whose signatures name it
-(`E0277`). An [open import](../asts/attributes/use_type.md#openmoduletypes) that omits a defaulted
-trait argument of a generic associated type fails with `E0107` on the pin. A module function that
-names a module type inside another macro's call fails with `E0284`, since the rewrite of a body
-does not read the call's tokens.
-
-The unused parameters, the missing outlives bound, the missing `Self: Sized`, the omitted default,
-and the name in a macro's call form a class of the catalog. So do an open import of a type without
-abstract types or of a lifetime its alias lacks, and a use of a module type that does not open it or
-name its context. It is the catalog's
-[module type parameter mismatch](../../errors/lowering/module-type-parameters.md) class, whose
-`cargo-cgp` fixtures sit under `lowering/module-type-parameters/`. A module's attribute trait
-missing from its body and an open import's alias missing from the consumer's scope are
-[out-of-scope generated names](../../errors/lowering/out-of-scope-generated-name.md), and a module
-function called on a context that misses its dependency is an
-[unsatisfied dependency](../../errors/hidden/unsatisfied-dependency.md).
-
-## Known issues
-
-The reference's [Known issues](../../reference/macros/cgp_module.md#known-issues) list the
-user-visible cases. Two are implementation limits:
-
-- **The rewrite sees only bare names,** so `self::Amount` and a module type inside a macro
-  invocation stay as written.
-- **`#[cfg]` on an item that adds a predicate** leaves the predicate on the shared clause, since
-  attributes on `where` predicates are unstable; the combination is unsupported.
+- **A module inside a function.** It works, and the form of the re-export depends on it.
+- **A module with `#[extend]`, `#[extend_where]`, `#[impl_generics]`, or `#[use_provider]` that
+  compiles.** A unit test has the rewrite of a predicate for the impls. The column on the traits
+  in the table of the attributes has none, and was tried by hand.
