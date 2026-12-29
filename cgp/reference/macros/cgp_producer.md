@@ -55,7 +55,8 @@ qualified `core::result::Result<T, E>` included, so its error
 [is returned as a success](cgp_computer.md#known-limitations).
 
 The provider is `pub` whatever the function is, so [each type in the output has to be
-`pub`](cgp_computer.md#syntax) too.
+`pub`](cgp_computer.md#syntax) too. As there, a function whose name gives that of a type needs a
+provider name (`E0428`), and an `unsafe` function fails with an `E0133`.
 
 The function must have the shape a producer can take, and the macro rejects each departure with an
 error pointing at the offending part of the signature:
@@ -179,3 +180,11 @@ fn main() {
 
 `App` wires an error type for `try_compute` and `handle`, which return `Ok`, since the function
 returns no `Result`.
+
+## Known issues
+
+- **The names of the generated parameters can clash.** Severity: low. Confidence: confirmed. The
+  impl calls them `_context` and `_code`. A function with one of these names fails with an
+  `E0618`, also with a provider name in the attribute, a static with an `E0530`, and a constant
+  with an `E0308`. Rename the item. [`#[cgp_computer]`](cgp_computer.md#known-issues) has the same
+  issue, with the fix.

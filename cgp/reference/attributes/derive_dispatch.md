@@ -45,11 +45,12 @@ delegate_components! {
 }
 ```
 
-The match is resolved at compile time by a hidden **walk**: one trait per method, implemented for
-the enum's variant list, which tries the variants one at a time. A missing provider for a variant
-therefore fails at the context's [`check_components!`](../macros/check_components.md), with an error
-that names the payload. For a context `Partial` that leaves `Bar` unwired, the error is an
-unsatisfied `UseContext: Encoder<Partial, Bar>`.
+The match is a hidden **walk**: one trait per method, implemented for the enum's variant list,
+which tries the variants one at a time. The compiler chooses the provider of each variant. A
+missing provider for a variant therefore fails at the context's
+[`check_components!`](../macros/check_components.md), with an error that names the payload. For a
+context `Partial` that leaves `Bar` unwired, the error is an unsatisfied
+`UseContext: Encoder<Partial, Bar>`.
 
 ## Syntax
 

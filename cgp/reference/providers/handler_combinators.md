@@ -78,8 +78,8 @@ delegate_components! {
 
 The private `ComposeProviders` trait does the fold. A one-element list folds to its only provider,
 and `Cons<A, Cons<B, Rest>>` folds to `ComposeHandlers<A, fold(Cons<B, Rest>)>`. An empty list has
-no fold, so `PipeHandlers<Product![]>` provides nothing, and
-[`ReturnInput`](#returning-the-input-unchanged) takes its place.
+no fold, so `PipeHandlers<Product![]>` provides nothing. Write
+[`ReturnInput`](#returning-the-input-unchanged) for a pipeline without a stage.
 
 So `PipeHandlers<Product![A, B, C]>` is `ComposeHandlers<A, ComposeHandlers<B, C>>`: the input
 passes through `A`, then `B`, then `C`. Because the delegation is generic over the component key,
@@ -269,10 +269,10 @@ where
 ```
 
 `Context` and `Code` pass through unchanged. The listing renames the generics for reading; the
-generated impl uses `__Context__`, `__Components__`, and `__Delegate__`, looks the table up by
-`(Input)`, the bare type rather than a one-element tuple. A context wires it with a nested
-table: the outer entry routes a handler component to `UseInputDelegate<SomeTable>`, and the inner
-table maps each input type to its provider.
+generated impl uses `__Context__`, `__Components__`, and `__Delegate__`, and looks the table up by
+`(Input)`, the bare type rather than a one-element tuple. A context wires it with a nested table:
+the outer entry routes a handler component to `UseInputDelegate<SomeTable>`, and the inner table
+maps each input type to its provider.
 
 ## Examples
 

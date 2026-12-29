@@ -35,7 +35,7 @@ A context can wire the provider to each member that this table names, by whether
 | Function | `Computer`, `TryComputer` | `AsyncComputer`, `Handler` | `ComputerRef`, `TryComputerRef` | `AsyncComputerRef`, `HandlerRef` |
 | --- | --- | --- | --- | --- |
 | one parameter by reference, as `&T`, `&str`, or `&[T]` | yes | yes | yes | yes |
-| one parameter of a type parameter, as `value: T`, with an output that does not name `T` | yes | yes | yes | yes |
+| one parameter of a type parameter, as `value: T`, whose bounds a borrow meets, with an output that does not name `T` | yes | yes | yes | yes |
 | any other parameters, as `u64`, none, or several | yes | yes | no | no |
 | `async` | no | as above | no | as above |
 
@@ -45,6 +45,11 @@ A borrowed member gives the function a borrow of its input, for any lifetime. So
 `fn add(a: &u64, b: &u64) -> u64`, whose input is a tuple of borrows and not a borrow of a tuple.
 A function [whose output borrows from its input](../components/computer.md#known-limitations)
 answers the owned members alone.
+
+**The borrow has to meet the bounds of a type parameter,** since it takes the place of `T`. So
+`fn show<T: Display>(value: T) -> String` answers `compute_ref` for `u64`, as `&u64` is `Display`
+too. One over `T: Into<u64>`, `T: Default`, or `T: 'static` answers only the owned members there.
+Take the parameter by reference, as `value: &T`, and the bounds hold for `u64` itself.
 
 **The fallible members need an error type on the context.** Without an entry for
 `ErrorTypeProviderComponent`, imported from `cgp::core::error`, `TryComputer` and `Handler` fail
@@ -315,7 +320,8 @@ Because `add` returns a plain `u64`, `try_compute` and `handle` always succeed. 
   impl calls them `arg_0`, `arg_1`, `_context`, and `_code`. A function with one of these names is
   hidden by the parameter (`E0618`), also with a provider name in the attribute. A constant called
   `arg_0` gives an `E0005`, and a static called `_context` an `E0530`. Rename the item. A fix
-  would write reserved names, as `__arg_0__`.
+  would write reserved names, as `__arg_0__`. [`#[cgp_producer]`](cgp_producer.md#known-issues)
+  has the issue too.
 
 ## Known limitations
 

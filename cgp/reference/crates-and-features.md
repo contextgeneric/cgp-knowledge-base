@@ -32,7 +32,7 @@ the module that defines it:
 | `cgp::extra::dispatch` | the matchers and the other dispatch combinators |
 | `cgp::extra::monad` | the monads, in the modules `monadic`, `providers`, and `traits` |
 | `cgp::extra::run`, `cgp::extra::runtime` | the runners, and the traits on a runtime |
-| `cgp::extra::error` | the general error providers, such as `RaiseFrom` and `DebugError` |
+| `cgp::extra::error` | the general error providers, such as `RaiseFrom`, and `DebugError` with [the `alloc` feature](#the-alloc-feature) |
 | `cgp::extra::field::impls` | the optional fields of a builder |
 
 **A derive in the prelude does not bring its trait.** `#[derive(HasField)]` works with the prelude

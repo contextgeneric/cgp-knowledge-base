@@ -41,9 +41,10 @@ The other library crates, such as `cgp-field`, use no macro that writes a CGP na
 no facade.
 
 **A new name goes into the `macro_prelude` of the lowest facade whose users write it.** It has to
-stand in each facade above that one too. `cgp-core` and `cgp-extra` list their names one by one,
-while the other three take over what lies below them. A name in the wrong layer fails in a crate
-that the change did not touch.
+stand in each facade above that one too. `cgp-core` and `cgp-extra` list their names one by one.
+`cgp-base` takes its names from the `macro_prelude` of `cgp-base-types` and of `cgp-component`,
+and the other two take over what lies below them. A name in the wrong layer fails in a crate that
+the change did not touch.
 
 A project that gives the dependency another name meets the same fixed path, as
 [a known limitation](../reference/crates-and-features.md#known-limitations).
@@ -160,8 +161,9 @@ comment on this.
 `__Context__`, `__arg_0__`, and the lifetime `'__a__`. CGP reserves these names, and nothing
 checks that an author keeps away from them. A type parameter `__Context__` fails with an `E0403`.
 A local variable `__context__` in the body of a provider takes the place of `self` without an
-error. The parameters `arg_0`, `_context`, and `_code` of `#[cgp_computer]` do not follow the rule
-yet, which is [a known issue](../reference/macros/cgp_computer.md#known-issues).
+error. The parameters `arg_0`, `_context`, and `_code` of `#[cgp_computer]`, and the last two of
+`#[cgp_producer]`, do not follow the rule yet, which is [a known
+issue](../reference/macros/cgp_computer.md#known-issues).
 
 **A `self` becomes `__context__` under every macro that rewrites it,** whatever the author calls
 the context's type. A name that followed the type, as `_ctx` for `_Ctx`, could meet a variable of
