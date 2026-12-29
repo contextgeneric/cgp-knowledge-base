@@ -17,7 +17,9 @@ A project section is verified against the project's source, as `cgp/` is against
   metadata in the section's `issues.md`.
 - Match a reproduced project's code to the branch [../sibling-projects.md](../sibling-projects.md)
   records.
-- Record a project's older idiom as a change in its `issues.md`, not by modernizing an example alone.
+- Record a project's older idiom as a change in its `issues.md`. The project's [worked
+  example](../examples/writing-guide.md#where-the-program-lives) describes the code as the project
+  has it.
 
 ## Verify behavior with a probe
 

@@ -1,51 +1,26 @@
-# CGP Examples
+# CGP examples
 
-This directory holds self-contained worked examples of CGP in use. Each document develops one
-realistic use case end to end (the contexts, the components and providers, and the wiring that
-connects them) so that the example reads as a coherent program rather than a list of isolated
-snippets. The examples are the preferred source of code snippets for the rest of the knowledge base:
-when a [reference document](../cgp/reference/README.md) needs a worked illustration, it should draw
-on the patterns shown here so that the same vocabulary and the same running example appear
-everywhere a reader looks.
-
-## How examples differ from reference documents
-
-An example demonstrates a *use case and the design patterns that solve it*, whereas a reference
-document explains a *single construct completely*. The two are complementary. A reference document
-for `#[cgp_fn]` states its syntax, its exact expansion, and its corner cases; an example shows
-`#[cgp_fn]` working alongside `delegate_components!` and higher-order providers to actually compute
-something. Because the constructs are documented in full in the reference, an example does not
-re-explain them. It carries only enough prose to make the code legible, leaves a short note on which
-CGP concept each step demonstrates, and links to the reference document that owns that concept. A
-reader who wants the mechanics follows the link; a reader who wants the shape of a solution stays in
-the example.
-
-The audience for these examples is an agent writing expanded documentation: a tutorial, a guide, a
-how-to. An example is the raw material such an agent draws on: a verified, idiomatic progression it
-can quote, adapt, and elaborate, confident that the code reflects current CGP. The examples
-therefore optimize for being *quotable and correct* rather than exhaustive.
+Each worked example develops one realistic use case with CGP, from its simplest form to the wired
+program. Use this page to choose one: an example shows constructs at work together, and the
+[reference](../cgp/reference/README.md) explains each construct. The rules for writing an example
+are in [writing-guide.md](writing-guide.md).
 
 ## Which shape each example wires
 
-Every entry below records **what kind of context it wires**, because that fact decides how safely
-its code can be quoted alongside another example's and it is invisible in the code itself. A **value
-context** is one whose wired type *is* the data the operation acts on
-(`Rectangle: CanCalculateArea`), while an **environmental context** is a type standing for an
-application, carrying choices and often no data at all. The companion label says what the components
-**target**: `Self`, or a type parameter that `Self` only decides for. Both pairs are defined in the
-[modularity hierarchy](../cgp/concepts/modularity-hierarchy.md).
+Every entry below says what kind of context it wires, since the code does not show it. The wired
+type of a **value context** is the data that the operation acts on, as in
+`Rectangle: CanCalculateArea`. An **environmental context** stands for an application, and carries
+its choices. The second label says what the components target: `Self`, or a type parameter. The
+[modularity hierarchy](../cgp/concepts/modularity-hierarchy.md) defines both pairs.
 
-The distribution is the useful part. **Nine of the ten examples wire an environmental context**,
-which is what almost all real CGP code does, and the tenth is
-[area calculation](area-calculation.md), the one the website's area-calculation tutorial series is
-built from. So the teaching material introduces the least representative shape first, and any
-document that draws on both it and one of the others is crossing between shapes without a signature
-change to mark it. Say so when that happens, per [writing-guide.md](writing-guide.md).
+Almost all examples wire an environmental context, as most CGP code does.
+[Area calculation](area-calculation.md) wires a value context, and the website's tutorial series on
+areas is built from it. Say so when a document draws on both kinds, because no signature marks the
+change.
 
 ## The catalog
 
-The authoring rules for examples, including how to add a new one, live in
-[writing-guide.md](writing-guide.md), on top of the base-wide rules in [../AGENTS.md](../AGENTS.md).
+Each entry names the use case, the steps from the first form to the last, and the shape:
 
 - [Area calculation](area-calculation.md): computing the area of several shapes, progressing from
   field-driven functions to a wireable area component with composable higher-order providers.

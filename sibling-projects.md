@@ -31,10 +31,10 @@ The two example repositories are documented differently. `cgp-examples` has a se
 posts cite its crates and agents work on them directly. `cgp-example-profile-picture` has no
 directory of its own, and its scenario is documented only as a worked example under
 [examples/](examples/README.md). Recording the relationship here keeps each example's provenance
-findable. A worked example may build on and link to any project in this table, per
-[examples/writing-guide.md](examples/writing-guide.md#building-on-a-sibling-cgp-project). Both
-repositories track the same `cgp` version as the library, but a crate in them may still use an older
-idiom, so read the project section's note on idioms before copying from one.
+findable. The program of a worked example lives in one of the projects in this table, per
+[examples/writing-guide.md](examples/writing-guide.md#where-the-program-lives). Both repositories
+track the same `cgp` version as the library, but a crate in them may still use an older idiom, so
+read the project section's note on idioms before copying from one.
 
 Two entries need a note on their names. The website's project name is `cgp-website`, but its
 repository is named `contextgeneric.dev`, and a local checkout may carry either name

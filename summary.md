@@ -602,11 +602,10 @@ it stale.
 
 ## `examples/`
 
-- [README.md](examples/README.md) — the example catalog with the context shape each one wires, and how
-  an example differs from a reference document.
-- [writing-guide.md](examples/writing-guide.md) — the rules for a worked example: building on a sibling
-  CGP project, re-deriving rather than citing an outside source, standing alone, the document shape, and
-  naming the context shape it wires.
+- [README.md](examples/README.md) — the example catalog with the context shape each one wires.
+- [writing-guide.md](examples/writing-guide.md) — the rules for a worked example: a program in a
+  sibling project and its summary here, the `cgp` that each follows, a new program, and the document
+  shape.
 - [application-builder.md](examples/application-builder.md) — assembling an application context from
   independent per-subsystem builder providers via the extensible builder pattern, then from builder
   functions on its own partial records.

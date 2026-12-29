@@ -221,6 +221,8 @@ Each fact has one owner, and other documents link to it instead of restating it:
   stated outside the project's section goes stale.
 - Keep CGP patterns in [cgp/](cgp/README.md) and [examples/](examples/README.md); a project links to
   them instead of restating them.
+- Keep the program of an example in the sibling project that builds it; its document in
+  [examples/](examples/README.md) summarizes it.
 
 ## Registering documents and sections
 
