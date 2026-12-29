@@ -113,8 +113,14 @@ These points need care:
   (`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`). A name or an edit inside a
   macro's body gets the plain `help` instead
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs`).
-- **An import path never goes through a `macro_prelude` module.** That module is public for the code
-  that CGP's macros write, and a path through it can be the shortest one.
+- **An import path never goes through a `macro_prelude` module.** That module is public for the
+  code that CGP's macros write, and a path through it can be the shortest one.
+- **A component of the program has the path of its declaration, or none.** The module that needs
+  the import has to see each part of that path, and the body of a function is on none. The tool
+  does not search the crate for a re-export. Where it has no path, `rustc`'s error stays, which
+  names a public re-export or says that the key is inaccessible
+  (`tests/ui/wiring/unresolved-wiring-name/component_in_private_module.rs`). `[CGP-E070]` keeps its
+  headline there, and has no `help` unless the key is in scope.
 - **A provider header is read by its trait, never by the name.** The macro spans the derived key on
   the trait's last segment. The pass therefore finds the local impl whose trait path ends at the
   caret, and takes the component from that provider trait's delegation blanket. A trait that is not
@@ -182,13 +188,14 @@ These points need care:
   `attribute_naming` makes that search over the text alone. The search can be misled, as below, and
   an edit would then change the attribute of another item. A key is named bare when it is in scope
   at the header, by name, inside a `use` list, or through a glob, and by its path otherwise
-  (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`). A key that an import or a
-  re-export renames is not in scope, since its own name does not resolve
-  (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`). Where the search finds
-  no provider attribute, as for one inside `cfg_attr`, the `help` writes a plain `#[cgp_provider]`
+  (`tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs`). Without a path, the `help`
+  is left out. A key that an import or a re-export renames is not in scope, since its own name does
+  not resolve (`tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`). Where the
+  search finds no provider attribute, as for one inside `cfg_attr`, the `help` writes a plain
+  `#[cgp_provider]`
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`). An
-  attribute counts only when nothing but attributes and comments stands between it and the impl. The
-  search therefore passes over the attribute of an earlier impl and one spelled in a comment
+  attribute counts only when nothing but attributes and comments stands between it and the impl.
+  The search therefore passes over the attribute of an earlier impl and one spelled in a comment
   (`tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`,
   `tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`). A raw string
   with a quote or a backslash in such an attribute can mislead it, since it reads strings as

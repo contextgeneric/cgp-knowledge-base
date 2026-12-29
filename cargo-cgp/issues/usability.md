@@ -290,9 +290,14 @@ simplest repair is often to leave the error to rustc:
   `CanCalculateArea<Shape>` has no argument for `Shape`, so the help names the consumer trait bare,
   `#[uses(CanCalculateArea)]`, which does not compile either
   (`tests/ui/lowering/wrong-component-half/uses_provider_trait_generic_bare.rs`).
+- **A `[CGP-E041]` with a path that fails, for a component of a dependency:** the tool takes the
+  shortest public path without asking whether a program can write it. The path can end in `_`,
+  after a `pub use … as _`. It can lack the `r#` of a module, or start with the library's own name
+  where the manifest renames the library. For a header through a module, the `help` names the trait
+  in the module of the key's shortest path, which can lack the trait. No fixture shows this.
 - **A type error of the program's own beside a misused `#[cgp_impl]`:** an `E0308` that names
-  `__Context__`, as for `let width: u8 = self;`, is dropped with a `[CGP-E032]` or a `[CGP-E034]` in
-  that impl, since nothing tells it from one that the mistake causes. It shows once the trait is
+  `__Context__`, as for `let width: u8 = self;`, is dropped with a `[CGP-E032]` or a `[CGP-E034]`
+  in that impl, since nothing tells it from one that the mistake causes. It shows once the trait is
   corrected. No fixture shows this.
 - **A `?` lost around a failed call:** in `count(app.greet())?`, where `count` returns `usize`, the
   `?` is wrong by itself. When `app.greet()` fails for a CGP reason, the tool takes the error on the

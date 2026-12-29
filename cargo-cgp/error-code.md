@@ -552,8 +552,9 @@ block takes no new code.
   struct can have the derived name, which the macro then takes for the key.
 - **Fix:** name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]`, or
   `#[cgp_provider(AreaComponent)]`. A key with parameters takes the arguments of the header, as in
-  `#[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]`. Without a `help`, the crate that
-  exports the key is no dependency of the program, so add it first.
+  `#[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]`. Without a `help`, the header can
+  name the key by no path that the tool knows. Import the key through a public re-export, or add
+  the crate that exports it as a dependency.
 - **More:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md), and
   [the wiring names](implementation/reshapes/wiring-names.md) for how the tool decides.
 

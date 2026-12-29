@@ -255,30 +255,31 @@ a header is a landmark too, though its message names nothing.
 - **`[CGP-E041]`** for a component not in scope:
   ``the component `ErrorTypeProviderComponent` is not in scope``, and `help: import the component`
   with `use cgp::core::error::ErrorTypeProviderComponent;` as the line it inserts, the shortest
-  public path from a dependency (or a `crate::` path for a local component), with rustc's
-  suggestions dropped. The fix also spans the name the error points at, so an editor offers it
-  there, and it is machine-applicable when one path imports the component. At a provider header, the
-  same code names the trait's component with the same fix; for a header through a module that
-  re-exports the trait alone it reads
+  public path from a dependency (or the `crate::` path of its declaration, for a component of the
+  program), with rustc's suggestions dropped. The fix also spans the name the error points at, so
+  an editor offers it there, and it is machine-applicable when one path imports the component. At a
+  provider header, the same code names the trait's component with the same fix; for a header
+  through a module that re-exports the trait alone it reads
   ``the component `GreeterComponent` is not in module `crate::facade` ``, with a `note` that the
   macro names the component through that module and a `help` naming the trait through the module
-  that defines its component, or re-exporting the component. A dependency can also export a trait of
-  a component without its key. The code then reads
+  that defines its component, or re-exporting the component. A dependency can also export a trait
+  of a component without its key. The code then reads
   ``the component `SealerComponent` is private in `library` ``, for a header, a key, and a segment
   of an `@`-path, with a `help` that asks that crate to export the key. A header reads so also when
   a type of the program has the name that it derives.
 - **`[CGP-E070]`** for a provider header that derives another component's name:
   ``the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
   and ``help: name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]` ``. A
-  key with parameters takes the header's arguments in that form (`AreaCalculatorComponent<Square>`),
-  a key not in scope is written by its path, and a renamed import beside an import of the key gets a
+  key with parameters takes the header's arguments in that form
+  (`AreaCalculatorComponent<Square>`), a key not in scope is written by its path, or the `help` is
+  left out where the header can see none, and a renamed import beside an import of the key gets a
   `note` on the unused-import warning. A program can give the derived name to a struct of its own.
   Nothing is then unresolved, and `rustc` says that the provider lacks an `IsProviderFor` impl for
   the real key, with an `E0107` beside it when the struct takes a parameter. Both become one
   `[CGP-E070]`, which writes the key by its path when the struct has the key's own name. When the
-  struct or the key takes a lifetime, the report is on the `E0726`, and the later errors on the same
-  header are dropped. A check of the provider that fails for the header alone gets no report of its
-  own, while a call keeps `rustc`'s `E0599`.
+  struct or the key takes a lifetime, the report is on the `E0726`, and the later errors on the
+  same header are dropped. A check of the provider that fails for the header alone gets no report
+  of its own, while a call keeps `rustc`'s `E0599`.
 - **`[CGP-E042]`** for a key guessed from a trait's name:
   ``the wiring key `HasScalarTypeComponent` names no component``, and
   ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
@@ -344,6 +345,10 @@ These cases still keep `rustc`'s output:
   or a key guessed from a consumer trait's name that two traits share, make the import or the
   component a guess, and the tool does not guess
   ([`ambiguous_component_names`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs)).
+- **A component whose declaration is out of reach:** a private module, or the body of a function,
+  can hold a component of the program. No import of its declaration works then, so the tool leaves
+  the error to `rustc`, which knows the public re-exports
+  ([`component_in_private_module`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_in_private_module.rs)).
 - **A key that is no component under any rule:** a key is recognized by the `Component` suffix on a
   consumer trait's name, or by its closeness to a component's name, unless a type of the key's own
   name is declared somewhere
