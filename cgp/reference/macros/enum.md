@@ -15,8 +15,9 @@ is the same type, written as the enum body it describes.
 
 The macro is useful wherever an extensible variant's shape is named rather than derived: a bound
 such as `T: FromFields<Fields = Enum! { … }>`, an impl over a shape, or a wiring entry. It is also
-the form [`cargo-cgp`](../cargo-cgp.md) prints a variant list in, so a shape the tool shows can be
-copied back into code. Like [`Struct!`](struct.md), it builds a type, never a value.
+the form [`cargo-cgp`](../../../cargo-cgp/reference/usage.md) prints a variant list in, so a shape
+the tool shows can be copied back into code. Like [`Struct!`](struct.md), it builds a type, never a
+value.
 
 Reach for it only where code names a shape. An enum the author owns gets its shape from
 `#[derive(HasFields)]` or `#[derive(CgpData)]`, and restating it as an `Enum!` beside it is a second
@@ -145,7 +146,7 @@ These constructs are the ones `Enum!` relates to:
 - [`#[derive(CgpVariant)]`](../derives/derive_cgp_variant.md) and
   [`#[derive(FromVariant)]`](../derives/derive_from_variant.md): the variant derives that build on
   this representation.
-- [`cargo-cgp`](../cargo-cgp.md): prints variant lists in this form.
+- [`cargo-cgp`](../../../cargo-cgp/reference/usage.md): prints variant lists in this form.
 
 ## Known issues
 

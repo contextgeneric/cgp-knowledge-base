@@ -54,9 +54,9 @@ pub trait HasFieldMut<Tag>: HasField<Tag> {
 
 Neither trait carries a `#[diagnostic::on_unimplemented]` note; a missing field is reported as an
 unsatisfied `HasField<Symbol<…>>` bound, whose tag spells the field name, and
-[cargo-cgp](../cargo-cgp.md) turns it into a "missing field" message. Only the `HasField` derive is
-in the prelude; `HasField`, `HasFieldMut`, `FieldGetter`, `MutFieldGetter`, and `FieldMapper` are
-imported from `cgp::core::field::traits`.
+[cargo-cgp](../../../cargo-cgp/reference/usage.md) turns it into a "missing field" message. Only the
+`HasField` derive is in the prelude; `HasField`, `HasFieldMut`, `FieldGetter`, `MutFieldGetter`, and
+`FieldMapper` are imported from `cgp::core::field::traits`.
 
 Field access has a provider-side mirror, so it can be wired like a component rather than only
 implemented on the context. `FieldGetter<Context, Tag>` corresponds to `HasField`, taking the

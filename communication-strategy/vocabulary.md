@@ -57,8 +57,8 @@ stale on every page that copies it. A page that must name the version, such as t
 installation page, states it once in its own words.
 
 The [error-reading guidance](readers.md#reading-the-error-messages) explains how to teach that
-workflow. Command syntax and availability belong in the
-[tool reference](../cgp/reference/cargo-cgp.md).
+workflow. Command syntax and availability belong in the [tool's own
+reference](../cargo-cgp/reference/README.md).
 
 Call the published assistant guidance **CGP's agent skill**. It teaches an assistant to read and
 write CGP, and [claims.md](claims.md#the-agent-skill) owns where to

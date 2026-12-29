@@ -39,9 +39,6 @@ it stale.
 
 - [cgp/reference/README.md](cgp/reference/README.md) — the construct index: a grouped summary of
   every documented construct, the directory layout, and where a new document goes.
-- [cgp/reference/cargo-cgp.md](cgp/reference/cargo-cgp.md) — CGP's error toolchain from a user's
-  side: what `cargo cgp check` rewrites, how to read its `[CGP-Exxx]` output, and the `expand`
-  command.
 
 #### `cgp/reference/macros/`
 

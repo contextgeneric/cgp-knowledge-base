@@ -28,7 +28,7 @@ reports performance as employers' second most common reason for investing in Rus
 correct software. This supports discussing runtime cost, without establishing how any particular CGP
 message will perform.
 
-Answer the diagnostic concern with [`cargo-cgp`](../cgp/reference/cargo-cgp.md) and the output it
+Answer the diagnostic concern with [`cargo-cgp`](../cargo-cgp/reference/usage.md) and the output it
 prints, in the pieces about errors. Other pieces do not open on that cost.
 
 Show why the added abstraction is useful before introducing it. The concern about complexity

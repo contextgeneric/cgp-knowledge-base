@@ -194,7 +194,7 @@ for is in the [front page's record](../pages/front-page.md#the-example).
 Every tutorial that wires a context teaches that wiring is lazy, and shows a failure before the
 reader causes one. A reader who mis-wires unwarned meets a wall of generated types at a call site,
 with no idea that [`check_components!`](../../cgp/reference/macros/check_components.md) or
-[`cargo-cgp`](../../cgp/reference/cargo-cgp.md) exists. The obligation has three parts:
+[`cargo-cgp`](../../cargo-cgp/reference/usage.md) exists. The obligation has three parts:
 
 - **Say that wiring is lazy**, and that a check turns a latent gap into an error at the wiring site.
 - **Show one deliberate failure**: remove a field a provider needs, show the raw error's shape

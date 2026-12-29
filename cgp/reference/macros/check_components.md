@@ -289,10 +289,10 @@ check_components! {
 The `delegate_components!` block compiles on its own, because wiring is lazy. The
 `check_components!` block asserts `Person: CanUseComponent<GreeterComponent, ()>`, which fails with
 `E0277` at the `GreeterComponent` entry. The compiler's help names the cause: `Person` does not
-implement `HasField` for the `name` tag, which rustc prints as the nested
-`Symbol<4, Chars<'n', …>>` type. So the mismatch is reported at the wiring rather than at some
-distant call to `person.greet()`. [`cargo cgp check`](../cargo-cgp.md) condenses the same error into a root-cause
-tree ending in ``[CGP-E110] missing field `name` on `Person` ``.
+implement `HasField` for the `name` tag, which rustc prints as the nested `Symbol<4, Chars<'n', …>>`
+type. So the mismatch is reported at the wiring rather than at some distant call to
+`person.greet()`. [`cargo cgp check`](../../../cargo-cgp/reference/usage.md) condenses the same
+error into a root-cause tree ending in ``[CGP-E110] missing field `name` on `Person` ``.
 
 A check for a component with a generic parameter supplies the parameters explicitly:
 

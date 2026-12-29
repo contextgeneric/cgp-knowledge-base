@@ -672,7 +672,8 @@ parameter, here `Rectangle`, to the redirect path and looks the result up, so
 `MyApp: CanCalculateArea<Rectangle>` resolves to `RectangleAreaCalculator`. The key's tail is a
 generic `__Wildcard__` rather than `Nil`, so the entry matches any path that begins with that
 component and parameter, whatever the lookup appends after it. An entry ending in `Nil` would answer
-only a path of exactly that length. [`cargo cgp expand`](../cargo-cgp.md) resugars the redirect
+only a path of exactly that length.
+[`cargo cgp expand`](../../../cargo-cgp/reference/usage.md#expanding-a-target) resugars the redirect
 target in the `open` impl to `Path!(@AreaCalculatorComponent)` but prints each entry's key as the
 raw `PathCons` list, so one expansion shows the same kind of type in both spellings.
 
@@ -873,8 +874,8 @@ whose dependencies are unmet, produces no error at the `delegate_components!` si
 appears wherever the trait is finally used, as an `E0277` or `E0599` cascade over generated types.
 This is the [hidden unsatisfied-dependency class](../../errors/hidden/unsatisfied-dependency.md).
 Pair the table with [`check_components!`](check_components.md) so the failure is reported at the
-wiring, and read it through [`cargo cgp check`](../cargo-cgp.md), which recovers the cause the
-compiler hides.
+wiring, and read it through [`cargo cgp check`](../../../cargo-cgp/reference/usage.md), which
+recovers the cause the compiler hides.
 
 **A value naming a provider struct that was never declared** reports as an unresolved type, `E0425`
 ``cannot find type `SquareArea` in this scope``, rather than anything about wiring. The usual cause

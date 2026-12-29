@@ -236,9 +236,9 @@ contains this root-cause note:
 ```
 
 Explain the repair rather than only the shorter output: the check forces verification of
-`RectangleArea` for `Rectangle`, and adding a `height` field satisfies the dependency. The
-[toolchain reference](../cgp/reference/cargo-cgp.md) explains how the driver presents the cause.
-Recheck the fixture before publishing its output, and word the tool claim as
+`RectangleArea` for `Rectangle`, and adding a `height` field satisfies the dependency. The [tool's
+usage document](../cargo-cgp/reference/usage.md#reading-the-output) explains how the driver presents
+the cause. Recheck the fixture before publishing its output, and word the tool claim as
 [vocabulary.md](vocabulary.md#terms-to-use) gives it for the page.
 
 ## The strengths worth advertising
@@ -317,7 +317,7 @@ it. [evidence.md](evidence.md#cgps-reception) records which objections have come
 | I only have one application | Look at needs within one application: a test build, a provider chosen by configuration, an error or logging library kept out of the core logic, overlapping providers for different targets, foreign target types, and dependencies kept out of intermediate interfaces. `#[cgp_fn]` serves several of these without wiring. |
 | Can a component have only one method? | Components are ordinary multi-item traits: `CanCompute` and `CanHandle` carry an associated `Output` beside a method, and components may hold methods, types, and consts. Grouping is a reuse decision, per [sizing a component](../cgp/guides/sizing-a-component.md). |
 | Will every configuration need its own context? | One context can serve every configuration: a component wired to `UseDyn` takes its provider from a field, generics share a context definition across backends, and enums hold runtime choices. Separate types only where the program benefits. Reusable logic on context traits also lets a downstream crate bring its own context and backend. |
-| I cannot see what the macros generate | Show the ordinary Rust expansion and point to `cargo cgp expand`, after checking the installed tool has it, per the [tool reference](../cgp/reference/cargo-cgp.md). |
+| I cannot see what the macros generate | Show the ordinary Rust expansion and point to `cargo cgp expand`, after checking the installed tool has it, per the [tool's usage document](../cargo-cgp/reference/usage.md#expanding-a-target). |
 | I cannot tell which code runs | Trace the consumer call through the wiring to the provider, including any namespace, forwarding, or wrapper, and show go-to-definition on the wiring entry. Static selection makes the route inspectable, not one step long. |
 | `tracing` already lets the application choose | It chooses where the events go, and the code still depends on `tracing`. Under `#[handle_log]` the function names no logging library, an application can send its calls to `tracing`, `log`, or `slog`, and wiring a level to `IgnoreLog` removes it at compile time for that application alone. |
 | What happens to compile times? | Macros, type checking, and monomorphization add compile-time work; give a magnitude only with measurements, never claim that each compile-time cost replaces a runtime cost, and separate observations from rough experiments, as the [Hypershell account](../website/blog/hypershell-release.md) does. |

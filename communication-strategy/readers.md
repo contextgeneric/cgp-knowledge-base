@@ -351,10 +351,10 @@ Teach a reader to run `cargo cgp check` at the first wiring failure and to read 
 with. `check_components!` checks selected components near their wiring, which helps locate failures.
 Say what raw output looks like only where the page shows some.
 
-Point to the [error catalog](../cgp/errors/README.md) or the [tool
-reference](../cgp/reference/cargo-cgp.md) for a case the tool passes through, and check actual
-output rather than promising a particular rewrite. [vocabulary.md](vocabulary.md#terms-to-use) says
-which pages carry the tool's full qualification.
+Point to the [error catalog](../cgp/errors/README.md) or the [tool's usage
+document](../cargo-cgp/reference/usage.md#reading-the-output) for a case the tool passes through,
+and check actual output rather than promising a particular rewrite.
+[vocabulary.md](vocabulary.md#terms-to-use) says which pages carry the tool's full qualification.
 
 Mention the agent skill here when relevant, within the placement and limits
 [claims.md](claims.md#the-agent-skill) sets.

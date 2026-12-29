@@ -18,6 +18,10 @@ context picks for itself, extensible records and variants, and a family of compo
 The `/cgp` skill gives a fast orientation on all of that; this section is the durable record that
 goes deeper and stays in sync with the code. Read the two together.
 
+Check CGP code with [`cargo cgp check`](../cargo-cgp/reference/usage.md) in place of `cargo check`
+when it fails to compile or may do so. The tool leads with the cause of a wiring error, and [its own
+section](../cargo-cgp/README.md) documents it.
+
 ## `no_std` and the `alloc` feature
 
 The `cgp` crate builds for a target without `std`, and its default features need neither `std` nor
@@ -79,9 +83,9 @@ The [errors/](errors/README.md) directory catalogs the compiler errors CGP produ
 from input a macro accepts and lowers to Rust that then fails to compile, organized by the kind of
 error rather than by the macro that produced it. Each document records the anatomy of one class: the
 mistake that triggers it, the shape of the diagnostic, whether the compiler *surfaces* or *hides*
-the root cause, and how [`cargo-cgp`](reference/cargo-cgp.md) reshapes it. That axis and the
-dividing line against the failures a macro raises by *rejecting* its input are explained in the
-[catalog's README](errors/README.md).
+the root cause, and how [`cargo-cgp`](../cargo-cgp/reference/usage.md#reading-the-output) reshapes
+it. That axis and the dividing line against the failures a macro raises by *rejecting* its input are
+explained in the [catalog's README](errors/README.md).
 
 The [implementation/](implementation/README.md) directory documents the *internals* of the macros:
 how each one is built, as opposed to what it does for a user: its entry function, the pipeline

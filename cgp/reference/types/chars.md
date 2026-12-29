@@ -86,8 +86,8 @@ help: the trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', 
       but trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>` is implemented for it
 ```
 
-[`cargo cgp check`](../cargo-cgp.md) reads the chain back into the name and reports
-``[CGP-E110] missing field `width` on `Rectangle` `` as the root cause.
+[`cargo cgp check`](../../../cargo-cgp/reference/usage.md) reads the chain back into the name and
+reports ``[CGP-E110] missing field `width` on `Rectangle` `` as the root cause.
 
 Three misreadings recur. `LEN` counts bytes, so on a non-ASCII name it exceeds the number of `Chars`
 nodes. A `Chars` value is zero-sized and stores no `&str`; `Display` rebuilds the text from the type.

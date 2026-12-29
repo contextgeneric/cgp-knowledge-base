@@ -62,10 +62,10 @@ recommendations and follow a link for the full before/after mapping and the rule
   `delegate_components!` table short with path prefixes, namespaces, and per-type defaults, worked
   as a refactoring of a real application.
 - [Debugging CGP compile errors](debugging.md): reaching for
-  [`cargo-cgp`](../reference/cargo-cgp.md) first (it traces the cause for you), then tracing a
-  wiring failure by hand as the fallback: reading the error's shape, moving the error to the wiring
-  site with checks, reducing to a minimal reproduction, inspecting the macro expansion, and a
-  decoder for the errors you actually see.
+  [`cargo-cgp`](../../cargo-cgp/reference/usage.md) first (it traces the cause for you), then
+  tracing a wiring failure by hand as the fallback: reading the error's shape, moving the error to
+  the wiring site with checks, reducing to a minimal reproduction, inspecting the macro expansion,
+  and a decoder for the errors you actually see.
 
 ## Summary
 
@@ -113,10 +113,10 @@ a context can only supply a path its namespace routes *to* but does not itself r
 key the namespace registers is an `E0119` overlap), and a prefixed component's `#[default_impl]`
 must live in the namespace's own crate.
 
-**When a wiring fails to compile, run [`cargo-cgp`](../reference/cargo-cgp.md) first (it traces the
-cause for you) and trace by hand only as a fallback** ([guide](debugging.md)). CGP wiring is lazy,
-so one broken link surfaces as many errors on distant lines naming generated types; when you do read
-the raw output yourself, read the failing *trait* (an unmet `IsProviderFor` means a dependency is
-missing, a failed `DelegateComponent` means the lookup has no entry), move the error to the wiring
-site with `check_components!`, and when a large program puzzles you, reduce it to the smallest
-reproduction, or snapshot the expansion, rather than reasoning about coherence on paper.
+**When a wiring fails to compile, run [`cargo-cgp`](../../cargo-cgp/reference/usage.md) first (it
+traces the cause for you) and trace by hand only as a fallback** ([guide](debugging.md)). CGP wiring
+is lazy, so one broken link surfaces as many errors on distant lines naming generated types; when
+you do read the raw output yourself, read the failing *trait* (an unmet `IsProviderFor` means a
+dependency is missing, a failed `DelegateComponent` means the lookup has no entry), move the error
+to the wiring site with `check_components!`, and when a large program puzzles you, reduce it to the
+smallest reproduction, or snapshot the expansion, rather than reasoning about coherence on paper.

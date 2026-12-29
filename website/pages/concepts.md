@@ -79,7 +79,8 @@ order:
 
 1. **The two traits** that one definition produces, and why the split makes the overlap legal.
 2. **The plain Rust of that pair,** ideally from
-   [`cargo cgp expand`](../../cgp/reference/cargo-cgp.md), so the reader can reproduce it.
+   [`cargo cgp expand`](../../cargo-cgp/reference/usage.md#expanding-a-target), so the reader can
+   reproduce it.
 3. **The wiring table** as a compile-time lookup, then one call traced through the
    `DelegateComponent` entry and both generated blanket impls. *Type-level tables* explains how a
    trait works as a table.

@@ -3,7 +3,7 @@
 Most mistakes with a backend are a source or detail type routed to a provider whose bounds it does
 not meet, and a `check_components!` block that lists the types the context must accept turns each
 into a compile error at the wiring site. Check the context first, then read the error with
-[`cargo cgp check`](../../../cgp/reference/cargo-cgp.md), which leads with the unmet bound. Each
+[`cargo cgp check`](../../../cargo-cgp/reference/usage.md), which leads with the unmet bound. Each
 section below shows a small program that triggers one mistake, what `cargo cgp check` reports, the
 root cause, and the fix. The outputs were produced by the local cargo-cgp build against the `cgp`
 source these documents describe; the anyhow crate stands in for all three, since the providers share

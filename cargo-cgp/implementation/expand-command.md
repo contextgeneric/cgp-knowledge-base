@@ -209,8 +209,8 @@ It parses the compiler's text with `syn`, narrows to the `--item`, rewrites the 
   so one combined visitor would rewrite a `Symbol`'s terminating `Nil` to `Product![]` before
   examining the `Symbol`, and every field name would stay raw. A list's tail is itself a list, so
   folding the innermost cell first leaves `Cons<A, Product![B]>`.
-- **Only real syntax is emitted.** No `Path!` spelling names a path ending in a generic tail, so an
-  `open` statement's per-key entry keeps its raw
+- **Only real syntax is emitted.** No `Path!` spelling names a path ending in a generic tail, so a
+  path key of a table, such as `@ItemEncoderComponent.u64`, keeps its raw
   `PathCons<ItemEncoderComponent, PathCons<u64, __Wildcard__>>`, and a list with a generic tail,
   such as a written `impl … for Cons<Head, Tail>`, stays raw for the same reason. A field list folds
   to its real `Struct!` or `Enum!` shape.

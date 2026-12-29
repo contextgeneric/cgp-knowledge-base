@@ -179,7 +179,7 @@ These corner cases report themselves in ways that do not name the cause:
   about a struct constructor. The tag is passed as `PhantomData::<Symbol!("name")>`.
 - **An error prints the expanded tag.** A missing field is reported against
   `HasField<Symbol<5, Chars<'w', Chars<'i', …>>>>`, which spells `width` one character at a time;
-  [`cargo cgp check`](../cargo-cgp.md) names the field directly.
+  [`cargo cgp check`](../../../cargo-cgp/reference/usage.md) names the field directly.
 
 ## Known limitations
 

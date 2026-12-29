@@ -43,7 +43,7 @@ provider, or another table. The trait is not in the prelude; it is imported from
 
 The trait carries no `#[diagnostic::on_unimplemented]` attribute. A lookup with no entry is reported
 by the compiler as ``the trait `DelegateComponent<FooComponent>` is not implemented for `App` ``,
-and [cargo-cgp](../cargo-cgp.md) turns such errors into CGP-specific messages.
+and [cargo-cgp](../../../cargo-cgp/reference/usage.md) turns such errors into CGP-specific messages.
 
 ## Behavior
 

@@ -364,8 +364,9 @@ same writable-name check, `shape_name`.
 
 These are deliberate, so nobody adds them as a "missing" transform:
 
-- **An open-ended path** stays raw in source output and an untransformed diagnostic, as above. An
-  `open` statement's per-key entry keys on `PathCons<Component, PathCons<Key, __Wildcard__>>`.
+- **An open-ended path** stays raw in source output and an untransformed diagnostic, as above. Every
+  path key of a table is one: `@Component.Key`, under an `open` statement, keys on
+  `PathCons<Component, PathCons<Key, __Wildcard__>>`.
 - **An empty list** stays as its terminator in those same places, as above.
 - **`Index<N>`** needs nothing, since it is the surface form.
 - **A `Life<'a>` lift** is decoded rather than resugared: the resolver

@@ -15,8 +15,9 @@ is the same type, written as the struct body it describes.
 
 The macro is useful wherever a shape is named rather than derived: an associated-type binding such
 as `T: HasFields<Fields = Struct! { … }>`, the self type of an impl over a shape, a wiring entry, or
-a dispatch key. It is also the form [`cargo-cgp`](../cargo-cgp.md) prints a shape in, both in a
-diagnostic and in `cargo cgp expand`, so a shape the tool shows can be copied back into code.
+a dispatch key. It is also the form [`cargo-cgp`](../../../cargo-cgp/reference/usage.md) prints a
+shape in, both in a diagnostic and in `cargo cgp expand`, so a shape the tool shows can be copied
+back into code.
 
 `Struct!` builds a type, never a value. A value of the shape is built with
 [`product!`](product.md) or taken from a struct with `ToFields`.
@@ -171,8 +172,8 @@ These constructs are the ones `Struct!` relates to:
   and the two tags a shape is built from.
 - [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and [`HasFields`](../traits/has_fields.md):
   the derive whose encoder `Struct!` runs, and the trait whose `Fields` it names.
-- [`cargo-cgp`](../cargo-cgp.md): prints shapes in this form, in diagnostics and in
-  `cargo cgp expand`.
+- [`cargo-cgp`](../../../cargo-cgp/reference/usage.md): prints shapes in this form, in diagnostics
+  and in `cargo cgp expand`.
 
 ## Known issues
 

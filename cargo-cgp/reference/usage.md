@@ -122,10 +122,12 @@ accepted, so `--item crate::contexts::app` and `--item contexts::app` are the sa
 
 The trait form is usually what you want on CGP code, because a component's generated items *are*
 impls: `--item AreaCalculator` gives the provider trait together with the blanket impls, the
-`UseContext` impl, and each provider's impl of it. A type's form is the companion:
-`--item Rectangle` shows the struct with its `HasField` impls and its wiring, including an impl a
-derive put inside a `const _: () = { … };` block, which comes with its block. If the path matches
-nothing you get an error saying so, not a silent whole-crate expansion.
+`UseContext` impl, and each provider's impl of it. The consumer trait gives less:
+`--item CanCalculateArea` shows that trait and the one blanket impl that routes it to the provider
+trait. A type's form is the companion: `--item Rectangle` shows the struct with its `HasField` impls
+and its wiring, including an impl a derive put inside a `const _: () = { … };` block, which comes
+with its block. If the path matches nothing you get an error saying so, not a silent whole-crate
+expansion.
 
 The filter is the one argument `expand` does not forward to cargo, and `expand` reads it and a help
 flag only before a `--`, as cargo reads its own flags. Arguments after a `--` go to rustc, so
@@ -139,9 +141,12 @@ CGP's own type-level constructs are resugared, so a field name reads `Symbol!("h
 a six-level `Chars` list. And the `cgp::macro_prelude::` qualifier the macros emit is stripped for
 readability, which means the output is meant to be *read* rather than compiled.
 
-One block can still show raw `Chars` lists: the innermost braces around syntax that only the
-compiler knows, which `core::pin::pin!` and `core::mem::offset_of!` expand to. That block is printed
-as the compiler wrote it, and the code around it is resugared.
+Two parts can still show raw type-level lists. A key that is a path, such as
+`@AreaCalculatorComponent.Rectangle`, prints as
+`PathCons<AreaCalculatorComponent, PathCons<Rectangle, __Wildcard__>>`, because its tail is a
+generic parameter that `Path!` cannot write. The other part is the innermost braces around syntax
+that only the compiler knows, which `core::pin::pin!` and `core::mem::offset_of!` expand to. That
+block is printed as the compiler wrote it, and the code around it is resugared.
 
 `expand` is not a check: the compilation stops once the crate is expanded, so no type analysis runs, a
 wiring mistake goes unreported, and the command exits 0. An error reported before that point fails the
@@ -207,6 +212,9 @@ words and must emit JSON, wire it through `check.overrideCommand` (not `check.co
 The tool renders the transformed diagnostics as rustc JSON, which cargo wraps and the editor parses, so
 the transforms appear inline: the `[CGP-Exxx]` headline, the `root cause:` line, and the dependency tree,
 the same text the terminal prints minus the code frame.
+
+Never change a user's Rust Analyzer settings on your own initiative. Mention the option, and edit
+the settings only when the user asks for it.
 
 Five consequences of the override are worth telling a user:
 

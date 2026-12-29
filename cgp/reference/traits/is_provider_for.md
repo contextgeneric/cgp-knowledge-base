@@ -45,7 +45,8 @@ The parameters identify one provider trait implementation:
   ``help: for that trait implementation, expected `Rectangle`, found `(Rectangle,)` ``.
 
 The trait is not in the prelude; it is imported from `cgp::core::component`. It carries no
-`#[diagnostic::on_unimplemented]` attribute; diagnostics are left to [cargo-cgp](../cargo-cgp.md).
+`#[diagnostic::on_unimplemented]` attribute; diagnostics are left to
+[cargo-cgp](../../../cargo-cgp/reference/usage.md).
 
 ## Behavior
 
@@ -73,10 +74,9 @@ where
 A provider trait impl written without `#[cgp_provider]` gets no marker impl, so it fails its own
 supertrait with
 ``the trait bound `GreetHello: IsProviderFor<GreeterComponent, Context>` is not satisfied``.
-[`cargo-cgp`](../cargo-cgp.md) words it as `[CGP-E039]` with the fix, as the
+[`cargo-cgp`](../../../cargo-cgp/reference/usage.md) words it as `[CGP-E039]` with the fix, as the
 [provider impl without the macro](../../errors/lowering/provider-impl-without-macro.md) class
-describes.
-When a check fails on a provider's dependency, the notes run from the check through
+describes. When a check fails on a provider's dependency, the notes run from the check through
 ``required for `GreetHello` to implement `IsProviderFor<GreeterComponent, Person>` `` down to the
 `#[uses(HasName)]` attribute that introduced the unmet bound. Two `check_components!` blocks in one
 module both declare `__Check{Context}`, so a second one, such as a `#[check_providers(...)]` block
