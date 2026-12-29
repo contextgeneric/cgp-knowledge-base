@@ -199,9 +199,9 @@ delegate_components! {
     App {
         namespace ExtendedNamespace;
 
-        @app.{
+        @app.raiser.{
             ErrorRaiserComponent.{&'static str, String},
-            ErrorWrapperComponent,
+            ErrorRaiserWithContextComponent,
         }: RaiseFrom,
     }
 }
@@ -712,9 +712,9 @@ impl<__Wildcard__>
 ```
 
 A braced group behaves the same way, except that its alternatives are whole tails, so
-`@app.{ErrorRaiserComponent.{&'static str, String}, ErrorWrapperComponent}` yields three keys of two
-different lengths. The lowercase `app` segment is a `Symbol!` string in every case, per
-[`Path!`](path.md).
+`@app.raiser.{ErrorRaiserComponent.{&'static str, String}, ErrorRaiserWithContextComponent}` yields
+three keys of two different lengths. The lowercase `app` and `raiser` segments are `Symbol!`
+strings in every case, per [`Path!`](path.md).
 
 ### `namespace` and `for`
 

@@ -188,14 +188,16 @@ borrowed detail, which is why hypershell wraps every detail with `DebugAnyhowErr
 
 ## The namespace paths
 
-`HasErrorType`, `CanRaiseError`, `CanWrapError`, and the two components with a context register in
-`DefaultNamespace` under the prefix `@cgp.core.error`, so a context that joins `DefaultNamespace`
-wires a backend by path rather than by component name: the whole prefix to the aggregate, as
+`HasErrorType` registers in `DefaultNamespace` under the prefix `@cgp.core.error`, the two
+components that raise under `@cgp.core.error.raiser`, and the two that wrap under
+`@cgp.core.error.wrapper`. A context that joins `DefaultNamespace` therefore wires a backend by
+path rather than by component name: the whole prefix to the aggregate, as
 `@cgp.core.error: UseAnyhowError`, or one path per role, for instance
-`@cgp.core.error.ErrorRaiserComponent.std::io::Error: RaiseAnyhowError`. The two forms do not mix,
-because the whole-prefix entry overlaps every path beneath it and fails with `E0119`. Nothing else
-about the backends changes under a namespace; the providers are the same structs, reached by a
-different key.
+`@cgp.core.error.raiser: RaiseAnyhowError`. A path goes further down to one component and one
+source type, as `@cgp.core.error.raiser.ErrorRaiserComponent.std::io::Error`. An entry does not mix
+with one further down its own path, because it overlaps every path beneath it and fails with
+`E0119`. Nothing else about the backends changes under a namespace; the providers are the same
+structs, reached by a different key.
 [choosing-a-backend.md](guides/choosing-a-backend.md#the-wiring-forms) shows each wiring form, and
 the mechanism is in [namespaces](../../cgp/concepts/namespaces.md).
 

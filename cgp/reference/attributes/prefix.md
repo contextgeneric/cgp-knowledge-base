@@ -24,8 +24,9 @@ any crate may register its own components into any namespace, including `cgp`'s 
 Prefixes turn a flat wiring table into a tree. Components registered under `@app.auth`,
 `@app.finance`, and `@app.error` sort together, a reader finds one layer's wiring without reading
 the others, and a library can register its components into a shared namespace for applications it
-will never see. CGP's own components do this: [`HasErrorType`](../components/has_error_type.md) and
-the error components carry `#[prefix(@cgp.core.error in DefaultNamespace)]`, the [handler
+will never see. CGP's own components do this: [`HasErrorType`](../components/has_error_type.md)
+carries `#[prefix(@cgp.core.error in DefaultNamespace)]`, with the components that [raise and wrap
+errors](../components/can_raise_error.md) under `.raiser` and `.wrapper` below it, the [handler
 family](../components/handler.md) carries `#[prefix(@cgp.extra.handler in DefaultNamespace)]`, the
 [runners](../components/runner.md) and the [runtime](../components/has_runtime.md) stand under
 `@cgp.extra.run` and `@cgp.extra.runtime`, and the [logging components](../components/can_log.md)
@@ -191,8 +192,8 @@ binds that path to `GreetHello`. `App` is an **environmental context** and the c
 same path, with nothing repeated between the two. The prefixes CGP's own components carry are wired
 the same way: a context joining `DefaultNamespace` chooses its error type with
 `@cgp.core.error.ErrorTypeProviderComponent: UseType<String>` and an error strategy with
-`@cgp.core.error.ErrorRaiserComponent.String: ReturnError`, the dispatch type written after the
-generic component's marker.
+`@cgp.core.error.raiser.ErrorRaiserComponent.String: ReturnError`, the dispatch type written after
+the generic component's marker.
 
 ## Related constructs
 

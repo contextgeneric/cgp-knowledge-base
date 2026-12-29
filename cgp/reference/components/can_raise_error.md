@@ -35,7 +35,7 @@ supertrait and lets the signatures write a bare `Error` for `<Self as HasErrorTy
 
 ```rust
 #[cgp_component(ErrorRaiser)]
-#[prefix(@cgp.core.error in DefaultNamespace)]
+#[prefix(@cgp.core.error.raiser in DefaultNamespace)]
 #[derive_delegate(UseDelegate<SourceError>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanRaiseError<SourceError> {
@@ -44,7 +44,7 @@ pub trait CanRaiseError<SourceError> {
 }
 
 #[cgp_component(ErrorWrapper)]
-#[prefix(@cgp.core.error in DefaultNamespace)]
+#[prefix(@cgp.core.error.wrapper in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Detail>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanWrapError<Detail> {
@@ -53,7 +53,7 @@ pub trait CanWrapError<Detail> {
 }
 
 #[cgp_component(ErrorRaiserWithContext)]
-#[prefix(@cgp.core.error in DefaultNamespace)]
+#[prefix(@cgp.core.error.raiser in DefaultNamespace)]
 #[derive_delegate(UseDelegate<SourceError>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanRaiseErrorWithContext<SourceError> {
@@ -62,7 +62,7 @@ pub trait CanRaiseErrorWithContext<SourceError> {
 }
 
 #[cgp_component(ErrorWrapperWithContext)]
-#[prefix(@cgp.core.error in DefaultNamespace)]
+#[prefix(@cgp.core.error.wrapper in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Detail>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanWrapErrorWithContext<Detail> {
@@ -88,8 +88,9 @@ The four traits share one shape:
 - **[`#[derive_delegate(UseDelegate<...>)]`](../attributes/derive_delegate.md)** generates the
   `UseDelegate` impl for the legacy delegation table that picks a provider per `SourceError` or per
   `Detail`.
-- **[`#[prefix(@cgp.core.error in DefaultNamespace)]`](../attributes/prefix.md)** registers the four
-  components in `DefaultNamespace` under `@cgp.core.error`.
+- **[`#[prefix(...)]`](../attributes/prefix.md)** registers the four components in
+  `DefaultNamespace`: the two that raise under `@cgp.core.error.raiser`, and the two that wrap
+  under `@cgp.core.error.wrapper`.
 
 The four consumer traits are in the prelude. The provider traits, the component keys, and the two
 forwarding providers are not, and are imported from `cgp::core::error`.
@@ -123,8 +124,25 @@ own:
 Different source errors often need different providers, and a context dispatches on the source type
 in either of two ways. The recommended form is `open ErrorRaiserComponent;` followed by one entry
 per source type, such as `@ErrorRaiserComponent.String: DisplayEyreError`. The legacy form is a
-`UseDelegate` table keyed by source type. A context that joins `DefaultNamespace` writes the same
-entries under the prefix, as `@cgp.core.error.ErrorRaiserComponent.io::Error: RaiseEyreError`.
+`UseDelegate` table keyed by source type. A context that joins `DefaultNamespace` wires each role
+at its path. One entry then serves the calls with a context and those without one:
+
+```rust
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.error.ErrorTypeProviderComponent: UseEyreErrorType,
+        @cgp.core.error.raiser: RaiseEyreError,
+        @cgp.core.error.wrapper: DisplayEyreError,
+    }
+}
+```
+
+A context names a component below the path when the two calls need different providers, or when it
+dispatches on the source type, as
+`@cgp.core.error.raiser.ErrorRaiserComponent.io::Error: RaiseEyreError`. An entry for the whole
+path covers every path beneath it, so the two forms conflict in one table (`E0119`).
 
 A [`#[cgp_fn]`](../macros/cgp_fn.md) function or a [`#[cgp_impl]`](../macros/cgp_impl.md) provider
 can call these traits through [`#[handle_error]`](../attributes/handle_error.md)'s magic methods

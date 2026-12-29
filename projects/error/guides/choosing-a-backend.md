@@ -110,24 +110,38 @@ wires the components with a context, because a `#[handle_error]` function with a
 through them. Any raiser or wrapper of the backend serves them, such as `RaiseAnyhowError`, and
 [forwards the call](../architecture.md#the-four-roles) to the entry for the plain component.
 
-A context that joins `DefaultNamespace` and routes per type writes the same entries by the path the
-error components register under, and leaves out `@cgp.core.error: UseAnyhowError`, since that entry
-overlaps every path beneath it and fails with `E0119`:
+A context that joins `DefaultNamespace` can wire each role by its path, such as to wrap with
+another provider than it raises with. One entry for a role serves the calls with a receiver and
+those without one:
 
 ```rust
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.error.[
-            ErrorTypeProviderComponent,
-            ErrorRaiserWithContextComponent,
-            ErrorWrapperWithContextComponent,
-        ]: UseAnyhowError,
-        @cgp.core.error.ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
-        @cgp.core.error.ErrorRaiserComponent.String: DisplayAnyhowError,
-        @cgp.core.error.ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
-        @cgp.core.error.ErrorWrapperComponent: RaiseAnyhowError,
+        @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+        @cgp.core.error.raiser: RaiseAnyhowError,
+        @cgp.core.error.wrapper: DebugAnyhowError,
+    }
+}
+```
+
+A context in `DefaultNamespace` that routes per type names the component and the source type below
+the path of the role. An entry overlaps every path beneath its own and fails with `E0119` beside
+one of them, so this context leaves out `@cgp.core.error: UseAnyhowError` and an entry for
+`@cgp.core.error.raiser`:
+
+```rust
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+        @cgp.core.error.raiser.ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
+        @cgp.core.error.raiser.ErrorRaiserComponent.String: DisplayAnyhowError,
+        @cgp.core.error.raiser.ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
+        @cgp.core.error.raiser.ErrorRaiserWithContextComponent: RaiseAnyhowError,
+        @cgp.core.error.wrapper: RaiseAnyhowError,
     }
 }
 ```

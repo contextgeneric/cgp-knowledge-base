@@ -58,7 +58,7 @@ shared error type:
 
 ```rust
 #[cgp_component(ErrorRaiser)]
-#[prefix(@cgp.core.error in DefaultNamespace)]
+#[prefix(@cgp.core.error.raiser in DefaultNamespace)]
 #[derive_delegate(UseDelegate<SourceError>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanRaiseError<SourceError> {
@@ -67,7 +67,7 @@ pub trait CanRaiseError<SourceError> {
 }
 
 #[cgp_component(ErrorWrapper)]
-#[prefix(@cgp.core.error in DefaultNamespace)]
+#[prefix(@cgp.core.error.wrapper in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Detail>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanWrapError<Detail> {
