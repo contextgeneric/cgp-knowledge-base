@@ -56,7 +56,8 @@ An impl parameter must be determined by the impl, since nothing else tells the c
 the impl is for ([RFC
 447](https://github.com/rust-lang/rfcs/blob/master/text/0447-no-unused-impl-parameters.md)). Here
 `T` reaches only the `Delegate` value, `GreetWith<T>`, and `DelegateComponent<GreeterComponent>`
-names no `T`. The [`E0207`](../error_codes/e0207.md) entry says which places determine a parameter.
+names no `T`. [Parameters of an impl](../rust-codes.md#parameters-of-an-impl) says which places
+determine a parameter.
 
 ## Where the root cause is
 

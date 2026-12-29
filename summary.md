@@ -377,9 +377,9 @@ it stale.
 
 - [README.md](cgp/errors/README.md) — the classes by code and sign, with who reads them, what
   belongs here, which compiler a class describes, and hidden and surfaced causes.
-- [writing-guide.md](cgp/errors/writing-guide.md) — the rules for the error catalog: class documents
-  verified against real compilations and backed by fixtures, code entries, the acceptable / problematic
-  / rejection split, and gathering an error with a sub-agent.
+- [writing-guide.md](cgp/errors/writing-guide.md) — the rules for the error catalog: class
+  documents verified against real compilations and backed by fixtures, the rules on the codes of
+  `rustc`, the acceptable / problematic / rejection split, and gathering an error with a sub-agent.
 - [hidden/unsatisfied-dependency.md](cgp/errors/hidden/unsatisfied-dependency.md) — an unmet
   impl-side dependency reached by a direct consumer-method call, where the compiler hides the cause
   behind `E0599`.
@@ -441,55 +441,9 @@ it stale.
 - [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, cast, or
   builder step applied in a state its value does not allow, or to a type without its data derive,
   reported as a bound on a generated partial type (`E0277`, `E0271`, `E0599`, `E0308`).
-- [error_codes/README.md](cgp/errors/error_codes/README.md) — the forward index from a `rustc` error
-  code to its meaning and the CGP classes that emit it.
-- [error_codes/cargo-cgp-codes.md](cgp/errors/error_codes/cargo-cgp-codes.md) — a pointer entry for
-  `cargo-cgp`'s own `[CGP-Exxx]` codes and where they are defined.
-- [error_codes/e0038.md](cgp/errors/error_codes/e0038.md) — a trait named as a dyn type that is not
-  dyn compatible.
-- [error_codes/e0091.md](cgp/errors/error_codes/e0091.md) — a type alias's type parameter that is
-  never used.
-- [error_codes/e0107.md](cgp/errors/error_codes/e0107.md) — an item named with the wrong number of
-  generic arguments.
-- [error_codes/e0117.md](cgp/errors/error_codes/e0117.md) — the orphan rule for a wholly foreign impl.
-- [error_codes/e0119.md](cgp/errors/error_codes/e0119.md) — conflicting implementations (coherence).
-- [error_codes/e0207.md](cgp/errors/error_codes/e0207.md) — an unconstrained type parameter on an impl.
-- [error_codes/e0210.md](cgp/errors/error_codes/e0210.md) — the orphan rule for an uncovered type
-  parameter.
-- [error_codes/e0220.md](cgp/errors/error_codes/e0220.md) — an associated type no bound of a type
-  parameter declares.
-- [error_codes/e0275.md](cgp/errors/error_codes/e0275.md) — overflow evaluating a requirement.
-- [error_codes/e0271.md](cgp/errors/error_codes/e0271.md) — a type mismatch resolving an
-  associated-type projection.
-- [error_codes/e0277.md](cgp/errors/error_codes/e0277.md) — a trait bound is not satisfied, including
-  the `Sized` form.
-- [error_codes/e0284.md](cgp/errors/error_codes/e0284.md) — a type known only through a projection
-  of it, which the compiler cannot infer.
-- [error_codes/e0308.md](cgp/errors/error_codes/e0308.md) — mismatched types: an expression of
-  another type than its position expects.
-- [error_codes/e0309.md](cgp/errors/error_codes/e0309.md) — a type that may not live long enough for
-  a lifetime it must outlive.
-- [error_codes/e0392.md](cgp/errors/error_codes/e0392.md) — a struct's or enum's type or lifetime
-  parameter that is never used.
-- [error_codes/e0404.md](cgp/errors/error_codes/e0404.md) — a trait was expected in a bound position
-  but the name resolved to something else.
-- [error_codes/e0405.md](cgp/errors/error_codes/e0405.md) — a trait name not found in this scope.
-- [error_codes/e0422.md](cgp/errors/error_codes/e0422.md) — a struct expression's or pattern's name
-  not found in this scope.
-- [error_codes/e0425.md](cgp/errors/error_codes/e0425.md) — an identifier is not found in this scope.
-- [error_codes/e0433.md](cgp/errors/error_codes/e0433.md) — a path's leading segment names an
-  undeclared type, crate, or module.
-- [error_codes/e0428.md](cgp/errors/error_codes/e0428.md) — a name defined more than once in one scope.
-- [error_codes/e0477.md](cgp/errors/error_codes/e0477.md) — a type that does not outlive a lifetime
-  a bound requires of it.
-- [error_codes/e0576.md](cgp/errors/error_codes/e0576.md) — an associated item the trait does not
-  declare.
-- [error_codes/e0599.md](cgp/errors/error_codes/e0599.md) — a method exists but its trait bounds were
-  not satisfied.
-- [error_codes/e0726.md](cgp/errors/error_codes/e0726.md) — a path that leaves out a lifetime in an
-  impl header or an `async fn`.
-- [error_codes/e0782.md](cgp/errors/error_codes/e0782.md) — a trait written bare where a type
-  belongs.
+- [rust-codes.md](cgp/errors/rust-codes.md) — the rules of Rust that several classes share: which
+  code an unknown name or associated type gets, the orphan rule's two codes, what determines a
+  parameter of an impl, and the kinds of overflow.
 
 ### `cgp/implementation/`
 

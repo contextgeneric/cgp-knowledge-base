@@ -103,10 +103,12 @@ derive, not fields one at a time.
 
 ## When the dependency is an equality-pinned abstract type
 
-An impl-side dependency can pin an [abstract type](../../concepts/abstract-types.md) to a concrete one
-(`#[use_type(HasErrorType.{Error = AppError})]`, which emits `Self: HasErrorType<Error = AppError>`)
-while the context binds it elsewhere, by wiring `UseType<T>` or implementing the trait. When the two
-disagree, the trait half of the bound holds and only the projection fails, so the code is `E0271`.
+An impl-side dependency can pin an [abstract type](../../concepts/abstract-types.md) to a concrete
+one (`#[use_type(HasErrorType.{Error = AppError})]`, which emits
+`Self: HasErrorType<Error = AppError>`) while the context binds it elsewhere, by wiring
+`UseType<T>` or implementing the trait. When the two disagree, the trait half of the bound holds
+and only the projection fails, so the code is
+[`E0271`](../rust-codes.md#associated-types-that-differ).
 
 The tell is the headline: `` type mismatch resolving `<Rectangle as HasScalarType>::Scalar == f64` ``,
 over an `expected this to be …` note whose caret lands on the `#[cgp_type]` attribute that defined the
@@ -132,9 +134,39 @@ An `#[impl_generics]` parameter inferred from the field could not disagree, sinc
 type, so this diagnostic exists because the pairing became a stated claim a check can verify. The fix
 is to wire `Db` to the engine the field holds, or to change the field.
 
+## When a function returns another error type
+
+A [`#[cgp_computer]`](../../reference/macros/cgp_computer.md) function that returns `Result<T, E>`
+serves `try_compute` and `handle` only for a context whose error type is `E`. The macro passes the
+function's `Err` through as it is:
+
+```rust
+#[cgp_computer]
+fn checked_add(a: u64, b: u64) -> Result<u64, String> {
+    a.checked_add(b).ok_or_else(|| "overflow".to_owned())
+}
+
+pub struct App;
+
+delegate_components! {
+    App {
+        ErrorTypeProviderComponent: UseType<()>, // the function's error is a `String`
+    }
+}
+
+// CheckedAdd::try_compute(&App, PhantomData::<()>, (1, 2)) does not compile.
+```
+
+Stable rustc reports the call three times. The first is an `E0271`,
+``type mismatch resolving `<App as HasErrorType>::Error == String` ``, with "expected `String`,
+found `()`". The last names the output,
+``<CheckedAdd as Computer<App, (), (u64, u64)>>::Output == Result<u64, ()>``, and its note points at
+the return type of the function. Return the error type that the context wires, or wire the one that
+the function returns.
+
 ## When a check names no parameters
 
-A fourth sub-case fails although nothing is missing: the check asks the wrong question. A component
+This sub-case fails although nothing is missing: the check asks the wrong question. A component
 whose consumer trait takes type parameters (`CanCalculateArea<Shape>`) is checked at the parameters
 its entry names, and an entry that names none, in
 [`check_components!`](../../reference/macros/check_components.md) or

@@ -145,7 +145,9 @@ fn checked_add(a: u64, b: u64) -> Result<u64, String> { /* … */ }
 CheckedAdd::try_compute(&App, PhantomData::<()>, (1, 2));
 ```
 
-The class is described under [E0271](../../errors/error_codes/e0271.md), and the `cargo-cgp` fixture
+The class is a [check-trait
+failure](../../errors/checks/check-trait-failure.md#when-a-function-returns-another-error-type),
+and the `cargo-cgp` fixture
 [`checks/check-trait-failure/types/computer_result_error_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/computer_result_error_mismatch.rs)
 pins it.
 

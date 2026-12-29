@@ -45,15 +45,16 @@ not a defect.
 
 This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
 hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. This
-is a **surfaced** class, and the root cause is the *primary* error. The compiler reports **`E0277`**
-in its dedicated `Sized` form, naming the innermost unsized type rather than the one the user wrote:
-"the size for values of type `[u8]` cannot be known at compilation time," with the label "doesn't
-have a size known at compile-time." The notes then lead back to the user's type: a `help:` "within
-`Path`, the trait `Sized` is not implemented for `[u8]`," a note "required because it appears within
-the type `Path`," and a note "required by an implicit `Sized` bound in `Option`," which names
-*where* the size is required (the `T` of `Option<T>` carries an implicit `Sized` bound). The caret
-lands on the macro attribute (`#[cgp_auto_getter]`), because the offending type is synthesized in
-the expansion, and a closing note attributes the error to that attribute macro.
+is a **surfaced** class, and the root cause is the *primary* error. The compiler reports
+**`E0277`** in its [`Sized` form](../rust-codes.md#a-missing-sized), naming the innermost unsized
+type rather than the one the user wrote: "the size for values of type `[u8]` cannot be known at
+compilation time," with the label "doesn't have a size known at compile-time." The notes then lead
+back to the user's type: a `help:` "within `Path`, the trait `Sized` is not implemented for
+`[u8]`," a note "required because it appears within the type `Path`," and a note "required by an
+implicit `Sized` bound in `Option`," which names *where* the size is required (the `T` of
+`Option<T>` carries an implicit `Sized` bound). The caret lands on the macro attribute
+(`#[cgp_auto_getter]`), because the offending type is synthesized in the expansion, and a closing
+note attributes the error to that attribute macro.
 
 Search for that exact form: rustc special-cases a missing `Sized`, so the headline is not "the trait
 bound `[u8]: Sized` is not satisfied", and `Sized` appears only in the `help:`. It is the standard
@@ -102,7 +103,3 @@ catch the shapes they can see, and the compiler catches the rest.
   the shapes the parser rejects at expansion, and why a path type reaches the compiler instead.
 - [`HasField`](../../reference/traits/has_field.md): the trait the generated bound targets, whose
   value type must be `Sized` here.
-- [`E0277`](../error_codes/e0277.md) and
-  [dynamically sized types](https://doc.rust-lang.org/reference/dynamically-sized-types.html): the
-  error-code reference (including the `Sized` special case) and the Rust reference for the size
-  requirement the generated type violates.

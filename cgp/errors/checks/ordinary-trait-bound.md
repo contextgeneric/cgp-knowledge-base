@@ -72,11 +72,11 @@ The list is empty, and no wiring is missing.
 ## The raw diagnostic
 
 This section describes plain `cargo check`, the fallback when `cargo-cgp` is not on hand. This is a
-**surfaced** class, and the **primary** error, an [`E0277`](../error_codes/e0277.md), is the leaf
-itself: `` the trait bound `f64: Eq` is not satisfied ``, with the caret on the checked entry
-labelled `` the trait `Eq` is not implemented for `f64` ``. Beneath it, a `help:` lists the
-standard types that implement the trait (`i128`, `i16`, `i32`, …), rather than the "but trait
-`HasField<other>` is implemented" hint a missing field produces.
+**surfaced** class, and the **primary** error, an `E0277`, is the leaf itself:
+`` the trait bound `f64: Eq` is not satisfied ``, with the caret on the checked entry labelled
+`` the trait `Eq` is not implemented for `f64` ``. Beneath it, a `help:` lists the standard types
+that implement the trait (`i128`, `i16`, `i32`, …), rather than the "but trait `HasField<other>` is
+implemented" hint a missing field produces.
 
 The position of the cause tells this class from a [check-trait failure](check-trait-failure.md). A missing
 `HasField` roots the primary error at `Ctx: CanUseComponent<Component>` and puts the leaf in a `help:`. An
@@ -90,9 +90,10 @@ Exercised by calling the consumer method, the same wiring produces the
 drops a nested bound of any kind.
 
 A bound on a lifetime has a code of its own. Where a provider needs a `'static` type and gets
-`&'a str`, the error is an [`E0477`](../error_codes/e0477.md), "the type `&'a str` does not fulfill
-the required lifetime", on the check entry. It names neither the provider nor its bound, and
-`cargo-cgp` [leaves it as it is](../../../cargo-cgp/issues/usability.md)
+`&'a str`, the error is an [`E0477`](../rust-codes.md#types-that-do-not-live-long-enough), "the
+type `&'a str` does not fulfill the required lifetime", on the check entry. It names neither the
+provider nor its bound, and `cargo-cgp` [leaves it as it
+is](../../../cargo-cgp/issues/usability.md)
 ([`borrowed_detail`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/ordinary-trait-bound/borrowed_detail.rs)).
 
 ## Where the root cause is

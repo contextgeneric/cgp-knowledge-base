@@ -51,14 +51,14 @@ it defers the overlap to the compiler.
 
 This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
 hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. This
-is a **structural** class reported as a pair of **[`E0119`](../error_codes/e0119.md) conflicting
-implementations**, one for each trait a namespace join forwards: the `DelegateComponent<_>` table
-impl and the `IsProviderFor<_, _, _>` forwarding impl that keeps dependency errors diagnosable
-through [checks](../../reference/macros/check_components.md). Both are printed with fully-generic
+is a **structural** class reported as a pair of **`E0119` conflicting implementations**, one for
+each trait a namespace join forwards: the `DelegateComponent<_>` table impl and the
+`IsProviderFor<_, _, _>` forwarding impl that keeps dependency errors diagnosable through
+[checks](../../reference/macros/check_components.md). Both are printed with fully-generic
 `DelegateComponent<_>` / `IsProviderFor<_, _, _>` types, and each carries the two-caret shape:
 "first implementation here" on the first `namespace` header, and "conflicting implementation for
-`App`" on the second header (or on the loop's `Key: Value` line). The carets land on the entries the
-user wrote, so the diagnostic points straight at the two lines to reconcile.
+`App`" on the second header (or on the loop's `Key: Value` line). The carets land on the entries
+the user wrote, so the diagnostic points straight at the two lines to reconcile.
 
 The signature of this class is that **both** conflicting types are *fully generic* and the conflict
 carries **no** "downstream crates may implement …" note, which separates it from the

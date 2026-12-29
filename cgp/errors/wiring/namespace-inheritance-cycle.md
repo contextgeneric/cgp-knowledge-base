@@ -66,8 +66,8 @@ the two definitions carries its own `E0275`. The message names the requirement t
 `NamespaceA<…>` and back. A context that joins the cycle adds more `E0275` blocks, at its join and
 at its check.
 
-The `help` that stable `rustc` prints, to raise the recursion limit, does not apply, since the chain
-has no end at any depth, as [`E0275`](../error_codes/e0275.md) explains.
+The `help` that stable `rustc` prints, to raise the recursion limit, does not apply, since the
+chain has no end at any depth, as [Overflows](../rust-codes.md#overflows) explains.
 
 ## Where the root cause is
 

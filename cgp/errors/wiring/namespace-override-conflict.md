@@ -121,13 +121,13 @@ macro invocation that they claim the same key, so it defers the overlap to the c
 
 This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
 hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. This
-is a **structural** class reported as **[`E0119`](../error_codes/e0119.md) conflicting
-implementations**, with the two-caret shape ("first implementation here" on the namespace's blanket
-source, and "conflicting implementation" on the specific entry) landing on the entries the user
-wrote. What the specific side of the overlap *names* is the signature that tells this class from the
-generic-versus-generic [overlapping namespace forwarding](namespace-forwarding-conflict.md): here
-one impl is keyed on a *concrete* key. The two shapes differ in the details, and recognizing each on
-sight tells a reader which override they attempted.
+is a **structural** class reported as **`E0119` conflicting implementations**, with the two-caret
+shape ("first implementation here" on the namespace's blanket source, and "conflicting
+implementation" on the specific entry) landing on the entries the user wrote. What the specific
+side of the overlap *names* is the signature that tells this class from the generic-versus-generic
+[overlapping namespace forwarding](namespace-forwarding-conflict.md): here one impl is keyed on a
+*concrete* key. The two shapes differ in the details, and recognizing each on sight tells a reader
+which override they attempted.
 
 The **context-level** shape produces a **pair** of `E0119`s, because a context is wired through both
 the `DelegateComponent` table and the `IsProviderFor` forwarding: one conflict on

@@ -112,20 +112,20 @@ first. The same holds for `#[uses]` on a `#[cgp_impl]` provider.
 
 This section describes what plain `cargo check` prints on stable `rustc`, the fallback when
 `cargo-cgp` is not on hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers
-the readable form. This is a **surfaced** class whose cause is named but misread: the headline is an
-[`E0107`](../error_codes/e0107.md) arity error on the trait the user wrote, framed as a count of
-generic arguments rather than as the wrong half. Each shape adds its own companions:
+the readable form. This is a **surfaced** class whose cause is named but misread: the headline is
+an [`E0107`](../rust-codes.md#errors-before-any-bound-is-checked) arity error on the trait the user
+wrote, framed as a count of generic arguments rather than as the wrong half. Each shape adds its
+own companions:
 
-- **A consumer trait in a `#[cgp_impl]` header:** a burst of lowering errors. An
-  [`E0425`](../error_codes/e0425.md) "cannot find type `CanCalculateAreaComponent` in this scope"
-  comes first, on the trait's name in the header, with a `help:` that replaces that name with
-  `AreaCalculatorComponent`. The `E0107` follows, "trait takes 0 generic arguments but 1 generic
-  argument was supplied", on the header trait, with a `help:` to "remove the unnecessary generics"
-  the user never wrote. For a component without type parameters, an `E0186` ("method `area` has a
-  `&self` declaration in the trait, but not in the impl") and an [`E0207`](../error_codes/e0207.md)
-  on the unconstrained `__Context__` follow, the latter suggesting `RectangleArea<__Context__>`. A
-  call of the component then fails too, with an `E0599`, since the provider implements no provider
-  trait.
+- **A consumer trait in a `#[cgp_impl]` header:** a burst of lowering errors. An `E0425` "cannot
+  find type `CanCalculateAreaComponent` in this scope" comes first, on the trait's name in the
+  header, with a `help:` that replaces that name with `AreaCalculatorComponent`. The `E0107`
+  follows, "trait takes 0 generic arguments but 1 generic argument was supplied", on the header
+  trait, with a `help:` to "remove the unnecessary generics" the user never wrote. For a component
+  without type parameters, an `E0186` ("method `area` has a `&self` declaration in the trait, but
+  not in the impl") and an [`E0207`](../rust-codes.md#parameters-of-an-impl) on the unconstrained
+  `__Context__` follow, the latter suggesting `RectangleArea<__Context__>`. A call of the component
+  then fails too, with an `E0599`, since the provider implements no provider trait.
 - **`#[cgp_impl]` on a non-component trait:** the same burst, with the `E0425` on
   `GreetComponent`.
 - **A consumer trait in an inner-provider bound:** the `E0107` on the trait in the `#[use_provider]`
@@ -153,8 +153,7 @@ trait in a `#[cgp_impl]` header or a `#[use_provider]` bound, a consumer trait i
 
 `cargo-cgp` reshapes four of the shapes into one error each, on the `E0107`, naming both halves and
 carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are defined in the
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) (summarized in
-[cargo-cgp-codes.md](../error_codes/cargo-cgp-codes.md)):
+[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md):
 
 - **`[CGP-E032]`** for a consumer trait in the header:
   `` `CanCalculateArea` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `AreaCalculator` ``,
@@ -337,7 +336,5 @@ These fixtures pin the class, one group per shape:
   [`#[extend]`](../../reference/attributes/extend.md): the positions and the half each expects.
 - [Undeclared dependency](undeclared-dependency.md): the sibling class, where a dependency is used
   but not declared at all.
-- [`E0107`](../error_codes/e0107.md), [`E0425`](../error_codes/e0425.md), and
-  [`E0207`](../error_codes/e0207.md): the Rust error codes this class is reported under.
 - [Debugging CGP compile errors](../../guides/debugging.md#grep-for-the-suspected-line):
   the grep that recognizes the class by its `E0107`.

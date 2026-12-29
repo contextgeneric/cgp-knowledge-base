@@ -66,12 +66,11 @@ duplicate-or-overlapping *declaration*.
 This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
 hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. There
 are two error codes, by whether the collision is between *impls* or between *definitions*. A
-duplicate key or overlapping generic produces **[`E0119`](../error_codes/e0119.md) conflicting
-implementations**; a duplicate generated *name* produces **[`E0428`](../error_codes/e0428.md) "the
-name … is defined multiple times"**. Both point precisely: `E0119` carries two carets ("first
-implementation here" on the earlier entry and "conflicting implementation for `<Type>`" on the later
-one, aimed at the offending keys rather than the whole block) and `E0428` carries "previous
-definition here" / "redefined here".
+duplicate key or overlapping generic produces **`E0119` conflicting implementations**; a duplicate
+generated *name* produces **`E0428` "the name … is defined multiple times"**. Both point precisely:
+`E0119` carries two carets ("first implementation here" on the earlier entry and "conflicting
+implementation for `<Type>`" on the later one, aimed at the offending keys rather than the whole
+block) and `E0428` carries "previous definition here" / "redefined here".
 
 How many `E0119`s one duplicate produces depends on how many impls the entry generates, and knowing
 this lets a reader treat the pair as one logical conflict rather than two mistakes. A
@@ -105,6 +104,11 @@ duplicate both carets underline the same path. For an overlap the "first impleme
 sits on the shorter key and the conflicting one on the longer, and the conflicting trait is named
 with the longer key, its wildcard tail printed as `_`:
 `DelegateComponent<PathCons<…, PathCons<ErrorTypeProviderComponent, PathCons<String, _>>>>`.
+
+A key that leaves out a segment, as `@ComputerComponent.Shape` without its `Code`, can overlap
+another entry in this way. It also leaves the key that it was meant for without an entry. A check
+of the component then adds an `E0277` on `App: CanUseComponent<…>`, whose `help:` names the full
+path.
 
 ## Where the root cause is
 

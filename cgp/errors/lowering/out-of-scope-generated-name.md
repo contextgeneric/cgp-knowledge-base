@@ -37,22 +37,21 @@ condition that forces it.
 
 ## The raw diagnostic
 
-This section describes plain `cargo check`, which for this class is also what the tool prints. This is
-a **surfaced** class with a short diagnostic: one [`E0433`](../error_codes/e0433.md) "cannot find type `Db` in this
-scope" carrying the trailing label `use of undeclared type`, with no note chain and no CGP
-scaffolding, because the failure is caught during name resolution before any bound is evaluated.
+This section describes plain `cargo check`, which for this class is also what the tool prints. This
+is a **surfaced** class with a short diagnostic: one `E0433` "cannot find type `Db` in this scope"
+carrying the trailing label `use of undeclared type`, with no note chain and no CGP scaffolding,
+because the failure is caught during name resolution before any bound is evaluated.
 
 The caret lands on the offending segment of the return type in the author's own signature (the code
 to change) rather than on the `#[impl_generics]` attribute that scoped the parameter.
 
-The same parameter named alone, as in `-> Db`, gives [`E0425`](../error_codes/e0425.md) instead,
-with the same "cannot find type" headline but the bare label `not found in this scope`, since [only
-a name before a `::`](../error_codes/e0433.md#the-rule-behind-it) gives an `E0433`. A grep for one
-code does not find the other. In CGP, an `E0425` is most often a generated `…Component` marker a
-`#[cgp_impl]` header derived, where the caret sits on the trait's name in the header: from a trait
-that is not a provider trait, a [wrong component half](wrong-component-half.md), or from a provider
-trait whose key the module does not import, an [unresolved wiring
-name](../wiring/unresolved-wiring-name.md).
+The same parameter named alone, as in `-> Db`, gives `E0425` instead, with the same "cannot find
+type" headline but the bare label `not found in this scope`, since [only a name before a
+`::`](../rust-codes.md#names-that-do-not-resolve) gives an `E0433`. A grep for one code does not
+find the other. In CGP, an `E0425` is most often a generated `…Component` marker a `#[cgp_impl]`
+header derived, where the caret sits on the trait's name in the header: from a trait that is not a
+provider trait, a [wrong component half](wrong-component-half.md), or from a provider trait whose
+key the module does not import, an [unresolved wiring name](../wiring/unresolved-wiring-name.md).
 
 ## Where the root cause is
 
@@ -98,11 +97,11 @@ pub trait HasLastError {
 }
 ```
 
-The compiler reports [`E0404`](../error_codes/e0404.md) "expected trait, found type parameter
-`Error`", with a "you might have meant to refer to this trait" note pointing at the real trait and a
-"found this type parameter" label under the declaration. Nobody wrote a type parameter, so the
-message misleads: Rust has no bare name for an associated type, and the trait alone would compile.
-Write the bound by its path, as `type Error: std::error::Error`, or name the two apart.
+The compiler reports `E0404` "expected trait, found type parameter `Error`", with a "you might have
+meant to refer to this trait" note pointing at the real trait and a "found this type parameter"
+label under the declaration. Nobody wrote a type parameter, so the message misleads: Rust has no
+bare name for an associated type, and the trait alone would compile. Write the bound by its path,
+as `type Error: std::error::Error`, or name the two apart.
 [`#[cgp_type]`](../../reference/macros/cgp_type.md) accepts such a type, since its impls name their
 parameter `__Type__`.
 
@@ -160,10 +159,9 @@ pub fn check_code(&self, code: u32) -> Result<u32, Error> {
 ```
 
 The compiler reports a type it cannot find, though the type is declared a few lines above the
-caret: [`E0425`](../error_codes/e0425.md) ``cannot find type `CodeError` in this scope``, labeled
-`not found in this scope`, on the turbofish's type. The message does not say that the name was
-copied into a bound, and `cargo-cgp` passes it through unchanged. Declare or import the type at the
-module's level.
+caret: `E0425` ``cannot find type `CodeError` in this scope``, labeled `not found in this scope`,
+on the turbofish's type. The message does not say that the name was copied into a bound, and
+`cargo-cgp` passes it through unchanged. Declare or import the type at the module's level.
 
 This shape is a defect of the macro, unlike the other shapes, which are acceptable failures. The
 explanation of the defect and the fix it would need stay with the attribute's
@@ -234,8 +232,5 @@ context has the function, since the struct does not take a context.
   where a `#[use_type]` import names an associated type the trait does not declare (`E0576`).
 - [Ill-formed generated type](ill-formed-generated-type.md): the third lowering class, where the
   generated type resolves but is not well-formed.
-- [`E0433`](../error_codes/e0433.md), [`E0425`](../error_codes/e0425.md), and
-  [`E0404`](../error_codes/e0404.md): the Rust codes this class and its adjacent shapes are reported
-  under.
 - [Debugging CGP compile errors](../../guides/debugging.md): the prescriptive playbook this catalog
   supports.

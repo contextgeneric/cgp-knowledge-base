@@ -8,8 +8,9 @@ dyn values that is not dyn compatible, so a field that names its dyn type fails 
 [`#[derive_dyn]`](../../reference/attributes/derive_dyn.md) accepts an `async fn` as written, and
 the trait it generates, `Dyn{Provider}<Context>`, has the same method. CGP's
 [`#[async_trait]`](../../reference/macros/async_trait.md) leaves it an `async fn`, above
-`#[cgp_component]` and below it. A trait with an `async fn` is not dyn compatible, so the generated
-trait can never be used as a dyn type:
+`#[cgp_component]` and below it. A trait with an `async fn` is not [dyn
+compatible](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility), so the
+generated trait can never be used as a dyn type:
 
 ```rust
 #[cgp_component(Fetcher)]
@@ -32,7 +33,7 @@ tell that it is missing. The mistake therefore reaches the compiler as an
 ## The raw diagnostic
 
 This section describes what plain `cargo check` prints on stable `rustc`, the fallback when
-`cargo-cgp` is not on hand. This is a **surfaced** class: an [`E0038`](../error_codes/e0038.md)
+`cargo-cgp` is not on hand. This is a **surfaced** class: an `E0038`
 ``the trait `DynFetcher` is not dyn compatible`` at each place the dyn type appears. The field's
 type takes the error more than once, and one copy suggests writing `Self` for the dyn type, which
 does not apply. A `#[derive(HasField)]` on the context repeats it with the caret on the derive.
@@ -75,4 +76,3 @@ context reaches through `UseDyn`, and drop `#[derive_dyn]` from it.
   `async fn` as it is.
 - [Ill-formed generated type](ill-formed-generated-type.md): the sibling class, where a generated
   bound names a type the compiler rejects.
-- [`E0038`](../error_codes/e0038.md): the Rust error code this class is reported under.

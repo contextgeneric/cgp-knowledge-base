@@ -121,10 +121,11 @@ the noise. The [authoring conventions](writing-guide.md#class-documents) make th
 
 ## The classes by code
 
-Find the code of the error in this table, and compare the sign with the message. A code with several
-rows needs the sign to tell the classes apart, and one mistake can give errors of several codes. The
-signs are those of stable `rustc`, and `__Context__` is the name that the macros give the context.
-[The code entries](error_codes/README.md) explain what each code means in plain Rust.
+Find the code of the error in this table, and compare the sign with the message. A code with
+several rows needs the sign to tell the classes apart, and one mistake can give errors of several
+codes. The signs are those of stable `rustc`, and `__Context__` is the name that the macros give
+the context. [Rules behind rustc's codes](rust-codes.md) says what several classes share, such as
+which code an unknown name gets.
 
 | Code | Sign | Class |
 | --- | --- | --- |
@@ -143,12 +144,18 @@ signs are those of stable `rustc`, and `__Context__` is the name that the macros
 | `E0220` | ``associated type `Error` not found for `__Context__` ``, or for `Self` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0223`, `E0433` | `Self::Error`, or `Self`, in a type of a `#[cgp_module]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0271` | `<… as HasField<…>>::Value ==`, or an abstract type that differs from the one a provider fixes | [Check-trait failure](checks/check-trait-failure.md) |
+| `E0271` | `<CheckedAdd as Computer<…>>::Output ==`, for a `#[cgp_computer]` function | [Check-trait failure](checks/check-trait-failure.md#when-a-function-returns-another-error-type) |
+| `E0271` | `<Square as HasUnit>::Unit ==`, for a payload of an enum under `#[cgp_auto_dispatch]` | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
+| `E0271` | `<__Context__ as HasErrorType>::Error ==`, on a `#[cgp_impl]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0271` | "expected `IntoIter<u16>` to be an iterator that yields `u8`" | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0271` | `UpdateField<…>>::Mapper ==`, or `FromVariant<…>>::Value ==` | [Extensible data](data/extensible-data.md) |
 | `E0275` | "overflow evaluating the requirement", at a check of a component | [Wiring cycle](wiring/wiring-cycle.md) |
 | `E0275` | the same at a `cgp_namespace!`, or at a check of a context that joins it | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
+| `E0275` | the same at a field of a context, and at its wiring | [a field typed by a module's projection](../reference/macros/cgp_module.md#known-issues) |
 | `E0277` | `App: CanUseComponent<…>`, `GreetHello: Greeter<App>`, or a consumer trait that a called function requires, with the missing bound in a `help:` | [Check-trait failure](checks/check-trait-failure.md) |
 | `E0277` | the same, with an inner and an outer provider in the chain | [Higher-order provider layer failure](checks/higher-order-provider-layer.md) |
 | `E0277` | many such blocks at once, for components that need each other | [Verbose dependency cascade](checks/verbose-cascade.md) |
+| `E0277` | `App: CanUseComponent<…>` beside an `E0119` on a key of the same component | [Conflicting wiring](wiring/conflicting-wiring.md) |
 | `E0277` | `GreetPerson: IsProviderFor<…>`, at a check, with "expected `Person`, found `Robot`", or "found `()`" | [Check-trait failure](checks/check-trait-failure.md#when-the-provider-takes-other-arguments), for other arguments, or for [a check without parameters](checks/check-trait-failure.md#when-a-check-names-no-parameters) |
 | `E0277` | `String: Copy`, with `CopyField` in the first note | [Check-trait failure](checks/check-trait-failure.md#when-a-field-is-read-by-value), for a field that is read by value |
 | `E0277` | an ordinary bound in the headline, as `f64: Eq`, or a bound on an empty list, as `Nil: ComposeProviders` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
@@ -158,11 +165,13 @@ signs are those of stable `rustc`, and `__Context__` is the name that the macros
 | `E0277` | `GreetHello: IsProviderFor<…>`, on a plain `impl` of a provider trait | [Provider impl without the macro](lowering/provider-impl-without-macro.md) |
 | `E0277` | `UnitArea: IsProviderFor<…>`, on a `#[cgp_impl]`, with a help that names another key | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 | `E0277` | `__Context__: HasName`, on a `#[cgp_impl]` or a `#[cgp_fn]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0277` | `(dyn Greeter<App> + 'static): DynGreeter<App>`, beside an `E0038` | [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
 | `E0277` | a bound on a partial type, as `__PartialPerson<…>: UpdateField<…>`, on `FromVariant`, or `Shape: HasArea` for an enum without its derive | [Extensible data](data/extensible-data.md) |
 | `E0277` | `Square: HasFields`, for a payload of an enum under `#[cgp_auto_dispatch]` | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md#the-raw-diagnostic) |
 | `E0284` | ``cannot infer type for type parameter `Context` declared on the type alias`` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0308` | an associated type of a module's trait against the type behind it | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0308` | the tags of two fields or variants, labelled with a length or a character | [Extensible data](data/extensible-data.md) |
+| `E0308` | "expected `&InnerCalculator`, found `&__Context__`", beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
 | `E0309` | an associated type "may not live long enough", on `#[cgp_module]` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0392` | a parameter in `#[generics(...)]` "is never used" | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0404` | "expected trait, found type parameter", in a getter trait | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |

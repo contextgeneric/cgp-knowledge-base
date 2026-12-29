@@ -51,6 +51,10 @@ counterpart is owning *either* end: a crate may register a *local* component's m
 namespace (the key is local), or add entries to a namespace whose trait it owns; only when both are
 foreign does the impl become an orphan.
 
+A wiring table on a type of another crate meets the same rule through the traits of the table.
+`delegate_components! { Vec<u8> { … } }` compiles for a component of the program's own. For a
+component of another crate, it fails with both codes.
+
 ## The raw diagnostic
 
 This section describes what plain `cargo check` prints; `cargo-cgp` reshapes this class into a
@@ -76,13 +80,12 @@ frames the fix as a matter of *ownership*. Coherence requires that for any trait
 at most one impl, and the orphan rule preserves that across crates by forbidding an impl of a
 foreign trait unless a local type appears in it before any uncovered type parameter. Were an orphan
 impl allowed, two unrelated crates could each implement the foreign trait for the foreign type in
-incompatible ways, and adding a dependency could silently break a build; the orphan rule rejects the
-impl up front precisely so that can never happen. `E0210` is the specific form of this rule for an
-impl whose only "type" in the covering position is a bare type parameter (`__Components__`), which
-no local type covers. The current rule and its wording come from
-[RFC 2451 (re-rebalancing coherence)](https://rust-lang.github.io/rfcs/2451-re-rebalancing-coherence.html);
-the [`E0210`](../error_codes/e0210.md) reference summarizes it, alongside its sibling
-[`E0117`](../error_codes/e0117.md).
+incompatible ways, and adding a dependency could silently break a build; the orphan rule rejects
+the impl up front precisely so that can never happen. `E0210` is the specific form of this rule for
+an impl whose only "type" in the covering position is a bare type parameter (`__Components__`),
+which no local type covers. The current rule and its wording come from [RFC 2451 (re-rebalancing
+coherence)](https://rust-lang.github.io/rfcs/2451-re-rebalancing-coherence.html). [The orphan
+rule](../rust-codes.md#the-orphan-rule) says when each of the two codes comes.
 
 ## Where the root cause is
 

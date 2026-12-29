@@ -1,8 +1,9 @@
 # Writing the error catalog
 
-This guide holds the rules for writing and revising the class documents and code entries of the
-error catalog. The knowledge base's [AGENTS.md](../../AGENTS.md) holds the rules every document
-follows, and [the `cgp` writing guide](../writing-guide.md) the rules for the reference.
+This guide holds the rules for writing and revising the class documents of the error catalog, its
+table by code, and its document on the codes of `rustc`. The knowledge base's
+[AGENTS.md](../../AGENTS.md) holds the rules every document follows, and [the `cgp` writing
+guide](../writing-guide.md) the rules for the reference.
 
 ## What needs a class
 
@@ -36,20 +37,21 @@ A class document describes one kind of failure from real compilations, backed by
 - Add the class document and its fixture in the same change when both checkouts are present; when
   `cargo-cgp` is absent, state the fixture that needs adding.
 
-## Code entries
+## Codes of rustc
 
-A code entry owns a Rust error code's rule, and the class documents link it:
+[The table by code](README.md#the-classes-by-code) leads from an error to its class, and
+[rust-codes.md](rust-codes.md) has the rules of Rust that several classes share:
 
-- Verify every error-code entry against the official Rust documentation, the reference, and the linked
-  RFCs or issues.
-- Confirm the message wording against a real compilation where a class already pins it.
-- Make the entry's "Where CGP produces it" section link back to every class that emits the code, and
-  keep the two directions in sync.
-- Cite the local `error_codes/` entry in a class document rather than a raw
-  `doc.rust-lang.org/error_codes/` URL.
-- State the Rust rule only in a code entry; keep the CGP anatomy in the class document.
-- Add a code entry when a class first surfaces a code not already covered.
-- Link `cargo-cgp`'s own codes to its error-code catalog rather than redefining them.
+- Give a class a row for each code that its own mistake prints on stable `rustc`, with a sign that
+  tells it from the other rows of the code. Leave out a code that only a second mistake in a fixture
+  gives.
+- Take the sign from a compilation on stable, since a snapshot has the message of the nightly.
+- State a rule of Rust in the class that needs it. Move it to `rust-codes.md` when a second class
+  needs it, and link it from both.
+- Do not write what `rustc --explain` says about a code, unless stable `rustc` does otherwise.
+- Compile a program for each rule, also for one that Rust's documentation states.
+- Link `cargo-cgp`'s own codes to [its error-code catalog](../../cargo-cgp/error-code.md) rather
+  than redefining them.
 
 ## Handling the acceptable / problematic / rejection split
 

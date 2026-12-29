@@ -139,28 +139,27 @@ the readable form. This is a **surfaced** class: each shape names what is missin
 output, but frames it as a property of the generated `__Context__` and steers toward a wrong fix.
 Each shape has its own diagnostic:
 
-- **An undeclared trait:** an [`E0599`](../error_codes/e0599.md). A method call reads "the method
-  `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied", with a
-  note listing the `HasField<Symbol<…>>` bounds of the called trait's blanket impl, which suggest a
-  missing field. Its `help:` offers to "restrict type parameter `__Context__`" by splicing
-  `: GetCount` after the `#[cgp_fn]` attribute. An associated-function call reads "no associated
-  function or constant named `raise_error` found for type parameter `__Context__`", with the same
-  spliced suggestion, written with `/* SourceError */` placeholders. For a generic trait, stable
-  `rustc` also labels the call an associated function and suggests rewriting it as
-  `__Context__::format_pair(…)`.
+- **An undeclared trait:** an `E0599`. A method call reads "the method `get_count` exists for
+  reference `&__Context__`, but its trait bounds were not satisfied", with a note listing the
+  `HasField<Symbol<…>>` bounds of the called trait's blanket impl, which suggest a missing field.
+  Its `help:` offers to "restrict type parameter `__Context__`" by splicing `: GetCount` after the
+  `#[cgp_fn]` attribute. An associated-function call reads "no associated function or constant
+  named `raise_error` found for type parameter `__Context__`", with the same spliced suggestion,
+  written with `/* SourceError */` placeholders. For a generic trait, stable `rustc` also labels
+  the call an associated function and suggests rewriting it as `__Context__::format_pair(…)`.
 - **An unimported inner provider:** an `E0599` "no associated function or constant named `area`
   found for type parameter `InnerCalculator`", whose `help:` offers to restrict the parameter by
   `AreaCalculator</* __Context__ */>`, naming the generated context, or by the consumer trait
   `CanCalculateArea`, the wrong half of the component.
-- **An unimported abstract type:** `Self::Error` gives one [`E0220`](../error_codes/e0220.md),
-  "associated type `Error` not found for `__Context__`" in a `#[cgp_impl]` (or "for `Self`" in a
-  `#[cgp_fn]`), with no help. A bare `Error` gives an [`E0425`](../error_codes/e0425.md), "cannot
-  find type `Error` in this scope", whose `help:` offers to import `std::error::Error`,
-  `std::fmt::Error`, `std::io::Error`, and other types named `Error`. When the component itself
-  imports the type, its `#[use_type(HasErrorType.Error)]` requires `HasErrorType` of every context,
-  so the provider also fails that requirement and stable adds four
-  [`E0277`](../error_codes/e0277.md) blocks on `__Context__`: two on `HasErrorType`, "required by a
-  bound in `Loader`", and two on the `DelegateComponent<ErrorTypeProviderComponent>` and
+- **An unimported abstract type:** `Self::Error` gives one
+  [`E0220`](../rust-codes.md#associated-types-that-do-not-resolve), "associated type `Error` not
+  found for `__Context__`" in a `#[cgp_impl]` (or "for `Self`" in a `#[cgp_fn]`), with no help. A
+  bare `Error` gives an `E0425`, "cannot find type `Error` in this scope", whose `help:` offers to
+  import `std::error::Error`, `std::fmt::Error`, `std::io::Error`, and other types named `Error`.
+  When the component itself imports the type, its `#[use_type(HasErrorType.Error)]` requires
+  `HasErrorType` of every context, so the provider also fails that requirement and stable adds four
+  `E0277` blocks on `__Context__`: two on `HasErrorType`, "required by a bound in `Loader`", and
+  two on the `DelegateComponent<ErrorTypeProviderComponent>` and
   `IsProviderFor<ErrorTypeProviderComponent, __Context__>` bounds behind it.
 - **An undeclared requirement:** an `E0277` "the trait bound `__Context__: HasName` is not
   satisfied", with the caret on the `#[cgp_impl]` attribute and a note "required by a bound in
@@ -204,8 +203,7 @@ the provider.
 
 `cargo-cgp` reshapes each shape into one error that names what was used and not declared, carries
 the declaration to write in a `help`, and keeps `rustc`'s own code. The codes are defined in the
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) (summarized in
-[cargo-cgp-codes.md](../error_codes/cargo-cgp-codes.md)):
+[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md):
 
 - **`[CGP-E030]`** for an undeclared trait, with the trait written with the arguments the call uses:
   ``the trait `CanFormatPair<(u32, u64)>` is used but not declared as a dependency``, and
@@ -830,8 +828,5 @@ These fixtures pin the class, one group per shape:
 - [Unsatisfied dependency (hidden)](../hidden/unsatisfied-dependency.md): the contrasting class,
   where a *declared* dependency is unmet by the context's wiring, and the fix is in the wiring, not
   in the definition.
-- [`E0599`](../error_codes/e0599.md), [`E0220`](../error_codes/e0220.md),
-  [`E0425`](../error_codes/e0425.md), and [`E0277`](../error_codes/e0277.md): the Rust error codes
-  this class is reported under.
 - [Debugging CGP compile errors](../../guides/debugging.md#grep-for-the-suspected-line):
   the grep that recognizes the class by its `__Context__` headline.

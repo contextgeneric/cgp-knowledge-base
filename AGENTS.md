@@ -28,7 +28,8 @@ Each kind of document has a guide that holds the rules for writing it. Read the 
 or revising such a document:
 
 - **A `cgp/` reference, concept, or guide document:** [cgp/writing-guide.md](cgp/writing-guide.md).
-- **An error class or code entry:** [cgp/errors/writing-guide.md](cgp/errors/writing-guide.md).
+- **An error class, or a rule on rustc's codes:**
+  [cgp/errors/writing-guide.md](cgp/errors/writing-guide.md).
 - **An implementation document:**
   [cgp/implementation/writing-guide.md](cgp/implementation/writing-guide.md), and for a macro review
   [cgp/implementation/review.md](cgp/implementation/review.md).

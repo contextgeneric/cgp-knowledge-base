@@ -34,11 +34,11 @@ compiler checks its supertraits, so the mistake reaches the compiler as an
 ## The raw diagnostic
 
 This section describes what plain `cargo check` prints on stable `rustc`, the fallback when
-`cargo-cgp` is not on hand. This is a **surfaced** class: one [`E0277`](../error_codes/e0277.md)
-``the trait bound `GreetHello: IsProviderFor<GreeterComponent, Context>` is not satisfied``, with its
-caret on the provider struct in the impl header. A `help:` lists the types that do implement
-`IsProviderFor`, eight and a count, which are unrelated to the mistake, and a note says the bound is
-required by the provider trait.
+`cargo-cgp` is not on hand. This is a **surfaced** class: one `E0277`
+``the trait bound `GreetHello: IsProviderFor<GreeterComponent, Context>` is not satisfied``, with
+its caret on the provider struct in the impl header. A `help:` lists the types that do implement
+`IsProviderFor`, eight and a count, which are unrelated to the mistake, and a note says the bound
+is required by the provider trait.
 
 A wiring and check of the provider adds a second `E0277` on the context's check, naming the same
 unmet `IsProviderFor`.
@@ -116,4 +116,3 @@ declares the provider struct with `new` and keeps `self` for the context.
   [`#[cgp_impl]`](../../reference/macros/cgp_impl.md): the macros that write the pair.
 - [Wrong component half](wrong-component-half.md): the sibling class, where the header names the
   wrong trait.
-- [`E0277`](../error_codes/e0277.md): the Rust error code this class is reported under.

@@ -69,16 +69,11 @@ method probe treats the unresolvable requirement as simply unsatisfied and repor
 a cycle is the reason. So a wiring cycle is `E0275` when checked and a hidden `E0599` when called, and
 only the checked form actually reveals the cause.
 
-The [`E0275`](../error_codes/e0275.md) itself is ordinary `rustc` behavior. The trait solver follows
-a requirement's supporting bounds only to a bounded depth (the
-[default `recursion_limit` is 128](https://doc.rust-lang.org/reference/attributes/limits.html)) and
-raises `E0275` when it exceeds that depth without resolving, appending its standard
-`help: consider increasing the recursion limit`. That advice suits a merely *deep* obligation, but a
-true cycle never terminates at any depth, so the limit here is only ever hit, never cleared; the
-suggestion does not apply and should be read past. This is why the cycle must be exercised through a
-check to surface at all: the overflow is computed only when the solver is driven into the loop, and
-`#[cgp_component]`'s blanket impl otherwise lets the method probe abandon the requirement as
-unsatisfied without ever entering it.
+rustc stops at this cycle when it meets the same requirement again. A lookup that grows runs to the
+recursion limit instead, and so do some cycles, such as that of a dispatcher wired for the type
+that it dispatches. These come with a `help:` to raise the limit, which does not apply, since
+neither ends at any depth. [Overflows](../rust-codes.md#overflows) tells them from a long lookup,
+which does end.
 
 ## Where the root cause is
 
@@ -93,15 +88,16 @@ reach for a check when a `UseContext` wiring is suspect.
 ## How cargo-cgp presents it
 
 `cargo-cgp` recognizes the overflow and rewrites it by how the lookup never resolves, which it
-learns by walking the consumer obligation of the check entry, or of the method call, at the caret. A walk that meets an obligation among its
-own ancestors is a cycle. The headline keeps the `E0275` code but reads
+learns by walking the consumer obligation of the check entry, or of the method call, at the caret.
+A walk that meets an obligation among its own ancestors is a cycle. The headline keeps the `E0275`
+code but reads
 ``[CGP-E020] the wiring for the consumer trait `CanGreet` on context `Person` never resolves, because the lookup leads back to itself``.
-The tool drops the `__CheckPerson` note and rustc's advice to raise the recursion limit, and keeps
-the caret on the `GreeterComponent` entry inside the check block. A `help:` names the provider whose
-requirement closes the loop:
+The tool drops the `__CheckPerson` note, and any advice of rustc to raise the recursion limit, and
+keeps the caret on the `GreeterComponent` entry inside the check block. A `help:` names the
+provider whose requirement closes the loop:
 ``wire a provider in place of `UseContext`, which provides `Greeter` for `Person` by requiring `CanGreet` on `Person` again``.
-Where raw `rustc` hands you an overflow depth and a chain to decode, the tool states that the lookup
-loops and which provider closes it.
+Where raw `rustc` hands you an overflow depth and a chain to decode, the tool states that the
+lookup loops and which provider closes it.
 
 A check that carries a generic parameter keeps rustc's `E0275`, because the walk cannot read its
 wiring under an empty parameter environment.

@@ -139,7 +139,8 @@ borrows does not, whether through a lifetime parameter or through a type argumen
 `&'a str`. `UseDispatch`'s walk for a borrowed receiver or argument bounds `ExtractorRef<'__a__>`
 the same way, so such an enum dispatches by reference only as `'static`, as
 [`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-issues) records. Each
-bound fails the check with a bare `E0477` on the entry, one for each type that borrows.
+bound fails the check with a bare [`E0477`](../rust-codes.md#types-that-do-not-live-long-enough) on
+the entry, one for each type that borrows.
 
 ## The raw diagnostic
 
@@ -620,6 +621,3 @@ These fixtures pin the class, one group per shape:
   partial types and every trait these operations need.
 - [Check-trait failure](../checks/check-trait-failure.md): the class a data mistake behind a provider
   reaches through, when a check asserts the component.
-- [`E0277`](../error_codes/e0277.md), [`E0271`](../error_codes/e0271.md),
-  [`E0599`](../error_codes/e0599.md), and [`E0308`](../error_codes/e0308.md): the Rust error codes
-  this class is reported under.

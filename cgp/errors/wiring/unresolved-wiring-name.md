@@ -187,13 +187,12 @@ This section describes what plain `cargo check` prints on stable `rustc`, the fa
 the readable form. This is a **surfaced** class: the caret sits on the name the user wrote, and the
 diagnostic names it. Each shape adds suggestions of its own:
 
-- **A consumer trait as a key:** an [`E0782`](../error_codes/e0782.md) "expected a type, found a
-  trait", whose `help:` offers to add `dyn` (`dyn CanGreet: GreetHello`), a trait object no wiring
-  key can be.
-- **A component that is not in scope:** an [`E0425`](../error_codes/e0425.md) "cannot find type
-  `ErrorTypeProviderComponent` in this scope", reported twice at the key, with a `help:` to add a
-  type parameter (`ErrorTypeProviderComponent<ErrorTypeProviderComponent>`) and no import. For a
-  component of the same crate, rustc reports it once and suggests the right import
+- **A consumer trait as a key:** an `E0782` "expected a type, found a trait", whose `help:` offers
+  to add `dyn` (`dyn CanGreet: GreetHello`), a trait object no wiring key can be.
+- **A component that is not in scope:** an `E0425` "cannot find type `ErrorTypeProviderComponent`
+  in this scope", reported twice at the key, with a `help:` to add a type parameter
+  (`ErrorTypeProviderComponent<ErrorTypeProviderComponent>`) and no import. For a component of the
+  same crate, rustc reports it once and suggests the right import
   (`use crate::components::GreeterComponent;`).
 - **A key guessed from a trait's name:** the same `E0425`, reported twice, with a `help:` to add a
   type parameter. When a struct with a similar name is in scope, such as `GreeterComponent` for
@@ -220,8 +219,9 @@ diagnostic names it. Each shape adds suggestions of its own:
   key. A key with parameters gives an `E0107` "missing generics for struct
   `AreaCalculatorComponent`" there instead, whose help adds the argument after the trait's name
   (`impl AreaCalculator<Shape><Square>`), which does not reach the key. A key with a lifetime gives
-  an [`E0726`](../error_codes/e0726.md) "implicit elided lifetime not allowed here" there, whose
-  help writes `impl Reader<'_><'a>`, which is no Rust. A key with both gives both errors.
+  an [`E0726`](../rust-codes.md#errors-before-any-bound-is-checked) "implicit elided lifetime not
+  allowed here" there, whose help writes `impl Reader<'_><'a>`, which is no Rust. A key with both
+  gives both errors.
 - **A provider header whose derived name is another struct's:** the name resolves, so the macro
   writes the provider's `IsProviderFor` impl for that struct. The error is an `E0277` on the
   provider, `` `UnitArea: IsProviderFor<AreaKey, __Context__>` is not satisfied ``, whose help says
@@ -244,9 +244,8 @@ a header is a landmark too, though its message names nothing.
 ## How cargo-cgp presents it
 
 `cargo-cgp` reshapes each shape into one error that says what the name is and carries the fix in a
-`help`, keeping `rustc`'s code. The codes are defined in the
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) (summarized in
-[cargo-cgp-codes.md](../error_codes/cargo-cgp-codes.md)):
+`help`, keeping `rustc`'s code. The codes are defined in the [cargo-cgp error-code
+catalog](../../../cargo-cgp/error-code.md):
 
 - **`[CGP-E040]`** for a consumer trait as a key:
   ``the wiring key `CanGreet` is a consumer trait, but a key names a component``, and
@@ -626,6 +625,3 @@ These fixtures pin the class, one group per shape:
   entries claim one key.
 - [Wrong component half](../lowering/wrong-component-half.md): the same consumer/provider confusion
   in a provider definition rather than a wiring key.
-- [`E0425`](../error_codes/e0425.md), [`E0726`](../error_codes/e0726.md),
-  [`E0782`](../error_codes/e0782.md), and [`E0275`](../error_codes/e0275.md): the Rust error codes
-  this class is reported under.

@@ -41,14 +41,15 @@ not a defect.
 This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
 hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. This
 is a **surfaced** class with the simplest diagnostic in the catalog: a single
-[`E0576`](../error_codes/e0576.md), "cannot find associated type `Scalr` in trait `HasScalarType`",
-with the caret on the offending name. Because the substitution copies the *span* of the identifier
-the user wrote onto the rewritten path, the caret lands on the `Scalr` in the user's signature (the
-token they actually typed) rather than on the `#[use_type]` attribute or the whole macro block. When
-a similarly named item exists, `rustc` adds a "similarly named associated type `Scalar` defined
-here" note pointing at the trait's real declaration and a `help:` that suggests the correct spelling
-inline. There is no note chain, no CGP scaffolding, and no `IsProviderFor`/`DelegateComponent`
-frame, because the failure is caught during name resolution, before any bound is evaluated.
+[`E0576`](../rust-codes.md#associated-types-that-do-not-resolve), "cannot find associated type
+`Scalr` in trait `HasScalarType`", with the caret on the offending name. Because the substitution
+copies the *span* of the identifier the user wrote onto the rewritten path, the caret lands on the
+`Scalr` in the user's signature (the token they actually typed) rather than on the `#[use_type]`
+attribute or the whole macro block. When a similarly named item exists, `rustc` adds a "similarly
+named associated type `Scalar` defined here" note pointing at the trait's real declaration and a
+`help:` that suggests the correct spelling inline. There is no note chain, no CGP scaffolding, and
+no `IsProviderFor`/`DelegateComponent` frame, because the failure is caught during name resolution,
+before any bound is evaluated.
 
 ## Where the root cause is
 
@@ -173,6 +174,5 @@ post-codegen error class, and its mechanics are in the
   name.
 - [Undeclared dependency](undeclared-dependency.md): the sibling class where the import is missing
   rather than misspelled, so `Self::Error` or a bare `Error` names a type no bound declares.
-- [`E0576`](../error_codes/e0576.md): the Rust error code this class is reported under.
 - [Debugging CGP compile errors](../../guides/debugging.md): the prescriptive playbook this catalog
   supports.

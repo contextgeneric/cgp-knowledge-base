@@ -174,46 +174,44 @@ This section describes plain `cargo check` on stable; [How cargo-cgp presents
 it](#how-cargo-cgp-presents-it) below covers the tool. This is a **surfaced** class: each shape
 reports the mismatch as its primary error, without a note chain through CGP's traits.
 
-- **Unused parameter:** [`E0392`](../error_codes/e0392.md) "type parameter `T` is never used", or
-  "lifetime parameter `'a` is never used", labeled `unused type parameter` or
-  `unused lifetime parameter`, with a `help:` to remove the parameter or use a marker such as
-  `PhantomData`. The caret sits on the parameter in `#[generics(...)]`. The context's form is
-  [`E0091`](../error_codes/e0091.md) "type parameter `Context` is never used", with the caret on
-  the type's name and a `help:` to remove `Context` or refer to it in the body of the type alias.
-- **Outlives bound:** [`E0309`](../error_codes/e0309.md) "the associated type
-  `<__Context__ as HasCurrencyType>::Currency` may not live long enough", with the caret on the
-  `#[cgp_module]` attribute, a label on the `'a` in `#[generics('a)]` saying the associated type
-  "must be valid for the lifetime `'a`", and a note "...that is required by this bound" on the
-  borrowing field. A `help:` suggests
+- **Unused parameter:** `E0392` "type parameter `T` is never used", or "lifetime parameter `'a` is
+  never used", labeled `unused type parameter` or `unused lifetime parameter`, with a `help:` to
+  remove the parameter or use a marker such as `PhantomData`. The caret sits on the parameter in
+  `#[generics(...)]`. The context's form is `E0091` "type parameter `Context` is never used", with
+  the caret on the type's name and a `help:` to remove `Context` or refer to it in the body of the
+  type alias.
+- **Outlives bound:** `E0309` "the associated type `<__Context__ as HasCurrencyType>::Currency` may
+  not live long enough", with the caret on the `#[cgp_module]` attribute, a label on the `'a` in
+  `#[generics('a)]` saying the associated type "must be valid for the lifetime `'a`", and a note
+  "...that is required by this bound" on the borrowing field. A `help:` suggests
   `#[cgp_module] where <__Context__ as HasCurrencyType>::Currency: 'a`, an edit after the
   attribute, where no `where` clause can go.
-- **Unsized context:** [`E0277`](../error_codes/e0277.md) "the size for values of type `Self`
-  cannot be known at compilation time", with the caret on the `#[cgp_module]` attribute and a note
-  "required by an implicit `Sized` bound in `holders_types::Holder`" on the type's name. One `help:`
-  adds `where Self: Sized` to the function, and another relaxes the type's parameter as
+- **Unsized context:** `E0277` "the size for values of type `Self` cannot be known at compilation
+  time", with the caret on the `#[cgp_module]` attribute and a note "required by an implicit
+  `Sized` bound in `holders_types::Holder`" on the type's name. One `help:` adds
+  `where Self: Sized` to the function, and another relaxes the type's parameter as
   `struct Holder: ?Sized`, which is not valid Rust for a struct.
-- **Open import:** [`E0107`](../error_codes/e0107.md) on the opened name. A type without abstract
-  types gives "struct takes 0 generic arguments but 1 generic argument was supplied". A lifetime the
-  alias lacks gives two, "associated type takes 0 lifetime arguments but 1 lifetime argument was
-  supplied" and "type alias takes 0 lifetime arguments" in the same form. An omitted default gives
-  "type alias takes 3 generic arguments but 2 generic arguments were supplied", with a note that
-  lists the alias's parameters, `Context`, `T`, and `V`.
-- **Arguments on an open name:** [`E0107`](../error_codes/e0107.md) on the name in the signature,
-  "type alias takes 3 generic arguments but 1 generic argument was supplied", with the same note.
-  [`E0277`](../error_codes/e0277.md) errors follow, on the function and on the name:
-  ``the trait bound `u32: DelegateComponent<CurrencyTypeProviderComponent>` is not satisfied``
-  and its `IsProviderFor` counterpart, each "required for `u32` to implement
+- **Open import:** `E0107` on the opened name. A type without abstract types gives "struct takes 0
+  generic arguments but 1 generic argument was supplied". A lifetime the alias lacks gives two,
+  "associated type takes 0 lifetime arguments but 1 lifetime argument was supplied" and "type alias
+  takes 0 lifetime arguments" in the same form. An omitted default gives "type alias takes 3
+  generic arguments but 2 generic arguments were supplied", with a note that lists the alias's
+  parameters, `Context`, `T`, and `V`.
+- **Arguments on an open name:** `E0107` on the name in the signature, "type alias takes 3 generic
+  arguments but 1 generic argument was supplied", with the same note. `E0277` errors follow, on the
+  function and on the name:
+  ``the trait bound `u32: DelegateComponent<CurrencyTypeProviderComponent>` is not satisfied`` and
+  its `IsProviderFor` counterpart, each "required for `u32` to implement
   `CurrencyTypeProvider<u32>`".
-- **Type that is not open:** [`E0308`](../error_codes/e0308.md) "mismatched types", with the caret
-  on the value and a note that sets the associated type
-  `<__Context__ as shape_types::HasShapeTypes>::Label` against the enum
-  `shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>`. A `help:` proposes to
-  constrain the associated type to the enum. In a `#[cgp_impl]`, that is an edit after the
-  attribute, where no bound can go.
-- **Missing context:** [`E0284`](../error_codes/e0284.md) "type annotations needed", with the caret
-  on the bare name and the label "cannot infer type for type parameter `Context` declared on the
-  type alias `Amount`". A note adds "cannot satisfy `<_ as HasQuantityType>::Quantity == u64`".
-  Inside the call of another macro, the caret stands on the name in the call.
+- **Type that is not open:** `E0308` "mismatched types", with the caret on the value and a note
+  that sets the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` against the
+  enum `shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>`. A `help:`
+  proposes to constrain the associated type to the enum. In a `#[cgp_impl]`, that is an edit after
+  the attribute, where no bound can go.
+- **Missing context:** `E0284` "type annotations needed", with the caret on the bare name and the
+  label "cannot infer type for type parameter `Context` declared on the type alias `Amount`". A
+  note adds "cannot satisfy `<_ as HasQuantityType>::Quantity == u64`". Inside the call of another
+  macro, the caret stands on the name in the call.
 
 The nightly that `cargo-cgp` pins prints some of these differently, as its `.rust.stderr` snapshots
 show: the `E0309` lacks the note on the field, and the `E0107` of an omitted default comes twice.
@@ -365,9 +363,5 @@ Match the type's body, or the import, to the parameters the macro generates:
   scope (`E0405`, `E0425`, `E0422`).
 - [Wrong component half](wrong-component-half.md): the other lowering class reported under
   `E0107`, a trait named with one argument too many or too few.
-- [`E0392`](../error_codes/e0392.md), [`E0091`](../error_codes/e0091.md),
-  [`E0309`](../error_codes/e0309.md), [`E0107`](../error_codes/e0107.md),
-  [`E0277`](../error_codes/e0277.md), [`E0308`](../error_codes/e0308.md), and
-  [`E0284`](../error_codes/e0284.md): the Rust codes this class is reported under.
 - [Debugging CGP compile errors](../../guides/debugging.md): the prescriptive playbook this catalog
   supports.

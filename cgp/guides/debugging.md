@@ -128,7 +128,7 @@ cause or proves it absent:
 | an unwired component | `grep -n 'DelegateComponent<.*is not implemented'` | the `help:` line ``the trait `DelegateComponent<FooComponent>` is not implemented for `App` ``, naming the component with no wiring |
 | a duplicate key or generated name (`E0119`/`E0428`) | `grep -n 'conflicting implementation\|defined multiple times'` | the two carets are the two entries to reconcile |
 | whether an `E0119` is on one key or between two blanket forwardings | `grep -n 'DelegateComponent<_>'` | present → two namespaces, or a namespace and a bare-key `for` loop, joined; absent → the key in the headline is claimed twice: by two entries, by an entry and the namespace that binds it, or by a path that covers a longer one |
-| a lookup that passes the recursion limit (`E0275`) | `grep -n 'overflow evaluating'` | read the requirements in the notes: a cycle repeats one, a growing lookup asks for a larger type that holds the earlier one, and a long lookup gets shorter; only the last ends, and only there the `recursion limit` help is right |
+| a lookup that does not end, or passes the recursion limit (`E0275`) | `grep -n 'overflow evaluating'` | read the requirements in the notes: a cycle repeats one, a growing lookup asks for a larger type that holds the earlier one, and a long lookup gets shorter; only the last ends, and only there the `recursion limit` help is right |
 | an orphan-rule violation (`E0210`/`E0117`) | `grep -n 'must be used as an argument to some local type\|only traits defined in the current crate'` | a registration into a foreign namespace with no local type |
 | an unconstrained entry generic (`E0207`) | `grep -n 'is not constrained'` | the caret sits on the `<T>` that must reach the key |
 | an ill-formed lowered type (`E0277` `Sized`) | `grep -n 'size for values of type\|Sized'` | an `Option<&T>` shorthand over an unsized type the macro cannot see (e.g. `Option<&Path>`); the `within` help names the type you wrote |
@@ -320,12 +320,12 @@ this as a lookup once you have the error code and the trait it names.
   (`cgp_namespace! { new A: B }` with `new B: A`), which overflows *at the `cgp_namespace!`
   definitions* on stable Rust, and only at the use of a context that joins one under `cargo-cgp`
   (the macro rejects a self-inheriting `new A: A`); see [Namespace inheritance
-  cycle](../errors/wiring/namespace-inheritance-cycle.md). For either, ignore the
-  `help: increase the recursion limit` suggestion: a true cycle never terminates, so no limit
-  clears it. A lookup that grows at every step, as `CanShow<Vec<T>>` for `CanShow<T>`, never ends
-  either. A lookup over a long type-level list does end, and there the suggestion is the fix: its
-  requirements get shorter from step to step. [The entry on
-  `E0275`](../errors/error_codes/e0275.md#the-rule-behind-it) tells the three apart.
+  cycle](../errors/wiring/namespace-inheritance-cycle.md). Where rustc adds a `help:` to raise the
+  recursion limit, ignore it for either: a true cycle never terminates, so no limit clears it. A
+  lookup that grows at every step, as `CanShow<Vec<T>>` for `CanShow<T>`, never ends either. A
+  lookup over a long type-level list does end, and there the suggestion is the fix: its
+  requirements get shorter from step to step. [Overflows](../errors/rust-codes.md#overflows) tells
+  the three apart.
 - **`E0207` unconstrained type parameter on a generated impl**: a generic parameter appears only in
   an associated-type position and so does not constrain the impl. This shows up when a *generic*
   provider is registered as a per-type default, since the provider's parameter lands only in the
