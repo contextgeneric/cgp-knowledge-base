@@ -14,7 +14,7 @@ report:
 | a repeat of a CGP failure | [the ledger](#the-ledger) | its context, consumers, and causes were reported, or its text |
 | a declined report | the ledger, and the flush | a resolved report has its coded headline |
 | a `?` error | [the cascade](dropped-suggestions.md#question-mark-cascades) | its caret contains that of a CGP failure |
-| a repeat of rustc's | [the merge](#errors-that-rustc-repeats) | the message, the line, and the label agree, and the caret or the notes do too |
+| a repeat of rustc's | [the merge](#errors-that-rustc-repeats) | the message, the line, and the label agree, and one adds no note or help |
 
 ## The ledger
 
@@ -90,15 +90,17 @@ checks one requirement per generated item, or a call's bound for the call and an
 the same line, for such a repeat when both of these hold:
 
 - **The label:** the labels at their primary carets agree.
-- **The caret or the notes:** the carets are at the same place, or one error has no note or help
-  that the other lacks.
+- **The notes and helps:** one error has none that the other lacks. Where both carets are at the
+  same place, only the helps count. rustc names a generated item in a note, which differs in each
+  repeat, and the type that lacks a trait in a help.
 
 The message alone does not decide, because it can leave the type out. Two `?` on one line, on errors
 that do not convert, share rustc's headline and differ in the label
 (`tests/ui/pass-through/two_question_marks_on_one_line.rs`). A trait of the program can give itself a
-message and a label that name no type, and then only a note tells two errors apart, also where one
-caret lies inside the other (`tests/ui/pass-through/one_message_for_two_types_on_one_line.rs`). Two
-consumer traits that fail on one bound differ in their chains
+message and a label that name no type, and then only a help tells two errors apart, also where one
+caret lies inside the other, or where both are the same argument
+(`tests/ui/pass-through/one_message_for_two_types_on_one_line.rs`). Two consumer traits that fail on
+one bound differ in their chains
 (`tests/ui/checks/check-trait-failure/duplication/two_consumers_on_one_line.rs`).
 
 A place is the bytes of a caret with the macro call behind it, so two calls of one macro are two
