@@ -206,13 +206,13 @@ unknown name gets.
 | `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0521`, `E0597` | a call on an enum that borrows, with the note "this implies a `'static` lifetime" on a dispatch macro | ``implies a `'static` lifetime`` | [A variant that dispatch cannot serve](checks/enum-dispatch.md#an-enum-that-borrows) |
 | `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | – | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |
-| `E0599` | a variant, a function, or a method not found for a module's type, as `<__Context__ as HasShapeTypes>::Label` | `^error.*for associated type` | [Module type use](lowering/module-type-uses.md) |
+| `E0599` | a variant, a function, or a method not found for a module's type, as `<__Context__ as HasShapeTypes>::Label` | `^error.*for associated type` | [Module type use](lowering/module-type-uses.md), or for an abstract type of a `#[cgp_type]` trait, an [undeclared bound](lowering/undeclared-dependency.md#uses-that-keep-rustcs-error) |
 | `E0599` | a method "exists" for `&__Context__`, but its bounds "were not satisfied", or the same for a type parameter that your definition names, as `&Context` | `^error.*__Context__` or `^error.*type parameter` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0599` | the same on a partial type of a builder or an extractor | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0599` | the same on an enum, for a method of a `#[cgp_auto_dispatch]` trait | `__CgpDispatch` | [A variant that dispatch cannot serve](checks/enum-dispatch.md#under-cgp_auto_dispatch) |
 | `E0599` | the same on a context of yours, or the method is not found | – | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
 | `E0599` | the same on an enum or a struct that lacks its derive, as for `upcast` or `from_variant` | – | [Extensible data](data/extensible-data.md) |
-| `E0609` | ``no field `name` on type `<__Context__ as HasShapeTypes>::Label` ``, or for another type of a module | `^error.*<.* as ` | [Module type use](lowering/module-type-uses.md) |
+| `E0609` | ``no field `name` on type `<__Context__ as HasShapeTypes>::Label` ``, or for another type of a module. An abstract type of a `#[cgp_type]` trait has no fields | `^error.*<.* as ` | [Module type use](lowering/module-type-uses.md) |
 | `E0726` | "implicit elided lifetime not allowed here", on a provider's header | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 | `E0782` | "expected a type, found a trait", on a key | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 

@@ -236,6 +236,7 @@ the step to the chain instead.
 | an abstract type that two traits declare | `E0220` | an import from the one that is meant |
 | `Self::Error` in a type of a `#[cgp_module]` | `E0223` in a struct, `E0433` in an alias | `#[use_type]` on the module, and the bare `Error` |
 | a call on another type than the context, `value.describe()` | `E0599` on `Value` | an ordinary bound, `Value: Describe` |
+| a call on an abstract type, `currency.describe()` | `E0599` on `<__Context__ as HasCurrencyType>::Currency` | a bound on the type, `#[uses(HasCurrencyType<Currency: Describe>)]` |
 | a call in an impl without `#[cgp_impl]` | `E0599` on the impl's own parameter | an ordinary bound on that parameter |
 
 [`undeclared_calls_outside_impls`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/undeclared_calls_outside_impls.rs)

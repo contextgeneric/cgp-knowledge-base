@@ -517,9 +517,9 @@ Rust sets the first two limits, and the other two follow from the walk:
   has the error. Under receiver dispatch, a plain impl for the payload works. A walk without
   bounds on the payloads would lift the limit, and would lose the check of the wiring.
 - **An enum without variants gets no impl of a trait with an associated type,** since the type
-  comes from the first variant. The [check-trait failure
-  class](../../errors/checks/enum-dispatch.md#under-usedispatch)
-  has the error. Implement the trait for the enum by hand.
+  comes from the first variant. [The error
+  class](../../errors/checks/enum-dispatch.md#under-usedispatch) has the error. Implement the
+  trait for the enum by hand.
 
 Each of the following shapes compiles as a plain component and fails with the attribute. The macro
 has no check for them, because it [validates only what its desugaring
