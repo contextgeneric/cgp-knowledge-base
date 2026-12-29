@@ -162,9 +162,10 @@ no root cause states truly, so the tool names none: in
 [`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)
 a cycle runs through a plain trait bound on another context, whose blanket impl the walk does not
 follow. An overflow that follows from an unresolved name in the context's wiring, rather than from
-the wiring itself, is the other case: its walk ends with neither cut, and the earlier `E0425` stays
-the error to fix. A real cycle beside such a name is still a cycle, since the walk does not descend
-the `{type error}` the name leaves
+the wiring itself, is the other case: its walk ends with neither cut, and the earlier error on the
+name stays the one to fix. It is an `E0425`, or an `E0433` for a module or a crate in a path. A
+real cycle beside such a name is still a cycle, since the walk does not descend the `{type error}`
+the name leaves
 ([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)).
 
 The tool does more than restate the overflow when a cycle is tangled with a recoverable cause, and
@@ -175,7 +176,10 @@ missing `width` field) the resolver cuts the `CanA → CanB → CanA` loop and f
 to the leaf, leading with `` [CGP-E001] missing field `width` on `App` `` over a
 `` root cause: [CGP-E110] missing field `width` on `App` `` dependency tree (`[CGP-E101]`
 consumer-impl hop → `[CGP-E102]` provider-impl hop → `[CGP-E104]` `HasWidth` hop → the leaf). The
-cycle is not the headline; the concrete cause reachable down the non-cyclic branch is.
+cycle is not the headline; the concrete cause reachable down the non-cyclic branch is. Beside a
+field of the wrong type, rustc reports the field and not the overflow, as an `E0271`. The tool
+states it as `[CGP-E004]`, and neither output mentions the cycle
+([`cycle_beside_mistyped_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_mistyped_field.rs)).
 
 Reached by a method call instead of a check, the cycle reads the same. On the nightly `cargo-cgp`
 pins, the call overflows on the consumer trait itself (`Person: CanGreet`), where stable prints the

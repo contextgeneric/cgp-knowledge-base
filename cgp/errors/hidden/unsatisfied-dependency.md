@@ -137,6 +137,10 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
   call: ``[CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl ``.
 - **A consumer method on an unbounded type parameter,** which is a missing bound rather than missing wiring:
   ``[CGP-E129] the type parameter `Context` of `run` is not bounded by `CanGreet` ``.
+  rustc's `E0599` stays when the consumer trait takes a parameter, which the bound would have to
+  name ([`generic_fn_missing_bound_on_generic_consumer`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_missing_bound_on_generic_consumer.rs)),
+  and when two consumer traits in scope declare the method
+  ([`generic_fn_two_consumers_one_method`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/generic_fn_two_consumers_one_method.rs)).
 
 A component that one of `cgp`'s adapters or filters serves reads as missing wiring, with a help to
 wire it and none that names a provider. `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`
@@ -156,6 +160,13 @@ These calls stay as rustc wrote them:
   field
   ([`field_call_provider_trait_not_in_scope`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_call_provider_trait_not_in_scope.rs)).
   On a local variable, the same call gets its cause.
+- **A consumer called on a type that dereferences to the context,** as a guard. The provider
+  trait is not imported here either, and the `E0599` finds no method on the guard and does not name
+  the field that the context lacks
+  ([`call_through_deref_provider_trait_not_in_scope`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/call_through_deref_provider_trait_not_in_scope.rs)).
+- **A bound of a struct that is only named in a type,** as `pub holder: Holder<App>` for a
+  `Holder<T: GetName>`. The `E0277` says that `App` lacks `GetName`, and does not name the field
+  ([`cgp_fn_struct_bound_in_type`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs)).
 - **A type of another crate passed to a bound on a `#[cgp_auto_dispatch]` trait,** as
   `Option<u64>`. The `E0277` names the missing trait
   ([`auto_dispatch_foreign_enum_passed_to_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_enum_passed_to_generic_bound.rs)).
