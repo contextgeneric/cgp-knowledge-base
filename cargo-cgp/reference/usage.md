@@ -139,6 +139,10 @@ CGP's own type-level constructs are resugared, so a field name reads `Symbol!("h
 a six-level `Chars` list. And the `cgp::macro_prelude::` qualifier the macros emit is stripped for
 readability, which means the output is meant to be *read* rather than compiled.
 
+One block can still show raw `Chars` lists: the innermost braces around syntax that only the
+compiler knows, which `core::pin::pin!` and `core::mem::offset_of!` expand to. That block is printed
+as the compiler wrote it, and the code around it is resugared.
+
 `expand` is not a check: the compilation stops once the crate is expanded, so no type analysis runs, a
 wiring mistake goes unreported, and the command exits 0. An error reported before that point fails the
 command with cargo's exit code. Most such errors, such as a CGP macro rejecting its input, still print

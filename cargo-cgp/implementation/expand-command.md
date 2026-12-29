@@ -146,8 +146,9 @@ It is not about the code, so it should not fail the compilation in cargo's eyes.
 [post-processing](post-processing.md) would rewrite it: the module-path strip would turn the quoted
 `contexts::nope` into `nope`.
 
-An expansion that `syn` cannot parse comes back whole even when `--item` asked for less, because the
-filter works on the parsed tree.
+Syntax that the resugaring [does not know](#syntax-that-the-resugaring-does-not-know) fails nothing.
+Only where it stands outside all braces does the expansion come back whole, as the compiler wrote
+it, even when `--item` asked for less, because the filter works on the parsed tree.
 
 A reader that closes the pipe early, as `head` does, is not a failure, so the command then exits with
 cargo's code; any other write error reports. A forwarded `--message-format=json` puts cargo's JSON on
@@ -193,10 +194,8 @@ diagnostic's text, because the two read [different inputs](resugaring.md#the-thr
 take their spelling rules (`shape_name`, `is_ident`, `is_primitive_type`) from the same
 [text crates](architecture.md#the-text-crates), so the two cannot spell a name differently.
 
-It parses the compiler's text with `syn::parse_file`, narrows to the `--item`, rewrites the tree,
-prints with `prettyplease::unparse`, and tightens the printed spacing. When `syn` cannot parse the
-text, it returns the input unchanged, so the command degrades to the compiler's own output rather
-than failing.
+It parses the compiler's text with `syn`, narrows to the `--item`, rewrites the tree, prints with
+`prettyplease::unparse`, and tightens the printed spacing.
 
 [Resugaring](resugaring.md) specifies what each construct folds back to. These facts are particular to resugaring
 *source* rather than a diagnostic:
@@ -234,6 +233,30 @@ than failing.
 The `cgp::macro_prelude::` qualifier is always stripped, as the first pass, so the printed expansion
 does not compile as it stands, and no option keeps it. Other module qualifiers stay, unlike in a
 diagnostic, because in source they carry information a reader may want.
+
+### Syntax that the resugaring does not know
+
+**The innermost braces around unknown syntax keep the compiler's text, and everything else is
+resugared.** The compiler can print syntax that has no stable form: `core::pin::pin!` expands to a
+block with `super let`, and `offset_of!` to `const { k#offset_of(…) }`. `syn` parses neither. It
+keeps a `safe fn` or a `safe static` of an `unsafe extern` block as bare tokens, on which
+`prettyplease` panics. The standard macros and recent syntax that were tried beside these all parse.
+
+`parse_known` in `cargo-cgp-expand` finds the place by the span of the error, or of the bare tokens,
+and puts a macro call as a placeholder into the braces around it. Where no macro call can stand, as
+in a `match`, the next error is at the placeholder, and the braces around those are taken instead.
+The text goes back in after the printing, with the indentation that the compiler gave it. Nothing
+reports such a block, so a raw `Chars` list beside `super let` or `k#offset_of` is as intended.
+
+These properties of `syn` and its spans shape the code:
+
+- **An error gives one place.** Each round therefore finds one block, and goes on from the item that
+  failed. A parse of the whole crate in each round took minutes in a debug build for a hundred uses
+  of `pin!`.
+- **Tokens that an item leaves over in some delimiters are reported only at the end of the list,**
+  after the item was returned without them. The round then starts again at those tokens.
+- **A span has a place in the text only with `proc-macro2`'s feature `span-locations`,** which the
+  workspace turns on.
 
 ## Known limitation
 
