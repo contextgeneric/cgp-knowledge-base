@@ -36,10 +36,14 @@ These points need care:
 - **An undeclared name must be declared nowhere the crate could import from.** A type of that name
   in any module, or public in a direct dependency, means that the program did not import it. Its
   `E0425` then stays, and rustc's import suggestion is the fix.
+- **An undeclared provider under a header is known by the context parameter** that `#[cgp_impl]`
+  inserts. A header that names its own context, or an impl under `#[cgp_provider]`, lacks it, so its
+  `E0425` stays. rustc reports a provider with arguments at its name alone, which is not the whole
+  type at that place ([the limits on names](../../issues/usability.md#names-in-the-wiring)).
 - **An entry without its key or its value leaves a requirement unprovable,** which later overflows.
   The pass records it beside the buffer, and the emitter drops that `E0275` as the entry's
-  consequence, in the consumer form for a call and the `CanUseComponent` form for a check. A name
-  is found only where it is the whole key or value, or a type in an `@`-path. The overflow after
+  consequence, in the consumer form for a call and the `CanUseComponent` form for a check. A name is
+  found only where it is the whole key or value, or a type in an `@`-path. The overflow after
   `parts::GreetHallo` or `GreetTwice<GreetHallo>` therefore stays
   (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
 - **A context with parameters stands for each of its instances,** so an entry of `App<T>` explains

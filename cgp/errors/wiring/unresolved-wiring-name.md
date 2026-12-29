@@ -309,12 +309,25 @@ A call of a component whose entry lacks its key or its value then overflows (`E0
 context, and so does a check whose path leads to an unresolved key. The tool drops that error as the
 name's consequence, for the component that the key means, and for each instance of a context with
 parameters. A component that the context also wires by another entry keeps its overflow, which can
-be a cycle of its own. So does one whose name the tool does not find in the entry, as
-[Notes for tooling](#notes-for-tooling) says.
+be a cycle of its own. So does one whose name the tool does not find in the entry.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
-places in `@`-paths. A name that is part of a key or a value without being in an `@`-path, such as
-a type argument of a provider, is left as `rustc` wrote it, and so is a name no rule explains.
+places in `@`-paths. Some names keep `rustc`'s `E0425` by design, since its text already leads to
+the fix:
+
+- **A name declared elsewhere but not imported,** such as a provider that some module of the crate,
+  or a public module of a dependency, declares. The fix is `rustc`'s suggestion to import it, when
+  it gives one
+  ([`names_not_imported`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported.rs)).
+- **A name written by a path,** such as `parts::GreeterComponet`. `rustc` names the module that
+  lacks it, and the similar name there.
+- **A component of the program in a private module or in the body of a function.** No import of its
+  declaration works, and `rustc` knows the public re-exports
+  ([`component_in_private_module`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_in_private_module.rs)).
+
+Other names keep `rustc`'s error although its suggestions do not fit a wiring entry, such as a key
+that two components could be, a type argument of a provider, and an entry of `cgp_namespace!`. [The
+tool's open issues](../../../cargo-cgp/issues/usability.md#names-in-the-wiring) list them.
 
 ## Resolving it
 
@@ -331,56 +344,6 @@ Name what the position takes, in scope:
   `#[cgp_impl(new UnitArea: AreaComponent)]` or `#[cgp_provider(AreaComponent)]`.
 - **A private key:** nothing in the program can name it, so the library has to export the key beside
   its provider trait.
-
-## Notes for tooling
-
-The `E0425`s and the `E0726` are raised by name resolution, before the compiler builds the HIR, so
-the tool holds them and reshapes them after resolution, when it can read the wiring entries back.
-These cases still keep `rustc`'s output:
-
-- **A name declared elsewhere but not imported:** a provider, a `#[cgp_impl]` provider, or a type in
-  an `@`-path that some module of the crate, or a public module of a dependency, declares is a name
-  not in scope rather than one never declared, so the tool does not call it undeclared. `rustc`'s
-  suggestion to import it, when it gives one, is the fix
-  ([`names_not_imported`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported.rs)).
-- **A key two components could be:** two components of one name, in two crates or in two modules,
-  or a key guessed from a consumer trait's name that two traits share, make the import or the
-  component a guess, and the tool does not guess
-  ([`ambiguous_component_names`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs)).
-- **A component whose declaration is out of reach:** a private module, or the body of a function,
-  can hold a component of the program. No import of its declaration works then, so the tool leaves
-  the error to `rustc`, which knows the public re-exports
-  ([`component_in_private_module`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_in_private_module.rs)).
-- **A key that is no component under any rule:** a key is recognized by the `Component` suffix on a
-  consumer trait's name, or by its closeness to a component's name, unless a type of the key's own
-  name is declared somewhere
-  ([`key_names_nothing`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs)).
-- **A key in another table:** only `delegate_components!` entries are recognized, not a
-  `check_components!` entry naming the same wrong key, nor an entry of `cgp_namespace!`
-  ([`namespace_names_not_declared`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs)).
-- **A provider with arguments, or without the generated context:** the tool takes an undeclared
-  provider by the whole type at its place, while `rustc` reports `ScaledGreet<GreetHello>` at its
-  name. A `#[cgp_impl]` header that names its context, and a `#[cgp_provider]` impl, lack the
-  parameter by which `[CGP-E038]` knows the impl
-  ([`provider_not_declared_other_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs)).
-- **A call on a context that also has a key which does not resolve:** the key can stand for any
-  key, so the compiler settles no lookup in that table. The call of a component that is wired keeps
-  `rustc`'s `E0599`, and a field that its provider lacks shows only once the key is right
-  ([`wired_component_beside_unresolved_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs)).
-- **An overflow on a context that another entry wires in part:** a call on `Shop<u8>` keeps its
-  `E0275` after a misspelled key on `Shop<T>`, when `Shop<u32>` has an entry of its own
-  ([usability](../../../cargo-cgp/issues/usability.md#names-in-the-wiring)).
-- **An overflow after a name in another form:** the tool finds a name that is the whole key or
-  value, or a type in an `@`-path. A call after a key or a provider named through a module, such as
-  `parts::GreetHallo`, or after `GreetTwice<GreetHallo>`, keeps its `E0275` beside `rustc`'s
-  `E0425`
-  ([`names_out_of_reach_called`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs)).
-- **A trait that is no consumer trait, or in another place than a key:** only a consumer trait as a
-  key is `[CGP-E040]`
-  ([`trait_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs)).
-- **A type argument outside an `@`-path:** a value such as `UseDelegate<Missing>` keeps both
-  `E0425`s and the type-parameter suggestion, since only a type inside a path is recognized
-  ([`value_nested_type_not_declared`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs)).
 
 ## Related
 

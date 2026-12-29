@@ -235,20 +235,23 @@ changes to `acceptable`, and the entry goes.
 ## Names in the wiring
 
 - **A key that the tool cannot settle:** two components share the name, or two consumer traits could
-  be meant by it (`tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs`), no rule
-  explains it (`tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs`), or it has the name of
-  a component that a dependency hides together with its traits
+  be meant by it, and the tool does not guess
+  (`tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs`), no rule explains it
+  (`tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs`), or it has the name of a component
+  that a dependency hides together with its traits
   (`tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`). Each keeps
   rustc's `E0425`, whose suggestion of a similarly named item or a type parameter does not fit a
   wiring entry.
 - **A name in a place that the tool does not read:** a type nested in a value's generic arguments,
   as `UseDelegate<Missing>`
   (`tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`), a type in a tuple of
-  an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), the entries of a
-  namespace (`tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs`), and an
-  undeclared provider with arguments or under a header that names its context
-  (`tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`) keep rustc's
-  `E0425`.
+  an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), an entry of
+  `cgp_namespace!` (`tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs`), and
+  an undeclared provider with arguments, under a header that names its context, or under
+  `#[cgp_provider]` (`tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`)
+  keep rustc's `E0425`. So does an entry of `check_components!`. Its suggestion is right for a
+  misspelled key there. For a key that a dependency keeps private, it names another component of a
+  similar name, and no fixture shows this.
 - **A trait in the place of a type:** a trait that is not a consumer trait as a key, or any trait in
   another place, keeps rustc's `E0782`, which suggests `dyn`
   (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
@@ -266,7 +269,12 @@ changes to `acceptable`, and the entry goes.
   `parts::GreetHallo`, and after a type inside a provider's arguments
   (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`). An entry keyed by a type
   or by an `@`-path records no component, so a call through it keeps its overflow too
-  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`).
+  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`). So does a call after
+  a misspelled `use` of the key, which rustc reports at the import. No fixture shows that one.
+- **A cycle hidden by an undeclared provider:** a context wires one component twice, once with a
+  provider that is not declared, and the other entry leads back to itself. The tool drops the
+  overflow as the consequence of the first entry, so the cycle shows only once the entries no longer
+  conflict. No fixture shows this.
 
 ## Faults on local mistakes
 
@@ -314,9 +322,13 @@ simplest repair is often to leave the error to rustc:
   after a `pub use … as _`. It can lack the `r#` of a module, or start with the library's own name
   where the manifest renames the library. For a header through a module, the `help` names the trait
   in the module of the key's shortest path, which can lack the trait. No fixture shows this.
+- **A `[CGP-E070]` for a header that a macro writes:** where the key takes a type that the macro
+  gets as an argument, the help writes the type of one call, as `DrawerComponent<Square>`. In the
+  macro's body, that attribute fits no other call
+  (`tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`).
 - **A type error of the program's own beside a misused `#[cgp_impl]`:** an `E0308` that names
-  `__Context__`, as for `let width: u8 = self;`, is dropped with a `[CGP-E032]` or a `[CGP-E034]`
-  in that impl, since nothing tells it from one that the mistake causes. It shows once the trait is
+  `__Context__`, as for `let width: u8 = self;`, is dropped with a `[CGP-E032]` or a `[CGP-E034]` in
+  that impl, since nothing tells it from one that the mistake causes. It shows once the trait is
   corrected. No fixture shows this.
 - **A `?` lost around a failed call:** in `count(app.greet())?`, where `count` returns `usize`, the
   `?` is wrong by itself. When `app.greet()` fails for a CGP reason, the tool takes the error on the
