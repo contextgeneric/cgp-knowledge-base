@@ -101,7 +101,8 @@ marked `&P` with an elided or method lifetime, `UseDispatch`'s
 `for<'__a__> P::Fields: Walk<'__a__, …, P::ExtractorRef<'__a__>>` bound holds only for an enum that
 outlives every lifetime, since `ExtractorRef<'__a__>` requires `Self: '__a__`. An outlives marker in
 the walk's parameters does not remove the limit. A `Borrowed<'a>` therefore dispatches only as
-`Borrowed<'static>`, where a borrow for the enum's own lifetime would be correct:
+`Borrowed<'static>`, and an `Event<&'a str>` only as `Event<&'static str>`, where a borrow for the
+enum's own lifetime would be correct:
 
 ```rust
 #[cgp_component(LengthGetter)]
