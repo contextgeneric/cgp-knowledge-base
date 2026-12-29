@@ -21,8 +21,9 @@ advice. With `--verbose`, the name is whole: `Person: HasField<Symbol!("name")>`
 cost of using this one as the diagnostic engine** ([significant changes and
 quirks](https://rustc-dev-guide.rust-lang.org/solve/significant-changes.html)). A crate could fail
 under `cargo cgp check` and compile under the project's own `cargo check`, or the reverse. The
-reverse happens: stable `rustc` rejects two namespaces that inherit from each other with an
-`E0275`, and the pinned nightly accepts them. That is a missing error, not a hidden cause
+reverse happens: stable `rustc` rejects two namespaces that inherit from each other with an `E0275`,
+and the pinned nightly accepts them until a context that joins one is checked or called. That is a
+missing error, not a hidden cause
 (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`, which has two empty
 snapshots).
 

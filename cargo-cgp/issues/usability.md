@@ -184,10 +184,14 @@ changes to `acceptable`, and the entry goes.
 
 ## Cycles and long lookups
 
-- **A namespace inheritance cycle:** two namespaces that inherit from each other compile under the
-  pinned nightly, so `cargo cgp check` reports nothing. The tool checks only what the
-  next-generation solver rejects
-  (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`).
+- **Two namespaces that inherit from each other:** the definitions alone compile under the pinned
+  nightly, so `cargo cgp check` prints nothing for them
+  (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`). A context that
+  joins one and is checked or called gets a `[CGP-E020]`. It names neither namespace, and its `help`
+  asks for another provider, although the context names none
+  (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle_joined.rs`). An entry in
+  one of the namespaces gets a `[CGP-E011]`, which says that the parent already covers the component
+  (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle_with_entry.rs`).
 - **A cycle through a plain blanket trait across two contexts:** the walk reads a plain bound on
   another type as a leaf, so the cycle is not named. Merged with a missing field, it is reported as
   that bound, `Outer: Linked`, beside the field

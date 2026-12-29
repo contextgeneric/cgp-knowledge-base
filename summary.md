@@ -399,7 +399,7 @@ it stale.
 - [wiring/namespace-forwarding-conflict.md](cgp/errors/wiring/namespace-forwarding-conflict.md) — two
   blanket forwarding impls that each cover every key.
 - [wiring/namespace-inheritance-cycle.md](cgp/errors/wiring/namespace-inheritance-cycle.md) — a
-  namespace parent chain that loops, caught eagerly at the definitions.
+  namespace parent chain that loops, which fails at the definitions or where a context uses it.
 - [wiring/namespace-override-conflict.md](cgp/errors/wiring/namespace-override-conflict.md) — an entry
   claiming a key its namespace already claims, by override or by bare-marker notation.
 - [wiring/orphan-rule.md](cgp/errors/wiring/orphan-rule.md) — registering into a foreign namespace

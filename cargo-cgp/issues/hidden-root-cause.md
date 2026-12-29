@@ -68,8 +68,9 @@ One is a second mistake behind a reported one:
   shows once the impl is fixed
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs`).
 
-A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
-not because a cause is suppressed ([usability](usability.md#cycles-and-long-lookups)).
+Two namespaces that inherit from each other produce no diagnostic while no context uses them. The
+compiler accepts them there, so no cause is suppressed
+([usability](usability.md#cycles-and-long-lookups)).
 
 A cause can be hidden in two ways. The compiler **never computed it**, which depends on the trait
 solver, or it computed the cause and **elided it while printing**. The solver of the pinned nightly

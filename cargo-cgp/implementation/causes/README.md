@@ -2,8 +2,10 @@
 
 A root cause is a terminal unmet bound, which ends a branch of the
 [walk](../typed-resolution/walk.md). The documents here say which bound counts as which cause, when
-a bound is dropped, and how a cause reads in the tree
-[the emitter emits](../typed-resolution/output.md). Two rules hold for every cause:
+a bound is dropped, and how a cause reads in the tree [the emitter
+emits](../typed-resolution/output.md). The fixtures that they cite are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). Two rules hold for
+every cause:
 
 - **A program's names are never trusted.**
   [CGP's traits are recognized](../typed-resolution/recognizers.md) by their shape, or by `DefId`
@@ -36,9 +38,9 @@ cases](#the-order-of-the-cases) says how it chooses among them.
 Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
 domain in the table above has a [crate](../architecture.md#the-domain-crates) of such structs. The
 crate also has an enum of its own causes, such as `WiringLeaf`, whose variants have the same names,
-so it widens into `Leaf`. No domain's crate names `Leaf`. A decision that ends in the causes of two
-domains, as [the one on an unmet lookup](providers.md#leaves) does, gives the abstract leaf of its
-context.
+so it widens into `Leaf`. Together, the enums of the domains have every variant of `Leaf`, which a
+test holds. No domain's crate names `Leaf`. A decision that ends in the causes of two domains, as
+[the one on an unmet lookup](providers.md#leaves) does, gives the abstract leaf of its context.
 
 **Each question about a cause is a component, with a provider for the cause's struct.** Each
 component carries [`#[derive_dispatch]`](../../../cgp/reference/attributes/derive_dispatch.md), so a
@@ -227,57 +229,3 @@ Several `help`s read a fact from the hop above the leaf, such as those of
 included, only when every route gives the same one. `KeepAgreedField` does so for a cause whose one
 fact names a fix. A cause with several facts, or with one that only confirms a fix, has a provider
 of its own.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover
-this document:
-
-- [The resolver's fixture directories](../typed-resolution/overview.md#tests), which pin the leaves.
-- [`clear_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/clear_fix.rs):
-  what a leaf's identity drops and keeps, for each kind that carries facts for a `help`.
-- [`leaf_operations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/leaf_operations.rs):
-  each question over every kind of cause: the kinds that an operation leaves alone, the kinds that
-  answer yes, and the facts that a merge of two routes keeps.
-- [`cargo-cgp-rustc-context/tests/rustc_context/leaf_order.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaf_order.rs):
-  the obligations that two cases would each take. The tests of each domain's causes beside it hold
-  the other neighbours.
-- [`cargo-cgp-leaf-case/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case/tests):
-  the first claim of a list decides, over cases of the test's own.
-- [`domain_leaves.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/domain_leaves.rs):
-  the domains' enums, which together hold every variant of `Leaf`.
-- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
-  sentences and `help`s of causes in each domain, in the `tests/` directory of its crate, over a
-  context that wires that domain alone.
-- [`cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis):
-  the `help`s of causes of several domains together, the names and wordings of the groups that
-  causes share, the plan of each kind of cause without any `help`, and the facts that two routes to
-  one cause must agree on.
-- [`cargo-cgp-cause/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause/tests):
-  the merging of `help`s by their group, and the list that a merged headline cuts off.
-
-## Source
-
-- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain): the crate
-  of each domain: the struct of each cause, its wording, its `help`s, the headline that it shares,
-  the merge of two routes to it, its answers to the narrower questions, and the decisions over
-  facts.
-- [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
-  `Leaf`, the one enum over the causes of every domain, and the model of a whole failure.
-- [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause):
-  the components over a cause, the providers that several kinds share, and the merging of `help`s.
-- [`cargo-cgp-leaf-case`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf-case):
-  the component of a case, the impls that let `FirstTake` ask a list of cases, and the components of
-  the two causes without one. The providers are in `leaf_cases.rs` of each domain's crate.
-- [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
-  the table that wires the domains' providers.
-- [`cargo-cgp-rustc-context`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-context):
-  `leaf.rs` lists the cases in their order, and `fact_wiring.rs` wires what they ask.
-- [`crates/rustc/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc):
-  what the compiler answers to the decisions of each domain, in a crate that is named after it, such
-  as `cargo-cgp-rustc-wiring`.
-- [`cargo-cgp-rustc-labels`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-labels):
-  each hop.
-- [`cargo-cgp-rustc-render`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-render):
-  the list resugaring.

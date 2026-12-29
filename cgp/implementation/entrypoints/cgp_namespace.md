@@ -203,21 +203,21 @@ entry, or a direct `@path:` line) ever binds one, the `RedirectLookup` finds no 
 entry and the lookup fails. This is a *lookup* failure, distinct from an unsatisfied *dependency*.
 
 **A circular namespace parent chain** through two or more namespaces (`new A: B` together with
-`new B: A`) overflows the trait solver with `E0275`, the
-[namespace inheritance cycle](../../errors/wiring/namespace-inheritance-cycle.md) error class. The
-inheritance blanket impl's `where` clause requires the parent's lookup trait, so a looping parent
-chain yields a `where` clause that never discharges; unlike the lazy `UseContext`
-[wiring cycle](../../errors/wiring/wiring-cycle.md), the compiler catches it *eagerly* while
-checking each generated inheritance impl, so both `cgp_namespace!` definitions carry the overflow
-with no use site required. A self-inheriting `new A: A`, the one cycle a single invocation shows,
-never reaches the compiler: `NamespaceTable`'s parser rejects a parent path that is the namespace's
-own name, the caret on the parent's path (its `<…>` is rebuilt with the macro's span, which would
-widen the caret to the whole invocation). The compiler would report it only as an `E0207` on the
-inheritance impl's unconstrained `__Value__`, spanning the whole block, since the bound that would
-determine it is a projection of the very trait the impl defines. The parent's type arguments do not
-matter, since every instance has the same parent rule: `<T> new A<T>: A<u32>` would ask `A<u32>`
-again and `A<Vec<T>>` an ever larger instance, which stable `rustc` reports as `E0275` overflows,
-one without a location for each namespace, and which the pinned nightly accepts.
+`new B: A`) overflows the trait solver with `E0275`, the [namespace inheritance
+cycle](../../errors/wiring/namespace-inheritance-cycle.md) error class. The inheritance blanket
+impl's `where` clause requires the parent's lookup trait, so a looping parent chain yields a `where`
+clause that never discharges; unlike the lazy `UseContext` [wiring
+cycle](../../errors/wiring/wiring-cycle.md), stable `rustc` catches it *eagerly* while checking each
+generated inheritance impl, so both `cgp_namespace!` definitions carry the overflow with no use site
+required. A self-inheriting `new A: A`, the one cycle a single invocation shows, never reaches the
+compiler: `NamespaceTable`'s parser rejects a parent path that is the namespace's own name, the
+caret on the parent's path (its `<…>` is rebuilt with the macro's span, which would widen the caret
+to the whole invocation). The compiler would report it only as an `E0207` on the inheritance impl's
+unconstrained `__Value__`, spanning the whole block, since the bound that would determine it is a
+projection of the very trait the impl defines. The parent's type arguments do not matter, since
+every instance has the same parent rule: `<T> new A<T>: A<u32>` would ask `A<u32>` again and
+`A<Vec<T>>` an ever larger instance, which stable `rustc` reports as `E0275` overflows, one without
+a location for each namespace, and which the pinned nightly accepts.
 
 **A per-entry generic that never reaches the key**, as in `<T> GreeterComponent: GreetWith<T>`,
 lowers to an impl of the namespace's lookup trait for the key whose `T` nothing binds, so the
@@ -389,13 +389,9 @@ leads with the cause:
   unsatisfied (`E0277`); the
   [unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) class.
 
-The **namespace inheritance cycle** has a `cargo-cgp` fixture with empty snapshots: on the nightly
-the tool pins, the next-generation trait solver accepts the two mutually-inheriting namespaces, so
-there is no `E0275` to snapshot, as [cargo-cgp's
-tests/README.md](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/README.md) records. The
-eager `E0275` overflow at both `cgp_namespace!` definitions remains the behavior of stable `rustc`,
-described in the [namespace inheritance cycle](../../errors/wiring/namespace-inheritance-cycle.md)
-class.
+The next-generation trait solver of the nightly that `cargo-cgp` pins accepts two namespaces that
+inherit from each other, and rejects a context that joins one, or an entry in one, as the
+[namespace inheritance cycle](../../errors/wiring/namespace-inheritance-cycle.md) class describes.
 
 ## Source
 

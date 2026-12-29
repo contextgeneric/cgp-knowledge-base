@@ -463,10 +463,11 @@ arguments: every instance of a namespace has the same parent rule, so `<T> new A
 through any other path, such as `crate::A`, is not checked, since the macro cannot tell which item
 the path names; the compiler then rejects the cycle with an `E0207` on the generated `__Value__`. A
 chain through two or more namespaces, such as `new A: B` with `new B: A`, is not visible to any one
-invocation, so the compiler reports it: the inheritance impl's first bound loops, reported as
-`E0275` overflow at both definitions
-(`overflow evaluating the requirement '__Key__: A<__BComponents>'`, and its mirror). This is the
-[namespace inheritance cycle](../../errors/wiring/namespace-inheritance-cycle.md) error class.
+invocation, so the compiler reports it. Stable `rustc` gives an `E0275` overflow at both definitions
+(`overflow evaluating the requirement '__Key__: A<__BComponents>'`, and its mirror), since the first
+bound of the inheritance impl loops. The nightly that `cargo-cgp` pins gives one where a context
+that joins the cycle is checked or called. This is the [namespace inheritance
+cycle](../../errors/wiring/namespace-inheritance-cycle.md) error class.
 
 The `namespace` statement names its namespace by a bare identifier, so a namespace from another
 module cannot be written as a path: `namespace some_mod::MyNs;` fails with

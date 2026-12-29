@@ -315,13 +315,14 @@ this as a lookup once you have the error code and the trait it names.
   a component to [`UseContext`](../reference/providers/use_context.md) when the context's only
   implementation of that component *is* that delegation, so the lookup chases its own tail; break it
   by wiring the component to a concrete provider. This form surfaces only when *forced through a
-  check* (a plain method call hides it as the `E0599` above); see
-  [Wiring cycle](../errors/wiring/wiring-cycle.md). A second form is a circular namespace parent
-  chain (`cgp_namespace! { new A: B }` with `new B: A`), which overflows *eagerly at the
-  `cgp_namespace!` definitions* (the macro rejects a self-inheriting `new A: A`); see
-  [Namespace inheritance cycle](../errors/wiring/namespace-inheritance-cycle.md). For either, ignore
-  the `help: increase the recursion limit` suggestion: a true cycle never terminates, so no limit
-  clears it.
+  check* (a plain method call hides it as the `E0599` above); see [Wiring
+  cycle](../errors/wiring/wiring-cycle.md). A second form is a circular namespace parent chain
+  (`cgp_namespace! { new A: B }` with `new B: A`), which overflows *at the `cgp_namespace!`
+  definitions* on stable Rust, and only at the use of a context that joins one under `cargo-cgp`
+  (the macro rejects a self-inheriting `new A: A`); see [Namespace inheritance
+  cycle](../errors/wiring/namespace-inheritance-cycle.md). For either, ignore the
+  `help: increase the recursion limit` suggestion: a true cycle never terminates, so no limit clears
+  it.
 - **`E0207` unconstrained type parameter on a generated impl**: a generic parameter appears only in
   an associated-type position and so does not constrain the impl. This shows up when a *generic*
   provider is registered as a per-type default, since the provider's parameter lands only in the

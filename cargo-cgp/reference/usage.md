@@ -50,10 +50,10 @@ rather than a reproduction of your project's own check:
 
 **The check reports only what the next-generation solver rejects.** A passing `cargo cgp check` is
 not a passing `cargo check`: two namespaces that inherit from each other are rejected by stable
-`rustc` with an `E0275` and compile clean under the tool
-(`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs` in the
-[UI suite](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui)). Build and test with
-plain cargo on your own toolchain for that reason.
+`rustc` with an `E0275`, and compile clean under the tool while no context uses them
+(`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs` in the [UI
+suite](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui)). Build and test with plain
+cargo on your own toolchain for that reason.
 
 Pass `--target-dir` to choose the check's directory exactly, and a `build.build-dir` is then used as
 it is configured. Otherwise the check's directory is the `cgp` subdirectory of the project's own

@@ -4,9 +4,10 @@ A resolved failure's diagnostic is rebuilt from three parts: a coded headline, o
 note, and the fix `help`s. The wording is decided in the rustc-free crates from the `Resolved` model
 and only applied by the emitter. The functions that state a cause or a class run on the emitter's
 context, which [gives each cause its sentence](../causes/README.md#the-leaf-shapes). [The
-anchors](anchors.md) and [the walk](walk.md) find the causes, and
-[the root causes](../causes/README.md) give each one's lead and `help`.
-[error-code.md](../../error-code.md) catalogs every code with its example.
+anchors](anchors.md) and [the walk](walk.md) find the causes, and [the root
+causes](../causes/README.md) give each one's lead and `help`. [error-code.md](../../error-code.md)
+catalogs every code with its example. The fixtures cited here are under
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## The coded headline
 
@@ -195,8 +196,8 @@ goes ahead of the `help`s, so each fix follows the cause it repairs. The JSON em
 every field from the `DiagInner`.
 
 Where a lookup below the failing trait grows, the note on the causes is followed by one more, which
-names the first larger requirement (`Resolved.growing`). An anchor that starts several walks, and a
-merged block, keep that of the first one. Nothing else in the block depends on it
+names the first larger requirement (`Resolved.growing`). A block has [one such
+note](#known-limitations). Nothing else in the block depends on it
 (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`).
 
 When rustc's headline is an `IsProviderFor` bound, the plan also keeps the provider form the text
@@ -206,52 +207,9 @@ resolved diagnostic. A final de-duplication suppresses a block that re-reports a
 shown, and the flush coalesces the blocks that share a root cause, as
 [De-duplicating and coalescing](../emitter/merging.md) describes.
 
-## Further reading
+## Known limitations
 
-- [Typed root-cause resolution](overview.md): the pipeline overview and the tests and source
-  catalogs.
-- [The model crates](../architecture.md#the-model-crates), which hold the message of a failure, and
-  [the domain crates](../architecture.md#the-domain-crates), which word each cause.
-- [The emitter](../emitter/README.md): its de-duplication ledger, and when it prints.
-
-## Tests
-
-The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). These tests cover this document:
-
-- [`cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring/tests/wording_wiring/diagnosis):
-  the headers that a plan chooses, the displayed headlines (`headline.rs`), the notes, and the
-  `help`s of causes together (`helps.rs`), over hand-built inputs with no compiler. The sentences
-  and `help`s of each domain alone are tested in [its crate](../causes/README.md#tests).
-- [`failure_class.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-diagnosis-plan/tests/diagnosis_plan/failure_class.rs):
-  the class sentences of consumer traits, of other traits, and of builder steps, over a context that
-  words no cause.
-- [`coalesce.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/model/cargo-cgp-leaf/tests/leaf/coalesce.rs):
-  the underived-field coalescing and its boundaries.
-- [`cargo-cgp-graph/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph/tests)
-  and
-  [`cargo-cgp-tree/tests/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree/tests):
-  the graph and the renderer.
-- [The resolver's fixture directories](overview.md#tests), end to end.
-
-## Source
-
-- [`cargo-cgp-leaf`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-leaf):
-  the model (`leaf.rs`, `resolved.rs`), and the coalescing (`coalesce.rs`).
-- [`cargo-cgp-diagnosis-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-diagnosis-plan):
-  the class sentences (`failure_class.rs`), the displayed headline (`headline.rs`), the note
-  (`note.rs`), and the plan (`diagnosis_plan.rs`), with the choice of its header
-  (`categorized_header.rs`).
-- [`cargo-cgp-wording-wiring`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-wording-wiring):
-  the provider of each class sentence, and of each cause.
-- [`crates/domain/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/domain):
-  the sentence of each cause, its `help`s, and the headline it shares, in the crate of its domain.
-- [`cargo-cgp-cause`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-cause) and
-  [`cargo-cgp-graph`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-graph):
-  the nodes of a chain, the causes, and the graph.
-- [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree):
-  the renderer the graph expands into.
-- [`cargo-cgp-plan`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-plan):
-  `DiagKind`.
-- [`cargo-cgp-rustc-resolver/src/resolve.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-rustc-resolver/src/resolve.rs):
-  `transform_resolved`, which applies the plan.
+- **A block names one growing lookup.** An anchor that starts several walks, and a merged block,
+  keep the note of the first one. The causes of all lookups are in the block, and the note on the
+  next one shows once the first is fixed, so more notes would lengthen the block without a new
+  cause.

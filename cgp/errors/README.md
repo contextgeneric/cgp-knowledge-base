@@ -217,9 +217,9 @@ Structural wiring errors, in [wiring/](wiring/):
 - [Wiring cycle](wiring/wiring-cycle.md): a delegation that chases its own tail: an `E0275` overflow
   when forced through a check, but the hidden `E0599` when reached by a plain method call.
 - [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md): namespaces whose parent
-  chain loops (`A: B` with `B: A`), on stable an `E0275` overflow caught *eagerly at the
-  `cgp_namespace!` definitions*; the nightly `cargo-cgp` pins accepts it, and `cgp_namespace!` rejects a
-  self-inheriting `A: A`.
+  chain loops (`A: B` with `B: A`): on stable an `E0275` at the `cgp_namespace!` definitions, and on
+  the nightly that `cargo-cgp` pins an `E0275` where a context that joins one is used.
+  `cgp_namespace!` rejects a self-inheriting `A: A`.
 - [Unconstrained generic](wiring/unconstrained-generic.md): a per-entry generic that never reaches
   the key, leaving an impl parameter unconstrained (`E0207`).
 - [Unresolved wiring name](wiring/unresolved-wiring-name.md): a wiring key or value that names

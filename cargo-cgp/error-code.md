@@ -261,11 +261,13 @@ block takes no new code.
 - **Means:** the lookup needs a requirement that it is already working on. The plain case is a
   component that is wired to `UseContext`, while the context has no other implementation of its
   consumer trait. An error route that raises its own `String` through `DebugError`, and a recursive
-  data type whose providers go through the context again, close the same kind of loop.
+  data type whose providers go through the context again, close the same kind of loop. So do two
+  namespaces that inherit from each other, where the `help` does not apply.
 - **Fix:** wire a provider that does not need the consumer trait that it provides. Without a
   provider's name in the `help`, the loop closes inside a higher-order provider, so look at its
   inner provider, which can be a default `UseContext`.
-- **More:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md), and
+- **More:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md),
+  [namespace inheritance cycle](../cgp/errors/wiring/namespace-inheritance-cycle.md), and
   [the text rewrite](implementation/reshapes/text-rewrite.md#wiring-overflows) for how the tool
   decides.
 

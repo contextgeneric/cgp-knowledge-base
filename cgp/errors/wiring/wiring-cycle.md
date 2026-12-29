@@ -349,8 +349,8 @@ lookup that ends, such as one that takes a long list apart item by item.
 - [Unsatisfied dependency (hidden)](../hidden/unsatisfied-dependency.md): the `E0599` shape the same
   cycle takes when exercised by a method call instead of a check.
 - [Namespace inheritance cycle](namespace-inheritance-cycle.md): the sibling `E0275` cycle through
-  circular namespace inheritance rather than `UseContext` delegation; that one is caught *eagerly*
-  at the namespace definitions, where this one is lazy.
+  circular namespace inheritance rather than `UseContext` delegation. Stable `rustc` reports that
+  one at the namespace definitions, where this one waits for a check.
 - [Conflicting wiring](conflicting-wiring.md), [Orphan-rule violation](orphan-rule.md),
   [Unconstrained generic](unconstrained-generic.md): the sibling structural classes.
 - [`UseContext`](../../reference/providers/use_context.md): the provider whose misuse most often
