@@ -196,20 +196,20 @@ step as a foreign bound and drop the variant's own requirement:
 - **The hop:** the step reads ``[CGP-E105] the dispatch of `area` to the variant `Square` ``, with
   the variant decoded from the step's `Field` tag. A step whose trait clauses all hold carries the
   failure in an associated type, so its projection leaf takes the same hop
-  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs`).
+  (`tests/ui/checks/enum-dispatch/dispatch_associated_type_mismatch.rs`).
 
 A fieldless variant's payload is `Nil`. Every hop renders a standalone `Nil` as the `Product![]` a
 program writes, so the walk rewrites that marker as `Nil` in each hop below a step to a fieldless
 variant. The walk also names the variant on a missing redirect path that ends in `Nil`, for that
 leaf's `help`. The rewrite runs at the step, on the hops' rendered text, so the cache keeps each
 subtree as it rendered
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_unwired.rs`,
-`tests/ui/checks/check-trait-failure/dispatch/dispatch_fieldless_variant_provider_missing_entry.rs`).
+(`tests/ui/checks/enum-dispatch/dispatch_fieldless_variant_unwired.rs`,
+`tests/ui/checks/enum-dispatch/dispatch_fieldless_variant_provider_missing_entry.rs`).
 
 A payload context whose provider lacks a field then ends at the field
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_payload_context_missing_field.rs`), and a
+(`tests/ui/checks/enum-dispatch/dispatch_payload_context_missing_field.rs`), and a
 payload without the consumer trait at the payload's missing wiring
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs`).
+(`tests/ui/checks/enum-dispatch/dispatch_receiver_payload_impl_missing.rs`).
 
 ## An associated type of another type
 
@@ -222,7 +222,7 @@ that lacks one field and reads another as the wrong type reports both
 provider whose header names the consumer trait is searched in the same way
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_two_needs.rs`), and so is a
 step of a dispatch
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch_beside_unwired_variant.rs`).
+(`tests/ui/checks/enum-dispatch/dispatch_associated_type_mismatch_beside_unwired_variant.rs`).
 
 **A projection counts only where the traits that it rests on hold,** its own and that of each
 associated type inside it. Where one does not hold, the comparison fails for that trait, which the

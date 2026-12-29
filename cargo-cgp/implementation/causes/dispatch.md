@@ -22,7 +22,7 @@ whose payload is `Nil`
 (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`,
 `tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs`). A `#[derive_dispatch]`
 walk puts a provider hop below its step, so its payload's missing wiring keeps its own leaf
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs`). A
+(`tests/ui/checks/enum-dispatch/dispatch_receiver_payload_impl_missing.rs`). A
 payload with an impl of its own is no such leaf, since implementing the trait is then not the fix.
 [The walk](../typed-resolution/walk.md#which-obligations-the-walk-follows) goes on to what that impl
 lacks
@@ -54,16 +54,16 @@ that fails directly below a dispatch walk's step, and the kind of dispatch decid
   `UseDelegate`, whose impls require `DelegateComponent`. It ends at the first other provider, since
   that one gives the type itself. So a combinator such as `ComposeHandlers` is named as a whole, and
   not by its first stage, which can give the right type
-  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_piped_provider_associated_type_mismatch.rs`).
+  (`tests/ui/checks/enum-dispatch/dispatch_piped_provider_associated_type_mismatch.rs`).
   The same holds for an adapter such as `Promote`, whose impl asks for another component
-  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_promoted_provider_associated_type_mismatch.rs`).
+  (`tests/ui/checks/enum-dispatch/dispatch_promoted_provider_associated_type_mismatch.rs`).
   A provider of the program always ends the search
-  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs`,
-  `tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs`,
-  `tests/ui/checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs`).
+  (`tests/ui/checks/enum-dispatch/dispatch_associated_type_mismatch.rs`,
+  `tests/ui/checks/enum-dispatch/dispatch_inner_provider_associated_type_mismatch.rs`,
+  `tests/ui/checks/enum-dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs`).
 - **Receiver dispatch, under `#[derive_dispatch]`:** the search ends at the payload's own impl of
   the consumer trait, which the leaf names
-  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_associated_type_mismatch.rs`).
+  (`tests/ui/checks/enum-dispatch/dispatch_receiver_associated_type_mismatch.rs`).
 - **`#[cgp_auto_dispatch]`:** the payload's impl of the dispatched trait gives the type. The macro
   writes that impl for a payload that is a dispatched enum itself, and takes the type from its first
   variant. So `type_giver` goes on to the payload there, until it is at a type with an impl of the
@@ -78,10 +78,10 @@ The [decision on the mismatch](bounds.md#leaves) asks for the result through
 wired to `UseDispatch` itself, the search ends there, and does not go on to the payloads of the
 inner enum. The message names `UseDispatch` then, and has no `help`, since no program can change the
 type that `UseDispatch` gives
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
+(`tests/ui/checks/enum-dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
 Any other trait's type comes from the enum, such as a payload's `HasErrorType` under receiver
 dispatch, so it gets no dispatch `help`
-(`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs`).
+(`tests/ui/checks/enum-dispatch/dispatch_receiver_imported_type_mismatch.rs`).
 
 ## Leads
 

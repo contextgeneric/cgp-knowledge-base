@@ -124,6 +124,6 @@ arguments, so both are kept
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_with_other_arguments_on_one_line.rs`).
 A mistake that stands in two check tables on one line gives one block, which marks the place in the
 second table
-(`tests/ui/checks/check-trait-failure/checks/same_mistake_in_two_tables_on_one_line.rs`). Where a
+(`tests/ui/checks/check-tables/same_mistake_in_two_tables_on_one_line.rs`). Where a
 macro of the program writes both tables, and the wrong name with them, the two places are the same,
 so the block shows the first call of the macro alone.

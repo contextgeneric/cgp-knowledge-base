@@ -375,8 +375,12 @@ it stale.
   impl-side dependency reached by a direct consumer-method call, where the compiler hides the cause
   behind `E0599`.
 - [checks/check-trait-failure.md](cgp/errors/checks/check-trait-failure.md) — the same unmet
-  dependency forced through a check, where `IsProviderFor` surfaces the concrete missing bound,
-  including a `Copy` bound on a field read by value.
+  dependency forced through a check, where `IsProviderFor` surfaces the concrete missing bound:
+  a field, a derive, a type, an error type, a provider for other arguments, or a `Copy` bound.
+- [checks/check-tables.md](cgp/errors/checks/check-tables.md) — a check that is written wrongly:
+  without parameters, on a type that is no key, on a bundle, or against another check or table.
+- [checks/enum-dispatch.md](cgp/errors/checks/enum-dispatch.md) — a variant whose payload lacks a
+  provider, a trait, or the right type under `UseDispatch` or `#[cgp_auto_dispatch]`.
 - [checks/higher-order-provider-layer.md](cgp/errors/checks/higher-order-provider-layer.md) — a
   checked higher-order provider, and how the diagnostic's shape names the failing layer.
 - [checks/ordinary-trait-bound.md](cgp/errors/checks/ordinary-trait-bound.md) — an impl-side
@@ -387,6 +391,8 @@ it stale.
   every dependent provider, and how to find the single root cause.
 - [wiring/conflicting-wiring.md](cgp/errors/wiring/conflicting-wiring.md) — the same key or name wired
   twice, or a path key covering a longer one, producing `E0119` or `E0428`.
+- [wiring/dispatch-overlap.md](cgp/errors/wiring/dispatch-overlap.md) — an impl by hand that
+  overlaps the one of `#[cgp_auto_dispatch]` or `#[derive_dispatch]` (`E0119`).
 - [wiring/namespace-forwarding-conflict.md](cgp/errors/wiring/namespace-forwarding-conflict.md) — two
   blanket forwarding impls that each cover every key.
 - [wiring/namespace-inheritance-cycle.md](cgp/errors/wiring/namespace-inheritance-cycle.md) — a

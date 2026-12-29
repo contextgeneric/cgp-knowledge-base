@@ -14,31 +14,31 @@ every case, rustc names neither the macro nor a fix. The fixtures cited here are
 **The carets give the impls.** The stage runs after the duplicate-key and orphan stages. Those
 stages decline the conflict, since neither impl is a wiring entry or a namespace registration. The
 decision, `classify_auto_dispatch_overlap`, takes the local impls whose spans the carets cover, in
-any order (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_before_trait.rs`).
+any order (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_before_trait.rs`).
 
 **The macro's impl is known by its definition.** The macro spans its blanket impl on the trait's
 name, which the program wrote, so the type of the impl tells who wrote it. A renamed import changes
-nothing (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_under_renamed_macro.rs`). An impl of
+nothing (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_under_renamed_macro.rs`). An impl of
 the program that names the macro's hidden walk is still the program's
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_bounded_by_walk.rs`). So two impls that
+(`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_bounded_by_walk.rs`). So two impls that
 the program wrote keep rustc's error
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_program_impls_with_walk.rs`,
+(`tests/ui/wiring/dispatch-overlap/auto_dispatch_program_impls_with_walk.rs`,
 `tests/ui/pass-through/plain_trait_overlap_beside_extensible_enum.rs`).
 
 **The fix follows the impl's `Self`.** The decision takes that type in this order:
 
 - **A built-in type,** such as a number, a tuple, or a reference: no crate defines it, so any other
   crate may make it extensible, and the help holds it in a local payload struct
-  (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_for_other_types.rs`).
+  (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impls_for_other_types.rs`).
 - **`Nil`,** by `DefId` in `cgp-base-types`: the payload of a fieldless variant, which takes a local
-  payload struct (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_nil.rs`).
+  payload struct (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_for_nil.rs`).
 - **A type of the checked crate:** the extensible enum, which the macro already implements the trait
   for, so the help removes the impl
-  (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_on_enum.rs`).
+  (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_on_enum.rs`).
 - **Another struct, enum, or union:** a foreign type, which the help holds in a local payload struct
-  (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_foreign_payload.rs`).
+  (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_for_foreign_payload.rs`).
 - **An associated type:** the type that it stands for, read off rustc's message
-  (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_projected_type.rs`). When a note
+  (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_for_projected_type.rs`). When a note
   says that another crate may add an impl, the help holds the type in a payload struct. Otherwise
   the type is the program's own.
 
@@ -52,20 +52,20 @@ comparison, which ends in a cycle.
 
 **Several overlaps can share their carets,** since the impls that one macro of the program writes
 stand at one place. The report is on the impl for the type that rustc's message names
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_impls_by_one_macro.rs`). An impl for an
+(`tests/ui/wiring/dispatch-overlap/auto_dispatch_impls_by_one_macro.rs`). An impl for an
 associated type comes last, since only the message says what it stands for. A macro that writes the
 trait too gives several blanket impls
-(`tests/ui/wiring/conflicting-wiring/auto_dispatch_traits_by_two_macro_calls.rs`). Of several
+(`tests/ui/wiring/dispatch-overlap/auto_dispatch_traits_by_two_macro_calls.rs`). Of several
 overlaps, the report names the trait and the type as rustc's message does, as `first::HasArea`. Two
 errors at one place that read alike would be [merged as repeats](../emitter/merging.md), and one
 of them would be lost.
 
 **The blanket impl of another crate's trait stands at no caret.** An impl alone there is reported
 when the trait has a blanket impl over a dispatch walk and the impl is for a type of the checked
-crate (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`). No other
+crate (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_of_foreign_trait.rs`). No other
 impl of that crate can cover such a type. The walk is the sign here, since the reader of the macro
 looks at local impls alone.
 
 A provider impl for `UseDispatch` beside the one that `#[derive_dispatch]` writes keeps rustc's
 error, since the class covers `#[cgp_auto_dispatch]` alone
-(`tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
+(`tests/ui/wiring/dispatch-overlap/derive_dispatch_impl_beside_use_dispatch.rs`).

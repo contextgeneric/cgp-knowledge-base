@@ -203,7 +203,7 @@ block takes no new code.
 - **Means:** the macro writes one impl for each check, and two of them are for the same types.
 - **Fix:** keep one of the checks. Remove an impl that you wrote for the check trait, since the
   macro writes them all.
-- **More:** [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md), and
+- **More:** [checks that conflict](../cgp/errors/checks/check-tables.md#checks-that-conflict), and
   [the check tables](implementation/reshapes/check-tables.md) for how the tool decides.
 
 ### `CGP-E016`: two check tables with one name
@@ -215,7 +215,7 @@ block takes no new code.
 - **Means:** each table defines a check trait, named after its context by default, and one module
   cannot hold two of one name.
 - **Fix:** merge the two tables, or give one of them another name with `#[check_trait(...)]`.
-- **More:** [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md), and
+- **More:** [two tables of one name](../cgp/errors/checks/check-tables.md#two-tables-of-one-name), and
   [the check tables](implementation/reshapes/check-tables.md) for how the tool decides.
 
 ### `CGP-E017`: `for` loop whose key skips its variable
@@ -311,7 +311,7 @@ block takes no new code.
 - **Fix:** remove an impl for the enum, which has one through its payloads. Hold any other type in a
   payload struct of your own, and implement the trait for that struct. Or dispatch with
   `#[derive_dispatch]` on a component, whose context can wire a provider for any payload.
-- **More:** [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md), and
+- **More:** [an impl beside a dispatch macro](../cgp/errors/wiring/dispatch-overlap.md), and
   [the dispatch overlaps](implementation/reshapes/dispatch-overlaps.md) for how the tool decides.
 
 ### `CGP-E030`: trait used but not declared
@@ -533,7 +533,7 @@ block takes no new code.
   and `#[check_params(<P>)]` in `delegate_and_check_components!`. A lifetime is written as
   `Life<'a>`.
 - **More:**
-  [a check that names no parameters](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-parameters),
+  [a check that names no parameters](../cgp/errors/checks/check-tables.md#an-entry-without-parameters),
   and [the check tables](implementation/reshapes/check-tables.md) for how the tool decides.
 
 ### `CGP-E062`: check of a type that is no component
@@ -543,7 +543,7 @@ block takes no new code.
   by, where a component belongs.
 - **Fix:** name the component that `#[cgp_component]` defines, such as `GreeterComponent`.
 - **More:**
-  [a check that names no component](../cgp/errors/checks/check-trait-failure.md#when-a-check-names-no-component),
+  [a check that names no component](../cgp/errors/checks/check-tables.md#an-entry-that-is-no-component),
   and [the check tables](implementation/reshapes/check-tables.md) for how the tool decides.
 
 ### `CGP-E070`: derived component names no component
@@ -721,7 +721,7 @@ words, as in `` the builder of `App` with no field set ``, because its type is g
   derive.
 - **Fix:** add `#[derive(HasField)]` to the struct that the message names.
 - **More:**
-  [a struct without the derive](../cgp/errors/checks/check-trait-failure.md#when-the-derive-is-missing-entirely),
+  [a struct without the derive](../cgp/errors/checks/check-trait-failure.md#missing-derive),
   and [the fields](implementation/causes/fields.md).
 
 ### `CGP-E112`: field type mismatch
@@ -928,7 +928,7 @@ variant, so make every other variant give that one.
   variant, hold the value in a payload struct of your own, and implement the trait for that struct,
   since an impl for the foreign type or for `Nil` conflicts with the macro's. Or dispatch the enum
   with `#[derive_dispatch]`.
-- **More:** [unsatisfied dependency](../cgp/errors/hidden/unsatisfied-dependency.md), and
+- **More:** [a variant that dispatch cannot serve](../cgp/errors/checks/enum-dispatch.md#under-cgp_auto_dispatch), and
   [the dispatched payloads](implementation/causes/dispatch.md).
 
 ### `CGP-E131`: copied field not `Copy`
@@ -939,7 +939,7 @@ variant, so make every other variant give that one.
   `#[implicit(CloneField)]`, from `cgp::core::field::impls`. An argument that reads from another one
   keeps the source, as `#[implicit(CloneField in request)]`.
 - **More:**
-  [a field read by value](../cgp/errors/checks/check-trait-failure.md#when-a-field-is-read-by-value),
+  [a field read by value](../cgp/errors/checks/check-trait-failure.md#field-read-by-value),
   and [the fields](implementation/causes/fields.md).
 
 ### `CGP-E132`: source error without an error kind

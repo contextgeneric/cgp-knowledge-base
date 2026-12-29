@@ -94,7 +94,7 @@ A `[CGP-E115]` leaf for the core provider `UseDispatch` or `UseDyn<Tag>` reads i
 the hop above it. It names the component's consumer trait, which lacks `#[derive_dispatch]` or
 `#[derive_dyn]`. The leaf arises only for a provider with no impl of the trait, so a component with
 the attribute never reaches it
-(`tests/ui/checks/check-trait-failure/dispatch/use_dispatch_without_derive_dispatch.rs`,
+(`tests/ui/checks/check-trait-failure/providers/use_dispatch_without_derive_dispatch.rs`,
 `tests/ui/checks/check-trait-failure/providers/use_dyn_without_derive_dyn.rs`).
 
 ### Wiring without `IsProviderFor`

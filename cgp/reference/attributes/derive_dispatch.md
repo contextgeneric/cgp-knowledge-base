@@ -518,7 +518,7 @@ Rust sets the first two limits, and the other two follow from the walk:
   bounds on the payloads would lift the limit, and would lose the check of the wiring.
 - **An enum without variants gets no impl of a trait with an associated type,** since the type
   comes from the first variant. The [check-trait failure
-  class](../../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch)
+  class](../../errors/checks/enum-dispatch.md#under-usedispatch)
   has the error. Implement the trait for the enum by hand.
 
 Each of the following shapes compiles as a plain component and fails with the attribute. The macro

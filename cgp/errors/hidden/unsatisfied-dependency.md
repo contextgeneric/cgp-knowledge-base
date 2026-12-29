@@ -80,11 +80,9 @@ block, `GreetHello: Greeter<Person>` with the "conditionally implemented" hint, 
 `help:` names the missing `HasField<Symbol<4, Chars<'n', …>>>` and whose chain runs through `HasName` and
 `IsProviderFor`. Read it as a [check-trait failure](../checks/check-trait-failure.md).
 
-**A payload under [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md) gets a wrong
-lead.** When an enum is passed to a function with the bound `T: HasArea`, and its payload `Square`
-lacks an impl of `HasArea`, stable reports `Square: HasFields` and `Square: HasExtractorRef`. These
-are the bounds of the macro's impl for every extensible enum, which could also apply to `Square`.
-The fix is the missing impl of `HasArea`, and not a derive.
+**An enum under [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md)** whose
+payload lacks the trait gives this error too, or a bound with a wrong lead.
+[A variant that dispatch cannot serve](../checks/enum-dispatch.md#under-cgp_auto_dispatch) has both.
 
 The same `E0599` also arises when the wiring is missing rather than unmet: a component never wired, or an
 [unregistered namespace path](../checks/unregistered-namespace-path.md). Only a check tells the two apart.
@@ -122,15 +120,8 @@ codes.
 The leaf names the mistake, and the result reads as a [check-trait failure](../checks/check-trait-failure.md) for the
 same mistake does. Beyond the leaves that class lists, these shapes are specific to a call:
 
-- **A `#[cgp_auto_dispatch]` call** whose enum has a payload without the trait, recovered through
-  the walk's step for the variant:
-  ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea` ``, which
-  the `[CGP-E130]` leaf states. Its help implements the trait for a local payload, holds a foreign
-  payload in a payload struct, or gives a fieldless variant a payload struct. A payload with another
-  associated type ends at a `[CGP-E116]` leaf behind the same step. Its help says that dispatch
-  takes the type from the first variant, so the payload's impl must give it. For a payload that is
-  a dispatched enum itself, the macro writes that impl, so the leaf names the payload of that enum's
-  first variant.
+- **A `#[cgp_auto_dispatch]` call** whose enum has a payload without the trait:
+  [`[CGP-E130]`](../checks/enum-dispatch.md#under-cgp_auto_dispatch), which names the variant.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
   `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
 - **A hand-written `DelegateComponent` impl** without `IsProviderFor` beside it, which passes a check but fails every

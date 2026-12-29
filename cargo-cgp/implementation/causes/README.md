@@ -173,8 +173,8 @@ These premises hold in every domain:
   This holds for a near miss, a missing `open` or namespace join, the segment that a key lacks, the
   route of an error raiser, and the delegate of a hand-written impl
   (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs`,
-  `tests/ui/checks/check-trait-failure/dispatch/entries_without_open_in_another_context.rs`,
-  `tests/ui/checks/check-trait-failure/dispatch/short_key_beside_concrete_key_elsewhere.rs`,
+  `tests/ui/checks/check-trait-failure/missing-wiring/entries_without_open_in_another_context.rs`,
+  `tests/ui/checks/check-trait-failure/missing-wiring/short_key_beside_concrete_key_elsewhere.rs`,
   `tests/ui/checks/check-trait-failure/errors/raise_provider_in_several_contexts.rs`,
   `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`).
 

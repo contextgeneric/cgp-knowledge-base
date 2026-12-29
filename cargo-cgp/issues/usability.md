@@ -37,18 +37,18 @@ changes to `acceptable`, and the entry goes.
 - **A check entry whose key is an associated type:** for `<u8 as HasKey>::Key` that stands for a
   component, the tool's `[CGP-E002]` names the provider, and the missing field stands only in
   rustc's note below. For `T::Key`, rustc's `E0277` on the generated `CanUseComponent` bound stays
-  (`tests/ui/checks/check-trait-failure/checks/check_of_associated_type.rs`).
+  (`tests/ui/checks/check-tables/check_of_associated_type.rs`).
 - **A type that is no component's key beside another key of the same entry:** in
   `[NotAKey, ShowerComponent]: [u8, u16, u32]`, each parameter holds a check of both, and the error
   does not say which of them it is about. The tool leaves rustc's `E0277` on the generated
   `CanUseComponent` bound, where an entry for `NotAKey` alone gets `[CGP-E062]`. A table with
   `#[check_providers]` over such a type keeps the `E0277` too
-  (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`).
+  (`tests/ui/checks/check-tables/check_of_non_component_beside_others.rs`).
 - **Providers that overlap in `#[check_providers]`:** for `GreetWith<T>` beside `GreetWith<u8>`,
   rustc's `E0119` stays, which names the generated check trait
-  (`tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs`). A provider that a macro of
+  (`tests/ui/checks/check-tables/check_providers_that_overlap.rs`). A provider that a macro of
   the program names twice by one argument gets a `[CGP-E015]` that blames a repeated entry
-  (`tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs`).
+  (`tests/ui/checks/check-tables/check_providers_by_one_argument.rs`).
 
 ## Wired providers
 
@@ -161,7 +161,7 @@ changes to `acceptable`, and the entry goes.
 - **A payload that is wired to `UseDispatch` like the enum that holds it:** where it gives an
   associated type another type, the message names `UseDispatch` and has no `help`. The provider of
   the inner enum's first variant gives the type, and nothing names it
-  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
+  (`tests/ui/checks/enum-dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
 - **A step of a dispatch marked as shown for another context:** a step such as ``[CGP-E105] the
   dispatch of `compute` to the variant `Ink` `` does not name its context. Where two contexts
   dispatch one enum and both fail at that variant, the second block has a `(*)` at the step, as if
@@ -171,16 +171,16 @@ changes to `acceptable`, and the entry goes.
   helper's bound on the empty variant list,
   `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
   headline. Nothing in the output says that the enum has no variant to take the type from
-  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_empty_enum_associated_type.rs`).
+  (`tests/ui/checks/enum-dispatch/dispatch_empty_enum_associated_type.rs`).
 - **A borrowing enum under `#[cgp_auto_dispatch]`:** a call on an enum that borrows its payload's
   data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
   implies. Nothing names the fix, a receiver borrowed for a lifetime that the trait declares
   (`tests/ui/uncataloged/macro-defects/auto_dispatch_borrowing_enum.rs`).
 - **An impl beside a dispatch macro that `[CGP-E023]` does not cover:** an impl of a
   `#[cgp_auto_dispatch]` trait for a type parameter keeps rustc's `E0119`, which names neither the
-  macro nor a fix (`tests/ui/wiring/conflicting-wiring/auto_dispatch_impl_for_type_parameter.rs`).
+  macro nor a fix (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_for_type_parameter.rs`).
   So does a provider impl for `UseDispatch` beside `#[derive_dispatch]`'s
-  (`tests/ui/wiring/conflicting-wiring/derive_dispatch_impl_beside_use_dispatch.rs`).
+  (`tests/ui/wiring/dispatch-overlap/derive_dispatch_impl_beside_use_dispatch.rs`).
 
 ## Cycles and long lookups
 

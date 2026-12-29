@@ -60,7 +60,7 @@ check_components! {
 has none. A provider for `Rectangle` then fails, although the context is right. A provider for every
 single type passes, and the check shows nothing. For two parameters or a lifetime, every provider
 fails, since `()` is neither a pair nor a `Life`. `cargo cgp check` reports a failing case as
-[`[CGP-E060]`](../../errors/checks/check-trait-failure.md#when-a-check-names-no-parameters), with
+[`[CGP-E060]`](../../errors/checks/check-tables.md#an-entry-without-parameters), with
 the parameters to write.
 
 These rules hold for keys and parameters:
