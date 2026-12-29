@@ -81,10 +81,10 @@ alone passes for an ordinary trait
 
 **The resolver takes a local struct or enum as a context, and a foreign type that carries wiring of
 its own.** The wiring is a `DelegateComponent` impl on the type, which keeps a foreign type such as
-`Vec` from counting. [The labels](../causes/README.md#labels) call a type a context only when it
-carries wiring, whether it is local or not. A struct that is the `Self` of a provider-trait impl in
-the crate is a provider, and the [use-site anchors](anchors.md#the-use-site-anchors) never take it
-for the context.
+`Vec` from counting. [The labels](../dependency-graph-rendering.md#labels) call a type a context
+only when it carries wiring, whether it is local or not. A struct that is the `Self` of a
+provider-trait impl in the crate is a provider, and the [use-site
+anchors](anchors.md#the-use-site-anchors) never take it for the context.
 
 ## The entries of a table
 

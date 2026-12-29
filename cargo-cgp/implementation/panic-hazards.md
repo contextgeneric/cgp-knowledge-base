@@ -103,7 +103,7 @@ A call can also take the lock without reporting an error:
   the argument at its index is a region. A provider trait takes its component's lifetime parameters
   ahead of the context, so the resolver and the readers for the classes take the context as the
   first type argument after `Self`, never by raw position
-  ([the labels' rule](causes/README.md#labels);
+  ([the labels' rule](dependency-graph-rendering.md#labels);
   `tests/ui/checks/check-trait-failure/providers/non_provider_wired_lifetime_component.rs`,
   `tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_lifetime_component.rs`).
   `AdtDef::non_enum_variant` asserts that the type is a struct or a union, so a reader has to check

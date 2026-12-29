@@ -67,7 +67,8 @@ own. Register a new document in the same change that adds it, with its row in th
 - [The library crates](crates.md): what each library crate holds, and the document that explains it.
 - [Executable structure](executable-structure.md): the two executables and the contract between them.
 - [Cached dependency resolution](cached-dependency-resolution.md): the cache over the resolver's walk.
-- [Dependency-graph rendering](dependency-graph-rendering.md): the `root cause:` note's tree.
+- [Dependency-graph rendering](dependency-graph-rendering.md): the `root cause:` note's tree, and
+  the labels of its steps.
 - [Post-processing](post-processing.md): the text pass over each message.
 - [Resugaring](resugaring.md): the reversal of CGP's type-level expansions.
 - [Path strips](path-strips.md): which module qualifiers a message loses.
@@ -109,7 +110,7 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Contained panics](emitter/containment.md): how a panic keeps the diagnostics it interrupts.
 - [Dropped suggestions](emitter/dropped-suggestions.md): the suggestions and errors that a rewrite drops.
 
-[Root causes](causes/README.md), the rules on every leaf, label, and `help`:
+[Root causes](causes/README.md), the rules on every leaf and `help`:
 
 - [Provider problems](causes/providers.md): a wired type that is not a provider, and the choice behind an unmet `DelegateComponent`.
 - [Missing wiring](causes/wiring.md): an entry that a context or a table lacks.

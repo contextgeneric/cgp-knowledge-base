@@ -832,8 +832,8 @@ it stale.
   are told from lookalikes, and which entries a wiring table has.
 - [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
   terminal unmet bound, and the class that a walk gives its diagnostic.
-- [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk, the domains of causes, how
-  each hop is labeled, and the rules on every `help`.
+- [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk,
+  the domains of causes, the order of the cases, and the rules on every `help`.
 - [causes/providers.md](cargo-cgp/implementation/causes/providers.md) — a wired type that is not a provider or
   provides for other arguments, and the choice behind an unmet `DelegateComponent`.
 - [causes/wiring.md](cargo-cgp/implementation/causes/wiring.md) — a component, a path, or a dispatch key that a
@@ -853,7 +853,8 @@ it stale.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the
   per-node resolver cache, its soundness reasoning, and why cacheability is a statelessness proof.
 - [dependency-graph-rendering.md](cargo-cgp/implementation/dependency-graph-rendering.md) — folding
-  per-cause paths into one DAG and rendering it `cargo tree`-style with shared subtrees.
+  per-cause paths into one DAG and rendering it `cargo tree`-style with shared subtrees, and how
+  each hop is labeled.
 - [resugaring.md](cargo-cgp/implementation/resugaring.md) — reversing CGP's type-level expansions
   across three inputs (typed, text, syntax tree) that must agree.
 - [path-strips.md](cargo-cgp/implementation/path-strips.md) — which module qualifiers a message loses, and how

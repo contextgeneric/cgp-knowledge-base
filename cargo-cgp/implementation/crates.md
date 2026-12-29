@@ -188,7 +188,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | `cargo-cgp-rustc-module-types` | What the decisions on a module's type ask of the compiler: the types that modules declare, and the alias that a place names | [Module types](reshapes/module-types.md) |
 | `cargo-cgp-rustc-dispatch-overlaps` | Whether `#[cgp_auto_dispatch]` wrote an impl, and which types are built in | [Dispatch overlaps](reshapes/dispatch-overlaps.md) |
 | `cargo-cgp-rustc-body-mistakes` | What the decisions on a body that handles errors or logs ask of the compiler | [Body mistakes](reshapes/body-mistakes.md) |
-| `cargo-cgp-rustc-labels` | A requirement as a step of the chain to a cause | [Root causes](causes/README.md#labels) |
+| `cargo-cgp-rustc-labels` | A requirement as a step of the chain to a cause | [Labels](dependency-graph-rendering.md#labels) |
 | `cargo-cgp-rustc-walk` | The start of the walk at a requirement, the class of what it finds, and what the walk alone asks of the compiler | [The walk](typed-resolution/walk.md) |
 | `cargo-cgp-rustc-anchors` | What an anchor reads and states, and how a list of anchors is tried | [The anchors](typed-resolution/anchors.md) |
 | `cargo-cgp-rustc-seeds` | The requirement of a component's trait, built from the parameters that a check groups | [The anchors](typed-resolution/anchors.md#the-check-anchors) |

@@ -141,38 +141,6 @@ clauses of an impl fail and which impl asks for it, and `CanExplainFailedCheck` 
 [an entry without `IsProviderFor`](providers.md#wiring-without-isproviderfor), where only
 scaffolding fails.
 
-## Labels
-
-**Labels are read off the obligation,** with no marker or name map. These points need care:
-
-- **Plumbing is dropped:** routing for the context itself, table and namespace lookups, a data
-  trait's list recursion, and residual scaffolding. A provider hop with a placeholder for its
-  provider is dropped too, since that provider would print as `_`. The hop's children stay
-  (`tests/ui/hidden/unsatisfied-dependency/error_backend_path_without_namespace.rs`).
-- **The context is found by type position,** here and in every reader of a provider trait's
-  arguments, the fix finders and the readers of the classes of mistakes included. A component's
-  lifetime parameters sort ahead of it, so indexing by raw position lands on a region. That raises a
-  compiler bug inside the emitter. The panic is contained, so rustc's error stays, but the reshaping
-  is lost ([the lock
-  hazards](../panic-hazards.md#re-entering-the-diagnostic-context-lock-was-already-held)).
-- **A redirect hop names its own table,** not the walk's context, so a hop inside an aggregate
-  provider names the aggregate.
-- **"Context" is used only for a type with wiring of its own.** A builder or an extractor in a
-  consumer or provider hop is named in words, as in any other hop
-  (`tests/ui/data/extensible-data/builder_step_provider_reads_unbuilt_field.rs`).
-- **Every hop spells its types in full,** deliberately, since a pipeline's program-sized `Code` is
-  the type a reader is tracing
-  (`tests/ui/checks/check-trait-failure/verbosity/deep_dispatch_chain.rs`).
-- **A seed that is itself the cause heads its chain with its own step,** so the chain names the
-  operation (`tests/ui/data/extensible-data/finalize_build_premature.rs`).
-- **An intermediate consumer reads `consumer trait impl`** (`CGP-E101`), since the walk descends the
-  real trait a provider `#[uses]`. A getter reads `trait impl` (`CGP-E104`).
-
-Each hop is a [`DepNode`](../dependency-graph-rendering.md) with a code from `CGP-E101` to `CGP-E105`, and a
-leaf takes one from `CGP-E110` onward. The walk emits one flat path per way a cause is reached, and
-the [dependency graph](../dependency-graph-rendering.md) merges them. List types are resugared as
-[Resugaring](../resugaring.md) describes.
-
 ## The fix `help`s
 
 **A `help` appears only when its premise holds, because a fix that does not compile is worse than
