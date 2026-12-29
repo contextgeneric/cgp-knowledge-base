@@ -142,12 +142,10 @@ A bound that needs a borrowed view of an enum's fields for every lifetime
 (`for<'b> Value::FieldsRef<'b>: Debug`) holds only for an enum that outlives every borrow, as
 [`HasFieldsRef`](../../reference/traits/has_fields.md#known-limitations) records as a limitation.
 An enum that borrows does not, whether through a lifetime parameter or through a type argument
-such as `&'a str`. `UseDispatch`'s walk for a borrowed receiver or argument bounds
-`ExtractorRef<'__a__>` the same way, so such an enum dispatches by reference only as `'static`, as
-[`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md#known-limitations) records.
-Each bound fails the check with a bare
-[`E0477`](../rust-codes.md#types-that-do-not-live-long-enough) on the entry, one for each type
-that borrows.
+such as `&'a str`. The check fails with a bare
+[`E0477`](../rust-codes.md#types-that-do-not-live-long-enough) on the entry. The dispatch macros
+write such a bound themselves, and [a variant that dispatch cannot
+serve](../checks/enum-dispatch.md#an-enum-that-borrows) has their errors.
 
 ## The raw diagnostic
 

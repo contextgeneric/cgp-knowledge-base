@@ -338,8 +338,9 @@ The first three limits come from Rust itself, and the fourth from the walk:
   lifetime](../../implementation/asts/dispatch.md#behavior-and-corner-cases), which Rust proves
   only for an enum that outlives all of them. A call on an enum with a shorter borrow, in a
   lifetime parameter or in a type argument such as `&'a str`, fails with an `E0597` or an `E0521`
-  whose note says "this implies a `'static` lifetime". Take `self` by value, or borrow it for a
-  lifetime of the trait, as `&'a self` in `CanPrefix<'a>`.
+  whose note says "this implies a `'static` lifetime", as [the error
+  class](../../errors/checks/enum-dispatch.md#an-enum-that-borrows) shows. Take `self` by value,
+  or borrow it for a lifetime of the trait, as `&'a self` in `CanPrefix<'a>`.
 - **The future of an async method that returns a borrow of its payload is not provably `Send`,**
   [as under `#[derive_dispatch]`](../attributes/derive_dispatch.md#known-limitations). Return an
   owned value.

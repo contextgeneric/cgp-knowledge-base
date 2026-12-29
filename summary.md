@@ -380,7 +380,8 @@ it stale.
 - [checks/check-tables.md](cgp/errors/checks/check-tables.md) — a check that is written wrongly:
   without parameters, on a type that is no key, on a bundle, or against another check or table.
 - [checks/enum-dispatch.md](cgp/errors/checks/enum-dispatch.md) — a variant whose payload lacks a
-  provider, a trait, or the right type under `UseDispatch` or `#[cgp_auto_dispatch]`.
+  provider, a trait, or the right type under `UseDispatch` or `#[cgp_auto_dispatch]`, and an enum
+  that borrows, dispatched by reference (`E0477`, `E0521`, `E0597`).
 - [checks/higher-order-provider-layer.md](cgp/errors/checks/higher-order-provider-layer.md) — a
   checked higher-order provider, and how the diagnostic's shape names the failing layer.
 - [checks/ordinary-trait-bound.md](cgp/errors/checks/ordinary-trait-bound.md) — an impl-side

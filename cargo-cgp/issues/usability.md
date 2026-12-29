@@ -26,14 +26,14 @@ changes to `acceptable`, and the entry goes.
   a generic wrapper impl (`tests/ui/checks/check-trait-failure/generic/generic_wrapper_impl.rs`) and
   from an overflow (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). A check or a call of one
   instantiation resolves as usual.
-- **A lifetime requirement on a check entry:** an error detail borrowed through a wrapper that needs
-  `'static` details, or a provider bounded on `FieldsRef<'b>` for every lifetime and checked for an
-  enum with a lifetime, fails with a bare `E0477` on the check entry. The resolver walks trait
-  obligations, and a lifetime requirement gives it no chain to the bound that demands `'static`
-  (`tests/ui/checks/ordinary-trait-bound/borrowed_detail.rs`,
+- **A lifetime requirement on a check entry:** an error detail borrowed through a wrapper that
+  needs `'static` details, or a provider bounded on `FieldsRef<'b>` for every lifetime and checked
+  for an enum with a lifetime, fails with a bare `E0477` on the check entry. The resolver walks
+  trait obligations, and a lifetime requirement gives it no chain to the bound that demands
+  `'static` (`tests/ui/checks/ordinary-trait-bound/borrowed_detail.rs`,
   `tests/ui/data/extensible-data/fields_ref_for_all_lifetimes.rs`). An enum with a lifetime
   parameter that `UseDispatch` dispatches by reference fails in the same way, with an `E0477` for
-  each type that borrows (`tests/ui/data/extensible-data/dispatch_borrowing_enum_by_ref.rs`).
+  each type that borrows (`tests/ui/checks/enum-dispatch/dispatch_borrowing_enum_by_ref.rs`).
 - **A check entry whose key is an associated type:** for `<u8 as HasKey>::Key` that stands for a
   component, the tool's `[CGP-E002]` names the provider, and the missing field stands only in
   rustc's note below. For `T::Key`, rustc's `E0277` on the generated `CanUseComponent` bound stays
@@ -178,10 +178,11 @@ changes to `acceptable`, and the entry goes.
   `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
   headline. Nothing in the output says that the enum has no variant to take the type from
   (`tests/ui/checks/enum-dispatch/dispatch_empty_enum_associated_type.rs`).
-- **A borrowing enum under `#[cgp_auto_dispatch]`:** a call on an enum that borrows its payload's
-  data keeps rustc's `E0521`, whose note names the `'static` lifetime that the macro's bound
-  implies. Nothing names the fix, a receiver borrowed for a lifetime that the trait declares
-  (`tests/ui/uncataloged/macro-defects/auto_dispatch_borrowing_enum.rs`).
+- **A call on a borrowing enum:** under `#[cgp_auto_dispatch]` and under `UseDispatch`, it keeps
+  rustc's `E0521` or `E0597`. The note names the `'static` lifetime that the macro's bound
+  implies, and nothing says that dispatch by reference asks for it
+  (`tests/ui/checks/enum-dispatch/auto_dispatch_borrowing_enum.rs`). [The
+  class](../../cgp/errors/checks/enum-dispatch.md#an-enum-that-borrows) has what to write.
 - **An impl beside a dispatch macro that `[CGP-E023]` does not cover:** an impl of a
   `#[cgp_auto_dispatch]` trait for a type parameter keeps rustc's `E0119`, which names neither the
   macro nor a fix (`tests/ui/wiring/dispatch-overlap/auto_dispatch_impl_for_type_parameter.rs`).

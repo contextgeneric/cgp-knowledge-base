@@ -7,9 +7,8 @@ walk over the enum's variants. The class covers
 [`#[derive_dispatch]`](../../reference/attributes/derive_dispatch.md) implements, and
 [`#[cgp_auto_dispatch]`](../../reference/macros/cgp_auto_dispatch.md).
 
-An enum that borrows fails for a lifetime instead, as
-[extensible data](../data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum)
-describes.
+[An enum that borrows](#an-enum-that-borrows) fails for a lifetime instead, with every payload
+served.
 
 ## Under `UseDispatch`
 
@@ -141,3 +140,62 @@ three uses. The `E0271` of a call by path keeps rustc's text.
 [would overlap the macro's own](../wiring/dispatch-overlap.md): a foreign type such as `String`,
 and the `Nil` of a variant without fields. Give the variant a struct of your own, as `Text(Text)`
 with `pub struct Text(pub String);`, or `Empty(Empty)`.
+
+## An enum that borrows
+
+Dispatch by reference serves an enum that borrows only as `'static`. The macros' impls ask for a
+borrowed view of the enum's variants for every lifetime, and
+[Rust proves that](../../implementation/asts/dispatch.md#behavior-and-corner-cases) only for an
+enum that outlives all of them. This program compiles without `show`:
+
+```rust
+#[cgp_auto_dispatch]
+pub trait HasLabel {
+    fn label(&self) -> String;
+}
+
+impl HasLabel for Name<'_> {
+    fn label(&self) -> String {
+        self.0.to_owned()
+    }
+}
+
+#[derive(CgpData)]
+pub enum Tag<'a> {
+    Name(Name<'a>), // `pub struct Name<'a>(pub &'a str);`
+}
+
+fn show(text: &str) -> String {
+    Tag::Name(Name(text)).label() // asks for a `Tag<'static>`
+}
+```
+
+The same holds for a component with `UseDispatch`, for `&mut self`, for a marked argument `&T`,
+and for a borrow in a type argument, as `Event<&'a str>`. The type decides, and not the value: a
+`Tag<'a>` fails also while it holds a variant without a borrow. The error depends on the use:
+
+| Use | Error |
+| --- | --- |
+| a call on borrowed data that the function takes | `E0521`, "borrowed data escapes outside of function" |
+| a call on data that the function owns | `E0597`, "`owned` does not live long enough" |
+| a check of a component, as `<'a> Tag<'a> { LabelGetterComponent }` | an `E0477` for the enum and one for each payload that borrows, "does not fulfill the required lifetime" |
+
+Both errors of a call have a note, "this implies a `'static` lifetime", on `#[cgp_auto_dispatch]`
+or `#[cgp_component]`. The `E0477` names no bound. The wiring alone, and a check of
+`Tag<'static>`, give no error, so the mistake can wait for the first call.
+
+`cargo-cgp` keeps these errors, as
+[the known issues](../../../cargo-cgp/issues/usability.md#dispatch) say.
+
+**Take the value itself,** as `self` or `#[dispatch] value: T`. **Or borrow it for a lifetime that
+the trait declares,** also in each impl:
+
+```rust
+#[cgp_auto_dispatch]
+pub trait HasLabel<'a> {
+    fn label(&'a self) -> String;
+}
+```
+
+A check of such a component names a lifetime that the enum outlives, as
+`<'a> Tag<'a> { LabelGetterComponent: Life<'a> }`, with `Life` from `cgp::core::field::types`.

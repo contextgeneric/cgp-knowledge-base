@@ -201,8 +201,10 @@ unknown name gets.
 | `E0428` | `__CheckApp` or `__CanUseApp`, or the name in `#[check_trait(...)]` | ``the name `__C`` | [Mistakes in a check table](checks/check-tables.md#two-tables-of-one-name) |
 | `E0428` | a name "is defined multiple times" | – | [Conflicting wiring](wiring/conflicting-wiring.md) |
 | `E0433` | "use of undeclared type", on a parameter of `#[impl_generics]` before a `::`, or on `Box` without `std` | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
-| `E0477` | the type of an enum that borrows "does not fulfill the required lifetime" | – | [Extensible data](data/extensible-data.md) |
+| `E0477` | an enum that borrows, dispatched by reference, "does not fulfill the required lifetime" | – | [A variant that dispatch cannot serve](checks/enum-dispatch.md#an-enum-that-borrows) |
+| `E0477` | the same for a bound on `FieldsRef` for every lifetime | – | [Extensible data](data/extensible-data.md) |
 | `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
+| `E0521`, `E0597` | a call on an enum that borrows, with the note "this implies a `'static` lifetime" on a dispatch macro | ``implies a `'static` lifetime`` | [A variant that dispatch cannot serve](checks/enum-dispatch.md#an-enum-that-borrows) |
 | `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | – | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |
 | `E0599` | a variant, a function, or a method not found for a module's type, as `<__Context__ as HasShapeTypes>::Label` | `^error.*for associated type` | [Module type use](lowering/module-type-uses.md) |
 | `E0599` | a method "exists" for `&__Context__`, but its bounds "were not satisfied", or the same for a type parameter that your definition names, as `&Context` | `^error.*__Context__` or `^error.*type parameter` | [Undeclared dependency](lowering/undeclared-dependency.md) |

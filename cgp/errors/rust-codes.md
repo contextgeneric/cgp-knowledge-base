@@ -128,8 +128,8 @@ its declaration says `?Sized`, and the notes show the parameter that asks for it
 An `E0477` says that a type "does not fulfill the required lifetime". rustc's index calls the code
 no longer emitted, and stable Rust still prints it. In CGP code, a type that borrows meets a bound
 that only a type without borrows can meet: `'static`, or a bound for every lifetime, as `for<'b>`.
-In the body of a function, the same need can give an `E0521`, "borrowed data escapes outside of
-function".
+In the body of a function, the same need gives an `E0597`, "does not live long enough", or an
+`E0521`, "borrowed data escapes outside of function".
 
 ## Rules in a class document
 

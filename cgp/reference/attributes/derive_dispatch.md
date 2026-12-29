@@ -502,10 +502,10 @@ Rust sets the first two limits, and the other two follow from the walk:
   marked `&P` or `&mut P`, the impl of `UseDispatch` needs [the borrowed extractor for every
   lifetime](../../implementation/asts/dispatch.md#behavior-and-corner-cases), which Rust proves
   only for an enum that outlives all of them. The borrow can be a lifetime parameter of the enum
-  or a type argument such as `&'a str`. A check fails with a bare `E0477`, as the [extensible-data
-  class](../../errors/data/extensible-data.md#a-view-of-every-lifetime-on-a-borrowed-enum)
-  describes. Take the value itself, or a borrow for a lifetime of the trait, as `&'a self` in
-  `CanPrefix<'a>`.
+  or a type argument such as `&'a str`. A check fails with a bare `E0477`, and a call with an
+  `E0597` or an `E0521`, as [the error
+  class](../../errors/checks/enum-dispatch.md#an-enum-that-borrows) describes. Take the value
+  itself, or a borrow for a lifetime of the trait, as `&'a self` in `CanPrefix<'a>`.
 - **The future of an async method that returns a borrow of its dispatched value is not provably
   `Send`.** Rust reports "not general enough" or "lifetime bound not satisfied", for its [issue
   100013](https://github.com/rust-lang/rust/issues/100013). Return an owned value. The future of
