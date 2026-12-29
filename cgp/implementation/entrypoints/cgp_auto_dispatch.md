@@ -1,169 +1,54 @@
 # `#[cgp_auto_dispatch]`: implementation
 
-`#[cgp_auto_dispatch]` takes a plain trait with one impl per payload type and appends the code that
-makes the trait work on every extensible enum of those payloads: the hidden helper and walk traits
-of [the dispatch walk](../asts/dispatch.md), and a blanket impl of the trait for a fresh enum
-parameter that starts the walks. This document covers how the macro is built; for the accepted
-syntax and the full expansion, read the reference document
-[reference/macros/cgp_auto_dispatch.md](../../reference/macros/cgp_auto_dispatch.md).
-
-## Entry point
-
-The macro is the `cgp_auto_dispatch` function in
-[cgp-macro-lib/src/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_auto_dispatch.rs),
-forwarded from the proc-macro shim in `cgp-macro` and re-exported by `cgp-core`'s prelude, which
-`cgp::prelude` includes. It rejects any attribute argument ("`#[cgp_auto_dispatch]` takes no
-arguments"), parses the body as a `syn::ItemTrait`, builds an `ItemCgpAutoDispatch`, runs
-`preprocess()?.eval()?`, and emits the `EvaluatedCgpAutoDispatch`'s `to_items()`. The stages live in
-`cgp-macro-core`'s `types/cgp_auto_dispatch/` and are documented in the
-[`cgp_auto_dispatch` AST stack](../asts/cgp_auto_dispatch.md).
-
-The macro is additive: the trait itself is unchanged, so the per-payload impls the user writes still
-satisfy it directly. Everything the macro produces is emitted *after* the trait: the helper and walk
-traits with their impls, then the blanket impl.
+`#[cgp_auto_dispatch]` leaves its trait as it is, and appends the hidden traits of
+[the dispatch walk](../asts/dispatch.md) with a blanket impl that starts the walks. Most of the work
+is the walk's, which the macro shares with
+[`#[derive_dispatch]`](../asts/attributes/derive_dispatch.md). This document has what belongs to
+this macro alone. The [reference](../../reference/macros/cgp_auto_dispatch.md) has the accepted
+syntax, the messages, and the expansion.
 
 ## Pipeline
 
-The pipeline is three stages:
+The types in `types/cgp_auto_dispatch/` of `cgp-macro-core` take the trait through three stages:
 
-- **`preprocess`** rejects the shapes the macro cannot dispatch, in order: a trait `where` clause
-  that names one of the trait's own associated types, then, at the first item that has one, an
-  associated const, an associated type with generic parameters or a `where` clause, an item other
-  than a method or an associated type, a method with a missing or typed receiver, and a method that
-  projects a type on `Self` through another trait than its own; and last a trait without methods.
-- **`eval`** calls `to_plain_trait_dispatch`, which records every method's receiver with
-  `receiver_records`, rejects the remaining shapes with `validate_dispatch` in
-  `#[cgp_auto_dispatch]`'s wording, builds the walk's specification with
-  `DispatchSpec::for_plain_trait`, generates the walks with `build_dispatch_items`, and wraps their
-  entry in the blanket impl with `to_blanket_impl`.
-- **`to_items`** returns the trait, the walks' items, and the blanket impl, in that order.
+- **`ItemCgpAutoDispatch::preprocess`** refuses first, before the shared checks of the walk: a
+  method that `receiver_record` cannot read, a projection through another trait, an associated type
+  with parameters or a `where` clause, and the two shapes [below](#checks-of-this-macro-alone).
+- **`PreprocessedCgpAutoDispatch::eval`** calls `to_plain_trait_dispatch`. It records each method's
+  receiver, runs `validate_dispatch` with the wording of this macro, builds the walks from
+  `DispatchSpec::for_plain_trait`, and wraps their entry with `to_blanket_impl`.
+- **`EvaluatedCgpAutoDispatch::to_items`** gives the trait, the hidden items, and the blanket impl.
 
-The rejections each report through `Error::new_spanned` on the offending item:
+The callee of the walk is `DispatchCallee::OwnTrait`, so a matched variant calls the trait's method
+on the payload itself. The walk then needs no parameter for a provider.
 
-- **A trait `where` clause on an own associated type:** "`#[cgp_auto_dispatch]` cannot serve a trait
-  `where` clause that names the trait's own associated type `Unit`; bound the associated type
-  itself, as `type Unit: …`", since the enum's impl would bound its own type and overflow the trait
-  solver (`E0275`).
-- **An associated const:** "`#[cgp_auto_dispatch]` cannot serve a trait with an associated const,
-  since nothing makes the variants agree on its value", the shared `associated_const_error`.
-- **An associated type with generics or a `where` clause:** "`#[cgp_auto_dispatch]` cannot serve an
-  associated type with generic parameters or a `where` clause", since its helper trait would have to
-  take them.
-- **Any other item:** "Only methods and associated types are allowed in a dispatch trait".
-- **A missing receiver:** "Dispatcher method must have a self argument", from `receiver_record`.
-- **A typed receiver** such as `self: Box<Self>`: "Dispatcher method receiver must be `self`,
-  `&self`, or `&mut self`", from `receiver_record`.
-- **A projection through another trait:** `<Self as Other>::X`, which names a supertrait's type even
-  beside an own `X`: "the method `other`'s signature projects a supertrait's associated type on
-  `Self`, which `#[cgp_auto_dispatch]` cannot require each payload to share".
-- **A trait without methods:** "`#[cgp_auto_dispatch]` needs at least one method, since only a
-  method makes it require the trait of each variant's payload". The blanket impl's bounds on the
-  payloads all come from the methods' walks, so without one it would cover any type with
-  `HasFields` that meets the trait's own bounds. Serving such a trait would take a walk without a
-  method, which bounds each payload and compares the associated types.
+### Checks of this macro alone
 
-`validate_dispatch` then rejects `Self` outside the receiver, in an argument, a return type, or a
-method's bounds other than `where Self: Sized`, and a supertrait's type projected as `Self::X`, with
-the messages the [dispatch walk's Validation](../asts/dispatch.md#validation) describes.
+Two shapes of a trait are refused because of the blanket impl:
 
-## Generated items
+- **A `where` clause of the trait that names an own associated type:** the enum's impl would bound
+  its own type, which overflows the trait solver (`E0275`). As a bound on the type itself, it works.
+- **A trait without methods:** each bound on a payload comes from a method's walk. Without one, the
+  blanket impl would cover every type with `HasFields` that meets the trait's own bounds. Serving
+  such a trait would take a walk without a method.
 
-The specification's callee is `DispatchCallee::OwnTrait`, so the walks lack the `__Inner__`
-parameter that a component's walks take. Each walk's `Either` impl bounds `__Value__: Trait<…>` and
-calls `<__Value__ as Trait<…>>::method(…)` on the matched payload. The specification's dispatched
-parameter is `__Variants__`, which the trait's generics do not name, so the walks take the trait's
-parameters unchanged.
+A qualified projection through another trait needs a check here, because the shared
+`find_dispatched_type` [compares the name of the type alone](../asts/dispatch.md#validation).
+
+## The blanket impl
 
 `to_blanket_impl` writes `impl<__Variants__, …> Trait<…> for __Variants__` around the walks'
-`DispatchEntry`:
+`DispatchEntry`, which has the generics, the predicates, the associated types, and the bodies. It
+adds what only a blanket impl needs:
 
-- **Generics:** `__Variants__` first, then the entry's: the trait's generics and one parameter per
-  associated type, with the entry's predicates, which bound `__Variants__` by `HasFields` and the
-  extractor trait of each method's receiver and its `Fields` by each walk and helper.
-- **Supertraits:** `__Variants__: Supertraits` when the trait has any, since implementing the trait
-  for every `__Variants__` would otherwise need each supertrait to hold for every type.
-- **Items:** `type X = __X__;` for each associated type, then each method with the trait's own
-  signature, its arguments rebound by position as `__arg_i__` without `mut`, and a body that calls
-  the method's walk on `<__Variants__ as HasFields>::Fields` with the receiver's extractor.
-- **Safety and spans:** the impl takes the trait's `unsafe`, and its boundary tokens are re-spanned
-  onto the trait identifier with `override_item_span`, so an error on the impl points at the trait.
+- **The supertraits:** `__Variants__: Supertraits`. The impl covers every type, so each supertrait
+  would otherwise have to hold for every type.
+- **The trait's `unsafe`.**
+- **The span:** `override_item_span` puts the boundary tokens on the trait's name, so an
+  [error on the impl](../README.md#spans) points there.
 
-For `fn area(&self) -> f64;` the blanket impl reads:
-
-```rust
-impl<__Variants__> HasArea for __Variants__
-where
-    __Variants__: HasFields + HasExtractorRef,
-    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasArea__area<
-        '__a__,
-        <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>,
-    >,
-{
-    fn area(&self) -> f64 {
-        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasArea__area<'_, _>>::dispatch(
-            HasExtractorRef::extractor_ref(self),
-        )
-    }
-}
-```
-
-Every CGP name in the expansion, the extractor traits, `HasFields`, `Either`, `Field`, `Void`,
-`ExtractField`, and `FinalizeExtract`, is emitted through an `exports` marker, so the expansion
-resolves with only `cgp` in scope.
-
-## Behavior and corner cases
-
-**A trait `where` clause bounds the enum and each payload.** `DispatchSpec::for_plain_trait` renames
-each `Self` in the trait's `where` clause to `__Variants__`. The blanket impl then carries the bound
-for the enum, and the walk, which copies the predicates that mention the dispatched parameter with
-`__Value__` in its place, carries it for each payload, as a supertrait would be.
-
-**A method's `where Self: Sized` passes.** `validate_dispatch` accepts exactly that bound under
-`#[cgp_auto_dispatch]`, since each step of the walk and each payload is a sized type, and rejects
-`Self` in a method's other bounds.
-
-**Own associated types are named either way.** A method may name an associated type as `Self::Unit`
-or `<Self as HasUnit>::Unit`, and the walk replaces both with the type's parameter. A projection
-through another trait names that trait's type, so preprocessing rejects it, as it rejects a
-supertrait's `Self::Error`.
-
-The walk's lifetime cases, its handling of `async` methods and `#[track_caller]`, and its explicit
-method arguments are the [dispatch walk's Behavior and corner
-cases](../asts/dispatch.md#behavior-and-corner-cases).
-
-## Failure modes
-
-**A payload without the trait fails at the call, not at its cause.** The blanket impl's walk bound
-holds only when every variant's payload implements the trait, and the macro cannot see the enum's
-variants, so a missing payload impl surfaces where the enum's method is called. The compiler reports
-`E0277` with a headline on `HasFields` for the payload, since it tries the blanket impl for the
-payload, and notes that name the walk's step for the variant:
-
-```rust
-impl HasArea for Circle { /* … */ }   // but no impl for Rectangle
-let _ = Shape::Circle(Circle).area();  // E0277: `Rectangle: HasFields` is not satisfied
-```
-
-This is the [hidden unsatisfied dependency](../../errors/hidden/unsatisfied-dependency.md) class,
-pinned by the `cargo-cgp` fixture
-[`hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs).
-`cargo-cgp` reads the walk's step and names the payload and its variant as `[CGP-E130]`.
-
-**A hand-written impl of the trait for an extensible enum conflicts with the blanket impl** with
-`E0119` when every payload implements the trait, since the blanket impl then covers the enum. When a
-payload lacks the impl, the coherence check sees the walk's bound fail, and the two impls do not
-overlap. An impl for a foreign payload or for `Nil` conflicts whatever the payloads, since an
-upstream crate may yet implement `HasFields` and the extractor traits for that type. The macro
-cannot see the other impls in the crate, so the compiler's coherence check reports each conflict:
-
-```rust
-impl HasArea for Shape { /* … */ }  // E0119, when every payload of Shape implements HasArea
-impl HasArea for u64 { /* … */ }    // E0119, upstream crates may add `HasFields` for `u64`
-```
-
-**A return type that hides its lifetime fails in the walk.** A return type such as `Cow<str>` under
-`&self` carries a lifetime parameter without writing it. The walk then lacks a token to rename, and
-its method lacks a borrowed input for the lifetime, so the compiler reports `E0106`, whose help
-names the generated `'__a__`. Whether a path hides a lifetime is recoverable only from the type's
-definition, which the macro cannot see. Writing the lifetime out as `Cow<'_, str>` avoids the error,
-and the same type in an argument compiles.
+The macro sees neither the enum nor the other impls of the trait. So it leaves two mistakes to the
+compiler: a payload that lacks the trait, which fails where the enum's method is called, and an impl
+by hand that the blanket impl also covers. The reference has
+[both errors](../../reference/macros/cgp_auto_dispatch.md#known-issues), and `cargo-cgp` explains
+them.

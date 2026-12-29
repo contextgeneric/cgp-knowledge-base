@@ -5,9 +5,9 @@
 `#[dispatch]` on its enum variant. It is a modifier attribute collected by the component host. This
 page covers its AST type, the preprocessing step that strips and records the markers, and the
 generator that builds the walk and wraps it in the `UseDispatch` impl. The walk itself, which
-[`#[cgp_auto_dispatch]`](../cgp_auto_dispatch.md) shares, is in [the dispatch walk](../dispatch.md). The shared collection mechanism lives in the
-[attribute-modifier overview](README.md). For the user-facing syntax and expansion, read the
-reference document
+[`#[cgp_auto_dispatch]`](../../entrypoints/cgp_auto_dispatch.md) shares, is in [the dispatch
+walk](../dispatch.md). The shared collection mechanism lives in the [attribute-modifier
+overview](README.md). For the user-facing syntax and expansion, read the reference document
 [reference/attributes/derive_dispatch.md](../../../reference/attributes/derive_dispatch.md).
 
 ## `DeriveDispatchAttribute`
@@ -76,7 +76,9 @@ adds the `UseDispatch` impl after the `UseDyn` impl.
 
 The walk's own behavior, its lifetime cases, `async` methods, and `#[track_caller]`, is in the
 [dispatch walk's Behavior and corner cases](../dispatch.md#behavior-and-corner-cases). These cases
-belong to the component form:
+belong to the component form, and the
+[reference](../../../reference/attributes/derive_dispatch.md#known-issues) records what a user
+meets:
 
 **Imported projections follow the import's own name.** `imported_projections` finds each projection
 `<__Context__ as Tr>::X` in the provider trait whose `X` is in `imported_types`, and `WalkNames`
@@ -93,35 +95,3 @@ inherits the attribute from the provider trait.
 **`#[cgp_getter]` rejects the attribute, and `#[cgp_type]` fails its preprocessing.**
 `ItemCgpGetter::to_items` checks `derive_dispatch` and returns a spanned error on the trait. A
 `#[cgp_type]` trait goes through the same preprocessing, which fails on a trait without methods.
-
-## Known issues
-
-**A borrowing enum dispatches by reference only as `'static`.** Under `&self`, `&mut self`, or a
-marked `&P` with an elided or method lifetime, `UseDispatch`'s
-`for<'__a__> P::Fields: Walk<'__a__, …, P::ExtractorRef<'__a__>>` bound holds only for an enum that
-outlives every lifetime, since `ExtractorRef<'__a__>` requires `Self: '__a__`. An outlives marker in
-the walk's parameters does not remove the limit. A `Borrowed<'a>` therefore dispatches only as
-`Borrowed<'static>`, and an `Event<&'a str>` only as `Event<&'static str>`, where a borrow for the
-enum's own lifetime would be correct:
-
-```rust
-#[cgp_component(LengthGetter)]
-#[derive_dispatch]
-pub trait HasLength {
-    fn length(#[dispatch] &self) -> usize;
-}
-// With `local: String`, `Borrowed::Word(Word(local.as_str())).length()` fails to prove the walk's
-// bound, while a `Borrowed<'static>` dispatches.
-```
-
-**An async method that returns a borrow of its dispatched value gives a future that is not provably
-`Send`.** `names_lifetime_outside` finds `'__a__` in the return, so the walk keeps its lifetime
-parameter. Requiring `Send` then fails with rustc's "not general enough" error on the walk's impl,
-under rust-lang issue 100013. By the design report's reading, a walk without the parameter cannot
-serve such a method, since the payload's borrow would live only as long as the walk's local
-binding. No probe has tested that reading.
-
-**A self-containing enum overflows with a provider generic over the context.** Under argument
-dispatch, a `Box<Expr>` payload whose provider is generic over the context and names
-`CanEvaluate<Expr>` in `#[uses]` makes `UseDispatch`'s bound for `Expr` depend on itself, and rustc
-reports `E0275`. A provider written for the concrete context dispatches.

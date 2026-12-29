@@ -1,81 +1,50 @@
 # `UseDyn<Tag>`
 
-`UseDyn<Tag>` is a zero-sized provider that implements a [`#[derive_dyn]`](../attributes/derive_dyn.md)
-component by reading a value of the component's dyn-compatible trait from the context's field `Tag`
-and calling that value's methods, so the context chooses the provider at runtime.
+`UseDyn<Tag>` is a provider that calls the provider stored in the context's field `Tag`. A context
+wires a [`#[derive_dyn]`](../attributes/derive_dyn.md) component to it when the choice of the
+provider is made at runtime.
 
 ## Purpose
 
 `UseDyn` moves the choice of a provider from the wiring to a field. Every other provider is chosen
-in [`delegate_components!`](../macros/delegate_components.md) and fixed when the program compiles.
-A context wired `NotifierComponent: UseDyn<Symbol!("notifier")>` instead calls whatever value its
-`notifier` field holds: the value form of a provider, [`AsDyn<Provider>`](as_dyn.md), or a value of
-the user's own type that implements the dyn-compatible trait. Assigning a new value to the field
-changes the provider for later calls.
+in [`delegate_components!`](../macros/delegate_components.md) and fixed when the program compiles. A
+context wired `NotifierComponent: UseDyn<Symbol!("notifier")>` calls whatever value its `notifier`
+field holds: the value form of a provider, [`AsDyn<Provider>`](as_dyn.md), or a value of the user's
+own type that implements the dyn-compatible trait. A new value in the field changes the provider for
+later calls.
 
-`UseDyn` reads the field through [`HasField`](../traits/has_field.md), as
-[`UseField`](use_field.md) does, but the two answer different questions. `UseField<Tag>` implements
-a getter by returning the field's value, and implements `Computer` and `AsyncComputer` by
-forwarding to the value the field stores. `UseDyn<Tag>` implements any `#[derive_dyn]` component by
-calling through the trait object in the field.
+`UseDyn` reads the field through [`HasField`](../traits/has_field.md), as [`UseField`](use_field.md)
+does, but the two answer different questions. `UseField<Tag>` implements a getter by returning the
+field's value, and implements `Computer` and `AsyncComputer` by forwarding to the value the field
+stores. `UseDyn<Tag>` implements any `#[derive_dyn]` component by calling through the trait object
+in the field.
 
 ## Definition
 
-`UseDyn` is defined in `cgp-component` and imported from `cgp::core::component`; it is not in the
-prelude:
+`UseDyn` is imported from `cgp::core::component`, since it is not in the prelude:
 
 ```rust
 pub struct UseDyn<Tag>(pub PhantomData<Tag>);
 ```
 
 `Tag` is the field's name, a [`Symbol!`](../macros/symbol.md) for a named field or an
-[`Index`](../types/index.md) for a tuple field. The struct is held in `PhantomData` and never
+[`Index`](../types/index.md) for a tuple field. The struct is a name in a table and never
 constructed.
 
 ## Behavior
 
-`UseDyn` has no impls of its own. A component opts in with `#[derive_dyn]`, which makes
-[`#[cgp_component]`](../macros/cgp_component.md) generate an impl of its provider trait for
-`UseDyn<__Tag__>`. For this component:
+Each `#[derive_dyn]` component generates its own impl for `UseDyn`, which
+[the expansion of the attribute](../attributes/derive_dyn.md#expansion) shows. A call borrows the
+field, dereferences it to the dyn value, and calls that value's method with the context and the
+other arguments, through one indirect call.
 
-```rust
-#[cgp_component(Greeter)]
-#[derive_dyn]
-pub trait CanGreet {
-    fn greet(&self) -> String;
-}
-```
+The field may hold any pointer to the dyn value, such as `Box`, `Arc`, `Rc`, or `&`, because the
+impl asks for `Deref` and names no pointer type. A bound on the field's type alone would reject a
+`Box<dyn DynGreeter<App>>`, which does not itself implement `DynGreeter<App>`.
 
-the generated impl is:
-
-```rust
-impl<__Context__, __Tag__, __Value__, __Dyn__> Greeter<__Context__> for UseDyn<__Tag__>
-where
-    __Context__: HasField<__Tag__, Value = __Value__>,
-    __Value__: ::core::ops::Deref<Target = __Dyn__>,
-    __Dyn__: ?Sized + DynGreeter<__Context__>,
-{
-    fn greet(__context__: &__Context__) -> String {
-        <__Dyn__ as DynGreeter<__Context__>>::greet(
-            ::core::ops::Deref::deref(
-                HasField::get_field(__context__, ::core::marker::PhantomData::<__Tag__>),
-            ),
-            __context__,
-        )
-    }
-}
-```
-
-Each call borrows the field, dereferences it to the dyn value, and calls the dyn-compatible trait's
-method on that value with the context and the other arguments, through one indirect call. The field
-may hold any pointer that dereferences to the dyn value, such as `Box`, `Arc`, `Rc`, or `&`, because
-the bound goes through `Deref` rather than naming a pointer type. A `Box<dyn DynGreeter<App>>` does
-not itself implement `DynGreeter<App>`, so a bound on the field's type alone would reject it.
-
-The impl is paired with an `IsProviderFor` impl under the same bounds, so the
-[check traits](../../concepts/check-traits.md) report a missing field, or a field whose type does
-not dereference to the dyn value, by name. A component with a supertrait or an imported abstract
-type adds its `where` predicates to both impls, as for every provider impl the component generates.
+[`check_components!`](../macros/check_components.md) on the entry reports a missing field, or one
+whose type does not dereference to the dyn value. It does not check the providers that the field may
+hold. [`#[check_providers]`](../attributes/derive_dyn.md#examples) names those.
 
 ## Examples
 
@@ -117,12 +86,14 @@ check_components! {
         GreeterComponent,
     }
 }
+
+let app = App {
+    name: "Ada".to_owned(),
+    greeter: Arc::new(AsDyn::<GreetCasually>::new()),
+};
+assert_eq!(app.greet(), "Hi, Ada!");
 ```
 
-An `App` whose `greeter` holds `Arc::new(AsDyn::<GreetCasually>::new())` answers `app.greet()` with
-`"Hi, Ada!"` for the name `Ada`. The check passes because `App` has a `greeter` field whose type
-dereferences to a `DynGreeter<App>`; it does not check `GreetCasually`, which
-[`#[derive_dyn]`](../attributes/derive_dyn.md#examples) shows how to check with `#[check_providers]`.
 `App` is an **environmental context** and the component is **self-targeted**.
 
 A component with a type parameter can store one value per type through `open`, each in its own
@@ -138,26 +109,3 @@ delegate_components! {
     }
 }
 ```
-
-## Related constructs
-
-These constructs are the ones `UseDyn` works with:
-
-- [`#[derive_dyn]`](../attributes/derive_dyn.md): generates its impl for a component, with the
-  dyn-compatible trait its field holds.
-- [`AsDyn`](as_dyn.md): the value form of a provider, which the field holds to call that provider.
-- [`HasField`](../traits/has_field.md) and [`#[derive(HasField)]`](../derives/derive_has_field.md):
-  the field access it reads through.
-- [`UseField`](use_field.md): the provider that returns a field's value, or treats it as another
-  context.
-- [`check_components!`](../macros/check_components.md): checks the field, and through
-  `#[check_providers]` the providers the field may hold.
-
-## Source
-
-- The struct is defined in
-  [crates/core/cgp-component/src/providers/use_dyn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_dyn.rs).
-- The `UseDyn` impl is built by `to_use_dyn_impl` in
-  [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dyn_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dyn_items.rs).
-- For how it is generated, see the implementation document
-  [implementation/asts/attributes/derive_dyn.md](../../implementation/asts/attributes/derive_dyn.md).

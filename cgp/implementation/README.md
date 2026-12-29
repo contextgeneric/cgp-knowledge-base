@@ -114,9 +114,9 @@ One document per evaluation stack, grouped by the macro that owns it:
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
 - [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
   `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.
-- [cgp_auto_dispatch](asts/cgp_auto_dispatch.md) and [dispatch](asts/dispatch.md): the plain-trait
-  dispatch macro's stack, and the dispatch walk it shares with
-  [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md).
+- [dispatch](asts/dispatch.md): the dispatch walk that
+  [`#[cgp_auto_dispatch]`](entrypoints/cgp_auto_dispatch.md) and
+  [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md) share.
 - [path](asts/path.md): the types behind every path that a macro takes.
 - [ident](asts/ident.md): the restricted argument and parameter types (`TypeArg`,
   `PathWithTypeArgs`, `IdentWithTypeGenerics`, and kin) that replace `syn`'s lenient generic lists.

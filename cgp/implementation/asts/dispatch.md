@@ -3,11 +3,11 @@
 The dispatch walk is the code in `cgp-macro-core`'s `types/dispatch/` module that makes a trait
 reach the payload of an extensible enum's current variant, and both
 [`#[derive_dispatch]`](attributes/derive_dispatch.md) and
-[`#[cgp_auto_dispatch]`](cgp_auto_dispatch.md) generate their dispatch through it. Each macro builds
-a `DispatchSpec` from its trait, the walk turns the specification into hidden traits and impls, and
-the macro wraps the walk's `DispatchEntry` in the impl that starts the walk: a `UseDispatch`
-provider impl for a component, or a blanket impl for a plain trait. For what each macro accepts and
-emits, read the reference documents
+[`#[cgp_auto_dispatch]`](../entrypoints/cgp_auto_dispatch.md) generate their dispatch through it.
+Each macro builds a `DispatchSpec` from its trait, the walk turns the specification into hidden
+traits and impls, and the macro wraps the walk's `DispatchEntry` in the impl that starts the walk: a
+`UseDispatch` provider impl for a component, or a blanket impl for a plain trait. For what each
+macro accepts and emits, read the reference documents
 [reference/attributes/derive_dispatch.md](../../reference/attributes/derive_dispatch.md) and
 [reference/macros/cgp_auto_dispatch.md](../../reference/macros/cgp_auto_dispatch.md).
 
@@ -240,14 +240,22 @@ each elided lifetime of the return type, and each `'_` there, `'__a__`, which th
 gives it, skipping `Fn(..)` sugar and bare function types, which bind their own. The arguments'
 elided lifetimes stay elided, since the walk keeps each method a method, so the compiler reads them
 as it reads the trait: each elided input lifetime is distinct, and a borrow returned from `&self`
-outlives a shorter-lived argument.
+outlives a shorter-lived argument. Under a by-value `self`, an elided output takes the lifetime of
+the one borrowed argument, as in the trait.
 
 **An async walk over a borrow drops `'__a__` when it can.** A `QuantifiedLifetimeFree` walk takes no
 lifetime parameter. Its `Either` impl bounds `<__Extractor__ as ExtractField<__Tag__>>::Value` by
 `Borrow<__Value__>`, or `BorrowMut<__Value__>` for `&mut`, and calls the callee with
 `borrow(&__value__)` or `borrow_mut(&mut __value__)`. The entry still bounds the walk `for<'__a__>`
 over the extractor. With the parameter, rustc cannot prove the dispatched future `Send` (rust-lang
-issue 100013). Without it, `Send` follows each variant's future.
+issue 100013). Without it, `Send` follows each variant's future. A method that returns a borrow of
+the dispatched value has to keep the parameter: the step without it borrows the payload from a local
+binding, which the returned borrow would outlive (`E0597`).
+
+**An enum that borrows meets a quantified walk only as `'static`.** The entry's `for<'__a__>` asks
+for the borrowed extractor at every lifetime, and the enum has to outlive each. An outlives marker
+in the walk's parameters, as `&'__a__ T`, does not lift the limit. Both references record it for
+users.
 
 **`async` is read from the signature.** A method that is an `async fn`, or whose return type is an
 `impl Future`, gets a walk method that returns `impl Future` with an `async move` body that awaits
@@ -282,3 +290,17 @@ a `Field`, which needs a size, while the walk's own parameters are sized unless 
 `__Tag__`, `__Value__`, `__Rest__`, `__Variants__`, `'__a__`, and the `__arg_i__` bindings cannot
 clash with a trait's own generics or arguments. The parameters that are derived from the names of
 types avoid them through `WalkNames`.
+
+## What the tests cover
+
+The snapshots of a component show three walks: over a borrowed argument, over a borrowed receiver,
+and over a borrowed argument of an async method. The owned form, the helper of an associated type,
+and the imported projections have no snapshot there. The target `dispatch_desugar` of
+`cgp-macro-tests` checks their items instead, in `generated_items.rs` and `receiver_items.rs`.
+Components with a marked `&mut` are only run. The snapshot `auto_dispatch/self_mut_only.rs` shows
+that form of the walk for the auto macro.
+
+Both macros use the walk, so a new case usually belongs to both. `dispatch_derive/ported/` in
+`cgp-tests` repeats cases of the `auto_dispatch` target under receiver dispatch, in files of the
+same names. An enum or payloads from another crate have a fixture each in `cargo-cgp`, as
+`ok/cross_crate_dispatch_*`.

@@ -465,7 +465,7 @@ it stale.
 - [blanket_trait.md](cgp/implementation/entrypoints/blanket_trait.md) — the blanket impl generated
   from a trait with default methods.
 - [cgp_auto_dispatch.md](cgp/implementation/entrypoints/cgp_auto_dispatch.md) — the plain-trait
-  dispatch macro's pipeline, its rejections, its blanket impl around the shared walk, and its tests.
+  dispatch macro's stages, the checks of its own, and its blanket impl around the shared walk.
 - [cgp_auto_getter.md](cgp/implementation/entrypoints/cgp_auto_getter.md) — a getter as a blanket impl
   over `HasField`.
 - [cgp_builder.md](cgp/implementation/entrypoints/cgp_builder.md) — a composite builder from a
@@ -553,8 +553,6 @@ it stale.
   associated type and rewriting its bare alias.
 - [blanket_trait.md](cgp/implementation/asts/blanket_trait.md) — the single-type stack behind
   `#[blanket_trait]`.
-- [cgp_auto_dispatch.md](cgp/implementation/asts/cgp_auto_dispatch.md) — the stack behind
-  `#[cgp_auto_dispatch]`: its checks, the plain trait's walk specification, and the blanket impl.
 - [cgp_component.md](cgp/implementation/asts/cgp_component.md) — the item → preprocessed → evaluated
   sequence behind `#[cgp_component]`.
 - [cgp_computer.md](cgp/implementation/asts/cgp_computer.md) — the stack behind `#[cgp_computer]`,
