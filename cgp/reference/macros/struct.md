@@ -202,7 +202,7 @@ These corner cases follow from the encoding or from how other tools see the expa
   [crates/macros/cgp-macro-core/src/types/shape/struct_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/struct_type.rs).
 - Body parsing and validation: `parse_shape_fields` and `validate_shape_fields` in
   [crates/macros/cgp-macro-core/src/functions/shape/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/shape).
-- Encoder shared with the derive: `item_fields_to_product_type` in
-  [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/product.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/product.rs).
+- Encoder shared with the derive: `struct_shape` in
+  [crates/macros/cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).
 - Internal walkthrough (the form detection, the validation, and the index of tests):
   [implementation/entrypoints/struct.md](../../implementation/entrypoints/struct.md).

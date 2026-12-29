@@ -144,8 +144,8 @@ impl ToFields for Person {
 }
 
 impl FromFields for Person {
-    fn from_fields(Cons(name, Cons(age, Nil)): Self::Fields) -> Self {
-        Self { name: name.value, age: age.value }
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
+        Self { name: __field_0__.value, age: __field_1__.value }
     }
 }
 
@@ -275,9 +275,10 @@ with the additional builder, partial-record, and field-update machinery needed f
   `derive_has_fields_impls_from_struct`, and enums through `derive_has_fields_impls_from_enum`, both
   in
   [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/).
-- Codegen: within that module, `product.rs` (`item_fields_to_product_type`) builds the struct
-  `Fields` product, `sum.rs` (`variants_to_sum_type`) builds the enum `Fields` sum, and
-  `from_fields_*`, `to_fields_*`, and `to_fields_ref_*` build the conversion impls.
+- Codegen: `struct_shape` and `enum_shape` in
+  [crates/macros/cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs)
+  build the `Fields` types, and `from_fields_*`, `to_fields_*`, and `to_fields_ref_*` in the
+  derive's module build the conversion impls.
 - Traits:
   [crates/core/cgp-field/src/traits/has_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_fields.rs),
   [crates/core/cgp-field/src/traits/to_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/to_fields.rs),

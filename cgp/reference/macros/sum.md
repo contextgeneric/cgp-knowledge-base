@@ -167,6 +167,6 @@ These corner cases concern the sum shape and the derives that produce it:
 - Runtime types: `Either<Head, Tail>` and `Void`, both in
   [crates/core/cgp-field/src/types/sum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/types/sum.rs).
 - The enum `HasFields` derive that emits a `Sum!` of `Field<Symbol!("..."), _>` branches:
-  [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/sum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/sum.rs).
+  [crates/macros/cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).
 - Internal walkthrough (the parse-and-`eval` pipeline, the right-fold onto `Void`, and the index of
   tests): [implementation/entrypoints/sum.md](../../implementation/entrypoints/sum.md).

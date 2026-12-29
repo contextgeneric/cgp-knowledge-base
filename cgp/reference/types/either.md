@@ -171,7 +171,7 @@ These constructs are the ones `Either` and `Void` relate to:
 - `FinalizeExtract for Void`, which discharges the uninhabited remainder of an extraction, is in
   [crates/core/cgp-field/src/traits/extract_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/extract_field.rs),
   and the enum `HasFields` derive that emits a `Sum!` of `Field` branches is in
-  [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/sum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/sum.rs).
+  [crates/macros/cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).
 
 ## Public pages derived from this document
 

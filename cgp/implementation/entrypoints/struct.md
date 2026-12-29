@@ -25,7 +25,7 @@ helpers it calls are documented in the [`shape` AST stack](../asts/shape.md).
 The macro is a parse-then-`eval` step, the same shape as [`Product!`](product.md). Parsing reads the
 body into a `syn::Fields`, the form a struct declaration holds, through `parse_shape_fields`, which
 decides between the named and tuple forms and validates the fields. `eval` then hands that
-`syn::Fields` to `item_fields_to_product_type`, the encoder
+`syn::Fields` to `struct_shape`, the encoder
 [`#[derive(HasFields)]`](derive_has_fields.md) runs on a struct's own fields.
 
 Reusing the derive's input form is the design choice the rest of the macro follows from. The macro
@@ -87,7 +87,7 @@ which names neither mistake:
   token reports `expected a type: a type-level shape lists field types, not values`, the likely
   mistake of reading `Struct! { a: 1 }` as a struct literal.
 
-**The newtype and empty rules come from the encoder.** `item_fields_to_product_type` returns a
+**The newtype and empty rules come from the encoder.** `struct_shape` returns a
 single positional field's type unwrapped and folds an empty field list to `Nil`, so `Struct!(T)` is
 `T` and `Struct! {}` is `Nil`, exactly as for a derived struct. An empty body is held as
 `Fields::Unit`, which the encoder treats like any empty list.
@@ -169,5 +169,5 @@ pins the form detection and every rejection.
   documented in [asts/shape.md](../asts/shape.md).
 - Form detection and validation: `parse_shape_fields` and `validate_shape_fields` in
   [cgp-macro-core/src/functions/shape/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/shape).
-- Encoder: `item_fields_to_product_type` in
-  [cgp-macro-core/src/types/cgp_data/derive_has_fields/product.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/product.rs).
+- Encoder: `struct_shape` in
+  [cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).

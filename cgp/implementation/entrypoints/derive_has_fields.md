@@ -53,12 +53,12 @@ impl HasFields for Shape {
 ```
 
 Alongside the shape type, the derive emits `HasFieldsRef` (the same product/sum with each value
-borrowed under a fresh `'__a` lifetime) and the three conversions: `ToFields` builds the product/sum
-from a value, `FromFields` destructures it back, and `ToFieldsRef` builds the borrowed form. For a
-struct the conversions read `self.<field>.into()` into a `Cons(…)` chain and pattern-match `Cons(…)`
-back into `Self { … }`; for an enum they match each concrete variant to its `Either` arm and back.
-The product list is built by `item_fields_to_product_type` in the `product.rs` submodule and the sum
-list by `variants_to_sum_type` in `sum.rs`; the entries are chained right-associatively.
+borrowed under a fresh `'__a` lifetime) and the three conversions: `ToFields` builds the
+product/sum from a value, `FromFields` destructures it back, and `ToFieldsRef` builds the borrowed
+form. For a struct the conversions read `self.<field>.into()` into a `Cons(…)` chain and
+pattern-match `Cons(…)` back into `Self { … }`; for an enum they match each concrete variant to its
+`Either` arm and back. The `Fields` types come from [the encoder of the `shape`
+stack](../asts/shape.md#the-encoder), and the conversions from the same entries.
 
 ## Behavior and corner cases
 
@@ -73,6 +73,10 @@ directly, not a one-element `Cons<Field<Index<0>, _>, Nil>`, and the conversions
 value straight through. A tuple struct with more than one field is not special-cased: its fields are
 keyed by `Index<N>` and chained into the usual product.
 
+The **patterns of the conversions bind reserved names**, `__field_0__` and the like, `__field__`,
+and `__rest__`. A field's own name in a pattern would mean a constant of that name where the module
+has one.
+
 A **unit struct** produces `Nil` as its `Fields`, and its conversions round-trip through the empty
 product.
 
@@ -83,15 +87,14 @@ associated type carries the `where Self: '__a` bound that every borrowed represe
 
 An **enum** accepts every variant shape, because the `HasFields` path only *describes* a variant
 rather than deconstructing it, and so does not impose the single-unnamed-field requirement that the
-extractor and `FromVariant` derives do. `variants_to_sum_type` runs each variant's own `syn::Fields`
-through the same `item_fields_to_product_type` helper the struct path uses, which is what makes the
-four shapes fall out of one rule: a unit variant becomes `Nil`, a single-unnamed-field variant
-becomes its payload type directly (the newtype special case applied inside a variant), a multi-field
-tuple variant becomes a product keyed by `Index<N>`, and a named-field variant becomes a product
-keyed by `Symbol!`. The conversions follow: `derive_from_field_params` and `extract_variant_args`
-destructure and rebuild whichever shape each variant has, so a mixed-shape enum round-trips. The
-consequence worth stating is that `#[derive(HasFields)]` alone succeeds on an enum where the
-umbrella `#[derive(CgpData)]` would fail.
+extractor and `FromVariant` derives do. Each variant's fields become a `Payload`, as a struct's do,
+which is what makes the four shapes fall out of one rule: a unit variant becomes `Nil`, a
+single-unnamed-field variant becomes its payload type directly (the newtype special case applied
+inside a variant), a multi-field tuple variant becomes a product keyed by `Index<N>`, and a
+named-field variant becomes a product keyed by `Symbol!`. The conversions follow: `Payload` gives
+the patterns and the constructor for whichever shape each variant has, so a mixed-shape enum
+round-trips. The consequence worth stating is that `#[derive(HasFields)]` alone succeeds on an enum
+where the umbrella `#[derive(CgpData)]` would fail.
 
 ## Error spans
 
@@ -156,10 +159,9 @@ The snapshot tests above double as the coverage:
   [cgp-macro-core/src/types/cgp_data/record.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/record.rs);
   both paths land in the
   [derive_has_fields/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/)
-  submodule, where `derive_struct.rs`/`derive_enum.rs` drive the five impls, `product.rs`
-  (`item_fields_to_product_type`) builds the struct product, `sum.rs` (`variants_to_sum_type`)
-  builds the enum sum, and the `from_fields_*`/`to_fields_*`/`to_fields_ref_*` files build the
-  conversions. The AST types are documented in [asts/cgp_data.md](../asts/cgp_data.md).
+  submodule, where `derive_struct.rs`/`derive_enum.rs` drive the five impls, and the
+  `from_fields_*`/`to_fields_*`/`to_fields_ref_*` files build the conversions. The AST types are
+  documented in [asts/cgp_data.md](../asts/cgp_data.md).
 - The `HasFields`, `HasFieldsRef`, `FromFields`, `ToFields`, and `ToFieldsRef` traits and the
   `Field`/`Either`/`Void` building blocks live under
   [crates/core/cgp-field/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/).

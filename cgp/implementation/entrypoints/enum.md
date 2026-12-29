@@ -22,12 +22,11 @@ Every rejection happens while parsing `EnumType`. The AST type is documented in 
 
 ## Pipeline
 
-The macro is a parse-then-`eval` step, following [`Struct!`](struct.md). Parsing reads the body into
-the `Punctuated<syn::Variant, Comma>` an enum declaration holds, and `eval` hands that list to
-`variants_to_sum_type`, the encoder [`#[derive(HasFields)]`](derive_has_fields.md) runs on an
-enum's own variants. Lowering into the derive's input form is again what keeps the two from
-drifting: there is one encoder, and it encodes each variant's payload with the same
-`item_fields_to_product_type` a `Struct!` body goes through.
+The macro is a parse-then-`eval` step, following [`Struct!`](struct.md). Parsing reads the body
+into the `Punctuated<syn::Variant, Comma>` an enum declaration holds, and `eval` hands that list to
+`enum_shape`, the encoder [`#[derive(HasFields)]`](derive_has_fields.md) runs on an enum's own
+variants. Lowering into the derive's input form is again what keeps the two from drifting: there is
+one encoder, and it encodes each variant's payload as it does a `Struct!` body.
 
 ## Generated items
 
@@ -128,5 +127,5 @@ pins the variant parsing and every rejection.
   documented in [asts/shape.md](../asts/shape.md).
 - Field validation: `validate_shape_fields` in
   [cgp-macro-core/src/functions/shape/validate_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/shape/validate_fields.rs).
-- Encoder: `variants_to_sum_type` in
-  [cgp-macro-core/src/types/cgp_data/derive_has_fields/sum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/sum.rs).
+- Encoder: `enum_shape` in
+  [cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).

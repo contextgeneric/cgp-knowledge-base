@@ -1,16 +1,17 @@
 # The `shape` AST stack
 
 The `shape` stack is the pair of AST types behind the [`Struct!`](../entrypoints/struct.md) and
-[`Enum!`](../entrypoints/enum.md) macros, together with the two helper functions that read and
-check a shape's fields. Each type holds the `syn` form a declaration of the same body would hold, a
-`syn::Fields` for `StructType` and a list of `syn::Variant` for `EnumType`, so that its `eval` can
-run the [`#[derive(HasFields)]`](../entrypoints/derive_has_fields.md) encoder unchanged. The
-entrypoint documents cover what the macros produce; this document covers the types.
+[`Enum!`](../entrypoints/enum.md) macros, the encoder that they share with the derives, and the two
+helper functions that read and check a shape's fields. Each type holds the `syn` form a declaration
+of the same body would hold, a `syn::Fields` for `StructType` and a list of `syn::Variant` for
+`EnumType`, so that its `eval` can run the
+[`#[derive(HasFields)]`](../entrypoints/derive_has_fields.md) encoder unchanged. The entrypoint
+documents cover what the macros produce; this document covers the types.
 
 ## `StructType`
 
 `StructType` holds `fields: syn::Fields`. Its `Parse` impl is a call to `parse_shape_fields`, and its
-`eval` calls `item_fields_to_product_type(&self.fields, &TokenStream::new())`, passing no reference
+`eval` calls `struct_shape(&self.fields, &TokenStream::new())`, passing no reference
 prefix because a shape names owned field types. The derive passes `&'__a` there to build its
 borrowed `FieldsRef` shape; a user writes the borrow into each field type instead.
 
@@ -26,12 +27,29 @@ Cons<Field<Index<0>, u64>, Cons<Field<Index<1>, String>, Nil>>
 `EnumType` holds `variants: Punctuated<Variant, Comma>`. Its `Parse` impl reads one variant at a time
 through a local `parse_variant`, collecting the names to reject a duplicate, and builds each
 `syn::Variant` with no attributes and no discriminant. Its `eval` calls
-`variants_to_sum_type(&self.variants, &TokenStream::new())`.
+`enum_shape(&self.variants, &TokenStream::new())`.
 
 `parse_variant` exists because `syn::Variant::parse` discards a `pub` and accepts a discriminant,
 both of which a shape must reject. It reads the attributes, the visibility check, the name, the
 fields through [`parse_variant_fields`](#parse_shape_fields-and-parse_variant_fields), and the
 discriminant check, in that order.
+
+## The encoder
+
+The encoder describes each field once, so that a shape, a pattern, and a constructor cannot
+disagree on a field's name, its place, or the order:
+
+- **`Entry`** has a field's tag, its type, the member that reaches it, the reserved name that a
+  pattern binds, and its span. `field_entries` gives the entries of any `syn::Fields`, and the
+  builder's impls and [`#[derive(HasField)]`](../entrypoints/derive_has_field.md) use them too.
+- **`Payload`** is what a struct or a variant holds: `Bare` for one unnamed field, and `List` for
+  anything else. The shape and its conversions have no other rule for one unnamed field. Its
+  methods write the type in a shape, the value, the pattern, and the constructor.
+- **`cons_type`, `cons_expr`, and `either_type`** fold a list, also for
+  [`Product!`](../entrypoints/product.md), `product!`, and [`Sum!`](../entrypoints/sum.md). The
+  conversions of an enum nest `Either` by themselves, since the depth is the variant's position.
+
+The derives of `types/cgp_data/` depend on this stack, and not the other way round.
 
 ## `parse_shape_fields` and `parse_variant_fields`
 
@@ -82,10 +100,9 @@ an `Enum!` variant.
 
 - The AST types live in
   [cgp-macro-core/src/types/shape/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/shape):
-  `StructType` in `struct_type.rs`, and `EnumType` with `parse_variant` in `enum_type.rs`.
+  `StructType` in `struct_type.rs`, `EnumType` with `parse_variant` in `enum_type.rs`, and the
+  encoder in `entry.rs`, `encode.rs`, and `list.rs`.
 - The helpers live in
   [cgp-macro-core/src/functions/shape/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/shape),
   and `reject_non_empty_attributes` in
   [cgp-macro-core/src/functions/reject_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/reject_attributes.rs).
-- The encoders they call are documented under
-  [`#[derive(HasFields)]`](../entrypoints/derive_has_fields.md).

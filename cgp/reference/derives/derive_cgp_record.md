@@ -88,8 +88,8 @@ impl HasFields for Person {
 }
 
 impl FromFields for Person {
-    fn from_fields(Cons(first_name, Cons(last_name, Nil)): Self::Fields) -> Self {
-        Self { first_name: first_name.value, last_name: last_name.value }
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
+        Self { first_name: __field_0__.value, last_name: __field_1__.value }
     }
 }
 // plus ToFields, HasFieldsRef, ToFieldsRef
