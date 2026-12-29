@@ -11,19 +11,19 @@ reference document
 
 ## `UseProviderAttribute`
 
-The attribute parses into a `UseProviderAttribute` per entry: a `context_type` (always `Self`), a
-`provider_type` (the inner provider parameter, e.g. `Inner`), a colon, and a `+`-separated list of
-provider-trait paths as `provider_trait_bounds` (each a `PathWithTypeArgs`). Parsing is
-straightforward: the context is fixed to `Self`, then the provider type, the colon, and the
-terminated `+`-list of bounds.
+Each provider of the attribute's list parses into a `UseProviderAttribute`: a `provider_type` (the
+inner provider parameter, e.g. `Inner`), a colon, and a `+`-separated list of `bounds`, each a
+`TypeParamBound`. A comma ends the bounds, so the parser reads them one by one instead of to the
+end of the input.
 
-The completion happens in two methods. `to_type_param_bounds(context_type)` walks each
-provider-trait bound, clones it, and **inserts the context at index 0 of the bound's angle-bracketed
-arguments**, so `AreaCalculator` becomes `AreaCalculator<Self>` and a bound that already carries
-parameters keeps them after the context. Position 0 sits ahead of any lifetime argument, which would
-be invalid Rust on its own; the method re-parses each completed bound through `parse_internal!`, and
-that `syn` round-trip re-emits lifetimes first, normalizing the order (see
-[Generic-parameter insertion and lifetime ordering](../../README.md#generic-parameter-insertion-and-lifetime-ordering)).
+The completion happens in two methods. `to_type_param_bounds(context_type)` clones the bounds and
+**inserts the context at index 0 of the arguments of each trait bound**, so `AreaCalculator`
+becomes `AreaCalculator<Self>` and a bound that already carries parameters keeps them after the
+context. A lifetime bound has no place for the context and stays as it is. Position 0 sits ahead of
+any lifetime argument, which would be invalid Rust on its own. The next method re-parses the
+finished predicate through `parse_internal!`, which puts lifetimes first again (see
+[Generic-parameter insertion and lifetime
+ordering](../../README.md#generic-parameter-insertion-and-lifetime-ordering)).
 `to_provider_bounds(context_type)` then wraps the completed bounds into a single
 `provider_type: bounds` `where` predicate:
 
@@ -61,14 +61,10 @@ The behavioral tests exercise both hosts and a full higher-order provider:
   wires a full higher-order provider through it.
 - [abstract_types/use_type_in_use_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_in_use_provider.rs)
   pins and runs a bound that names a `#[use_type]` import, on both hosts.
-
-The rejection cases pin the one-provider-per-attribute rule, which is what makes this modifier the
-exception to the comma-separated convention its siblings follow:
-
+- [higher_order_providers/use_provider_bounds.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/use_provider_bounds.rs)
+  pins a list with an associated-type binding, and runs bounds with lifetimes.
 - [parser_rejections/use_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_provider.rs)
-  checks that a comma-separated list of provider-and-trait pairs is refused on both hosts, and, as
-  the counterpart that stops the rejection being read too broadly, that `+`-separated bounds on
-  *one* provider are accepted.
+  refuses a provider without a bound, and a trait after a comma that should be a `+`.
 
 ## Source
 

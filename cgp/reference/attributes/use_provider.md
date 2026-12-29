@@ -28,8 +28,8 @@ not what a higher-order provider means.
 ## Syntax
 
 `#[use_provider]` is an attribute on a [`#[cgp_impl]`](../macros/cgp_impl.md) or
-[`#[cgp_fn]`](../macros/cgp_fn.md) definition. It takes a provider type, a colon, and one or more
-provider-trait bounds joined by `+`:
+[`#[cgp_fn]`](../macros/cgp_fn.md) definition. It takes a comma-separated list of providers. Each
+one is a provider type, a colon, and its bounds joined by `+`:
 
 ```rust
 #[use_provider(InnerCalculator: AreaCalculator)]
@@ -37,51 +37,48 @@ provider-trait bounds joined by `+`:
 
 `InnerCalculator` is the provider type, usually a generic parameter of the impl, and
 `AreaCalculator` is the provider trait whose context argument the macro fills in. The trait may
-carry further generic arguments, which keep their order after the inserted `Self`; a lifetime
+carry further generic arguments, which keep their order after the inserted `Self`. A lifetime
 argument, as in `#[use_provider(Inner: Namer<'a>)]` on a component with a lifetime, stays ahead of
-it, because the completed bound is re-parsed and `syn` emits lifetimes first.
+it.
 
-One attribute binds one provider. Unlike [`#[uses]`](uses.md) and [`#[use_type]`](use_type.md), it
-does not take a comma-separated list, because its bound list runs to the end of the attribute. The
-two ways to express more are these:
-
-- **Several bounds on one provider** are joined with `+`, as in
-  `#[use_provider(Inner: TraitA + TraitB)]`.
-- **Several providers** take one attribute each:
+A comma starts the next provider, and `+` adds a bound to the present one, as in
+`#[use_provider(Inner: TraitA + TraitB)]`. List all inner providers in one attribute, as for
+[`#[uses]`](uses.md) and [`#[use_type]`](use_type.md):
 
 ```rust
-#[use_provider(A: AreaCalculator)]
-#[use_provider(P: PerimeterCalculator)]
+#[use_provider(A: AreaCalculator, P: PerimeterCalculator)]
 ```
 
-So stacking is the intended form here, not a fallback. Writing two pairs with a comma fails at the
-comma with ``expected `+` ``, and leaving out the bound fails with ``expected `:` ``, since there is
-no form without one.
+Stacked attributes give the same bounds. A provider without a bound fails with ``expected `:` ``,
+and so does a trait after a comma that should be a `+`.
+
+Each bound is written as in a `where` clause, without the context. It may bind an associated type,
+as `Count: Computer<Code, Input, Output = u32>`, take any lifetime, as `Pick: for<'a> Picker<'a>`,
+or be a lifetime, as `Inner: Greeter + 'static`. The macro adds the context to every trait in the
+list, so a bound on an ordinary trait, such as `Inner: Clone`, goes into the `where` clause
+instead.
 
 On any other host, such as [`#[cgp_component]`](../macros/cgp_component.md), the attribute is not
 collected and reaches the compiler as an unknown attribute.
 
 ## Syntax Grammar
 
-The attribute argument is one provider type and the provider traits it must satisfy:
+The attribute argument is a comma-separated list of providers, each with the bounds it must satisfy:
 
 ```ebnf
-UseProviderArgs -> ProviderType `:` ( ProviderBound ( `+` ProviderBound )* `+`? )?
+UseProviderArgs -> UseProviderArg ( `,` UseProviderArg )* `,`?
+
+UseProviderArg  -> ProviderType `:` ( ProviderBound ( `+` ProviderBound )* `+`? )?
 
 ProviderType    -> Type
-ProviderBound   -> TypePath GenericArgs?
+ProviderBound   -> TypeParamBound
 ```
 
-`ProviderType` is the type the inner provider occupies, and each `ProviderBound` is a provider trait
-written without the leading context argument the attribute inserts. Two properties of these
-productions explain every parse failure the attribute produces. A `ProviderBound` is a path with
-plain generic arguments rather than a full `TypeParamBound`, so a turbofish or an associated-type
-binding does not parse there (`AreaCalculator<Output = f64>` fails with
-``associated bindings (`Name = ...`) are not allowed in type arguments``) and belongs in the host's
-own `where` clause. And the `+`-separated
-list is parsed to the end of the attribute's input, so exactly one provider fits in one attribute
-and a comma after the first pair reads as a missing `+`. The list may end with a `+`, and an empty
-list parses to a vacuous bound.
+`ProviderType` is the type the inner provider occupies. `ProviderBound` is Rust's own
+[bound](https://doc.rust-lang.org/reference/trait-bounds.html), whose trait leaves out the leading
+context argument that the attribute inserts. Parenthesized arguments, as in `Fn(A) -> B`, are
+rejected, since they have no place for the context. An empty list of bounds parses, and requires
+nothing.
 
 ## Expansion
 
@@ -221,7 +218,7 @@ These constructs are the ones `#[use_provider]` works with:
   [crates/macros/cgp-macro-core/src/types/attributes/use_provider/attribute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/use_provider/attribute.rs);
   its `to_type_param_bounds` inserts the context type as each trait's first argument, and
   `to_provider_bounds` builds the `where` predicate.
-- Bound insertion: `to_predicates` in `attributes.rs`, which builds one predicate per attribute, and
+- Bound insertion: `to_predicates` in `attributes.rs`, which builds one predicate per provider, and
   `add_late_predicates` of `#[use_type]`, which appends them.
 - Collection and application: collected for `#[cgp_impl]` in
   `types/attributes/cgp_impl_attributes.rs` and for `#[cgp_fn]` in `types/attributes/function.rs`,

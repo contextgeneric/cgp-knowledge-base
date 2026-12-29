@@ -10,9 +10,8 @@ syntax and the complete expansion a user sees, read the reference document
 
 The macro is driven by the thin `delegate_components` function in
 [cgp-macro-lib/src/delegate_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/delegate_components.rs).
-It parses the whole body into a single [`DelegateTable`](../asts/delegate_component.md), rejects any
-attributes the parser accepted (the table supports none), evaluates the table, and emits the
-resulting tokens:
+It parses the whole body into a single [`DelegateTable`](../asts/delegate_component.md), rejects
+the attributes that a table does not support, evaluates the table, and emits the resulting tokens:
 
 ```rust
 let table: DelegateTable = parse2(body.clone())?;
@@ -23,9 +22,10 @@ Ok(evaluated_table.to_token_stream())
 
 All real logic lives in `cgp-macro-core`. A malformed body fails while parsing `DelegateTable`, and
 an attribute on the table or any key fails in `validate_attributes` with a spanned "unsupported
-attribute" error rather than being silently dropped. The check recurses through mapping values, so
-an attribute on a key nested inside a `UseDelegate<new Inner { … }>` table is rejected too, not just
-one on a top-level key.
+attribute" error rather than being silently dropped. Only a doc comment on a `new` table passes,
+which `eval` gives to the struct in place of the generated line. `DelegateTable::documents_struct`
+decides it for both. The check recurses through mapping values, so an attribute on a key nested
+inside a `UseDelegate<new Inner { … }>` table is rejected too, not just one on a top-level key.
 
 ## Pipeline
 

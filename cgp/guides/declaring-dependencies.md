@@ -39,13 +39,11 @@ impl<InnerCalculator> AreaCalculator {
 }
 ```
 
-Both attributes desugar to the same `where` predicates they replace. When a provider imports several
-traits, list them in one `#[uses]` separated by commas, as in
+Both attributes desugar to the same `where` predicates they replace. When a provider imports
+several traits, list them in one `#[uses]` separated by commas, as in
 `#[uses(CanTransferMoney, CanRaiseHttpError<ErrUnauthorized, String>)]`, rather than stacking the
-attribute; one combined attribute reads as a single dependency list. `#[use_provider]` is the
-exception: one attribute binds one provider, with several bounds on it joined by `+`
-(`#[use_provider(Inner: TraitA + TraitB)]`), and several providers take one attribute each. A comma
-fails with ``expected `+` ``.
+attribute; one combined attribute reads as a single dependency list. `#[use_provider]` takes a list
+too, as `#[use_provider(A: TraitA, B: TraitB)]`, and joins several bounds on one provider with `+`.
 
 **The imported bound need not be a CGP trait.** An ordinary Rust trait the provider requires of its
 context is imported exactly the same way: `#[uses(Display)]` and `#[uses(AsRef<[u8]>)]` are

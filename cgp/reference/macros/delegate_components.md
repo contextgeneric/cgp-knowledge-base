@@ -391,11 +391,28 @@ impl pair; the syntaxes differ only in how many entries a line produces and what
 
 ### Attributes
 
-The macro accepts no attributes anywhere: not on the table, on a key, on a key inside a `for` loop,
-or on a key inside a nested `UseDelegate<new Inner { … }>` value. It rejects each with a spanned
-`unsupported attribute: …` error rather than discarding it. The attribute-driven variants,
-`#[check_params(...)]` and `#[skip_check]`, belong to
+A table that `new` declares takes a doc comment, which goes to the struct in place of the generated
+line. An aggregate provider that a crate publishes can be documented in this way:
+
+```rust
+delegate_components! {
+    /// The providers for the shapes of a drawing.
+    new ShapeComponents {
+        AreaCalculatorComponent: RectangleAreaCalculator,
+    }
+}
+```
+
+Every other attribute is rejected with a spanned `unsupported attribute: …` error: on a table, on a
+key, on a key inside a `for` loop, and on a key inside a nested `UseDelegate<new Inner { … }>`
+value. The same holds for a doc comment on a table for an existing type, which declares no struct.
+The attributes `#[check_params(...)]` and `#[skip_check]` belong to
 [`delegate_and_check_components!`](delegate_and_check_components.md).
+
+A `#[cfg]` on an entry is one of the rejected attributes, by choice: a context chooses its
+providers by its wiring, so a second context takes the place of a conditional entry. Two blocks for
+one target add up, so an entry that has to depend on a feature stands in a block of its own, with
+the `#[cfg]` on the macro call.
 
 ## Syntax Grammar
 
