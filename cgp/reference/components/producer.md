@@ -152,7 +152,7 @@ These constructs are the ones `Producer` works with:
 - [`#[cgp_producer]`](../macros/cgp_producer.md): builds a producer from a zero-argument function.
 - [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
   `Code`, replacing the legacy [`UseDelegate`](../providers/use_delegate.md) table described in
-  [dispatching](../../concepts/dispatching.md).
+  [dispatching per type](../../guides/dispatching-per-type.md).
 
 ## Source
 

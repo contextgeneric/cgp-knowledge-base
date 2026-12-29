@@ -187,8 +187,8 @@ These constructs are the ones the monad providers work with:
   the monads.
 - [Monadic handlers](../../concepts/monadic-handlers.md): why a monadic pipeline short-circuits.
 - [`MapType`](../traits/map_type.md): the mapping behind `TryPromoteProviders`.
-- [Dispatch combinators](dispatch_combinators.md): selecting one handler by a key instead of running
-  several in sequence.
+- [Dispatch combinators](dispatch_combinators.md): the matchers, which run one handler per variant
+  under `OrElseMonadic`.
 
 ## Source
 

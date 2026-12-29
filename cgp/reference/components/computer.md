@@ -50,9 +50,9 @@ The parts are these:
   wanted, and the `Input` by value, and returns the associated `Output`. The provider trait
   `Computer<Context, Code, Input>` has the same method with the context as an explicit first
   argument, and `ComputerComponent` is its key.
-- **The two `#[derive_delegate(...)]` attributes** generate the `UseDelegate` and `UseInputDelegate`
-  impls for the legacy delegation tables that dispatch on `Code` and on `Input`. See
-  [dispatching](../../concepts/dispatching.md).
+- **The two `#[derive_delegate(...)]` attributes** generate the `UseDelegate` and
+  `UseInputDelegate` impls for the legacy delegation tables that dispatch on `Code` and on `Input`.
+  See [dispatching per type](../../guides/dispatching-per-type.md).
 - **`#[prefix(@cgp.extra.handler in DefaultNamespace)]`** registers the component in
   `DefaultNamespace` under `@cgp.extra.handler`, as every handler-family component is.
 - **`#[derive_dispatch]` with `#[dispatch] input`** implements the provider trait for

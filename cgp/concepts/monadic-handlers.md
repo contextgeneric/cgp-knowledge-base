@@ -100,9 +100,9 @@ defines what a monad *is* (which branch continues, which short-circuits, and how
 lives in [the monad traits](../reference/traits/monad.md): `MonadicBind`, `MonadLayer`, and
 `MonadicTrans`. The non-monadic composition that monadic pipelines generalize, `ComposeHandlers`
 and `PipeHandlers` plus the `TryPromote` bridge between fallible and infallible handlers, is
-covered in [handler combinators](../reference/providers/handler_combinators.md). For dispatching to
-different handlers by a type-level key rather than running them in sequence, see [dispatch
-combinators](../reference/providers/dispatch_combinators.md).
+covered in [handler combinators](../reference/providers/handler_combinators.md). The matchers among
+the [dispatch combinators](../reference/providers/dispatch_combinators.md) are a use of the
+`or_else` monad: each step tries one variant of an enum.
 
 ## Source
 
