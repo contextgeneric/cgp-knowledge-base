@@ -1,158 +1,99 @@
-# `#[cgp_computer]`: implementation
+# `#[cgp_computer]` and `#[cgp_producer]`: implementation
 
-`#[cgp_computer]` turns a plain function into a [`Computer`](../../reference/components/computer.md)
-(or `AsyncComputer`) provider: it evaluates the function into an intermediate representation (IR)
-of a provider impl that calls the function and a wiring table that promotes the rest of the handler
-family from that base, then lowers the IR through `cgp-macro-core`. This document covers how the
-macro is built; for the accepted syntax and the full expansion a user sees, read the reference
-document [reference/macros/cgp_computer.md](../../reference/macros/cgp_computer.md).
+Both macros turn a function into a handler provider: an impl of one member that calls the
+function, and a table that gives the other members to a promotion bundle. The references of
+[`#[cgp_computer]`](../../reference/macros/cgp_computer.md) and
+[`#[cgp_producer]`](../../reference/macros/cgp_producer.md) have the syntax, the refused
+signatures with their messages, and the expansion. The code is in `cgp-macro-extra-core`.
 
-## Entry point
+**The macros write no call of another macro.** They build the nodes of
+[`#[cgp_provider]`](cgp_provider.md) and [`delegate_components!`](delegate_components.md) in one
+`EvaluatedHandlerFn`, and `lower_handler_fn` lowers both.
+[The framework](../framework.md#building-on-another-macro) has the reasons.
 
-The macro is the `cgp_computer` function in
-[cgp-macro-extra-lib/src/cgp_computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/cgp_computer.rs),
-forwarded from the proc-macro shim in `cgp-macro-extra`. It parses the body into a `syn::ItemFn`
-and the attribute into an `Option<Ident>`, builds an `ItemCgpComputer`, and runs
-`preprocess()?.eval()?` to get an `EvaluatedHandlerFn`, the IR it shares with
-[`#[cgp_producer]`](cgp_producer.md). A lib-local helper then lowers the IR: the function
-unchanged, `ItemCgpProvider::lower` for the provider, and `DelegateTable::eval` for the wiring. The
-stages live in `cgp-macro-extra-core` and are documented in the
-[`cgp_computer` AST stack](../asts/cgp_computer.md).
+## The choice of base and bundle
 
-## Pipeline
+The macros read two facts from the signature: whether the function is `async`, and whether it
+returns a `Result<T, E>`. These select the member that the impl is for, and the bundle:
 
-The pipeline is two stages followed by the IR's own lowering, and it reads two independent facts
-off the signature:
+| Function | Base | Bundle | Members in the table |
+| --- | --- | --- | --- |
+| `#[cgp_computer]` | `Computer` | `PromoteComputer` | the other seven with an input |
+| the same, with a `Result` | `Computer` | `PromoteTryComputer` | the same |
+| `#[cgp_computer]` on an `async fn` | `AsyncComputer` | `PromoteAsyncComputer` | the other three async ones |
+| the same, with a `Result` | `AsyncComputer` | `PromoteHandler` | the same |
+| `#[cgp_producer]` | `Producer` | `PromoteProducer` | all eight with an input |
+| the same, with a `Result` | `Producer` | `PromoteTryProducer` | the same |
 
-- **`preprocess`** resolves the provider name, rebinds each parameter positionally as `arg_i`
-  (keeping only its type), reads the return type, and records whether the function is `async` and
-  whether it returns `Result<T, E>`. It rejects a `self` receiver ("Computer functions cannot have
-  a receiver") and `impl Trait` anywhere in a parameter type ("Computer function parameters cannot
-  use `impl Trait`; declare a generic parameter instead") or in the return type ("Computer
-  functions cannot return `impl Trait`"), each through `Error::new_spanned`. The `impl Trait`
-  search is the `find_impl_trait` visitor.
-- **`eval`** builds the IR from those facts: the provider impl as an `ItemCgpProvider` with `new`
-  set and its component given explicitly (`ComputerComponent` or `AsyncComputerComponent`), and
-  the promotion wiring as a `DelegateTable` parsed from quoted tokens.
-- **Lowering** turns the IR into the final items, exactly as `#[cgp_new_provider]` and
-  `delegate_components!` would on the same input.
+**A `Result` changes the bundle alone.** The impl has the return type as its `Output` in each
+case.
 
-The two facts choose the expansion:
+**A new member of the handler family needs an entry in each list.** The macros write out five of
+them, four for the computer and one for the producer, and the
+[bundles](../../reference/providers/handler_combinators.md#promotion-bundles) have the same
+members again. Nothing reports one that is missing until a context wires it.
 
-- **Sync vs. async**: `async` selects an `AsyncComputer` base with an `async fn compute_async` that
-  `.await`s the call, instead of a `Computer` base with `compute`.
-- **Value vs. `Result`**: the return type is re-parsed as a `MaybeResultType`, a speculative parser
-  that reports whether it is written as the bare `Result<T, E>`. This choice does not change the
-  base impl (the `Output` associated type is the return type verbatim); it only selects the
-  promotion bundle.
+## Reading a `Result`
 
-## Generated items
+`MaybeResultType` parses the return type once more from its tokens. When the first token is the
+name `Result`, it wants `<T, E>` behind it, and any other form is an error at that name. Every
+other type is a plain value, whatever it is an alias of. A `$t:ty` fragment of a `macro_rules!`
+macro is read like the type written out. The macro sees a name and not its meaning, which has two
+effects:
 
-The macro emits the original function unchanged, then the lowered provider (the base impl, its
-`IsProviderFor` impl, and the provider struct), then the lowered wiring. The IR's base impl writes
-the parameter types inside parentheses as the input type and destructures it back into the
-positional bindings before calling the function:
+- **An error can hide.** A `Result` behind a path or in parentheses
+  [is returned as a success](../../reference/macros/cgp_computer.md#known-limitations).
+- **A type of the author's that is called `Result` can be taken for a failure.** An alias
+  `Result<T, E>` for a tuple compiles, and its fallible members then fail with an `E0271`.
 
-```rust
-// IR for `#[cgp_computer] fn add(a: u64, b: u64) -> u64 { a + b }`, as an ItemCgpProvider with `new`:
-impl<__Context__, __Code__> Computer<__Context__, __Code__, (u64, u64)> for Add {
-    type Output = u64;
+## A parameter that only the output names
 
-    fn compute(
-        _context: &__Context__,
-        _code: ::core::marker::PhantomData<__Code__>,
-        (arg_0, arg_1): (u64, u64),
-    ) -> Self::Output {
-        add(arg_0, arg_1)
-    }
-}
-```
+The parameters of the function move onto the impl, whose trait has only the types of the inputs as
+arguments. A parameter that no input determines would fail there with an `E0207`, in code that the
+author did not write. `reject_output_only_params` therefore refuses it with a message of its own.
 
-The function's own generics and `where` clause carry over onto the impl, and the reserved
-`__Context__` and `__Code__` parameters are appended after them, so a generic function stays
-generic in its provider. The IR's wiring table routes every remaining handler component to a
-promotion bundle with the `->` operator, chosen by the two facts:
+**The check refuses only what is certain.** It leaves these cases to the compiler:
 
-- **sync, value** → `PromoteComputer<Self>`, over the seven non-`Computer` components.
-- **sync, `Result`** → `PromoteTryComputer<Self>`, over the same seven components.
-- **async, value** → `PromoteAsyncComputer<Self>`, over the smaller async set
-  (`AsyncComputerRefComponent`, `HandlerComponent`, `HandlerRefComponent`).
-- **async, `Result`** → `PromoteHandler<Self>`, over the same async set.
+- **A bound of another parameter names it,** or a `where` predicate on another type does. The
+  bound may determine it, as `I: IntoIterator<Item = T>` does, or not, as `I: Into<T>`.
+- **A macro in the type of an input has its name.** `syn` sees only tokens there, as in
+  `Product![T, T]`.
+- **A lifetime,** which the check does not look at.
 
-The async branches delegate fewer components because the synchronous members of the family are not
-derivable from an async base. Every CGP name is emitted through an `exports` marker, so the
-expansion resolves with only `cgp` in scope and no local item can capture a name.
+Where the compiler then finds nothing that determines the parameter, it reports the `E0207` on the
+declaration of the parameter. The fixture `computer_output_only_type_parameter` of `cargo-cgp` has
+the refusal.
 
-The base impl's boundary tokens are re-spanned onto the function identifier with
-`override_item_span`, so an error on the impl, such as two computers declaring the same provider,
-points at the function rather than the whole attribute. The provider name derived from the function
-is spanned on the function identifier too.
+A producer refuses every parameter of its function, since it has no input that could determine
+one.
 
-## Behavior and corner cases
+## The input
 
-**A type or const parameter that no argument type names is rejected.** The function's generics move
-onto the base impl, whose trait arguments carry only the input types, so a parameter only the output
-uses, as in `fn parse<T: FromStr>(value: String) -> Option<T>`, would be constrained by nothing and
-fail with `E0207`. `reject_output_only_params` rejects it during `preprocess`, on the parameter,
-saying to take an argument whose type names it or to write the provider by hand on a provider
-generic over it. A parameter that another parameter's bound or a `where` predicate names is left to
-the compiler, since an associated-type bound such as `I: IntoIterator<Item = T>` on an input `I`
-determines `T`. A type macro is only tokens to `syn`, so the search reads its tokens and counts any
-token of the parameter's name, accepting `pair: Product![T, T]` and leaving any doubt to the
-compiler. Accepting the output-only form would need the provider struct itself to be generic over
-the parameter (`Parse<T>`), which changes how it is named and wired.
+**The types of the inputs stand in parentheses, without a comma behind the last.** So two inputs
+make a tuple, one input is its own type and no tuple, and none is `()`. A comma there would turn
+`u64` into `(u64,)` and change what a context passes.
 
-**Parameter patterns are discarded.** Each input is rebound positionally as `arg_i`, so a `mut`
-binding or a destructuring pattern in the source signature is replaced by a plain binding, and the
-function itself keeps its own pattern.
+Each input gets a name by its place, `arg_0` and so on, since the function takes its own patterns
+apart.
 
-**The input type is parenthesized, not always a tuple.** The parameter types are joined with commas
-and no trailing comma, so two parameters give the tuple `(u64, u64)`, a single parameter gives
-`(u64)`, which is the type `u64` itself, and no parameters give `()`.
+## Spans
 
-**A reference parameter is kept verbatim**, so `fn f(value: &Value)` has the input type `&Value`.
-The `PromoteComputer` bundle's `…Ref` entries then make the provider serve the `…Ref` components as
-well.
+- **The impl** has its first and last token on the name of the function, through
+  `override_item_span`. The name of the provider stands there too, unless the attribute gives one.
+  A second impl for the same provider (`E0119`) is therefore reported at the function.
+- **The table** stands at the attribute, and so do an unsized input (`E0277`) and a private type
+  in the output (`E0446`).
+- **Each `arg_i`** has the span of the whole parameter.
 
-**The `Result` detection is purely syntactic, by design.** `MaybeResultType` forks the token stream
-and checks whether the return type's first token is the identifier `Result`. If it is, the parser
-demands exactly `<`, a type, `,`, a type, and `>`, and anything else after `Result`, such as the
-one-argument alias `Result<u64>`, is rejected with "A `Result` return type must be written as
-`Result<T, E>`, naming its error type". If the first token is not `Result`, any type is accepted as
-the value case, so a qualified `core::result::Result<u64, String>` is a plain value and its error
-is wrapped in `Ok` rather than propagated. Only the bare two-argument form selects the fallible
-bundles, which the reference states as [a
-limitation](../../reference/macros/cgp_computer.md#known-limitations).
+## What no snapshot shows
 
-**A raw function name is unrawed** before it becomes the provider name, so `r#type` names `Type`.
-
-An **omitted return type** defaults to `()`, so a unit-returning function produces a value-case
-`Computer` with `Output = ()`.
-
-## Failure modes
-
-**A `Result` error type that differs from the context's fails at the call.** The fallible bundles
-pass the function's `Err` through unconverted, so `try_compute` and `handle` require the context's
-abstract error type to equal the function's. The macro has no view of the context it will be called
-with, so it defers the mismatch to the compiler, which reports `E0271` at the call with a note
-pointing at the function's return type:
-
-```rust
-#[cgp_computer]
-fn checked_add(a: u64, b: u64) -> Result<u64, String> { /* … */ }
-
-// App wires ErrorTypeProviderComponent: UseType<()>, so this fails with E0271:
-CheckedAdd::try_compute(&App, PhantomData::<()>, (1, 2));
-```
-
-The class is a [check-trait
-failure](../../errors/checks/check-trait-failure.md#when-a-function-returns-another-error-type),
-and the `cargo-cgp` fixture
-[`checks/check-trait-failure/types/computer_result_error_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/types/computer_result_error_mismatch.rs)
-pins it.
+The expansion of a function with a raw name is run by `raw_function_names.rs`, and no snapshot has
+it. The same holds for a producer without a return type.
 
 ## Known issues
 
-**Argument-position `impl Trait` is rejected rather than lowered.** It is sugar for an anonymous
-generic parameter, which the macro otherwise accepts, so the correct behavior would be to rewrite
-each one into a fresh named type parameter. The macro rejects it with a spanned error instead.
+- **An editor leads from the type of a parameter to two places.** Severity: low. Confidence:
+  confirmed. In `fn double(point: Point)`, go-to-definition on `Point` offers the type and the
+  start of the parameter, because `arg_0` stands on both words. No compiler shows it. A fix would
+  give `arg_i` a place without a name of the author's, as
+  [the rules on spans](../spans.md#which-tokens-may-move) ask.

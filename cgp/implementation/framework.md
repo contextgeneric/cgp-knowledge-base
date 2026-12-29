@@ -231,9 +231,9 @@ one. `delegate_components!` takes a comment in front of `new`, inside the call.
 
 **A macro that extends another one builds that macro's node and calls its method.** It does not
 write a call of the macro. `#[cgp_impl]` hands its impl to `ItemCgpProvider`, the type that
-`#[cgp_provider]` parses into. `#[cgp_computer]` builds
-[two such nodes](asts/cgp_computer.md#evaluatedhandlerfn), one for the provider and one for its
-table. This has three advantages:
+`#[cgp_provider]` parses into. `#[cgp_computer]` builds [two such
+nodes](entrypoints/cgp_computer.md), one for the provider and one for its table. This has three
+advantages:
 
 - **The expansion is final in one pass,** so the compiler does not call a second macro.
 - **The names stay qualified.** A written `delegate_components!` would work only where the author

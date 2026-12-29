@@ -329,11 +329,12 @@ Because `add` returns a plain `u64`, `try_compute` and `handle` always succeed. 
   signature of a fallible function, as `Result<(), std::io::Error>`. A rule by the last name of
   the path would accept the qualified forms and refuse `io::Result<u64>`, which compiles today.
 - **The error of a function must be the context's own.** The bundles pass the `Err` on as it is. A
-  function returning `Result<u64, ParseIntError>` fails its fallible members with an `E0271` on a
-  context whose error type is `String`. Raising the error would ask every context for a raiser of
-  that type, also those that have the same error. Convert the error inside the function, or write
-  a [`TryComputer`](../components/try_computer.md#examples) provider that raises it. A bundle that
-  raises could be added beside the present ones.
+  function returning `Result<u64, ParseIntError>` fails its fallible members with [an
+  `E0271`](../../errors/checks/check-trait-failure.md#when-a-function-returns-another-error-type)
+  on a context whose error type is `String`. Raising the error would ask every context for a
+  raiser of that type, also those that have the same error. Convert the error inside the function,
+  or write a [`TryComputer`](../components/try_computer.md#examples) provider that raises it. A
+  bundle that raises could be added beside the present ones.
 - **A parameter that only the output names is refused.** The input types are all that a caller
   gives to a provider without parameters, so nothing would choose the `T` of
   `fn parse<T: FromStr>(text: String) -> Option<T>`. Take an argument whose type names it, as

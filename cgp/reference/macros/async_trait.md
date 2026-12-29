@@ -81,8 +81,8 @@ It adds the `#[allow]` after the trait's own attributes, so it overrides a `#[de
 the crate. On any other item, the macro does nothing. The macros that generate a trait with its
 impls rely on this, since they copy the attribute onto both.
 
-An impl of the trait writes its method as an `async fn` too, or as a method that returns
-`impl Future<Output = T>`.
+An impl of the trait, or a provider with [`#[cgp_impl]`](cgp_impl.md), needs no attribute. It
+writes its method as an `async fn` too, or as a method that returns `impl Future<Output = T>`.
 
 ## Examples
 
@@ -121,18 +121,6 @@ impl StorageObjectFetcher {
 The same operation as a single implementation uses [`#[cgp_fn]`](cgp_fn.md) with `#[async_trait]`
 below it, as Syntax shows.
 
-## Related constructs
-
-These constructs are the ones `#[async_trait]` is used with:
-
-- [`#[cgp_component]`](cgp_component.md): builds the consumer and provider traits of an async
-  component.
-- [`#[cgp_fn]`](cgp_fn.md): generates an async trait and blanket impl from a function.
-- [`#[cgp_impl]`](cgp_impl.md): writes providers for an async component with ordinary `async fn`
-  bodies, which need no attribute.
-- [`delegate_components!`](delegate_components.md) and [`check_components!`](check_components.md):
-  treat an async component exactly like a synchronous one, since wiring is independent of asyncness.
-
 ## Known limitations
 
 - **An argument, and an item other than a trait, give no error.** `#[async_trait(?Send)]` compiles
@@ -144,14 +132,3 @@ These constructs are the ones `#[async_trait]` is used with:
 - **`#[track_caller]` on an `async fn` has no effect,** and Rust warns about it with
   `ungated_async_fn_track_caller`. Write the method as `fn f(&self) -> impl Future<Output = T>`
   where a provider reads its caller's location before it returns the future.
-
-## Source
-
-- The macro:
-  [crates/macros/cgp-async-macro/src/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-async-macro/src/),
-  with the attribute in `lib.rs` and what it adds in `allow_async_fn.rs`.
-- Prelude re-export:
-  [crates/main/cgp-core/src/prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp-core/src/prelude.rs),
-  so `use cgp::prelude::*;` brings it into scope.
-- What a change of the macro has to keep:
-  [implementation/entrypoints/async_trait.md](../../implementation/entrypoints/async_trait.md).

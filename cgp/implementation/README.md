@@ -90,12 +90,12 @@ Data derives:
 
 Handlers and other extra macros:
 
-- [`#[cgp_computer]`](entrypoints/cgp_computer.md),
-  [`#[cgp_producer]`](entrypoints/cgp_producer.md): define `Computer`/`Producer` providers from
-  functions.
+- [`#[cgp_computer]` and `#[cgp_producer]`](entrypoints/cgp_computer.md): define a `Computer` or a
+  `Producer` from a function.
 - [`#[cgp_auto_dispatch]`](entrypoints/cgp_auto_dispatch.md): implement a plain trait for every
   extensible enum through the dispatch walk.
-- [`#[async_trait]`](entrypoints/async_trait.md): allow the lint on `async fn` in a trait.
+- [`#[async_trait]`](../reference/macros/async_trait.md) has its reference alone, and what a
+  change has to keep in the comment on `allow_async_fn`.
 - [The `snapshot_*!` family](entrypoints/snapshot_macros.md): the `cgp-macro-test-util` macros that
   pin macro expansions as `insta` snapshots.
 
@@ -103,8 +103,6 @@ Handlers and other extra macros:
 
 One document per evaluation stack, grouped by the macro that owns it:
 
-- [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
-  `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.
 - [dispatch](asts/dispatch.md): the dispatch walk that
   [`#[cgp_auto_dispatch]`](entrypoints/cgp_auto_dispatch.md) and
   [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md) share.

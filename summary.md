@@ -453,8 +453,6 @@ it stale.
 
 #### `cgp/implementation/entrypoints/`
 
-- [async_trait.md](cgp/implementation/entrypoints/async_trait.md) — the allowed lint, and what a
-  change of the macro has to keep.
 - [blanket_trait.md](cgp/implementation/entrypoints/blanket_trait.md) — the blanket impl generated
   from a trait with default methods.
 - [builder_functions.md](cgp/implementation/entrypoints/builder_functions.md) — the builder step of
@@ -463,8 +461,9 @@ it stale.
   dispatch macro's stages, the checks of its own, and its blanket impl around the shared walk.
 - [cgp_component.md](cgp/implementation/entrypoints/cgp_component.md) — the macro that defines a
   component: its stages, its forwarding impls, the provider trait, and `#[derive_delegate]`.
-- [cgp_computer.md](cgp/implementation/entrypoints/cgp_computer.md) — a `Computer` provider from a
-  function.
+- [cgp_computer.md](cgp/implementation/entrypoints/cgp_computer.md) — both macros that make a handler
+  provider from a function: the choice of the bundle, the reading of a `Result`, a parameter that
+  only the output names, and the spans.
 - [cgp_fn.md](cgp/implementation/entrypoints/cgp_fn.md) — a blanket-impl trait from a function:
   the shared builder of a trait and its impl, and the lowering of `#[implicit]` arguments.
 - [cgp_getter.md](cgp/implementation/entrypoints/cgp_getter.md) — both getter macros: the forms of
@@ -477,8 +476,6 @@ it stale.
 - [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — the entries of a namespace
   as `cgp_namespace!`, `#[prefix]`, and `#[default_impl]` write them, the marker struct, and the
   spans.
-- [cgp_producer.md](cgp/implementation/entrypoints/cgp_producer.md) — a `Producer` provider from a
-  function.
 - [cgp_provider.md](cgp/implementation/entrypoints/cgp_provider.md) — `#[cgp_provider]` and
   `#[cgp_new_provider]`: the impl of `IsProviderFor`, the key, and the provider struct.
 - [cgp_type.md](cgp/implementation/entrypoints/cgp_type.md) — an abstract-type component, reusing the
@@ -512,10 +509,6 @@ it stale.
   inner provider's bound for a higher-order provider.
 - [attributes/use_type.md](cgp/implementation/asts/attributes/use_type.md) — importing an abstract
   associated type and rewriting its bare alias.
-- [cgp_computer.md](cgp/implementation/asts/cgp_computer.md) — the stack behind `#[cgp_computer]`,
-  its `Result<T, E>` detection, and the `EvaluatedHandlerFn` IR it shares with `#[cgp_producer]`.
-- [cgp_producer.md](cgp/implementation/asts/cgp_producer.md) — the stack behind `#[cgp_producer]`,
-  evaluating into the shared handler-function IR.
 - [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`
   and `#[cgp_auto_dispatch]` share: its records, validation, specification, callee, lifetime cases,
   generated items, and hidden names.
