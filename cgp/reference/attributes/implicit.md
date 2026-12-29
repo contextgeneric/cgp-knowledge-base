@@ -633,8 +633,10 @@ own:
   or a `&Box<dyn Debug>` instead.
 - **A field that holds a `'static` borrow.** The macro takes each reference as a borrow of the
   field, so `label: &'static str` fails with "lifetime may not live long enough". To read the
-  value, name the type by an alias, as `type Label = &'static str;`. A borrow of the borrow works
-  too, as `label: &&'static str`. The advice in the message that rejects a getter there, to read a
+  value, name the type by an alias, as `type Label = &'static str;`. A borrow with a lifetime of
+  the function's own, as `user: &'a str`, is the same case, and its alias keeps the lifetime, as
+  `User<'a>` for `type User<'a> = &'a str;`. A borrow of the borrow works too, as
+  `label: &&'static str`. The advice in the message that rejects a getter there, to read a
   `&String`, does not apply to such a field.
 - **An attribute on the argument.** A lint attribute has no effect, and neither has `#[cfg]`: the
   field is required although the condition is false. CGP's macros do not support `#[cfg]`.
