@@ -92,6 +92,37 @@ followed by a `__Wildcard__` tail, whose delegate redirects to the same wildcard
 prefix. This is how a child namespace shadows one branch of an inherited path without touching the
 rest.
 
+### The marker struct
+
+`new Ns` declares the struct `__NsComponents`, which holds no table. Its one use is the first
+bound of the inheritance impl, `__Key__: Parent<__NsComponents>`. **Without this bound, a
+namespace that inherits could have no entry of its own.**
+
+An entry and the inheritance impl can stand side by side only when the compiler knows that the
+parent does not answer the entry's key. The second bound, `__Key__: Parent<__Table__, ..>`, cannot
+show this. It is open in the table, and another crate may implement the parent for the key with a
+table of that crate, as Rust's orphan rule allows. So each entry would conflict with the
+inheritance impl (`E0119`).
+
+The marker struct belongs to the crate of the inheriting namespace. An impl of the parent for this
+struct as its table can therefore come only from that crate, or from an impl for every table, and
+the compiler sees both. When it finds none for the key, the entry is accepted:
+
+```rust
+// accepted beside the entry, only because of the first bound
+impl<__Table__, __Key__, __Value__> Child<__Table__> for __Key__
+where
+    __Key__: DefaultNamespace<__ChildComponents>,
+    __Key__: DefaultNamespace<__Table__, Delegate = __Value__>,
+{ .. }
+
+impl<__Table__, __Wildcard__> Child<__Table__> for PathCons<Symbol!("app"), __Wildcard__> { .. }
+```
+
+The reason holds for both trait solvers. On stable Rust, the bound also makes a cycle of parents
+fail at the definitions. The newer solver accepts the definitions, so do not take the cycle as the
+reason for the bound.
+
 ## Behavior and corner cases
 
 The **`new` keyword** is the switch between defining a namespace and extending an existing one. With
@@ -206,19 +237,21 @@ entry and the lookup fails. This is a *lookup* failure, distinct from an unsatis
 **A circular namespace parent chain** through two or more namespaces (`new A: B` together with
 `new B: A`) overflows the trait solver with `E0275`, the [namespace inheritance
 cycle](../../errors/wiring/namespace-inheritance-cycle.md) error class. The inheritance blanket
-impl's `where` clause requires the parent's lookup trait, so a looping parent chain yields a `where`
-clause that never discharges; unlike the lazy `UseContext` [wiring
-cycle](../../errors/wiring/wiring-cycle.md), stable `rustc` catches it *eagerly* while checking each
-generated inheritance impl, so both `cgp_namespace!` definitions carry the overflow with no use site
-required. A self-inheriting `new A: A`, the one cycle a single invocation shows, never reaches the
-compiler: `NamespaceTable`'s parser rejects a parent path that is the namespace's own name, the
-caret on the parent's path (its `<…>` is rebuilt with the macro's span, which would widen the caret
-to the whole invocation). The compiler would report it only as an `E0207` on the inheritance impl's
-unconstrained `__Value__`, spanning the whole block, since the bound that would determine it is a
-projection of the very trait the impl defines. The parent's type arguments do not matter, since
-every instance has the same parent rule: `<T> new A<T>: A<u32>` would ask `A<u32>` again and
-`A<Vec<T>>` an ever larger instance, which stable `rustc` reports as `E0275` overflows, one without
-a location for each namespace, and which the pinned nightly accepts.
+impl's `where` clause requires the parent's lookup trait, so a looping parent chain yields a
+`where` clause that never discharges; unlike the lazy `UseContext` [wiring
+cycle](../../errors/wiring/wiring-cycle.md), stable `rustc` catches it *eagerly* while checking
+each generated inheritance impl, so both `cgp_namespace!` definitions carry the overflow with no
+use site required. The newer trait solver, which `cargo-cgp` uses, accepts the definitions and
+reports a context that joins one. A self-inheriting `new A: A`, the one cycle a single invocation
+shows, never reaches the compiler: `NamespaceTable`'s parser rejects a parent path that is the
+namespace's own name, the caret on the parent's path (its `<…>` is rebuilt with the macro's span,
+which would widen the caret to the whole invocation). The compiler would report it only as an
+`E0207` on the inheritance impl's unconstrained `__Value__`, spanning the whole block, since the
+bound that would determine it is a projection of the very trait the impl defines. The parent's
+type arguments do not matter, since every instance has the same parent rule:
+`<T> new A<T>: A<u32>` would ask `A<u32>` again and `A<Vec<T>>` an ever larger instance, which
+stable `rustc` reports as `E0275` overflows, one without a location for each namespace, and which
+the pinned nightly accepts.
 
 **A per-entry generic that never reaches the key**, as in `<T> GreeterComponent: GreetWith<T>`,
 lowers to an impl of the namespace's lookup trait for the key whose `T` nothing binds, so the

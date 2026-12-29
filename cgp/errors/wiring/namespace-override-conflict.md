@@ -227,7 +227,7 @@ namespaces that each describe one *configuration*.
 - [Orphan-rule violation](orphan-rule.md), [Wiring cycle](wiring-cycle.md),
   [Namespace inheritance cycle](namespace-inheritance-cycle.md),
   [Unconstrained generic](unconstrained-generic.md): the sibling structural classes.
-- [`cgp_namespace!`](../../reference/macros/cgp_namespace.md) (and its Known issues),
+- [`cgp_namespace!`](../../reference/macros/cgp_namespace.md) (and its Known limitations),
   [`DefaultNamespace`](../../reference/traits/default_namespace.md), and the
   [namespaces guide](../../guides/namespaces-and-prefixes.md): the inherit-and-override mechanics
   and the rule that a bound entry is not overridable.

@@ -44,12 +44,14 @@ resolution does not depend on the order impls appear in.
 
 `InheritNamespaceStatement` is the intermediary that turns a `: parent` clause into an inheritance
 entry; the user never writes it. It pairs the parent namespace path with the child's own
-marker-struct identifier, and its `eval_for_entry` builds a for-entry (the same `EvaluatedForEntry`
-shape `delegate_components!` uses) whose `where` clause bounds a key on the parent namespace over
-the child's local table. That for-entry then evaluates to the blanket impl that reads each parent
-entry and re-emits it under the child (the `__Key__`/`__Value__`/`DefaultNamespace` shape shown in
-the entrypoint document). Routing inheritance through the shared for-entry machinery is what keeps a
-namespace's parent lookup consistent with an ordinary delegation table's.
+marker-struct identifier, whose bound [lets the child have entries of its
+own](../entrypoints/cgp_namespace.md#the-marker-struct), and its `eval_for_entry` builds a
+for-entry (the same `EvaluatedForEntry` shape `delegate_components!` uses) whose `where` clause
+bounds a key on the parent namespace over the child's local table. That for-entry then evaluates
+to the blanket impl that reads each parent entry and re-emits it under the child (the
+`__Key__`/`__Value__`/`DefaultNamespace` shape shown in the entrypoint document). Routing
+inheritance through the shared for-entry machinery is what keeps a namespace's parent lookup
+consistent with an ordinary delegation table's.
 
 ## `EvaluatedNamespaceTable`
 
