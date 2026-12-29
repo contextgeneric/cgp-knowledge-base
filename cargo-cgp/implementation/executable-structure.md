@@ -42,19 +42,23 @@ rather than ignore it.
 
 The wrapped command differs from a plain cargo run in these ways:
 
-- **The driver:** the path found by the `CARGO_CGP_DRIVER` override, else beside the running front-end,
-  since `cargo install` and `setup` put the two together, else on `PATH`. Messages say which it was, so
-  a stale driver found on `PATH` is not mistaken for the installed one.
+- **The driver:** the path in the `CARGO_CGP_DRIVER` override unless it is empty, else beside the
+  running front-end, since `cargo install` and `setup` put the two together, else on `PATH`.
+  Messages say which it was, so a stale driver found on `PATH` is not mistaken for the installed
+  one.
 - **A replaced wrapper:** cargo runs one workspace wrapper, so the driver takes the place of a wrapper
   the user had set, as in `cargo clippy`, and the front-end warns that it did not run.
-- **The target directory:** the `cgp` subdirectory of the directory cargo would use, unless the caller
-  forwards `--target-dir`, so a check does not wait on the lock other cargo runs hold
-  ([why](distribution/rust-analyzer-integration.md)). The front-end asks
-  `cargo metadata --no-deps`, which reads manifests and configuration without resolving dependencies,
-  so the directory follows `CARGO_TARGET_DIR` and `build.target-dir`. The query runs under the
-  wrapped command's `RUSTUP_TOOLCHAIN`, so rustup never resolves, or installs, the toolchain the
-  project pins. When cargo cannot answer, as with no package or a broken manifest, the relative
-  `target/cgp` is used, and the wrapped command reports the problem itself.
+- **The target directory:** the `cgp` subdirectory of the directory cargo would use, unless the
+  caller forwards `--target-dir`, so a check does not wait on the lock other cargo runs hold
+  ([why](distribution/rust-analyzer-integration.md)). The front-end asks `cargo metadata --no-deps`,
+  which reads manifests and configuration without resolving dependencies, so the directory follows
+  `CARGO_TARGET_DIR` and `build.target-dir`. Cargo locks a configured `build.build-dir` too, so
+  where the answer names one, the tool passes that directory's own `cgp` subdirectory as a
+  `--config` after the user's, since the last value of a key wins. A path with a brace is left out,
+  because cargo reads `{…}` in that key as a variable. The query runs under the wrapped command's
+  `RUSTUP_TOOLCHAIN`, so rustup never resolves, or installs, the toolchain the project pins. When
+  cargo cannot answer, as with no package or a broken manifest, the relative `target/cgp` is used,
+  and the wrapped command reports the problem itself.
 - **The toolchain and the environment:** the [contract below](#the-environment-contract).
 
 The front-end never sees a diagnostic. It inherits cargo's stdio, so progress lines and the compiler's
@@ -66,10 +70,11 @@ and for a status that is neither, it exits with 1.
 
 The front-end's own messages take cargo's forms on stderr, so they read as part of cargo's output:
 `error:` with each cause under a `Caused by:`, `help:`, `warning:`, and right-aligned status lines.
-Another program's output, such as rustup's reason a toolchain is missing, is quoted indented two spaces,
-so its own `error:` lines read as part of the quote. The help and version texts go to stdout, as cargo's
-do, and so does an expansion. A reader that closes stdout early, as `head` does, got what it wanted,
-so the front-end then ends successfully rather than with a panic or an error.
+Another program's output, such as rustup's reason a toolchain is missing, is quoted indented two
+spaces, so its own `error:` lines read as part of the quote. The help and version texts go to
+stdout, as cargo's do, and so does an expansion. A reader that closes stdout early, as `head` does,
+got what it wanted, so the front-end then ends successfully rather than with a panic or an error. A
+message that stderr does not take is dropped, and the exit code stays what it was.
 
 ### The front-end's crates
 
@@ -140,11 +145,12 @@ exists because the driver lives *outside* any toolchain (in `target/debug` or `~
 toolchain's `bin`). The compiler cannot infer from that location what it normally would. Three things
 cross the boundary:
 
-- **The toolchain:** the front-end forces `RUSTUP_TOOLCHAIN` to the pinned nightly, so the sysroot and
-  the `librustc_driver` the driver loads both belong to the nightly it embeds, whatever the project pins.
-  A preflight confirms a matching driver first. `CARGO_CGP_NO_MANAGE` turns both off and uses the ambient
-  compiler
-  ([why this is internal](distribution/provisioning.md#the-pinned-toolchain)).
+- **The toolchain:** the front-end forces `RUSTUP_TOOLCHAIN` to the pinned nightly, so the sysroot
+  and the `librustc_driver` the driver loads both belong to the nightly it embeds, whatever the
+  project pins. It also sets `RUSTC` to the compiler in that sysroot. A `RUSTC` of the user's own
+  would build the dependencies with another compiler, whose output the driver cannot read. A
+  preflight confirms a matching driver first. `CARGO_CGP_NO_MANAGE` turns all of this off and uses
+  the ambient compiler ([why this is internal](distribution/provisioning.md#the-pinned-toolchain)).
 - **The sysroot:** `CARGO_CGP_SYSROOT` holds what `rustc --print sysroot` reports. The driver injects it
   as `--sysroot` unless the invocation carries one, because a `rustc_driver` binary outside a toolchain
   has no other way to find `std`.
@@ -265,7 +271,8 @@ These are the front-end's modules, which sit under
 - [`launch/driver_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/driver_path.rs),
   [`launch/workspace_wrapper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/workspace_wrapper.rs): locating
   the driver, and the warning for a replaced wrapper.
-- [`launch/target_dir.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/target_dir.rs): the isolated directory.
+- [`launch/build_dirs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/build_dirs.rs):
+  the isolated directories.
 - [`launch/sysroot.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/sysroot.rs),
   [`launch/dylib.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/dylib.rs): the sysroot and the search path.
 - [`launch/preflight/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-front-end/src/launch/preflight): the read-only pre-check

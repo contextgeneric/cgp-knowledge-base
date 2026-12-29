@@ -91,8 +91,8 @@ instead, with the `rustup was not found on PATH` message in
 
 The front-end expects the driver beside it, so a driver that is missing, or a `CARGO_CGP_DRIVER`
 override pointing at the wrong path, fails at the point the driver would be launched, but the
-message differs by mode. In **managed** mode the preflight catches it first and names
-`cargo cgp setup`:
+message differs by mode. In **managed** mode the preflight catches it first, and names
+`cargo cgp setup` unless the driver comes from the override:
 
 ```text
 error: failed to run the cargo-cgp-driver (none is beside cargo-cgp or on PATH): No such file or directory (os error 2)
@@ -165,8 +165,9 @@ with, which is the fastest way to see which nightly a driver actually wants.
 ## Preflight failures
 
 Before a managed check, the front-end runs a read-only preflight that verifies the toolchain and the
-driver, and each failure it can repair ends with a `help` naming `cargo cgp setup` as the fix (the
-design is in [Distribution](../implementation/distribution/provisioning.md#what-the-preflight-verifies)). The
+driver, and each failure that `cargo cgp setup` can repair ends with a `help` naming it as the fix
+(the design is in
+[Distribution](../implementation/distribution/provisioning.md#what-the-preflight-verifies)). The
 messages tell the cases apart, in the order the preflight checks them. Each message about the driver
 names the driver's path and where it was found: from `CARGO_CGP_DRIVER`, beside `cargo-cgp`, or on
 `PATH`.
@@ -236,10 +237,10 @@ help: run `cargo cgp setup`
 `cargo cgp setup` resolves every one of these but two. It installs the pinned toolchain, and builds
 a driver of the front-end's own version against it, in place of one that the preflight refuses. The
 missing rustup is the first exception. The other is a driver from `CARGO_CGP_DRIVER`, which `setup`
-does not touch: change the variable, or unset it. If you are deliberately running an unprovisioned
-build (from source, or a hand-picked toolchain), set `CARGO_CGP_NO_MANAGE` to skip the preflight and
-trust the environment instead, but then the toolchain-match responsibility is yours, per the section
-above.
+does not touch, and whose message has no `help`: change the variable, or unset it. If you are
+deliberately running an unprovisioned build (from source, or a hand-picked toolchain), set
+`CARGO_CGP_NO_MANAGE` to skip the preflight and trust the environment instead, but then the
+toolchain-match responsibility is yours, per the section above.
 
 ## Provisioning failures
 

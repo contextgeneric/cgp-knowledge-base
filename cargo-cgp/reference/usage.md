@@ -54,12 +54,14 @@ not a passing `cargo check`: two namespaces that inherit from each other are rej
 [UI suite](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui)). Build and test with
 plain cargo on your own toolchain for that reason.
 
-Pass `--target-dir` to choose the check's directory exactly. Otherwise it is the `cgp` subdirectory of
-the project's own target directory, read from `cargo metadata --no-deps` with any forwarded
-`--manifest-path` and `--config`, so it follows `CARGO_TARGET_DIR` or a configured `build.target-dir`:
-with `CARGO_TARGET_DIR=/build`, the check builds in `/build/cgp`. When that query fails, as outside any
-package, the front-end falls back to a relative `target/cgp`, and the wrapped command reports the real
-problem. `expand` uses the same default.
+Pass `--target-dir` to choose the check's directory exactly, and a `build.build-dir` is then used as
+it is configured. Otherwise the check's directory is the `cgp` subdirectory of the project's own
+target directory, read from `cargo metadata --no-deps` with any forwarded `--manifest-path` and
+`--config`, so it follows `CARGO_TARGET_DIR` or a configured `build.target-dir`: with
+`CARGO_TARGET_DIR=/build`, the check builds in `/build/cgp`. A configured `build.build-dir`, where
+cargo keeps the intermediate artifacts, gets a `cgp` subdirectory in the same way. When that query
+fails, as outside any package, the front-end falls back to a relative `target/cgp`, and the wrapped
+command reports the real problem. `expand` uses the same default.
 
 Two further consequences of the wrapping are worth knowing. **Only workspace members are reshaped**,
 because the driver is installed through `RUSTC_WORKSPACE_WRAPPER`, which cargo applies to workspace
@@ -275,7 +277,8 @@ setups. They are summarized here; the full contract is in
 [Distribution](../implementation/distribution/provisioning.md#escape-hatches-for-local-development).
 
 - `CARGO_CGP_NO_MANAGE`: when set, skip the preflight and the toolchain forcing, and trust whatever
-  driver and toolchain the environment already provides. Used when running a source or Nix build
+  driver and toolchain the environment already provides. Any value counts, the empty one included,
+  while an empty value of the next two counts as not set. Used when running a source or Nix build
   that is not provisioned through rustup.
 - `CARGO_CGP_DRIVER`: an explicit path to the driver executable, bypassing the sibling lookup. Point
   it at a freshly built `target/debug/cargo-cgp-driver`.

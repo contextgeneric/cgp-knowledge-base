@@ -41,12 +41,15 @@ These behaviors are easy to break:
 - **The directory comes from `cargo metadata`,** so it is the same anywhere in the package and
   follows `CARGO_TARGET_DIR` or `build.target-dir`. Each gets the `cgp` subdirectory, since each is
   shared with other cargo runs.
+- **A configured `build.build-dir` gets the subdirectory as well.** Cargo holds a lock on that
+  directory too. With the target directory moved alone, a check waited 6.6 seconds for a running
+  build, where it takes 40 ms.
 - **The query runs under the forced toolchain,** or rustup's proxy could install the toolchain the
   project pins, which the check never uses.
 - **A failed query falls back to the relative `target/cgp`,** and the wrapped command reports the
   problem.
-- **An explicit `--target-dir` is taken as given.** One after a `--` is rustc's, so it does not
-  count.
+- **An explicit `--target-dir` is taken as given,** and the build directory then stays with the
+  caller too. One after a `--` is rustc's, so it does not count.
 
 ## Quick fixes from the check
 
@@ -77,7 +80,7 @@ command line.
 
 ## Source
 
-- [`launch/target_dir.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/target_dir.rs):
-  the directory and its query.
+- [`launch/build_dirs.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/build_dirs.rs):
+  the directories and their query.
 - [`launch/forwarded_flag.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-front-end/src/launch/forwarded_flag.rs):
   the forwarded flags.

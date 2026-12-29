@@ -85,10 +85,12 @@ mutates.
 ### What the preflight verifies
 
 The preflight answers two questions, the cheap one first, so that a driver failure can be attributed
-correctly. Each failure of its checks directs the user to `setup`, except a missing rustup, which
-`setup` cannot repair, so that message names the two ways forward instead: install rustup, or
-install the tool through its Nix flake, which needs no rustup. Messages about the driver name its path and origin, so a stale driver on
-`PATH` is not mistaken for the one `setup` placed.
+correctly. Each failure of its checks directs the user to `setup`, with two exceptions that `setup`
+cannot repair. For a missing rustup, the message names the two ways forward instead: install rustup,
+or install the tool through its Nix flake, which needs no rustup. For a driver from
+`CARGO_CGP_DRIVER`, it ends with the reason, since `setup` installs another driver and the variable
+would still win. Messages about the driver name its path and origin, so a stale driver on `PATH` is
+not mistaken for the one `setup` placed.
 
 **Is the pinned toolchain installed?** It asks rustup directly, with
 `rustup run <toolchain> rustc --version`, which installs nothing without `--install`. Only rustup's
@@ -151,6 +153,9 @@ variables allow that:
   testing a bump before the constant changes. The driver must be built under it, as a `setup` with
   the same override does. It has no effect on a check with `CARGO_CGP_NO_MANAGE`, which forces no
   toolchain.
+
+An empty `CARGO_CGP_DRIVER` or `CARGO_CGP_TOOLCHAIN` counts as one that is not set.
+`CARGO_CGP_NO_MANAGE` counts with any value, the empty one included.
 
 ## Loading the compiler at runtime
 

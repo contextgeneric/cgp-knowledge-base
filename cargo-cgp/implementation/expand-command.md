@@ -65,11 +65,11 @@ no mode that filters by macro. No driver callback sits inside expansion, and
 cargo rustc <forwarded args> --profile check --target-dir <dir> -- --cgp-expand=<output path>
 ```
 
-The marker flag after `--` reaches only the selected target, so its dependencies, including workspace
-siblings that also go through the driver, compile normally and produce their metadata. An environment
-variable would reach every workspace crate at once, and the driver would have to reconstruct the user's
-choice from `--crate-name`. `--profile check` skips codegen, and is left out when the caller chose a
-profile.
+The marker flag after `--` reaches only the selected target, so its dependencies, including
+workspace siblings that also go through the driver, compile normally and produce their metadata. An
+environment variable would reach every workspace crate at once, and the driver would have to
+reconstruct the user's choice from `--crate-name`. `--profile check` skips codegen, and is left out
+when the caller chose a profile, by `--profile`, `--release`, or `-r`.
 
 A `--` of the user's own stays the one separator: the flags the tool adds for cargo go in front of
 it, and the marker flags follow the user's rustc flags after it. The arguments after it are rustc's,
