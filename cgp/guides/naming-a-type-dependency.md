@@ -231,7 +231,8 @@ the body constructs while the signature still names the abstract type, and the p
 struct too, which compiles and is almost never what you want, so name them apart.
 
 **An alias in two other places keeps its bare name.** Both fail with an `E0433`, "cannot find type",
-although the import stands above:
+although the import stands above. The [table of
+positions](../reference/attributes/use_type.md#what-is-rewritten) has every case:
 
 - **In the body of a macro call,** as `vec![Scalar::default()]` or `format!("{}", A::default())`.
   Compute the value outside the call, as `let zero = Scalar::default();`.

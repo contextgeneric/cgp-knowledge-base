@@ -33,8 +33,9 @@ then generic too.
 is required (``the `provider` key must be given``), `context` defaults to `__Context__`, and `name`
 defaults to the provider identifier with a `Component` suffix, spanned on that identifier. Its
 `Parse` impl parses the raw form and runs the conversion, so an entry function can parse straight
-into the resolved type. [`#[cgp_type]`](cgp_type.md) and [`#[cgp_getter]`](cgp_getter.md) instead
-parse the raw form, fill in their own default provider name, and then convert.
+into the resolved type. [`#[cgp_type]`](../entrypoints/cgp_type.md) and
+[`#[cgp_getter]`](cgp_getter.md) instead parse the raw form, fill in their own default provider
+name, and then convert.
 
 ## `ItemCgpComponent`
 

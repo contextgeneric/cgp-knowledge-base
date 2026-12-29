@@ -110,7 +110,7 @@ macro time with a spanned error naming the cycle. The distinction is the catalog
 misnamed associated type is a name only the compiler can check, since the macro cannot see a trait's
 item list during expansion, whereas a cyclic context is decidable from the import list alone. So the
 two look alike in the source and are caught in different phases. The macro-time rejection is a
-[`#[use_type]`](../../reference/attributes/use_type.md#expansion) behavior rather than a
+[`#[use_type]`](../../reference/attributes/use_type.md#grounding-and-order) behavior rather than a
 post-codegen error class, and its mechanics are in the
 [implementation document](../../implementation/asts/attributes/use_type.md#ground_specs).
 

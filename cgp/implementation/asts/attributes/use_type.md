@@ -1,380 +1,124 @@
 # `#[use_type]`: the AST stack
 
-`#[use_type(HasErrorType.Error)]` imports an abstract associated type: it rewrites the bare alias
-(`Error`) everywhere in the host's signatures into its fully-qualified
-`<Self as HasErrorType>::Error` form, and adds the owning trait as a bound so those paths are
-well-formed. It is the richest of the attribute modifiers, with a small stack of AST types and a
-three-step transform driven off them. This page covers that stack; the shared collection mechanism
-lives in the [attribute-modifier overview](README.md). For the user-facing syntax and expansion,
-read the reference document
-[reference/attributes/use_type.md](../../../reference/attributes/use_type.md).
+`#[use_type]` imports an abstract type: the macro resolves the imports against one another, replaces
+each bare name in the host by its qualified form, and adds the bounds. This document covers the
+types and the reasons behind these steps. The [attribute-modifier overview](README.md) covers how a
+host collects its attributes, and the references on
+[imports](../../../reference/attributes/use_type.md) and
+[open imports](../../../reference/attributes/use_type_open.md) the syntax and the expansion.
 
-## The stack at a glance
+One import parses into a `UseTypeAttribute`, with the trait's path, the context, and a list of
+`UseTypeIdent`, one for each name with its rename, its pin or `open`, and its own arguments. A host
+keeps all its imports in one `UseTypeAttributes`, which owns the transform.
 
-An import parses into a `UseTypeAttribute` per spec, each carrying one or more `UseTypeIdent`
-entries, and the specs a host collects are held together in a `UseTypeAttributes`. Application then
-runs in three steps off `UseTypeAttributes`: **ground** each spec's own type positions,
-**substitute** every bare alias in one traversal with the `SubstituteAbstractTypes` visitor, and
-**add the bounds** to the trait or impl. The type-equality (`= T`) pins and the open pins are
-derived separately by `derive_use_type_predicates`, and on an impl, an open import's
-[`OpenModuleTypes`](#openmoduletypes) rewrite runs before the substitution. The sections below
-follow the data through those types in order.
+Three methods of `UseTypeAttribute` hold rules that several steps share:
 
-Grounding and the validation it needs are one step rather than two. `forbid_duplicate_aliases` runs
-first, establishing the one property the resolution assumes (that an alias has exactly one owning
-spec), and then [`ground_specs`](#ground_specs) both resolves the specs and rejects a cyclic import
-list, because a cycle *is* the failure of grounding rather than a separate condition to check
-beforehand.
-
-## `UseTypeIdent`
-
-`UseTypeIdent` is one imported associated type within a spec. It captures five pieces: the
-`type_ident` (the associated type's name, e.g. `Error`), an optional `as_alias` (the `as NewName`
-rename), an optional `equals` (the `= ConcreteType` pin), `open`, set by an [open
-import](#openmoduletypes), and an open import's own `args`, as `V` in `open Tagged<V>`. Its
-`alias_ident()` returns the alias when one is written and the type identifier otherwise; this is the
-name that appears bare in the host's signatures and that the substitution matches against. Parsing
-reads an optional `open`, then the identifier, then an open import's angle-bracketed arguments, then
-optionally `as <ident>`, then optionally `= <type>`, so the grammar is
-`open Ident GenericArgs? (as Ident)?` or `Ident (as Ident)? (= Type)?`. `open` is a contextual
-keyword: the parser takes it only when another identifier follows, so a type named `open` stays a
-plain import. An open name's arguments parse as `TypeArgs`, the crate's list of lifetimes, types,
-and consts. `TypeArgs` rejects a binding or a bound with its own message, since no associated
-type's arguments take either, and keeps a lifetime, since an open import can name a hand-written
-trait's associated type. The parser also rejects a plain import followed by `<`, since only an open
-import names a generic associated type, and an open import followed by `= Type`.
-
-## `UseTypeAttribute`
-
-`UseTypeAttribute` is one import spec: a trait path, the types imported from it, and the context
-they are projected against. It holds a `context_type` (the type whose associated type is imported,
-defaulting to `Self` or set by a trailing `in Context`), the `trait_path` (a `PathWithTypeArgs`, so
-the owning trait may be a full path or carry generic arguments such as `HasFooType<X>`), and a
-`Vec<UseTypeIdent>` of the types imported from that trait.
-
-Its parser is where the `.`-versus-`::` separation is decided. It parses the trait path, consumes a
-`.`, and reads either a single `UseTypeIdent` or a brace-delimited comma list of them
-(`HasTypes.{A, B as C}`); it then reads an optional `in Context` suffix, parsing `Context` as a
-`PathWithTypeArgs`, with no suffix defaulting the context to `Self`. The `.`, not `::`, is what
-separates the trait from the associated type, so a trait that is itself a path keeps its `::` inside
-`trait_path` while the `.` unambiguously marks where the associated type begins; the `in` keyword,
-reserved in Rust, marks the context clause just as cleanly since it can never appear inside a type
-or path:
-
-```rust
-// #[use_type(foo::bar::HasScalarType.Scalar in Context)]
-//            └────trait_path────┘ └assoc┘    └─ctx─┘
-```
-
-`UseTypeAttribute` also carries `replace_ident`, the per-spec lookup the substitution visitor
-calls: given an identifier, it returns the replacement path segment, the imported type's own name
-with an open import's own arguments, if the identifier matches one of the spec's `alias_ident()`s,
-and **stamps the user's original span onto the replacement**. Preserving the span is what makes the
-caret on a [mistyped imported type](../../../errors/lowering/unresolved-imported-type.md) point at
-the identifier the user wrote rather than at the whole macro block.
-
-Its third pair of methods, `groundable_types` and `groundable_types_mut`, names the spec's own type
-positions that *grounding* resolves: the `context_type`, the type arguments of the `trait_path`, and
-each open import's own type arguments. Each ends up inside an emitted
-`<Context as Trait<Args…>>::Assoc<Own…>` path or an open import's alias, so an alias left bare in
-one resolves to nothing, which is why the set is one notion rather than two. Naming it on the
-spec keeps the three things that walk it in agreement: the grounding pass that rewrites those
-positions, the bounds derived from them, and the cycle check that reads dependency edges out of
-them. A lifetime or const argument is skipped, since neither can name an abstract type.
-
-Its `open_alias_path` gives the path of the module's alias an open import pins its type to: the
-trait's path with its last segment replaced by the type's own name, whatever its alias, and for
-arguments the trait path's lifetimes, then the spec's context, then the trait path's type and const
-arguments, then the open name's own, as `ledger::Amount<Self>`, `Tagged<Self, u8, V>` for
-`Tags<u8>.{open Tagged<V>}`, or `Tag<'a, Self, u8, 3>` for `Tags<'a, u8, 3>.{open Tag}`, or in the
-turbofish form `ledger::Amount::<Self>` that expressions and patterns need. The order is the one a
-`#[cgp_module]` alias declares, so a trait argument the import omits is missing from the alias's
-arguments, which the alias's default fills only for a type without type or const parameters of its
-own.
+- **`replace_ident`** gives a replacement the span of the name that the user wrote. The caret of a
+  [misspelled type](../../../errors/lowering/unresolved-imported-type.md) stands on that name
+  because of it, and not on the whole macro.
+- **`groundable_types`** lists the positions of an import that may name another import: the context,
+  the type arguments of the trait, and the type arguments of an open name. The step that resolves
+  them, the bounds, and the check for a cycle all read this one list.
+- **`open_alias_path`** gives the path of the module's alias, with its arguments in the order in
+  which `#[cgp_module]` declares them.
 
 ## `UseTypeAttributes` and the three-step transform
 
-`UseTypeAttributes` holds the `Vec<UseTypeAttribute>` a host collected and owns the transform that
-applies them. It exposes two entry points, `transform_item_trait` for a generated trait and
-`transform_item_impl` for a generated impl, and both run the same three steps, differing only in the
-bounds they add at the end. Each returns early when there are no specs, then calls `resolved_specs`,
-which pairs `forbid_duplicate_aliases` with [`ground_specs`](#ground_specs). A third method,
-`resolved_specs_for`, returns the resolved specs with each `Self` in their groundable positions
-replaced by a given type, so `#[cgp_module]`'s context aliases project the abstract types on their
-own `Context` parameter, as in `<Context as HasCurrencyType>::Currency`.
+`transform_item_trait` and `transform_item_impl` take the same steps for a generated trait and a
+generated impl:
 
-**Step one, resolution.** `ground_specs` rewrites each spec's
-[groundable positions](#usetypeattribute) into fully-qualified form up front, so the later steps
-agree on one grounded context and one grounded trait path. An `in Context` whose `Context` is itself
-imported by another spec, as in `HasTypes.Types, HasScalarType.Scalar in Types`, becomes
-`<Self as HasTypes>::Types`, and a trait argument naming an alias is grounded identically, so
-`HasDbType.Db, HasPoolType<Db>.Pool` projects against `HasPoolType<<Self as HasDbType>::Db>`. A
-position naming a real generic parameter or `Self` matches no alias and is left alone. The resolved
-specs keep their source order, so the supertraits and predicates derived from them read in the order
-the author wrote the imports.
+1. **Resolve.** `forbid_duplicate_aliases` rejects a name that two imports give, and
+   [`ground_specs`](#ground_specs) then qualifies the groundable positions. The first check gives
+   each name one owner, which the second relies on.
+2. **Replace.** One pass of [`SubstituteAbstractTypes`](#substituteabstracttypes) handles all
+   imports. On an impl with an open import, [`OpenModuleTypes`](#openmoduletypes) runs before it.
+3. **Add the bounds.** On a trait, an import from `Self` becomes a supertrait, and one from another
+   context a `where` predicate, without which the signatures would not be well formed. On an impl,
+   `derive_use_type_predicates` gives one predicate for each import, with the pins as bindings. A
+   pin never reaches a trait.
 
-**Step two, substitution.** A single `SubstituteAbstractTypes` traversal, holding *every* grounded
-spec at once, rewrites each bare use of an alias into its fully-qualified associated type:
+**The place of the transform in its host is what lets other attributes name an import.** Implicit
+arguments, `#[uses]`, `#[handle_log]`, and `#[handle_error]` are lowered before it, so the pass
+replaces the names in what they generate. The `#[use_provider]` bounds and the extra predicates of
+`BlanketTraitBuilder` join the impl after it, through `add_late_predicates`, which replaces the
+names in them first. A new attribute that adds a predicate belongs to one of these two groups.
 
-```rust
-// #[use_type(HasErrorType.Error)]  turns a bare `Error` into:
-<Self as HasErrorType>::Error
-```
+`resolved_specs_for` gives the resolved imports with another type in place of `Self`, for the
+aliases of `#[cgp_module]`, which are generic over their own `Context`.
 
-Grounding the contexts up front is what lets one pass suffice: the replacement a spec emits already
-contains no bare alias, so the visitor never revisits its own output, and because aliases are unique
-(guaranteed by `forbid_duplicate_aliases`) the order among specs is irrelevant. The visitor's
-matching rules are covered under [SubstituteAbstractTypes](#substituteabstracttypes) below.
+## The pins
 
-**Step three, adding the bounds.** This is where the two entry points diverge:
+A pin becomes a binding on the trait, and `PathWithTypeArgs::to_bound_tokens` merges it into the
+arguments that the trait's path has already: `HasFooType<u8, Foo = u32>`. A caller that appended the
+bindings itself would write `HasFooType<u8><Foo = u32>`, which fails inside the macro without naming
+a cause. The method puts the bindings after the path's own arguments, as Rust wants them.
 
-- `transform_item_trait` pushes each `Self`-context spec's trait path onto the consumer trait's
-  *supertraits*, so the abstract type is available to every signature. For a foreign `in Context`
-  spec it instead adds a plain `Context: Trait` predicate to the trait's `where` clause, so the
-  substituted `<Context as Trait>::Assoc` signatures are well-formed without the author declaring
-  the bound. The type-equality (`= T`) form is an impl-side pin and is deliberately *not* added to a
-  trait here.
-- `transform_item_impl` first runs [`OpenModuleTypes`](#openmoduletypes) when the specs hold an
-  open import, then the substitution, and derives the impl-side `where` predicates through
-  `derive_use_type_predicates` and extends the impl's `where` clause with them. These carry the
-  `= T` equality pins and the open pins as associated-type bindings; the pins are impl-side only and
-  never reach the trait.
+The right side of a pin goes through the same replacement as the rest of the item, against the
+resolved imports. So `{Transaction = Tx<Db>}` needs no rule beside `{HashedPassword = Password}`.
+`specs_excluding_alias` leaves the pinned name out. Otherwise `{Foo = Foo}` would become a bound
+that says nothing, `Foo = <Self as HasFooType>::Foo`, in place of a pin to the user's own `Foo`.
 
-`add_late_predicates` appends the predicates that a host adds after `transform_item_impl` has run,
-and substitutes the imports in them first. The transform rewrites only the predicates that the impl
-already has. In a late predicate, the `Message` of `Inner: Encoder<Self, Message>` becomes
-`<Self as HasMessageType>::Message`, and an open import becomes its projection in the same way.
-`#[cgp_impl]` passes the method its `#[use_provider]` bounds. `BlanketTraitBuilder` passes it those
-and its extra predicates.
-
-## `derive_use_type_predicates` and the equality pins
-
-`derive_use_type_predicates` (in `type_predicates.rs`) turns a set of grounded specs into the
-impl-side `where` predicates they contribute: one `context_type: trait_path` bound per spec,
-carrying any `= T` pins as associated-type bindings inside the trait path
-(`Context: Trait<Assoc = T>`). It reads each spec's already-grounded positions directly rather than
-re-resolving aliases, which is why grounding must run first.
-
-The pins become associated-type bindings on the trait, and merging them into the trait path is
-`PathWithTypeArgs::to_bound_tokens`'s job rather than this function's. That matters as soon as the
-imported trait is generic: a pin on `HasFooType<u8>` has to render as `HasFooType<u8, Foo = u32>`,
-because the path's arguments followed by a *second* group, `HasFooType<u8><Foo = u32>`, is not a
-trait bound in any position. Since `PathWithTypeArgs` renders its own arguments as a trailing group,
-a caller that appends bindings after the whole path produces exactly that invalid form, which would
-fail inside the macro with a bare
-``failed to parse internal tokens to type `syn::generics::WherePredicate` `` naming no cause.
-Keeping the merge with the type that owns the rendering is what stops a caller from producing it,
-and it also collapses the pinned and unpinned cases into one path here, since an empty binding list
-renders the path unchanged.
-
-The pins can also **unify two imported abstract types**, and they do it by the same substitution the
-rest of the attribute uses rather than by a special case. `find_type_equality` runs
-`SubstituteAbstractTypes` over the pin's right-hand side, so an imported alias is grounded *wherever
-it occurs inside it*: `HasHashedPasswordType.{HashedPassword = Password}` grounds a right-hand side
-that *is* an alias into `<Self as HasPasswordType>::Password`, and
-`HasTransactionType.{Transaction = Tx<Db>}` grounds one *nested in a generic argument* into
-`Tx<<Self as HasDbType>::Db>`, as does an alias inside a qualified path
-(`<Db as Database>::Transaction`). A right-hand side naming no alias is used as written. Treating
-the target as an ordinary type is what makes the two shapes one rule. Comparing the whole right-hand
-side against each alias instead would ground only the first shape, passing a nested alias through as
-a bare identifier that resolves to nothing.
-
-The one exclusion is the pinned alias itself: `specs_excluding_alias` drops it from the substitution
-set for its own pin, so a degenerate self-pin (`{Foo = Foo}`) stays an unresolved-name error rather
-than silently becoming a vacuous `Self: HasFooType<Foo = <Self as HasFooType>::Foo>` bound.
-
-The module also holds `forbid_duplicate_aliases`, which runs before the resolution and is what lets
-it assume one owning spec per alias. It rejects any two imports that resolve to the same identifier
-or alias: it flattens every `UseTypeIdent` across all specs into one list and compares every pair by
-`alias_ident()`, so the check catches a collision across separate specs *and* within a single braced
-list, uniformly for components, impls, and functions. A shared alias would make the substitution
-silently pick the first match and drop the rest, so it must be an error.
-
-An open import's pin comes from `open_alias_path` rather than from a right-hand side, so
-`find_type_equalities` gives it the binding `Amount = Amount<Self>`, or
-`Tagged<V> = Tagged<Self, u8, V>` with the open name's own arguments on the bound side, beside the
-equality pins, and one spec's open, pinned, and plain imports share one predicate. The spec is
-grounded, so a context or an argument that names another import is already its projection in the
-alias's arguments.
+**Two pins that name each other are emitted, unlike two contexts that do.** Two contexts in a cycle
+have no order in which to resolve them, so the macro has nothing to emit. Two pins have a meaning:
+they say that two types are equal, which a context can satisfy. Only the solver knows that it cannot
+use the two bounds together, so the macro leaves the `E0275` to it.
 
 ## `ground_specs`
 
-`ground_specs` (in `grounding.rs`) is the resolution step: it grounds every spec and rejects an
-import list whose positions resolve through one another in a cycle. The two are one function because
-they are one question. Grounding a spec means resolving the specs it depends on first, so the order
-it needs is a topological order of the dependency graph, and a cycle is exactly the graph having no
-such order. Checking acyclicity separately would traverse the same graph twice and leave the
-grounding relying on a precondition established elsewhere.
+`ground_specs` resolves each import after those that it depends on, and rejects a cycle. Both are
+one walk over one graph, since a cycle is exactly the case without such an order. An edge stands for
+each name in a groundable position that another import gives. `collect_bare_aliases` finds these
+names with the same function that the replacement uses, `bare_alias_ident`, so the graph sees each
+reference that the replacement would rewrite.
 
-The dependency graph is built once. Each spec's groundable positions are walked with
-[`collect_bare_aliases`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/collect_bare_aliases.rs),
-and every collected identifier that another spec imports becomes an edge to that spec, labelled with
-the referencing token. Because the collector and the substitution visitor share
-[`bare_alias_ident`](#substituteabstracttypes), a position the substitution would rewrite is always
-a position the graph can see, so the two cannot disagree about what counts as a reference.
+**Do not resolve by repeating the replacement until nothing changes.** On a list without a cycle,
+that gives the right result. On a cycle, each round wraps the names in one more layer, so the check
+"is a bare name left?" finds nothing, and the compiler reports an `E0425` four levels deep in a
+projection. In the order of the dependencies, an import is only ever resolved against finished ones,
+so no replacement can hold a bare name.
 
-A single depth-first walk then does both jobs. A spec is grounded once its dependencies have
-returned, which is post-order and therefore dependency order; an edge into a spec still on the walk
-is a cycle, reported on the token that closes the loop and worded with the aliases along it
-(`` `B` -> `A` -> `B` ``, or `` `A` -> `A` `` for a self-reference). Two properties follow
-structurally rather than from an argument about iteration counts: the walk visits each spec once, so
-it terminates; and **a spec is substituted only against specs that are already fully grounded**, so
-a replacement can never itself carry a bare alias.
-
-That second property is worth dwelling on, because the obvious alternative violates it and fails in
-a way that is hard to see. The natural way to resolve specs that refer to one another is to iterate
-to a fixpoint, substituting each pass against the *previous* pass's results, in which a dependency
-may still be ungrounded. On an acyclic list that converges to the right answer. On a cycle it
-neither converges nor loops forever, and that is the trap: each pass wraps one more layer instead of
-leaving the alias bare, so a two-spec cycle reaches the compiler as
-
-```rust
-pub trait Deep
-where
-    <<<A as HasB>::B as HasA>::A as HasB>::B: HasA,
-    <<<B as HasA>::A as HasB>::B as HasA>::A: HasB,
-{
-    fn deep(&self) -> <<<<A as HasB>::B as HasA>::A as HasB>::B as HasA>::A;
-}
-```
-
-with the bare `A` and `B` surviving only four levels down, where the compiler reports `E0425` on
-them. Two things follow, and they are why the design is what it is. The spiral's depth grows with
-the number of specs, so there is no fixed bound at which to stop iterating; and the natural way to
-detect the problem afterwards, asking whether a context is "still a bare alias", finds nothing,
-because by then it is a deep projection. Resolving in dependency order removes the shape instead of
-guarding against it: there is no previous pass to read a half-resolved spec out of, so the cycle has
-to be reported from the graph, where it is plainly visible.
+The name of the trait itself is not a groundable position. In `HasFooType.Foo, Foo.Bar`, the second
+`Foo` must be a trait, and an import is a type. Left alone, it gives an `E0405` on the word that is
+wrong.
 
 ## `SubstituteAbstractTypes`
 
-`SubstituteAbstractTypes` (in
-[visitors/substitute_abstract_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/substitute_abstract_type.rs))
-is the `VisitMut` that performs the bare-alias rewrite in a single traversal. Holding every spec at
-once, rather than running one visitor per spec, is what lets one pass over the item handle all
-imports regardless of the order they were written. It rewrites a type only when the type is a **bare
-alias reference** whose identifier matches a spec's `alias_ident()`, replacing it with
-`<context_type as trait_path>::replacement_ident`. The visitor holds nothing but the specs and
-reports nothing back: resolving in dependency order means one traversal always finishes the job, so
-there is no "did anything change?" signal for a caller to loop on.
+The visitor holds all resolved imports, so one pass is enough, and the order of the imports does not
+matter. It replaces a name in two kinds of position:
 
-What counts as a bare alias reference is decided by one shared function, `bare_alias_ident`, which
-reports the identifier of an unqualified, single-segment, argument-free type path (`qself: None`, no
-leading colon, one segment, `PathArguments::None`) and `None` for anything else. The strictness is
-deliberate: a path that already carries a qualifier, arguments, or more than one segment is not a
-bare alias and is left untouched, so a genuine `Self::Error` or the head of a generic `Foo<Error>`
-is not disturbed. Factoring the guard out of the visitor rather than inlining it is what lets
-[`ground_specs`](#ground_specs) build its dependency graph from exactly the references the
-substitution would rewrite, through the read-only `CollectBareAliases` counterpart that shares it.
+- **A type** that is the name alone: one segment, without arguments, a qualifier, or a leading `::`.
+- **The first segment of an expression's path with two or more segments.**
+  `Transaction::begin(pool)` becomes `<<Self as HasTransactionType>::Transaction>::begin(pool)`,
+  since `<Self as Trait>::Assoc::method` is not valid syntax. A name alone in an expression is a
+  value, such as a unit struct, and stays.
+
+These positions stay as they are written:
+
+- **The qualifier of a type,** as `Pool::Conn`. The replacement would be
+  `<<Self as HasPoolType>::Pool>::Conn`, which Rust rejects with an `E0223`, and the macro does not
+  know the trait of `Conn`.
+- **The body of a macro call.** `syn` keeps it as tokens. `#[cgp_impl]` does replace `Self` in
+  tokens, but `Self` can only be the type, while an imported name can also be a variant, a field, or
+  a value. A rewrite would need the grammar of each macro, which is past
+  [the limit on checks](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
+  The reference has both cases as limitations.
 
 ## `OpenModuleTypes`
 
-`OpenModuleTypes` (in
-[visitors/open_module_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/open_module_types.rs))
-rewrites a consumer's expressions and patterns for its open imports. It maps each opened alias as
-written to its turbofish path, and replaces the first segment of a struct expression's and a struct
-pattern's path, and of a path expression's, a tuple-struct pattern's, and a path pattern's of two or
-more segments, when that segment is an opened alias written bare: `Amount { .. }` becomes
-`Amount::<Self> { .. }`, and `Outcome::Held { .. }` becomes `Outcome::<Self>::Held { .. }`. A call
-or a tuple pattern of a single-segment opened name becomes the braces form,
-`Pair::<Self> { 0: a, 1: b }`, since a tuple struct can be neither called nor matched through an
-alias; a trailing `..` stays as the pattern's rest, and a `..` before another element leaves the
-pattern as written.
+The visitor gives the module's alias its arguments in the expressions and patterns of an impl:
+`Amount { .. }` becomes `Amount::<Self> { .. }`. It runs before the replacement, which would turn
+`Outcome::Held { .. }` into a qualified path, and such a path is unstable in a struct expression
+(`E0658`).
 
-The visitor cannot see whether a name is a tuple struct or an enum, since the module is another
-item, so it reads a single-segment call or tuple pattern as a tuple struct and a longer path as a
-variant. It runs before `SubstituteAbstractTypes`, whose qualified-type rewrite of a multi-segment
-expression path would name a variant through a qualified path, unstable in a struct expression
-(`E0658`). It runs on impls alone: no trait that `#[use_type]` transforms holds both an open import
-and a body, since the trait hosts that allow default methods reject the import.
+The module is another item, so the visitor cannot look up what a name is. It takes a call or a tuple
+pattern of one segment for a tuple struct, and a longer path for a variant. For the same reason, it
+leaves a pattern with a `..` before another element, `Pair(.., b)`, as it is.
 
-## Behavior and corner cases
+It runs on impls alone. The trait hosts that can have a default body reject an open import.
 
-**An open import is rejected on `#[cgp_component]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`.**
-`CgpComponentAttributes::parse`, which all three use, returns "Open imports cannot be used in
-component trait definition" for an imported `UseTypeIdent` with `open`, as it rejects an equality,
-since the trait has no impl to carry the pin.
+## Gaps in the tests
 
-**A `=` equality is rejected outright on `#[cgp_component]`.** `CgpComponentAttributes::parse` scans
-each imported `UseTypeIdent` for an `equals` and returns a spanned "Type equality constraints cannot
-be used in component trait definition" error, because a component *definition* cannot pin an
-abstract type to a concrete one; the pin belongs on an impl. The impl and function collectors accept
-the equality form.
-
-**A foreign `in Context` bound reaches the trait.** On a component or function trait,
-`transform_item_trait` adds the `Context: Trait` predicate to the trait's `where` clause for a
-foreign spec. Without this the constraint would be silently dropped, leaving a signature that only
-compiles when the author happens to supply the bound elsewhere; adding it is what makes the
-substituted `<Context as Trait>::Assoc` paths well-formed by construction.
-
-**The rewrite reaches type positions and expression-path qualifiers.** `SubstituteAbstractTypes`
-implements two visits. `visit_type_mut` rewrites an alias wherever a `syn::Type` occurs (a
-signature, a `where` predicate, a `let` annotation, an implicit-argument annotation, a pin's
-right-hand side), and `visit_expr_path_mut` rewrites an alias that *qualifies* an expression path,
-so `Transaction::begin_from(pool)` becomes
-`<<Self as HasTransactionType>::Transaction>::begin_from(pool)` (a qualified-type path, since
-`<Self as Trait>::Assoc::method` is not valid syntax). Covering both is what makes the alias mean
-one thing throughout the item. An alias that worked in a `let` annotation but not as the qualifier
-of the call on the next line would be an inconsistency, not a boundary: the author claims the name
-by importing it, and `forbid_duplicate_aliases` guarantees nothing else in the import list claims it
-too.
-
-**The boundary that remains is arity.** Only an expression path of *two or more* segments is
-rewritten. A multi-segment `Transaction::foo` can only mean an associated item of the type, while a
-bare single-segment `Transaction` in expression position names a **value** (a unit struct or an enum
-variant), which an abstract type can never be, so it is left alone. That keeps the one genuinely
-ambiguous case out of the rewrite: an alias may share a name with a unit struct the body constructs,
-and the arity test tells the two apart without guessing.
-
-**Nested-import order does not matter, and an arrangement with no order is rejected.** Grounding
-resolves each spec against its dependencies rather than in the order they were written, so a spec's
-`in Context` may name an alias imported by any other spec regardless of where it sits in the list:
-`HasC.C in B, HasB.B in A, HasA.A` grounds exactly like the front-to-back
-`HasA.A, HasB.B in A, HasC.C in B`. A shared context is equally fine:
-`HasA.A, HasB.B in A, HasC.C in A` is a diamond rather than a chain, and both dependents pick up the
-one grounded `A`. The only arrangement with no valid order is a cycle, which
-[`ground_specs`](#ground_specs) rejects with a spanned error.
-
-**Grounding deliberately stops at the trait path's *head*.** It reaches the context and the trait's
-generic arguments, but not the trait name itself, so `#[use_type(HasFooType.Foo, Foo.Bar)]` leaves
-the second spec's `Foo` alone. This is not the missing third case the adjacency test would call for,
-because the head is the one position where an alias can never be meant: it must name a **trait**,
-and an alias names a **type**. Grounding it would turn a plain trait-resolution error on the token
-the user wrote (`E0405` "cannot find trait `Foo`", with the caret on that `Foo`) into the
-unparseable `<Self as <Self as HasFooType>::Foo>::Bar`, making a clear error worse. The check keeps
-the same boundary (the head is not among the spec's [groundable positions](#usetypeattribute)), so a
-trait path that happens to match an alias raises no false cycle either.
-
-**A circular type-equality pin is lowered faithfully, unlike a circular context.** Two pins naming
-each other, `#[use_type(HasFooType.{Foo = Bar}, HasBarType.{Bar = Foo})]`, emit
-`Self: HasFooType<Foo = <Self as HasBarType>::Bar>` alongside
-`Self: HasBarType<Bar = <Self as HasFooType>::Foo>`, and the compiler answers with `E0275` "overflow
-evaluating the requirement". That is deliberately *not* treated as the pin-side analogue of a
-context cycle, because the two differ in kind. A context cycle has no grounding order, so the macro
-cannot produce well-formed output at all; a pair of circular pins grounds in one pass and produces
-output whose meaning is perfectly well defined: it asserts that two abstract types are equal, which
-some context may well satisfy. What fails is the solver's ability to discharge the assertion, and
-whether a bound is dischargeable is exactly the information a macro cannot obtain at expansion time.
-Rejecting it would refuse a meaningful constraint on the strength of a guess, so the pin is emitted
-and the compiler decides.
-
-## Known issues
-
-**`SubstituteAbstractTypes` does not descend into macro bodies, so an alias inside a type-level
-macro stays bare.** The visitor rewrites every `syn::Type` it reaches, but `syn` keeps a macro
-invocation's body as an opaque `TokenStream`, so in
-
-```rust
-#[cgp_fn]
-#[use_type(HasErrorType.Error)]
-fn fail_in_list(&self) -> Product![Error] { … }
-```
-
-the `Error` inside `Product![…]` is never visited and the expansion fails with `E0425`. The same
-holds for `Sum!`, `Struct!`, and `Enum!`. This fails the adjacency test: the `Self` rewrite of
-`#[cgp_impl]` already reaches into macro bodies, through `replace_self_type`'s `visit_macro_mut`
-token-level pass, so declining here is an inconsistency rather than a boundary. The fix is a
-matching `visit_macro_mut` that rewrites a bare alias token at the token level. It must skip a
-`Struct!` or `Enum!` field name followed by `:`, since a field or variant may share an alias's
-name, and it must leave an identifier that is part of a longer path alone, as the type-level rule
-already does.
+No test has these forms, which all work: a trait's path with a leading `::`, an empty list
+`HasFooType.{}`, and `in Self`. The names that stay as they are in a type's qualifier and in a call
+such as `vec![…]` have no test either, apart from
+[the fixtures on module types](../../../errors/lowering/module-type-parameters.md).

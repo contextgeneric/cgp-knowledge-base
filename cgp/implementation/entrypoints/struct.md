@@ -101,10 +101,3 @@ the type the user wrote. The `Cons` and `Field` wrappers are built with `quote!`
 invocation's span. The expansion is a single type rather than an impl, so the
 [error-span](../README.md#spans) re-spanning that
 item-emitting macros need does not apply.
-
-## Known issues
-
-**An alias imported with `#[use_type]` is not rewritten inside the body.** The substitution visitor
-of [`#[use_type]`](../asts/attributes/use_type.md#known-issues) does not descend into macro tokens,
-so a bare `Error` inside a `Struct!` is left unresolved. The defect belongs to `#[use_type]` and
-affects every type-level macro; it is recorded there.

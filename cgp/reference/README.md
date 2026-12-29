@@ -80,8 +80,10 @@ Each construct stands in one group, with the reason to open its document.
 ### Abstract types
 
 - [`#[cgp_type]`](macros/cgp_type.md): define a type that each context chooses.
-- [`#[use_type]`](attributes/use_type.md): import an abstract type under its bare name, fix it to a
-  concrete type, or open a type of a `#[cgp_module]`.
+- [`#[use_type]`](attributes/use_type.md): import an abstract type under its bare name, or fix it to
+  a concrete type.
+- [Open imports](attributes/use_type_open.md): build and read a type of a `#[cgp_module]` outside
+  it.
 - [`UseType`](providers/use_type.md): wire an abstract type to a concrete one.
 - [`UseDelegatedType`](providers/use_delegated_type.md): look an abstract type up in a table.
 - [`WithProvider`](providers/with_provider.md): let a general type or field provider serve a named

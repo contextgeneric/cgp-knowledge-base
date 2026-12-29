@@ -71,9 +71,3 @@ declaration. Two entries with the same tag would make every per-variant lookup a
 positional field carries its bare type, several carry an `Index`-keyed product, and named fields
 carry a `Symbol!`-keyed product. The equivalences this produces, such as `V { a: u32 }` being
 `V(Struct! { a: u32 })`, are what lets cargo-cgp print a variant list in its shortest spelling.
-
-## Known issues
-
-**An alias imported with `#[use_type]` is not rewritten inside the body**, for the reason recorded
-in [`Struct!`](struct.md#known-issues) and under
-[`#[use_type]`](../asts/attributes/use_type.md#known-issues).

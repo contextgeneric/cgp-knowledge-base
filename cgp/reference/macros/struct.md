@@ -186,10 +186,10 @@ These corner cases follow from the encoding or from how other tools see the expa
   where every field name is a nested `Symbol<N, Chars<…>>` chain, so a shape nested inside another
   type in a signature can exceed the lint's threshold. A type alias for the shape, or
   `#[allow(clippy::type_complexity)]`, silences it.
-- **`#[use_type]` does not rewrite an alias inside the body.** In an item that imports `Error`
-  with `#[use_type(HasErrorType.Error)]`, a bare `Error` written inside `Struct! { … }` is left
-  bare and fails with `E0425`. Write the qualified `<Self as HasErrorType>::Error` there. The
-  [`#[use_type]` Known issues](../attributes/use_type.md#known-issues) describe the defect.
+- **`#[use_type]` does not rewrite an alias inside the body.** In an item that imports `Error` with
+  `#[use_type(HasErrorType.Error)]`, a bare `Error` written inside `Struct! { … }` is left bare and
+  fails with `E0425`. Write the qualified `<Self as HasErrorType>::Error` there. The [known
+  limitations of `#[use_type]`](../attributes/use_type.md#known-limitations) give the reason.
 
 ## Source
 

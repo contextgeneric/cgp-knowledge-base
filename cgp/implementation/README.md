@@ -106,7 +106,7 @@ Handlers and other extra macros:
 One document per evaluation stack, grouped by the macro that owns it:
 
 - [cgp_component](asts/cgp_component.md), [cgp_impl](asts/cgp_impl.md),
-  [cgp_provider](asts/cgp_provider.md), [cgp_type](asts/cgp_type.md), [cgp_fn](asts/cgp_fn.md),
+  [cgp_provider](asts/cgp_provider.md), [cgp_fn](asts/cgp_fn.md),
   [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
   [blanket_trait](asts/blanket_trait.md).
 - [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md),

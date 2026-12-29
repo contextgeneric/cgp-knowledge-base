@@ -74,7 +74,7 @@ every context whose abstract types let the derive apply.
 
 `#[bounds(...)]` is specific to the types of a [`#[cgp_module]`](../macros/cgp_module.md). A plain
 import with [`#[use_type]`](use_type.md) relies on it, and an
-[open import](use_type.md#open-imports) needs it less, since it sees the struct itself.
+[open import](use_type_open.md) needs it less, since it sees the struct itself.
 
 ## Known issues
 

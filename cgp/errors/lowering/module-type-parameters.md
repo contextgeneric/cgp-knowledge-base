@@ -15,10 +15,10 @@ This class is a *lowering* failure. `#[cgp_module]` emits each capturing module 
 an alias whose parameters the macro chooses: the context, the abstract types the type reaches, and
 every `#[generics]` parameter, lifetimes first, as [Module
 types](../../reference/macros/cgp_module.md#module-types) describes. An [open
-import](../../reference/attributes/use_type.md#open-imports) pins the module's associated type to
-that alias, with arguments it takes from the trait path and the open name. The macro adds no field,
-no bound, and no check that the parameters fit the body, so the compiler checks the generated items
-and reports each mismatch on them. The last three shapes below are mistakes at a place that uses a
+import](../../reference/attributes/use_type_open.md) pins the module's associated type to that
+alias, with arguments it takes from the trait path and the open name. The macro adds no field, no
+bound, and no check that the parameters fit the body, so the compiler checks the generated items and
+reports each mismatch on them. The last three shapes below are mistakes at a place that uses a
 module type, and the compiler reports them there.
 
 **A module parameter the type leaves unused.** In a module with `#[generics]`, every type takes
@@ -163,10 +163,9 @@ or `vec!` keeps its bare name and fails too, although the type is open.
 The macro leaves these to the compiler by design: the user places each unused parameter in a
 `PhantomData` and writes the outlives bound and `where Self: Sized`, and `#[use_type]` cannot see
 the module's items when it pins an open import. Nor does it see which types a body needs open. Each
-is an acceptable failure. The omitted default
-is also one of the open import's
-[known issues](../../reference/attributes/use_type.md#known-issues), which explain the alias's
-missing default.
+is an acceptable failure. The omitted default is also one of the open import's [known
+limitations](../../reference/attributes/use_type_open.md#known-limitations), which explain the
+alias's missing default.
 
 ## The raw diagnostic
 
@@ -284,8 +283,8 @@ Match the type's body, or the import, to the parameters the macro generates:
 - [`#[cgp_module]`](../../reference/macros/cgp_module.md#module-types) and
   [`#[generics(...)]`](../../reference/attributes/generics.md): the parameters each module type
   takes, the `PhantomData` fields, the outlives bound, and `where Self: Sized`.
-- [`#[use_type]`](../../reference/attributes/use_type.md#open-imports): the open import's pin and
-  its arguments, and the limits its known issues list, a macro body among them.
+- [Open imports](../../reference/attributes/use_type_open.md): the pin and its arguments, and the
+  known limitations, a macro body among them.
 - [`cgp_module` implementation document](../../implementation/entrypoints/cgp_module.md#failure-modes):
   the failure modes the macro leaves to the compiler.
 - [Out-of-scope generated name](out-of-scope-generated-name.md#a-cgp_modules-attribute-trait-or-an-open-imports-alias):

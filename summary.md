@@ -144,8 +144,10 @@ it stale.
 - [uses.md](cgp/reference/attributes/uses.md) — import `Self` trait bounds, reading like a `use`
   statement.
 - [use_type.md](cgp/reference/attributes/use_type.md) — import an abstract associated type as a bare
-  alias, including the equality form that pins it to a concrete type and the open import of a
-  `#[cgp_module]` type.
+  alias, including the equality form that pins it to a concrete type, with the positions in which
+  the name is not rewritten.
+- [use_type_open.md](cgp/reference/attributes/use_type_open.md) — the open import of a
+  `#[cgp_module]` type, which lets other code build and read its struct.
 
 #### `cgp/reference/derives/`
 
@@ -580,8 +582,6 @@ it stale.
   evaluating into the shared handler-function IR.
 - [cgp_provider.md](cgp/implementation/asts/cgp_provider.md) — the stack shared by `#[cgp_provider]`
   and `#[cgp_new_provider]`.
-- [cgp_type.md](cgp/implementation/asts/cgp_type.md) — the thin wrapper that adds the abstract-type
-  provider impls.
 - [check_components.md](cgp/implementation/asts/check_components.md) — the check-table stacks behind
   both checking macros.
 - [delegate_component.md](cgp/implementation/asts/delegate_component.md) — the wiring-table AST types

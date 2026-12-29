@@ -196,8 +196,8 @@ Each `pub` module type becomes an associated type of the trait, set on the impl 
   module's functions, and clones the type only through the trait's
   [`#[bounds]`](../attributes/bounds.md) or a bound of its own.
 - **An open import,** `#[use_type(Transfers.{open Amount})]`, pins the type to its alias, so the
-  consumer builds the struct with a literal and reads its fields, as
-  [`#[use_type]`](../attributes/use_type.md#open-imports) describes.
+  consumer builds the struct with a literal and reads its fields, as [open
+  imports](../attributes/use_type_open.md) describes.
 - **A context's field** of a module type is declared through the alias, as
   `pub balance: Amount<App>`. When an abstract type of the module has `Send` as a supertrait of its
   trait, the field needs [another
@@ -207,8 +207,8 @@ A module type with its own type parameters becomes a generic associated type, `t
 which an open import names with its own arguments, as `Tags<u8>.{open Tagged<V>}`, and a consumer
 otherwise names by hand, as `<Self as Tags<u8>>::Tagged<V>`, since a plain import takes only a bare
 name. An open import of a generic module's type takes the trait's arguments, as
-`Tags<u8>.{open Tag}` or `Tags<'a, u8, 3>.{open Tag}`, which
-[`#[use_type]`](../attributes/use_type.md#open-imports) describes.
+`Tags<u8>.{open Tag}` or `Tags<'a, u8, 3>.{open Tag}`, by [the order of the alias's
+arguments](../attributes/use_type_open.md#the-arguments-of-the-alias).
 
 ### Builder steps
 
@@ -438,7 +438,7 @@ constructs:
   and its blanket-trait builder.
 - [`#[use_type]`](../attributes/use_type.md) imports the abstract types the module types hold, and
   imports the module's types into consumers, plain or
-  [open](../attributes/use_type.md#open-imports).
+  [open](../attributes/use_type_open.md).
 - [`#[generics]`](../attributes/generics.md) gives the module's traits parameters, and
   [`#[bounds]`](../attributes/bounds.md) declares what every consumer may use of a module type.
 - [`#[blanket_trait]`](blanket_trait.md) emits the same kind of blanket impl from a trait with
