@@ -432,18 +432,19 @@ where
 impl<Context, Value> FieldsSerializer<Context, Value> for Nil { /* serializer.end() */ }
 ```
 
-Every reflection concept has a precise counterpart here. The recursion over `Cons`/`Nil` is the loop
-over the field list. `Tag::VALUE`, the field name recovered as a compile-time `&'static str` through
-the [`StaticString`](../cgp/reference/traits/static_format.md) trait, is the `field.name` a
-reflection system reads, produced with no runtime metadata. `value.get_field(PhantomData)` is the
-by-name field access, resolved statically through [`HasField`](../cgp/reference/traits/has_field.md)
-rather than by a runtime lookup or a `@field` builtin. And `Context: CanSerializeValue<FieldValue>`
-is the *recursive* step: serializing each field's value by dispatching on the field's *type*, which
-routes back through the context's own serialization wiring. The deserialization dual,
+Every reflection concept has a precise counterpart here. The recursion over `Cons`/`Nil` is the
+loop over the field list. `Tag::VALUE`, the field name recovered as a compile-time `&'static str`
+through the [`StaticString`](../cgp/reference/macros/symbol.md#the-text-of-a-name) trait, is the
+`field.name` a reflection system reads, produced with no runtime metadata.
+`value.get_field(PhantomData)` is the by-name field access, resolved statically through
+[`HasField`](../cgp/reference/traits/has_field.md) rather than by a runtime lookup or a `@field`
+builtin. And `Context: CanSerializeValue<FieldValue>` is the *recursive* step: serializing each
+field's value by dispatching on the field's *type*, which routes back through the context's own
+serialization wiring. The deserialization dual,
 [`DeserializeRecordFields`](https://github.com/contextgeneric/cgp-serde/blob/main/crates/cgp-serde/src/providers/record.rs),
-is even more visibly reflective. It reads a field name as a runtime `String` from the input map and
-compares it against each field's compile-time `Tag::VALUE`, routing the value into a `SetOptional`
-builder: reflection reading names in both directions.
+is even more visibly reflective. It reads a field name as a runtime `String` from the input map
+and compares it against each field's compile-time `Tag::VALUE`, routing the value into a
+`SetOptional` builder: reflection reading names in both directions.
 
 ### `cgp-serde` versus facet versus the reflection MVP
 

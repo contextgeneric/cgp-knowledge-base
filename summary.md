@@ -97,7 +97,8 @@ it stale.
   body of a struct declaration, named or tuple.
 - [sum.md](cgp/reference/macros/sum.md) — the type-level choice `Sum!`, with `Either`
   and `Void`.
-- [symbol.md](cgp/reference/macros/symbol.md) — the type-level string used as a field-name tag.
+- [symbol.md](cgp/reference/macros/symbol.md) — the type-level string that names a
+  field: `Symbol!`, `Chars`, and its text through `StaticString`, `StaticFormat`, and `Display`.
 
 #### `cgp/reference/attributes/`
 
@@ -263,12 +264,9 @@ it stale.
   optional and defaulted fields.
 - [map_fields.md](cgp/reference/traits/map_fields.md) — the type-level operation `MapFields`, which
   rewrites every entry of a list.
-- [static_format.md](cgp/reference/traits/static_format.md) — recovering type-level strings at run time, and joining type-level paths
-  back into runtime data.
 
 #### `cgp/reference/types/`
 
-- [chars.md](cgp/reference/types/chars.md) — the type-level character list behind `Symbol`.
 - [field.md](cgp/reference/types/field.md) — a value paired with its type-level name tag.
 - [formatted_arguments.md](cgp/reference/types/formatted_arguments.md) — the formatted error message
   `FormattedArguments`.
@@ -279,7 +277,8 @@ it stale.
 - [log_levels.md](cgp/reference/types/log_levels.md) — the log level types `LevelTrace` to
   `LevelError`, and `AnyLogLevel` for a level chosen at runtime.
 - [mref.md](cgp/reference/types/mref.md) — an owned-or-borrowed getter value.
-- [path_cons.md](cgp/reference/types/path_cons.md) — the type-level path list behind `Path!`.
+- [path_cons.md](cgp/reference/types/path_cons.md) — the type-level path list behind
+  `Path!`, and `ConcatPath`, which joins two paths.
 
 ### `cgp/concepts/`
 

@@ -9,8 +9,8 @@ through different CGP traits.
 Both rest on CGP's [extensible records](../../../cgp/concepts/extensible-records.md). A struct's
 field list comes from [`HasFields`](../../../cgp/reference/traits/has_fields.md), and each field's
 name is a type-level string that the providers turn into a `&'static str` through
-[`StaticString`](../../../cgp/reference/traits/static_format.md). The derives each direction needs
-are:
+[`StaticString`](../../../cgp/reference/macros/symbol.md#the-text-of-a-name). The derives each
+direction needs are:
 
 - **Serializing**: `HasFields` and `HasField`, so the provider can list the fields and read each
   one.

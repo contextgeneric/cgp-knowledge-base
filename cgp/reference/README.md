@@ -222,9 +222,8 @@ Each construct stands in one group, with the reason to open its document.
 
 These appear mostly in expansions and errors, behind the macros that write them:
 
-- [`Symbol!`](macros/symbol.md): a string as a type, such as a field's name.
-- [`Chars`](types/chars.md): the list of characters behind it.
-- [`StaticFormat`](traits/static_format.md): turn such a string back into text, and join two paths.
+- [`Symbol!`](macros/symbol.md): a string as a type, such as a field's name, with `Symbol` and
+  `Chars` behind it, and `StaticString`, `StaticFormat`, and `Display` for its text.
 - [`Index`](types/index.md): a number as a type, such as the position of a tuple field.
 - [`Field`](types/field.md): a value with its name as a type.
 - [`Product!`](macros/product.md): a list of types, with `product!` for its value, and the types

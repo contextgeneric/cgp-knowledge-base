@@ -11,10 +11,11 @@ documented here too.
 Both rest on CGP's [extensible variants](../../../cgp/concepts/extensible-variants.md). An enum's
 variant list comes from [`HasFields`](../../../cgp/reference/traits/has_fields.md), as a sum of
 `Field<Tag, Payload>` entries, and each variant's name is a type-level string the providers turn
-into a `&'static str` through [`StaticString`](../../../cgp/reference/traits/static_format.md). Both
-directions need only `#[derive(HasFields)]`, which emits the `FromFields` and `ToFieldsRef` impls
-the providers call; [`#[derive(CgpVariant)]`](../../../cgp/reference/derives/derive_cgp_variant.md)
-and [`#[derive(CgpData)]`](../../../cgp/reference/derives/derive_cgp_data.md) include it.
+into a `&'static str` through
+[`StaticString`](../../../cgp/reference/macros/symbol.md#the-text-of-a-name). Both directions need
+only `#[derive(HasFields)]`, which emits the `FromFields` and `ToFieldsRef` impls the providers
+call; [`#[derive(CgpVariant)]`](../../../cgp/reference/derives/derive_cgp_variant.md) and
+[`#[derive(CgpData)]`](../../../cgp/reference/derives/derive_cgp_data.md) include it.
 
 **Every variant must hold one unnamed payload or no fields**, the shapes `CgpVariant` accepts. A
 payload is any type the context wires: a record, a scalar, a collection, or another enum. A variant

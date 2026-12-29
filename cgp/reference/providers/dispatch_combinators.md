@@ -141,14 +141,14 @@ pub type MatchWithValueHandlers<Provider = UseContext> =
 They differ by one `HandleFieldValue` wrapper. `MatchWithFieldHandlers` runs
 `ExtractFieldAndHandle<Tag, Provider>` per variant, so `Provider` receives a `Field<Tag, Value>`.
 `MatchWithValueHandlers` runs `ExtractFieldAndHandle<Tag, HandleFieldValue<Provider>>`, so
-`Provider` receives the bare payload. That makes it the form for payload handlers that are ordinary
-computers, such as ones from [`#[cgp_computer]`](../macros/cgp_computer.md). With the default
-`UseContext`, each payload goes back through the context's own `ComputerComponent`, so the context
-wires the payload types beside the enum, as in the `open` example below; a named provider, as in
-`MatchWithValueHandlers<ComputeArea>`, needs no per-type entries. A `MatchWithFieldHandlers`
+`Provider` receives the bare payload. That makes it the form for payload handlers that are
+ordinary computers, such as ones from [`#[cgp_computer]`](../macros/cgp_computer.md). With the
+default `UseContext`, each payload goes back through the context's own `ComputerComponent`, so the
+context wires the payload types beside the enum, as in the `open` example below; a named provider,
+as in `MatchWithValueHandlers<ComputeArea>`, needs no per-type entries. A `MatchWithFieldHandlers`
 provider receives `Field<Tag, Value>` and can read the variant name as `Tag::VALUE` through
-[`StaticString`](../traits/static_format.md), so one generic provider serves every variant of every
-enum.
+[`StaticString`](../macros/symbol.md#the-text-of-a-name), so one generic provider serves every
+variant of every enum.
 
 **The difference decides how variants with no fields are told apart.** Each such variant carries the
 payload `Nil`, so a value matcher hands every one of them the same `Nil`, and one handler for `Nil`

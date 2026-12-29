@@ -66,7 +66,7 @@ field access in [`has_field`](has_field.md).
 
 CGP has no operation that appends an entry to a list or joins two lists. Generic code that needs one
 declares a trait of its own with an impl for `Cons` and one for `Nil`, as `MapFields` does.
-[`ConcatPath`](static_format.md) joins type-level paths.
+[`ConcatPath`](../types/path_cons.md#joining-two-paths) joins type-level paths.
 
 ## Examples
 

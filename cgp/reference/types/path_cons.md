@@ -6,8 +6,8 @@
 ## Purpose
 
 A `PathCons` list stands in expansions and in rustc's errors where the source has an `@` path.
-`@app.GreeterComponent` is `PathCons<Symbol<3, Chars<'a', …>>, PathCons<GreeterComponent, Nil>>`. A
-lowercase name is a [`Symbol`](chars.md), and other segments are types, as
+`@app.GreeterComponent` is `PathCons<Symbol<3, Chars<'a', …>>, PathCons<GreeterComponent, Nil>>`.
+A lowercase name is a [`Symbol!`](../macros/symbol.md), and other segments are types, as
 [`Path!`](../macros/path.md) describes. Write a path with that macro, or with `@` in a table, and
 not with `PathCons`.
 
@@ -37,10 +37,33 @@ so does the key of a [`#[default_impl]`](../attributes/default_impl.md). A key t
 such a key is redirected, as in `@cgp.core.error => @app`, the target ends in the same parameter,
 which carries the rest of the path over.
 
-[`ConcatPath`](../traits/static_format.md) joins two paths. The impl of `RedirectLookup` uses it to
-add a component's type parameters to the end of a route.
+**A redirect appends the type parameters of its component.** Take a component `CanShow<A, B>` that
+a table redirects to `@app.shower`. The call for `u8` and `u16` looks up `@app.shower.u8.u16`. The
+parameters stand in the order of the trait, and lifetimes are left out.
+[`RedirectLookup`](../providers/redirect_lookup.md#behavior) has the generated impl.
+
+## Joining two paths
+
+`ConcatPath` puts a second path in the place of the first one's `Nil`. The impls of
+`RedirectLookup` use it to append the parameters:
+
+```rust
+pub trait ConcatPath<Other: ?Sized> {
+    type Output: ?Sized;
+}
+```
+
+You need it only to compute a path in generic code. It comes from `cgp::core::base::traits`:
+
+```rust
+use cgp::core::base::traits::ConcatPath;
+use cgp::prelude::*;
+
+type Joined = <Path!(@a.b) as ConcatPath<Path!(@c.d)>>::Output; // Path!(@a.b.c.d)
+```
 
 ## Examples
+
 
 The entry of a namespace that redirects a component has a route as its value:
 

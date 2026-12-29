@@ -178,8 +178,8 @@ These constructs are the ones `Life` relates to:
   trait or provider declares a lifetime.
 - [`check_components!`](../macros/check_components.md): where a check names `Life` in a
   parameter tuple.
-- [`Index`](index.md) and [`Symbol`](chars.md): the other lifts that make a non-type addressable in
-  trait resolution, a `usize` and a string.
+- [`Index`](index.md) and [`Symbol`](../macros/symbol.md): the other lifts that make a non-type
+  addressable in trait resolution, a `usize` and a string.
 
 ## Source
 

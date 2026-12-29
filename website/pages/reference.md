@@ -81,10 +81,10 @@ the documents that feed several pages, or a page of another name:
 | `traits/cast` | every page of `traits/casting/` |
 | `traits/map_type` | `traits/type-level/`: `map_type`, `map_type_ref`, `transform_map`, `transform_map_fields` |
 | `traits/default_namespace` | every page of `traits/namespace/` |
-| `traits/static_format` | every page of `traits/formatting/` |
+| `types/path_cons` | `types/`: `path_cons`, and `traits/formatting/concat_path` |
 | `macros/product` | `types/`: `cons`, `nil`, and `macros/product` |
 | `macros/sum` | `types/`: `either`, `void`, and `macros/sum` |
-| `types/chars` | `types/chars`, and for `Symbol` the macro's page, `macros/symbol` |
+| `macros/symbol` | `types/`: `chars`, `macros/symbol`, `traits/formatting/static_format`, and `traits/formatting/static_string` |
 | `types/index` | `types/index_type`, since `index.md` is the overview there |
 
 `types/phantom_data` has no document, and is written on the site. The rustdoc links the pages by
