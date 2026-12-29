@@ -24,12 +24,13 @@ level, so a call never names a level type:
 
 A call's fields and message run only when the context's filter for the level answers `true`, so a
 level whose filter is wired to [`IgnoreLog`](../providers/log_providers.md) skips the call's field
-expressions and format arguments. A call in a function with a receiver logs through
+expressions and format arguments. [Removing a level](../components/can_log.md#removing-a-level) says
+what such a call still costs. A call in a function with a receiver logs through
 `CanLogWithContext::log_with_context` on the context, which gives the logger the context and so its
 [common fields](../components/has_common_log_fields.md), and a call without one logs through
-`CanLog::log`. Both pass the same `LogEvent`. A context whose logger implements only `Logger`
-serves the calls with a receiver by wiring
-[`LogWithoutContext`](../providers/log_providers.md), which hands them to its `CanLog`.
+`CanLog::log`. Both pass the same `LogEvent`. A context whose logger implements only `Logger` serves
+the calls with a receiver by wiring [`LogWithoutContext`](../providers/log_providers.md), which
+hands them to its `CanLog`.
 
 ## Syntax
 
@@ -58,7 +59,9 @@ Each part of a call has these rules:
   or `%key` and `?key`, which record the variable named `key`. A `;` ends the fields, and a call
   without fields omits it. A key may be a raw identifier, as `r#type`, which is recorded as `type`.
   Each value is recorded by reference, so a field such as `name = self.name` borrows the context's
-  field rather than moving it.
+  field rather than moving it. A concrete error type has no `LogValue` impl:
+  `e = &e as &(dyn Error + 'static)` records it as [an error with its
+  sources](../traits/log_value.md#recording-an-error), and `%e` its text alone.
 - **Message:** a format string and its arguments, as `format!` takes them, inline captures such as
   `{name}` included.
 
@@ -75,12 +78,12 @@ does, is rejected at compile time. `tracing`, `log`, and `slog` accept such a ca
 both values to the backend. The check covers the call's own fields only. The context's common
 fields come from its wiring, which the macro cannot see.
 
-`#[handle_log]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and on `#[cgp_module]` at the module
-level, where it rewrites every function and joins their bounds on both impls; it takes no arguments,
-and may appear once. On a `#[cgp_impl]` block it applies to every method, with or without a
-receiver. The trait macros, `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]`, and
-`#[cgp_auto_getter]`, reject it with a message on the attribute, since a trait definition lacks a
-body to rewrite.
+`#[handle_log]` is accepted on `#[cgp_fn]` and `#[cgp_impl]`, and on
+[`#[cgp_module]`](../macros/cgp_module.md) at the module level, where it rewrites every function and
+joins their bounds on both impls; it takes no arguments, and may appear once. On a `#[cgp_impl]`
+block it applies to every method, with or without a receiver. The trait macros, `#[cgp_component]`,
+`#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]`, reject it with a message on the attribute,
+since a trait definition lacks a body to rewrite.
 
 A function may carry `#[handle_error]` as well, in either order. The log calls are rewritten first,
 so a magic method inside a field or the message, such as `parsed = input.wrap_error("…")?`, is
@@ -95,8 +98,9 @@ comma-separated expressions, such as `vec![…]`. It does not change these:
 - **Path macros:** a macro named by a path, such as `log::info!`, `tracing::info!`, or
   `crate::log_info!`, is not a magic macro, so the logging libraries' own macros keep their meaning.
 
-The macro rejects a call it cannot rewrite, with a message on the offending token, and reports every
-such call in the function, or in every method of a `#[cgp_impl]` block, at once:
+The macro rejects a call it cannot rewrite, with a message on the offending token. It reports every
+such call in the function, or in every method of a `#[cgp_impl]` block, at once. In a
+`#[cgp_module]`, it reports those of one function at a time:
 
 - a field without `=`, a bare `key` included, a field that repeats an earlier field's key, or a
   field list that is empty before its `;`;
@@ -210,7 +214,7 @@ These parts of the expansion matter to a caller:
   line of the magic macro.
 - **The context:** `Borrow::<Self>::borrow(&self)` borrows the context that `log_with_context`
   receives, for every receiver form that implements `Borrow<Self>`, as in `#[handle_error]`'s
-  messages; Known issues records the receivers that do not.
+  messages. [Known issues](#known-issues) has the receivers that do not.
 - **Missing bounds at a call site:** each bound carries the span of the `!` of the first call that
   needs it, so the compiler's note "unsatisfied trait bound introduced here" points at that call
   when a context lacks the wiring for a level.
@@ -290,53 +294,33 @@ the example builds with `cgp = { version = "0.9", features = ["alloc"] }`.
 `LevelInfo app::server: listening on 8080 port=8080 name=api` to its `log_lines` and never prints
 `summarizing`, because the DEBUG filter answers `false` before the call evaluates its field.
 
-## Related constructs
-
-These constructs are the ones `#[handle_log]` works with:
-
-- [`CanLog`, `CanLogWithContext`, and `CanFilterLog`](../components/can_log.md): the components
-  every magic macro calls.
-- [`LogEvent`, `LogSite`, and `LogFields`](../types/log_event.md): the event a call passes, and the
-  site and fields it carries.
-- [The log levels](../types/log_levels.md): the level types the macros name, and `AnyLogLevel`.
-- [`LogValue`](../traits/log_value.md): the trait a field's value implements, with `LogDisplay` and
-  `LogDebug` for the `%` and `?` forms.
-- [`HasCommonLogFields`](../components/has_common_log_fields.md): the fields a context adds to every
-  call with a receiver.
-- [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
-  `LogWithoutContext`.
-- [`#[handle_error]`](handle_error.md): the attribute whose magic methods this one's macros follow,
-  and which composes with it.
-- [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_impl]`](../macros/cgp_impl.md): the hosts, with
-  [`#[cgp_module]`](../macros/cgp_module.md) at the module level.
-
 ## Known issues
 
-**A field cannot use a context the call has moved.** In a function that takes `self` by value, the
-detail's `Borrow::<Self>::borrow(&self)` runs after the fields, so a field that moves `self`, as
-`code = Into::<Code>::into(self).0` does, fails with ``E0382 borrow of moved value: `self` `` on the
-magic macro's `!`. Compute the value from a reference, or take the receiver by reference.
-
-**A message argument cannot borrow the context mutably.** The message's arguments run inside the
-logger call, after `Borrow::<Self>::borrow(&self)` has borrowed the context, while the fields run
-before it. So in a `&mut self` method, a message argument that needs `&mut self`, as
-`self.advance_id()` does in `log_info!("next {}", self.advance_id())`, fails with
-``E0502 cannot borrow `*self` as mutable because it is also borrowed as immutable``. Pass the value
-as a field, as `log_info!(id = self.advance_id(); "next")` does, or compute it before the call.
-
-**A pinned receiver cannot be borrowed as the context.** `Pin<&mut Self>` does not implement
-`Borrow<Self>`, so a magic macro in a function with a `self: Pin<&mut Self>` receiver fails with
-``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on its `!`.
-
-**A user's `macro_rules! log_info` is not called in a `#[handle_log]` function.** The rewrite treats
-every bare magic macro name in the body as the magic macro, whatever macro is in scope. A nested
-item still calls the user's macro, since the rewrite skips nested items.
+- **Some receivers cannot lend the context.** Severity: low. Confidence: confirmed. A magic macro
+  under `self: Pin<&mut Self>` or `self: &Arc<Self>` fails with `E0277` on its `!`, for the reason
+  that [`#[handle_error]`](handle_error.md#known-issues) gives. Until that is fixed, move the log
+  call into a function with `&self`. The pinned function can call it, since Rust dereferences the
+  receiver there.
 
 ## Known limitations
 
-- **An attribute directly on a magic macro has no effect.** The macro replaces the call by new code
-  and drops the attributes that stood on it, so the first call below logs without the feature. A
-  block keeps its attribute:
+A magic macro shares these limitations with a [magic method](handle_error.md#known-limitations),
+whose document gives the reasons:
+
+- **The message and the target are string literals.** `log_info!(concat!("a", "b"))` is refused, and
+  so is a constant as the target. A `macro_rules!` macro that passes either one on takes it as
+  `$message:tt`, because a `$message:literal` arrives as a group and is refused too.
+- **A magic macro is known by its name alone.** In a `#[handle_log]` function, a bare `log_info!`
+  never calls a `macro_rules!` macro of that name, except in a nested item.
+- **A call that moves the context has none left to pass.** In a function that takes `self` by value,
+  a field that moves `self` fails with ``E0382 borrow of moved value: `self` ``, and a message
+  argument that does fails with `E0505`. Compute the value from a reference.
+- **A message argument cannot borrow the context mutably.** In a `&mut self` function,
+  `log_info!("next {}", self.advance_id())` fails with `E0502`. The fields run before the context is
+  borrowed, so `log_info!(id = self.advance_id(); "next")` works, and so does a `let` before the
+  call.
+- **An attribute directly on a magic macro has no effect.** The first call below logs without the
+  feature, and a block keeps its attribute:
 
   ```rust
   #[cfg(feature = "trace-state")]
@@ -348,35 +332,6 @@ item still calls the user's macro, since the rewrite skips nested items.
   }
   ```
 
-  CGP's macros do not support `#[cfg]`, since a context chooses by its wiring: a level whose filter
-  is wired to [`IgnoreLog`](../providers/log_providers.md) skips its calls at compile time. The
-  bounds of a removed call also stay on the impl, because the macro reads the body before the
-  compiler decides the condition. Support would have to carry the attributes over at every position
-  that Rust allows one in.
-
-## Source
-
-- The visitor that rewrites the magic macros:
-  [crates/macros/cgp-macro-core/src/visitors/handle_log.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/handle_log.rs)
-  (`desugar_log_handlers`).
-- Parsing the attribute and the macros' arguments:
-  [crates/macros/cgp-macro-core/src/types/attributes/handle_log/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/handle_log/).
-- Collecting it on `#[cgp_fn]`:
-  [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- Collecting it on `#[cgp_impl]`:
-  [crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs).
-- Rejecting it on the trait macros:
-  [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- Rewriting the body and injecting the bounds on `#[cgp_fn]`:
-  [crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs)
-  and
-  [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
-- Rewriting the bodies and injecting the bounds on `#[cgp_impl]`:
-  [crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs)
-  (`ItemCgpImpl::lower`).
-- The components and types the expansion names: the `cgp-log` crate,
-  [crates/core/cgp-log/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log/src/),
-  and the `cgp-log-extra` crate,
-  [crates/core/cgp-log-extra/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log-extra/src/).
-- Implementation document (the parser, the visitor, and the spans):
-  [implementation/asts/attributes/handle_log.md](../../implementation/asts/attributes/handle_log.md).
+  The bounds of a removed call stay on the impl, so the context still wires the filter and the
+  logger for its level. To leave out a level, wire its filter to
+  [`IgnoreLog`](../providers/log_providers.md) in place of a `#[cfg]`.

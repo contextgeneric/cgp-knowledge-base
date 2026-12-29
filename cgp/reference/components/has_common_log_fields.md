@@ -34,7 +34,8 @@ The trait splits the keys from the values:
   before any event.
 - **The values come through a continuation.** A slice of references cannot outlive values that a
   provider builds inside the method, such as a formatted ID, so the method passes them to `f` by
-  reference for the call and returns `f`'s result.
+  reference for the call and returns `f`'s result. The values are
+  [`LogValue`](../traits/log_value.md)s, as those of a call's own fields are.
 - **The provider trait is `CommonLogFieldsGetter`**, wired with the key
   `CommonLogFieldsGetterComponent`. Its path in `DefaultNamespace` is `@cgp.core.log.fields`, beside
   the loggers' `@cgp.core.log.logger` and the filter's `@cgp.core.log.filter`, so a context that
@@ -46,8 +47,8 @@ The method's doc comment states the postcondition every implementation keeps:
 and a provider that returns must call it, since it lacks any other value of type `R` to return; it
 can still panic or loop instead.
 
-`HasCommonLogFields` is in the prelude. `CommonLogFieldsGetter` and its key are not, and are
-imported from `cgp::core::log`, which re-exports the `cgp-log-extra` crate.
+`HasCommonLogFields` is in the prelude. `CommonLogFieldsGetter` and its key are imported from
+`cgp::core::log`.
 
 ## Behavior
 
@@ -104,18 +105,3 @@ fn common_fields<Context: HasCommonLogFields>(context: &Context) -> Vec<String> 
 
 `common_fields(&RequestApp { request_id: 7 })` returns `["request_id=7"]`, pairing the constant's
 keys with the values in the way a backend does.
-
-## Related constructs
-
-- [`CanLogWithContext`](can_log.md): the logger that gives a backend the calling context, so the
-  backend can add the context's common fields.
-- [`CanLog` / `CanFilterLog`](can_log.md): the logger for calls without a receiver, which records no
-  common values, and the filter.
-- [`LogValue`](../traits/log_value.md): the trait each common value implements.
-- [Log providers](../providers/log_providers.md): `NoCommonLogFields`, for a context without common
-  fields.
-
-## Source
-
-- `HasCommonLogFields` is defined in
-  [crates/core/cgp-log-extra/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/components.rs).

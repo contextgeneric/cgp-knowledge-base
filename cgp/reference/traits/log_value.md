@@ -9,9 +9,10 @@ through `Display`, through `Debug`, or as optional.
 
 `LogValue` lets a log call carry fields of any type while keeping the common kinds typed. A field's
 value is passed as `&dyn LogValue` in [`LogFields`](../types/log_event.md), because the bound a log
-call writes cannot name the type of an arbitrary field expression. The backend then asks the value
-for its `LogPrimitive` and passes numbers, booleans, strings, and errors to its library typed, as
-`tracing`'s `record_u64` or `log`'s `kv::Value` take them, rather than as text.
+call writes cannot name the type of an arbitrary field expression. A context's [common
+fields](../components/has_common_log_fields.md) are passed in the same way. The backend then asks
+the value for its `LogPrimitive` and passes numbers, booleans, strings, and errors to its library
+typed, as `tracing`'s `record_u64` or `log`'s `kv::Value` take them, rather than as text.
 
 `Display` is `LogValue`'s supertrait, so a backend can record any value as text. A backend in
 another crate needs this in the fallback arm that `#[non_exhaustive]` requires of its `match`, and
@@ -19,8 +20,7 @@ for a value behind `Any` whose type it does not recognise.
 
 ## Definition
 
-`LogValue` has one method, and `LogAny` combines `Any` and `Display`, since a trait object names
-only one trait besides auto traits:
+A type is a log value through one method, and a backend downcasts an unknown type through `LogAny`:
 
 ```rust
 pub trait LogValue: Display {
@@ -30,38 +30,11 @@ pub trait LogValue: Display {
 pub trait LogAny: Any + Display {
     fn as_any(&self) -> &dyn Any;
 }
-
-impl<T: Any + Display> LogAny for T { /* returns self */ }
-
-#[derive(Clone, Copy)]
-#[non_exhaustive]
-pub enum LogPrimitive<'a> {
-    Str(&'a str),
-    I64(i64),
-    U64(u64),
-    I128(i128),
-    U128(u128),
-    F64(f64),
-    Bool(bool),
-    Display(&'a dyn Display),
-    Debug(&'a dyn Debug),
-    Error(&'a (dyn core::error::Error + 'static)),
-    Any(&'a dyn LogAny),
-    Absent,
-}
-
-impl Debug for LogPrimitive<'_> { /* the variant and its value, through `Display` where the value lacks `Debug` */ }
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LogDisplay<T>(pub T);
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LogDebug<T>(pub T);
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LogOption<T>(pub Option<T>);
 ```
 
-The trait, the enum, and the wrappers are imported from `cgp::core::log`, which re-exports the
-`cgp-log-extra` crate that defines them; none is in the prelude.
+Every `Any + Display` type implements `LogAny`, which exists because a trait object names only one
+trait besides auto traits. The wrappers are tuple structs: `LogDisplay(value)`, `LogDebug(value)`,
+and `LogOption(option)`. All of these names are imported from `cgp::core::log`.
 
 ## Behavior
 
@@ -83,6 +56,11 @@ its own variant:
 | `LogDebug<T>` for `T: Debug` | `Debug` |
 | `LogOption<T>` for `T: LogValue` | the value's variant, or `Absent` for `None` |
 | `&T`, `&mut T`, `Wrapping<T>`, and `Box<T>` with the `alloc` feature, for `T: LogValue` | the value's variant |
+
+Other common types have no impl: `char`, `Cow<str>`, `Rc<str>`, `Arc<str>`, and concrete error
+types. Record one through the `%` or `?` form of
+[`#[handle_log]`](../attributes/handle_log.md#syntax), or an error [as an
+error](#recording-an-error).
 
 The variants divide the values by who knows their type:
 
@@ -150,6 +128,23 @@ assert_eq!(describe(&LogOption::<u8>(None)), "absent");
 assert_eq!(describe(&LogOption(Some(4u8))), "u64 4");
 ```
 
+### Recording an error
+
+An error is recorded with its sources when the field holds it as a `dyn Error + 'static`. A concrete
+error type such as `io::Error` has no `LogValue` impl, so the call casts a reference to it:
+
+```rust
+#[cgp_fn]
+#[handle_log]
+pub fn report(&self, error: std::io::Error) {
+    log_warn!(error = &error as &(dyn std::error::Error + 'static); "cannot read the file");
+    log_warn!(%error; "cannot read the file"); // the text alone, without the sources
+}
+```
+
+A `&(dyn Error + 'static)` or a `Box<dyn Error + Send + Sync>` needs no cast, the box with the
+`alloc` feature.
+
 ### Recovering a type
 
 A backend that knows `RequestId` recovers it from the `Any` variant. It matches the `LogPrimitive`
@@ -170,15 +165,3 @@ A match on `p` itself binds `any` as a `&&dyn LogAny`. Where `LogAny` is importe
 `as_any` then takes the inner reference for the value, since a `&'static dyn LogAny` implements
 `LogAny` too. The function above then fails with `E0521`, "borrowed data escapes outside of
 function". With a `&LogPrimitive<'static>`, it compiles, and the downcast gives `None`.
-
-## Related constructs
-
-- [`LogFields`](../types/log_event.md): the keys and the `&dyn LogValue` values of a log call.
-- [`CanLog`](../components/can_log.md): the component whose providers record the values.
-- [`HasCommonLogFields`](../components/has_common_log_fields.md): a context's common fields, also
-  passed as `&dyn LogValue`.
-
-## Source
-
-- `LogValue`, `LogPrimitive`, `LogAny`, and the wrappers are defined in
-  [crates/core/cgp-log-extra/src/value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/value.rs).

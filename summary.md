@@ -129,7 +129,7 @@ it stale.
   `.raise_error()`, `.wrap_error()`, and `.raise_and_wrap_error()`, defining *magic method*.
 - [handle_log.md](cgp/reference/attributes/handle_log.md) — log from a `#[cgp_fn]` function or a
   `#[cgp_impl]` provider through the magic macros `log_trace!` to `log_error!` and `log_any_level!`,
-  each a `CanFilterLog` check and a `CanLog` call.
+  each a filter check and a logger call.
 - [impl_generics.md](cgp/reference/attributes/impl_generics.md) — declare a generic parameter on a
   `#[cgp_fn]` impl alone, inferred from the field an implicit argument reads.
 - [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a field of
@@ -1456,8 +1456,8 @@ it stale.
   each library's handle is reached, how each value kind is recorded, and the features.
 - [projects/log/guides/README.md](projects/log/guides/README.md) — the guide catalog.
 - [projects/log/guides/choosing-a-backend.md](projects/log/guides/choosing-a-backend.md) — which
-  backend, the wiring forms, removing a level at compile time, when `RECHECK` is needed, and building
-  against a local `cgp`.
+  backend, the wiring forms, removing a level, when `RECHECK` is needed, and building against a
+  local `cgp`.
 - [projects/log/cgp-log-tracing/README.md](projects/log/cgp-log-tracing/README.md) — `tracing` with a
   registered callsite per log site: what the crate provides and its wiring.
 - [projects/log/cgp-log-tracing/reference.md](projects/log/cgp-log-tracing/reference.md) —

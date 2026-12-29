@@ -4,8 +4,8 @@
 level, the first for a call without a receiver and the second for a call with one, and their
 companion `CanFilterLog<Level>` answers whether a call at that level is wanted before the call
 builds its detail. A context wires them per level, so generic code logs without naming a logging
-library, and wiring a level's filter to [`IgnoreLog`](../providers/log_providers.md) removes that
-level's calls at compile time.
+library. A context leaves out a level by wiring its filter to
+[`IgnoreLog`](../providers/log_providers.md), as [Removing a level](#removing-a-level) describes.
 
 ## Purpose
 
@@ -77,10 +77,8 @@ The traits share these conventions:
   [`LogEvent`](../types/log_event.md), to `CanLogWithContext` from a function with a receiver and to
   `CanLog` from one without.
 
-`CanLog`, `CanLogWithContext`, and `CanFilterLog` are in the prelude, while their provider traits
-and component keys are not. They come from `cgp::core::log`, as do the level types other than
-`AnyLogLevel`: the loggers' provider traits and keys from the `cgp-log` crate it re-exports, and
-`LogFilter` and its key from the `cgp-log-extra` crate.
+`CanLog`, `CanLogWithContext`, and `CanFilterLog` are in the prelude. Their provider traits and
+component keys come from `cgp::core::log`, as do the level types other than `AnyLogLevel`.
 
 ## Behavior
 
@@ -107,8 +105,9 @@ nothing through either logger, and `EnableLog` answers `true` for a logger that 
 `LogWithoutContext` records only through the context's `CanLog`, so it keeps the law whenever that
 logger does.
 
-A context outside the namespace wires the components by their keys, per level with `open`, or all at
-once with an array key when one provider serves every level, as
+A context outside the namespace wires the components by their keys, per level with
+[`open`](../macros/delegate_components.md), or all at once with an array key when one provider
+serves every level, as
 `[LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: SomeBackend`. A context that
 joins `DefaultNamespace` wires them by their paths instead, as
 `@cgp.core.log.[logger, filter]: SomeBackend`, since a bare key there conflicts with the namespace's
@@ -135,9 +134,8 @@ A context that joins `DefaultNamespace` wires the paths in one of three forms:
 @cgp.core.log: RecordAllLog,
 ```
 
-Only the filter needs entries per level to remove one: a filter wired to `IgnoreLog` keeps every
-call at its level from reaching a logger, so the loggers serve every level from one entry. Two
-wirings fail with ``error[E0119]: conflicting implementations of trait `DelegateComponent<…>` ``:
+Two wirings fail with
+``error[E0119]: conflicting implementations of trait `DelegateComponent<…>` ``:
 
 - **A path beside a longer one beneath it:** `@cgp.core.log: X` or `@cgp.core.log.filter: X` with an
   entry under it, such as `@cgp.core.log.filter.LogFilterComponent.LevelTrace: IgnoreLog`, so a
@@ -145,13 +143,30 @@ wirings fail with ``error[E0119]: conflicting implementations of trait `Delegate
 - **A bare key inside the namespace:** `LoggerComponent: X` in a context that joins
   `DefaultNamespace`, which conflicts with the route the namespace gives the key.
 
-Forwarding `@cgp.core.log` straight to a backend fails as well, because the path also holds the
-common fields, which a backend does not provide. The compiler then reports, for a backend
-`SomeBackend`,
+Forwarding `@cgp.core.log` straight to a backend leaves a function that logs through a receiver
+without its trait. The path also holds the common fields, which the backends read for such a call
+and do not provide. A check of `CommonLogFieldsGetterComponent` then fails with
 ``error[E0277]: the trait bound `SomeBackend: DelegateComponent<CommonLogFieldsGetterComponent>` is not satisfied``.
 An aggregate provider wires the backend and the fields together. Each backend crate exports one,
 such as `cgp-log-tracing`'s `LogToTracingComponents`, which the logging backends'
-[architecture](../../../projects/log/architecture.md#the-aggregate-providers) describes.
+[architecture](../../../projects/log/architecture.md#the-aggregate-providers) describes. A provider
+that reads no common fields, such as `IgnoreLog`, serves the whole path by itself.
+
+### Removing a level
+
+A level whose filter is wired to `IgnoreLog` never runs a call: neither the fields nor the message
+of a magic macro is evaluated. The wiring decides this for one context, while the `max_level_*`
+Cargo features of `log` and `tracing` act on a whole build. Two things stay:
+
+- **The bound on a logger.** A function that logs at the level still requires a logger for it. A
+  context that wires only the filter for DEBUG, with `open` loggers, therefore lacks the trait of
+  that function. Wire one logger for every level, and only the filter per level. With entries per
+  level, wire `IgnoreLog` as the level's logger too.
+- **The code in an unoptimized build.** The filter's constant `false` lets an optimized build leave
+  out the call. A build without optimization can still hold its code, with the text of the message.
+
+`IgnoreLog` as the logger alone does not remove a level: the filter still admits the call, whose
+fields run before the logger discards them.
 
 ## Examples
 
@@ -239,30 +254,3 @@ where
 `log_listening::<App>(8080)` records `LevelInfo app::server: listening port=8080`, and
 `log_detail::<App>` leaves its flag `false`, because the DEBUG filter answers `false` before the
 body runs.
-
-## Related constructs
-
-These constructs are the ones `CanLog`, `CanLogWithContext`, and `CanFilterLog` work with:
-
-- [`LogEvent` / `LogSite` / `LogFields`](../types/log_event.md): the event a log call passes, and
-  the site and fields it carries.
-- [The log levels](../types/log_levels.md): the level types the components dispatch on, and
-  `AnyLogLevel`.
-- [`LogValue`](../traits/log_value.md): the trait every field value implements.
-- [`HasCommonLogFields`](has_common_log_fields.md): the fields a context adds to every call made
-  with a receiver.
-- [Log providers](../providers/log_providers.md): `IgnoreLog`, `EnableLog`, `NoCommonLogFields`, and
-  `LogWithoutContext`.
-- [`delegate_components!`](../macros/delegate_components.md): the `open` statement, the array key,
-  and the `@`-paths that wire the components.
-- [`#[handle_log]`](../attributes/handle_log.md): the attribute whose magic macros, such as
-  `log_info!`, write a log call through the filter and a logger.
-
-## Source
-
-- `CanLog` and `CanLogWithContext` are defined in
-  [crates/core/cgp-log/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log/src/components.rs).
-- `CanFilterLog` is defined in
-  [crates/core/cgp-log-extra/src/components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/components.rs).
-- They enter the prelude in
-  [crates/main/cgp-core/src/prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp-core/src/prelude.rs).

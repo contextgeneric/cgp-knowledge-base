@@ -8,10 +8,11 @@ decides to record the event.
 ## Purpose
 
 These types give every log call one detail type that a provider can be written for, whatever fields
-the call has. The values are type-erased as `&dyn LogValue`, so `LogEvent<'a>` stays one type for
-every call, a function's bound names one detail type per level, and each backend compiles once. The
-message stays the `fmt::Arguments` that `format_args!` builds, so a backend formats it only if it
-records the event.
+the call has. The magic macros of [`#[handle_log]`](../attributes/handle_log.md) build one for each
+call. The values are type-erased as [`&dyn LogValue`](../traits/log_value.md), so `LogEvent<'a>`
+stays one type for every call, a function's bound names one detail type per level, and each backend
+compiles once. The message stays the `fmt::Arguments` that `format_args!` builds, so a backend
+formats it only if it records the event.
 
 A call with a receiver and one without pass the same `LogEvent` and differ in the logger they call:
 `CanLogWithContext::log_with_context` receives the context as `&self`, while `CanLog::log` lacks
@@ -65,8 +66,7 @@ pub struct LogEvent<'a> {
 }
 ```
 
-`LogEvent` is in the prelude. `LogSite` and `LogFields` are imported from `cgp::core::log`, which
-re-exports the `cgp-log-extra` crate that defines all three.
+`LogEvent` is in the prelude, and `LogSite` and `LogFields` are imported from `cgp::core::log`.
 
 ## Behavior
 
@@ -126,22 +126,3 @@ where
 
 The [`CanLog` document](../components/can_log.md#examples) wires a context to a provider that
 records this event.
-
-## Related constructs
-
-- [`CanLog` / `CanLogWithContext` / `CanFilterLog`](../components/can_log.md): the components that
-  take the event, the site, and the keys.
-- [`LogValue`](../traits/log_value.md): the trait behind each field value.
-- [`HasCommonLogFields`](../components/has_common_log_fields.md): the fields a backend adds from the
-  context that `log_with_context` receives.
-- [`#[handle_log]`](../attributes/handle_log.md): the attribute whose magic macros build the event
-  and pick the logger by whether the function has a receiver.
-
-## Source
-
-- `LogSite` is defined in
-  [crates/core/cgp-log-extra/src/site.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/site.rs).
-- `LogFields` is defined in
-  [crates/core/cgp-log-extra/src/fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/fields.rs).
-- `LogEvent` is defined in
-  [crates/core/cgp-log-extra/src/event.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-log-extra/src/event.rs).

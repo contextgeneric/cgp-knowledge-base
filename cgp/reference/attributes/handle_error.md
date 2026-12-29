@@ -107,8 +107,9 @@ inside a macro call whose body parses as comma-separated expressions, such as `v
 - **Path calls:** a call through a path, such as `Wrapper::wrap_error(&w, "detail")`, and a
   `raise_error!` named by a path, such as `crate::raise_error!`, are not magic methods.
 
-The macro rejects a magic method it cannot rewrite, with a message on the offending token, and
-reports every such call in the function, or in every method of a `#[cgp_impl]` block, at once:
+The macro rejects a magic method it cannot rewrite, with a message on the offending token. It
+reports every such call in the function, or in every method of a `#[cgp_impl]` block, at once. In a
+`#[cgp_module]`, it reports those of one function at a time:
 
 - a message passed to `.raise_error()`;
 - a turbofish that is empty, holds more than one argument, holds a lifetime, or holds `_`, which
@@ -336,7 +337,8 @@ wires `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` instead, as
 - **A message is a string literal.** `raise_error!(concat!("a", "b"))` is refused, although
   `format!` takes it. The compiler expands a macro in that place before `format!` reads it. A
   procedural macro cannot do so on stable Rust, and would have to pass on a message that it has not
-  seen. Write the text as one literal.
+  seen. Write the text as one literal. A `macro_rules!` macro that passes a message on takes it as
+  `$message:tt`, because a `$message:literal` arrives as a group and is refused too.
 - **A magic method is known by its name alone,** because a macro has no types. A type's own method
   named `wrap_error`, called with method syntax, becomes the error-handling `match`, and fails with
   ``E0308 mismatched types``. Call it through its path, as

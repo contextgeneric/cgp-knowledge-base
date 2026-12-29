@@ -2,8 +2,8 @@
 
 Pick the backend for the logging library the application already uses, and wire its provider as the
 context's log filter and both of its loggers. This guide covers that choice, the wiring forms,
-removing a level at compile time, when a context needs `RECHECK`, and building against a local
-change. The design behind it is in [../architecture.md](../architecture.md).
+removing a level, when a context needs `RECHECK`, and building against a local change. The design
+behind it is in [../architecture.md](../architecture.md).
 
 ## Which backend
 
@@ -19,8 +19,9 @@ The three crates serve the same calls and differ in the library they record to:
   logger, so the filter decides only from `slog`'s compile-time maximum level, and a call that the
   logger's drains drop has already evaluated its fields, as under `slog`'s own macros.
 
-A backend is not needed to drop logging: wiring `IgnoreLog` as the filter and the loggers removes
-every call, and the [log providers](../../../cgp/reference/providers/log_providers.md) describe it.
+A backend is not needed to drop logging: wiring `IgnoreLog` as the filter and the loggers keeps
+every call from running, and the [log providers](../../../cgp/reference/providers/log_providers.md)
+describe it.
 
 ## The wiring forms
 
@@ -56,9 +57,9 @@ delegate_components! {
 }
 ```
 
-A context that wires a level's filter separately forwards only the logger's whole path, as
-[Removing a level at compile time](#removing-a-level-at-compile-time) shows, because a `.filter`
-entry beside its per-level entries fails with `E0119`.
+A context that wires a level's filter separately forwards only the logger's whole path, as [Removing
+a level](#removing-a-level) shows, because a `.filter` entry beside its per-level entries fails with
+`E0119`.
 
 A context outside the namespace wires the bare keys instead, with one array key for the filter and
 both loggers:
@@ -102,7 +103,7 @@ from the module that holds it:
 
 A path entry still names its component's key, so the context imports the key.
 
-## Removing a level at compile time
+## Removing a level
 
 Only the filter decides whether a call reaches the logger, so a context removes a level by wiring that
 level's filter to `IgnoreLog` and keeps one logger entry for every level. In the namespace, the
@@ -144,9 +145,11 @@ delegate_components! {
 ```
 
 A TRACE call in either context skips its body, field expressions included, while the other levels
-reach `tracing`. A context whose functions log at `AnyLogLevel` wires it like any level type, as the
-bracket group does. Wiring cannot remove a call at `AnyLogLevel` per level, since its level is a
-value, so the backend filters it at runtime.
+reach `tracing`. [Removing a level](../../../cgp/reference/components/can_log.md#removing-a-level)
+says what stays: the bound on a logger for the level, and the call's code in an unoptimized build. A
+context whose functions log at `AnyLogLevel` wires it like any level type, as the bracket group
+does. Wiring cannot remove a call at `AnyLogLevel` per level, since its level is a value, so the
+backend filters it at runtime.
 
 ## When a context needs `RECHECK`
 
