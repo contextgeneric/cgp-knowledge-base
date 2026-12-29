@@ -117,9 +117,8 @@ These constructs are the ones `ChainGetters` works with:
 - [`FieldGetter`](../traits/has_field.md): the trait it implements and composes, with `FieldMapper`
   from the same crate.
 - [`UseField`](use_field.md) and [`UseFieldRef`](use_field_ref.md): getters used as steps.
-- [`ValueGetter`](../traits/value_getter.md), [`CopyField`](copy_field.md), and
-  [`CloneField`](clone_field.md): `CopyField` and `CloneField` wrap the chain to read an owned
-  nested value, as in `#[implicit(CloneField<ChainGetters<...>>)] host: String`.
+- [`CopyField` and `CloneField`](../traits/value_getter.md): wrap the chain to read an owned nested
+  value, as in `#[implicit(CloneField<ChainGetters<...>>)] host: String`.
 - [`#[implicit]`](../attributes/implicit.md#chains): names a chain as its getter, starting at the
   context or at another argument, as `#[implicit(HostPath in config)] host: &String`. Implicit
   arguments that read from one another reach the same field, and give each step's type a name.

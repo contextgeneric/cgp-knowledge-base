@@ -9,45 +9,26 @@ constructs.
 
 ## Entry point
 
-The proc-macro shims live in
-[cgp-macro-test-util/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util/src/lib.rs),
-one `#[proc_macro]` per snapshot macro, each forwarding to a same-named function in
-[cgp-macro-test-util-lib](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-test-util-lib/)
-and converting a `syn::Error` into a compile error. The real logic is in `cgp-macro-test-util-lib`,
-split into the per-macro entrypoints under
-[src/entrypoints/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-test-util-lib/src/entrypoints/)
-and the shared snapshot types and helpers. This crate is a peer of `cgp-macro-lib`, not part of
-`cgp-macro-core`; it depends on `cgp-macro-lib` and `cgp-macro-extra-lib` so that a snapshot runs
-the *actual* macro rather than a reimplementation.
+Each `#[proc_macro]` in `cgp-macro-test-util` forwards to a function of its name in
+`cgp-macro-test-util-lib`. That function calls the entry function of the real macro in
+`cgp-macro-lib`, so a snapshot shows what a user gets. `snapshot_cgp_computer!` and
+`snapshot_cgp_producer!` call the one in `cgp-macro-extra-lib`. The
+[README of the crate](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util/README.md)
+lists the members, and shows how to write an invocation.
 
-The family members mirror the CGP macros they pin. The current set is `snapshot_cgp_component!`,
-`snapshot_cgp_impl!`, `snapshot_cgp_provider!`, `snapshot_cgp_new_provider!`, `snapshot_cgp_fn!`,
-`snapshot_cgp_module!`, `snapshot_cgp_builder!`, `snapshot_cgp_getter!`,
-`snapshot_cgp_auto_getter!`, `snapshot_cgp_type!`, `snapshot_cgp_namespace!`,
-`snapshot_blanket_trait!`, `snapshot_delegate_components!`, `snapshot_check_components!`,
-`snapshot_delegate_and_check_components!`, `snapshot_derive_has_field!`,
-`snapshot_derive_has_fields!`, `snapshot_derive_cgp_data!`, `snapshot_derive_build_field!`,
-`snapshot_derive_extract_field!`, `snapshot_derive_from_variant!`, `snapshot_cgp_computer!`,
-`snapshot_cgp_producer!`, and `snapshot_cgp_auto_dispatch!`. `snapshot_cgp_computer!` and
-`snapshot_cgp_producer!` call the extra-feature macros' entry functions in `cgp-macro-extra-lib`,
-which `cgp-macro-test-util-lib` depends on beside `cgp-macro-lib`, and every other member,
-including `snapshot_cgp_auto_dispatch!`, calls its macro's entry function in `cgp-macro-lib`.
-`#[async_trait]` lacks a snapshot macro, since it lives in the self-contained `cgp-async-macro`
-crate. The `async_and_send` target of `cgp-tests` pins it behaviorally instead.
+These macros have no member:
 
-Two derives also have no member, and for a different reason: `#[derive(CgpRecord)]` and
-`#[derive(CgpVariant)]` emit byte-for-byte what `#[derive(CgpData)]` emits on the same shape, so a
-snapshot of either would duplicate an existing one rather than pin anything new. The three
-building-block derives do have members, because a snapshot is the only way to check the claim each
-of their reference documents makes: that the derive emits its own slice and *not* the neighbouring
-ones. `DeriveMacroSnapshot` is parameterized on the item type, so those three narrow it to
-`ItemStruct` or `ItemEnum` rather than `Item`, which makes a mis-shaped input fail at the snapshot
-macro rather than inside the derive.
+- **`#[async_trait]`** lives in `cgp-async-macro`, which depends on neither library. The
+  `async_and_send` target of `cgp-tests` tests its behavior.
+- **`#[derive(CgpRecord)]` and `#[derive(CgpVariant)]`** emit what `#[derive(CgpData)]` emits for
+  the same item, so a snapshot of either would repeat one.
+- **`Symbol!`, `Path!`, `Product!`, `Sum!`, `Struct!`, `Enum!`, and `product!`** emit one type, or
+  one expression, and no items. Tests of their own compare the type. The `shape_macros` target also
+  sends the body of a `Struct!` or an `Enum!` through `#[derive(HasFields)]`.
 
-The type-level macros, `Symbol!`, `Path!`, `Product!`, `Sum!`, `Struct!`, and `Enum!`, have no
-member either, since each emits one type and not items. Tests of their own check the type instead.
-Those of `Struct!` and `Enum!` are in the `shape_macros` target, where one body also goes through
-`#[derive(HasFields)]`.
+The three derives that `CgpData` combines do have members. Only a snapshot shows that each one emits
+its own part and *not* those of the others. Their entry functions take an `ItemStruct` or an
+`ItemEnum` in place of an `Item`, so an input of the wrong kind fails at the snapshot macro.
 
 ## Pipeline
 

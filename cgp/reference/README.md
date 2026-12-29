@@ -62,9 +62,8 @@ Each construct stands in one group, with the reason to open its document.
   read rests on.
 - [`HasField`](traits/has_field.md): the trait behind it, with `HasFieldMut` and the provider-side
   `FieldGetter`.
-- [`ValueGetter`](traits/value_getter.md): the trait of a getter that returns a field by value.
-- [`CopyField`](providers/copy_field.md): copy a field, as a bare owned `#[implicit]` does.
-- [`CloneField`](providers/clone_field.md): clone a field, where an `#[implicit]` names it.
+- [`ValueGetter`, `CopyField`, `CloneField`](traits/value_getter.md): read a field by value, with a
+  copy or a clone.
 - [`OptionAsRef`](traits/option_as_ref.md): borrow the value inside an `Option`, the bound of an
   `Option<&str>` read.
 - [`#[cgp_auto_getter]`](macros/cgp_auto_getter.md): define a getter trait by its method's name, for

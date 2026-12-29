@@ -21,7 +21,7 @@ The trait is small because the value-injection macros stand on it.
 and `#[cgp_auto_getter]`, `#[cgp_getter]` through [`UseField`](../providers/use_field.md), and the
 reference forms of `#[implicit]` arguments desugar into `HasField` bounds and `get_field` calls.
 Bare owned `#[implicit]` arguments read through [`ValueGetter`](value_getter.md) instead, whose
-[`CopyField`](../providers/copy_field.md) default borrows the field through `FieldGetter`.
+`CopyField` default borrows the field through `FieldGetter`.
 
 ## Definition
 
@@ -200,10 +200,9 @@ hand-written; `#[cgp_auto_getter]`, `#[cgp_getter]`, and `#[implicit]` arguments
 [`Symbol!`](../macros/symbol.md) for named fields and [`Index<N>`](../types/index.md) for tuple
 fields. The provider-side [`UseField`](../providers/use_field.md) provider is the wiring-side
 implementation of `FieldGetter` that `#[cgp_getter]` targets, and field access in general is the
-canonical example of [impl-side dependencies](../../concepts/impl-side-dependencies.md). Owned
-reads use [`ValueGetter`](value_getter.md), with [`CopyField`](../providers/copy_field.md) and
-[`CloneField`](../providers/clone_field.md) as its providers. For the whole-struct structural view
-rather than single-field access, see [`HasFields`](has_fields.md).
+canonical example of [impl-side dependencies](../../concepts/impl-side-dependencies.md). Owned reads
+use [`ValueGetter`](value_getter.md), with `CopyField` and `CloneField` as its providers. For the
+whole-struct structural view rather than single-field access, see [`HasFields`](has_fields.md).
 
 ## Known issues
 

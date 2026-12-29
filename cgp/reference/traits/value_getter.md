@@ -1,23 +1,23 @@
-# `ValueGetter`
+# `ValueGetter`, `CopyField`, `CloneField`
 
-`ValueGetter<Context, Tag>` reads a field by value through a getter provider. It is the trait
-behind `CopyField` and `CloneField`, and the bound an owned `#[implicit(GetterType)]` argument
-generates.
+`ValueGetter<Context, Tag>` reads a field by value. An owned
+[`#[implicit]`](../attributes/implicit.md) argument reads its field through it: with the provider
+`CopyField` by default, and with `CloneField` where the argument names it.
 
 ## Purpose
 
-A [`FieldGetter`](has_field.md) borrows a field, which serves `&T` arguments and borrowed getters.
-An owned implicit argument needs a value instead, and a getter that produces that value must say how
-it does so: copying, cloning, or reading a nested field first. `ValueGetter` gives owned getter
-providers one trait to implement, so `#[implicit(GetterType)]` names the provider directly and the
-macro states a bound on the chosen provider.
+A [`FieldGetter`](has_field.md) borrows a field, which serves an argument such as `&T`. An owned
+argument needs a value, and the way it is made should be visible at the argument. A bare
+`#[implicit] width: f64` therefore copies the field, and does not compile for a type that is not
+`Copy`. A clone has to be named, as in `#[implicit(CloneField)] name: String`. Where the body only
+reads the field, a borrow such as `&str` or `&[T]` needs neither.
 
-`ValueGetter` is a plain trait, not a component, as `FieldGetter` is. The argument names its getter
-type itself, so the wiring never looks it up. The trait lives in `cgp::core::field::traits` beside
-`FieldGetter`; its providers `CopyField` and `CloneField` live in `cgp::core::field::impls`, and
-none of them is in `cgp::prelude`.
+`ValueGetter` is a plain trait, and not a component. The argument names its getter itself, so the
+wiring of the context has no part in the choice.
 
 ## Definition
+
+The trait has one method, and each provider implements it on top of an inner `Getter`:
 
 ```rust
 pub trait ValueGetter<Context, Tag> {
@@ -25,95 +25,105 @@ pub trait ValueGetter<Context, Tag> {
 
     fn get_value(context: &Context, _tag: PhantomData<Tag>) -> Self::Value;
 }
+
+pub struct CopyField<Getter = UseContext>(pub PhantomData<Getter>);
+
+impl<Context, Tag, Getter, Value> ValueGetter<Context, Tag> for CopyField<Getter>
+where
+    Getter: FieldGetter<Context, Tag, Value = Value>,
+    Value: Copy,
+{ /* copies the field */ }
+
+pub struct CloneField<Getter = UseContext>(pub PhantomData<Getter>);
+
+impl<Context, Tag, Getter, Value> ValueGetter<Context, Tag> for CloneField<Getter>
+where
+    Getter: FieldGetter<Context, Tag, Value = Value>,
+    Value: Clone,
+{ /* clones the field */ }
 ```
 
-`get_value` takes `&Context` without a lifetime parameter, so a `ValueGetter`'s value cannot borrow
-from the context. It serves owned values, `'static` or not. `Tag` is the argument's field name as a
-[`Symbol!`](../macros/symbol.md); a provider such as [`CopyField`](../providers/copy_field.md) or
-[`CloneField`](../providers/clone_field.md) defaults its inner `FieldGetter` to
-[`UseContext`](../providers/use_context.md), which reads that tag. A provider built on
-[`UseField`](../providers/use_field.md) or [`ChainGetters`](../providers/chain_getters.md) ignores
-the tag and reads its own path.
+None of the three is in the prelude. The trait comes from `cgp::core::field::traits`, and the
+providers from `cgp::core::field::impls`. A bare argument needs no import.
 
 ## Behavior
 
-A bare owned `#[implicit] x: T` argument defaults to [`CopyField`](../providers/copy_field.md), so
-it generates a `CopyField: ValueGetter<Self, Symbol!("x"), Value = T>` predicate. The provider
-requires `T: Copy`. The bound is checked on the context's concrete field type where the function is
-used, so an abstract type declared only `Clone` still works when a context wires it to a `Copy` type.
+The macro removes the argument from the signature, and puts a bound on the getter into the impl:
 
-A named getter replaces the default. `#[implicit(CloneField)] x: T` generates a
-`CloneField: ValueGetter<Self, Symbol!("x"), Value = T>` predicate, and
-`#[implicit(CopyField<ChainGetters<...>>)] x: T` copies a nested field. An owned argument with a
-getter has no conversion applied; the getter returns the argument's declared type.
+| Argument | Bound |
+| --- | --- |
+| `#[implicit] x: T` | `CopyField: ValueGetter<Self, Symbol!("x"), Value = T>` |
+| `#[implicit(CloneField)] x: T` | `CloneField: ValueGetter<Self, Symbol!("x"), Value = T>` |
+| `#[implicit(CloneField in request)] x: T`, after `request: &Request` | `CloneField: ValueGetter<Request, Symbol!("x"), Value = T>` |
 
-An argument that reads from [another argument](../attributes/implicit.md#sources) gives that
-argument's type as the `Context`. `#[implicit(CloneField in request)] x: T` with `request: &Request`
-generates `CloneField: ValueGetter<Request, Symbol!("x"), Value = T>`.
+The getter returns the declared type of the argument, without a conversion. A `&T` argument with a
+getter uses [`FieldGetter`](has_field.md) instead. The reference on `#[implicit]` has
+[every form](../attributes/implicit.md#getters).
 
-A `&T` argument with a getter uses [`FieldGetter`](has_field.md) instead, borrowing the value with
-no conversion. The [`#[implicit]`](../attributes/implicit.md) document gives the full table and the
-forms that cannot name a getter.
+**The inner getter decides which field is read.** The default,
+[`UseContext`](../providers/use_context.md), reads the field with the name of the argument.
+[`UseField`](../providers/use_field.md) reads one of another name, and
+[`ChainGetters`](../providers/chain_getters.md) one inside another field, as the
+[examples](#examples) show.
+
+**`Copy` and `Clone` are checked where the function is used,** on the type that the field has in the
+context. An abstract type that is declared only `Clone` can therefore be copied in a context that
+sets it to `f64`. For a field that is not `Copy`, a call of the function fails with an `E0599` that
+lists the bound on `ValueGetter`, and a check with an `E0277`,
+``the trait bound `String: Copy` is not satisfied``. `cargo cgp check` reports both at the field, as
+``[CGP-E131] the field `name` of `Person` is read by value, and `String` is not `Copy` ``.
+
+A getter of your own implements `ValueGetter`, and can also compute its value. The owned return of a
+[getter trait](../macros/cgp_auto_getter.md) does not use the trait: it copies the field.
 
 ## Examples
 
-A bare owned argument copies its field through `CopyField`:
+The three functions copy a field, clone one, and copy a field inside another:
 
 ```rust
+use cgp::core::field::impls::{ChainGetters, CloneField, CopyField, UseField};
 use cgp::prelude::*;
 
 #[cgp_fn]
 pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
     width * height
 }
-```
-
-An argument that owns a non-`Copy` value names `CloneField`:
-
-```rust
-use cgp::core::field::impls::CloneField;
-use cgp::prelude::*;
 
 #[cgp_fn]
-pub fn greeting(&self, #[implicit(CloneField)] name: String) -> String {
-    format!("Hello, {name}!")
+pub fn title(&self, #[implicit(CloneField<UseField<Symbol!("name")>>)] title: String) -> String {
+    title
+}
+
+type ConfigScale = ChainGetters<Product![
+    UseField<Symbol!("config")>,
+    UseField<Symbol!("scale_factor")>,
+]>;
+
+#[cgp_fn]
+pub fn scale_factor(&self, #[implicit(CopyField<ConfigScale>)] scale_factor: f64) -> f64 {
+    scale_factor
 }
 
 #[derive(HasField)]
-pub struct Person {
-    pub name: String,
+pub struct Config {
+    pub scale_factor: f64,
 }
 
-fn call(person: &Person) {
-    println!("{}", person.greeting());
+#[derive(HasField)]
+pub struct Rectangle {
+    pub name: String,
+    pub width: f64,
+    pub height: f64,
+    pub config: Config,
 }
 ```
 
-`Person` has a `String` field, so `CloneField`'s `ValueGetter` impl applies through its default
-`UseContext` inner getter.
+A `Rectangle` has all three methods, as `rectangle.title()`.
 
-## Related constructs
+## Known limitations
 
-- [`#[implicit]`](../attributes/implicit.md): the attribute whose owned arguments use
-  `ValueGetter`, with the getter table and rejections.
-- [`CopyField`](../providers/copy_field.md): the default getter for bare owned arguments.
-- [`CloneField`](../providers/clone_field.md): the owned getter that clones through an inner
-  `FieldGetter`.
-- [`HasField` and `FieldGetter`](has_field.md): the borrowed field-access traits that owned getters
-  build on.
-- [`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md) and [`#[cgp_getter]`](../macros/cgp_getter.md):
-  getter traits, whose owned returns copy through `copy_value` rather than using `ValueGetter`.
-- [`ChainGetters`](../providers/chain_getters.md) and [`UseField`](../providers/use_field.md): inner
-  getters composed under `CopyField` or `CloneField`.
-
-## Source
-
-- The trait is in
-  [crates/core/cgp-field/src/traits/value_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/value_getter.rs),
-  re-exported through `cgp::core::field::traits` and re-exported for generated code from
-  `cgp::macro_prelude`.
-- The copy helper is in
-  [crates/core/cgp-field/src/functions/copy_value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/functions/copy_value.rs).
-- The implicit-read decision that generates the bounds is in
-  [crates/macros/cgp-macro-core/src/types/implicits/read.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/implicits/read.rs),
-  documented in [implementation/entrypoints/cgp_fn.md](../../implementation/entrypoints/cgp_fn.md).
+- **A value cannot borrow from the context.** A getter cannot return a `Cow<'a, str>` or an
+  `Option<&'a T>` over a field, since `get_value` takes `&Context` without a lifetime that `Value`
+  could name. Take a borrowed argument, as `&str` or `Option<&T>`, which the macro converts itself,
+  or a `&T` through a [`FieldGetter`](has_field.md). A lifetime on the trait would allow such
+  values, and each bound on `ValueGetter` would then have to name it.

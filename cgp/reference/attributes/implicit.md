@@ -18,8 +18,8 @@ parameter.
 An argument `#[implicit] width: f64` reads as "this function needs a `width` of type `f64`", the
 intuition a Rust programmer already has. The macro removes the argument from the signature, adds a
 bound for its value, and binds a local variable at the top of the body. Owned values are copied by
-default through [`CopyField`](../providers/copy_field.md); an argument that needs a clone or a
-different source field names a getter such as [`CloneField`](../providers/clone_field.md) or
+default through [`CopyField`](../traits/value_getter.md); an argument that needs a clone or a
+different source field names a getter such as [`CloneField`](../traits/value_getter.md) or
 [`UseField`](../providers/use_field.md).
 
 A field of another argument is read in the same way, with `in` and the argument's name. A function
@@ -107,10 +107,10 @@ read. The reference forms are shared with [`#[cgp_auto_getter]`](../macros/cgp_a
 | `&[T]` | any type implementing `AsRef<[T]>` | `.as_ref()` |
 | [`MRef<'_, T>`](../types/mref.md) | `T` | wrapped as `MRef::Ref(…)` |
 
-A bare owned argument reads through [`CopyField`](../providers/copy_field.md), whose `ValueGetter`
+A bare owned argument reads through [`CopyField`](../traits/value_getter.md), whose `ValueGetter`
 impl requires the context's concrete field type to be `Copy`. An abstract type declared with only
 `Clone` still works when its context wires a `Copy` type. To read a `Clone`-only field by value,
-name [`CloneField`](../providers/clone_field.md), or take a borrow such as `&str` or `&[T]`. The
+name [`CloneField`](../traits/value_getter.md), or take a borrow such as `&str` or `&[T]`. The
 [v0.9.0 release notes](../../../releases/v0-9-0.md#breaking-changes) list the replacements.
 
 A field may itself hold a borrow. A `&str` argument reads the `&'a str` or `Cow<'a, str>` field of a
@@ -162,7 +162,7 @@ trait the getter implements and whether a conversion applies:
 A named getter applies no conversion: the argument's type is exactly what the getter provides. For
 an owned argument the getter implements [`ValueGetter`](../traits/value_getter.md), and for a `&T`
 argument it implements [`FieldGetter`](../traits/has_field.md). The default inner getter of
-[`CopyField`](../providers/copy_field.md) and [`CloneField`](../providers/clone_field.md) is
+[`CopyField`](../traits/value_getter.md) and [`CloneField`](../traits/value_getter.md) is
 `UseContext`, which reads the field named by `Tag`; `UseField<Tag>` and `ChainGetters` ignore the
 argument's tag and read their own path, as in `CloneField<UseField<Symbol!("first_name")>>`.
 
@@ -587,9 +587,8 @@ These constructs are the ones `#[implicit]` works with:
   context or from a source.
 - [`#[derive(HasField)]`](../derives/derive_has_field.md): supplies the field access the reference
   forms and default inner getters require.
-- [`ValueGetter`](../traits/value_getter.md), [`CopyField`](../providers/copy_field.md), and
-  [`CloneField`](../providers/clone_field.md): the owned-read trait and providers, with `CopyField`
-  the default for bare owned arguments.
+- [`ValueGetter`, `CopyField`, and `CloneField`](../traits/value_getter.md): the owned-read trait
+  and providers, with `CopyField` the default for bare owned arguments.
 - [`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md): shares the access forms, copies owned
   returns through `copy_value`, and is the choice only where an implicit argument cannot reach: a
   field of a value that a call returns or that the body builds, a field that the body writes or

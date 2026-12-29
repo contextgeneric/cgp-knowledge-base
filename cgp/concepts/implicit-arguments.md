@@ -95,7 +95,7 @@ source can have, and how a function returns a borrow of one.
 
 The argument type controls how the field is read, following a small set of rules so that the body
 receives a value of exactly the declared type. An owned argument type, such as `f64`, is read by
-value through [`CopyField`](../reference/providers/copy_field.md), which requires the context's
+value through [`CopyField`](../reference/traits/value_getter.md), which requires the context's
 concrete field type to be `Copy`; the body gets a copy while the context keeps its field. A
 non-`Copy` owned value needs `#[implicit(CloneField)]` to opt into a clone, such as
 `#[implicit(CloneField)] name: String`. A reference argument reads a field that satisfies its bound:

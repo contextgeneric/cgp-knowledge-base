@@ -27,6 +27,9 @@ one against the state the program reaches. The shapes differ in which state is w
 A builder accepts a field only while it is unset, and gives one back only once it is set:
 
 ```rust
+use cgp::core::field::traits::{BuildField, HasBuilder};
+use cgp::prelude::*;
+
 #[derive(CgpData)]
 pub struct Person {
     pub first_name: String,
@@ -102,6 +105,9 @@ target in the source, each with the same payload type. A variant one side lacks,
 payload type differs, has no conversion:
 
 ```rust
+use cgp::core::field::impls::CanUpcast;
+use cgp::prelude::*;
+
 #[derive(CgpData)]
 pub enum Small {
     Foo(u64),
@@ -154,13 +160,16 @@ surfaced class in that the cause is encoded in the output, but it is never state
   `E0271` on the `Value` of `BuildField` instead, which states both types.
 - **`E0277` on a partial type**: a missing field reads
   ``the trait bound `__PartialEmployee<IsPresent, IsNothing>: UpdateField<…>` is not satisfied``,
-  followed by the `UpdateField` impls that exist, one per declared field; an incomplete match reads
+  followed by the `UpdateField` impls that exist, one per declared field; an incomplete match behind
+  a bound, as a provider or `FinalizeExtract::finalize_extract(…)` has it, reads
   ``the trait bound `__PartialShape<IsVoid, IsPresent>: FinalizeExtract` is not satisfied``, with a
   help naming the configuration that does implement it; a cast's missing variant reads
   ``the trait bound `Big: FromVariant<Symbol<3, …>>` is not satisfied``.
-- **`E0599`**: a finalize too early reads "no method named `finalize_build` found", labelled with the
-  partial type, and a missing derive reads "the method `upcast` exists for enum `Small`, but its
-  trait bounds were not satisfied", with a note that `HasFields` must be implemented.
+- **`E0599`**: a finalize too early reads "no method named `finalize_build` found", labelled with
+  the partial type, and an incomplete match that calls the method reads "no method named
+  `finalize_extract` found for enum `__PartialShape<…>`" in the same way. A missing derive reads
+  "the method `upcast` exists for enum `Small`, but its trait bounds were not satisfied", with a
+  note that `HasFields` and `HasExtractor` must be implemented.
 - **`E0599` on a builder step's method call**: a step called before the field it reads reads
   ``the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied``,
   with ``the trait `ConnectDatabase` must be implemented``, which names the source function's trait
