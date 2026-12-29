@@ -318,10 +318,12 @@ block takes no new code.
   blanket trait on its context, through `self`, `Self`, or a clone of the context, without declaring
   it. A function passed on as a value, as in `.map_err(Self::raise_error)`, counts as a call.
 - **Fix:** declare the trait with `#[uses(<Trait>)]`, and with the arguments that the call uses.
-  Without a `help`, the trait has a lifetime or const parameter, or its name is not in scope. Write
-  the argument by hand, as in `#[uses(CanGetPrefix<'a>)]` or `#[uses(TakeArray<3>)]`, or import the
-  trait first. When several traits declare the function and none is in scope, the message names the
-  first of them, so check that it is the one that the body means.
+  Without a `help`, one of three things holds. The trait has a lifetime or const parameter: write
+  the argument by hand, as in `#[uses(CanGetPrefix<'a>)]` or `#[uses(TakeArray<3>)]`. Or its name
+  is not in scope: import the trait first. Or the provider calls its own component: call the method
+  through the provider, as `<RunAll as Runner<Self>>::start(self)`. When several traits declare the
+  function and none is in scope, the message names the first of them, so check that it is the one
+  that the body means.
 - **More:** [undeclared dependency](../cgp/errors/lowering/undeclared-dependency.md), and
   [the undeclared traits](implementation/reshapes/undeclared-traits.md) for how the tool decides.
 

@@ -87,8 +87,17 @@ so it keeps rustc's error
   block around the definition brings the bound's name into scope, as a function does that holds a
   `#[cgp_fn]`. An import under another name does not
   (`tests/ui/lowering/undeclared-dependency/undeclared_trait_imported_inside_function.rs`).
-- **A trailing `[T]: Sized` cascade is left,** for the reason
-  [the `?` stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
+- **The help leaves out what the impl itself provides.** In a provider of `Runner`, `self.start()`
+  asks the context for the component that the provider serves. With `#[uses(CanRun)]`, a context
+  that wires the provider would lead back to it, as a `[CGP-E020]` at its check. The decision
+  compares the trait and the arguments of the impl's header with those that the call fixes, and
+  gives no help when all agree. A call for another type keeps it, since another provider can serve
+  that. So does one that leaves an argument open, though its type can be the header's own
+  (`tests/ui/lowering/undeclared-dependency/undeclared_calls_of_own_trait.rs`). For a context that
+  implements the trait by hand and calls the provider, the help would have been right, and the
+  header still names the trait.
+- **A trailing `[T]: Sized` cascade is left,** for the reason [the `?`
+  stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
 
 **An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
 no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the

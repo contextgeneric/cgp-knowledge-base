@@ -265,7 +265,11 @@ Declare the dependency on the definition that uses it, with the attribute for it
 - **A trait:** add it to `#[uses(…)]`, with the arguments the call uses for a generic trait, as in
   `#[uses(GetName, GetCount)]` or `#[uses(CanRaiseError<String>)]`. For an untyped `.raise_error()`
   in a `#[handle_error]` body, list the source type in the attribute, as in
-  `#[handle_error(ParseIntError)]`, or name it in a turbofish.
+  `#[handle_error(ParseIntError)]`, or name it in a turbofish. Another method of the provider's own
+  component is no dependency. Call it [through the
+  provider](../../reference/macros/cgp_impl.md#syntax), as `<RunAll as Runner<Self>>::start(self)`.
+  A `#[uses(CanRun)]` would ask the context for this provider again, which is a
+  [cycle](../wiring/wiring-cycle.md).
 - **An inner provider:** import it with `#[use_provider(InnerCalculator: AreaCalculator)]`, which
   supplies the context argument the provider trait takes first.
 - **An abstract type:** import it with `#[use_type(HasErrorType.Error)]`, then write it bare

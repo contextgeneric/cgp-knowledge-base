@@ -160,16 +160,17 @@ carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are def
   `` `CanCalculateArea` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `AreaCalculator` ``,
   and
   ``help: change the impl header to target the provider trait: `impl AreaCalculator` (not `impl CanCalculateArea`)``.
-  For a component with parameters, each trait the help names carries the arguments the header wrote,
-  without the context the macro inserts: `impl AreaCalculator<Rectangle>` for
+  For a component with parameters, each trait the help names carries the arguments the header
+  wrote, without the context the macro inserts: `impl AreaCalculator<Rectangle>` for
   `impl CanCalculateArea<Rectangle>`, and `impl Reader<'a, Text>` for `impl<'a> CanRead<'a, Text>`.
-  The sibling `E0425`, `E0186`, and `E0207` and the downstream check report are dropped. So is an
-  `E0308` in the impl that names the generated `__Context__`, while any other `E0308` there stays. A
-  requirement of the impl that fails on its own, such as a field the context lacks, is a second
-  mistake, so it is reported beside the `[CGP-E032]` as the error the program gives once the header
-  is fixed: `[CGP-E001]` for a missing field, `[CGP-E004]` for a field of the wrong type. An
-  impl for `GreetWith<u8>` does not explain the failure of `GreetWith<u16>`, which stays, and a
-  header of `CanShow<u8>` does not explain that of a check for `u16`.
+  The `E0425` on the trait's name, the `E0207` at the attribute, each `E0186`, and the downstream
+  check report are dropped. So is an `E0308` in the impl that names the generated `__Context__`.
+  Every other error in the impl stays, such as one on a misspelled name. A requirement of the impl
+  that fails on its own, such as a field the context lacks, is a second mistake, so it is reported
+  beside the `[CGP-E032]` as the error the program gives once the header is fixed: `[CGP-E001]` for
+  a missing field, `[CGP-E004]` for a field of the wrong type. An impl for `GreetWith<u8>` does not
+  explain the failure of `GreetWith<u16>`, which stays, and a header of `CanShow<u8>` does not
+  explain that of a check for `u16`.
 - **`[CGP-E033]`** for a trait that is not a component:
   `` `#[cgp_impl]` can only implement a CGP component's provider trait, but `Greet` is not a CGP component ``,
   with a `help` to make `Greet` a component, as in `#[cgp_component(GreetProvider)]`, and implement
@@ -244,7 +245,7 @@ These fixtures pin the class, one group per shape:
   the same beside an associated type of another type, on a provider that is required for a context
   over every lifetime.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs):
-  a misspelled name in the impl's body, dropped with the errors the header causes.
+  a misspelled name in the impl's body, which stays beside the `[CGP-E032]`.
 - [`lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs):
   a wrong `.wrap_error()` in the impl's body, whose `E0308` names `__Context__`; it is dropped too,
   and shows as `[CGP-E082]` once the header is fixed.

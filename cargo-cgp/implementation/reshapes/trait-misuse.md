@@ -39,13 +39,24 @@ module does not have keeps the name of its declaration. So does a trait of no co
 declaration is the place to fix.
 
 **Only the `E0107` starts the search,** because its queries would re-enter the diagnostic lock
-during the earlier `E0425`. The siblings are suppressed by their spans against the impl body and the
-macro's call site, and one that arrived first is purged from the buffer. Only a span connects one to
-the mistake, so a typo of the program's own in that body is dropped too. It appears once the header
-is fixed. An `E0308` must also name the generated `__Context__`, so a plain type error in the body
+during the earlier `E0425`. An error that follows from the mistake and arrived first is purged from
+the buffer.
+
+**An error follows from a wrong header only at its own place.** rustc puts the `E0425` on the
+missing `…Component` on the trait's name, the `E0207` on `__Context__` at the attribute, and an
+`E0186` on each method. The name of the trait can stand outside the impl, where a macro of the
+program passes it
+(`tests/ui/lowering/wrong-component-half/consumer_trait_in_headers_of_other_forms.rs`). Any other
+`E0425` or `E0207` in the impl is the program's own and stays, such as one on a misspelled name, a
+bare `Error`, or an unused type parameter. A wrong trait in a bound gives none of the three, since
+the header beside it is right
+(`tests/ui/lowering/wrong-component-half/own_errors_beside_misused_traits.rs`). An `E0308` follows
+from either mistake when it names the generated `__Context__`, so a plain type error in the body
 stays (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_mismatch.rs`).
-The stage comes before [those that would reword an error in that impl](README.md#the-stages), so it
-drops such an error too, as the `E0308` of a wrong `.wrap_error()`
+Nothing tells an `E0308` of the program's own that names `__Context__` from one that follows, so it
+is dropped too. The stage comes before [those that would reword an error in that
+impl](README.md#the-stages), so it drops such an error too, as the `E0308` of a wrong
+`.wrap_error()`
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`). A
 requirement of that impl that fails on its own resolves to its own cause and stays ([the
 walk](../typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait)).
