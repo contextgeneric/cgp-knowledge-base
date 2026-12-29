@@ -132,13 +132,20 @@ The mutability of the read follows the argument's own type, not the receiver. An
 including a `&[T]` slice, reads through `HasField` even on a `&mut self` receiver. This is the one
 rule that differs from a getter trait, which takes its mode from the receiver instead.
 
-`MRef` has no mutable mirror. It borrows the field as a shared value, so it reads through `HasField`
-whatever the receiver. It suits a body that wants a value that may be owned or borrowed, without
-committing the field to either. The form is recognized by shape, not by name resolution: a
-single-segment path named `MRef` with exactly a lifetime and a type argument. A differently shaped
-`MRef`, or one reached through a qualified path, falls through to the owned-and-copied case, which
-expects a field of that very type; with `'_` in it, as `cgp::core::field::types::MRef<'_, String>`,
-the definition fails with ``error[E0637]: `'_` cannot be used here``.
+`MRef` has no mutable mirror. It borrows the field as a shared value, so it reads through
+`HasField` whatever the receiver. It suits a body that wants a value that may be owned or borrowed,
+without committing the field to either.
+
+A form is recognized by its shape, since the macro cannot see what a name stands for:
+
+- **Parentheses and fragments:** `(&str)` and a `$t:ty` fragment of a `macro_rules!` macro read as
+  the type inside, and so does a referent, as in `&$t`.
+- **`Option` and `MRef`:** any path that ends in the name counts, such as
+  `core::option::Option<&str>`. A type of your own called `Option` is therefore taken for the
+  standard one when its argument is a reference.
+- **Aliases:** an alias hides its reference, so an argument of the type `Name`, for
+  `type Name = &'static str;`, is read by value. `Name<'_>`, for `type Name<'a> = &'a str;`, fails
+  with ``E0637: `'_` cannot be used here``.
 
 ### Getters
 

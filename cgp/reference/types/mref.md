@@ -49,12 +49,10 @@ A borrowed `MRef` is therefore read cheaply and promoted to ownership only when 
 whole surface: `MRef` is neither `Clone` nor `Debug`. It is not in the prelude; it is imported from
 `cgp::core::field::types`.
 
-The getter macros and [`#[implicit]`](../attributes/implicit.md) recognize `MRef` by shape, a
-single-segment path named `MRef` with a lifetime and a type argument, and read a field of type `T`
-into `MRef::Ref(…)`. An implicit argument declared that way therefore always lends. A differently
-shaped or qualified `MRef` falls through to the owned form, which expects a field of that very type,
-so `fn greeting(&self) -> cgp::core::field::types::MRef<'_, String>;` under `#[cgp_auto_getter]`
-places `'_` in a `HasField` bound and fails with ``error[E0637]: `'_` cannot be used here``.
+The getter macros and [`#[implicit]`](../attributes/implicit.md) recognize `MRef` by [its
+shape](../attributes/implicit.md#access-forms), any path that ends in `MRef` with a lifetime
+and a type argument, and read a field of type `T` into `MRef::Ref(…)`. An implicit argument
+declared that way therefore always lends.
 
 ### Usage and common mistakes
 

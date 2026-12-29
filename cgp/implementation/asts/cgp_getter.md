@@ -35,6 +35,10 @@ through the shared `parse_field_type`:
 | `&T` | `T` | `Reference` | none |
 | any owned type | the type | `Copy` | `copy_value` |
 
+The parser takes the type and the referent out of parentheses and invisible groups first, with
+`ungrouped`, so every caller sees the forms alone. An `Option` field keeps the path that the author
+wrote, so `core::option::Option<&str>` also works where the bare name is not in scope.
+
 `parse_field_type` also returns an `Option<Mut>` taken from a `&mut` in the type itself (the outer
 reference of `&mut T` or `&mut [T]`, or the inner one of `Option<&mut T>`), which selects the
 `HasFieldMut`/`get_field_mut` read and the mutable conversions (`AsMut::as_mut`, `Option::as_mut`,

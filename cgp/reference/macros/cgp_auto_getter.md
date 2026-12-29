@@ -86,6 +86,10 @@ help that returns a reference. For a type parameter or an abstract type, the hel
 `Copy` bound that the trait lacks. Return `&T` instead when the value is only borrowed. A getter has
 no `CloneField` opt-in.
 
+The forms are recognized by [their shape](../attributes/implicit.md#access-forms), as for an
+`#[implicit]` argument: through parentheses and a `$t:ty` fragment, with `Option` and `MRef` by
+their bare names or a path.
+
 The `String` in the table is the one in scope at the trait, since `cgp` works without `alloc` and
 cannot name it. A `no_std` crate imports it, as `use alloc::string::String;`.
 
