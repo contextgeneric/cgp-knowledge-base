@@ -360,6 +360,15 @@ leaves a field unset and fails to compile at `finalize_build`. When every step i
 bare. The [application builder](../../../examples/application-builder.md) example develops this
 pattern with `BuildAndMergeOutputs` over real subsystems.
 
+## Known issues
+
+- **An enum without variants and a struct without fields are refused.** Severity: low. Confidence:
+  confirmed. A matcher over `enum Never {}` fails with "`Product![]: BindProviders<OrElseMonadic>`
+  is not satisfied", and `BuildWithHandlers<Empty, Product![]>` on `ComposeProviders`.
+  `finalize_extract` and `finalize_build` serve both types by hand. A fix would implement both
+  traits for `Nil`. A matcher then needs a step that fixes its output type, which nothing gives
+  for an empty list.
+
 ## Related constructs
 
 These documents have what the sections above do not link:

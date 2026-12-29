@@ -85,6 +85,14 @@ messages, which may name the private traits `FieldsExtractor` and `FieldsBuilder
 | `downcast_fields` on an enum | `downcast` |
 | `build_from` with a field that the target lacks, or that is set already | rename it, or set the fields one by one |
 
+## Known limitations
+
+- **An `upcast` from an enum with 14 variants or more checks slowly on Rust 1.89 to 1.98.1.** The
+  call takes seconds for 14 variants, and minutes for 18, since the compiler resolves the method
+  slowly. Only the variants of the source count. Rust 1.99 does not have the fault, so CGP does
+  not work around it. Use that release, or name both types, as
+  `<Small as CanUpcast<Wide>>::upcast(value, PhantomData)`, which is fast there too.
+
 ## Examples
 
 The casts between enums go by the names of the variants:
