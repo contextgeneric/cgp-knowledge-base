@@ -1,31 +1,19 @@
 # `FromVariant`
 
-`FromVariant<Tag>` constructs an enum from a single named variant, with the variant chosen by a
-type-level tag rather than by writing the concrete variant constructor.
+`FromVariant<Tag>` builds an enum from the payload of the variant that `Tag` names.
 
 ## Purpose
 
-`FromVariant` builds an enum value in generic code that cannot name the concrete variant
-constructor. Writing `Shape::Circle(circle)` hard-codes both the enum and the variant, so it only
-works where both are known statically. `FromVariant` instead selects the variant with a type-level
-[`Symbol!`](../macros/symbol.md) tag, so a provider parameterized over the tag can construct
-whichever variant it was asked to build, on whatever enum implements the trait for that tag. It is
-the construction counterpart to the extractor's deconstruction: where
-[`ExtractField`](extract_field.md) takes one variant *out* of a value, `FromVariant` puts one
-variant *in*.
+`Shape::Circle(circle)` names the enum and the variant. Code that is generic over either cannot
+write it. With `FromVariant`, the variant is a type parameter, so one function builds whichever
+variant its caller asks for. The trait is the opposite of [`ExtractField`](extract_field.md). It
+is also all that an [upcast](cast.md) needs of its target.
 
-It is the smallest trait of the extensible-variant family: building one variant has no state to
-track, so it has no partial companion type and no presence markers, only a tag-selected constructor.
-The trait is not in the prelude; it is imported from `cgp::core::field::traits`, while the derive of
-the same name is in the prelude. It is implemented for an enum by
-[`#[derive(FromVariant)]`](../derives/derive_from_variant.md), which emits one impl per variant, and
-it is the construction half that the casts and dispatchers reach for after a match has decided which
-variant to build.
+[`#[derive(FromVariant)]`](../derives/derive_from_variant.md) implements it for an enum, and so
+does [`#[derive(CgpData)]`](../derives/derive_cgp_data.md). The derives are in the prelude. The
+trait comes from `cgp::core::field::traits`.
 
 ## Definition
-
-`FromVariant<Tag>` is parameterized by the variant's tag and exposes the variant's payload type as
-an associated `Value`:
 
 ```rust
 pub trait FromVariant<Tag> {
@@ -34,74 +22,20 @@ pub trait FromVariant<Tag> {
 }
 ```
 
-`Tag` is the variant's name as a type-level string `Symbol!`, `Value` is that variant's payload
-type, and `from_variant` wraps a payload into the enum as the chosen variant. The `PhantomData<Tag>`
-argument carries no data; its sole job is to let the caller select which variant to build when
-several `FromVariant` impls, one per variant, are in scope on the same enum. The trait is
-implemented once per variant, each impl fixing its own `Tag` and `Value`, so the choice of impl *is*
-the choice of variant.
+`Tag` is the [`Symbol!`](../macros/symbol.md) of the variant's name, and `Value` its payload. A
+variant without fields has the payload [`Nil`](../types/cons.md).
 
-## Behavior
+## The tag of a call
 
-Each `FromVariant` impl is a thin wrapper that maps a payload to its variant. The derive emits, for
-every variant, an impl keyed by that variant's name symbol with the payload as `Value`, whose
-`from_variant` simply returns `Self::Variant(value)`. A variant with no fields has the payload
-`Nil` and builds itself without it, so `Status::from_variant(PhantomData::<Symbol!("Closed")>, Nil)`
-is `Status::Closed`. There is no intermediate type,
-no `MapType` marker, and no validation beyond the type system's own check that the supplied `value`
-matches the variant's payload type. Because the impls are distinguished only by their `Tag` type
-parameter, resolving a `from_variant` call comes down to which `Symbol!` the caller names in the
-`PhantomData` argument, the compiler picks the matching impl and inlines it to the corresponding
-constructor.
+**Write the tag when the enum has two variants or more.** rustc does not choose the variant by the
+type of the payload, so `Shape::from_variant(PhantomData, circle)` fails with `E0283`, "type
+annotations needed". An enum with one variant needs no tag.
 
-For an enum `Shape { Circle(Circle), Rectangle(Rectangle) }`, the derive produces:
-
-```rust
-impl FromVariant<Symbol!("Circle")> for Shape {
-    type Value = Circle;
-    fn from_variant(_tag: PhantomData<Symbol!("Circle")>, __value__: Circle) -> Self {
-        Self::Circle(__value__)
-    }
-}
-
-impl FromVariant<Symbol!("Rectangle")> for Shape {
-    type Value = Rectangle;
-    fn from_variant(_tag: PhantomData<Symbol!("Rectangle")>, __value__: Rectangle) -> Self {
-        Self::Rectangle(__value__)
-    }
-}
-```
-
-A call to `Shape::from_variant(PhantomData::<Symbol!("Circle")>, circle)` resolves to the first impl
-and is exactly `Shape::Circle(circle)`. The benefit appears only in generic code: a function that is
-itself parameterized over a tag `Tag` with a `C: FromVariant<Tag>` bound can build the variant named
-by `Tag` without ever mentioning a concrete variant.
-
-The tag must be written whenever the enum has two or more variants. A bare `PhantomData`, as
-`Shape::from_variant(PhantomData, circle)`, fails with `error[E0283]: type annotations needed` and
-``note: multiple `impl`s satisfying `Shape: cgp::macro_prelude::FromVariant<_>` found``, since rustc does not
-pick the impl from the payload's type; a one-variant enum has a single impl, so there the tag is
-inferred. A variant name is matched exactly, so `Symbol!("circle")` for a `Circle` variant is an
-unsatisfied `FromVariant<Symbol<6, Chars<'c', …>>>` bound (`E0277`) rather than a type mismatch. Each
-derived impl is spanned at its variant, so a hand-written
-`impl FromVariant<Symbol!("Circle")> for Shape` beside the derive fails with `E0119`, ``conflicting implementations of trait `FromVariant<…>` for type `Shape` ``,
-with the primary label on the `Circle` variant. Every variant needs one unnamed payload or no fields,
-the derive's requirement rather than the trait's; see
-[`#[derive(FromVariant)]`](../derives/derive_from_variant.md).
-
-Bound on `FromVariant` only where a type parameter decides the variant to build: a concrete site
-writes the constructor, which is shorter and generates nothing, and a type that is also taken apart
-derives [`CgpData`](../derives/derive_cgp_data.md) rather than this derive alone. The associated
-`Value` is what makes a generic signature possible, since a function that does not know the variant
-still names the payload type it takes as `<Shape as FromVariant<Tag>>::Value`. The trait is also the
-whole of what an upcast asks of its target: a narrow enum deriving `HasFields` and `ExtractField`
-upcasts into a wide enum that derives only `FromVariant`, which lets a routine build into a small
-local enum and widen the result.
+A tag has to match the variant's name exactly. `Symbol!("circle")` is no variant of `Shape`, and
+gives an unmet bound on `FromVariant`
+([its error class](../../errors/data/extensible-data.md#casts-between-enums-that-do-not-match)).
 
 ## Examples
-
-`FromVariant` lifts a value into an enum by naming the variant with a tag, which a concrete call
-site can do directly and generic code can do over an abstract `Tag`:
 
 ```rust
 use cgp::core::field::traits::FromVariant;
@@ -111,47 +45,24 @@ pub struct Circle {
     pub radius: f64,
 }
 
-pub struct Rectangle {
-    pub width: f64,
-    pub height: f64,
-}
-
 #[derive(FromVariant)]
 pub enum Shape {
     Circle(Circle),
-    Rectangle(Rectangle),
+    Empty,
 }
 
-fn wrap_circle(circle: Circle) -> Shape {
-    Shape::from_variant(PhantomData::<Symbol!("Circle")>, circle)
+fn build<Enum, Tag>(value: Enum::Value) -> Enum
+where
+    Enum: FromVariant<Tag>,
+{
+    Enum::from_variant(PhantomData, value)
+}
+
+fn unit_circle() -> Shape {
+    build::<Shape, Symbol!("Circle")>(Circle { radius: 1.0 })
 }
 ```
 
-The call is equivalent to `Shape::Circle(circle)`, but because the variant is selected by the
-type-level tag, the same construction pattern works inside code that is generic over the tag and the
-enum.
-
-## Related constructs
-
-The derive that generates the per-variant impls is
-[`#[derive(FromVariant)]`](../derives/derive_from_variant.md), whose doc shows the exact expanded
-code; it is also folded into [`#[derive(CgpVariant)]`](../derives/derive_cgp_variant.md) and
-[`#[derive(CgpData)]`](../derives/derive_cgp_data.md). The reverse operation is
-[`ExtractField`](extract_field.md), which deconstructs an enum variant by variant rather than
-constructing one. The variant tag is a [`Symbol!`](../macros/symbol.md) type-level string, the same
-kind of tag that keys the field traits. For structs, the analogous field-setting building block is
-the builder family in [`has_builder`](has_builder.md). The conceptual overview that frames variant
-construction is [extensible variants](../../concepts/extensible-variants.md), worked through in the
-[expression interpreter](../../../examples/expression-interpreter.md) example, where upcasting a
-small local enum relies on `FromVariant` to rebuild each variant into the target.
-
-## Source
-
-- The `FromVariant` trait is defined in
-  [crates/core/cgp-field/src/traits/from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/from_variant.rs).
-- The per-variant impls are generated by `derive_from_variant` in
-  [crates/macros/cgp-macro-lib/src/derive_from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/derive_from_variant.rs),
-  driving `derive_from_variant_from_enum` in
-  [crates/macros/cgp-macro-core/src/types/cgp_data/derive_from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_from_variant.rs).
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).
+`build` knows neither the enum nor the variant. Where both are known, write the constructor. The
+[expression interpreter](../../../examples/expression-interpreter.md) builds a small enum of its
+own and widens it into the target with an upcast.

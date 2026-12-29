@@ -162,20 +162,24 @@ surfaced class in that the cause is encoded in the output, but it is never state
   `Mapper == IsOptional` and on the `Output`.
 - **`E0277` on a partial type**: a missing field reads
   ``the trait bound `__PartialEmployee<IsPresent, IsNothing>: UpdateField<…>` is not satisfied``,
-  followed by the `UpdateField` impls that exist, one per declared field; an incomplete match behind
-  a bound, as a provider or `FinalizeExtract::finalize_extract(…)` has it, reads
-  ``the trait bound `__PartialShape<IsVoid, IsPresent>: FinalizeExtract` is not satisfied``, with a
-  help naming the configuration that does implement it; an upcast into an enum that lacks a variant
-  reads ``the trait bound `Big: FromVariant<Symbol<3, …>>` is not satisfied``, and a downcast to a
-  variant that the source lacks, or that the chain has tried,
+  followed by the `UpdateField` impls that exist, one per declared field; an incomplete match
+  behind a bound, as a provider or `FinalizeExtract::finalize_extract(…)` has it, reads
+  ``the trait bound `__PartialShape<IsVoid, IsPresent>: FinalizeExtract` is not satisfied``, with
+  a help naming the configuration that does implement it; an upcast into an enum that lacks a
+  variant reads ``the trait bound `Big: FromVariant<Symbol<3, …>>` is not satisfied``, and a
+  downcast to a variant that the source lacks, or that the chain has tried, or a variant extracted
+  twice from an enum with three or more,
   ``the trait bound `__PartialFooBar<IsVoid, IsPresent>: ExtractField<Symbol<3, …>>` is not satisfied``.
 - **`E0599`**: a finalize too early reads "no method named `finalize_build` found", labelled with
   the partial type, and an incomplete match that calls the method reads "no method named
   `finalize_extract` found for enum `__PartialShape<…>`" in the same way. A missing derive reads
   "the method `upcast` exists for enum `Small`, but its trait bounds were not satisfied", with a
-  note that `HasFields` and `HasExtractor` must be implemented. `downcast` on a remainder reads the
-  same way, and so do `to_optional` on an optional builder, `finalize_optional` on a strict one, and
-  `finalize_with_default` with a type that has no `Default`, which the message does not name.
+  note that `HasFields` and `HasExtractor` must be implemented. A missing import of
+  `FinalizeExtractResult` reads "no method named `finalize_extract_result` found for enum
+  `Result<T, E>`", with a help that names the trait. `downcast` on a remainder reads as a missing
+  derive does, and so do `to_optional` on an optional builder, `finalize_optional` on a strict
+  one, and `finalize_with_default` with a type that has no `Default`, which the message does not
+  name.
 - **`E0599` on a builder step's method call**: a step called before the field it reads reads
   ``the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied``,
   with ``the trait `ConnectDatabase` must be implemented``, which names the source function's trait
@@ -185,11 +189,18 @@ surfaced class in that the cause is encoded in the output, but it is never state
   step whose component the record does not wire reads, behind a check,
   ``the trait bound `AuditorComponent: cgp::prelude::DefaultNamespace<App>` is not satisfied``, then
   ``required for `App` to implement `IsProviderFor<AuditorComponent, __PartialApp<…>>` ``.
-- **`E0308`**: a variant extracted twice is a mismatched argument type, labelled with the two tags'
-  lengths (``expected `9`, found `6` ``), because the remainder's only applicable `ExtractField` impl
-  is for the other variant. A tag misspelled on the builder of a struct with one field is a mismatch
-  of the same kind, since only one `BuildField` impl applies. For `nmae` in place of `name`, two
-  names of one length, the label compares two characters (``expected `'a'`, found `'m'` ``).
+- **`E0308`**: a variant extracted twice from an enum with two is a mismatched argument type,
+  labelled with the two tags' lengths (``expected `9`, found `6` ``), because the remainder's only
+  applicable `ExtractField` impl is for the other variant. A tag misspelled on the builder of a
+  struct with one field is a mismatch of the same kind, since only one `BuildField` impl applies.
+  For `nmae` in place of `name`, two names of one length, the label compares two characters
+  (``expected `'a'`, found `'m'` ``).
+- **`E0284`**: `update_field` called as a method without its new marker reads "type annotations
+  needed for `((), __PartialPerson<_, IsNothing>)`". rustc cannot find the marker from the value.
+- **`E0369` and `E0277` on a result**: a comparison of the whole result of `extract_field` reads
+  ``binary operation `==` cannot be applied to type `Result<Circle, __PartialShape<…>>` ``, and one
+  with `{:?}` or `unwrap` says that the partial type has no `Debug`. A partial type has [none of the
+  type's derives](../../reference/derives/derive_cgp_data.md#known-issues).
 
 Field and variant names appear as `Symbol<N, Chars<…>>` spines, elided behind a long-type file. Stable
 `rustc` and the nightly `cargo-cgp` pins can report one mistake at different bounds: through a check
@@ -261,13 +272,13 @@ The headline states the cause after the code its anchor gives:
   ([`auto_dispatch_rejected_derives_on_several_enums`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derives_on_several_enums.rs)).
 
 A missing derive gets a `help` naming it, the traits one type lacks merged into one attribute
-(`` add `#[derive(HasFields, ExtractField)]` to `Shape` ``). It has none where no derive can supply
-the trait, as `HasExtractor` for a struct, `HasBuilder` for an enum, or any data trait for a type
-of another crate
+(`` add `#[derive(HasFields, ExtractField)]` to `Shape` ``). It has none where no derive can
+supply the trait, as `HasExtractor` for a struct, `HasBuilder` for an enum, or any data trait for
+a type of another crate
 ([`derive_help_kinds`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/derive_help_kinds.rs)).
 A missing variant gets a near miss when the enum has a similar one. A builder or extractor in the
-wrong place, and a field an optional builder's `set` needs optional, get a `help` naming the method
-to call with the `use` its trait needs, since the data traits are not in the prelude
+wrong place, and a field an optional builder's `set` needs optional, get a `help` naming the
+method to call with the `use` its trait needs, since the data traits are not in the prelude
 (`` call `downcast_fields` in place of `downcast` on an extractor, with `use cgp::core::field::impls::CanDowncastFields;` in scope ``).
 The tree names a builder or an extractor in words, as in
 ``trait impl `BuildField<Symbol!("host")>` for the builder of `Config` with `host` and `port` set``,
@@ -276,12 +287,13 @@ partial value still shows its generated type, and so does an ordinary trait boun
 `` `__PartialApp<IsPresent, IsNothing>: Local<Http>` ``. The defaulted finalize's chain names the
 internal `TransformMapDefault` transform. A matcher's provider method called directly through its
 path takes the provider class, as ``[CGP-E002] variant `Rectangle` of `Shape` is not extracted``.
-The lifetime shape passes through as rustc wrote it. So do the bound of a plain function on a
-variant that the enum lacks
-([`from_variant_bound_missing_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/from_variant_bound_missing_variant.rs))
+The lifetime shape passes through as rustc wrote it. So do an `update_field` without its marker, a
+comparison, a `{:?}`, or an `unwrap` of a whole extraction result, a missing import of
+`FinalizeExtractResult`, the bound of a plain function on a variant that the enum lacks
+([`from_variant_bound_missing_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/from_variant_bound_missing_variant.rs)),
 and a field transform without a conversion for a marker
 ([`transform_map_fields_missing_marker`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/transform_map_fields_missing_marker.rs)).
-Both headlines name what is missing.
+The headlines of the last two name what is missing.
 
 A builder step's call takes `[CGP-E051]`. The tool recognizes the step by the marker supertrait
 that `#[builder]` and `#[cgp_builder]` give its trait. It types the builder a chain produces and

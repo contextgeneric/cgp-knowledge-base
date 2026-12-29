@@ -1,43 +1,27 @@
 # `#[derive(CgpData)]`
 
-`#[derive(CgpData)]` is the umbrella derive for extensible data: applied to a struct or an enum, it
-generates every CGP trait impl that lets the type be taken apart, rebuilt, and converted to and from
-a generic field representation.
+`#[derive(CgpData)]` turns a struct or an enum into **extensible data**: generic code can list its
+fields or variants, build a value field by field, and take one apart variant by variant.
 
 ## Purpose
 
-`#[derive(CgpData)]` turns an ordinary struct or enum into *extensible data*: a type whose fields
-can be enumerated, accessed, built up incrementally, and matched generically at the type level,
-rather than only through hand-written field-by-field code. The motivation is the same one that
-drives the rest of CGP: a concrete `struct Person { first_name, last_name }` is opaque to generic
-code, because nothing about it can be referred to by a type parameter. `#[derive(CgpData)]` exposes
-the type's shape as type-level data so that generic providers can operate over any data type
-uniformly.
+A provider that is generic over a type cannot name the fields of that type. The derive describes
+them in types, and gives generic code two views of a value:
 
-The derive does this by generating two complementary views of the type. The first is a
-*representation* view: the type's fields become a type-level product (for structs) or sum (for
-enums) of named [`Field`](../types/field.md) entries, reachable through
-[`HasFields`](../traits/has_fields.md) and convertible with `FromFields`/`ToFields`. The second is
-an *incremental* view: a generated partial type that holds each field in a present-or-absent state,
-so that values can be assembled one field at a time (for structs) or peeled apart one variant at a
-time (for enums). Together these are what make data "extensible": generic code can add a field to a
-partial struct, or remove a variant from a partial enum, without naming the concrete type.
+- **The shape:** all fields as one [product](../macros/product.md), or all variants as one
+  [sum](../macros/sum.md). [`HasFields`](../traits/has_fields.md) has it, with the conversions.
+- **The partial value:** a struct with some of its fields, or an enum with some of its variants
+  ruled out. The compiler knows the state of each field from the type. The
+  [builder](../traits/has_builder.md) and the [extractor](../traits/extract_field.md) work on it.
 
-The practical payoff is that data becomes the subject of CGP wiring, not just behavior. Builders
-that merge several source structs into a target struct, dispatchers that match an enum variant and
-route it to a handler, and casts that widen or narrow between related enums all work generically
-because `#[derive(CgpData)]` supplied the field-level machinery they consume. Behavior-only
-components never need this derive; it is for the data types that flow through them.
-
-`#[derive(CgpData)]` is the high-level entry point. It dispatches on whether the annotated item is a
-struct or an enum and emits exactly what [`#[derive(CgpRecord)]`](derive_cgp_record.md) or
-[`#[derive(CgpVariant)]`](derive_cgp_variant.md) would emit for that shape, so the two
-shape-specific derives are simply `CgpData` restricted to one kind of type.
+Builders that merge several structs, matchers that send each variant to its own provider, and
+[casts](../traits/cast.md) between related types all rest on these views. A type that no generic
+code takes apart does not need the derive.
 
 ## Syntax
 
-The derive is applied like any other derive macro, on a `struct` or an `enum`, and takes no
-arguments; any other item fails with `expect body to be either a struct or enum`:
+The derive takes no arguments, and goes on a struct or an enum. A union is refused with
+`expect body to be either a struct or enum`:
 
 ```rust
 use cgp::prelude::*;
@@ -55,164 +39,47 @@ pub enum Shape {
 }
 ```
 
-What the derive generates depends entirely on the kind of item. For a struct it produces the record
-machinery (field getters, the field representation, and the incremental builder); for an enum it
-produces the variant machinery (the field representation, variant constructors, and the incremental
-extractor). The two paths share the `HasFields`/`FromFields`/`ToFields` representation traits but
-otherwise emit different impls, so the sections below treat them separately.
+**A type-level tag names each field.** A named field or a variant has the
+[`Symbol!`](../macros/symbol.md) of its name, without the `r#` of a raw name. A field of a tuple
+struct has its position, as [`Index<0>`](../types/index.md).
 
-Field tags drive everything. A named struct field or an enum variant becomes a type-level string
-[`Symbol!`](../macros/symbol.md), and an unnamed field of a tuple struct becomes a positional
-[`Index<N>`](../types/index.md); that tag is what addresses the field in the generated impls. Struct
-field types and single-field variant payload types become the field values. Generic parameters on
-the type are carried through onto the generated impls.
+**A variant holds one unnamed field or none.** `Closed`, `Closed()`, and `Closed {}` all have the
+payload [`Nil`](../types/cons.md). Any other variant is refused with a message that names the fix:
 
-**On an enum, every variant must carry one unnamed payload or no fields.** A variant with no fields,
-written `Closed`, `Closed()`, or `Closed {}`, carries the payload `Nil`. The requirement comes from
-the extractor and `FromVariant` slices, which each have to name one payload type per variant, and a
-variant with several fields or with named fields fails with a message that names the variant and
-the payload struct that fixes it, as
-``the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)` ``.
-Wrap a richer payload in its own struct so the variant's value stays a single nameable type.
-[`#[derive(HasFields)]`](derive_has_fields.md) is the exception in the family and accepts all four
-variant shapes, so an enum that cannot take this derive can still have a structural representation.
-
-The degenerate shapes are accepted rather than rejected. A fieldless struct yields a partial
-companion type with no `MapType` parameters, so `builder()` is already finalizable, and a
-variantless enum yields bare partial enums with no parameters at all.
-
-## Expansion
-
-`#[derive(CgpData)]` expands into a fixed set of impls determined by whether the input is a struct
-or an enum. The exact generated code is verbose because every field name is spelled out as its full
-`Symbol<Len, Chars<...>>` form; the blocks below abbreviate those symbols as `Symbol!("name")` for
-readability, matching how the expansion snapshots read once collapsed.
-
-For a struct, the derive emits the record expansion. Given:
-
-```rust
-#[derive(CgpData)]
-pub struct Person {
-    pub first_name: String,
-    pub last_name: String,
-}
+```text
+the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
 ```
 
-it generates per-field [`HasField`](../traits/has_field.md)/`HasFieldMut` getters, the
-representation traits, and the builder machinery. The representation traits expose the struct as a
-product of named fields:
+The same rule holds for `CgpVariant`, `ExtractField`, and `FromVariant`.
+[`#[derive(HasFields)]`](derive_has_fields.md) takes every variant.
 
-```rust
-impl HasFields for Person {
-    type Fields = Cons<
-        Field<Symbol!("first_name"), String>,
-        Cons<Field<Symbol!("last_name"), String>, Nil>,
-    >;
-}
+The type may have generic parameters and a `where` clause, and every field needs a `Sized` type. A
+struct without fields and an enum without variants are accepted.
 
-impl FromFields for Person {
-    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
-        Self { first_name: __field_0__.value, last_name: __field_1__.value }
-    }
-}
+## The derives of the parts
 
-impl ToFields for Person { /* self -> Cons(...) */ }
-// plus HasFieldsRef and ToFieldsRef for borrowed access
-```
+`CgpData` includes the other data derives. Take a narrower one for a type that needs only its
+part:
 
-The builder half generates a partial companion struct `__PartialPerson`, whose each field is wrapped
-in a `MapType` marker so the field can be present (`IsPresent`), absent (`IsNothing`), or void
-(`IsVoid`):
+| Derive | On | Gives |
+| --- | --- | --- |
+| [`HasField`](derive_has_field.md) | a struct | access to one field by its tag |
+| [`HasFields`](derive_has_fields.md) | either | the shape and its conversions |
+| [`BuildField`](derive_build_field.md) | a struct | the builder |
+| [`ExtractField`](derive_extract_field.md) | an enum | the extractors |
+| [`FromVariant`](derive_from_variant.md) | an enum | a constructor for each variant by its tag |
+| [`CgpRecord`](derive_cgp_record.md) | a struct | `HasField`, `HasFields`, `BuildField`, and the [wiring](#wiring-of-partial-types) of the partial record |
+| [`CgpVariant`](derive_cgp_variant.md) | an enum | `HasFields`, `FromVariant`, `ExtractField`, and the wiring of the extractors |
+| `CgpData` | either | what `CgpRecord` or `CgpVariant` gives |
 
-```rust
-/// The partial builder for [`Person`].
-pub struct __PartialPerson<__F0__: MapType, __F1__: MapType> {
-    pub first_name: <__F0__ as MapType>::Map<String>,
-    pub last_name: <__F1__ as MapType>::Map<String>,
-}
-
-impl HasBuilder for Person {
-    type Builder = __PartialPerson<IsNothing, IsNothing>; // all absent
-    fn builder() -> Self::Builder { __PartialPerson { first_name: (), last_name: () } }
-}
-
-impl FinalizeBuild for __PartialPerson<IsPresent, IsPresent> { /* -> Person */ }
-```
-
-This builder expansion (`__Partial{Name}`, `HasBuilder`, `IntoBuilder`, `PartialData`,
-`FinalizeBuild`, the per-field `UpdateField` impls, which `BuildField` is built on, and the
-per-field `HasField` impls on the partial type) is exactly what
-[`#[derive(BuildField)]`](derive_build_field.md) produces on its own. See that document for the full
-builder breakdown.
-
-For an enum, the derive emits the variant expansion instead. Given:
-
-```rust
-#[derive(CgpData)]
-pub enum Shape {
-    Circle(Circle),
-    Rectangle(Rectangle),
-}
-```
-
-it generates the representation traits (now over a sum), the
-[`FromVariant`](../traits/from_variant.md) constructors, and the extractor machinery. The
-representation is a sum of named fields terminated by [`Void`](../types/either.md):
-
-```rust
-impl HasFields for Shape {
-    type Fields = Either<
-        Field<Symbol!("Circle"), Circle>,
-        Either<Field<Symbol!("Rectangle"), Rectangle>, Void>,
-    >;
-}
-
-impl FromVariant<Symbol!("Circle")> for Shape {
-    type Value = Circle;
-    fn from_variant(_tag: PhantomData<Symbol!("Circle")>, __value__: Circle) -> Self {
-        Self::Circle(__value__)
-    }
-}
-// plus FromVariant for Rectangle, and FromFields/ToFields/ToFieldsRef
-```
-
-The extractor half generates partial enums `__PartialShape` and `__PartialRefShape`, plus
-`HasExtractor`/`HasExtractorRef`/`HasExtractorMut`, `FinalizeExtract`, and per-variant
-[`ExtractField`](../traits/extract_field.md) impls that peel one variant off and return the
-remaining variants:
-
-```rust
-/// The partial extractor for [`Shape`].
-pub enum __PartialShape<__F0__: MapType, __F1__: MapType> {
-    Circle(<__F0__ as MapType>::Map<Circle>),
-    Rectangle(<__F1__ as MapType>::Map<Rectangle>),
-}
-
-impl HasExtractor for Shape {
-    type Extractor = __PartialShape<IsPresent, IsPresent>;
-    /* to_extractor / from_extractor */
-}
-```
-
-This extractor expansion is exactly what [`#[derive(ExtractField)]`](derive_extract_field.md)
-produces, and the `FromVariant` impls are what [`#[derive(FromVariant)]`](derive_from_variant.md)
-produces. `#[derive(CgpData)]` on an enum is the union of those two building-block derives plus the
-shared representation traits.
-
-Two details of the expansion are worth holding onto. The partial type is named `__Partial{Name}`
-(and `__PartialRef{Name}` for the borrowed extractor), with reserved double-underscore names so
-they do not collide with user types. And the `Tag` that keys each field follows the same rule as
-[`#[derive(HasField)]`](derive_has_field.md): a named field or enum variant is keyed by the
-[`Symbol!`](../macros/symbol.md) of its identifier, while an unnamed field of a tuple struct is
-keyed by its positional [`Index<N>`](../types/index.md). A tuple-struct record therefore uses
-`UpdateField<Index<0>, _>` impls in its builder, not symbol tags, and exposes `Field<Index<N>, _>`
-entries in its `Fields` product.
+A wide derive beside one of its parts, as `#[derive(CgpData, HasField)]`, gives each impl twice
+(`E0119`).
 
 ## Wiring of partial types
 
-Every partial type the derive generates uses the type's own wiring: the record's `__Partial{Name}`,
-and both of an enum's extractors, `__Partial{Name}` and `__PartialRef{Name}`. The derive emits two
-impls per partial type, which forward every component to the type itself:
+Every partial type the derive generates uses the type's own wiring: the record's
+`__Partial{Name}`, and both of an enum's extractors, `__Partial{Name}` and `__PartialRef{Name}`.
+The derive emits two impls per partial type, which forward every component to the type itself:
 
 ```rust
 impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
@@ -229,23 +96,23 @@ where
 }
 ```
 
-With `type Delegate = Person`, `Person` serves as an aggregate provider for its own partial types. A
-lookup on `__PartialPerson<IsPresent, IsNothing>` reaches `Person`'s table, and the wired provider
-runs with the partial type as its context. The `IsProviderFor` impl is needed beside it, since the
-provider blanket impl requires both traits on the type that delegates. The impls keep the type's own
-generics and `where` clause. A variantless enum's borrowed extractor lacks `'__a__` and `__R__`, so
-its impls lack them too.
+With `type Delegate = Person`, `Person` serves as an aggregate provider for its own partial types.
+A lookup on `__PartialPerson<IsPresent, IsNothing>` reaches `Person`'s table, and the wired
+provider runs with the partial type as its context. The `IsProviderFor` impl is needed beside it,
+since the provider blanket impl requires both traits on the type that delegates. The impls keep
+the type's own generics and `where` clause. A variantless enum's borrowed extractor lacks `'__a__`
+and `__R__`, so its impls lack them too.
 
 The forwarding lets a builder step from [`#[builder]`](../attributes/builder.md) run on a partial
 record. The step raises errors, logs, or calls other components through the record's wiring while
 some of the record's fields are still absent. It covers wiring alone, which sets these limits:
 
-- **Fields:** a partial type implements `HasField` only for the fields it holds, so a provider that
-  reads a field works only once the field is built.
-- **Direct impls:** a consumer trait that the type implements directly, such as `impl CanGreet for
-  Person` or `#[cgp_impl(Self)]`, and a provider written for the type alone, such as
-  `impl Greeter<Person> for GreetPerson`, do not reach the partial type. Providers written with
-  `#[cgp_impl]` are generic over the context and serve both.
+- **Fields:** a partial type implements `HasField` only for the fields it holds, so a provider
+  that reads a field works only once the field is built.
+- **Direct impls:** a consumer trait that the type implements directly, such as
+  `impl CanGreet for Person` or `#[cgp_impl(Self)]`, and a provider written for the type alone,
+  such as `impl Greeter<Person> for GreetPerson`, do not reach the partial type. Providers written
+  with `#[cgp_impl]` are generic over the context and serve both.
 - **Types that name the context:** a partial type is a different context, so a field whose type
   names the type, such as a [`UseDyn`](../providers/use_dyn.md) component's
   `Arc<dyn DynGreeter<Service>>`, does not serve the partial type, which needs
@@ -253,13 +120,13 @@ some of the record's fields are still absent. It covers wiring alone, which sets
 - **Conflicts:** a hand-written `DelegateComponent` impl on a partial type overlaps the generated
   one (`E0119`).
 
-[`#[derive(BuildField)]`](derive_build_field.md) and [`#[derive(ExtractField)]`](derive_extract_field.md)
-alone leave the forwarding out, so their partial types do not use the type's wiring.
+[`#[derive(BuildField)]`](derive_build_field.md) and
+[`#[derive(ExtractField)]`](derive_extract_field.md) alone leave the forwarding out, so their
+partial types do not use the type's wiring.
 
 ## Examples
 
-A struct example shows the builder view end to end. Because `Person` derives `CgpData`, it gains a
-builder that can be filled field by field, and with all fields of another struct at once:
+A builder takes all fields of one struct, and the rest one by one:
 
 ```rust
 use cgp::core::field::impls::CanBuildFrom;
@@ -280,20 +147,28 @@ pub struct Employee {
 }
 
 fn make_employee(person: Person) -> Employee {
-    Employee::builder()                                   // all fields absent
-        .build_from(person)                               // fills first_name + last_name
+    Employee::builder()
+        .build_from(person)
         .build_field(PhantomData::<Symbol!("employee_id")>, 1)
-        .finalize_build()                                 // all present -> Employee
+        .finalize_build()
 }
 ```
 
-An enum example shows the extractor view. Because `Shape` derives `CgpData`, a value can be
-converted to its extractor and have one variant pulled out, with the remainder carrying the
-still-unmatched variants:
+An extractor tries one variant after the other. The remainder of the last one cannot hold a value,
+so the match needs no wildcard:
 
 ```rust
 use cgp::core::field::traits::{ExtractField, FinalizeExtractResult, HasExtractor};
 use cgp::prelude::*;
+
+pub struct Circle {
+    pub radius: f64,
+}
+
+pub struct Rectangle {
+    pub width: f64,
+    pub height: f64,
+}
 
 #[derive(CgpData)]
 pub enum Shape {
@@ -314,38 +189,69 @@ fn area(shape: Shape) -> f64 {
 }
 ```
 
-These two views are what higher-level constructs build on: builders, the builder steps of
-[`#[builder]`](../attributes/builder.md), and field-dispatch handlers consume the struct machinery,
-while variant dispatch and the `upcast`/`downcast` casts consume the enum machinery.
+## The cost of wide types
 
-## Related constructs
+The derive makes a wide type slow to compile, since the generated code grows faster than the type.
+These are the times of one `cargo check` of a crate with one such type, on one machine:
 
-`#[derive(CgpData)]` is the umbrella over a family of shape- and operation-specific derives.
-[`#[derive(CgpRecord)]`](derive_cgp_record.md) and [`#[derive(CgpVariant)]`](derive_cgp_variant.md)
-are `CgpData` restricted to structs and enums respectively, useful when you want to document intent
-or when only one shape is valid. The building-block derives generate slices of the same output:
-[`#[derive(BuildField)]`](derive_build_field.md) emits just the struct builder,
-[`#[derive(ExtractField)]`](derive_extract_field.md) just the enum extractor, and
-[`#[derive(FromVariant)]`](derive_from_variant.md) just the variant constructors.
-[`#[derive(HasFields)]`](derive_has_fields.md) emits just the representation traits, and
-[`#[derive(HasField)]`](derive_has_field.md) just the plain field getters. The generated types
-reference [`Field`](../types/field.md), the [`product`](../macros/product.md) (`Cons`/`Nil`) and
-[`sum`](../macros/sum.md) (`Either`/`Void`) type-level lists, and the `MapType` markers
-`IsPresent`/`IsNothing`/`IsVoid`.
+| Fields or variants | Struct | Enum |
+| --- | --- | --- |
+| 25 | | 0.7 s |
+| 60 | 1.0 s | 5.7 s |
+| 100 | | 23 s |
+| 120 | 3.4 s | |
 
-## Source
+- **On an enum,** the extractors take the larger part. `FromVariant` alone takes 0.1 s for 100
+  variants.
+- **A struct with 140 fields does not compile.** The nested list of `HasFields` passes rustc's
+  `recursion_limit` of 128. The crate can raise the limit. `BuildField` alone does not meet it,
+  and takes 8.5 s for 200 fields.
 
-- Entry point: `derive_cgp_data` in
-  [crates/macros/cgp-macro-lib/src/cgp_data.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_data.rs),
-  which parses the input into `ItemCgpData` and calls `to_items()`.
-- Shape dispatch: struct vs. enum in
-  [crates/macros/cgp-macro-core/src/types/cgp_data/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/item.rs);
-  the record path is in `record.rs` and the variant path in `variant.rs` in the same directory,
-  which delegate to the `derive_has_fields/`, `derive_builder/`, `derive_extractor/`, and
-  `derive_from_variant.rs` submodules.
-- Runtime traits:
-  [crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/);
-  the `MapType` markers in `crates/core/cgp-field/src/impls/map_type.rs`.
-- Internal walkthrough (the shape dispatch, the record and variant codegen it composes, and the
-  corner-case handling):
-  [implementation/entrypoints/derive_cgp_data.md](../../implementation/entrypoints/derive_cgp_data.md).
+Group the fields of a wide type in structs of their own, and the variants in enums of their own.
+
+## Known issues
+
+These inputs are rejected although the type is correct. The partial types are copies of the type
+with more parameters, and a part of the copy then means something else. They fail with
+`BuildField`, `ExtractField`, and the three wide derives. `HasField`, `HasFields`, and
+`FromVariant` accept them:
+
+- **A default on a generic parameter.** Severity: medium. Confidence: confirmed.
+  `struct Page<T = u32>` fails with "generic parameters with a default must be trailing". Leave
+  out the default. A fix would drop it from the partial type.
+- **`Self` in the type of a field, in a payload, or in the `where` clause.** Severity: medium.
+  Confidence: confirmed. `next: Option<Box<Self>>` fails with an `E0308` that names
+  `__PartialNode`. Write the type's name. A fix would replace `Self` in the partial type.
+- **An explicit discriminant.** Severity: medium. Confidence: confirmed.
+  `enum Code { A = 1, B = 2 }` fails with `E0732`, which asks for a `#[repr]`, and adding one does
+  not help. A fix would drop the discriminants from the extractors.
+- **An enum `Shape` beside a type `RefShape` with a partial type of its own.** Severity: low.
+  Confidence: confirmed. Both ask for the name `__PartialRefShape` (`E0428`). Put one of them into
+  another module.
+- **A lint that the author has allowed on the type.** Severity: low. Confidence: confirmed. The
+  partial type does not get the `#[allow]`, so a crate that denies `non_snake_case`,
+  `non_camel_case_types`, `missing_docs`, or `missing_debug_implementations` fails on it. Allow
+  the lint on the module around the type.
+
+One more issue concerns every type:
+
+- **A partial type cannot be printed, cloned, or compared.** Severity: low. Confidence: confirmed.
+  It has none of the type's own derives, so `assert_eq!` on the result of `extract_field` fails
+  (`E0369`). Compare its `ok()` instead. An impl of `Debug` could be generated, with a bound on
+  what each marker stores.
+
+## Known limitations
+
+- **A type that implements `Drop`.** `CgpData`, `HasFields`, `BuildField`, and `ExtractField` fail
+  with `E0509` when a field is not `Copy`. Rust does not let anyone move a field out of such a
+  type. Give the resource a type of its own with the `Drop` impl, and hold that in a field. A
+  redesign would have to read the fields with `unsafe` code.
+- **A variant with several fields or with named ones.** The extractor and the constructor each
+  name one type for the payload. Move the fields into a struct. A redesign could use the product
+  that `HasFields` gives for such a variant.
+- **A variant without fields in a `no_std` crate without `Box`.** The mutable extractor needs a
+  `&mut Nil`, and builds it with `Box::leak(Box::new(Nil))`. `cgp` links no `alloc`, so the name
+  `Box` comes from the author's module. Without it, the error is an
+  [out-of-scope generated name](../../errors/lowering/out-of-scope-generated-name.md) on the
+  variant. Write `extern crate alloc; use alloc::boxed::Box;`. A redesign would need another type
+  for that payload.

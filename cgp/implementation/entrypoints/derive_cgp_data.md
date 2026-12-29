@@ -47,9 +47,9 @@ These parts of the clone are changed:
 Everything else stays: the visibility of the type and of its fields, the generics, and the `where`
 clause. A `#[cfg]` needs no rule, since the compiler evaluates it before a derive sees its input.
 
-**Other parts of the clone change their meaning, and the derives fail on them.** These are
-defects, and no test has them. `HasField`, `HasFields`, and `FromVariant` accept each input,
-because they clone nothing:
+**Other parts of the clone change their meaning, and the derives fail on them.** These are [known
+issues](../../reference/derives/derive_cgp_data.md#known-issues), and no test has them.
+`HasField`, `HasFields`, and `FromVariant` accept each input, because they clone nothing:
 
 | In the author's type | In the companion | Error |
 | --- | --- | --- |
@@ -60,8 +60,8 @@ because they clone nothing:
 
 An `#[allow]` on the module around the type does reach the companion.
 
-**No companion implements `Debug`, `Clone`, or `PartialEq`,** and nobody has decided whether it
-should. An impl by hand can state the bound that it needs, as `F::Map<String>: Debug`.
+**No companion implements `Debug`, `Clone`, or `PartialEq`,** which the reference records as an
+issue too. An impl by hand can state the bound that it needs, as `F::Map<String>: Debug`.
 
 ## Names
 
@@ -138,8 +138,10 @@ dereferences the payload:
   `&mut Nil`. Nothing is allocated, because `Nil` has no size.
 
 The bare `Box` comes from [the caller's scope](../README.md#hygiene), since `cgp` links no
-`alloc`. The error for a missing one stands on the variant, and belongs to the class
-[out-of-scope generated name](../../errors/lowering/out-of-scope-generated-name.md).
+`alloc`, which [limits the derive in a `no_std`
+crate](../../reference/derives/derive_cgp_data.md#known-limitations). The error for a missing one
+stands on the variant, and belongs to the class [out-of-scope generated
+name](../../errors/lowering/out-of-scope-generated-name.md).
 
 ## Spans
 

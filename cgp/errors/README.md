@@ -182,10 +182,12 @@ unknown name gets.
 | `E0277` | `GreetPerson: IsProviderFor<…>`, at a check, with "expected `Person`, found `Robot`", or "found `()`" | `^error.*IsProviderFor<` | [Check-trait failure](checks/check-trait-failure.md#when-the-provider-takes-other-arguments), for other arguments, or for [a check without parameters](checks/check-trait-failure.md#when-a-check-names-no-parameters) |
 | `E0277` | any other bound in the headline, as `f64: Eq`, or a bound on an empty list, as `Nil: ComposeProviders` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0284` | ``cannot infer type for type parameter `Context` declared on the type alias`` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0284` | ``type annotations needed for `((), __PartialPerson<_, …>)` `` | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0308` | the tags of two fields or variants, labelled with a length, a character, or a number | `PhantomData<` | [Extensible data](data/extensible-data.md) |
 | `E0308` | an associated type of a module's trait against the type behind it | `associated type` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0308` | "expected `&InnerCalculator`, found `&__Context__`", beside an `E0107` | ``found `&__Context__` `` | [Wrong component half](lowering/wrong-component-half.md) |
 | `E0309` | an associated type "may not live long enough", on `#[cgp_module]` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0369` | `==` on the result of an extraction, whose type names `__PartialShape<…>` | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0392` | a parameter in `#[generics(...)]` "is never used" | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0404` | "expected trait, found type parameter", in a getter trait | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
 | `E0405`, `E0422` | a trait in an attribute of a `#[cgp_module]`, or an opened type, is not in scope | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
