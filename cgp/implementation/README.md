@@ -112,8 +112,7 @@ One document per evaluation stack, grouped by the macro that owns it:
 - [attributes/](asts/attributes/README.md): the attribute modifiers. The overview says which host
   takes which, and what `#[uses]`, `#[extend]`, `#[extend_where]`, and `#[impl_generics]` become.
   A document each covers [`#[use_type]`](asts/attributes/use_type.md),
-  [`#[use_provider]`](asts/attributes/use_provider.md),
-  [`#[handle_error]`](asts/attributes/handle_error.md),
-  [`#[handle_log]`](asts/attributes/handle_log.md),
+  [`#[use_provider]`](asts/attributes/use_provider.md), [`#[handle_error]` and
+  `#[handle_log]`](asts/attributes/magic_calls.md),
   [`#[derive_dyn]`](asts/attributes/derive_dyn.md), and
   [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md).

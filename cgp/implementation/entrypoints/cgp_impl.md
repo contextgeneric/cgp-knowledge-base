@@ -26,7 +26,8 @@ to `Self`, and the rewrite turns these into bounds on the context with all the o
 matters in these places:
 
 - `#[handle_log]` before `#[handle_error]`, which rewrites the magic methods inside the arguments
-  of a log call.
+  of a log call. [The magic calls](../asts/attributes/magic_calls.md#the-order-in-each-host) have
+  the reason.
 - Both before `#[use_type]`, which replaces the bare `Error` that `#[handle_error]` imports.
 - `#[default_impl]` before `__Context__` joins the parameters. A registration copies the
   parameters of the impl, and one that its key does not name is an error. That is also why

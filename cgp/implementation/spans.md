@@ -96,8 +96,8 @@ derive's name, which a type of the author's can have too. The derives therefore 
 - **The place of an error** is pinned by the fixtures of `cargo-cgp`, whose `.rust.stderr` files
   have the line and the column. `mismatch_in_macro_call_in_provider_body` holds the place of a
   rebuilt group, and `mutable_call_on_shared_receiver_of_concrete_context` that of the receiver.
-- **The line that a call reports** is tested in `cgp`, for
-  [`#[handle_error]`](asts/attributes/handle_error.md#spans) and the logging macros.
+- **The line that a call reports** is tested in `cgp`, for [the magic
+  calls](asts/attributes/magic_calls.md#spans) of errors and logs.
 - **The helpers** have tests for the text and the order of the tokens alone. Outside a macro,
   `proc-macro2` gives every token the same span.
 - **The editor** has no test. Try go-to-definition by hand, within the crate and from a second

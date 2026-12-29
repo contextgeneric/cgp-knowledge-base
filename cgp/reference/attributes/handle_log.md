@@ -98,9 +98,10 @@ comma-separated expressions, such as `vec![…]`. It does not change these:
 - **Path macros:** a macro named by a path, such as `log::info!`, `tracing::info!`, or
   `crate::log_info!`, is not a magic macro, so the logging libraries' own macros keep their meaning.
 
-The macro rejects a call it cannot rewrite, with a message on the offending token. It reports every
-such call in the function, or in every method of a `#[cgp_impl]` block, at once. In a
-`#[cgp_module]`, it reports those of one function at a time:
+The macro rejects a call it cannot rewrite, with a message on the offending token. It reports
+every such call in the function, or in every method of a `#[cgp_impl]` block, at once. In a
+`#[cgp_module]`, it reports those of one function at a time. A malformed call hides those inside
+its own arguments:
 
 - a field without `=`, a bare `key` included, a field that repeats an earlier field's key, or a
   field list that is empty before its `;`;
@@ -303,6 +304,11 @@ application and into a list in its tests.
   that [`#[handle_error]`](handle_error.md#known-issues) gives. Until that is fixed, move the log
   call into a function with `&self`. The pinned function can call it, since Rust dereferences the
   receiver there.
+- **A magic macro in a fragment of a `macro_rules!` macro does not find `self`.** Severity:
+  medium. Confidence: confirmed. It fails with an `E0424` on its `!` when the macro that takes the
+  fragment writes a function with a receiver, for the reason that
+  [`#[handle_error]`](handle_error.md#known-issues) gives. Until that is fixed, let the macro
+  write the log call, and pass it the values.
 
 ## Known limitations
 

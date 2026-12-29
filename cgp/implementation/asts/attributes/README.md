@@ -6,7 +6,7 @@ modifiers share: how a host collects them, which host takes which, and what the 
 become. The others have a document each:
 
 - [`#[use_type]`](use_type.md) and [`#[use_provider]`](use_provider.md)
-- [`#[handle_error]`](handle_error.md) and [`#[handle_log]`](handle_log.md)
+- [`#[handle_error]` and `#[handle_log]`](magic_calls.md)
 - [`#[derive_dyn]`](derive_dyn.md) and [`#[derive_dispatch]`](derive_dispatch.md)
 - [`#[derive_delegate]`](../../entrypoints/cgp_component.md#the-wrapper-of-derive_delegate), with
   the components

@@ -108,8 +108,9 @@ inside a macro call whose body parses as comma-separated expressions, such as `v
   `raise_error!` named by a path, such as `crate::raise_error!`, are not magic methods.
 
 The macro rejects a magic method it cannot rewrite, with a message on the offending token. It
-reports every such call in the function, or in every method of a `#[cgp_impl]` block, at once. In a
-`#[cgp_module]`, it reports those of one function at a time:
+reports every such call in the function, or in every method of a `#[cgp_impl]` block, at once. In
+a `#[cgp_module]`, it reports those of one function at a time. Beside `#[handle_log]`, a malformed
+log call hides them all until it is fixed:
 
 - a message passed to `.raise_error()`;
 - a turbofish that is empty, holds more than one argument, holds a lifetime, or holds `_`, which
@@ -319,6 +320,29 @@ error.
   its `.` or `!`. Rust reaches the context from both, so both should work. Until then, call the
   plain trait, as `.map_err(Self::raise_error)` under `#[uses(CanRaiseError<E>)]`. A fix would pass
   `&self` and let Rust dereference it.
+- **A magic method in a fragment of a `macro_rules!` macro does not find `self`.** Severity:
+  medium. Confidence: confirmed. The macro below writes the function, and its caller writes the
+  magic method:
+
+  ```rust
+  macro_rules! checked {
+      ($body:expr) => {
+          #[cgp_fn]
+          #[handle_error]
+          pub fn check(&self) -> Result<u32, Error> { $body }
+      };
+  }
+
+  checked!(read_count().raise_error::<ParseIntError>());
+  ```
+
+  This fails with ``E0424 expected value, found module `self` `` on the `.`, or on the `!` of a
+  `raise_error!`. The expansion gives its `self` the place of the call, which belongs to the
+  caller of the macro, while the receiver belongs to the macro. `#[cgp_module]` and
+  `#[cgp_impl(Self)]` fail in the same way. A `#[cgp_impl]` provider works, and so does a function
+  without a receiver. Until this is fixed, let the macro write the magic method, as
+  `$result.raise_error::<ParseIntError>()`, or pass it the whole function. A fix would give the
+  `self` the place of the receiver.
 
 ## Known limitations
 

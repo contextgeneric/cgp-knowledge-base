@@ -13,9 +13,8 @@ The implicit arguments are in `cgp-macro-core/src/types/implicits/`, since `#[cg
 [a step](builder_functions.md#a-step-over-its-source).
 
 **The imports of `#[use_type]` are resolved in the generated trait and impl,** after the body is
-lowered. The implicit arguments and the calls of
-[`#[handle_log]`](../asts/attributes/handle_log.md#what-the-host-injects) and
-[`#[handle_error]`](../asts/attributes/handle_error.md#what-the-host-injects) come before that, so
+lowered. The implicit arguments and [the calls of `#[handle_log]` and
+`#[handle_error]`](../asts/attributes/magic_calls.md#the-order-in-each-host) come before that, so
 each of them can name an import by its alias. [The transform's
 document](../asts/attributes/use_type.md#usetypeattributes-and-the-three-step-transform) says
 which attributes have to come before it.

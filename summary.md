@@ -505,10 +505,9 @@ it stale.
   impl.
 - [attributes/derive_dyn.md](cgp/implementation/asts/attributes/derive_dyn.md) — checking a
   component for `#[derive_dyn]` and building its dyn-compatible trait and `AsDyn` and `UseDyn` impls.
-- [attributes/handle_error.md](cgp/implementation/asts/attributes/handle_error.md) — rewriting a
-  function's magic methods into error-component calls, with their bound order and spans.
-- [attributes/handle_log.md](cgp/implementation/asts/attributes/handle_log.md) — parsing a
-  function's magic log macros and rewriting each into a log filter check and a log call.
+- [attributes/magic_calls.md](cgp/implementation/asts/attributes/magic_calls.md) — how
+  `#[handle_error]` and `#[handle_log]` find and replace their calls, with the spans and the order
+  in each host.
 - [attributes/use_provider.md](cgp/implementation/asts/attributes/use_provider.md) — completing an
   inner provider's bound for a higher-order provider.
 - [attributes/use_type.md](cgp/implementation/asts/attributes/use_type.md) — importing an abstract
