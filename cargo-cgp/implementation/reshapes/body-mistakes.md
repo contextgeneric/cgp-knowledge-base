@@ -94,9 +94,11 @@ These points need care:
   function's bounds, so an abstract type that `#[use_type]` pins reads as the type it is
   (`tests/ui/uncataloged/log-fields/log_field_pinned_types.rs`,
   `tests/ui/uncataloged/log-fields/log_field_projected_values.rs`). It stays as written where it
-  stands for a definition that is hidden, or that stands in a hidden module. `#[cgp_module]` writes
-  such a struct, as `shop_types::Price<…>`, for a type of the module `shop` that holds an abstract
-  type (`tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`).
+  stands for a hidden definition, or for an inner item of a `#[cgp_module]`, such as the struct
+  `shop_types::Price<…>` for a type of the module `shop` that holds an abstract type
+  (`tests/ui/uncataloged/log-fields/log_fields_in_other_hosts.rs`). An inner item is known by its
+  module, which is hidden and has the name that the macro gives. A module that the program hides
+  itself does not count, so a type in it is named.
 - **The form of the type decides the help.** It is a type parameter, a projection on a type
   parameter, whose trait the `#[uses]` bound names, or a concrete type, whose `Debug` and `Display`
   the solver confirms. A projection on another type and a hidden type have no form, and keep rustc's
