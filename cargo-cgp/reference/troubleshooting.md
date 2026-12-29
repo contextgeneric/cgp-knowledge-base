@@ -292,7 +292,8 @@ the pinned nightly can meet it too:
 - **A panic with `caller raced calls to put()`,** in `vec_cache.rs`. Run the check again.
 - **A panic with "A dep graph node (type_of) does not have an unique index".** An earlier check
   wrote a broken incremental cache, so each further one fails. Delete the check's directory, with
-  `cargo clean --target-dir target/cgp`, and run the check again.
+  `cargo clean --target-dir target/cgp`, and run the check again. With a `build.build-dir` of your
+  own, the cache is in the `cgp` subdirectory of that one, so delete that instead.
 
 **When the problem goes away on one thread, run plain `cargo +<pinned nightly> check` without the
 flags to tell whose bug it is:**

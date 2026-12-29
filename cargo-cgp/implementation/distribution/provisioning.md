@@ -60,6 +60,9 @@ part of that second command has a reason:
 
 - **The explicit toolchain is mandatory,** or `cargo install` builds under the active toolchain and
   fails or mis-versions.
+- **`RUSTC` is set to `rustc`,** which rustup turns into the compiler of that toolchain. Cargo would
+  otherwise build the driver with one that the user's `RUSTC` or `build.rustc` names, which lacks
+  the compiler's own libraries.
 - **`--version` is the front-end's own,** which keeps the pair in lockstep.
 - **`--locked` builds the published lockfile,** including the `syn` and `prettyplease` versions
   whose output the expand snapshots pin.
