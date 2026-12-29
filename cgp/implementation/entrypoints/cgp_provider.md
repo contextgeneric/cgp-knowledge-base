@@ -1,139 +1,68 @@
-# `#[cgp_provider]`: implementation
+# `#[cgp_provider]` and `#[cgp_new_provider]`: implementation
 
-`#[cgp_provider]` takes a provider-trait impl written directly on a provider struct, passes it
-through unchanged, and derives the matching
-[`IsProviderFor`](../../reference/traits/is_provider_for.md) impl from the same `where` clause so
-the provider's dependencies can never drift out of sync. This document covers how that derivation
-works internally; for the accepted syntax and the full expansion, read the reference document
-[reference/macros/cgp_provider.md](../../reference/macros/cgp_provider.md).
-
-## Entry point
-
-The macro is driven by the `cgp_provider` function in
-[cgp-macro-lib/src/cgp_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_provider.rs).
-It parses the item into a `syn::ItemImpl` and the attribute into a `ProviderArgs`, then lowers the
-impl and emits the result:
-
-```rust
-let item = ItemCgpProvider { args, item_impl };
-let lowered = item.lower()?;
-```
-
-`ProviderArgs`'s parser reads only an optional component-type override, so `#[cgp_provider]`'s
-grammar is exactly `ComponentType?`. The `new` flag on `ProviderArgs` is never parsed from the
-attribute; whether the provider struct is declared is decided by which macro is invoked, not by a
-keyword. A stray `#[cgp_provider(new Name)]` is therefore not a struct declaration: the
-component-type parser consumes `new` as a (nonsensical) component type and then rejects the trailing
-`Name` as an unexpected token.
-
-The sibling [`#[cgp_new_provider]`](cgp_new_provider.md) shares this whole stack: its
-`cgp_new_provider` entry parses the same `ProviderArgs`, forces `args.new = Some(...)` *after*
-parsing, and then runs the identical `ItemCgpProvider::lower`. The two macros differ only in whether
-the provider struct is declared. A malformed attribute is rejected while parsing `ProviderArgs`, and
-a non-`impl` item fails at `syn::parse2::<ItemImpl>`.
+Both macros leave an impl of a provider trait as it is, and derive the impl of
+[`IsProviderFor`](../../reference/traits/is_provider_for.md) from it. `#[cgp_new_provider]` also
+declares the provider's struct. The [reference](../../reference/macros/cgp_provider.md) has the
+syntax, the refused inputs, and the expansion.
 
 ## Pipeline
 
-The macro has a single lowering stage, `ItemCgpProvider::lower`, which produces a
-`LoweredCgpProvider` bundling three items; the [`cgp_provider` AST stack](../asts/cgp_provider.md)
-documents those types in full. Within that one stage the work splits three ways:
+`ItemCgpProvider::lower`, in `cgp-macro-core/src/types/cgp_provider/`, is the only stage. It is
+also the last stage of [`#[cgp_impl]`](cgp_impl.md), and the macros for handler functions build an
+`ItemCgpProvider` themselves. The struct is declared when `ProviderArgs::new` is set. No attribute
+of the two macros can set it. `#[cgp_new_provider]` does so after parsing, and `#[cgp_impl]`
+passes its own `new` on.
 
-- deriving the **component type**, defaulting to the provider trait's path with `Component`
-  appended to its last segment and spanned on the trait's name, or using the attribute's explicit
-  override;
-- deriving the **`IsProviderFor` impl**, cloning the provider impl, stripping its body and
-  associated types, and swapping the trait for `IsProviderFor<Component, Context, Params>`;
-- deriving the **provider struct**, emitted only when `new` is set.
+## The marker's impl
 
-## Generated items
+`ItemProviderImpl` in `types/provider_impl.rs` pairs a provider impl with the component's key, and
+derives the second impl. It copies the first one, removes the items and attributes, and changes
+the trait. The bounds are therefore the same by construction, and an error on the marker names
+what the provider lacks. [`#[cgp_component]`](cgp_component.md#forwarding-impls),
+[`#[cgp_type]`](cgp_type.md), and [`#[cgp_getter]`](cgp_getter.md) use it for the provider impls
+that they generate.
 
-The macro emits the provider impl (verbatim), the derived `IsProviderFor` impl, and (for
-`#[cgp_new_provider]` or `#[cgp_impl(new …)]`) the provider struct, in that order. The one piece of
-real synthesis is the `IsProviderFor` impl.
+**The arguments are split by kind.** `ProviderImplArgs` takes the first type argument of the
+provider trait as the context, and puts all others into the tuple of parameters, a lifetime as
+`Life<'a>`. Lifetimes stand in front of the context in Rust's order, so the first argument alone
+would not do. A const argument is refused, since the tuple holds types.
 
-Its trait arguments are split out of the provider trait's own arguments: the first is the component
-type, the second is the provider trait's **leading** type argument (the context), and the third is a
-tuple of every **remaining** type parameter. A lifetime among the remaining arguments is lifted into
-`Life<'a>` in that tuple. So a multi-parameter provider trait yields a grouped `Params` tuple:
+**One bound is added.** `visitors/replace_provider.rs` puts an `IsProviderFor` bound in front of
+each bound on the component's own provider trait, and leaves the bound itself in place.
+[The reference](../../reference/traits/is_provider_for.md#behavior) has the rule and its reason.
+The visitor does not use `ProviderImplArgs`. It takes the first argument as the context, finds a
+lifetime there for a component that has one, and adds nothing, without an error. That is
+[the known issue](../../reference/traits/is_provider_for.md#known-issues) on lifetimes, and the
+snapshot in
+[`lifetime_inner_provider.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/lifetime_inner_provider.rs)
+shows it.
 
-```rust
-// provider impl
-impl<Context, Code, Input> ComputerRef<Context, Code, Input> for FirstNameToString
-where Context: HasField<Symbol!("first_name"), Value: Display> { /* … */ }
+### The key
 
-// derived alongside it
-impl<Context, Code, Input>
-    IsProviderFor<ComputerRefComponent, Context, (Code, Input)> for FirstNameToString
-where Context: HasField<Symbol!("first_name"), Value: Display> {}
-```
+Without a key in the attribute, `component_type` takes the trait's path from the header and adds
+`Component` to its last name. It keeps the rest of the path, so
+`impl crate::components::Greeter<…>` finds `crate::components::GreeterComponent` without an
+import.
 
-The derived impl keeps the original generic parameters and `where` clause verbatim, so it holds
-under exactly the conditions the provider impl holds. Its body and associated types are cleared, and
-its `defaultness`/`unsafety` are dropped.
+**The key stands at the trait's name.** It is the token that rustc cannot resolve when the import
+is missing, so the `E0425` marks the name in the header, and not the attribute. In rust-analyzer,
+a hover on the trait's name shows the key as well. Go-to-definition still has one target, since
+[the key's struct](cgp_component.md#error-spans) stands at the same name as the trait in
+`#[cgp_component]`.
 
-## Behavior and corner cases
+## The provider struct
 
-The **component type defaults** from the provider trait's path: `component_type()` reads the trait
-path, keeps its segments, and appends `Component` to the last one, which takes the span of the
-trait's identifier, so implementing `AreaCalculator` targets `AreaCalculatorComponent` and
-implementing `crate::shapes::AreaCalculator` targets `crate::shapes::AreaCalculatorComponent`. The
-optional attribute argument overrides this with an explicit type, the only thing the attribute
-changes.
+`EmptyStruct` declares the struct, and also the keys of components and the tables that a `new`
+opens in [`delegate_components!`](delegate_components.md).
+[The reference](../../reference/macros/cgp_provider.md#cgp_new_provider) has the shapes. The code
+has reasons for these points:
 
-The **context is the first type argument** of the provider trait, and it must be present.
-`ProviderImplArgs::from_generic_args` walks the trait's arguments in order, takes the first *type*
-argument as the context, and collects the rest into the `Params` tuple; lifetimes always go into the
-tuple (lifted to `Life<'a>`) regardless of position. A provider trait path with no type argument at
-all is rejected with a spanned error. An inherent `impl` with no trait at all is rejected too, with
-a message that depends on the attribute: `component_type()` fails first with "expect provider trait
-name to be present" when no override is given, and with an override it is the `IsProviderFor`
-derivation in `provider_impl.rs` that fails, with "provider impl should contain trait path".
-
-The **`new` keyword controls the struct**, whose shape is read from the impl's `Self` type by
-`to_provider_struct`. A plain provider name yields a unit `pub struct Name;`, carrying a `#[doc]`
-line that names the provider and its provider trait so `missing_docs` does not report it. A generic provider
-yields a struct with a `PhantomData` field binding its parameters; a lifetime parameter is bound via
-`Life<'a>` inside the `PhantomData` tuple:
-
-```rust
-// #[cgp_new_provider] impl<Context, Code, InCode> Runner<Context, Code> for SpawnAndRun<InCode>
-pub struct SpawnAndRun<InCode>(pub ::core::marker::PhantomData<InCode>);
-```
-
-The **provider-name rewrite in the generics** keeps the `IsProviderFor` bounds honest:
-`replace_provider_in_generics` rewrites any `Provider: SomeTrait<Context, …>` bound in the `where`
-clause into an `IsProviderFor<SomeComponent, Context, (…)>` bound, so a higher-order provider's
-inner-provider dependency surfaces in error messages as an `IsProviderFor` obligation rather than a
-raw provider-trait bound.
-
-## Known issues
-
-A **const argument in the provider trait's arguments** is rejected with a spanned error rather than
-supported: `ProviderImplArgs::from_generic_args` returns "const arguments are not supported in
-provider impl trait arguments" if a `const` appears among the trait's type arguments. A const
-generic on the *provider struct* is fine (it flows through untouched), so this limits only const
-parameters that sit in the provider trait's own argument list.
-
-**The inner-provider bound augmentation silently skips a lifetime-carrying component**, and the
-cause is a disagreement between two places that both split a provider trait's argument list.
-`ProviderImplArgs::from_generic_args`, which builds the impl's own `IsProviderFor` path, takes the
-first *type* argument as the context and lifts each lifetime into `Life<'a>`. But
-`replace_provider_in_type_params`, the
-[`replace_provider` visitor](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/replace_provider.rs)
-that adds an `IsProviderFor` counterpart beside a bound naming the same provider trait, reads the
-*first* argument and matches only `GenericArgument::Type`. Rust requires lifetime arguments to lead,
-so on a lifetime-carrying provider trait that first argument is always a lifetime, the `if let`
-fails, and the visitor pushes no counterpart at all.
-
-The failure is silent by construction rather than by accident: `new_bounds` is left empty, and the
-function only replaces the bound list when it is non-empty, so the original bound is copied
-through unchanged and nothing is emitted that fails to compile. What is lost is the propagation: a
-dependency unmet inside the inner provider does not surface at the outer one. A check with
-`#[check_providers(...)]` names it only at the entry of the provider that lacks it. The correct
-behavior is to skip leading lifetime arguments when locating the context, exactly as
-`from_generic_args` already does, and to lift them into `Life<'a>` when rebuilding the
-counterpart's params tuple; the visitor's current `rest_generics` would otherwise carry a bare
-lifetime into a tuple type position. The user-visible consequence is recorded in the [Known issues
-of `IsProviderFor`](../../reference/traits/is_provider_for.md#known-issues), and the current
-behavior is pinned by the snapshot in
-[`lifetime_inner_provider.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/lifetime_inner_provider.rs).
+- **One parameter stands alone,** as `PhantomData<Inner>`. With parentheses, rustc's lint
+  `unused_parens` would fire in the user's crate, since the tokens have the user's span.
+- **A lifetime is held as `Life<'a>`,** which makes the struct invariant in it. Nobody constructs
+  a provider, so this matters only where two of its types have to agree.
+- **A const parameter stays on the struct** and out of the `PhantomData`, which takes types. A
+  table can have one. A provider behind `new` cannot, by
+  [a known issue](../../reference/macros/cgp_impl.md#known-issues).
+- **All tokens have the span of the struct's name,** so a name that is declared twice is reported
+  there (`E0428`).

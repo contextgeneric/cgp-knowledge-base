@@ -1,218 +1,129 @@
 # `#[cgp_impl]`: implementation
 
-`#[cgp_impl]` lets a provider be written in consumer-trait clothing (an `impl Trait for Context`
-block that keeps `self`/`Self`) and lowers it into the provider-trait form that CGP requires, then
-hands that form to the same machinery [`#[cgp_provider]`](cgp_provider.md) drives. This document
-covers how the lowering works internally; for the accepted syntax and the full before/after
-expansion, read the reference document
-[reference/macros/cgp_impl.md](../../reference/macros/cgp_impl.md).
-
-## Entry point
-
-The macro is driven by the `cgp_impl` function in
-[cgp-macro-lib/src/cgp_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_impl.rs).
-It parses the attribute into an `ImplArgs` (the optional `new` keyword, the provider type, and an
-optional `: ComponentType` override) and the item into a `syn::ItemImpl`, then runs the two-step
-lowering and emits the result:
-
-```rust
-let item_cgp_impl = ItemCgpImpl { args, item_impl };
-let lowered = item_cgp_impl.lower()?;
-let bare_impls = lowered.lower()?;
-```
-
-The first `lower` produces a `LoweredCgpImpl`; the second turns that into either a raw provider impl
-(fed through `#[cgp_provider]`) or an untouched consumer impl. The entry function emits `bare_impls`
-followed by any `default_impls` the block's `#[default_impl]` attributes generated. A malformed
-attribute is rejected while parsing `ImplArgs`, and applying the macro to a non-`impl` item fails at
-`syn::parse2::<ItemImpl>`.
+`#[cgp_impl]` turns a block in the form of the consumer trait into an impl of the provider trait,
+and hands it to [`#[cgp_provider]`](cgp_provider.md). The
+[reference](../../reference/macros/cgp_impl.md) has the syntax, the expansion, and
+[what `self` and `Self` mean](../../reference/macros/cgp_impl.md#self-and-self) in a block.
 
 ## Pipeline
 
-The macro moves through two lowering stages, each a method on the AST type the previous one
-produced; the [`cgp_impl` AST stack](../asts/cgp_impl.md) documents those types in full.
+The macro lowers the block twice, with the types in `cgp-macro-core/src/types/cgp_impl/`:
 
-- **`ItemCgpImpl::lower`** processes the companion attributes and normalizes the impl header. It
-  strips the CGP modifier attributes (`#[implicit]` arguments, `#[uses]`, `#[use_type]`,
-  `#[use_provider]`, `#[default_impl]`, `#[handle_error]`, `#[handle_log]`) off the block, folds
-  each into the impl generics or method bodies, and, when the `for Context` clause is omitted,
-  inserts the reserved `__Context__` parameter so later stages always see an explicit context. It
-  records the provider trait path and the context type on the resulting `LoweredCgpImpl`.
-- **`LoweredCgpImpl::lower`** performs the consumer-to-provider rewrite: it swaps the provider type
-  into the `Self` position, moves the context to the leading argument of the provider trait,
-  rewrites `self`/`Self` with the
-  [`replace_self` visitors](../asts/cgp_impl.md#the-replace_self-visitors), and hands the result to
-  [`#[cgp_provider]`](cgp_provider.md)'s `ItemCgpProvider::lower`. The `#[cgp_impl(Self)]` special
-  case skips the rewrite entirely and passes the block through unchanged.
+- **`ItemCgpImpl::lower`** applies the companion attributes and reads the header. The result,
+  `LoweredCgpImpl`, has the context, the path of the provider trait, and the block without the
+  attributes.
+- **`LoweredCgpImpl::lower`** puts the provider in the place of `Self` and the context into the
+  trait's arguments, and rewrites the bodies. `ItemCgpProvider` then adds the marker's impl and
+  the struct.
 
-## Generated items
+**The header has two forms.** With a `for`, the type behind it is the context, and the path in
+front is the provider trait. Without one, the whole header is the provider trait, although `syn`
+reads it as the `Self` type of an inherent impl. The first stage then adds `__Context__` to the
+parameters of the impl, so the second stage always finds a context.
 
-For a normal provider, the macro emits exactly what `#[cgp_provider]` emits (the provider impl, its
-derived `IsProviderFor` impl, and, when `new` is set, the provider struct), plus one delegation impl
-per `#[default_impl]` attribute. The interesting work is upstream of that handoff: turning
-consumer-style syntax into the provider impl.
+**The attributes come first, while the block still says `self` and `Self`.** They add their bounds
+to `Self`, and the rewrite turns these into bounds on the context with all the others. Their order
+matters in these places:
 
-The lowering swaps the `Self` type to the provider, adds the context as the provider trait's leading
-type argument, and rewrites the receiver into a context parameter. A method that took `&self`
-becomes a static method taking the context as `__context__`:
+- `#[handle_log]` before `#[handle_error]`, which rewrites the magic methods inside the arguments
+  of a log call.
+- Both before `#[use_type]`, which replaces the bare `Error` that `#[handle_error]` imports.
+- `#[default_impl]` before `__Context__` joins the parameters. A registration copies the
+  parameters of the impl, and one that its key does not name is an error. That is also why
+  [a block with a name for the context cannot register](../../reference/attributes/default_impl.md#known-limitations).
 
-```rust
-// consumer-style input
-#[cgp_impl(new ValueToString)]
-impl<Context> FooProvider for Context {
-    fn foo(&self, value: u32) -> String { value.to_string() }
-}
+`#[handle_error]` and `#[handle_log]` write paths that name the context, before the header is
+resolved. `ItemCgpImpl::qualified_self` reads the context from the header for them.
 
-// lowered provider impl handed to #[cgp_provider]
-impl<Context> FooProvider<Context> for ValueToString {
-    fn foo(__context__: &Context, value: u32) -> String { value.to_string() }
-}
-```
+**A source of an implicit argument cannot have a type that the block sets.** Its bound would stand
+in the `where` clause of the impl that sets the type, so the clause would depend on the impl
+(`E0275`). `reject_own_associated_types` refuses such a source, with the error on the type in its
+declaration, which is the part to change.
 
-When the `for Context` clause is omitted, the inserted parameter is `__Context__`, so the same
-rewrite produces `__context__: &__Context__`.
+**With `Self` as the provider, the second stage does nothing.** It returns the block with the
+attributes applied, as an impl of the consumer trait. No snapshot shows this output.
 
-## Behavior and corner cases
+## The rewrite of `self` and `Self`
 
-The **receiver identifier** is `__context__` for every context type. Every `self` in a body is
-rewritten to that identifier, every `Self` type to the context type, via the three `replace_self`
-visitors run in sequence.
+Four visitors in `visitors/replace_self/` rewrite the block, in this order:
 
-**A path through `Self` names the context for every kind of type.** Before a `::`, a plain path
-stands as it is, as `App::new`, and any other type stands in angle brackets, as `<(u8, u8)>::new`. A
-`Self` left there would mean the provider, whose function of that name would then run without an
-error. The macro reads the context through parentheses and through the invisible group of a
-`macro_rules!` `$t:ty` fragment, so both count as the type inside.
+| Visitor | Rewrites | To |
+| --- | --- | --- |
+| `QualifySelfConstVisitor` | `Self::LIMIT`, for a const of the block | `<Provider as ProviderTrait<Context>>::LIMIT` |
+| `ReplaceSelfTypeVisitor` | every other `Self`, but for an own type of the block | the context |
+| `ReplaceSelfReceiverVisitor` | the receiver | the parameter `__context__`, with the reference, lifetime, and `mut` of the receiver |
+| `ReplaceSelfValueVisitor` | the value `self` | `__context__` |
 
-The rewrite is **scoped to the block's own methods and stops at any nested item.** A `struct`,
-`impl`, `trait`, or `fn` defined *inside* a method body introduces its own `self`/`Self` scope that
-names that nested item (a Rust nested item cannot see the enclosing impl's `Self` or receiver), so
-the visitors must not rewrite it. All three `replace_self` visitors override `visit_item_mut` to a
-no-op, leaving a nested item untouched while still descending into closures and other expressions,
-which *do* capture the outer `self`. A local
-`impl Display for Wrapper { fn fmt(&self, …) { … self.0 … } }` inside a provider method therefore
-keeps its own `&self` receiver and `self.0` access. (The `visit_item_mut` guard fires only for
-block-nested items, since a trait's or impl's associated items are `TraitItem`/`ImplItem`, not
-`Item`, so a provider method or associated type declared at the block level is still rewritten.)
+The first one has to run before the second, which would read `Self::LIMIT` as a const of the
+context.
 
-Inside a **macro body** the rewrite is token-level, because `VisitMut` cannot see through a
-`macro!( … )`. The type visitor still skips a local associated type (`Self::Output` where `Output`
-is declared in the block), and the value visitor still distinguishes the two meanings of `self`: a
-bare `self` value becomes the context, but a `self::` module path is left intact, since a value
-`self` is never followed by `::`. The token-level pass cannot reason about scope, so a nested item
-written *inside* a macro invocation does not stop the rewrite the way a nested item at the AST level
-does: its `self`/`Self` are still rewritten.
+**A `Self` that a visitor misses can still compile.** After the rewrite, `Self` means the
+provider, which is a type too and may have a function of the same name, as from a trait that every
+type implements. Such a fault gives a wrong result without an error, so a change to these visitors
+has to consider every form of a context:
 
-A **`for Context` clause is optional**, and omitting it is the idiomatic form. When present, the
-`Self` type of the block *is* the context and the trait path is the provider trait; when absent,
-`ItemCgpImpl::lower` treats the block's `Self` type as the provider trait path and inserts
-`__Context__` at the front of the impl generics.
+- **The context is not always a path.** `Self::new()` becomes `App::new()` for a path, and
+  `<(u8, u8)>::new()` for any other type. A path stays without the brackets, since it alone can
+  name an enum, and Rust refuses `<Shape>::V { x: 1 }`.
+- **A path can be hidden.** A type that a `macro_rules!` passes as `$t:ty` arrives in an invisible
+  group, and a type can stand in parentheses. `ungrouped` takes both off.
 
-**Local associated types and consts name the provider's own items.** A `type Output = …` the block
-declares itself is collected before the rewrite so the `replace_self` type visitor leaves
-`Self::Output` alone rather than rewriting it to the context. A `const LIMIT` the block declares is
-collected too, and `Self::LIMIT` is rewritten to the qualified
-`<Provider as ProviderTrait<Context>>::LIMIT` instead. Left as `Self::LIMIT`, the path would be
-ambiguous (`E0034`): the consumer blanket impl gives the provider struct the consumer trait, which
-declares the same const. The block's own item wins even when a trait the context implements, such
-as one `#[uses]` imports, declares an item of the same name; `<Self as HasLimit>::LIMIT` reads the
-context's. Every other `Self` is rewritten to the context, including `Self::Error` from
-`#[use_type]` and a `Self::CEILING` naming a const only the context has.
+[`self_path_for_each_context.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/self_path_for_each_context.rs)
+compares the result for each kind of context.
 
-The **companion attributes** are applied in `ItemCgpImpl::lower` before the provider rewrite:
-`#[implicit]` parameters are extracted from each signature and turned into field or getter
-predicates on the context or on a source's type (and reads in the body), `#[uses(...)]` adds `Self`
-trait bounds and `#[use_provider(...)]` adds a bound on the named inner provider, completing its
-context argument, `#[use_type(...)]` imports an abstract type and rewrites its occurrences, and each
-`#[default_impl]` becomes a separate namespace-registration impl
-(`impl Namespace<__Components__> for Key`) emitted alongside the provider.
+**Own items belong to the provider.** An own type stays `Self::Output`. An own const needs the
+longer path, because the provider also has the consumer trait, through the impl that reads its
+table, and `Self::LIMIT` is then ambiguous (`E0034`).
 
-A **source of an implicit argument** cannot have an associated type that the block defines.
-`reject_own_associated_types` in `checks.rs` runs on the bounds before they join the impl. It looks
-for a path `Self::T` in each source's type, where `T` is an associated type of the block. Such a
-bound would name the provider's own item, so the impl's `where` clause would depend on the impl
-(`E0275`). The error stands on the type in the source's declaration, which is the part to change.
+**Items inside a method keep their `self`.** A local `struct` or `impl` in a body has a `Self` of
+its own, and Rust does not let it see the outer one. Each visitor therefore stops at an `Item`.
+The methods and types of the block are of another kind in `syn`, so they are still visited, and so
+are closures.
 
-The **`#[cgp_impl(Self)]` passthrough** bypasses the whole rewrite: when the provider type is the
-literal `Self`, `LoweredCgpImpl::lower` returns the original `impl` block unchanged as an ordinary
-consumer-trait impl, so companion attributes still apply while the body keeps its `self` receiver.
-No snapshot pins this output. This form requires the `for Context` clause; omitting it is rejected
-with a spanned "Expected context type to be specified" error.
+**In a macro call, the visitors work on tokens.** `syn` does not parse the arguments of a macro,
+so each visitor has a second form for them, which knows less:
+
+- It cannot see a nested item, and rewrites the `self` in one. This is
+  [a limitation](../../reference/macros/cgp_impl.md#known-limitations), as is a `self` in a format
+  string.
+- It cannot tell an expression from a type. A context with arguments therefore gets a turbofish,
+  as `Vec::<T>`, which Rust takes in both.
+- It tells the value `self` from the module in `self::helper()` by the `::` behind it, which never
+  follows a value.
+
+[`#[cgp_component]`](cgp_component.md#the-provider-trait) runs the last three visitors over the
+provider trait, for its signatures and default bodies. There an own const needs no path, since
+`Self` in a trait has the trait's own const. `#[use_type]` and the getter macros use the type
+visitor alone, for a `Self` in a type.
 
 ## Error spans
 
-Because the macro starts from the user's own `syn::ItemImpl` and rewrites it in place, the provider
-impl and its derived `IsProviderFor` impl keep the user's spans on their `impl` keyword, generics,
-self type, and body, so a coherence conflict (`E0119`) between two providers already underlines the
-offending `#[cgp_impl]` block rather than the macro name, exactly as two hand-written impls would.
-Two tokens are synthesized rather than cloned, and both are aimed at what the user wrote so they
-cannot leak the `call_site` span: `to_raw_item_impl` gives the provider impl's `for` token the
-original `for` token's span (explicit `impl Trait for Context` form) or the provider trait path's
-span (bare `impl Trait` form), and the
-[`IsProviderFor` derivation](../asts/cgp_provider.md#itemproviderimpl-and-the-isproviderfor-derivation)
-reuses that same `for` token for its own header.
+The generated impls start from the user's block, so their `impl`, their parameters, and their
+bodies have the user's places. Two providers that conflict are reported at their blocks (`E0119`),
+as two impls written by hand would be. What the macro adds gets its place as follows:
 
-The derived component reference in the `IsProviderFor<Component, …>` impl keeps the header's path to
-the trait and the span of the trait's name, so a key that is not in scope is reported on that name
-rather than on the attribute, and a header written as `impl crate::components::Greeter` needs no
-import of the key; the
-[`IsProviderFor` derivation](../asts/cgp_provider.md#itemproviderimpl-and-the-isproviderfor-derivation)
-describes it.
+- **The `for` of the header** has the place of the user's `for`, or of the trait's path when the
+  header has none. The marker's impl takes the same token.
+- **The component's key** stands at the trait's name in the header, as
+  [the document on `#[cgp_provider]`](cgp_provider.md#the-key) explains.
+- **Each `__context__` in a body** stands at its `self`. A borrow or a move error therefore marks
+  the uses in the method, and not the attribute.
+- **The parameter `__context__`** stands at the receiver, with its `&` at the user's own. A label
+  on the parameter then marks the receiver, and an edit that the compiler proposes reads
+  `&mut self`.
+- **The type behind the `&`** stands there too when it is `__Context__`. A context that the user
+  wrote, as in `impl Greeter for App`, keeps its place in the header. At the `&`, a deprecation of
+  `App` would be repeated for each method.
+- **The impl of a `#[default_impl]`** consists of generated tokens alone.
+  [`override_item_span`](delegate_components.md#error-spans) moves its first and last token to the
+  key in the attribute.
 
-Each `self` in a body becomes `__context__` at the place of that `self`, so a borrow or a move error
-marks the uses in the method and not the attribute. The parameter that replaces the receiver stands
-at the receiver: its name at the `self`, and its `&` at the program's own. So a label on the
-parameter marks the receiver, and an edit that the compiler proposes reads `&mut self` or
-`mut self`. The type behind the `&` stands there too when the macro wrote it, as with `__Context__`.
-A type that the program wrote, as in `impl Greeter for App`, keeps its place in the header. Moved to
-the `&`, it would repeat an error or a deprecation of `App` at the receiver of each method.
+[The shared note on spans](../README.md#spans) says what the editor needs beside the compiler.
 
-The one wholly-synthesized item is each `#[default_impl]` delegation impl, built entirely from
-quasi-quoted tokens whose `impl`/`{ … }` boundary carries `call_site`.
-`DefaultImplAttribute::to_item_impl` re-spans that boundary onto the user-written key token with
-[`override_item_span`](delegate_components.md#error-spans), the same helper the
-`delegate_components!` impls use, so a conflict between two default impls for the same key points at
-the key inside `#[default_impl(Key in …)]` rather than at the whole `#[cgp_impl]` attribute. Only
-the boundary moves; the interior tokens (the provider type, a per-entry generic, each synthesized
-reference) keep their spans, so the user's tokens stay navigable in an IDE.
-
-## Failure modes
-
-Both failures below are ones `#[cgp_impl]` defers to the compiler, and both are the
-[conflicting wiring](../../errors/wiring/conflicting-wiring.md) error class; what this document pins
-is where each caret lands. Each is covered by a `cargo-cgp` UI fixture, linked per case below.
-
-A **duplicate provider name** (two `#[cgp_impl(new Foo)]` blocks) declares `pub struct Foo;` twice
-(`E0428`) and emits two conflicting provider impls (`E0119`). The `E0428` carets land on the `Foo`
-inside each `#[cgp_impl(new …)]` and the `E0119` carets on each provider `impl` block, per
-[Error spans](#error-spans). Stable `rustc` reports both errors; the nightly `cargo-cgp` pins stops
-once name resolution finds the type defined twice, so its UI fixture
-[`wiring/conflicting-wiring/duplicate_provider_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_provider_name.rs)
-pins only the `E0428` carets.
-
-A **duplicate `#[default_impl]` key** (two `#[cgp_impl]` blocks each registering the same key as a
-per-type default in the same namespace) emits two conflicting delegation impls and fails with
-`E0119`. The carets land on the `Key` inside each `#[default_impl(Key in …)]` per
-[Error spans](#error-spans). Pinned by
-[`wiring/conflicting-wiring/duplicate_default_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_default_impl.rs).
-
-## Known issues
-
-The `#[cgp_impl(Self)]` form requires an explicit `for Context` clause and errors cleanly when it is
-missing. In this form the `new` keyword and the `: ComponentType` override are silently ignored
-rather than rejected: the `Bare` branch returns the `impl` block untouched and never consults
-`args.new` or `args.component_type`, so `#[cgp_impl(new Self)]` and
-`#[cgp_impl(Self: SomeComponent)]` parse and compile but have the same effect as a plain
-`#[cgp_impl(Self)]`. This is harmless, since neither option is meaningful for a direct
-consumer-trait impl, but a stricter parser would reject them. A `#[default_impl]` on the same form
-is *not* ignored: `ItemCgpImpl::lower` builds the registration impls before the branch is chosen and
-the entry point emits them regardless, with `provider_type` still the literal `Self`, so the
-registration reads `type Delegate = Self` and names the key rather than a provider (see
-[asts/attributes/default_impl.md](../asts/attributes/default_impl.md#known-limitations)). Beyond this,
-the macro has no known limitations specific to it apart from those inherited from
-[`#[cgp_provider]`](cgp_provider.md) (see its Known issues).
-
-A `#[default_impl]` on the explicit `impl<Context> Trait for Context` form fails with `E0207`: the
-registration copies the impl's generics before the lowering inserts the context, so the copied
-`Context` is unconstrained. Only the form that omits `for Context` can register; see
-[reference/macros/cgp_impl.md](../../reference/macros/cgp_impl.md#known-limitations).
+Two mistakes give the class [conflicting wiring](../../errors/wiring/conflicting-wiring.md) and
+show these places. Two blocks with `new Foo` declare the struct twice, and the `E0428` stands at
+each `Foo`. Two registrations for one key give an `E0119` at the two keys. The fixtures
+[`duplicate_provider_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_provider_name.rs)
+and
+[`duplicate_default_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_default_impl.rs)
+of `cargo-cgp` pin them.

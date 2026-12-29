@@ -50,9 +50,9 @@ two flags select: `PromoteComputer`, `PromoteTryComputer`, `PromoteAsyncComputer
 rather than emitted macro invocations:
 
 - `item_fn`: the annotated function, emitted unchanged;
-- `provider`: the base impl as an [`ItemCgpProvider`](cgp_provider.md#itemcgpprovider) with `new`
-  set and its component given explicitly, the node `#[cgp_new_provider]` would build from the same
-  impl;
+- `provider`: the base impl as an [`ItemCgpProvider`](../entrypoints/cgp_provider.md#pipeline)
+  with `new` set and its component given explicitly, the node `#[cgp_new_provider]` would build
+  from the same impl;
 - `delegate_table`: the promotion wiring as a
   [`DelegateTable`](delegate_component.md#delegatetable-and-evaluateddelegatetable), the node
   `delegate_components!` would parse from the same body.

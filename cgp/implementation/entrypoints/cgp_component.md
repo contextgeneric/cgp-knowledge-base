@@ -80,10 +80,9 @@ of its own, at its pattern.
 attribute, and a bound on an associated type stand in both traits, and a provider that leaves a
 method out takes the default. The clone differs in three points:
 
-- **`self` and `Self` become the context,** through
-  [the visitors that `#[cgp_impl]` uses too](../asts/cgp_impl.md). An own associated type or const
-  keeps its `Self`, since each provider chooses it. The visitors get the names of these items for
-  that.
+- **`self` and `Self` become the context,** through [the visitors that `#[cgp_impl]` uses
+  too](cgp_impl.md#the-rewrite-of-self-and-self). An own associated type or const keeps its
+  `Self`, since each provider chooses it. The visitors get the names of these items for that.
 - **The supertraits become a bound on the context.** The provider trait is implemented for a
   provider, which does not have them. rustc does not imply a trait's `where` clause for its impls,
   so each generated impl repeats the bound, and so must each provider.

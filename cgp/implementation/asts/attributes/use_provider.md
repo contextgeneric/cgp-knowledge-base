@@ -43,8 +43,8 @@ name an imported type, as `#[use_provider(Inner: Encoder<Message>)]`.
 
 ## What the hosts inject
 
-`#[use_provider]` is accepted on `#[cgp_impl]` (collected into `CgpImplAttributes`) and `#[cgp_fn]`
-(collected into `FunctionAttributes`), and on both it contributes only the completed `where`
-predicate on the provider parameter. There is no call-site rewriting: the body still calls the inner
-provider explicitly through the associated-function form (`Inner::area(self)`), so the attribute's
-whole job is the bound, not the invocation.
+`#[use_provider]` is accepted on `#[cgp_impl]` (collected into `CgpImplAttributes`) and on
+`#[cgp_fn]` and `#[cgp_module]` (collected into `FunctionAttributes`), and it contributes only the
+completed `where` predicate on the provider parameter. There is no call-site rewriting: the body
+still calls the inner provider explicitly through the associated-function form
+(`Inner::area(self)`), so the attribute's whole job is the bound, not the invocation.

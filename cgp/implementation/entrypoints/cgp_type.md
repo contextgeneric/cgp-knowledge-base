@@ -15,7 +15,7 @@ The attribute's grammar and the names of the other items are those of `#[cgp_com
 ## The two extra impls
 
 `ItemCgpType` wraps the evaluated component. Its `to_items` emits the items of the component, then
-the two impls, each with [the matching `IsProviderFor` impl](../asts/cgp_provider.md).
+the two impls, each with [the matching `IsProviderFor` impl](cgp_provider.md#the-markers-impl).
 
 `AssocTypeParam` gives both impls their parameter `__Type__`, with the bound of the associated type
 as its predicate. It reads the item of the *provider* trait, and not of the trait that the user

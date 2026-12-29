@@ -34,12 +34,10 @@ The component and provider macros:
 
 - [`#[cgp_component]`](entrypoints/cgp_component.md): the macro that defines a component, with the
   forwarding impls that it writes and `#[derive_delegate]`.
-- [`#[cgp_impl]`](entrypoints/cgp_impl.md): lowers consumer-style syntax into a provider impl and
-  hands it to `#[cgp_provider]`.
-- [`#[cgp_provider]`](entrypoints/cgp_provider.md): passes a provider-trait impl through and derives
-  its `IsProviderFor` impl.
-- [`#[cgp_new_provider]`](entrypoints/cgp_new_provider.md): `#[cgp_provider]` with the provider
-  struct also declared.
+- [`#[cgp_impl]`](entrypoints/cgp_impl.md): turns a block in the form of the consumer trait into a
+  provider impl, with the rewrite of `self` and `Self`.
+- [`#[cgp_provider]` and `#[cgp_new_provider]`](entrypoints/cgp_provider.md): keep a provider-trait
+  impl, derive its `IsProviderFor` impl, and declare the provider struct.
 
 Functions and getters:
 
@@ -105,8 +103,7 @@ Handlers and other extra macros:
 
 One document per evaluation stack, grouped by the macro that owns it:
 
-- [cgp_impl](asts/cgp_impl.md), [cgp_provider](asts/cgp_provider.md), [cgp_fn](asts/cgp_fn.md),
-  [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
+- [cgp_fn](asts/cgp_fn.md), [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
   [blanket_trait](asts/blanket_trait.md).
 - [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md),
   [namespace](asts/namespace.md).
@@ -196,9 +193,9 @@ adding such a site, either round-trip the tokens through `parse_internal` or ins
 lifetimes.
 
 Every insertion site carries an inline comment flagging this; grep `cgp-macro-core` for `insert(0`
-to find them. The canonical examples are `to_raw_item_impl` in the [`cgp_impl`
-stack](asts/cgp_impl.md) for the provider macros, and the provider-trait and consumer-blanket-impl
-builders of [`#[cgp_component]`](entrypoints/cgp_component.md).
+to find them. The canonical examples are `to_raw_item_impl` of
+[`#[cgp_impl]`](entrypoints/cgp_impl.md) for the provider macros, and the provider-trait and
+consumer-blanket-impl builders of [`#[cgp_component]`](entrypoints/cgp_component.md).
 
 ### Generics
 

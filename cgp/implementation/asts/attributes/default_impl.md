@@ -62,11 +62,11 @@ impl's parameters, with the bounds that stand beside them, plus the `__Component
 
 Every generic parameter of the provider impl is copied, and the compiler rejects one that the key
 does not name (`E0207`, with the caret on the parameter in the impl header). The
-[reference](../../../reference/attributes/default_impl.md#known-limitations) has the cases, and why
-the macro does not sort the parameters out. The same copying breaks the explicit
+[reference](../../../reference/attributes/default_impl.md#known-limitations) has the cases, and
+why the macro does not sort the parameters out. The same copying breaks the explicit
 `impl<Context> Trait for Context` form, because its `Context` parameter reaches the registration
-before `#[cgp_impl]` has turned it into the provider trait's context argument; that case is
-recorded under the host's [Known issues](../../entrypoints/cgp_impl.md#known-issues).
+before `#[cgp_impl]` has turned it into the provider trait's context argument; [the document on
+`#[cgp_impl]`](../../entrypoints/cgp_impl.md#pipeline) has the order of these steps.
 
 ## Known limitations
 

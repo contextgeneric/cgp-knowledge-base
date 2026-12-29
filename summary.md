@@ -476,19 +476,17 @@ it stale.
   `#[implicit]` argument lowering and its `#[builder]` step.
 - [cgp_getter.md](cgp/implementation/entrypoints/cgp_getter.md) — a getter component, adding the
   `UseField`/`UseFields` provider impls.
-- [cgp_impl.md](cgp/implementation/entrypoints/cgp_impl.md) — lowering consumer-style syntax into a
-  provider impl.
+- [cgp_impl.md](cgp/implementation/entrypoints/cgp_impl.md) — turning a block in the form of the
+  consumer trait into a provider impl: the header, the rewrite of `self` and `Self`, and the spans.
 - [cgp_module.md](cgp/implementation/entrypoints/cgp_module.md) — one blanket trait from an inline
   module, with the module types' inference, emission, and rewrite by position, and its functions'
   builder steps.
 - [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — reusable, inheritable wiring
   tables via `RedirectLookup`.
-- [cgp_new_provider.md](cgp/implementation/entrypoints/cgp_new_provider.md) — `#[cgp_provider]` with
-  the provider struct also declared.
 - [cgp_producer.md](cgp/implementation/entrypoints/cgp_producer.md) — a `Producer` provider from a
   function.
-- [cgp_provider.md](cgp/implementation/entrypoints/cgp_provider.md) — passing a provider-trait impl
-  through and deriving its `IsProviderFor`.
+- [cgp_provider.md](cgp/implementation/entrypoints/cgp_provider.md) — `#[cgp_provider]` and
+  `#[cgp_new_provider]`: the impl of `IsProviderFor`, the key, and the provider struct.
 - [cgp_type.md](cgp/implementation/entrypoints/cgp_type.md) — an abstract-type component, reusing the
   `cgp_component` pipeline and adding `UseType`.
 - [check_components.md](cgp/implementation/entrypoints/check_components.md) — the compile-time wiring
@@ -556,14 +554,10 @@ it stale.
 - [cgp_fn.md](cgp/implementation/asts/cgp_fn.md) — the stack behind `#[cgp_fn]`.
 - [cgp_getter.md](cgp/implementation/asts/cgp_getter.md) — the shared stack behind `#[cgp_getter]` and
   `#[cgp_auto_getter]`.
-- [cgp_impl.md](cgp/implementation/asts/cgp_impl.md) — the stack that lowers consumer-style syntax to
-  a provider impl.
 - [cgp_module.md](cgp/implementation/asts/cgp_module.md) — the stack behind `#[cgp_module]`, with its
   checks, parameter inference, and rewrites.
 - [cgp_producer.md](cgp/implementation/asts/cgp_producer.md) — the stack behind `#[cgp_producer]`,
   evaluating into the shared handler-function IR.
-- [cgp_provider.md](cgp/implementation/asts/cgp_provider.md) — the stack shared by `#[cgp_provider]`
-  and `#[cgp_new_provider]`.
 - [check_components.md](cgp/implementation/asts/check_components.md) — the check-table stacks behind
   both checking macros.
 - [delegate_component.md](cgp/implementation/asts/delegate_component.md) — the wiring-table AST types
