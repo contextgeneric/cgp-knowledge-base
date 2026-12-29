@@ -24,15 +24,21 @@ A class document describes one kind of failure from real compilations, backed by
 - Check a raw-diagnostic claim on stable `rustc`; the `.rust.stderr` is blessed on the pinned nightly
   and can differ.
 - Summarize the kind of error; never paste the verbatim output.
-- Record the diagnostic kind, whether the root cause is present, and where it sits.
-- Follow the document structure: What triggers it, the raw diagnostic, where the root cause is, how
-  cargo-cgp presents it, resolving it, and notes for tooling. Add a Related section only for a link
-  that the text has no place for.
+- Record the diagnostic kind, whether the root cause is present, and where it sits, with the raw
+  diagnostic.
+- Give a class of one mistake these sections: What triggers it, The raw diagnostic, How cargo-cgp
+  presents it, and Resolving it.
+- Give a class of several mistakes a section for each, which has the trigger, the raw error, the
+  tool's message, and the fix together. A table at the top leads from the error on stable Rust to
+  the section.
+- Add a Related section only for a link that the text has no place for.
 - Describe a variant of the failure in the text on its trigger or its output, without a list of
   fixtures. Name a fixture beside the claim that it proves.
 - Say here what the user sees and does. How the tool decides the case, what it excludes, and why
   belong in the tool's document.
-- Omit the tooling-notes heading when the cargo-cgp section already covers the handling.
+- Leave out notes for the author of a tool. What `cargo-cgp` does not word goes into its section,
+  and a limit of a message into [the known issues of the
+  tool](../../cargo-cgp/issues/usability.md).
 - Back a new class with at least one `cargo-cgp` UI fixture, which the document names once.
 - Add the class document and its fixture in the same change when both checkouts are present; when
   `cargo-cgp` is absent, state the fixture that needs adding.

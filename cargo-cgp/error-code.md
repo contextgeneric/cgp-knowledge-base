@@ -186,7 +186,8 @@ block takes no new code.
   a component that the joined namespace already redirects, or two `#[prefix]` attributes into one
   namespace.
 - **Fix:** keep one of them.
-- **More:** [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md), and
+- **More:** [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md) and
+  [namespace override conflict](../cgp/errors/wiring/namespace-override-conflict.md), and
   [the wiring conflicts](implementation/reshapes/wiring-conflicts.md) for how the tool decides.
 
 ### `CGP-E015`: check that conflicts with another check

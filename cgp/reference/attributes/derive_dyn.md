@@ -453,9 +453,12 @@ provider whose field `App` lacks fails first where its value form becomes the tr
 `Arc::new(AsDyn::<P>::new())`. That `E0277` leads with the provider and its provider trait, as
 ``the trait bound `P: Notifier<App>` is not satisfied``, and names the missing field only in a
 `help:` note on the provider, as a truncated `HasField<Symbol<…>>` bound. On stable `rustc`, the
-`#[check_providers]` check in Examples names the field in its headline instead, as an `E0277` on an
-unsatisfied `App: HasField<Symbol<…>>` bound. The
-[check-trait failure](../../errors/checks/check-trait-failure.md) class pins both cases.
+`#[check_providers]` check in Examples names the field in its headline instead, as an `E0277` on
+an unsatisfied `App: HasField<Symbol<…>>` bound. The fixtures
+[`as_dyn_conversion_unsatisfied_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs)
+and
+[`check_providers_unsatisfied_dyn_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/providers/check_providers_unsatisfied_dyn_provider.rs)
+of `cargo-cgp` pin the two cases.
 
 **The default name can clash with a user's item.** `Dyn{Provider}` is an ordinary identifier, so a
 module that already declares an item of that name fails with `E0428`. `#[derive_dyn(Name)]` names

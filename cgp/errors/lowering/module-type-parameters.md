@@ -24,8 +24,8 @@ their parameters.
 
 ## An unused parameter
 
-In a module with [`#[generics]`](../../reference/attributes/generics.md), every type takes the
-context and all parameters of the module, whatever its body mentions:
+In a module with [`#[generics]`](../../reference/attributes/generics.md), every type takes all
+parameters of the module, whatever its body mentions, and its alias takes the context too:
 
 ```rust
 #[cgp_module]

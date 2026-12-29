@@ -34,8 +34,9 @@ code. The functions of a provider trait have no `self`, so no dyn type can have 
 
 ## The raw diagnostic
 
-The `E0038` reads ``the trait `DynFetcher` is not dyn compatible``. It comes twice on the field's
-type and once on `#[derive(HasField)]`. A note names the reason, with its caret on the method:
+The `E0038` reads ``the trait `DynFetcher` is not dyn compatible``. With `#[derive(HasField)]`, it
+comes twice on the field's type and once on the derive. A note names the reason, with its caret on
+the method:
 
 - **"because method `fetch` is `async`":** the first case. The `help` asks to move the method to
   another trait, and does not mention the `async-trait` crate.

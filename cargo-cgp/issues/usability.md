@@ -419,8 +419,7 @@ the quality `local`:
 
 The bar is the one that the check-trait-failure family meets: lead with the cause as one plain
 sentence, name the decoded construct, give a short dependency path, and never let a misleading
-`rustc` heuristic outrank the real cause. For the shapes above, that means naming the construct that
-the program wrote in place of the machinery it expands to, and keeping only suggestions that
-compile. The [CGP-side tooling
-notes](../../cgp/errors/checks/check-trait-failure.md#how-cargo-cgp-presents-it) describe the same
-extraction from the catalog side and are the reference to build against.
+`rustc` heuristic outrank the real cause. For the shapes above, that means naming the construct
+that the program wrote in place of the machinery it expands to, and keeping only suggestions that
+compile. [Check-trait
+failure](../../cgp/errors/checks/check-trait-failure.md#how-cargo-cgp-presents-it) shows the form.

@@ -2,7 +2,7 @@
 
 A `#[cgp_fn]`, `#[cgp_impl]`, `#[cgp_component]`, or `#[cgp_builder]` definition uses a trait, an
 inner provider, or an abstract type that it does not declare. The macros turn the definition into
-an impl over a generated context parameter, `__Context__`, and only what an attribute declares
+an impl over a generated context parameter, `__Context__`, and only what the definition declares
 becomes a bound on it. They do not see types, so the compiler reports the use, as an error on
 `__Context__`.
 
