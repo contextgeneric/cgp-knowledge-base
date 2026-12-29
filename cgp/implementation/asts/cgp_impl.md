@@ -129,13 +129,14 @@ which *do* capture the outer `self`, are still descended into. The token-level m
 scope, so this stopping applies at the AST level only.
 
 The receiver identifier and the context type these visitors substitute are the ones
-`to_raw_item_impl` computed. The last three visitors are also used elsewhere. The
-[`cgp_component` stack](cgp_component.md) runs them to lower a consumer trait's default method bodies
-into the provider trait, so the nested-item guard protects those bodies too. There the local-item
-list holds the trait's own associated types and consts, and a default body's `Self::LIMIT` stays
-`Self::LIMIT`, which resolves to the provider's const inside the trait. The getter-field parser runs
-the type visitor to rewrite `Self` in a typed receiver. None of them is used by the
-[`cgp_provider` stack](cgp_provider.md), which already receives provider-form input.
+`to_raw_item_impl` computed. The last three visitors are also used elsewhere.
+[`#[cgp_component]`](../entrypoints/cgp_component.md#the-provider-trait) runs them to lower a
+consumer trait's default method bodies into the provider trait, so the nested-item guard protects
+those bodies too. There the local-item list holds the trait's own associated types and consts, and
+a default body's `Self::LIMIT` stays `Self::LIMIT`, which resolves to the provider's const inside
+the trait. The getter-field parser runs the type visitor to rewrite `Self` in a typed receiver.
+None of them is used by the [`cgp_provider` stack](cgp_provider.md), which already receives
+provider-form input.
 
 ## Known issues
 

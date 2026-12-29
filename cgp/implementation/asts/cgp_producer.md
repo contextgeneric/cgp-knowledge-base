@@ -13,9 +13,9 @@ covers the types.
 `ItemCgpProducer` is the raw input stage: the attribute's optional provider name and the annotated
 function. Its `preprocess` runs the producer's signature checks, each a private `check_*` method
 that rejects through `Error::new_spanned` (no parameters, not `async`, no generic parameters),
-rejects an `impl Trait` anywhere in the return type through the `find_impl_trait` visitor, and then
-resolves the three facts the next stage needs. The provider name is the attribute identifier, or
-the function name in PascalCase from [`pascal_case_ident`](../functions/derive/idents.md). The
+rejects an `impl Trait` anywhere in the return type through the `find_impl_trait` visitor, and
+then resolves the three facts the next stage needs. The provider name is the attribute identifier,
+or the function name in PascalCase from [`pascal_case_ident`](../README.md#derived-names). The
 output type is the return type, read as `()` when omitted, by the shared `return_type` helper.
 Whether the function is fallible comes from [`MaybeResultType`](cgp_computer.md#mayberesulttype),
 which rejects a `Result` with one argument.

@@ -17,7 +17,7 @@ subdirectory](../../../reference/attributes/uses.md); for how the hosts drive th
 
 ## The pages
 
-Each modifier has its own page in this directory:
+Each modifier has its own page in this directory, apart from `#[derive_delegate]`:
 
 - [`#[uses]`](uses.md): import `Self` trait bounds onto a provider impl, reading like a `use`
   statement.
@@ -33,8 +33,9 @@ Each modifier has its own page in this directory:
   methods into calls of the error components.
 - [`#[handle_log]`](handle_log.md): rewrite a function's magic macros into a log filter check and a
   log call.
-- [`#[derive_delegate]`](derive_delegate.md): generate a `UseDelegate` dispatcher provider impl for
-  a component.
+- [`#[derive_delegate]`](../../entrypoints/cgp_component.md#the-wrapper-of-derive_delegate):
+  generate a `UseDelegate` dispatcher provider impl for a component, covered by the component's
+  document.
 - [`#[derive_dyn]`](derive_dyn.md): check a component, then generate its dyn-compatible trait, the
   trait's `AsDyn` impl, and a `UseDyn` provider impl.
 - [`#[derive_dispatch]`](derive_dispatch.md): strip and record each method's `#[dispatch]` marker,

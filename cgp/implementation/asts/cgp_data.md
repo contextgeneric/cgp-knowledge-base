@@ -1,19 +1,19 @@
 # The `cgp_data` AST stack
 
-The `cgp_data` stack is the small family of AST types that every extensible-data derive parses into
-before the shared codegen takes over: `ItemCgpData`, `ItemCgpRecord`, `ItemCgpVariant`, and the
-field-tag types (`Symbol`, `Index`, `FieldName`, `HasFieldBound`) that name each field. Unlike the
-[`cgp_component` stack](cgp_component.md), there is no multi-stage `preprocess`, `eval`, `to_items`
-transform here: each of the eight data derives parses its input into one of these types and then
-calls a `to_*` method that composes free codegen helpers into a `Vec<syn::Item>`. This document
-covers the types; the per-derive entrypoint documents
+The `cgp_data` stack is the small family of AST types that every extensible-data derive parses
+into before the shared codegen takes over: `ItemCgpData`, `ItemCgpRecord`, `ItemCgpVariant`, and
+the field-tag types (`Symbol`, `Index`, `FieldName`, `HasFieldBound`) that name each field. Unlike
+in [`#[cgp_component]`](../entrypoints/cgp_component.md#pipeline), there is no multi-stage
+`preprocess`, `eval`, `to_items` transform here: each of the eight data derives parses its input
+into one of these types and then calls a `to_*` method that composes free codegen helpers into a
+`Vec<syn::Item>`. This document covers the types; the per-derive entrypoint documents
 ([`derive_has_field`](../entrypoints/derive_has_field.md),
 [`derive_has_fields`](../entrypoints/derive_has_fields.md),
 [`derive_cgp_data`](../entrypoints/derive_cgp_data.md),
 [`derive_build_field`](../entrypoints/derive_build_field.md),
 [`derive_extract_field`](../entrypoints/derive_extract_field.md),
-[`derive_from_variant`](../entrypoints/derive_from_variant.md)) cover what each generated item looks
-like.
+[`derive_from_variant`](../entrypoints/derive_from_variant.md)) cover what each generated item
+looks like.
 
 The organizing idea is that a *record* is a struct and a *variant* is an enum, and the two shapes
 drive disjoint codegen: a record produces field getters, the `HasFields` product, and the

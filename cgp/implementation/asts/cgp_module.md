@@ -51,7 +51,7 @@ parameters, the module's lifetimes, and its kind: an item, or an alias with its 
 A parameter is a `ModuleParam`: the context, an abstract type, or a module generic, which keeps
 its declaration without bounds and with its default, so a const is declared with its type.
 `has_params`, `has_inner_item`, and `module_generics` answer the rewrites' questions.
-[`inner_module_ident`](../functions/derive/idents.md) names the inner module, as `transfers_types`,
+[`inner_module_ident`](../README.md#derived-names) names the inner module, as `transfers_types`,
 and `inner_path` gives the one path that every reference to an inner item takes, as
 `transfers_types::Amount`. The path resolves inside the inner module too, through its
 `use super::*`, so no rewrite has to know which of the two modules it writes for.

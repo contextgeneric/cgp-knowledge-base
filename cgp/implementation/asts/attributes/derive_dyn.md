@@ -78,11 +78,11 @@ trait, and two methods of `EvaluatedCgpComponent` that call them:
   `<__Dyn__ as DynTrait<…>>::Name`.
 
 Both impls copy the provider trait's attributes and its `unsafe` marker, and both build their
-method bodies through `signature_to_qualified_call_impl_item_fn`, one of the
-[delegated-impl helpers](../../functions/derive/delegated_impls.md), which writes
+method bodies through `signature_to_qualified_call_impl_item_fn`, the function behind [every
+forwarded call](../../entrypoints/cgp_component.md#the-items), which writes
 `<callee as Trait>::name(args)` with `.await` for an `async` signature. A trait item other than a
-method or an associated type fails with the spanned error `a dyn-compatible trait has no such item`,
-which the checks leave unreachable.
+method or an associated type fails with the spanned error
+`a dyn-compatible trait has no such item`, which the checks leave unreachable.
 
 `EvaluatedCgpComponent::to_dyn_trait` names the trait, from `dyn_trait_ident` or else as
 `Dyn{Provider}` spanned on the provider trait's identifier, and writes the doc line, which names the

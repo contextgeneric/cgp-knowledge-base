@@ -70,12 +70,11 @@ trait by, renames its last segment to `{Trait}Component`, and drops the trait's 
 so `crate::components::Greeter<__Context__>` gives `crate::components::GreeterComponent`, which
 resolves without an import. The renamed segment carries the trait identifier's span, because it is
 the token name resolution fails on when the key is not in scope: the `E0425` then lands on the
-trait's name in the header, the token the user wrote, rather than on the whole attribute. With both
-names resolved, rust-analyzer maps the trait's name to both references, so its hover there shows the
-key below the trait; go-to-definition still gives one target, since the
-[`#[cgp_component]` marker struct](../entrypoints/cgp_component.md#behavior-and-corner-cases) is
-spanned on the same provider identifier as the trait. See the
-[Spans note](../README.md#spans).
+trait's name in the header, the token the user wrote, rather than on the whole attribute. With
+both names resolved, rust-analyzer maps the trait's name to both references, so its hover there
+shows the key below the trait; go-to-definition still gives one target, since the
+[`#[cgp_component]` marker struct](../entrypoints/cgp_component.md#error-spans) is spanned on the
+same provider identifier as the trait. See the [Spans note](../README.md#spans).
 
 The trait arguments come from `ProviderImplArgs::from_generic_args`, and the derivation ends by
 running

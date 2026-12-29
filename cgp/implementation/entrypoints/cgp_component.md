@@ -1,191 +1,131 @@
 # `#[cgp_component]`: implementation
 
-`#[cgp_component]` turns one consumer trait into a full component by parsing the trait, deriving the
-provider trait and the blanket impls that route between the two sides, and emitting the standard
-provider impls. This document covers how that works internally; for the accepted syntax and the
-complete expansion a user sees, read the reference document
-[reference/macros/cgp_component.md](../../reference/macros/cgp_component.md).
-
-## Entry point
-
-The macro is driven by the thin `cgp_component` function in
-[cgp-macro-lib/src/cgp_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_component.rs),
-which follows the canonical entry-point shape: it parses the attribute into a `CgpComponentArgs` and
-the item into a `syn::ItemTrait`, then runs the pipeline and emits the result.
-
-```rust
-let item_cgp_component = ItemCgpComponent { args, item_trait };
-let derived = item_cgp_component.preprocess()?.eval()?.to_items()?;
-```
-
-All real logic lives in `cgp-macro-core`. Two failures surface here: a malformed attribute is
-rejected while parsing `CgpComponentArgs` (the argument grammar is enforced by its `Parse` impl),
-and applying the macro to a non-trait item fails at `syn::parse2::<ItemTrait>`.
+`#[cgp_component]` derives a provider trait from the trait that it stands on, and writes a set of
+impls that only forward calls between the two. The
+[reference](../../reference/macros/cgp_component.md) has the syntax, the accepted traits, and the
+expansion.
 
 ## Pipeline
 
-The macro moves through three stages, each a method on the AST type the previous one produced; the
-[`cgp_component` AST stack](../asts/cgp_component.md) documents those types in full.
+The macro has three stages in `cgp-macro-core/src/types/cgp_component/`, each a plain struct that
+holds what the next one needs:
 
-- **preprocess** first checks the `name:` parameters against the trait (below), then strips the CGP
-  modifier attributes (`#[derive_delegate]`, `#[prefix]`, and the rest) off the trait, separating
-  them from the plain trait the later stages transform.
-- **eval** is the core derivation: it builds the provider trait, the consumer and provider blanket
-  impls, and the component marker struct.
-- **to_items** first runs `#[derive_dyn]`'s checks on a component that carries it, then renders
-  everything into the final `Vec<syn::Item>`: the five core items, `#[derive_dyn]`'s dyn-compatible
-  trait and `AsDyn` impl, and the standard provider impls, `UseContext`, `RedirectLookup`, one
-  `UseDelegate` impl per `#[derive_delegate]`, the `UseDyn` impl of `#[derive_dyn]`, and one
-  namespace impl per `#[prefix]`. Each provider impl (`UseContext`, `RedirectLookup`, `UseDelegate`,
-  `UseDyn`) is paired with an `IsProviderFor` impl carrying the same `where` clause.
+- **`ItemCgpComponent`** holds the arguments and the trait as written. Its `preprocess` takes the
+  [companion attributes](../asts/attributes/README.md) off the trait, so the later stages see a
+  trait with foreign attributes alone.
+- **`PreprocessedCgpComponent`** derives the key, the provider trait, and the two impls that
+  connect the traits.
+- **`EvaluatedCgpComponent`** holds these items. Its `to_items` adds the provider impls and what
+  each companion attribute generates.
 
-## Generated items
+[`#[cgp_type]`](cgp_type.md) and [`#[cgp_getter]`](cgp_getter.md) run the same stages, and add
+their own impls to the evaluated component. They are also why the arguments have two types.
+`CgpComponentRawArgs` holds what the user wrote, and `CgpComponentArgs` the names after the
+defaults. The two macros fill their own default provider name in between, before the conversion
+refuses a missing one.
 
-The macro emits five core items in a fixed order (consumer trait, consumer blanket impl, provider
-trait, provider blanket impl, component struct), followed by `#[derive_dyn]`'s dyn-compatible trait
-and `AsDyn` impl when the component carries the attribute, then `#[derive_dispatch]`'s walk traits
-and their impls when it carries that one, then the standard provider impls. The order is what the
-canonical snapshot pins, so it is a contract rather than an incidental detail.
-[asts/attributes/derive_dyn.md](../asts/attributes/derive_dyn.md) covers how the three
-`#[derive_dyn]` items are built, and
-[asts/attributes/derive_dispatch.md](../asts/attributes/derive_dispatch.md) how the
-`#[derive_dispatch]` items are.
+**The parameters of `name:` are checked first.** The key's struct is declared with the parameters
+of `name:`, while the impls use them as parameters of the trait. A name that the trait lacks would
+be unbound in the impls, and give `E0425` in generated code. `check_component_name_params`
+therefore looks each one up by its name and its kind, and reports it where it stands.
 
-The interesting work is deriving the provider trait from the consumer trait: the original `Self`
-becomes an explicit leading context parameter, `self`/`Self` in every signature are rewritten to the
-context (via the `replace_self` visitors), and the trait's sole supertrait becomes an
-[`IsProviderFor`](../../reference/traits/is_provider_for.md) bound that captures the component and
-its parameters. A method that took `&self` ends up taking the context by value-name:
+## Forwarding impls
 
-```rust
-// consumer trait
-pub trait CanCalculateArea {
-    fn area(&self) -> f64;
-}
+Every impl that connects the traits has one shape: each of its items is the same item of another
+type. `ForwardingImpl` in `functions/delegated_impls/` describes such an impl, and its
+`into_item_impl` renders it, so a rule for all of them is written once. The name, the parameters,
+the attributes, and the `unsafe` come from the trait that the impl is for. A builder gives the
+rest:
 
-// derived provider trait
-pub trait AreaCalculator<__Context__>:
-    IsProviderFor<AreaCalculatorComponent, __Context__, ()>
-{
-    fn area(__context__: &__Context__) -> f64;
-}
-```
+| Impl for | Calls | Through | Added parameters | Added bounds |
+| --- | --- | --- | --- | --- |
+| the context, of the consumer trait | the context | the provider trait | the context, in front | the supertraits, and the provider trait on the context |
+| `__Provider__` | the entry's `Delegate` | the provider trait | `__Provider__`, in front | the entry and `IsProviderFor` on the provider, and the provider trait on the `Delegate` |
+| `UseContext` | the context | the consumer trait | none | the consumer trait on the context |
+| `RedirectLookup<__Components__, __Path__>` | the `Delegate` at the path | the provider trait | `__Components__` and `__Path__`, behind | the entry at the path, and the provider trait on the `Delegate` |
+| the wrapper of a `#[derive_delegate]` | `__Delegate__` | the provider trait | `__Components__` and `__Delegate__`, behind | the entry at the parameter, and the provider trait on `__Delegate__` |
 
-The two blanket impls are the routing machinery and are forwarding shells. The consumer impl makes
-any context that implements the provider trait for itself gain the consumer trait, and the provider
-impl lets any provider that delegates the component (via
-[`DelegateComponent`](../../reference/traits/delegate_component.md)) inherit the provider trait from
-its delegate. Both forward each method body to the chosen type through the shared
-[delegated-impl helpers](../functions/derive/delegated_impls.md), which is why their bodies all read
-as `<delegate as Trait>::method(context, …)`. The `UseContext` and `RedirectLookup` provider impls
-are two more forwarding shells over the same helpers, one routing back through the context's own
-consumer impl, the other along a namespace lookup path.
+`to_provider_impls` returns the last three with the impls for `UseDyn` and `UseDispatch`. Those
+two do not forward one for one, so their attributes build them:
+[`#[derive_dyn]`](../asts/attributes/derive_dyn.md) puts the value from a field in front of the
+arguments, and [`#[derive_dispatch]`](../asts/attributes/derive_dispatch.md) starts a walk over
+the variants. `ItemProviderImpls` then writes an `IsProviderFor` impl beside each of the five,
+with [the bound that it adds](../../reference/traits/is_provider_for.md#behavior). The impls that
+[`#[prefix]`](../asts/attributes/prefix.md) and `AsDyn` need implement other traits, and have
+none.
 
-## Behavior and corner cases
+### The items
 
-**Every method parameter must have a name of its own.** The forwarding impls (the consumer blanket
-impl, the provider blanket impl, the `UseContext` and `RedirectLookup` impls, any
-`#[derive_delegate]` impl, and `#[derive_dyn]`'s `AsDyn` and `UseDyn` impls) call the delegate with
-each parameter by name. They read each name through `arg_to_ident` and build the call through
-`signature_to_delegated_impl_item_fn`, or, for `#[derive_dyn]`'s impls,
-`signature_to_qualified_call_impl_item_fn` (see [delegated-impl
-synthesis](../functions/derive/delegated_impls.md)). A `_`, `ref value`, `pair @ (a, b)`, or
-destructuring parameter is therefore rejected with a message on its pattern saying to name it, such
-as `_value`, and destructure inside a default body. A `mut value` parameter is forwarded by its
-name, with the `mut` left off the forwarding impls' signatures.
+`signature_to_qualified_call_impl_item_fn` writes each call, also for `#[derive_dyn]`. A method
+`load` with the parameters `T` and `N` calls `<Callee as Trait>::load::<T, N>(…)`, followed by
+`.await` for an `async fn`:
 
-A **supertrait** on the consumer trait is not kept as a supertrait on the provider trait; it is
-lowered to a bound on the context, and the same context bound is threaded onto every generated impl.
-So `pub trait CanGreet: HasName` produces:
+- **The call names its trait.** A call such as `__Provider__::into(…)` is ambiguous (`E0034`) when
+  another trait in scope has a method of that name for every type. The prelude alone has `into`
+  and `from`, and a supertrait can add others.
+- **The call passes the method's type and const parameters on,** since rustc cannot infer one that
+  no argument mentions. It leaves lifetimes out. rustc infers them, and refuses an argument for
+  one that the call binds late.
+- **Associated types and consts name the callee's trait too,** and not the trait of the impl. The
+  consumer impl reads its type from the provider trait, where the provider chose it.
+- **The signature loses the `mut` of a parameter,** which only a default body can use, and which
+  rustc would report as `unused_mut`. In `&mut self`, the `mut` belongs to the type and stays.
 
-```rust
-pub trait Greeter<__Context__>: IsProviderFor<GreeterComponent, __Context__, ()>
-where
-    __Context__: HasName,
-{ /* … */ }
-```
+The arguments are forwarded by name. `arg_to_ident` therefore refuses a parameter without a name
+of its own, at its pattern.
 
-Because a trait's `where` bound is not implied for its implementations, every provider impl of the
-component must prove that context bound itself, so a `#[cgp_impl]` provider for `Greeter` needs
-`#[uses(HasName)]` (or the matching `#[use_type]` for a type supertrait) even when its body never
-calls the supertrait; without it the impl fails with `E0277` at its own definition.
+## The provider trait
 
-A **default method body** is preserved into the provider trait, because the provider trait is a
-clone of the consumer trait with only `self`/`Self` rewritten. This is what lets an empty
-`#[cgp_impl]` provider inherit the default and satisfy the component with no method of its own. A
-`Self::Item` naming an associated type or const the trait declares is not rewritten, so a default
-body's `Self::LIMIT` reads the provider's own const rather than the unbounded context's.
+`to_provider_trait` clones the consumer trait and changes the clone. So a default body, an
+attribute, and a bound on an associated type stand in both traits, and a provider that leaves a
+method out takes the default. The clone differs in three points:
 
-**Generic parameters** on the component are appended after the context in the provider trait and
-collected into the `IsProviderFor` params tuple. A lifetime stays ahead of the context (lifetimes
-must precede type parameters) and is lifted into `Life<'a>` in that tuple, so `HasReference<'a, T>`
-yields `IsProviderFor<…, (Life<'a>, T)>`. Only *type* parameters, not lifetimes or const parameters,
-extend the `RedirectLookup` lookup path, and `generic_params_to_path` in `to_redirect_lookup_impl`
-appends *all* of them in declaration order, as one `ConcatPath` bound over the whole list. So
-`CanCompute<Code, Input>` looks up `…Code.Input`, and a table entry may key on any prefix of that
-list; this is what lets `open` dispatch on a later parameter without a second `#[derive_delegate]`
-dispatcher.
+- **`self` and `Self` become the context,** through
+  [the visitors that `#[cgp_impl]` uses too](../asts/cgp_impl.md). An own associated type or const
+  keeps its `Self`, since each provider chooses it. The visitors get the names of these items for
+  that.
+- **The supertraits become a bound on the context.** The provider trait is implemented for a
+  provider, which does not have them. rustc does not imply a trait's `where` clause for its impls,
+  so each generated impl repeats the bound, and so must each provider.
+- **`IsProviderFor` becomes the only supertrait.** `parse_is_provider_params` writes the
+  component's parameters into its last argument.
 
-A **const generic parameter** on the component is rejected with a spanned `syn::Error` while
-building the params tuple, since a const value has no representation in a tuple of types and cannot
-key CGP's type-based wiring (see
-[parse_is_provider_params](../functions/parse/is_provider_params.md)). This is the idiomatic way to
-reject it rather than emitting a provider trait that uses the const parameter in type position and
-fails to compile. A const *item* on the trait (`const CONSTANT: u64;`) is unaffected: that is an
-associated const, not a generic parameter, and is provided by a const-generic provider struct.
+**A parameter goes to two places, and they differ.** The last argument of `IsProviderFor` holds
+every parameter, a lifetime as `Life<'a>`. The path of `RedirectLookup` holds the type parameters
+alone, since a table's keys are types. So `HasReference<'a, T>` has the parameters `(Life<'a>, T)`
+and the path segment `T`. `generic_params_to_path` puts all type parameters into one `ConcatPath`
+bound, which is why an `open` entry can choose by a later parameter.
 
-The **`name:` parameters must be the trait's own.** The marker struct is declared with the name's
-parameters while the generated impls name it with the trait's, so `ItemCgpComponent::preprocess`
-first runs `check_component_name_params`, which looks up each lifetime, type, and const parameter of
-the component name among the trait's generics by name and kind. One the trait lacks is rejected
-with a spanned error on that parameter,
-``the component name's parameter `T` is not a generic parameter of the trait `CanShape` ``, rather
-than being emitted into impl positions where it is unbound (`E0425`, then an `E0034` on the
-generated impls). A const name parameter therefore never reaches a type position: either the trait
-lacks it and this check fires, or the trait declares it and the const-generic rejection does.
+A const parameter has no form in either place. `parse_is_provider_params` refuses it for every
+macro that builds a provider trait. The alternative would be a generated trait that uses the const
+as a type.
 
-The **reserved identifiers** appear literally in the output: the context parameter is `__Context__`
-(unless the `context` key overrides it), the provider-trait method's receiver is `__context__`, the
-provider parameter is `__Provider__`, and the `RedirectLookup` impl introduces `__Components__` and
-`__Path__`. These names are chosen so they never clash with a user's own type parameters.
+**The line of the doc that names the key is added at the end.** `to_documented_provider_trait`
+writes it when the trait is emitted, after an empty doc line when the user's doc comes before it.
+The stored `provider_trait` lacks the line, because the impls and the dyn-compatible trait copy
+its attributes. The line is there for the editor. A hover on the provider trait in a `use` shows
+that trait alone, and a provider has to import the key beside it.
 
-The marker struct carries a `#[doc]` line naming the consumer trait, so a crate that enables
-`missing_docs` does not report it.
+## The wrapper of `#[derive_delegate]`
 
-**The provider trait's doc names its component key.** `EvaluatedCgpComponent::to_items` emits the
-trait through `to_documented_provider_trait`, which adds
-``Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.``
-after the consumer trait's copied doc, separated from it by an empty `#[doc = ""]` line so the
-consumer's summary stays its own paragraph. Only a `#[doc = "…"]` string counts as a copied doc, so
-a trait with `#[doc(hidden)]` alone gets the line without the empty one. The link takes the
-component name's identifier, the one `name:` sets, without its parameters, so it resolves for a
-renamed or parameterized key. The stored `provider_trait` lacks the line, because the provider
-blanket impl, the `UseContext`, `RedirectLookup`, and `UseDelegate` impls, and `#[derive_dyn]`'s
-dyn-compatible trait and impls copy its attributes, and a doc that names a trait does not belong on
-an impl. The line serves the editor: the hover on a provider trait in a `use` line shows the trait
-alone, so the doc is where a reader learns the key to import.
+`DeriveDelegateAttribute` takes any name as the wrapper, and not only `UseDelegate`, since a
+component with two tables needs two types. It writes the parameters in parentheses as the key,
+whatever their number: `(Shape)` is the type `Shape`, `(A, B)` is a tuple, and `(A,)` keeps its
+comma and is a tuple of one.
 
-The **marker struct's name span** is the provider identifier's span, not `Span::call_site()`. When
-the component name is not given explicitly, `CgpComponentArgs` derives it as `{Provider}Component`
-and spans that identifier on the provider identifier the user wrote in `#[cgp_component(Provider)]`.
-A `call_site` span would instead cover the whole `#[cgp_component(..)]` attribute, so the generated
-`struct {Provider}Component` would report its definition on a range that also contains the
-`cgp_component` macro path, and rust-analyzer go-to-definition on a delegate key naming the
-component would then offer both the component and the macro as targets. That misdirection appears
-only when navigating from another crate, where the editor relies on the recorded definition span
-rather than a live expansion; deriving the span from the provider identifier keeps the definition on
-a single user token, mirroring `derive_check_trait_ident`. See the
-[Spans note](../README.md#spans) for why span
-placement serves the editor as well as the compiler.
+New code dispatches with `open`, but the attribute is not dead code. CGP's error and handler
+components are declared with it.
 
-## Failure modes
+## Error spans
 
-A **name clash on the derived marker**, a module that declares its own `GreeterComponent` alongside
-a `#[cgp_component(Greeter)]` that derives the same marker, defines the name twice and fails with
-`E0428`, the [conflicting wiring](../../errors/wiring/conflicting-wiring.md) error class. What this
-document pins is the **span**: the `E0428` "previous definition here" note lands on the `Greeter`
-provider name inside `#[cgp_component(..)]`, not on the whole attribute, per the marker-span
-behavior above. The `cargo-cgp` UI fixture
-[`wiring/conflicting-wiring/duplicate_component_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_component_name.rs)
-is the regression test for that span, since a regression to `call_site` would move the note onto the
-attribute.
+**The key's name stands at the provider's name.** Without `name:`, the key `GreeterComponent`
+takes the span of `Greeter` in the attribute. With the span of the whole attribute,
+go-to-definition on the key would also offer the macro, whose path lies in the same range. That
+shows only from another crate, where the editor reads the recorded definition, so no test inside a
+crate can find it. [The shared note on spans](../README.md#spans) has the background.
+
+A test can see the place of an error, though. A module that declares its own `GreeterComponent`
+beside the generated one gets an `E0428`, whose note points at `Greeter`. The fixture
+[`duplicate_component_name.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_component_name.rs)
+of `cargo-cgp` pins it. The class [conflicting wiring](../../errors/wiring/conflicting-wiring.md)
+has the error itself.

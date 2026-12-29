@@ -11,11 +11,11 @@ lines at most, and takes no special cases and no `#[cfg]`. Document any other ca
 ## Orient first
 
 Invoke the `/cgp` skill. Read the macro's [reference document](../reference/README.md), its
-implementation documents (the entrypoint, the AST stack, and the functions it drives), and the
-`AGENTS.md` files that keep those views in sync. Then read the implementation in
-`crates/macros/`, starting from the `cgp-macro-lib` entry and following it into the
-`cgp-macro-core` types and helpers. Finally read the tests: the behavioral tests and expansion snapshots in
-`cgp-tests`, and the parser corner cases and rejection cases in `cgp-macro-tests`.
+implementation documents (the entrypoint, and the AST stack where it has its own), and the
+`AGENTS.md` files that keep those views in sync. Then read the implementation in `crates/macros/`,
+starting from the `cgp-macro-lib` entry and following it into the `cgp-macro-core` types and
+helpers. Finally read the tests: the behavioral tests and expansion snapshots in `cgp-tests`, and
+the parser corner cases and rejection cases in `cgp-macro-tests`.
 
 ## Harden the implementation and its tests
 

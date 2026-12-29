@@ -108,11 +108,13 @@ the entry forwards to the value's own entry for that key; `=>` (Redirect) sets t
 `RedirectLookup<TableType, Path>` along an `@`-path value. The
 [`delegate_component` AST document](../asts/delegate_component.md) describes each in full.
 
-An **array key** `[A, B]: Provider` expands to one impl pair per bracketed key, all pointing at the
-same value, because the key evaluates to a vector of evaluated keys that the mapping iterates. A
-**per-key or per-table generic list** is merged onto every generated impl: a table-level `<'a, T>`
-is threaded through each impl's generics, and a key may introduce its own extra generics
-(`<T2> BazKey<T1, T2>`) that merge with the table's.
+An **array key** `[A, B]: Provider` expands to one impl pair per bracketed key, all pointing at
+the same value, because the key evaluates to a vector of evaluated keys that the mapping iterates.
+A **per-key or per-table generic list** is merged onto every generated impl: a table-level
+`<'a, T>` is threaded through each impl's generics, and a key may introduce its own extra generics
+(`<T2> BazKey<T1, T2>`) that merge with the table's. The merge does not compare the two lists. So
+`<T> Table<T> { <T> Key<T>: P }` declares `T` twice and fails with `E0403` at the `T` of the key,
+which uses the parameter of the table by naming it alone.
 
 An **`@`-path key** carries a leading `__Wildcard__` generic and lowers the path to a prefix type
 ending in that wildcard, which is how a dispatch parameter slots in at lookup time. The path itself

@@ -192,5 +192,5 @@ These constructs are the ones `Life` relates to:
   [crates/macros/cgp-macro-core/src/types/empty_struct.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/empty_struct.rs)
   and in a provider impl's `IsProviderFor` in
   [crates/macros/cgp-macro-core/src/types/cgp_provider/provider_impl_args.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_provider/provider_impl_args.rs).
-- For how it is generated, see the implementation document
-  [implementation/functions/parse/is_provider_params.md](../../implementation/functions/parse/is_provider_params.md).
+- For where a component's lifetime goes, see [the implementation of
+  `#[cgp_component]`](../../implementation/entrypoints/cgp_component.md#the-provider-trait).

@@ -20,9 +20,10 @@ picture:
 
 - Place a document by the source construct it describes.
 - Make one `asts/` document cover one evaluation stack, not one type.
-- Split `functions/` by what a helper does, adding a sub-directory when a family grows.
-- Link an entrypoint to the AST stack, the functions, and the internal macros it drives. Write one
-  document for both when the macro only wraps another one.
+- Write one document for a macro and its AST stack, and for a macro and another one that only
+  wraps it. Give the stack a document of its own when several macros share it, or when the two
+  together are too long for one task. Leave the helper functions to their comments, and describe
+  one in the document of the macro that needs it.
 - Follow the document shape: a level-one heading and one-sentence summary, the prescribed middle
   sections for the kind, and Known issues and Known limitations when needed.
 - Leave out lists of tests, snapshots, and sources. Name the directory of the tests once where a

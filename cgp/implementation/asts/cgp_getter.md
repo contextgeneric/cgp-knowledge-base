@@ -76,9 +76,9 @@ its bounds carried over. The shape of the emitted impl is shown in the
 
 ## `EvaluatedCgpComponent` (reused) and `ItemCgpGetter`
 
-`#[cgp_getter]` produces no getter-specific parse stage of its own; it drives the `#[cgp_component]`
-pipeline to an `EvaluatedCgpComponent` (documented in the
-[`cgp_component` AST stack](cgp_component.md)) and then wraps that in `ItemCgpGetter`. The
+`#[cgp_getter]` produces no getter-specific parse stage of its own; it drives the
+`#[cgp_component]` pipeline to an `EvaluatedCgpComponent` (documented in [its entry
+point](../entrypoints/cgp_component.md#pipeline)) and then wraps that in `ItemCgpGetter`. The
 `TryFrom<EvaluatedCgpComponent>` conversion is where the getter fields are parsed: it runs
 `parse_getter_fields` over the consumer trait and stores the resulting `GetterField`s and optional
 associated type alongside the evaluated component.

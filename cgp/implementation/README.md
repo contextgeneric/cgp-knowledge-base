@@ -18,8 +18,8 @@ Each directory holds one kind of document:
 
 - [entrypoints/](entrypoints/): one for each macro that a programmer invokes, with its pipeline and
   the items that it generates.
-- [asts/](asts/): one for each stack of types that a macro parses into and evaluates.
-- [functions/](functions/): the helpers that several macros share.
+- [asts/](asts/): one for each stack of types that a macro parses into and evaluates, where the
+  entry point does not cover it.
 - [macros/](macros/): the internal `macro_rules!` macros.
 
 One document stands beside them:
@@ -32,8 +32,8 @@ One document stands beside them:
 
 The component and provider macros:
 
-- [`#[cgp_component]`](entrypoints/cgp_component.md): the foundational component-definition macro
-  and its `preprocess → eval → to_items` pipeline.
+- [`#[cgp_component]`](entrypoints/cgp_component.md): the macro that defines a component, with the
+  forwarding impls that it writes and `#[derive_delegate]`.
 - [`#[cgp_impl]`](entrypoints/cgp_impl.md): lowers consumer-style syntax into a provider impl and
   hands it to `#[cgp_provider]`.
 - [`#[cgp_provider]`](entrypoints/cgp_provider.md): passes a provider-trait impl through and derives
@@ -105,8 +105,7 @@ Handlers and other extra macros:
 
 One document per evaluation stack, grouped by the macro that owns it:
 
-- [cgp_component](asts/cgp_component.md), [cgp_impl](asts/cgp_impl.md),
-  [cgp_provider](asts/cgp_provider.md), [cgp_fn](asts/cgp_fn.md),
+- [cgp_impl](asts/cgp_impl.md), [cgp_provider](asts/cgp_provider.md), [cgp_fn](asts/cgp_fn.md),
   [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
   [blanket_trait](asts/blanket_trait.md).
 - [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md),
@@ -127,24 +126,10 @@ One document per evaluation stack, grouped by the macro that owns it:
   [`#[impl_generics]`](asts/attributes/impl_generics.md),
   [`#[handle_error]`](asts/attributes/handle_error.md),
   [`#[handle_log]`](asts/attributes/handle_log.md),
-  [`#[derive_delegate]`](asts/attributes/derive_delegate.md),
   [`#[derive_dyn]`](asts/attributes/derive_dyn.md),
   [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md),
   [`#[prefix]`](asts/attributes/prefix.md), and
   [`#[default_impl]`](asts/attributes/default_impl.md).
-
-### Functions: [functions/](functions/)
-
-The cross-cutting helper functions; construct-specific parse/derive helpers are documented inside
-the owning macro's entrypoint or AST document.
-
-- [Delegated-impl synthesis](functions/derive/delegated_impls.md): the forwarding-impl machinery
-  shared by the component impls.
-- [`parse_is_provider_params`](functions/parse/is_provider_params.md): building the `IsProviderFor`
-  params tuple from trait generics.
-- [`merge_generics`](functions/derive/generics.md): combining two `Generics` into one.
-- [Derived names](functions/derive/idents.md): the module `names`, which makes each name that a
-  macro gives to an item.
 
 ### Internal macros: [macros/](macros/)
 
@@ -211,10 +196,9 @@ adding such a site, either round-trip the tokens through `parse_internal` or ins
 lifetimes.
 
 Every insertion site carries an inline comment flagging this; grep `cgp-macro-core` for `insert(0`
-to find them. The canonical examples are `to_raw_item_impl` in the
-[`cgp_impl` stack](asts/cgp_impl.md) for the provider macros, and the provider-trait and
-consumer-blanket-impl builders in the [`cgp_component` stack](asts/cgp_component.md) for
-`#[cgp_component]`.
+to find them. The canonical examples are `to_raw_item_impl` in the [`cgp_impl`
+stack](asts/cgp_impl.md) for the provider macros, and the provider-trait and consumer-blanket-impl
+builders of [`#[cgp_component]`](entrypoints/cgp_component.md).
 
 ### Generics
 
@@ -229,16 +213,24 @@ or a lifetime dropped into an argument tuple as if it were a type.
 
 A few rules recur across the suite and are worth stating plainly. A lifetime is lifted into
 `Life<'a>` wherever it must stand in type position: inside the `IsProviderFor` params tuple, built
-by [`parse_is_provider_params`](functions/parse/is_provider_params.md), and inside a provider
-struct's `PhantomData`. A const argument is rejected in a provider trait's own argument list,
-because it cannot key the type-based `IsProviderFor` tuple, yet it flows through untouched as a
-const generic on the provider *struct*. A table struct that `delegate_components!` declares for a
-`new` target needs the opposite care: the target names a const bare, in argument position, so the
-macro restores its kind from the table's generic list before declaring the struct. Parameters merged
-from two sources (the trait's own generics plus an inserted context, say) pass through
-[`merge_generics`](functions/derive/generics.md) so they cannot collide. Finally, every parameter
-that appears in a generated header must be bound in that header, or the compiler reports the free
+by [`parse_is_provider_params`](entrypoints/cgp_component.md#the-provider-trait), and inside a
+provider struct's `PhantomData`. A const argument is rejected in a provider trait's own argument
+list, because it cannot key the type-based `IsProviderFor` tuple, yet it flows through untouched
+as a const generic on the provider *struct*. A table struct that `delegate_components!` declares
+for a `new` target needs the opposite care: the target names a const bare, in argument position,
+so the macro restores its kind from the table's generic list before declaring the struct.
+`merge_generics` joins the parameters of a table with those of a key or a check, and does not
+compare them, so a parameter that both declare is [an error in the generated
+impl](entrypoints/delegate_components.md#behavior-and-corner-cases). Finally, every parameter that
+appears in a generated header must be bound in that header, or the compiler reports the free
 parameter as `E0207`.
+
+### Derived names
+
+The module `names` of `cgp-macro-core` makes every name that a macro gives to an item after a name
+in its input, such as the key `GreeterComponent` after `Greeter`. Call its function for a name, and
+do not format one in a macro, so that all macros treat a raw name, a span, and a name without a
+form in PascalCase alike. The docs of the functions have the rules.
 
 ### Spans
 

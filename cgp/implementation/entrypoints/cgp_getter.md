@@ -32,8 +32,8 @@ rejected by the `CgpComponentRawArgs` parser.
 ## Pipeline
 
 The macro runs the entire `#[cgp_component]` pipeline and then a getter-specific emit stage; the
-getter-side AST types are documented in the [`cgp_getter` AST stack](../asts/cgp_getter.md) and the
-component stages in the [`cgp_component` AST stack](../asts/cgp_component.md).
+getter-side AST types are documented in the [`cgp_getter` AST stack](../asts/cgp_getter.md) and
+the component stages with [`#[cgp_component]`](cgp_component.md#pipeline).
 
 - **preprocess, then eval** are the `#[cgp_component]` stages unchanged: they strip the CGP modifier
   attributes off the trait, then derive the provider trait, the two routing blanket impls, and the

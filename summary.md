@@ -468,8 +468,8 @@ it stale.
   over `HasField`.
 - [cgp_builder.md](cgp/implementation/entrypoints/cgp_builder.md) — a composite builder from a
   function, with its chain predicates, shared-type bounds, and finalize wrapper.
-- [cgp_component.md](cgp/implementation/entrypoints/cgp_component.md) — the foundational
-  component-definition macro and its `preprocess → eval → to_items` pipeline.
+- [cgp_component.md](cgp/implementation/entrypoints/cgp_component.md) — the macro that defines a
+  component: its stages, its forwarding impls, the provider trait, and `#[derive_delegate]`.
 - [cgp_computer.md](cgp/implementation/entrypoints/cgp_computer.md) — a `Computer` provider from a
   function.
 - [cgp_fn.md](cgp/implementation/entrypoints/cgp_fn.md) — a blanket-impl trait from a function, with
@@ -524,8 +524,6 @@ it stale.
   share: how a host collects them, and which host accepts which.
 - [attributes/default_impl.md](cgp/implementation/asts/attributes/default_impl.md) — registering a
   provider as a namespace's per-path default.
-- [attributes/derive_delegate.md](cgp/implementation/asts/attributes/derive_delegate.md) — generating
-  a `UseDelegate` dispatcher impl for a component.
 - [attributes/derive_dispatch.md](cgp/implementation/asts/attributes/derive_dispatch.md) — stripping
   and recording `#[derive_dispatch]`'s markers and wrapping the shared walk in the `UseDispatch`
   impl.
@@ -551,8 +549,6 @@ it stale.
   associated type and rewriting its bare alias.
 - [blanket_trait.md](cgp/implementation/asts/blanket_trait.md) — the single-type stack behind
   `#[blanket_trait]`.
-- [cgp_component.md](cgp/implementation/asts/cgp_component.md) — the item → preprocessed → evaluated
-  sequence behind `#[cgp_component]`.
 - [cgp_computer.md](cgp/implementation/asts/cgp_computer.md) — the stack behind `#[cgp_computer]`,
   its `Result<T, E>` detection, and the `EvaluatedHandlerFn` IR it shares with `#[cgp_producer]`.
 - [cgp_data.md](cgp/implementation/asts/cgp_data.md) — the AST family every extensible-data derive
@@ -581,16 +577,8 @@ it stale.
 - [path.md](cgp/implementation/asts/path.md) — the types behind every path that a macro takes,
   `Path!` included: segments, groups, and how a path ends.
 
-#### `cgp/implementation/functions/` and `macros/`
+#### `cgp/implementation/macros/`
 
-- [functions/derive/delegated_impls.md](cgp/implementation/functions/derive/delegated_impls.md) — the
-  forwarding-impl machinery shared by the component impls.
-- [functions/derive/generics.md](cgp/implementation/functions/derive/generics.md) — `merge_generics`,
-  combining two `Generics` into one without collision.
-- [functions/derive/idents.md](cgp/implementation/functions/derive/idents.md) — the
-  PascalCase/snake_case and reserved-name helpers.
-- [functions/parse/is_provider_params.md](cgp/implementation/functions/parse/is_provider_params.md) —
-  building the `IsProviderFor` params tuple from a trait's generics.
 - [macros/define_keyword.md](cgp/implementation/macros/define_keyword.md) — declaring a custom-keyword
   marker type for the parsers.
 - [macros/export_constructs.md](cgp/implementation/macros/export_constructs.md) — the hygienic markers
