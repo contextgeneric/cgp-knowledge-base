@@ -50,10 +50,10 @@ pub enum Shape {
 
 For a struct the generated `Fields` type is a product; for an enum it is a sum. Named fields within
 either are tagged by [`Symbol!`](../macros/symbol.md), and unnamed (tuple) fields by
-[`Index<N>`](../types/index.md), exactly as in `HasField`. A single-field tuple struct (a newtype)
-is treated specially: its `Fields` is the inner type directly, not wrapped in a one-element product,
-and a unit struct is the empty case, whose `Fields` is `Nil`. Applying the derive to anything other
-than a struct or enum fails with `expect body to be either a struct or enum`.
+[`Index<N>`](../types/index.md), exactly as in `HasField`. A struct with one unnamed field has a
+product with one entry, as `struct Wrap(u32)` has `Product![Field<Index<0>, u32>]`, and a unit
+struct has the empty one, `Nil`. Applying the derive to anything other than a struct or enum fails
+with `expect body to be either a struct or enum`.
 
 ### Variant shapes
 
@@ -65,7 +65,8 @@ enum's variant shapes.** The derives that *deconstruct* an enum
 accept a variant with one unnamed field or with no fields, because each has to name one payload
 type. `HasFields` only *describes* a variant, so it accepts all four shapes and nests each
 variant's own fields as a product inside that variant's `Field` entry, applying the same tagging
-rules it applies to a struct:
+rules it applies to a struct. A single unnamed field is the exception, since its type stands for
+the whole payload:
 
 ```rust
 #[derive(HasFields)]
@@ -78,10 +79,10 @@ pub enum Shape {
 ```
 
 A unit variant becomes the empty product `Nil`; a single-unnamed-field variant becomes the payload
-type directly, which is the newtype special case above applied inside a variant; a multi-field tuple
-variant becomes a product keyed by `Index<N>`; and a named-field variant becomes a product keyed by
-`Symbol!`. The `FromFields`, `ToFields`, and `ToFieldsRef` conversions handle each shape, so a value
-of any such enum round-trips through its `Fields` representation.
+type directly, which is the value that a construction or an extraction of the variant hands over; a
+multi-field tuple variant becomes a product keyed by `Index<N>`; and a named-field variant becomes
+a product keyed by `Symbol!`. The `FromFields`, `ToFields`, and `ToFieldsRef` conversions handle
+each shape, so a value of any such enum round-trips through its `Fields` representation.
 
 The variant derives agree with this encoding: a variant with no fields, in any of its three forms
 (`Empty`, `Empty()`, `Empty {}`), is the payload `Nil` there too, constructed from `Nil` and

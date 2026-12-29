@@ -42,9 +42,11 @@ disagree on a field's name, its place, or the order:
 - **`Entry`** has a field's tag, its type, the member that reaches it, the reserved name that a
   pattern binds, and its span. `field_entries` gives the entries of any `syn::Fields`, and the
   builder's impls and [`#[derive(HasField)]`](../entrypoints/derive_has_field.md) use them too.
-- **`Payload`** is what a struct or a variant holds: `Bare` for one unnamed field, and `List` for
-  anything else. The shape and its conversions have no other rule for one unnamed field. Its
-  methods write the type in a shape, the value, the pattern, and the constructor.
+- **`Payload`** is what a struct or a variant holds: `Bare` for the one unnamed field of a variant,
+  and `List` for anything else. A struct is always a `List`: a walk over the fields reads `Cons`
+  and `Nil`, and no trait could tell a bare type from a list for it. The two constructors,
+  `of_struct` and `of_variant`, are the only place with this rule. Its methods write the type in a
+  shape, the value, the pattern, and the constructor.
 - **`cons_type`, `cons_expr`, and `either_type`** fold a list, also for
   [`Product!`](../entrypoints/product.md), `product!`, and [`Sum!`](../entrypoints/sum.md). The
   conversions of an enum nest `Either` by themselves, since the depth is the variant's position.

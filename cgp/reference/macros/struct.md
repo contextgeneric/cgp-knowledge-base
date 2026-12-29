@@ -107,11 +107,9 @@ Struct!(u64, String)
 Cons<Field<Index<0>, u64>, Cons<Field<Index<1>, String>, Nil>>
 ```
 
-Two bodies are special, both following the derive. A body with **exactly one positional field** is
-that field's type, with no `Field` wrapper and no list, so `Struct!(u64)` is `u64`, as the `Fields`
-of `struct Wrap(u64);` is. A trailing comma does not change this: `Struct!(u64,)` is `u64` too. An
-**empty body** is `Nil`, the shape of a unit struct. A single *named* field is not unwrapped:
-`Struct! { value: u64 }` is the one-element list `Cons<Field<Symbol!("value"), u64>, Nil>`.
+A body with **one field** is a list with one entry, never the field's type itself. `Struct!(u64)`
+is `Cons<Field<Index<0>, u64>, Nil>`, the `Fields` of `struct Wrap(u64);`, with or without a
+trailing comma. An **empty body** is `Nil`, the shape of a unit struct.
 
 Every CGP name in the expansion is emitted fully qualified, so the macro works in a module that
 imports only the macro itself.
@@ -165,8 +163,8 @@ delegate_components! {
 
 These constructs are the ones `Struct!` relates to:
 
-- [`Enum!`](enum.md): the enum counterpart, building a [`Sum!`](sum.md) of variants whose payloads
-  follow the `Struct!` rules.
+- [`Enum!`](enum.md): the enum counterpart, building a [`Sum!`](sum.md) of variants. A payload
+  follows the `Struct!` rules, apart from one unnamed field, which stays bare.
 - [`Product!`](product.md): the list `Struct!` expands to, and the form to write when a shape has
   no `Struct!` spelling.
 - [`Field`](../types/field.md), [`Symbol!`](symbol.md), and [`Index`](../types/index.md): the entry
@@ -180,9 +178,6 @@ These constructs are the ones `Struct!` relates to:
 
 These corner cases follow from the encoding or from how other tools see the expansion:
 
-- **A one-element positional list has no `Struct!` spelling.** `Struct!(T)` is `T` by the newtype
-  rule, so the list `Cons<Field<Index<0>, T>, Nil>` is written
-  `Product![Field<Index<0>, T>]`. cargo-cgp prints it that way for the same reason.
 - **The shape is a type, not a value.** `Struct! { a: 1 }` is rejected with
   `expected a type: a type-level shape lists field types, not values`. Build a value with
   `product!` or `ToFields`.

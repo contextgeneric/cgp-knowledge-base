@@ -102,8 +102,9 @@ For an enum, `to_fields` matches each variant onto its `Either` arm and `from_fi
 the chain, ending in `Either::Right(__rest__) => match __rest__ {}` on the `Void` terminator.
 `HasFields` accepts every variant shape, where the extractor derives need one unnamed payload or no
 fields per variant. A struct produces a `Product!` of its fields and an enum a `Sum!` of its
-variants. A single-field tuple struct is special: its `Fields` is the inner type directly, so
-`struct Wrap(u32)` has `Fields = u32`, not a one-element product.
+variants. A struct's `Fields` is a list for any number of fields: `struct Wrap(u32)` has a product
+with the one entry `Field<Index<0>, u32>`. Generic code can therefore walk the list of every struct
+in the same way.
 
 The conversions are mechanical inverses of one another. `to_fields` folds the concrete value into a
 `Cons` chain (or an `Either` arm for an enum), `from_fields` pattern-matches that chain back into

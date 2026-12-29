@@ -64,13 +64,11 @@ record or variant entry by entry, with `.into()` and the expected type supplying
 needs the names works on a list of `Field` entries, never a bare `Product!` of values, since the
 operations that walk a shape match on the tags.
 
-The mistakes follow from the tag being a type. It never affects equality or printing, so two entries
-with equal values compare equal and `Debug` prints `"Bob"` for a `Field<Symbol!("name"), String>`
-holding `"Bob"`. It adds no size, so a `Field` is free at run time. It must match exactly for a
-lookup to resolve, so `Symbol!("first_name")` against `Symbol!("firstName")` surfaces as an
-unsatisfied `HasField` bound rather than as a typo. And a one-field tuple struct's shape holds no
-`Field` at all, per the exception under Examples, which code expecting a list of entries meets as a
-bare `u32`.
+The mistakes follow from the tag being a type. It never affects equality or printing, so two
+entries with equal values compare equal and `Debug` prints `"Bob"` for a
+`Field<Symbol!("name"), String>` holding `"Bob"`. It adds no size, so a `Field` is free at run
+time. It must match exactly for a lookup to resolve, so `Symbol!("first_name")` against
+`Symbol!("firstName")` surfaces as an unsatisfied `HasField` bound rather than as a typo.
 
 ## Examples
 
@@ -105,11 +103,9 @@ let name: Field<Symbol!("name"), String> = "Alice".to_string().into();
 assert_eq!(name.value, "Alice");
 ```
 
-A tuple struct with two or more fields tags its entries by position instead, as in
-`Field<Index<0>, u32>`. A tuple struct with exactly one field is the exception: its representation
-is the field's type itself, with no `Field` wrapper and no list, so `struct Wrap(u32)` has
-`Fields = u32`. A one-field tuple variant likewise has its bare field type as the payload inside its
-variant's `Field`.
+A tuple struct tags its entries by position instead, as in `Field<Index<0>, u32>`, the one entry of
+`struct Wrap(u32)`. An enum variant with one unnamed field has no such entry: its bare field type
+is the payload inside the variant's `Field`.
 
 ## Related constructs
 

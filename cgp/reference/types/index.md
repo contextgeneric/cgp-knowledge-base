@@ -43,10 +43,8 @@ width in the format has no effect.
 
 A tuple struct keys each field by `Index<N>`, counting from zero. When it derives
 [`HasField`](../derives/derive_has_field.md), the generated impls use `Index<0>` for `.0`,
-`Index<1>` for `.1`, and so on. A tuple struct with two or more fields also uses these tags in its
-[`HasFields`](../traits/has_fields.md) representation, a `Product!` of `Field<Index<N>, _>` entries.
-A tuple struct with exactly one field is the exception there: its `Fields` is the field's type
-itself, with no `Field<Index<0>, _>` wrapper, although its `HasField<Index<0>>` impl still exists.
+`Index<1>` for `.1`, and so on. It uses the same tags in its [`HasFields`](../traits/has_fields.md)
+representation, a `Product!` of `Field<Index<N>, _>` entries, also where it has a single field.
 
 Access by index resolves entirely at compile time, because the position lives in the type. There is
 no bounds check and no runtime indexing, and an out-of-range index is a type error rather than a
@@ -113,7 +111,7 @@ These constructs are the ones `Index` relates to:
 - [`HasField`](../traits/has_field.md), derived by
   [`#[derive(HasField)]`](../derives/derive_has_field.md): single-field access keyed by the tag.
 - [`Field`](field.md) and [`HasFields`](../traits/has_fields.md): where the tag names each entry of
-  a multi-field tuple struct's list.
+  a tuple struct's list.
 - [`Struct!`](../macros/struct.md): writes such a list as a tuple struct body, so `Struct!(u64, String)`
   keys its entries `Index<0>` and `Index<1>`.
 

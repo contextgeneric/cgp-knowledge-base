@@ -46,9 +46,9 @@ Cons<Field<Symbol!("name"), String>, Cons<Field<Symbol!("age"), u8>, Nil>>
 Cons<Field<Index<0>, u64>, Cons<Field<Index<1>, String>, Nil>>
 ```
 
-A tuple body with exactly one field emits that field's type, an empty body emits `Nil`, and the
-encoder emits `Cons`, `Field`, `Index`, and `Nil` through the
-[export markers](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/exports.rs).
+An empty body emits `Nil`, and the encoder emits `Cons`, `Field`, `Index`, and `Nil` through the
+[export
+markers](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/exports.rs).
 
 ## Behavior and corner cases
 
@@ -87,10 +87,9 @@ which names neither mistake:
   token reports `expected a type: a type-level shape lists field types, not values`, the likely
   mistake of reading `Struct! { a: 1 }` as a struct literal.
 
-**The newtype and empty rules come from the encoder.** `struct_shape` returns a
-single positional field's type unwrapped and folds an empty field list to `Nil`, so `Struct!(T)` is
-`T` and `Struct! {}` is `Nil`, exactly as for a derived struct. An empty body is held as
-`Fields::Unit`, which the encoder treats like any empty list.
+**The rules on one field and on none come from the encoder.** `struct_shape` folds every body to a
+list, so `Struct!(T)` has one entry and `Struct! {}` is `Nil`, exactly as for a derived struct. An
+empty body is held as `Fields::Unit`, which the encoder treats like any empty list.
 
 **Spans follow the derive.** A named field's tag is built with `Symbol::from_ident`, whose
 `quote_spanned!` gives the tag's angle brackets, commas, character literals, and length literal the
@@ -126,17 +125,17 @@ pins the form detection and every rejection.
   single named field staying a list, raw identifiers, nesting, compound field types, and generic
   and projected field types.
 - [shape_macros/struct_tuple.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/shape_macros/struct_tuple.rs):
-  the `Index`-keyed tuple form, the empty tuple body, the newtype rule with and without a trailing
-  comma, and path, `dyn`, function-pointer, and `Self` types read as positional fields.
+  the `Index`-keyed tuple form, the empty tuple body, one field with and without a trailing comma,
+  and path, `dyn`, function-pointer, and `Self` types read as positional fields.
 - [shape_macros/struct_delimiter_agnostic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/shape_macros/struct_delimiter_agnostic.rs):
   each body gives the same type under parentheses, braces, and brackets.
 - [shape_macros/struct_derive_parity.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/shape_macros/struct_derive_parity.rs):
   a macro feeds one body to both `#[derive(HasFields)]` and `Struct!` and asserts the types agree,
-  across named, tuple, newtype, raw, and empty bodies, plus generic structs and the borrowed
-  `FieldsRef` shape.
+  across named, tuple, raw, and empty bodies, plus generic structs and the borrowed `FieldsRef`
+  shape.
 - [shape_macros/struct_inequality.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/shape_macros/struct_inequality.rs):
-  `TypeId` checks that field order, the named versus positional key, and the newtype rule each
-  change the type.
+  `TypeId` checks that field order and the named versus positional key each change the type, and
+  that a struct with one field is not that field's type.
 - [shape_macros/struct_round_trip.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/shape_macros/struct_round_trip.rs):
   values of a `Struct!` type move through `ToFields` and `FromFields`, and a `product!` value built
   by hand rebuilds the struct.

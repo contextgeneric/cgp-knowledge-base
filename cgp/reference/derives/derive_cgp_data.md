@@ -200,15 +200,13 @@ produces. `#[derive(CgpData)]` on an enum is the union of those two building-blo
 shared representation traits.
 
 Two details of the expansion are worth holding onto. The partial type is named `__Partial{Name}`
-(and `__PartialRef{Name}` for the borrowed extractor), with reserved double-underscore names so they
-do not collide with user types. And the `Tag` that keys each field follows the same rule as
+(and `__PartialRef{Name}` for the borrowed extractor), with reserved double-underscore names so
+they do not collide with user types. And the `Tag` that keys each field follows the same rule as
 [`#[derive(HasField)]`](derive_has_field.md): a named field or enum variant is keyed by the
 [`Symbol!`](../macros/symbol.md) of its identifier, while an unnamed field of a tuple struct is
 keyed by its positional [`Index<N>`](../types/index.md). A tuple-struct record therefore uses
-`UpdateField<Index<0>, _>` impls in its builder, not symbol tags, and a tuple struct with two or
-more fields exposes `Field<Index<N>, _>` entries in its `Fields` product. A tuple struct with
-exactly one field is the exception there: its `Fields` is the bare field type, with no `Field`
-wrapper, as [`#[derive(HasFields)]`](derive_has_fields.md) describes.
+`UpdateField<Index<0>, _>` impls in its builder, not symbol tags, and exposes `Field<Index<N>, _>`
+entries in its `Fields` product.
 
 ## Wiring of partial types
 

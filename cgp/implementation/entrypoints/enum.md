@@ -93,8 +93,8 @@ pins the variant parsing and every rejection.
   comma, and a raw variant name.
 - [shape_macros/enum_variant_shapes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/shape_macros/enum_variant_shapes.rs):
   the payload of each variant shape, and the equivalences `V` = `V()` = `V {}` = `V(Nil)`,
-  `V { a: u32 }` = `V(Struct! { a: u32 })`, `V(A, B)` = `V(Struct!(A, B))`, and
-  `V(T)` = `V(Struct!(T))`, with a `TypeId` check that positional and named payloads differ.
+  `V { a: u32 }` = `V(Struct! { a: u32 })`, and `V(A, B)` = `V(Struct!(A, B))`, with `TypeId`
+  checks that `V(T)` differs from `V(Struct!(T))` and that positional and named payloads differ.
 - [shape_macros/enum_derive_parity.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/shape_macros/enum_derive_parity.rs):
   a macro feeds one body to both `#[derive(HasFields)]` and `Enum!` and asserts the types agree,
   across every variant shape, raw names, empty payloads, and an empty enum, plus a generic enum and

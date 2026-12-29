@@ -34,13 +34,13 @@ item shapes. `ItemCgpRecord::to_delegate_impls` then appends the partial record'
 which [`derive_cgp_data`](derive_cgp_data.md#pipeline) describes and `#[derive(BuildField)]` alone
 leaves out.
 
-The record's corner cases (`Symbol!` versus `Index<N>` tagging, the newtype `HasFields` special
-case, and generic threading) are the same as those building blocks describe, because `CgpRecord`
-runs the same helpers. Error spans are inherited the same way: each generated impl is already
-re-spanned onto the token it derives from (a per-field impl onto its field, a whole-struct impl onto
-the struct name), so a coherence conflict points there rather than at the whole
-`#[derive(CgpRecord)]`, as [`#[derive(HasField)]`](derive_has_field.md#error-spans) explains. The
-[`cgp_data` AST stack](../asts/cgp_data.md) documents `ItemCgpRecord` and its methods, and
+The record's corner cases (`Symbol!` versus `Index<N>` tagging, and generic threading) are the same
+as those building blocks describe, because `CgpRecord` runs the same helpers. Error spans are
+inherited the same way: each generated impl is already re-spanned onto the token it derives from (a
+per-field impl onto its field, a whole-struct impl onto the struct name), so a coherence conflict
+points there rather than at the whole `#[derive(CgpRecord)]`, as
+[`#[derive(HasField)]`](derive_has_field.md#error-spans) explains. The [`cgp_data` AST
+stack](../asts/cgp_data.md) documents `ItemCgpRecord` and its methods, and
 [`derive_cgp_data`](derive_cgp_data.md) covers the umbrella derive this is a restriction of.
 
 ## Snapshots

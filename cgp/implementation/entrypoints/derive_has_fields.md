@@ -68,10 +68,8 @@ and `from_fields` name `<Self as HasFields>::Fields`, and `to_fields_ref` return
 could also name a variant called `Fields`, which `rustc` rejects as `ambiguous associated item`. The
 struct conversions keep `Self::Fields`, since a struct has no variants to collide with.
 
-A **single-field tuple struct** (a newtype) is special-cased: its `Fields` is the inner type
-directly, not a one-element `Cons<Field<Index<0>, _>, Nil>`, and the conversions pass the single
-value straight through. A tuple struct with more than one field is not special-cased: its fields are
-keyed by `Index<N>` and chained into the usual product.
+A **tuple struct** has its fields keyed by `Index<N>` and chained into the usual product, a single
+field included.
 
 The **patterns of the conversions bind reserved names**, `__field_0__` and the like, `__field__`,
 and `__rest__`. A field's own name in a pattern would mean a constant of that name where the module
@@ -87,14 +85,13 @@ associated type carries the `where Self: '__a` bound that every borrowed represe
 
 An **enum** accepts every variant shape, because the `HasFields` path only *describes* a variant
 rather than deconstructing it, and so does not impose the single-unnamed-field requirement that the
-extractor and `FromVariant` derives do. Each variant's fields become a `Payload`, as a struct's do,
-which is what makes the four shapes fall out of one rule: a unit variant becomes `Nil`, a
-single-unnamed-field variant becomes its payload type directly (the newtype special case applied
-inside a variant), a multi-field tuple variant becomes a product keyed by `Index<N>`, and a
-named-field variant becomes a product keyed by `Symbol!`. The conversions follow: `Payload` gives
-the patterns and the constructor for whichever shape each variant has, so a mixed-shape enum
-round-trips. The consequence worth stating is that `#[derive(HasFields)]` alone succeeds on an enum
-where the umbrella `#[derive(CgpData)]` would fail.
+extractor and `FromVariant` derives do. Each variant's fields become a `Payload`, as a struct's do:
+a unit variant becomes `Nil`, a single-unnamed-field variant becomes its payload type directly, a
+multi-field tuple variant becomes a product keyed by `Index<N>`, and a named-field variant becomes
+a product keyed by `Symbol!`. The conversions follow: `Payload` gives the patterns and the
+constructor for whichever shape each variant has, so a mixed-shape enum round-trips. The
+consequence worth stating is that `#[derive(HasFields)]` alone succeeds on an enum where the
+umbrella `#[derive(CgpData)]` would fail.
 
 ## Error spans
 
@@ -118,7 +115,7 @@ target and the enum expansion by `extensible_variants`:
 - [extensible_records/struct_two_named_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/struct_two_named_fields.rs):
   a two-field `Cons<_, Cons<_, Nil>>` product.
 - [extensible_records/struct_single_unnamed_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/struct_single_unnamed_field.rs):
-  the newtype special case, `Fields` = the inner type.
+  one unnamed field, a product with one entry.
 - [extensible_records/struct_tuple_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/struct_tuple_fields.rs):
   a multi-field tuple struct keyed by `Index<N>`.
 - [extensible_records/struct_generic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/struct_generic.rs):
@@ -143,7 +140,7 @@ The snapshot tests above double as the coverage:
 
 - Each pins one field-shape and, where paired with runtime assertions, round-trips a value through
   `to_fields`/`from_fields`.
-- The `struct_single_unnamed_field` snapshot is the guard on the newtype special case.
+- The `struct_single_unnamed_field` snapshot is the guard on the list of a single unnamed field.
 - `struct_generic`/`struct_generic_lifetime` and `has_fields_enum_generic` guard the
   generic-threading behavior.
 - [reserved_variant_names.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/reserved_variant_names.rs)

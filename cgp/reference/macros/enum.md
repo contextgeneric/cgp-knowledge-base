@@ -85,7 +85,8 @@ Enum! { Circle(f64), Square(f64) }
 Either<Field<Symbol!("Circle"), f64>, Either<Field<Symbol!("Square"), f64>, Void>>
 ```
 
-A variant's payload is its fields, encoded by the [`Struct!`](struct.md#expansion) rules:
+A variant with one unnamed field has that field's type as its payload. The fields of any other
+variant are encoded by the [`Struct!`](struct.md#expansion) rules:
 
 | Variant | Payload |
 | --- | --- |
@@ -96,7 +97,8 @@ A variant's payload is its fields, encoded by the [`Struct!`](struct.md#expansio
 
 So several spellings are the same type. `V`, `V()`, `V {}`, and `V(Nil)` are one variant, and
 `V { a: u32 }` is `V(Struct! { a: u32 })`. cargo-cgp relies on this when it prints a variant list,
-choosing the shortest spelling. An empty body is `Void`, the shape of an enum with no variants.
+choosing the shortest spelling. `V(u32)` and `V(Struct!(u32))` are two types, though, since the
+second holds a list with one entry. An empty body is `Void`, the shape of an enum with no variants.
 
 ## Examples
 
@@ -132,7 +134,8 @@ A value of the shape selects its variant by nesting `Either::Left` and `Either::
 
 These constructs are the ones `Enum!` relates to:
 
-- [`Struct!`](struct.md): the struct counterpart, whose rules encode each variant's payload.
+- [`Struct!`](struct.md): the struct counterpart, whose rules encode every payload but a single
+  unnamed field.
 - [`Sum!`](sum.md): the sum `Enum!` expands to, and the form to write when a variant list has no
   `Enum!` spelling.
 - [`Field`](../types/field.md) and [`Symbol!`](symbol.md): the entry and the tag each variant

@@ -331,7 +331,7 @@ same type.** A product folds to `Struct! { a: A, … }` when every tag is a name
 write, and to `Struct!(A, B, …)` when the tags are `Index<0>`, `Index<1>`, … in order with at least
 two cells. Several lists have no such spelling and keep their `Product!` form:
 
-- **A single `Index` cell:** `Struct!(T)` is the bare `T` by the derive's newtype rule, so
+- **A single `Index` cell:** the fold leaves out this one, although `Struct!(T)` spells it, so
   `Cons<Field<Index<0>, T>, Nil>` stays `Product![Field<Index<0>, T>]`.
 - **Positions out of order or with a gap,** and a list that **mixes** name and position tags.
 - **A name that is not an identifier,** such as a hand-written `Symbol!("foo bar")`. A keyword is
@@ -342,8 +342,9 @@ two cells. Several lists have no such spelling and keep their `Product!` form:
 A sum folds to `Enum!` when every tag is a writable name; a variant cannot be named by a position.
 
 **Each variant takes the shortest of its equivalent spellings.** An `Enum!` variant's fields are
-encoded by the `Struct!` rules, so several spellings name the same payload, and the fold picks the
-one a programmer would write. The payload is resugared first, and then:
+encoded by the `Struct!` rules, apart from a single unnamed field, so several spellings name the
+same payload, and the fold picks the one a programmer would write. The payload is resugared first,
+and then:
 
 - **A `Nil` payload** is a unit variant, `Empty`, rather than `Empty(Nil)`.
 - **A payload that folded to `Struct! { … }`** lends the variant its braces: `Rect { w: f64 }`.

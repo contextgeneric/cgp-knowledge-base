@@ -88,12 +88,11 @@ the impls of a fold like `Len` above, because an impl matches on a cell rather t
 an error, a field-list mismatch is a mismatch between two `Cons` chains, and the cell where they
 diverge is the field that differs.
 
-Three mistakes recur. A one-element list is not its element: `Product![T]` is `Cons<T, Nil>`, a type
-distinct from `T`, although the derive's one-field tuple struct is the exception whose shape is the
-field's type itself (see [`Field`](field.md)). Element order is part of the type, which matters little
-for a list of name-tagged `Field` entries, since the operations match on names, and is the execution
-order for a handler pipeline. And `Nil` is inhabited while the sum list's [`Void`](either.md) is not:
-an empty record can exist and an empty choice cannot, so the two terminators are not interchangeable.
+Three mistakes recur. A one-element list is not its element: `Product![T]` is `Cons<T, Nil>`, a
+type distinct from `T`. Element order is part of the type, which matters little for a list of
+name-tagged `Field` entries, since the operations match on names, and is the execution order for a
+handler pipeline. And `Nil` is inhabited while the sum list's [`Void`](either.md) is not: an empty
+record can exist and an empty choice cannot, so the two terminators are not interchangeable.
 
 ## Examples
 

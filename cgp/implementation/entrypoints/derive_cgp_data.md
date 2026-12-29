@@ -83,13 +83,11 @@ entries and `UpdateField<Index<0>, _>` impls rather than symbol tags. The type's
 and `where` clause are threaded onto every generated impl and onto the `__Partial…` companion types.
 
 The shape-specific corner cases are inherited from the building blocks rather than introduced here:
-a single-field tuple struct is special-cased in the `HasFields` product (see
-[`derive_has_fields`](derive_has_fields.md)), a variant with no fields carries the payload `Nil`,
-and an enum with a variant of several or named fields fails in the extractor and `FromVariant`
-codegen (see
+a variant with no fields carries the payload `Nil`, and an enum with a variant of several or named
+fields fails in the extractor and `FromVariant` codegen (see
 [`derive_extract_field`](derive_extract_field.md) and
-[`derive_from_variant`](derive_from_variant.md)). `CgpData` on such an enum therefore fails the same
-way, because it runs the same helpers.
+[`derive_from_variant`](derive_from_variant.md)). `CgpData` on such an enum therefore fails the
+same way, because it runs the same helpers.
 
 Error spans are inherited the same way. Because `CgpData` runs exactly the slice helpers, each
 generated impl is already re-spanned onto the token it derives from (a per-field impl onto its
