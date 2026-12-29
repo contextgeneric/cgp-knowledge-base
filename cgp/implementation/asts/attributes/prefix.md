@@ -40,17 +40,16 @@ why the attribute takes a prefix rather than a full path. And the marker's own t
 collected attribute through this method, and `to_item_impls` appends the results after the standard
 `UseContext`, `RedirectLookup`, and `UseDelegate` provider impls.
 
-The impl is built from quasi-quoted tokens and is not re-spanned, unlike the `#[default_impl]`
-registration and the `delegate_components!` entries; see Known issues.
+`check_last_segment` first rejects a path that ends in the marker, since the route would hold it
+twice. On a component with type parameters, no entry at the author's path would then match, while
+without them the entry matches the longer route. The check compares names, because a macro cannot
+resolve a path. So it reads only a segment that is a plain name, and leaves
+`other::GreeterComponent` alone. A `@app.Self` gives the same doubled route and is accepted.
 
-## Known issues
-
-The namespace impl carries the macro `call_site` span. Two `#[prefix]` attributes naming the same
-namespace each emit an impl of that namespace's trait for the same marker, and the resulting `E0119`
-puts both carets on the `#[cgp_component]` attribute, so the diagnostic does not say which of the
-two registrations is the duplicate. Re-spanning the emitted impl onto the attribute's path token
-with `override_item_span`, as `#[default_impl]` does onto its key, would move the carets to the two
-`#[prefix]` lines. The library suite does not yet pin this conflict or its span with a fixture.
+The finished impl takes the span of the path through `override_item_span`, as `#[default_impl]`
+takes that of its key. Two prefixes into one namespace then put the carets of their `E0119` on the
+two paths. On stable, the span is that of the last segment, because `Span::join` needs a nightly
+(`UniPath::span`).
 
 ## Tests
 
@@ -63,8 +62,7 @@ The namespace snapshots exercise the emitted impl across the path encodings and 
 - [namespaces/namespace_multi.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_multi.rs)
   pins two `#[prefix]` attributes on one component, one namespace impl each.
 - [namespaces/prefix_default_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/prefix_default_namespace.rs)
-  pins a nested prefix into `DefaultNamespace`, and shows the marker appended after a prefix that
-  already named it.
+  pins a nested prefix into `DefaultNamespace`.
 - [namespaces/multi_param_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/multi_param_namespace.rs)
   wires a prefixed component with a lifetime and two type parameters by full path, checking that
   only the type parameters take part in the path.

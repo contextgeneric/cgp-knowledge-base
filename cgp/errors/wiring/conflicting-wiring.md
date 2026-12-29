@@ -350,7 +350,7 @@ headline. The conflicts `cargo-cgp` rewrites:
   `help` names the namespace's provider.
 - [`wiring/conflicting-wiring/duplicate_prefix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_prefix.rs):
   two `#[prefix]` attributes registering one component into one namespace, a `[CGP-E014]` naming
-  both paths, both carets on `#[cgp_component]`.
+  both paths, with a caret on each.
 - [`wiring/conflicting-wiring/entries_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs):
   a macro that wires `App` twice, and a macro that wires `Shop` and `Mall`, whose `[CGP-E010]` names
   `Mall` for the entry that a block of its own repeats.

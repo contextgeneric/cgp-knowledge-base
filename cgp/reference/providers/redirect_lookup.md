@@ -1,4 +1,4 @@
-# `RedirectLookup<Key, Components>`
+# `RedirectLookup<Components, Path>`
 
 `RedirectLookup` is a zero-sized provider that implements a component's provider trait by looking a
 type-level path up in a table, instead of looking the component up in the context directly. It is
@@ -30,14 +30,12 @@ This indirection lets wiring be organized by path:
 in the prelude:
 
 ```rust
-pub struct RedirectLookup<Key, Components>(pub PhantomData<(Key, Components)>);
+pub struct RedirectLookup<Components, Path>(pub PhantomData<(Components, Path)>);
 ```
 
-The declared parameter names do not match how the type is used. Every generated impl and entry
-passes the table first and the path second, as `RedirectLookup<Components, Path>`. The path is a
-[`PathCons`](../types/path_cons.md) chain, usually of [`Symbol!`](../macros/symbol.md) segments and
-a component marker, and the table is a type implementing
-[`DelegateComponent`](../traits/delegate_component.md).
+The table comes first and the path second. The path is a [`PathCons`](../types/path_cons.md) chain,
+usually of [`Symbol!`](../macros/symbol.md) segments and a component marker, and the table is a
+type implementing [`DelegateComponent`](../traits/delegate_component.md).
 
 ## Behavior
 

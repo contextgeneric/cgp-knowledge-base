@@ -190,17 +190,6 @@ behavior above. The `cargo-cgp` UI fixture
 is the regression test for that span, since a regression to `call_site` would move the note onto the
 attribute.
 
-## Known issues
-
-The namespace impl a `#[prefix]` attribute adds carries the macro `call_site` span.
-`PrefixAttribute::to_namespace_impl` builds it with `parse_internal!` and does not re-span the
-result, unlike the `#[default_impl]` registration (`override_item_span` onto its key) and the
-`delegate_components!` entries (`respan_impl`). Two `#[prefix]` attributes naming the same namespace
-therefore report their `E0119` with both carets on the `#[cgp_component]` attribute, and the message
-does not say which registration is the duplicate. Re-spanning the impl onto the attribute's path
-token would move the carets to the two `#[prefix]` lines; see
-[asts/attributes/prefix.md](../asts/attributes/prefix.md#known-issues).
-
 ## Snapshots
 
 Every `snapshot_cgp_component!` invocation across the suite is indexed here, since these snapshots

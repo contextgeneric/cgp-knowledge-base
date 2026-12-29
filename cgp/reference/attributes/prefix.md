@@ -48,8 +48,9 @@ pub trait CanGreet {
 ```
 
 The path is a prefix, and the macro appends the component marker to it: this registers
-`GreeterComponent` at `@app.GreeterComponent`. Writing the marker in the attribute doubles it; see
-Known issues.
+`GreeterComponent` at `@app.GreeterComponent`. A path that ends in the marker's own name, as
+`@app.GreeterComponent`, is therefore rejected, with the error on that segment. A type of another
+module that shares the name is written with a path, as `@app.other::GreeterComponent`.
 
 Path segments follow [`Path!`](../macros/path.md)'s encoding. A lowercase identifier that is not a
 primitive type name becomes a `Symbol` type-level string, so `@app` and `@cgp.core.error` are
@@ -63,7 +64,8 @@ defined with [`cgp_namespace!`](../macros/cgp_namespace.md), possibly qualified 
 The macro appends the components-table argument itself.
 
 The attribute may be repeated to register the same component into several namespaces, one attribute
-per namespace:
+per namespace. Two attributes that name the same namespace fail with `E0119`, with a caret on each
+path. This example registers `Bar` in two:
 
 ```rust
 #[cgp_component(BarProvider)]
@@ -210,29 +212,10 @@ nothing.
 
 ## Known issues
 
-The marker is appended by the macro, so a path that already ends in the marker doubles it:
-`#[prefix(@app.GreeterComponent in Ns)]` routes the component to
-`@app.GreeterComponent.GreeterComponent`. On a component without type parameters the mistake stays
-hidden, because a `delegate_components!` path key ends in a wildcard tail, so a context's
-`@app.GreeterComponent` entry matches the doubled route as a longer path beneath it and the check
-passes. On a component with type parameters it surfaces: with
-`#[prefix(@app.ShowImplComponent in DefaultNamespace)]` on `CanShow<T>`, the per-type entry
-`@app.ShowImplComponent.String` does not match the route
-`@app.ShowImplComponent.ShowImplComponent.String`, and `check_components!` reports the unregistered
-path below.
-
 Registering routes a component and binds nothing. A prefixed component compiles even when nothing
 binds its path, and so does a context that joins the namespace; only a `check_components!` reports
 it, as an `E0277` on the path rather than on a provider. This is the
 [unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) error class.
-
-Two `#[prefix]` attributes naming the same namespace each emit an impl of that namespace's trait for
-the same marker, and the compiler rejects the second with `E0119`
-(`conflicting implementations of trait 'AppNamespace<_>' for type 'GreeterComponent'`). Both carets
-land on the `#[cgp_component]` attribute rather than on the two `#[prefix]` attributes, because
-`to_namespace_impl` builds the impl from `call_site`-spanned tokens, so the message does not say
-which registration is the duplicate. Re-spanning the emitted impl onto its `#[prefix]` attribute, as
-`delegate_components!` does for its entries, would fix that.
 
 `open` does not reach a prefixed component in a joined namespace: `open` roots the route at the bare
 marker while the prefix routes under the path, so the per-value entries `open` expects are never

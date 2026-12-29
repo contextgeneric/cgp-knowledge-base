@@ -1,8 +1,8 @@
 # `DefaultNamespace`, `DefaultImpls1`, `DefaultImpls2`
 
-`DefaultNamespace<Components>`, `DefaultImpls1<T, Components>`, and
-`DefaultImpls2<T1, T2, Components>` are the hierarchical lookup traits that back namespaces and
-presets, each mapping a key to a `Delegate` type so that a context can inherit a whole group of
+`DefaultNamespace<Components>`, `DefaultImpls1<Component, Components>`, and
+`DefaultImpls2<Component, T2, Components>` are the hierarchical lookup traits that back namespaces
+and presets, each mapping a key to a `Delegate` type so that a context can inherit a whole group of
 default wirings and resolve them by component name, by one type parameter, or by two.
 
 ## Purpose
@@ -41,11 +41,11 @@ pub trait DefaultNamespace<Components> {
     type Delegate;
 }
 
-pub trait DefaultImpls1<T, Components> {
+pub trait DefaultImpls1<Component, Components> {
     type Delegate;
 }
 
-pub trait DefaultImpls2<T1, T2, Components> {
+pub trait DefaultImpls2<Component, T2, Components> {
     type Delegate;
 }
 ```
@@ -56,11 +56,9 @@ consulted. `Delegate` is the resolved value: the provider (or further redirect) 
 with [`DelegateComponent`](delegate_component.md), there is no method and no data; resolution is the
 projection of `Delegate` from the matching impl.
 
-**The parameter names `T`, `T1`, and `T2` are misleading about which position holds what, and this
-is the easiest thing on this page to get backwards.** For `DefaultNamespace` the key in the `Self`
-position is the component name, as the name suggests. For the two `DefaultImpls` variants it is the
-other way round: `Self` is the *instance* type and the component name is passed as a leading
-parameter. Registering `ShowString` as the `String` default for `ShowImplComponent` emits
+For `DefaultNamespace`, the key in the `Self` position is the component's marker. For the two
+`DefaultImpls` traits, `Self` is the type that the default is for, and the marker is the leading
+parameter. Registering `ShowString` as the `String` default for `ShowImplComponent` emits:
 
 ```rust
 impl<Components> DefaultImpls1<ShowImplComponent, Components> for String {
@@ -68,13 +66,11 @@ impl<Components> DefaultImpls1<ShowImplComponent, Components> for String {
 }
 ```
 
-so `Self` is `String` and the trait's `T` parameter is filled by `ShowImplComponent`. The rule that
-actually governs it comes from the attribute rather than from the trait:
-`#[default_impl(Key in NamespacePath)]` makes `Key` the impl's `Self` and appends the table
-parameter to whatever `NamespacePath` names, so the leading arguments are simply the ones written
-inside the path. The same rule is what makes the `for … in` loop's bound read
-`T: DefaultImpls1<Component, App, Delegate = Provider>`, with the loop variable in the `Self`
-position.
+The attribute decides this order: `#[default_impl(Key in NamespacePath)]` makes `Key` the impl's
+`Self`, and appends the table parameter to whatever `NamespacePath` names. An impl written by hand
+with the marker and the type swapped compiles, and no lookup finds it. The same rule is what makes
+the `for … in` loop's bound read `T: DefaultImpls1<Component, App, Delegate = Provider>`, with the
+loop variable in the `Self` position.
 
 `DefaultImpls2` extends this to a two-type key and is reachable by exactly the same route, since the
 attribute accepts an arbitrary namespace path:
@@ -84,18 +80,17 @@ an extension point rather than a construct the generated code relies on.
 
 ## Behavior
 
-Each trait is implemented once per default entry, and resolving a default is reading `Delegate` from
-the matching impl. `DefaultNamespace<Components>` is implemented for a component-name key when a
-namespace supplies a default for that component regardless of any type parameter; the
-[`#[prefix(...)]`](../attributes/prefix.md) attribute that attaches a component to a namespace emits
-exactly such an impl, with `Delegate` a [`RedirectLookup`](../providers/redirect_lookup.md) that
-re-routes the lookup along a path. `DefaultImpls1<T, Components>` is implemented for an *instance*
-type carrying the component name as its leading parameter, so the same component resolves per type;
-the `#[default_impl(T in DefaultImpls1<Component>)]` attribute on a provider impl (shown under
-Examples below) registers the provider as the default for that `T`, emitting
-`impl<Components> DefaultImpls1<Component, Components> for T { type Delegate = Provider; }`. Note
-again that `T` is the impl's `Self`, not the trait's `T` parameter. `DefaultImpls2` does the same
-under a two-type key.
+Each trait is implemented once per default entry, and resolving a default is reading `Delegate`
+from the matching impl. `DefaultNamespace<Components>` is implemented for a component-name key when
+a namespace supplies a default for that component regardless of any type parameter; the
+[`#[prefix(...)]`](../attributes/prefix.md) attribute that attaches a component to a namespace
+emits exactly such an impl, with `Delegate` a [`RedirectLookup`](../providers/redirect_lookup.md)
+that re-routes the lookup along a path. `DefaultImpls1<Component, Components>` is implemented for
+the type that the default is for, so the same component resolves per type; the
+`#[default_impl(T in DefaultImpls1<Component>)]` attribute on a provider impl (shown under Examples
+below) registers the provider as the default for that `T`, emitting
+`impl<Components> DefaultImpls1<Component, Components> for T { type Delegate = Provider; }`.
+`DefaultImpls2` does the same under a two-type key.
 
 The attribute's forms, the `where` clause it drops from the registration impl, and the orphan-rule
 limits on where it may be written are documented in

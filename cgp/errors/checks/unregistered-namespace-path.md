@@ -177,8 +177,6 @@ forgot a `#[default_impl]` or body entry". The `[CGP-E113]` `help` names the ent
   before the merged wiring `help`.
 - [`checks/unregistered-namespace-path/prefix_case_slip.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/prefix_case_slip.rs):
   `@App.GreeterComponent` wired where the component's prefix is `@app`.
-- [`checks/unregistered-namespace-path/prefix_doubled_marker_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/prefix_doubled_marker_generic.rs):
-  a prefix that repeats the component marker the path already appends.
 
 ## Related
 
