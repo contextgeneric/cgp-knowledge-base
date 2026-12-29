@@ -1,33 +1,25 @@
 # `check_components!`
 
-`check_components!` asserts at compile time that a context's wiring is complete, generating
-`CanUseComponent`-based checks that force the compiler to report exactly which dependency is
+`check_components!` asserts at compile time that a context can use the components that it lists. An
+unmet dependency is then an error at the component's line in the check, and the error names what is
 missing.
 
 ## Purpose
 
-`check_components!` exists because CGP wiring is lazy. When
-[`delegate_components!`](delegate_components.md) records that a context delegates a component to a
-provider, the compiler does not verify that the provider's transitive dependencies hold for that
-context. The [`DelegateComponent`](../traits/delegate_component.md) impl is accepted on its own, and
-the provider's `where` bounds are tested only when something uses the component. A context can
-therefore look fully wired and still fail the first time a consumer trait is called.
+CGP wiring is lazy: [`delegate_components!`](delegate_components.md) accepts an entry without asking
+whether the provider's requirements hold for the context. So a context can compile with a field or a
+type missing, and fail at the first use, where
+[a method call may hide the cause](../../concepts/check-traits.md#what-a-method-call-hides). Write a
+check beside the wiring, for each component that the context uses. It costs nothing at runtime.
 
-A failure at a method call is also hard to read. On stable Rust, it stops at the provider trait and
-does not name the missing field or type, as
-[check traits](../../concepts/check-traits.md#what-a-method-call-hides) describes.
-
-`check_components!` asserts [`CanUseComponent`](../traits/can_use_component.md) for each listed
-component instead, beside the wiring. That bound holds only when the context delegates the component
-and the delegated provider satisfies [`IsProviderFor`](../traits/is_provider_for.md) for that
-context. `IsProviderFor` carries the provider's real `where` bounds, so an unmet requirement appears
-as an error that names the missing dependency, at the component's line in the check. The checks are
-compile-time only, so a successful build is the passing assertion.
+**A check asks about the wiring.** It holds when the context has an entry for the component, and the
+provider's requirements are met, those of the providers behind it included. A context that
+implements the consumer trait itself has no entry, so its check fails although the trait works.
+Leave such a component out.
 
 ## Syntax
 
-The macro takes check tables, each a context type followed by a braced list of the components to
-check on it. The simplest table lists bare component names:
+A table names a context and lists components:
 
 ```rust
 check_components! {
@@ -37,25 +29,24 @@ check_components! {
 }
 ```
 
-Each entry names a component the macro confirms `Person` can use. Several tables may appear in one
-invocation, one after another with no separator, each with its own context type and attributes.
+An invocation can hold several tables, one after another without a separator.
 
-A component with generic parameters takes the parameters to check after a colon. A single parameter
-is written bare, and several are grouped into a tuple, mirroring the `Params` position of the
-component's `IsProviderFor`:
+### Parameters
+
+**A component with type parameters is checked at the parameters that follow a colon.** Several
+parameters stand in a tuple, and a lifetime parameter as [`Life<'a>`](../types/life.md), from
+`cgp::core::field::types`:
 
 ```rust
 check_components! {
     MyApp {
-        AreaOfShapeCalculatorComponent: Rectangle,                 // one parameter
-        TransformCalculatorComponent: (Rectangle, f64),            // two parameters, as a tuple
+        AreaCalculatorComponent: Rectangle,
+        TransformerComponent: (Rectangle, f64),
     }
 }
 ```
 
-A bracketed key or value expands to the cartesian product of its elements. A bracketed value checks
-one component against several parameters, a bracketed key checks several components against one, and
-bracketing both checks every combination:
+Lists in brackets check each combination, here four:
 
 ```rust
 check_components! {
@@ -65,52 +56,59 @@ check_components! {
 }
 ```
 
-A table may also carry a leading `<...>` generic list and a `where` clause after the context type,
-to introduce and constrain generics the checked parameters use. A parameter may carry its own
-generic list as well, which is merged with the table's, as in
-`AreaCalculatorComponent: <'a> &'a Rectangle`.
+**Without parameters, the component is checked at `()`,** which is right only for a component that
+has none. A provider for `Rectangle` then fails, although the context is right. A provider for every
+single type passes, and the check shows nothing. For two parameters or a lifetime, every provider
+fails, since `()` is neither a pair nor a `Life`. `cargo cgp check` reports a failing case as
+[`[CGP-E060]`](../../errors/checks/check-trait-failure.md#when-a-check-names-no-parameters), with
+the parameters to write.
 
-A failed check is reported on the entry it came from, because the check impl re-spans the context
-type onto that entry. The caret lands on the component, or on the parameter when a bracketed value
-lists more parameters than its key names components, so `AreaCalculatorComponent: [Rectangle, Circle]`
-points at whichever shape failed.
+These rules hold for keys and parameters:
 
-A component with generic parameters listed without a value is checked at unit parameters, which is
-the component with `()` in place of each parameter. A provider generic over every value passes that
-vacuously, and a provider written for particular values fails with
-`RectangleArea: IsProviderFor<AreaCalculatorComponent, MyApp>` not satisfied, where only a help line
-notes that the marker is implemented for `Rectangle` but not for `()`. The error catalog records it
-as a
-[check that names no parameters](../../errors/checks/check-trait-failure.md#when-a-check-names-no-parameters),
-which `cargo-cgp` reports with the parameters to list, when the context passes the check at any. Listing the same check twice, directly or
-through a bracketed list, emits two identical impls and fails with `E0119`.
+- **A component is named by its marker,** also when it is wired behind `open` or a namespace. For
+  the entry `@ShowerComponent.u8: ShowAny`, write `ShowerComponent: u8`. A path is no key of a
+  check.
+- **A parameter can be generic.** It declares its own parameters, as in
+  `ShowerComponent: <'a> &'a Rectangle`, or takes those of the table.
+- **`Self` is the context,** and under `#[check_providers]` the provider.
+- **A type that begins with `<` needs parentheses,** as `(<App as HasShape>::Shape)`, since a `<`
+  begins a list of generic parameters.
+
+### Generic contexts
+
+A table for a generic context declares its parameters first. A `where` clause after the context
+holds for each check:
+
+```rust
+check_components! {
+    <T> Wrapper<T>
+    where
+        T: Clone,
+    {
+        ShowerComponent: T,
+    }
+}
+```
 
 ### Attributes
 
-Two attributes may head a table, in either order, each at most once:
+Two attributes can stand on a table, each at most once:
 
-- **`#[check_trait(Name)]`** names the generated check trait. By default the macro derives
-  `__Check{Context}` from the last segment of the context's path, so `Person` and `some_mod::Person`
-  both give `__CheckPerson`. The override is needed when two tables in one module would derive the
-  same name, and when the context is not a path at all, such as `&'a Person`, from which no name can
-  be derived.
-- **`#[check_providers(...)]`** checks that each listed provider is a provider for the context,
-  instead of checking the context. Each provider is asserted separately, which is how the layers of
-  a higher-order provider are checked one by one. It must list at least one provider. A generic
-  table checks the providers at every instantiation, so
-  `#[check_providers(RectangleArea)] <T> Gen<T> { AreaCalculatorComponent }` asserts that
-  `RectangleArea` is a provider for each `Gen<T>`. It also checks the providers that a
-  [`UseDyn`](../providers/use_dyn.md) field may hold, which no wiring entry names.
+- **`#[check_trait(Name)]`** names the trait that the macro generates. Its name is otherwise
+  `__Check` with the last name in the context's path, as `__CheckPerson` for `models::Person`. Give
+  a name when two tables of one module have contexts of the same name, which otherwise fails with
+  `E0428`, and when the context is not a path, as `&'a Person`.
+- **`#[check_providers(A, B)]`** checks that each provider in the list serves the context, whether
+  or not the context is wired to it. This finds the broken layer of a
+  [higher-order provider](../../concepts/check-traits.md#checking-higher-order-providers), and it
+  covers the providers that a [`UseDyn`](../providers/use_dyn.md) field may hold.
 
-Any other attribute is rejected by name, as `Invalid attribute #[allow(unused)]`. An empty
-`#[check_providers()]` fails with `` `#[check_providers(...)]` requires at least one provider type. ``,
-and a repeated attribute with ``Multiple `#[check_trait]` attributes found. Expected at most one.``
-or its `check_providers` twin.
+The same check twice in one table fails with `E0119`. This includes two that overlap, as
+`[Vec<u8>, <T> Vec<T>]`.
 
 ## Syntax Grammar
 
-The input is any number of check tables, each an optional attribute set and generic list, a context
-type, an optional `where` clause, and a braced list of check entries:
+The input is any number of tables:
 
 ```ebnf
 CheckComponents -> CheckTable*
@@ -135,37 +133,9 @@ CheckValue      -> CheckParam
 CheckParam      -> Generics? Type
 ```
 
-The grammar needs a few notes beyond what the rules show:
-
-- **Tables are unseparated.** Several `CheckTable`s follow one another directly, and an empty
-  invocation parses and emits nothing.
-- **Attributes are collected at the head of a table.** Both `TableAttr` forms may be stacked in
-  either order, each at most once, and any other attribute is rejected by name.
-- **Omitting the value checks a component without parameters.** A bracketed `CheckKey` or
-  `CheckValue` expands to the cartesian product.
-- **The two empty lists behave differently.** An empty `CheckValue`, `FooComponent: []`, falls back
-  to the no-parameter check, exactly as omitting the colon does. An empty `CheckKey`,
-  `[]: Rectangle`, expands to no entries at all, so the line asserts nothing and reports nothing. A
-  table that seems to pass while asserting nothing is the failure to watch for.
-
-`WhereClause`, `Generics`, and `Type` are Rust grammar productions.
-
 ## Expansion
 
-A check table expands to one marker trait and one impl per checked entry. The trait's supertrait is
-the assertion, and each impl has an empty body that compiles only if the supertrait holds for its
-entry. Given:
-
-```rust
-check_components! {
-    Person {
-        GreeterComponent,
-    }
-}
-```
-
-the macro emits a check trait with `CanUseComponent` as its supertrait, and an impl of it for
-`Person` at the listed component with a unit params type:
+A table becomes a trait that is private to the module, and an empty impl for each check:
 
 ```rust
 trait __CheckPerson<__Component__, __Params__: ?Sized>:
@@ -175,80 +145,39 @@ trait __CheckPerson<__Component__, __Params__: ?Sized>:
 impl __CheckPerson<GreeterComponent, ()> for Person {}
 ```
 
-The impl compiles only if `Person: CanUseComponent<GreeterComponent, ()>`, which requires that
-`Person` delegates `GreeterComponent` and that the delegate satisfies
-`IsProviderFor<GreeterComponent, Person, ()>`. If the provider needs a `name` field the context
-lacks, the compiler reports the unmet `HasField` bound. The check trait is private to its module,
-and its parameters are literally `__Component__` and `__Params__`.
+An impl compiles only when the supertrait holds, and
+[`CanUseComponent`](../traits/can_use_component.md) holds only when the wiring is complete. The
+parameters of an entry take the place of `()`, as `Rectangle` or `(Rectangle, f64)`. The generic
+parameters and the `where` clause of the table stand on each impl.
 
-The `?Sized` bound on `__Params__` is required, not defensive. A component's parameter is an
-ordinary type argument and may be unsized, so a component declared over `str`, checked as
-`ReferenceGetterComponent: (Life<'a>, str)`, would otherwise be rejected for the implicit `Sized`
-bound before the assertion was evaluated.
-
-Generic parameters fill the `__Params__` slot of each impl, a single parameter directly and several
-as a tuple:
-
-```rust
-// AreaOfShapeCalculatorComponent: Rectangle
-impl __CheckMyApp<AreaOfShapeCalculatorComponent, Rectangle> for MyApp {}
-
-// TransformCalculatorComponent: (Rectangle, f64)
-impl __CheckMyApp<TransformCalculatorComponent, (Rectangle, f64)> for MyApp {}
-```
-
-The cartesian product is expanded before the impls are emitted, so
-`[AreaCalculatorComponent, RotatorComponent]: [Rectangle, Circle]` produces four impls. The table's
-generics and `where` clause are added to every impl: a
-`<'a, I> Context where I: Clone { FooComponent: &'a I }` table expands to
-`impl<'a, I> __CheckContext<FooComponent, &'a I> for Context where I: Clone {}`.
-
-### Checking providers
-
-The `#[check_providers(...)]` form changes both the supertrait and the implementing type. The check
-trait's supertrait becomes `IsProviderFor`, the trait gains a `__Context__` parameter that each impl
-fills with the table's context type, and the impls are written for each listed provider rather than
-for the context:
+With `#[check_providers]`, the supertrait is [`IsProviderFor`](../traits/is_provider_for.md), and
+the impls are for the providers. The context is then an argument:
 
 ```rust
 check_components! {
-    #[check_trait(CheckScaledRectangleProviders)]
-    #[check_providers(
-        RectangleAreaCalculator,
-        ScaledAreaCalculator<RectangleAreaCalculator>,
-    )]
-    ScaledRectangle {
+    #[check_trait(CheckAreaProviders)]
+    #[check_providers(RectangleArea, ScaledArea<RectangleArea>)]
+    Rectangle {
         AreaCalculatorComponent,
     }
 }
-```
 
-expands to:
-
-```rust
-trait CheckScaledRectangleProviders<__Component__, __Context__, __Params__: ?Sized>:
+// expands to
+trait CheckAreaProviders<__Component__, __Context__, __Params__: ?Sized>:
     IsProviderFor<__Component__, __Context__, __Params__>
 {}
 
-impl CheckScaledRectangleProviders<AreaCalculatorComponent, ScaledRectangle, ()>
-    for RectangleAreaCalculator {}
-impl CheckScaledRectangleProviders<AreaCalculatorComponent, ScaledRectangle, ()>
-    for ScaledAreaCalculator<RectangleAreaCalculator> {}
+impl CheckAreaProviders<AreaCalculatorComponent, Rectangle, ()> for RectangleArea {}
+impl CheckAreaProviders<AreaCalculatorComponent, Rectangle, ()> for ScaledArea<RectangleArea> {}
 ```
 
-Each provider is checked by its own impl, so a dependency missing only from the outer
-`ScaledAreaCalculator<RectangleAreaCalculator>` errors on that line alone, while one missing from
-the inner `RectangleAreaCalculator` errors on both. The pattern of failures locates the broken
-layer. Passing the context as a trait parameter keeps a generic table's parameters on the impls,
-where the table's generics are declared: `#[check_providers(RectangleArea)] <T> Gen<T> { … }` emits
-`impl<T> CheckGenProviders<AreaCalculatorComponent, Gen<T>, ()> for RectangleArea {}` under a
-`#[check_trait(CheckGenProviders)]`.
+The error of a failed check stands on the component. When an entry lists more parameters than
+components, it stands on the parameter, so `AreaCalculatorComponent: [Rectangle, Circle]` shows
+which shape failed.
 
 ## Examples
 
-A check that catches a wiring mistake shows the value. Here a greeter reads a `name` field through
-an [`#[implicit]`](../attributes/implicit.md) argument, and the context stores the value under
-another name:
+`GreetHello` reads a field `name`, and the context has it under another name:
 
 ```rust
 use cgp::prelude::*;
@@ -267,7 +196,7 @@ impl Greeter {
 
 #[derive(HasField)]
 pub struct Person {
-    pub first_name: String, // mismatch: GreetHello needs `name`
+    pub first_name: String, // `GreetHello` needs `name`
 }
 
 delegate_components! {
@@ -283,44 +212,37 @@ check_components! {
 }
 ```
 
-The `delegate_components!` block compiles on its own, because wiring is lazy. The
-`check_components!` block asserts `Person: CanUseComponent<GreeterComponent, ()>`, which fails with
-`E0277` at the `GreeterComponent` entry. The compiler's help names the cause: `Person` does not
-implement `HasField` for the `name` tag, which rustc prints as the nested `Symbol<4, Chars<'n', …>>`
-type. So the mismatch is reported at the wiring rather than at some distant call to
-`person.greet()`. [`cargo cgp check`](../../../cargo-cgp/reference/usage.md) condenses the same
-error into a root-cause tree ending in ``[CGP-E110] missing field `name` on `Person` ``.
-
-A check for a component with a generic parameter supplies the parameters explicitly:
-
-```rust
-#[cgp_component(AreaOfShapeCalculator)]
-pub trait CanCalculateAreaOfShape<Shape> {
-    fn area(&self, shape: &Shape) -> f64;
-}
-
-check_components! {
-    MyApp {
-        AreaOfShapeCalculatorComponent: [Rectangle, Circle],
-    }
-}
-```
-
-This verifies `MyApp: CanCalculateAreaOfShape<Rectangle>` and
-`MyApp: CanCalculateAreaOfShape<Circle>` in one table.
+The wiring compiles. The check fails with an `E0277` at `GreeterComponent`, and rustc's `help` says
+that `Person` has no `HasField` impl for the name, which it prints as `Symbol<4, Chars<'n', …>>`.
+[`cargo cgp check`](../../../cargo-cgp/reference/usage.md) prints
+``[CGP-E110] missing field `name` on `Person` `` as the cause.
 
 ## Known issues
 
-A context that is not a path, such as a reference `&'a Person`, cannot yield a derived check-trait
-name. Without `#[check_trait(...)]`, such a table fails to parse with `expected identifier`,
-pointing at the context type rather than saying a name is needed. Give the table an explicit
-`#[check_trait(Name)]`.
+- **A slice or an array as a parameter is read as a list.** Severity: medium. Confidence: confirmed.
+  `EncoderComponent: [u8]` checks `u8`, so it can pass on a context that cannot encode the slice.
+  `EncoderComponent: [u8; 4]` fails with "expected `,`". Write a list around the type, as `[[u8]]`
+  and `[[u8; 4]]`. The macro could read an array by its `;`, in `CheckValue::parse`. `[u8]` alone
+  has both readings.
+- **An empty list of parameters checks at `()`.** Severity: low. Confidence: confirmed.
+  `ShowerComponent: []` means the same as `ShowerComponent`, although it lists no checks. An empty
+  list of components, `[]: Rectangle`, checks nothing. This matters for a list that a `macro_rules!`
+  fills in. `CheckEntry::eval` has the first case.
+- **A context without a name gives an unclear error.** Severity: low. Confidence: confirmed. A
+  reference, a slice, or a tuple as the context fails with "expected identifier", and the message
+  should name `#[check_trait(Name)]`. The name comes from `derive_check_trait_ident`.
+- **A misspelled context is reported at the components.** Severity: medium. Confidence: confirmed.
+  In a table `check_components! { Ap { GreeterComponent } }` for a context `App`, the error
+  ``E0425: cannot find type `Ap` in this scope`` stands on `GreeterComponent`, once for each
+  component of the table, and none stands on `Ap`. rustc then offers to replace `GreeterComponent`
+  with `App`, which breaks the table. A context without its generic arguments gives `E0107` in the
+  same places, and an editor's "go to definition" on the context does not reach its struct. The
+  macro moves the context's own tokens onto each component, so that an unmet check stands there. A
+  fix would give the component's place to a token that the macro writes. Until then, correct the
+  name of the context.
 
-**A misspelled context is reported at the components.** Severity: medium. Confidence: confirmed. In
-a table `check_components! { Ap { GreeterComponent } }` for a context `App`, the error
-``E0425: cannot find type `Ap` in this scope`` stands on `GreeterComponent`, once for each component
-of the table, and none stands on `Ap`. rustc then offers to replace `GreeterComponent` with `App`,
-which breaks the table. A context without its generic arguments gives `E0107` in the same places,
-and an editor's "go to definition" on the context does not reach its struct. The macro moves the
-context's own tokens onto each component, so that an unmet check stands there. A fix would give the
-component's place to a token that the macro writes. Until then, correct the name of the context.
+## Known limitations
+
+- **A check cannot see that its component has parameters.** The macro has the marker's name and not
+  the trait, so it takes an entry without parameters as it stands. Write the parameters, as
+  [Parameters](#parameters) describes.
