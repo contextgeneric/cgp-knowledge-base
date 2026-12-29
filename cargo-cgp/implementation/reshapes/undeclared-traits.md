@@ -96,8 +96,8 @@ so it keeps rustc's error
   (`tests/ui/lowering/undeclared-dependency/undeclared_calls_of_own_trait.rs`). For a context that
   implements the trait by hand and calls the provider, the help would have been right, and the
   header still names the trait.
-- **A trailing `[T]: Sized` cascade is left,** for the reason [the `?`
-  stage](../emitter/dropped-suggestions.md#question-mark-cascades) gives.
+- **A trailing `[T]: Sized` cascade is left,** for the reason given at [the `?`
+  cascade](../emitter/dropped-suggestions.md#question-mark-cascades).
 
 **An unimported inner provider (`[CGP-E031]`)** is `InnerCalculator::area(self)` on a parameter with
 no bound, in an impl a CGP macro lowered. rustc's `E0599` leaks `__Context__` and offers the
