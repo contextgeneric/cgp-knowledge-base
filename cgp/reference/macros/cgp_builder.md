@@ -203,6 +203,8 @@ A composite without a receiver, under `#[finalize]`, builds an `App` in one call
 can fail, and its second cannot:
 
 ```rust
+use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+use cgp::extra::error::RaiseFrom;
 use cgp::prelude::*;
 
 #[cgp_fn]
@@ -257,5 +259,6 @@ let app = App::load_app(" 4")?;
 ## Known limitations
 
 - **Names with two underscores are taken,** such as `__Context__`, `__Last__`, and
-  `__Chain0Step0__`. A type parameter or an output of such a name fails with an `E0403`. All
-  macros of CGP [reserve these names](../../implementation/README.md#hygiene).
+  `__Chain0Step0__`. A type parameter that has the name of a generated one fails with an `E0403`.
+  An output with the hidden name of another step stands for both, which the macro does not notice.
+  All macros of CGP [reserve these names](../../implementation/README.md#hygiene).

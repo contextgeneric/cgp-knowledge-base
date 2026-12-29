@@ -41,7 +41,7 @@ Every composite has at least one `#[use_builder]`, and every chain at least one 
   imported type, as `=> Error` beside `#[use_type(HasErrorType.Error)]`, fails with an `E0207`,
   and the name of a parameter of the function with an `E0403`.
 - **Two steps of one chain** take two names. One name for both says that the second step changes
-  nothing, so every call fails.
+  nothing, so every call fails when it inserts a field.
 
 ### Several chains
 
@@ -59,10 +59,11 @@ join into one longer chain. These rules hold for the chains together:
   input and are written with the same path. The output takes the name that one of the chains gives
   it, and the steps after it are shared by the same rule.
 
-A shared step therefore has one name in all chains, or none. Two names, as `BuildConfig => A` and
-`BuildConfig => B`, state two types, and the definition fails with an `E0284`, "type annotations
-needed", on `#[cgp_builder]`. The same happens when two chains write the path differently, as
-`BuildConfig` and `self::BuildConfig`, since the macro compares the paths as they are written.
+So do not give a shared step two names. `BuildConfig => A` in one chain and `BuildConfig => B` in
+another state two types, and the definition fails with an `E0284`, "type annotations needed", on
+`#[cgp_builder]`. The macro compares the paths as they are written, so `BuildConfig` and
+`self::BuildConfig` are two steps to it. They fail in the same way, unless both chains give the
+step one name.
 
 ## Syntax Grammar
 
@@ -120,8 +121,9 @@ The steps in the middle have the hidden names `__Chain0Step1__` and `__Chain1Ste
 
 ## Chains that no call can meet
 
-A composite can compile and still fail at every call. The macro sees only the names of the steps,
-and not which fields they build, so it cannot refuse these with a message:
+A composite can compile and still fail at every call on a partial record. The macro sees only the
+names of the steps, and not which fields they build. It cannot refuse these, since a step that
+inserts nothing would make the first three valid:
 
 | Mistake | Example |
 | --- | --- |

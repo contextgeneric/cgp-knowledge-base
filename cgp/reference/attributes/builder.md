@@ -268,7 +268,8 @@ step through its trait, as `BuildDatabase::build_database(App::builder())`. The 
 - **`#[extend_where]` fails beside a step,** unless its predicate is on `Self`. Severity: medium.
   Confidence: confirmed. The step's trait lacks the predicate, so `#[extend_where(T: Clone)]`
   gives an `E0277` that asks for `T: Clone` on the predicate itself. Write the bound on a
-  parameter in the function's `where` clause, and one on an imported type as
+  parameter in the function's `where` clause, or, for a parameter of a module, in
+  `#[generics(T: Clone)]`. Write one on an imported type as
   `#[extend(HasDatabaseType<Database: Clone>)]`. A fix gives `BuilderStepSource` the predicates,
   in `builder_items.rs`.
 - **A `Result` in parentheses, or from a `$t:ty` fragment of `macro_rules!`,** is taken for a
