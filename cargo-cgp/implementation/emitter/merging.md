@@ -62,9 +62,12 @@ not on its text. Rewording a lead therefore shifts nothing, and two reports whos
 different facts still group. A leaf names its owner, so failures on different contexts can group,
 while an ordinary bound names none and is keyed with its context. Only a failure whose rewritten
 headline gives way to its cause coalesces, so a type mismatch does not
-(`tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_two_consumers.rs`). Grouping
-keeps the order the flush's sort gave the failures, ordering the groups by their first members, and
-a failure with no causes forms a group alone.
+(`tests/ui/checks/check-trait-failure/field-types/field_type_mismatch_two_consumers.rs`). Neither
+does one that [keeps rustc's headline](../typed-resolution/output.md#the-coded-headline), so two
+components that lack the same bound have a block each
+(`tests/ui/checks/ordinary-trait-bound/bounds_with_lifetimes.rs`). Grouping keeps the order the
+flush's sort gave the failures, ordering the groups by their first members, and a failure with no
+causes forms a group alone.
 
 ## A merged block
 

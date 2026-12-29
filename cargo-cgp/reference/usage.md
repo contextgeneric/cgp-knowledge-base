@@ -182,7 +182,9 @@ The compiler type-checks on several threads, or on the count your configuration 
 the errors in a different order on each run, but the check's output is the same on every run, and
 [troubleshooting](troubleshooting.md#hangs-and-unstable-output) shows how to
 run it on one thread when it is not. When one mistake surfaces at several sites, the check shows it
-once, at its `check_components!` entry when it has one, and otherwise at the first of its sites.
+once, at its `check_components!` entry when it has one, and otherwise at the first of its sites. A
+missing trait such as `f64: Eq` can show more than once. Where the headline is the compiler's own,
+each component that needs the trait has an error of its own, with its own chain.
 
 Some errors keep rustc's own headline. Ordinary mistakes inside one definition do, since
 [the tool is for](../README.md#what-the-tool-is-for) errors whose cause lies elsewhere. Some others
