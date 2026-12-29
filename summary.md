@@ -515,15 +515,10 @@ it stale.
   derive.
 - [derive_has_fields.md](cgp/implementation/entrypoints/derive_has_fields.md) — the whole-shape
   field-list derive.
-- [enum.md](cgp/implementation/entrypoints/enum.md) — the `Enum!` shape macro: its variant parsing
-  and the derive encoder it reuses.
-- [product.md](cgp/implementation/entrypoints/product.md) — the `Product!`/`product!` list macros.
 - [snapshot_macros.md](cgp/implementation/entrypoints/snapshot_macros.md) — the `snapshot_*!` family
   that pins macro expansions as `insta` snapshots, and its `only: [...]` view.
-- [struct.md](cgp/implementation/entrypoints/struct.md) — the `Struct!` shape macro: its content-based
-  form detection and the derive encoder it reuses.
-- [sum.md](cgp/implementation/entrypoints/sum.md) — the `Sum!` type-level sum macro.
-- [symbol.md](cgp/implementation/entrypoints/symbol.md) — the `Symbol!` type-level string macro.
+- [type_level_macros.md](cgp/implementation/entrypoints/type_level_macros.md) — `Symbol!`, `Product!`,
+  `product!`, `Sum!`, `Struct!`, and `Enum!`: their parsers, the encoder of a shape, and the spans.
 
 #### `cgp/implementation/asts/`
 
@@ -589,11 +584,6 @@ it stale.
 - [namespace.md](cgp/implementation/asts/namespace.md) — the namespace table and its evaluated form.
 - [path.md](cgp/implementation/asts/path.md) — the types behind every path that a macro takes,
   `Path!` included: segments, groups, and how a path ends.
-- [product.md](cgp/implementation/asts/product.md) — the type- and value-level product AST pair.
-- [shape.md](cgp/implementation/asts/shape.md) — `StructType` and `EnumType` behind `Struct!`/`Enum!`,
-  with the shared field parsing and validation helpers.
-- [sum.md](cgp/implementation/asts/sum.md) — the single AST type behind `Sum!`.
-- [symbol.md](cgp/implementation/asts/symbol.md) — the single AST type behind `Symbol!`.
 
 #### `cgp/implementation/functions/` and `macros/`
 

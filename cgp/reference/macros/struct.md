@@ -201,5 +201,5 @@ These corner cases follow from the encoding or from how other tools see the expa
   [crates/macros/cgp-macro-core/src/functions/shape/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/shape).
 - Encoder shared with the derive: `struct_shape` in
   [crates/macros/cgp-macro-core/src/types/shape/encode.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/encode.rs).
-- Internal walkthrough (the form detection and the validation):
-  [implementation/entrypoints/struct.md](../../implementation/entrypoints/struct.md).
+- How the macros of this kind work inside:
+  [implementation/entrypoints/type_level_macros.md](../../implementation/entrypoints/type_level_macros.md).

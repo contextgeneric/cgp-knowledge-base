@@ -188,5 +188,5 @@ These corner cases report themselves in ways that do not name the cause:
   (`Cons<Head, Tail>`) and
   [crates/core/cgp-base-types/src/types/nil.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/nil.rs)
   (`Nil`).
-- Internal walkthrough (the parse-and-`eval` pipeline shared by both forms and the right-fold onto
-  `Nil`): [implementation/entrypoints/product.md](../../implementation/entrypoints/product.md).
+- How the macros of this kind work inside:
+  [implementation/entrypoints/type_level_macros.md](../../implementation/entrypoints/type_level_macros.md).

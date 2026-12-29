@@ -82,10 +82,11 @@ field as a `Symbol` over a `Chars` chain, read off one character at a time. A pr
 `height`, fails with a help line naming both tags:
 
 ```text
-help: the trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<'h', Nil>>>>>>>` is not implemented for `Rectangle`
-      but trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>` is implemented for it
+help: the trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<_, Nil>>>>>>>` is not implemented for `Rectangle`
+      but trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', Chars<_, cgp::macro_prelude::Chars<'t', Nil>>>>>>>>` is implemented for it
 ```
 
+rustc prints `_` where the two tags agree, as in the fifth letter here, which is `h` in both.
 [`cargo cgp check`](../../../cargo-cgp/reference/usage.md) reads the chain back into the name and
 reports ``[CGP-E110] missing field `width` on `Rectangle` `` as the root cause.
 
@@ -151,4 +152,4 @@ These constructs are the ones `Chars` and `Symbol` relate to:
   and the const-decoding `StaticString` impl that uses `LEN` is in
   [crates/core/cgp-field/src/traits/static_string.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/static_string.rs).
 - The constructing macro is [`Symbol!`](../macros/symbol.md), whose implementation document is
-  [implementation/entrypoints/symbol.md](../../implementation/entrypoints/symbol.md).
+  [implementation/entrypoints/type_level_macros.md](../../implementation/entrypoints/type_level_macros.md).

@@ -50,9 +50,8 @@ impl HasField<Index<0>> for Rectangle {
 ```
 
 The `HasFieldMut` impl for each field mirrors the read impl, returning `&mut Self::Value` from
-`&mut self.<field>`. Whether a field's tag is a `Symbol` or an `Index` is decided by mapping the
-field's `syn::Member` to a [`FieldName`](../asts/cgp_data.md#symbol-index-and-fieldname), whose
-`ToTokens` picks the right type-level spelling.
+`&mut self.<field>`. The tag, a `Symbol` or an `Index`, comes from [the entries of the shape
+encoder](type_level_macros.md#the-encoder).
 
 ## Behavior and corner cases
 
@@ -83,13 +82,12 @@ resolves through to the inner struct without the derive generating anything for 
 Each generated impl is re-spanned onto the field it derives from, so a compiler error about one
 field's `HasField`/`HasFieldMut` impl points at that field rather than at the whole
 `#[derive(HasField)]`. The impls are built with `parse_internal!`, whose tokens all carry the
-macro's `call_site` span (the entire derived struct), so without a re-span every such error would
-underline the derive and say nothing about which field is involved.
+macro's `call_site` span (the name of the derive in the attribute), so without a re-span every such
+error would underline that name and say nothing about which field is involved.
 `derive_has_field_impls_from_struct` therefore passes each finished impl through
-[`override_item_span`](../README.md#spans), moving
-only its boundary tokens (the `impl` keyword and the `{ … }` body) onto the field's own span: the
-field identifier for a named field, or the whole `syn::Field` for a tuple field, which has no
-identifier. This is the same technique the
+[`override_item_span`](../README.md#spans), moving only its boundary tokens (the `impl` keyword and
+the `{ … }` body) onto the field's own span: the field identifier for a named field, or the whole
+`syn::Field` for a tuple field, which has no identifier. This is the same technique the
 [`delegate_components!`](delegate_components.md#error-spans) impls use for their per-entry keys.
 
 Two diagnostics show the difference. A **coherence conflict** (`E0119`), such as a hand-written

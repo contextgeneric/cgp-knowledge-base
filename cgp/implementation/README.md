@@ -73,11 +73,11 @@ Wiring and checking:
 
 Type-level construction macros:
 
-- [`Symbol!`](entrypoints/symbol.md), [`Product!`](entrypoints/product.md),
-  [`Sum!`](entrypoints/sum.md), [`Path!`](asts/path.md): the type-level string, list, sum, and path
-  macros. The document on `Path!` is among the AST stacks, since the wiring macros share its types.
-- [`Struct!`](entrypoints/struct.md), [`Enum!`](entrypoints/enum.md): the shape macros, which read
-  a struct or enum body and run the `#[derive(HasFields)]` encoder on it.
+- [`Symbol!`, `Product!`, `product!`, `Sum!`, `Struct!`, and
+  `Enum!`](entrypoints/type_level_macros.md): one document on the macros that print a type, with the
+  encoder that the shape macros share with the derives.
+- [`Path!`](asts/path.md): the type-level path. Its document is among the AST stacks, since the
+  wiring macros share its types.
 
 Data derives:
 
@@ -117,8 +117,7 @@ One document per evaluation stack, grouped by the macro that owns it:
 - [cgp_auto_dispatch](asts/cgp_auto_dispatch.md) and [dispatch](asts/dispatch.md): the plain-trait
   dispatch macro's stack, and the dispatch walk it shares with
   [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md).
-- [product](asts/product.md), [sum](asts/sum.md), [path](asts/path.md), [symbol](asts/symbol.md),
-  [shape](asts/shape.md): the type-level construction stacks.
+- [path](asts/path.md): the types behind every path that a macro takes.
 - [ident](asts/ident.md): the restricted argument and parameter types (`TypeArg`,
   `PathWithTypeArgs`, `IdentWithTypeGenerics`, and kin) that replace `syn`'s lenient generic lists.
 - [attributes/](asts/attributes/README.md): the modifier-attribute AST stacks, one page per

@@ -216,9 +216,9 @@ A variantless enum's `Fields` is `Void`, and its conversions match the uninhabit
 empty `match`.
 
 The associated trait definitions these impls satisfy are minimal: `HasFields` carries `type Fields`,
-`HasFieldsRef` carries `type FieldsRef<'a>` (the generated impls name that lifetime `'__a`, a
-reserved name that cannot collide with one of the type's own), and the three conversion traits each
-supertrait one of those and add a single method (`to_fields`, `from_fields`, `to_fields_ref`).
+`HasFieldsRef` carries `type FieldsRef<'a>` (the generated impls name that lifetime `'__a`, which is
+reserved: a type with a lifetime of that name fails with `E0496`), and the three conversion traits
+each supertrait one of those and add a single method (`to_fields`, `from_fields`, `to_fields_ref`).
 
 ## Examples
 

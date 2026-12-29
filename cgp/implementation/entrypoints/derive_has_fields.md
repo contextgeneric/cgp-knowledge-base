@@ -53,12 +53,12 @@ impl HasFields for Shape {
 ```
 
 Alongside the shape type, the derive emits `HasFieldsRef` (the same product/sum with each value
-borrowed under a fresh `'__a` lifetime) and the three conversions: `ToFields` builds the
-product/sum from a value, `FromFields` destructures it back, and `ToFieldsRef` builds the borrowed
-form. For a struct the conversions read `self.<field>.into()` into a `Cons(…)` chain and
-pattern-match `Cons(…)` back into `Self { … }`; for an enum they match each concrete variant to its
-`Either` arm and back. The `Fields` types come from [the encoder of the `shape`
-stack](../asts/shape.md#the-encoder), and the conversions from the same entries.
+borrowed under a fresh `'__a` lifetime) and the three conversions: `ToFields` builds the product/sum
+from a value, `FromFields` destructures it back, and `ToFieldsRef` builds the borrowed form. For a
+struct the conversions read `self.<field>.into()` into a `Cons(…)` chain and pattern-match `Cons(…)`
+back into `Self { … }`; for an enum they match each concrete variant to its `Either` arm and back.
+The `Fields` types come from [the encoder of the type-level
+macros](type_level_macros.md#the-encoder), and the conversions from the same entries.
 
 ## Behavior and corner cases
 
