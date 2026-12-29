@@ -54,7 +54,7 @@ rows reads both:
 | Test code that reads the compiler | [Tests on the compiler](testing/README.md#tests-on-the-compiler) |
 | Change the installation, `setup`, or `update` | [Provisioning](distribution/provisioning.md), and [the Nix package](distribution/nix-package.md) for the flake |
 | Move the tool to another nightly | [Bumping the pinned nightly](distribution/pinned-nightly-bump.md) |
-| Change what an editor shows | [Rust Analyzer integration](distribution/rust-analyzer-integration.md) |
+| Change what an editor shows, or the directory in which a check builds | [Rust Analyzer integration](distribution/rust-analyzer-integration.md) |
 
 ## Catalog
 
