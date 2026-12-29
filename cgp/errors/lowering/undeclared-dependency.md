@@ -828,5 +828,3 @@ These fixtures pin the class, one group per shape:
 - [Unsatisfied dependency (hidden)](../hidden/unsatisfied-dependency.md): the contrasting class,
   where a *declared* dependency is unmet by the context's wiring, and the fix is in the wiring, not
   in the definition.
-- [Debugging CGP compile errors](../../guides/debugging.md#grep-for-the-suspected-line):
-  the grep that recognizes the class by its `__Context__` headline.

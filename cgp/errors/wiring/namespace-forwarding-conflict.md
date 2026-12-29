@@ -138,4 +138,3 @@ reshaping.
   [`DefaultNamespace`](../../reference/traits/default_namespace.md), and the
   [namespaces guide](../../guides/namespaces-and-prefixes.md): the `namespace`/`for` statements
   whose blanket impls overlap.
-- [Debugging CGP compile errors](../../guides/debugging.md): the `E0119` entry in the decoder.

@@ -266,4 +266,3 @@ The `.rust.stderr` snapshot pins the raw `E0119` shape and the `.cgp.stderr` the
   [`DefaultNamespace`](../../reference/traits/default_namespace.md), and the
   [namespaces guide](../../guides/namespaces-and-prefixes.md): the inherit-and-override mechanics
   and the rule that a bound entry is not overridable.
-- [Debugging CGP compile errors](../../guides/debugging.md): the `E0119` entry in the decoder.

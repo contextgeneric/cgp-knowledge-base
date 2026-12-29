@@ -121,78 +121,92 @@ the noise. The [authoring conventions](writing-guide.md#class-documents) make th
 
 ## The classes by code
 
-Find the code of the error in this table, and compare the sign with the message. A code with
-several rows needs the sign to tell the classes apart, and one mistake can give errors of several
-codes. The signs are those of stable `rustc`, and `__Context__` is the name that the macros give
-the context. [Rules behind rustc's codes](rust-codes.md) says what several classes share, such as
-which code an unknown name gets.
+Find the code of the error in this table, and take the rows of the code from the top. The first row
+whose search finds a line of the error leads to its class. Where a row has no search, or shares it
+with the row below, compare the signs with the message, and look at the place of the caret.
 
-| Code | Sign | Class |
-| --- | --- | --- |
-| `E0038` | ``the trait `DynFetcher` is not dyn compatible`` | [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
-| `E0091` | ``type parameter `Context` is never used``, on a type of a module | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0107` | a trait gets one generic argument too many, or "missing generics for trait" | [Wrong component half](lowering/wrong-component-half.md) |
-| `E0107` | "missing generics for struct `…Component`", on a provider's header | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
-| `E0107` | wrong arguments for a type that `#[use_type]` opens | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0117`, `E0210` | "only traits defined in the current crate", or a parameter that "must be used as an argument to some local type" | [Orphan-rule violation](wiring/orphan-rule.md) |
-| `E0119` | a concrete key, and both carets on entries of yours: one key twice, or a path that covers a longer one | [Conflicting wiring](wiring/conflicting-wiring.md) |
-| `E0119` | a concrete key, and one caret on a namespace or its join, or `ChildNs<_>` for a component or a path | [Namespace override conflict](wiring/namespace-override-conflict.md) |
-| `E0119` | the same, for namespaces that inherit from each other | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
-| `E0119` | `DelegateComponent<_>` for a context, so without a concrete key | [Overlapping namespace forwarding](wiring/namespace-forwarding-conflict.md) |
-| `E0186`, `E0207` | a method's `&self`, and an unconstrained `__Context__`, beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
-| `E0207` | a parameter of an entry, of a `#[default_impl]` provider, or of a `#[cgp_computer]` function "is not constrained" | [Unconstrained generic](wiring/unconstrained-generic.md) |
-| `E0220` | ``associated type `Error` not found for `__Context__` ``, or for `Self` | [Undeclared dependency](lowering/undeclared-dependency.md) |
-| `E0223`, `E0433` | `Self::Error`, or `Self`, in a type of a `#[cgp_module]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
-| `E0271` | `<… as HasField<…>>::Value ==`, or an abstract type that differs from the one a provider fixes | [Check-trait failure](checks/check-trait-failure.md) |
-| `E0271` | `<CheckedAdd as Computer<…>>::Output ==`, for a `#[cgp_computer]` function | [Check-trait failure](checks/check-trait-failure.md#when-a-function-returns-another-error-type) |
-| `E0271` | `<Square as HasUnit>::Unit ==`, for a payload of an enum under `#[cgp_auto_dispatch]` | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
-| `E0271` | `<__Context__ as HasErrorType>::Error ==`, on a `#[cgp_impl]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
-| `E0271` | "expected `IntoIter<u16>` to be an iterator that yields `u8`" | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
-| `E0271` | `UpdateField<…>>::Mapper ==`, or `FromVariant<…>>::Value ==` | [Extensible data](data/extensible-data.md) |
-| `E0275` | "overflow evaluating the requirement", at a check of a component | [Wiring cycle](wiring/wiring-cycle.md) |
-| `E0275` | the same at a `cgp_namespace!`, or at a check of a context that joins it | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
-| `E0275` | the same at a field of a context, and at its wiring | [a field typed by a module's projection](../reference/macros/cgp_module.md#known-issues) |
-| `E0277` | `App: CanUseComponent<…>`, `GreetHello: Greeter<App>`, or a consumer trait that a called function requires, with the missing bound in a `help:` | [Check-trait failure](checks/check-trait-failure.md) |
-| `E0277` | the same, with an inner and an outer provider in the chain | [Higher-order provider layer failure](checks/higher-order-provider-layer.md) |
-| `E0277` | many such blocks at once, for components that need each other | [Verbose dependency cascade](checks/verbose-cascade.md) |
-| `E0277` | `App: CanUseComponent<…>` beside an `E0119` on a key of the same component | [Conflicting wiring](wiring/conflicting-wiring.md) |
-| `E0277` | `GreetPerson: IsProviderFor<…>`, at a check, with "expected `Person`, found `Robot`", or "found `()`" | [Check-trait failure](checks/check-trait-failure.md#when-the-provider-takes-other-arguments), for other arguments, or for [a check without parameters](checks/check-trait-failure.md#when-a-check-names-no-parameters) |
-| `E0277` | `String: Copy`, with `CopyField` in the first note | [Check-trait failure](checks/check-trait-failure.md#when-a-field-is-read-by-value), for a field that is read by value |
-| `E0277` | an ordinary bound in the headline, as `f64: Eq`, or a bound on an empty list, as `Nil: ComposeProviders` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
-| `E0277` | `PathCons<…>: DefaultNamespace<App>`, or `Item: DefaultImpls1<…>` for a type without a default | [Unregistered namespace path](checks/unregistered-namespace-path.md) |
-| `E0277` | ``the size for values of type `[u8]` cannot be known``, on a getter macro | [Ill-formed generated type](lowering/ill-formed-generated-type.md) |
-| `E0277` | ``the size for values of type `Self` cannot be known``, on `#[cgp_module]` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0277` | `GreetHello: IsProviderFor<…>`, on a plain `impl` of a provider trait | [Provider impl without the macro](lowering/provider-impl-without-macro.md) |
-| `E0277` | `UnitArea: IsProviderFor<…>`, on a `#[cgp_impl]`, with a help that names another key | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
-| `E0277` | `__Context__: HasName`, on a `#[cgp_impl]` or a `#[cgp_fn]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
-| `E0277` | `(dyn Greeter<App> + 'static): DynGreeter<App>`, beside an `E0038` | [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
-| `E0277` | a bound on a partial type, as `__PartialPerson<…>: UpdateField<…>`, on `FromVariant`, or `Shape: HasArea` for an enum without its derive | [Extensible data](data/extensible-data.md) |
-| `E0277` | `Square: HasFields`, for a payload of an enum under `#[cgp_auto_dispatch]` | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md#the-raw-diagnostic) |
-| `E0284` | ``cannot infer type for type parameter `Context` declared on the type alias`` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0308` | an associated type of a module's trait against the type behind it | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0308` | the tags of two fields or variants, labelled with a length or a character | [Extensible data](data/extensible-data.md) |
-| `E0308` | "expected `&InnerCalculator`, found `&__Context__`", beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
-| `E0309` | an associated type "may not live long enough", on `#[cgp_module]` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0392` | a parameter in `#[generics(...)]` "is never used" | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0404` | "expected trait, found type parameter", in a getter trait | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
-| `E0405`, `E0422` | a trait in an attribute of a `#[cgp_module]`, or an opened type, is not in scope | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
-| `E0425` | a key, a provider, or a type of a wiring entry, or the `…Component` of a provider trait | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
-| `E0425` | the `…Component` of a consumer trait, or of a trait that is no component, beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
-| `E0425` | a bare `Error` or another abstract type | [Undeclared dependency](lowering/undeclared-dependency.md) |
-| `E0425` | a parameter of `#[impl_generics]` alone in a signature, a type that a body declares, in a turbofish of `#[handle_error]`, or an opened type | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
-| `E0428` | a name "is defined multiple times" | [Conflicting wiring](wiring/conflicting-wiring.md) |
-| `E0433` | "use of undeclared type", on a parameter of `#[impl_generics]` before a `::`, or on `Box` without `std` | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
-| `E0477` | the type of an enum that borrows "does not fulfill the required lifetime" | [Extensible data](data/extensible-data.md) |
-| `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
-| `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |
-| `E0599` | a method of a context "exists", but its bounds "were not satisfied", or the method is not found | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
-| `E0599` | the same on `&__Context__`, or an item not found for a type parameter | [Undeclared dependency](lowering/undeclared-dependency.md) |
-| `E0599` | the same on a partial type, or on an enum or a struct without its derive | [Extensible data](data/extensible-data.md) |
-| `E0726` | "implicit elided lifetime not allowed here", on a provider's header | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
-| `E0782` | "expected a type, found a trait", on a key | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+- **The searches** are patterns for `grep -n`, over the output of `cargo check` on stable `rustc`.
+  [The debugging guide](../guides/debugging.md#grep-for-the-suspected-line) says how to capture
+  that output.
+- **One mistake can give errors of several codes.** Fix one, and compile again.
+- **`__Context__`** is the name that the macros give the context of a definition.
+- **A step on the way:** an `E0277` on a component's own trait, as `App: CanGreet` or
+  `GreetHello: Greeter<App>`, can have none of these lines. It repeats an error beside it, so read
+  that one.
 
-The first `E0599` can stand for any mistake that leaves a component without a working provider, a
-cycle or a missing entry included, so check the wiring to see which class it is.
+[Rules behind rustc's codes](rust-codes.md) says what several classes share, such as which code an
+unknown name gets.
+
+| Code | Sign | Search | Class |
+| --- | --- | --- | --- |
+| `E0038` | ``the trait `DynFetcher` is not dyn compatible`` | – | [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
+| `E0091` | ``type parameter `Context` is never used``, on a type of a module | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0107` | "missing generics for struct `…Component`", on a provider's header | `generics for struct` | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0107` | a trait gets one generic argument too many, or "missing generics for trait" | `trait takes` or `generics for trait` | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0107` | wrong arguments for a type that `#[use_type]` opens | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0117`, `E0210` | "only traits defined in the current crate", or a parameter that "must be used as an argument to some local type" | – | [Orphan-rule violation](wiring/orphan-rule.md) |
+| `E0119` | `DelegateComponent<_>` for a context, so without a concrete key | `^error.*DelegateComponent<_>` | [Overlapping namespace forwarding](wiring/namespace-forwarding-conflict.md) |
+| `E0119` | a concrete key, and both carets on entries of yours: one key twice, or a path that covers a longer one | – | [Conflicting wiring](wiring/conflicting-wiring.md) |
+| `E0119` | a concrete key, and one caret on a namespace or its join, or `ChildNs<_>` for a component or a path | – | [Namespace override conflict](wiring/namespace-override-conflict.md) |
+| `E0119` | the same, for namespaces that inherit from each other | – | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
+| `E0186` | a method has a `&self` in the trait, "but not in the impl", beside an `E0107` | – | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0207` | an unconstrained `__Context__`, beside an `E0107` | ``parameter `__Context__` `` | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0207` | a parameter of an entry, of a `#[default_impl]` provider, or of a `#[cgp_computer]` function "is not constrained" | – | [Unconstrained generic](wiring/unconstrained-generic.md) |
+| `E0220` | ``associated type `Error` not found for `__Context__` ``, or for `Self` | – | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0223`, `E0433` | `Self::Error`, or `Self`, in a type of a `#[cgp_module]` | – | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0271` | `<__Context__ as HasErrorType>::Error ==`, on a `#[cgp_impl]` | `^error.*<__Context__ as` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0271` | `<__PartialPerson<…> as UpdateField<…>>::Mapper ==`, or `FromVariant<…>>::Value ==` | `^error.*__Partial` or `as FromVariant<` | [Extensible data](data/extensible-data.md) |
+| `E0271` | a note on `__CgpDispatchWalk__…`, for the variant whose step fails | `__CgpDispatch` | [Check-trait failure](checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch), for an enum under `UseDispatch` |
+| `E0271` | `<CheckedAdd as Computer<…>>::Output ==`, for a `#[cgp_computer]` function | `as Computer<.*::Output ==` | [Check-trait failure](checks/check-trait-failure.md#when-a-function-returns-another-error-type) |
+| `E0271` | "expected `IntoIter<u16>` to be an iterator that yields `u8`" | `to be an iterator` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
+| `E0271` | `<Square as HasUnit>::Unit ==`, for a payload of an enum under `#[cgp_auto_dispatch]` | – | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
+| `E0271` | `<… as HasField<…>>::Value ==`, or an abstract type that differs from the one a provider fixes | – | [Check-trait failure](checks/check-trait-failure.md) |
+| `E0275` | "overflow evaluating the requirement", at a `cgp_namespace!`, or at a check of a context that joins it | `__Key__` | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
+| `E0275` | the same at a field of a context, and at its wiring | – | [a field typed by a module's projection](../reference/macros/cgp_module.md#known-issues) |
+| `E0275` | the same at a check of a component | – | [Wiring cycle](wiring/wiring-cycle.md) |
+| `E0277` | ``the size for values of type `Self` cannot be known``, on `#[cgp_module]` | `` values of type `Self` `` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0277` | ``the size for values of type `[u8]` cannot be known``, on a getter macro | `values of type` | [Ill-formed generated type](lowering/ill-formed-generated-type.md) |
+| `E0277` | `__Context__: HasName`, on a `#[cgp_impl]` or a `#[cgp_fn]`, or the same on the name that your definition gives the context | ``^error.*`__Context__`` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0277` | `UnitArea: IsProviderFor<…>`, on a `#[cgp_impl]`, with a help that names another key | `^error.*IsProviderFor<.*__Context__` | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0277` | `PathCons<…>: DefaultNamespace<App>`, a path or a component that another namespace lacks, as `GreeterComponent: AppNamespace<App>`, or `Item: DefaultImpls1<…>` for a type without a default | ``is not implemented for `PathCons`` or `^error.*DefaultImpls` | [Unregistered namespace path](checks/unregistered-namespace-path.md) |
+| `E0277` | a bound on a partial type, as `__PartialPerson<…>: UpdateField<…>`, or on `FromVariant` | `^error.*__Partial` or `^error.*FromVariant<` | [Extensible data](data/extensible-data.md) |
+| `E0277` | `(dyn … + 'static): DynGreeter<App>`, for a `UseDyn` field that holds another dyn type | ``^error.*bound `(dyn`` | [Check-trait failure](checks/check-trait-failure.md), or beside an `E0038`, [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
+| `E0277` | a `help:` that `HasFields` is not implemented, for a payload of an enum under `#[cgp_auto_dispatch]`, or for the type itself | ``trait `HasFields` is not implemented`` | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md#the-raw-diagnostic) for a payload, or [Extensible data](data/extensible-data.md) for a type without its derive |
+| `E0277` | a note on `__CgpDispatchWalk__…`, for the variant whose step fails | `__CgpDispatch` | [Check-trait failure](checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch), for an enum under `UseDispatch` |
+| `E0277` | `String: Copy`, with `CopyField` in the first note | `^error.*: Copy` | [Check-trait failure](checks/check-trait-failure.md#when-a-field-is-read-by-value), for a field that is read by value |
+| `E0277` | `App: CanUseComponent<…>`, `GreetHello: Greeter<App>`, or a consumer trait that a called function requires, with the missing bound in a `help:` | `HasField<.*is not implemented` for a missing field, or `DelegateComponent<.*is not implemented` for a component without an entry | [Check-trait failure](checks/check-trait-failure.md) |
+| `E0277` | the same, with an inner and an outer provider in the chain | – | [Higher-order provider layer failure](checks/higher-order-provider-layer.md) |
+| `E0277` | many such blocks at once, for components that need each other | – | [Verbose dependency cascade](checks/verbose-cascade.md) |
+| `E0277` | the same beside an `E0119` on a key of the same component | – | [Conflicting wiring](wiring/conflicting-wiring.md) |
+| `E0277` | `GreetHello: IsProviderFor<…>`, on a plain `impl` of a provider trait | `^error.*IsProviderFor<` | [Provider impl without the macro](lowering/provider-impl-without-macro.md) |
+| `E0277` | `GreetPerson: IsProviderFor<…>`, at a check, with "expected `Person`, found `Robot`", or "found `()`" | `^error.*IsProviderFor<` | [Check-trait failure](checks/check-trait-failure.md#when-the-provider-takes-other-arguments), for other arguments, or for [a check without parameters](checks/check-trait-failure.md#when-a-check-names-no-parameters) |
+| `E0277` | any other bound in the headline, as `f64: Eq`, or a bound on an empty list, as `Nil: ComposeProviders` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
+| `E0284` | ``cannot infer type for type parameter `Context` declared on the type alias`` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0308` | the tags of two fields or variants, labelled with a length, a character, or a number | `PhantomData<` | [Extensible data](data/extensible-data.md) |
+| `E0308` | an associated type of a module's trait against the type behind it | `associated type` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0308` | "expected `&InnerCalculator`, found `&__Context__`", beside an `E0107` | ``found `&__Context__` `` | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0309` | an associated type "may not live long enough", on `#[cgp_module]` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0392` | a parameter in `#[generics(...)]` "is never used" | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0404` | "expected trait, found type parameter", in a getter trait | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0405`, `E0422` | a trait in an attribute of a `#[cgp_module]`, or an opened type, is not in scope | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0425` | a bare `Error` or another abstract type | ``type `Error` `` for that type | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0425` | the `…Component` of a consumer trait, or of a trait that is no component, beside an `E0107` | – | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0425` | a key, a provider, or a type of a wiring entry, or the `…Component` of a provider trait | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0425` | a parameter of `#[impl_generics]` alone in a signature, a type that a body declares, in a turbofish of `#[handle_error]`, or an opened type | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0428` | a name "is defined multiple times" | – | [Conflicting wiring](wiring/conflicting-wiring.md) |
+| `E0433` | "use of undeclared type", on a parameter of `#[impl_generics]` before a `::`, or on `Box` without `std` | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0477` | the type of an enum that borrows "does not fulfill the required lifetime" | – | [Extensible data](data/extensible-data.md) |
+| `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
+| `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | – | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |
+| `E0599` | a method "exists" for `&__Context__`, but its bounds "were not satisfied", or an item is not found for a type parameter | `^error.*__Context__` or `^error.*type parameter` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0599` | the same on a partial type of a builder or an extractor | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
+| `E0599` | the same on a context, or the method is not found | – | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
+| `E0599` | the same on an enum or a struct that lacks its derive, as for `upcast` or `from_variant` | – | [Extensible data](data/extensible-data.md) |
+| `E0726` | "implicit elided lifetime not allowed here", on a provider's header | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0782` | "expected a type, found a trait", on a key | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+
+An `E0599` on a context can stand for any mistake that leaves a component without a working
+provider, a cycle or a missing entry included, so check the wiring to see which class it is.
 
 The directories group the classes by where the cause is:
 

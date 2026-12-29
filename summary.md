@@ -352,8 +352,9 @@ it stale.
   splitting a trait that has along the axis its contexts differ on.
 - [method-supertraits.md](cgp/guides/method-supertraits.md) — prefer `#[extend]` over native
   `:` supertrait syntax.
-- [debugging.md](cgp/guides/debugging.md) — reach for `cargo-cgp` first, then trace a wiring failure
-  by hand: reading the error's shape, moving it to the wiring site, reducing it, and a decoder table.
+- [debugging.md](cgp/guides/debugging.md) — reach for `cargo-cgp` first, then trace a wiring
+  failure by hand: reading the error's shape, searching the output, moving the error to the wiring
+  site, and reducing it.
 - [declaring-dependencies.md](cgp/guides/declaring-dependencies.md) — prefer `#[uses]` and
   `#[use_provider]` over hand-written `where` bounds.
 - [dispatching-per-type.md](cgp/guides/dispatching-per-type.md) — prefer the `open` statement or a

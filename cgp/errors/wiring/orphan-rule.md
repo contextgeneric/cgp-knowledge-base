@@ -215,5 +215,3 @@ coherent because one end is always local.
 - [`DefaultNamespace`](../../reference/traits/default_namespace.md) and
   [`cgp_namespace!`](../../reference/macros/cgp_namespace.md): the namespace mechanics behind the
   restriction.
-- [Debugging CGP compile errors](../../guides/debugging.md): the `E0210`/`E0117` entry in the
-  decoder.

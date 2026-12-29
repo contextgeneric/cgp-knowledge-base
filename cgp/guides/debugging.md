@@ -106,57 +106,32 @@ a key you think you wired twice, a cycle you think you introduced), because then
 either confirms the cause and points at the fix, or rules it out and redirects you, for the price of
 a few lines.
 
-Grep the error headlines first, because that one search classifies everything.
-`grep -nE '^error' /tmp/cgp-error.txt` prints one line per error block, the code and the trait it
-names, which is the whole of [reading the error's shape](#read-the-errors-shape-before-its-contents)
-recovered without scrolling. From the headlines alone you know whether you face a dependency error
-(`E0277`/`E0599`), a coherence conflict (`E0119`), a cycle (`E0275`), an orphan violation (`E0210`),
-an unconstrained generic (`E0207`), a name-resolution failure (`E0576`/`E0433`/`E0425`), or a
-mistake in how a CGP definition names its dependencies (`E0107`/`E0220`) or a wiring entry its key
-(`E0782`), and the [decoder below](#common-errors-and-their-causes) says what each
-means. Pair it with the tail of the file (`tail -n 3`), which shows the error count and any
-`the full name for the type has been written to '…long-type-….txt'` note telling you a cause is
-hiding behind an elided `...`.
+Grep the error headlines first. `grep -nE '^error' /tmp/cgp-error.txt` prints one line for each
+error block, with its code and the trait it names. That is most of [the error's
+shape](#read-the-errors-shape-before-its-contents), without scrolling. The end of the file, as
+`tail -n 3` prints it, has the number of errors and any note on a `long-type-….txt` file.
 
-Then grep one class-specific pattern to confirm the cause, because each class has a signature line
-the headline points you to. Once the headline names the class, the second grep either finds the
-cause or proves it absent:
+Then look the code up in [the table by code](../errors/README.md#the-classes-by-code), which leads
+to the document on the class. A code that several classes share has a search for most of them,
+which you run on the same file:
 
-| To confirm | Grep for | What the hit tells you |
-|---|---|---|
-| a surfaced dependency leaf (missing field or trait) | `grep -n 'help:'` | the concrete unmet bound; a `HasField<Symbol<N, Chars<…>>>` spells the field name letter-by-letter on that one line, and the paired "but trait `HasField<…>` *is* implemented" hint names the field the context *does* have |
-| an unwired component | `grep -n 'DelegateComponent<.*is not implemented'` | the `help:` line ``the trait `DelegateComponent<FooComponent>` is not implemented for `App` ``, naming the component with no wiring |
-| a duplicate key or generated name (`E0119`/`E0428`) | `grep -n 'conflicting implementation\|defined multiple times'` | the two carets are the two entries to reconcile |
-| whether an `E0119` is on one key or between two blanket forwardings | `grep -n 'DelegateComponent<_>'` | present → two namespaces, or a namespace and a bare-key `for` loop, joined; absent → the key in the headline is claimed twice: by two entries, by an entry and the namespace that binds it, or by a path that covers a longer one |
-| a lookup that does not end, or passes the recursion limit (`E0275`) | `grep -n 'overflow evaluating'` | read the requirements in the notes: a cycle repeats one, a growing lookup asks for a larger type that holds the earlier one, and a long lookup gets shorter; only the last ends, and only there the `recursion limit` help is right |
-| an orphan-rule violation (`E0210`/`E0117`) | `grep -n 'must be used as an argument to some local type\|only traits defined in the current crate'` | a registration into a foreign namespace with no local type |
-| an unconstrained entry generic (`E0207`) | `grep -n 'is not constrained'` | the caret sits on the `<T>` that must reach the key |
-| an ill-formed lowered type (`E0277` `Sized`) | `grep -n 'size for values of type\|Sized'` | an `Option<&T>` shorthand over an unsized type the macro cannot see (e.g. `Option<&Path>`); the `within` help names the type you wrote |
-| a `#[use_type]` imported-name typo (`E0576`) | `grep -n 'cannot find associated type'` | the caret sits on the misspelled name |
-| a dependency a CGP definition uses without declaring it | `grep -nE '^error.*__Context__\|associated type .* not found for'` | a headline on the generated context (an `E0599` on `&__Context__`, an `E0277` on `__Context__: Trait`), or an `E0220` "not found for `__Context__`", which reads "for `Self`" in a `#[cgp_fn]`, means a `#[cgp_fn]`/`#[cgp_impl]` lacks the `#[uses]`, `#[use_type]`, or component requirement for the trait or type it names; see [undeclared dependency](../errors/lowering/undeclared-dependency.md). An `E0207` on `__Context__` beside an `E0107` is a [wrong component half](../errors/lowering/wrong-component-half.md) instead |
-| a `#[cgp_module]` type's parameters (`E0392`/`E0091`/`E0309`/`E0277`/`E0107`/`E0308`/`E0284`) | `grep -nE 'E0392\|E0091\|E0309\|E0284'` | a module generic, lifetime, or `Context` the type leaves unused takes a `PhantomData` field, and an associated type on `__Context__` that "may not live long enough" needs the module's outlives bound; an `E0277` "size for values of type `Self`" with a note "in `holders_types::Holder`" needs `where Self: Sized` on the function, not the `?Sized` suggestion; an `E0107` on an opened name is an open import with the wrong arguments; an `E0308` between a module trait's associated type and `labels_types::Label<…>` needs `open Label`, and an `E0284` on a type alias's `Context` needs the context written; see [module type parameter mismatch](../errors/lowering/module-type-parameters.md) |
-| the wrong half of a component (`E0107`) | `grep -n 'E0107'` | the caret's trait is a consumer trait in a `#[cgp_impl]` header or a `#[use_provider]` bound, or a provider trait in `#[uses]`; name the other half, per [wrong component half](../errors/lowering/wrong-component-half.md) |
-| a name a macro lowered out of scope (`E0433`/`E0425`) | `grep -nE 'E0433\|E0425'` | both print "cannot find type", so the **code** tells them apart. `E0433` (`use of undeclared type`) comes for a name before a `::`, such as an `#[impl_generics]` parameter in `Db::Row`, named in a signature where only the generated impl declares it; `E0425` (`not found in this scope`) comes for a type named alone: that parameter, or a generated name, most often the `…Component` key a `#[cgp_impl]` or `#[cgp_provider]` header derives from its trait, not imported or derived from the wrong trait |
-| a getter's type shadowing its own bound (`E0404`) | `grep -n 'expected trait, found'` | the associated type of a `#[cgp_auto_getter]` or `#[cgp_getter]` trait named after the trait bounding it; write the trait by its path. The paired "you might have meant to refer to this trait" note names the trait |
-| a field type disagreeing with a *wired* abstract type (`E0271`) | `grep -n 'type mismatch resolving'` | the required side is printed normalized, so a `Value == Pool<Postgres>` requirement may come from a wired `Db` rather than from anything written in the provider, so check the wiring before the provider |
-| a dyn type of a `#[derive_dyn]` component that is not dyn compatible (`E0038`) | `grep -n 'is not dyn compatible'` | a note saying "because method … is `async`" means that the component declares an `async fn` under CGP's `#[async_trait]`; use the `async-trait` crate below `#[cgp_component]`, per [dyn-incompatible generated trait](../errors/lowering/dyn-incompatible-trait.md) |
-| an enum dispatched through `UseDispatch` or `#[cgp_auto_dispatch]` whose variant is not served (`E0277`/`E0271`) | `grep -nE '__CgpDispatchWalk__|__CgpDispatchType__'` | a `required for` note on a walk trait such as `__CgpDispatchWalk__Encoder__encode`, for an `Either<Field<Symbol<…>, Bar>, …>`, names the variant whose step failed, and the error that holds it names the payload's missing provider, impl, or mismatched type; a `__CgpDispatchType__` bound on `Void` means an empty enum, per [check-trait failure](../errors/checks/check-trait-failure.md#when-an-enum-dispatches-through-usedispatch) |
+```bash
+grep -n 'HasField<.*is not implemented' /tmp/cgp-error.txt   # a missing field
+grep -n '^error.*DelegateComponent<_>' /tmp/cgp-error.txt    # two namespaces that overlap
+```
 
-The leaf is not always in a `help:` note: for an
-[unsatisfied ordinary trait bound](../errors/checks/ordinary-trait-bound.md) (`f64: Eq`) and an
-[unregistered namespace path](../errors/checks/unregistered-namespace-path.md)
-(`PathCons<..>: DefaultNamespace<Ctx>`) the concrete cause *is* the `^error` headline itself, so the
-first grep already carries it. A `PathCons<Symbol<…>>` key, like a field `Symbol`, spells its path
-segments out on one line, so reading that single hit decodes the unbound path.
+A hit often holds the cause itself. A `HasField<Symbol<N, Chars<…>>>` spells the name of the field
+letter by letter on that one line, and a `PathCons<Symbol<…>>` key spells its path in the same way.
+For an [ordinary trait bound](../errors/checks/ordinary-trait-bound.md) such as `f64: Eq`, and for
+an [unregistered namespace path](../errors/checks/unregistered-namespace-path.md), the headline is
+the cause.
 
-One shape defeats grep entirely, and recognizing it saves a fruitless search. If the headline grep
-returns only an `E0599` "method … exists … but its trait bounds were not satisfied" (or an `E0277`
-on a bare consumer trait) on a concrete context, with no `CanUseComponent`/`IsProviderFor` block
-beneath it, you are looking at a [hidden dependency](../errors/hidden/unsatisfied-dependency.md):
-the root cause is *absent from the output*, not merely far down it, so no grep can find it. (The
-same `E0599` on `&__Context__` is an undeclared dependency instead, whose trait the `help:` names.) Do not keep searching;
-[promote the error with a check](#surface-the-mistake-with-checks) and re-run,
-which turns it into a surfaced `E0277` whose leaf the greps above do find.
+One shape defeats grep. When the headlines hold only an `E0599`, "method … exists … but its trait
+bounds were not satisfied", on a concrete context, you have a [hidden
+dependency](../errors/hidden/unsatisfied-dependency.md). The output does not contain its cause, so
+do not keep searching. [Promote the error with a check](#surface-the-mistake-with-checks) and run
+the build again, which gives an `E0277` that the searches do find. The same `E0599` on
+`&__Context__` is an undeclared dependency instead, and its `help:` names the trait.
 
 Spawn a sub-agent instead of grepping when the search will not converge. Grep is the right tool when
 you have a hypothesis to test or a single fact to pull from a class you have already identified;
@@ -252,195 +227,3 @@ mostly independent, this converges quickly, and it works even when the error mes
 useful. The same approach applies to a context that joins a namespace *and* adds its own entries:
 reduce the context to just the `namespace N;` join first to confirm the namespace alone resolves,
 then add the `for` loops and overrides back one at a time to find which addition conflicts.
-
-## Common errors and their causes
-
-A handful of specific compiler errors recur in CGP code, and each maps to a small set of causes. Use
-this as a lookup once you have the error code and the trait it names.
-
-- **`E0599` "method exists but its trait bounds were not satisfied"**: the *hidden* form of an
-  unsatisfied dependency: a consumer-trait method called on a context whose wiring will not resolve.
-  It names the consumer and provider traits but **hides** the dependency that actually failed,
-  because the compiler drops the nested bound when a blanket impl sits among the candidate impls. Do
-  not scan it for a root cause; there is none in it, so promote it with a
-  [`check_components!`](../reference/macros/check_components.md) to surface one. See
-  [Unsatisfied dependency (hidden)](../errors/hidden/unsatisfied-dependency.md). The exception is a
-  receiver of `&__Context__`, or "no associated function … found for type parameter `__Context__`":
-  that is a `#[cgp_fn]`/`#[cgp_impl]` body calling a trait it does not declare, and the `help:` names
-  the trait to add to `#[uses]`; see [Undeclared dependency](../errors/lowering/undeclared-dependency.md).
-- **`E0277` on `IsProviderFor<…>`, `CanUseComponent<…>`, or a consumer trait**: a dependency is
-  unmet or a component is unwired. Either the context has no `DelegateComponent` entry for the
-  component (wire it), or the chosen provider needs something the context does not supply (read the
-  note chain to the innermost failing bound and satisfy it, or add a
-  [`check_components!`](../reference/macros/check_components.md) to name it). A bound whose *key* is
-  a `PathCons<..>` path (`PathCons<..>: DefaultNamespace<Ctx>` or
-  `Ctx: DelegateComponent<PathCons<..>>` unsatisfied) means a namespace redirect landed on a path no
-  entry binds; bind a provider there (a `#[default_impl]`, a namespace body entry, or a direct
-  `@path:` line), per
-  [Unregistered namespace path](../errors/checks/unregistered-namespace-path.md). A bound like
-  `SomeType: IsProviderFor<…>` where `SomeType` looks like a `RedirectLookup` means the lookup
-  instead resolved to a delegate that is not actually a provider for that component. The surfaced
-  (checked) form names the real bound in a `help:` note; see
-  [Check-trait failure](../errors/checks/check-trait-failure.md); a repeated wall of these over a
-  single cause is a [verbose cascade](../errors/checks/verbose-cascade.md). When the unmet leaf is
-  an *ordinary* trait (`f64: Eq`, `T: Clone`) on an abstract type or impl generic rather than a
-  `HasField`, reported as its own primary `E0277` with a `help:` list of conforming standard types,
-  the fix is to satisfy or relax that trait, not to wire a component; see
-  [Unsatisfied ordinary trait bound](../errors/checks/ordinary-trait-bound.md).
-- **`E0119` conflicting implementation of `DelegateComponent<…>` (or a namespace trait)**: two
-  impls overlap for one key. The plain case is the same key *declared twice*: two
-  `delegate_components!` entries for one key, two `cgp_namespace!` entries for one path, an `open`
-  header colliding with a mapping; remove one (see [Conflicting
-  wiring](../errors/wiring/conflicting-wiring.md)). Two namespace-specific cases have their own
-  remedies: a *fully-generic* `DelegateComponent<_>`/`IsProviderFor<_, _, _>` conflict means two
-  blanket forwardings overlap (joining two namespaces, or a namespace join plus a bare-key `for`
-  loop); inherit rather than join, or move the loop key into a path (see [Overlapping namespace
-  forwarding](../errors/wiring/namespace-forwarding-conflict.md)); a conflict on a *concrete* key
-  means an entry claims a path or key the namespace already claims (a context re-wiring a
-  registered path, or a child namespace redefining an inherited entry); bind only a path the
-  namespace leaves unbound, and check first that the key is not simply mis-written, since a
-  prefixed component must be addressed by its path rather than its bare marker (see [Namespace
-  override conflict](../errors/wiring/namespace-override-conflict.md)).
-- **`E0210`/`E0117` orphan-rule violation on a generated impl**: a namespace registration is being
-  written for a foreign trait and foreign types. A `#[default_impl]` for a *prefixed* component
-  expands to `impl Namespace for PathCons<..>` (all foreign), an unprefixed
-  `#[default_impl(ForeignComponent in ForeignNamespace)]` to `impl Namespace for ForeignComponent`,
-  and a `cgp_namespace!` block without `new` re-opening a foreign namespace to
-  `impl ForeignNamespace for Key`, none of which a downstream crate can write. Register from the
-  crate that owns the namespace, key on a local component the crate owns, use a namespace body
-  entry, or inherit the namespace into a new local one (see
-  [`DefaultNamespace`](../reference/traits/default_namespace.md)). See
-  [Orphan-rule violation](../errors/wiring/orphan-rule.md).
-- **`E0275`/overflow evaluating a requirement**: usually a resolution cycle. The classic case is
-  delegating a component to [`UseContext`](../reference/providers/use_context.md) when the
-  context's only implementation of that component *is* that delegation, so the lookup chases its
-  own tail; break it by wiring the component to a concrete provider. This form surfaces only when
-  *forced through a check* (a plain method call hides it as the `E0599` above); see [Wiring
-  cycle](../errors/wiring/wiring-cycle.md). A second form is a circular namespace parent chain
-  (`cgp_namespace! { new A: B }` with `new B: A`), which overflows *at the `cgp_namespace!`
-  definitions* on stable Rust, and only at the use of a context that joins one under `cargo-cgp`
-  (the macro rejects a self-inheriting `new A: A`); see [Namespace inheritance
-  cycle](../errors/wiring/namespace-inheritance-cycle.md). Where rustc adds a `help:` to raise the
-  recursion limit, ignore it for either: a true cycle never terminates, so no limit clears it. A
-  lookup that grows at every step, as `CanShow<Vec<T>>` for `CanShow<T>`, never ends either. A
-  lookup over a long type-level list does end, and there the suggestion is the fix: its
-  requirements get shorter from step to step. [Overflows](../errors/rust-codes.md#overflows) tells
-  the three apart.
-- **`E0207` unconstrained type parameter on a generated impl**: a generic parameter appears only in
-  an associated-type position and so does not constrain the impl. This shows up when a *generic*
-  provider is registered as a per-type default, since the provider's parameter lands only in the
-  `Delegate` type; register a concrete provider instead. See
-  [Unconstrained generic](../errors/wiring/unconstrained-generic.md).
-- **`E0277` "the size for values of type `…` cannot be known at compilation time" on a getter or
-  implicit-argument macro**: not a wiring error but a *lowering* one: an `Option<&T>` shorthand over
-  a type whose size the macro cannot see (such as `Option<&Path>`) was lowered into a bound naming
-  the unsized `Option<T>`. The macro rejects the shapes it can see, `Option<&[T]>` and
-  `Option<&dyn Trait>`, itself. Read the sized owner instead (`Option<&PathBuf>`), or write the
-  accessor by hand. See
-  [Ill-formed generated type](../errors/lowering/ill-formed-generated-type.md).
-- **`E0433`/`E0425` "cannot find type" on a name you expected a macro to supply**: not a wiring
-  error but a *lowering* one: the name is real, and the macro put it where it does not resolve. The
-  headline text is the same for both, so the code tells you where to look. An `E0433`
-  (`use of undeclared type`) comes for a name before a `::`, as for an
-  [`#[impl_generics]`](../reference/attributes/impl_generics.md) parameter in `Db::Row`, named in
-  the trait's *signature*, where only the generated impl declares it; promote the type to an
-  [abstract type](../concepts/abstract-types.md), or keep it out of the signature. An `E0425`
-  (`not found in this scope`) comes for a type named alone: that parameter, or a generated
-  identifier, most often the `…Component` key that a
-  [`#[cgp_impl]`](../reference/macros/cgp_impl.md) or
-  [`#[cgp_provider]`](../reference/macros/cgp_provider.md) header derives from its trait, with the
-  caret on the trait's name. When that trait is a provider trait, the module lacks its key: import
-  the key beside the trait, as `use crate::components::{Greeter, GreeterComponent};`, or name the
-  trait by its path; for a trait imported under another name, or a key that `name:` renames or
-  gives parameters, name the key in the attribute, as
-  `#[cgp_impl(new GreetHello: GreeterComponent)]`. `cargo cgp check` reports these as `[CGP-E041]`,
-  with the import as a fix, and as `[CGP-E070]`, whose `help` writes the attribute (see [Unresolved
-  wiring name](../errors/wiring/unresolved-wiring-name.md)). When the trait is a component's
-  *consumer* trait, or a trait that is no component at all, its *provider* trait belongs there (see
-  [Wrong component half](../errors/lowering/wrong-component-half.md)). An `E0425` whose caret sits
-  on a key or a value inside `delegate_components!` is a wiring name that does not resolve: a
-  component not imported, a key guessed from a trait's name, or a provider never declared (see
-  [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md)). An `E0425` on a bare
-  `Error` is an abstract type written without its `#[use_type(HasErrorType.Error)]` import,
-  whatever the `help:` says about `std::error::Error` (see [Undeclared
-  dependency](../errors/lowering/undeclared-dependency.md)). See also [Out-of-scope generated
-  name](../errors/lowering/out-of-scope-generated-name.md) and [Unresolved imported abstract
-  type](../errors/lowering/unresolved-imported-type.md).
-- **`E0107` "trait takes N generic arguments but N+1 … were supplied" or "missing generics for
-  trait"**: a component's trait named in the wrong position. The CGP attributes add the context
-  argument to a provider trait and leave it off a consumer trait, so a consumer trait in a
-  `#[cgp_impl]` header or a `#[use_provider]` bound receives one argument too many, and a provider
-  trait in `#[uses]` one too few. Name the other half; ignore the `help:` to remove or add generics.
-  See [Wrong component half](../errors/lowering/wrong-component-half.md).
-- **`E0392`, `E0091`, or `E0309` on a `#[cgp_module]`, or `E0107` on an open import's name**: a
-  module type's generated parameters do not match its body or the import. A module generic or
-  lifetime "is never used" on the `#[generics]` parameter, or `Context` on the type's name, means
-  the type leaves it unused: add `PhantomData<U>`, `PhantomData<&'a ()>`, or `PhantomData<Self>`. An
-  associated type on `__Context__` that "may not live long enough" for a module lifetime needs
-  `#[uses(HasCurrencyType<Currency: 'a>)]` on the module, whatever rustc suggests. An `E0277` "the
-  size for values of type `Self`" on the attribute, with a note on a private module type, needs
-  `where Self: Sized` on the function whose signature names the type. An `E0107` on an opened name
-  means the pin gives the alias the wrong arguments: open only a type with abstract types, write a
-  trait argument that a default would fill, and drop a lifetime the alias lacks. An `E0308` between
-  `<__Context__ as HasShapeTypes>::Label` and `shape_types::shape_types_types::Label<…>` means the
-  body does not open `Label` in `#[use_type]`. An `E0284` "cannot infer type for type parameter
-  `Context` declared on the type alias" means the name lacks its context, as `Amount::<App>`, or
-  `Amount::<Self>` inside the call of another macro. See
-  [Module type parameter mismatch](../errors/lowering/module-type-parameters.md).
-- **`E0038` "the trait `DynFetcher` is not dyn compatible" on a field's dyn type**: a method of the
-  trait that [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) generates is an `async fn`,
-  as the component declares it under CGP's `#[async_trait]`. A trait object cannot serve an
-  `async fn`. Declare the method with the `async-trait` crate placed below `#[cgp_component]`,
-  which boxes the future. See [Dyn-incompatible generated
-  trait](../errors/lowering/dyn-incompatible-trait.md).
-- **`E0782` "expected a type, found a trait" on a `delegate_components!` key**: the key names a
-  consumer trait (`CanGreet`) where its component marker (`GreeterComponent`) belongs; ignore the
-  `dyn` suggestion. See [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md).
-- **`E0220` "associated type `Error` not found for `__Context__`"**, or "for `Self`" in a
-  `#[cgp_fn]`: `Self::Error` (or another abstract type) in a CGP definition that does not import
-  it; add `#[use_type(HasErrorType.Error)]`. An `E0277` on `__Context__: Trait` "required by a
-  bound in" a provider trait is the related mistake of a provider omitting a requirement its
-  component declares with `#[extend]` or `#[use_type]`. See [Undeclared
-  dependency](../errors/lowering/undeclared-dependency.md).
-- **`E0404` "expected trait, found type parameter"**: the associated type of a getter trait has the
-  name of the trait that bounds it (`type Error: Error`), and the generated impl has a parameter of
-  that name, which hides the trait. Write the trait by its path, as `type Error: std::error::Error`.
-  See
-  [a getter's type named like its bound](../errors/lowering/out-of-scope-generated-name.md#a-getters-type-named-like-its-bound).
-- **`E0271` "type mismatch resolving `<Ctx as HasField<…>>::Value == T`"**: a field whose name
-  matches but whose type does not. Read the required side with suspicion before hunting through the
-  provider: rustc prints it *normalized*, so a requirement shown as a concrete `Pool<Postgres>` may
-  have been written as a projection through an abstract type the context wires, in which case the
-  two things disagreeing are both the context's own decisions: its wiring and its field. This is one
-  of the few places `cargo cgp check` tells you strictly more than the raw output rather than the
-  same thing more compactly: it prints both forms,
-  `` `Pool<<App as HasDbType>::Db>` (`Pool<Postgres>`) ``, so the wiring to change and the type to
-  compare are on the same line. The non-field sibling, where a provider pins an abstract type the
-  context binds differently, has no field in it at all. Both are faces of
-  [check-trait failure](../errors/checks/check-trait-failure.md).
-- **A dependency demanded of a `PathCons<..>` path rather than the context**: a bound like
-  `PathCons<..>: HasErrorType` means a `Self`-keyed impl-side bound leaked onto an impl whose `Self`
-  is a path key. This is a macro-level defect rather than a wiring mistake; capture it as a minimal
-  reproduction and check the emitting macro's lowering.
-
-## Related documentation
-
-- [cargo-cgp](../../cargo-cgp/README.md): CGP's error toolchain, the recommended first move this
-  guide defers to; install and run it, and fall back to the hand techniques here only when it cannot
-  help.
-- [Error catalog](../errors/README.md): the reference companion to this guide, with one document per
-  class of post-codegen error, recording the diagnostic's shape, whether the root cause is present,
-  and where it sits. Where this guide is the tracing playbook, the catalog is the per-class
-  reference it indexes into, including the
-  [hidden unsatisfied-dependency](../errors/hidden/unsatisfied-dependency.md) class, whose
-  diagnostic omits the root cause entirely.
-- [Check traits](../concepts/check-traits.md): why wiring is lazy and how checks force a readable
-  error at the wiring site.
-- [`check_components!`](../reference/macros/check_components.md): the full checking surface,
-  including `#[check_providers]` and checking generic components with concrete parameters.
-- [`IsProviderFor`](../reference/traits/is_provider_for.md) and
-  [`DelegateComponent`](../reference/traits/delegate_component.md): the two traits every wiring
-  error is ultimately about.
-- [`cgp_namespace!`](../reference/macros/cgp_namespace.md) and
-  [`DefaultNamespace`](../reference/traits/default_namespace.md): the namespace-specific conflicts
-  and orphan restrictions the decoder above references.

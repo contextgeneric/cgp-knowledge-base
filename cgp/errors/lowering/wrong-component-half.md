@@ -336,5 +336,3 @@ These fixtures pin the class, one group per shape:
   [`#[extend]`](../../reference/attributes/extend.md): the positions and the half each expects.
 - [Undeclared dependency](undeclared-dependency.md): the sibling class, where a dependency is used
   but not declared at all.
-- [Debugging CGP compile errors](../../guides/debugging.md#grep-for-the-suspected-line):
-  the grep that recognizes the class by its `E0107`.

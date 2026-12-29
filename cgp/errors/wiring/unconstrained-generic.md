@@ -258,4 +258,3 @@ concise `#[cgp_impl]` form, since the default position cannot bind the provider'
 - [`delegate_components!`](../../reference/macros/delegate_components.md),
   [`cgp_namespace!`](../../reference/macros/cgp_namespace.md), and
   [`DelegateComponent`](../../reference/traits/delegate_component.md).
-- [Debugging CGP compile errors](../../guides/debugging.md): the `E0207` entry in the decoder.

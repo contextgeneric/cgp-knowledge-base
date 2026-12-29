@@ -351,4 +351,3 @@ lookup that ends, such as one that takes a long list apart item by item.
   [Unconstrained generic](unconstrained-generic.md): the sibling structural classes.
 - [`UseContext`](../../reference/providers/use_context.md): the provider whose misuse most often
   causes the cycle.
-- [Debugging CGP compile errors](../../guides/debugging.md): the `E0275` entry in the decoder.

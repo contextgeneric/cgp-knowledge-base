@@ -46,6 +46,11 @@ A class document describes one kind of failure from real compilations, backed by
   tells it from the other rows of the code. Leave out a code that only a second mistake in a fixture
   gives.
 - Take the sign from a compilation on stable, since a snapshot has the message of the nightly.
+- Give the row a search where the code alone does not decide: one pattern for `grep -n` that finds
+  the class and not its neighbors. Leave out a `|`, which the table cannot hold in a form that
+  works in a shell.
+- Put a row with a special search above one whose search also finds it, since a reader takes the
+  rows from the top.
 - State a rule of Rust in the class that needs it. Move it to `rust-codes.md` when a second class
   needs it, and link it from both.
 - Do not write what `rustc --explain` says about a code, unless stable `rustc` does otherwise.

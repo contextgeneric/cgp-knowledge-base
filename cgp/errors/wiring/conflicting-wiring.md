@@ -534,5 +534,3 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
 - [`delegate_components!`](../../reference/macros/delegate_components.md),
   [`cgp_namespace!`](../../reference/macros/cgp_namespace.md), and
   [`DelegateComponent`](../../reference/traits/delegate_component.md).
-- [Debugging CGP compile errors](../../guides/debugging.md): the `E0119`/`E0428` entries in the
-  decoder.
