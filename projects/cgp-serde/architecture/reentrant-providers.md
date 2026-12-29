@@ -78,9 +78,10 @@ where
 { ... }
 ```
 
-The item bound is written as a higher-ranked `Self: for<'a> CanSerializeValue<…>` in the `where`
-clause rather than with [`#[uses]`](../../../cgp/reference/attributes/uses.md), because the item
-type depends on the borrow's lifetime. The same adapters are the entry point from outside: an
+The item bound is higher-ranked, as `Self: for<'a> CanSerializeValue<…>`, because the item type
+depends on the borrow's lifetime. It stands in the `where` clause beside the bound on `&'a Value`,
+and [`#[uses]`](../../../cgp/reference/attributes/uses.md) takes the same bound, as
+`#[uses(for<'a> CanSerializeValue<…>)]`. The same adapters are the entry point from outside: an
 application passes `SerializeWithContext::new(&context, &value)` to `serde_json::to_string`, or
 calls `DeserializeWithContext::new(&context).deserialize(&mut deserializer)`, and the whole
 traversal runs through the context from there.

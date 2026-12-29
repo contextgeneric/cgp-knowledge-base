@@ -81,9 +81,9 @@ There are two ways to do it, and the choice depends on who performs the nested c
   [`DeserializeWithContext`](../reference/context-adapters.md#deserializewithcontext) seed to
   `next_element_seed` or `next_value_seed`.
 
-When the nested type depends on a borrow's lifetime, as an iterator's items do, write the dependency
-as a higher-ranked bound in the `where` clause, `Self: for<'a> CanSerializeValue<…>`, since
-`#[uses]` does not express one.
+When the nested type depends on a borrow's lifetime, as an iterator's items do, write the
+dependency as a higher-ranked bound, `#[uses(for<'a> CanSerializeValue<…>)]`. `SerializeIterator`
+has it in its `where` clause instead, as `Self: for<'a> CanSerializeValue<…>`.
 
 **Never re-enter the context for the type you are handling.** A provider for `String` that asks the
 context to serialize a `String` depends on itself, which fails to compile with `E0275`. When a
