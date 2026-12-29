@@ -119,6 +119,11 @@ context. It also descends [the steps of a dispatch walk](#descending-a-dispatch-
 extensible-data traits (those of `cgp-field` and `cgp-field-extra`), whose blanket impls lead to the
 presence marker at fault.
 
+A clause that changes a field, `HasFieldMut<Tag>`, is taken as `HasField<Tag>` where the type does
+not give the field (`change_or_read`). Its blanket impl for `DerefMut` fits every type, and would
+otherwise make `DerefMut` the cause for a context that lacks the field
+(`tests/ui/checks/check-trait-failure/fields/changed_field_missing.rs`).
+
 Everything else is a foreign bound. What the walk follows there depends on the header of the impl
 that the bound is read through (`is_met_by_impl_for_type`):
 

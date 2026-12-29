@@ -52,6 +52,32 @@ same for a wrapper whose impl of `Deref` is generic, as `Shared<T>`'s is, since 
 only an impl for the type itself
 (`tests/ui/checks/check-trait-failure/field-types/generic_deref_field_type_mismatch.rs`).
 
+**A field that is changed is read as well.** A `&mut` argument and a `&mut` getter require
+`HasFieldMut`, whose supertrait is `HasField`. It also has a blanket impl for each type with
+`DerefMut`. [The walk](../typed-resolution/walk.md#which-obligations-the-walk-follows) takes such a
+requirement as the read of the field where the type does not give the field, so the cause is the one
+of a read
+(`tests/ui/hidden/unsatisfied-dependency/changed_field_missing_call.rs`). A context that gives the
+field through `Deref` alone lacks `DerefMut`, which is then the cause
+(`tests/ui/checks/check-trait-failure/fields/changed_field_missing.rs`).
+
+**The form of an argument decides what a field of another type reads as.** For every form, a field
+that is absent or underived is `[CGP-E110]` or `[CGP-E111]`. Where the form converts the field, the
+requirement is a bound on the field's type, and the cause names that bound without the field:
+
+| Argument | Requires of the field's type | A field of another type |
+| --- | --- | --- |
+| `&T`, `&mut T` | to be `T` | `[CGP-E112]` |
+| `T`, read by value | to be `T`, and `T: Copy` | `[CGP-E112]`, or `[CGP-E131]` without `Copy` |
+| `Option<&T>`, `Option<&mut T>` | to be `Option<T>` | `[CGP-E112]` |
+| `MRef<'_, T>` | to be `T` | `[CGP-E112]` |
+| `&str`, `&[T]` | `AsRef<str>`, `AsRef<[T]>` | `[CGP-E117]`, as `u32: AsRef<str>` |
+| `&mut str`, `&mut [T]` | `AsMut<str>`, `AsMut<[T]>` | `[CGP-E117]`, as `u32: AsMut<str>` |
+| `Option<&str>` | `OptionAsRef<str>` | `[CGP-E117]`, as `u32: OptionAsRef<str>` |
+
+A getter trait requires the same for a slice. For `&str`, `&mut str`, and `Option<&str>`, it asks
+for a `String`, or an `Option<String>`, and gets the `[CGP-E112]`.
+
 **A read by value needs `Copy`.** A bare owned `#[implicit]` argument reads its field through
 `CopyField<UseContext>`, whose `ValueGetter` impl requires the field's type to be `Copy`. When that
 `Copy` clause is the impl's only failing clause, the `ValueGetter` node states the cause itself,

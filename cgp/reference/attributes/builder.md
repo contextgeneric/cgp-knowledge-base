@@ -284,6 +284,12 @@ These cases are rejected or worth recognizing:
   the help to run `build_config` first. The
   [extensible-data error class](../../errors/data/extensible-data.md#builder-steps-out-of-order)
   shows both.
+- **A step cannot change a field that is already set.** Severity: medium. Confidence: confirmed. A
+  source with `&mut self` and `#[implicit] log: &mut Vec<u8>` works on the finished struct, but its
+  step fails at every call, also once `log` is set. The partial record implements `HasField` for
+  each field that it holds, and not `HasFieldMut`, so the error asks for `DerefMut` on the partial
+  record. A fix would add that impl to `#[derive(BuildField)]`. Until then, let the step return its
+  value, and change the field on the finished struct.
 - **A step on a `#[cgp_module]` function needs every function of the module**, since the module has
   one blanket impl, as [`#[cgp_module]`](../macros/cgp_module.md#builder-steps) describes.
 
