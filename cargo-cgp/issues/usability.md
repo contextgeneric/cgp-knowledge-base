@@ -98,6 +98,12 @@ changes to `acceptable`, and the entry goes.
   [The walk](../implementation/typed-resolution/walk.md#which-obligations-the-walk-follows) does not
   follow a blanket impl there
   (`tests/ui/checks/check-trait-failure/fields/request_field_behind_second_trait.rs`).
+- **Plain bounds in another order than the program's:** an impl that has two or more bounds with
+  an associated type, as `HasNext<Next = u8>`, can list its other bounds in another order. The
+  provider with `#[uses(IsA, IsB, IsC, HasNext<Next = u8>, HasLast<Last = u8>)]` gives its missing
+  bounds as `IsB`, `IsC`, `IsA`. The compiler swaps each constraint on an associated type with a
+  clause at the front, where the implicit `Sized` bounds of the impl's type parameters stand
+  first. The causes themselves are right. No fixture shows it.
 - **Two fields of the wrong type in one provider:** the walk takes one associated type of another
   type from each impl, a field before any other. The first field is reported alone, and the other
   mistake shows in the next run
@@ -133,6 +139,18 @@ changes to `acceptable`, and the entry goes.
   `show(GreetName::greet(&app))`, rustc reports the call's failure and the result's unmet bound. The
   tool reads both as the first, so the second shows once the call is fixed
   (`tests/ui/hidden/unsatisfied-dependency/failing_call_result_unmet_bound.rs`).
+- **A call with a number that has no suffix, of a provider for one type:** for `app.show(5)` and a
+  provider written as `impl Shower<u32>`, the tool finds no cause, and rustc's `E0599` stays. Its
+  first note names the `HasField` bound of the missing field. With `5u32`, or with a provider for
+  any type, the call gets the `[CGP-E001]`. The walk holds a
+  [placeholder](../implementation/typed-resolution/expression-typer.md#unknown-parameters) for the
+  type of the number, which matches no impl for `u32`. No fixture shows it.
+- **A call after a plain bound that fails alike:** `App: HasArea` fails in one function, for a
+  `#[cgp_auto_dispatch]` trait that a struct lacks. In a later function, the call of a component
+  whose provider needs `HasArea` keeps rustc's `E0599`, which names the bound in a note. With the
+  two functions in the other order, the call gets its `[CGP-E001]`. The [cache of the
+  walk](../implementation/cached-dependency-resolution.md#known-issues) has the reason. No fixture
+  shows it.
 
 ## Builders and extensible data
 
@@ -209,6 +227,31 @@ changes to `acceptable`, and the entry goes.
   type that only the larger one leads to. Where the lookup grows in two branches, a cause that only
   the third round or a later one of the second branch has is left out too. Both show once the growth
   is fixed, and a note says that the lookup grows. No fixture shows it.
+- **A growing provider below another provider of the same trait:** `ShowPair` provides
+  `CanShow<Pair>` by requiring `CanShow<u8>`, and the entry for `u8` is a `Repeat<()>` that
+  requires `Repeat<Repeat<()>>`. The `[CGP-E021]` says that the lookup grows by `CanShow<u8>`, and
+  its `help` asks to replace `ShowPair`, which is right. A check of `CanShow<u8>` alone names
+  `Repeat<()>`, and so does one of another trait whose provider requires it. No fixture shows it.
+- **A lookup that grows inside a trait object:** a provider of `CanShow<dyn Fn(T)>` that requires
+  `CanShow<dyn Fn(Vec<T>)>` keeps rustc's `E0275`, whose advice to raise the recursion limit does
+  not help. The tool compares a trait object as a whole, so it does not [see the
+  growth](../implementation/typed-resolution/endless-lookups.md#the-signs-of-growth). The same
+  lookup over `fn(T)` gets the `[CGP-E021]`. No fixture shows it.
+- **An overflow at a call of a method that two traits of one name have:** the tool takes the one
+  that is defined first. Where `second::CanGreet` loops and `first::CanGreet` is wired well,
+  rustc's error stays. Where both loop, the headline names the second trait, and the `help` asks
+  to replace the provider of the first. No fixture shows it.
+- **An overflow at a check of a component that is named like one of CGP's own,** such as `Runner`,
+  `Handler`, or `Logger`: rustc's `E0275` stays, since its text has the marker's bare name, and
+  [the name map](../implementation/reshapes/text-rewrite.md#component-markers) then knows two
+  components. At a method call the same cycle gets its `[CGP-E020]`, since the message names the
+  trait there. No fixture shows it.
+- **A false cycle beside a name that does not resolve:** a table has an entry whose key is not
+  declared and one for `u8`, and a provider needs both `CanShow<u8>` and `CanShow<u16>`. The
+  missing name gets its own error. The component of that provider gets a `[CGP-E020]` as well,
+  although the wiring has no cycle. The entry for `u16` is missing, and the walk follows the
+  lookup of its provider until it meets it again. The false error goes with the name. No fixture
+  shows it.
 
 ## Wiring conflicts
 

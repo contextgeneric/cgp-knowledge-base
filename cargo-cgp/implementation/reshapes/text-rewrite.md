@@ -1,9 +1,9 @@
 # The text rewrite
 
 A wiring diagnostic that no stage and no resolution took is reworded from its text, with the name
-map of the crate's components. A wiring overflow is reworded from the walk that explains it. The
-fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
+map of the crate's components. A wiring overflow is worded elsewhere, from [the walk that explains
+it](../typed-resolution/endless-lookups.md#an-overflow-at-a-caret). The fixtures cited here are
+under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Component markers
 
@@ -29,9 +29,11 @@ projected `Delegate` is bounded. The resolver does not use this map, since it re
 
 These points are easy to break:
 
-- **Entries are keyed by the marker's full path,** because rustc prints a marker bare when its name
-  is unique and qualified when two share it. When the keys a printed name matches stand for
-  different traits, the lookup declines, so a note never names the other component's trait.
+- **Entries are keyed by the marker's full path,** because rustc prints a marker bare when its
+  name is unique and qualified when two share it. When the keys a printed name matches stand for
+  different traits, the lookup declines, so a note never names the other component's trait. rustc
+  also prints a marker bare that shares its name with one of CGP's own, such as `RunnerComponent`,
+  and [the message then stays](../../issues/usability.md#cycles-and-long-lookups).
 - **A trait is named with its module where another item has its name,** as [the resolver names
   it](../typed-resolution/output.md#the-names-in-a-message)
   (`tests/ui/checks/check-trait-failure/generic/same_named_component_generic_provider_check.rs`).
@@ -64,39 +66,3 @@ associated function syntax" suggestion is wrong, and the unmet bound sits in a l
 `strip_method_probe_advice` drops the probe's notes and that suggestion, and rustc's other
 suggestions stay (`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`,
 `tests/ui/lowering/undeclared-dependency/undeclared_trait_on_non_context_parameter.rs`).
-
-### Wiring overflows
-
-**An `E0275` is worded by why the lookup never resolves, which its text does not say.** The emitter
-walks the consumer obligation at the caret first, a check entry's or a consumer-method call's. Of
-the traits that have the called method, it takes the one that the overflow's requirement names, also
-when rustc writes that trait with its module
-(`tests/ui/wiring/wiring-cycle/use_context_cycle_call_module_trait.rs`). The headline keeps that
-module, and the `help` names each trait of the loop with its own
-(`tests/ui/wiring/wiring-cycle/same_named_component_cycle.rs`). The walk reports how it was cut:
-
-- **A cycle** (`[CGP-E020]`, "the lookup leads back to itself"): an obligation met again among its
-  ancestors (`tests/ui/wiring/wiring-cycle/use_context_cycle.rs`,
-  `tests/ui/wiring/wiring-cycle/use_context_cycle_call.rs`).
-- **A lookup that grows** (`[CGP-E021]`): ever larger requirements without a repeat, worded with the
-  first larger one (`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`,
-  `tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`).
-
-The emitter then drops the note on the generated `__Check…` trait and rustc's advice to raise the
-recursion limit, which no limit satisfies. Its `help` names the provider that closes or grows the
-loop, but only when a wiring entry chose that provider. A provider held inside a higher-order
-provider is therefore not named (`tests/ui/wiring/wiring-cycle/dispatcher_cycle.rs`).
-
-**A lookup that grows beside other causes gets a note without a code.** The error is then about the
-other causes, and the note says ``the lookup also grows at every step (`<Larger>`, …)``, since the
-reader would meet the growth only once they are fixed
-(`tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`).
-
-**An overflow the walk does not cut keeps rustc's wording,** as does one on a check that carries a
-generic parameter, whose wiring the walk cannot read
-(`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). The resolver never takes an `E0275`. A walk
-that stops at a bound means that the bound's own evaluation overflowed, and a root cause cannot
-state that truly (`tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`). An overflow
-can also follow from an unresolved name, whose `{type error}` makes a lookup overflow without a
-cycle. When the name is a wiring entry's, the emitter drops the overflow as
-[that entry's consequence](wiring-names.md).

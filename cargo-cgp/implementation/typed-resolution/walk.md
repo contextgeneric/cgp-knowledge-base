@@ -2,7 +2,8 @@
 
 The walk descends from the consumer obligation an [anchor](anchors.md) seeds, along the wiring's
 trait obligations, to every terminal unmet bound. [Root causes](../causes/README.md) covers what
-ends a branch and how it is worded. This document explains the decisions in the descent that a
+ends a branch and how it is worded, and [Lookups that never end](endless-lookups.md) the guards
+against a cycle and a type that grows. This document explains the decisions in the descent that a
 simpler walk would get wrong. The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
@@ -25,8 +26,9 @@ compiler moves each associated-type constraint (the `Value = u64` of
 trait clauses. Source positions cannot restore it, because every bound a getter or `#[implicit]`
 argument generates carries the macro's call site. `written_order` gives each constrained trait
 clause its constraint's place. The order is exact for an impl with no constraint and for one where
-every bound has one. An impl mixing the two (a `#[uses]` bound beside implicit arguments) lists its
-constrained bounds first.
+every bound has one. An impl mixing the two (a `#[uses]` bound beside implicit arguments) lists
+its constrained bounds first, and [can list the others in another
+order](../../issues/usability.md#wired-providers).
 
 ## Finding the impl that satisfies an obligation
 
@@ -50,12 +52,15 @@ These rules matter past a flat wiring:
   struct, for example, can never gain `HasExtractorRef`, since only an enum's
   `#[derive(ExtractField)]` implements it. The obligation then ends as the leaf
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_trait_required_of_struct_context.rs`). At
-  the walk's root, the seed is that leaf. The walk then finds no cause, and rustc's diagnostic stays
-  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs`). A
-  clause the type can still gain, such as `HasFields` on an enum without `#[derive(CgpData)]`, keeps
-  the impl and its derive help (`tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs`). A
-  data operation keeps its own impl, because its data traits name what the value lacks. `upcast`
-  from `Option<u64>`, for example, names the missing `HasExtractor` and `HasFields`
+  the walk's root, the seed is that leaf. The walk then finds no cause, and rustc's diagnostic
+  stays
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_passed_to_generic_bound.rs`).
+  This empty result is kept, which [hides the leaf from a later
+  walk](../../issues/usability.md#calls). A clause the type can still gain, such as `HasFields` on
+  an enum without `#[derive(CgpData)]`, keeps the impl and its derive help
+  (`tests/ui/data/extensible-data/auto_dispatch_missing_derive.rs`). A data operation keeps its
+  own impl, because its data traits name what the value lacks. `upcast` from `Option<u64>`, for
+  example, names the missing `HasExtractor` and `HasFields`
   (`tests/ui/data/extensible-data/derive_help_kinds.rs`).
 - **The impl's satisfiable clauses are solved first.** A parameter fixed only by an associated-type
   clause (a record deserializer's `Builder`, pinned by
@@ -86,7 +91,10 @@ The walk handles this in two steps:
 
 The recovery matches on the projection kind alone, never on an associated-type name or a trait, so
 it is not specific to handlers and `Output`. Keep it that way, since a pipeline is not the only
-shape that stalls. Both steps are no-ops on a concrete-input walk.
+shape that stalls. Both steps are no-ops on a concrete-input walk. The impl itself is matched with
+the placeholder in place, which is no concrete type. A provider written for `u32` alone therefore
+[does not match the unsuffixed `5`](../../issues/usability.md#calls), and what it lacks is not
+found.
 
 ## Re-rooting at another context
 
@@ -275,8 +283,7 @@ those of a provider with two impls.
 
 ## The class of a walk
 
-**`class_for` decides the class that heads a walk's diagnostic, from the seed's trait.** The
-by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-call anchors call it:
+**`class_for` decides the class that heads a walk's diagnostic, from the seed's trait:**
 
 | The seed's trait | Class |
 | --- | --- |
@@ -287,9 +294,10 @@ by-consumer, by-blanket-trait, call-site, dispatch-call, data-call, and bound-ca
 
 A consumer trait called on a builder stays `[CGP-E001]`. A program's own trait with a `BuildField`
 bound is no builder step, so it stays `[CGP-E003]`. The `Self` of a consumer trait is always named
-as a context, and any other trait's only when it carries wiring. The impl-site and wrapper-chain
-anchors choose a class from the trait of the impl they start at instead. They call the type of a
-plain trait's impl a context by the same rule
+as a context, and any other trait's only when it carries wiring. A walk that starts at the impl of
+a wrapper takes the class from the trait of that impl instead, while one at a bound in an impl's
+`where` clause has the class of the bound. The type of a plain trait's impl is called a context by
+the same rule
 (`tests/ui/checks/check-trait-failure/duplication/wrapper_chain_on_context_two_causes.rs`).
 
 ## Ending a branch early
@@ -306,149 +314,24 @@ only where the answer is a no, so rustc's own error on the call stays beside the
 without an entry holds there by the unresolved one, and the walk does not reach its look-up
 (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 
-Guards bound the descent. A **cycle guard** stops a branch when an obligation reappears among its
-ancestors. The others are for a *divergent* wiring, whose obligations grow without repeating
-(`tests/ui/wiring/wiring-cycle/divergent_wiring.rs`):
-
-- **The growth guard** stops at a requirement that holds three earlier ones of its stage whole, once
-  the trait solver gives up on it or it has gained more than `MAX_GROWTH` parts. Two requirements
-  are of one stage when they have the same trait on the same definition, whatever the arguments are.
-- **`MAX_SIZE`** stops at any requirement of more parts, whose label would fill the memory.
-- **`MAX_DEPTH`** is the backstop. Do not lower the cap casually: one logical hop expands to
-  several frames, so a deeply nested data type reaches its cause tens of frames down. Do not raise
-  it casually either: the solver runs at every frame.
-
-**A requirement holds an earlier one** when parts of it can be left out so that the earlier one
-remains, as `Vec<(u8, u8)>` holds `(u8, u8)`. In any endless row of types, one holds an earlier one
-(Kruskal's tree theorem), so a lookup without an end shows this sign. A chain that uses up a list
-does not, however much its other parts grow, since the list gets shorter. Its size alone would make
-it look endless: the walk would lose the cause at its end, or the report would say that it never
-resolves where rustc rightly asks for a higher recursion limit
-(`tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs`). The guard reads the last
-`GROWTH_WINDOW` requirements of the stage, because a lookup whose parts take turns holds only the
-one that is a whole turn back (`tests/ui/wiring/wiring-cycle/growing_lookup_that_swaps.rs`).
-
-**The sign is not enough alone.** A chain that wraps its value at each step and then ends holds the
-earlier requirements too, and the solver answers for it. Asking the solver costs little, because the
-walk has just asked it whether the requirement holds. Each further round would cost another search
-to the solver's limit, which takes more than a second for some lookups that grow in two branches.
-
-**The size of the type matters where a requirement beside the larger one fails.** The solver then
-finds that failure and does not give up. A type that holds itself twice at each step, as
-`CanShow<(T, T)>` does, would double in the label of every step up to the depth cap
-(`tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`).
-
-**A stop at `MAX_DEPTH` or `MAX_SIZE` is a cut only with the sign.** A lookup that uses up a long
-list reaches these limits too. The walk therefore says that a lookup grows only when the requirement
-at the limit holds an earlier one of its stage. Otherwise it gives the lookup up
-(`WalkEnd::GivenUp`) and says nothing of it, so rustc's error stays with its advice to raise the
-recursion limit (`tests/ui/wiring/wiring-cycle/long_lookup_that_doubles.rs`,
-[a limit](../../issues/hidden-root-cause.md#open-cases)). An endless lookup need not show the sign
-at its last step, and then keeps rustc's error as well.
-
-**After such a stop, the walk goes through the loop no third time in a later branch.** A subtree
-with a stop is never kept, so a lookup that goes on in two branches would double the walk at each
-step, whether it grows (`tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches.rs`) or was
-given up (`tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`). `KnownLoops`
-therefore remembers the providers that the end of the path goes through round after round, and which
-of the two ends it had. A later node ends in the same way when it is one of them and the path above
-holds each of them twice. These points follow from that rule:
-
-- The path has to hold the whole loop, and not one provider of it. An aggregate provider can be a
-  part of the loop and also stand on every step to another mistake
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_through_shared_provider.rs`).
-- The causes in a branch without the loop stay, before the growing one and after it
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`).
-- A cause that only a third round of a later branch has is
-  [left out](../../issues/usability.md#cycles-and-long-lookups)
-  until the growth is fixed.
-- The cache is asked first, since a result that is kept costs nothing.
-- Such a cut names no lookup. A walk always meets a named cut before it, and keeps the first.
-- A loop that was given up once and seen to grow in another branch counts as one that grows.
-
-Each result records how the walk ended (`SubResult.end`), a cut with its reason, and the driver
-words an `E0275` wiring overflow from that reason
-([The text rewrite](../reshapes/text-rewrite.md#wiring-overflows)). An overflow whose walk is not
-cut keeps rustc's wording. These points are worth attention:
-
-- A provider step is named only when a wiring entry chose that provider, so a provider inside a
-  higher-order provider is never named.
-- A lookup can grow in its `Self` type (`Vec<u32>: CanShow`, then `Vec<Vec<u32>>: CanShow`), which
-  the walk follows by re-rooting (`tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs`,
-  `tests/ui/wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs`).
-- Where two branches are cut differently the cycle wins, since it explains the failure more exactly
-  (`tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs`).
-- The cycle guard compares obligations with their `for<'a>`. When a cycle starts at
-  `for<'a> View<'a>: CanGreet`, the obligation that closes it lacks the `for<'a>`, so the guard cuts
-  one step later. That step is the context's routing, and no provider is named
-  (`tests/ui/wiring/wiring-cycle/every_lifetime_context_cycle.rs`).
-- A growing lookup is named inside its loop. The end of the path to the cut goes through the same
-  traits and providers round after round, and `repeating_tail` finds where that part starts. The
-  first obligation there that a later one repeats with other types is the one that grows. A
-  component or a type that only leads to the loop is therefore not named
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs`,
-  `tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs`).
-- A provider trait is met on the context, on a redirect, and then on the provider. That is the
-  routing of one lookup, and no growth.
-- What the provider of a growing lookup lacks fails again for every larger type. Where a lookup
-  below a node grows or was given up, the walk keeps the shortest route to each cause, so the tree
-  shows the first step alone (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`,
-  `tests/ui/wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs`).
-- The steps are told apart by their provider and not by its impl. A provider with an impl for the
-  type that leads to the loop therefore counts from that type
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_of_one_provider.rs`).
-
-**A growing lookup shows what its first types lack, and says that it grows.** A bound such as
-`T: IsNamed` fails for each larger type, and each failure is another cause. The seed of the walk
-therefore leaves a cause out where an earlier round of the lookup has one on the same trait
-(`first_round_causes`, `tests/ui/wiring/wiring-cycle/growing_lookup_lacks_a_trait_at_each_step.rs`).
-These points follow from that rule:
-
-- Each cause keeps the trait that it is about and the stages of its route, since the types are gone
-  after the walk. The rounds are counted at the seed, because the walk learns a loop only where it
-  stops, after it has found the causes above.
-- A cause that comes back unchanged in another round does not grow, so it stays. A field that only
-  the larger types read would otherwise pass for a repeat of the first field, since both are about
-  `HasField` (`tests/ui/wiring/wiring-cycle/growing_lookup_lacks_another_field_later.rs`).
-- A lookup that was given up keeps all its causes, since each can be about another item of a list.
-- What is left out can still be
-  [another mistake](../../issues/usability.md#cycles-and-long-lookups), so the block says that the
-  lookup grows. `SubResult.growing` holds the first larger requirement for that note. It is
-  apart from the end of the walk, because a cycle in another branch wins there
-  (`tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`). Without a name for what
-  grows, there is no note, and nothing is left out.
-
-The guards also decide what may be cached: a subtree they cut is never stored, as
-[Cached dependency resolution](../cached-dependency-resolution.md) explains.
+**Guards stop a branch whose lookup never ends,** or whose end is too far away. [Lookups that
+never end](endless-lookups.md) explains them, with what the tool says of each. A branch that a
+guard cut gives no cause, and the causes of the other branches stay.
 
 ## What the walk asks the compiler
 
 **The walk asks the compiler only through facts, so it links no compiler.** `resolve_node`,
-`select_children`, and what they call are modules of `cargo-cgp-walk` over any context that answers
-their questions. In the driver it is the
-[compiler's context](../architecture.md#the-compilers-context), whose types they pass on without
-looking inside. The entry points are in `cargo-cgp-rustc-walk`, since they read a class and a name
-off the seed. A question that another decision asks too, such as whether a requirement holds, is a
-component of `cargo-cgp-facts`, and so is which trait looks a key up in a table. One that the walk
-alone asks is in `cargo-cgp-walk`:
+`select_children`, and what they call are modules of `cargo-cgp-walk` over any context that
+answers their questions. In the driver it is the [compiler's
+context](../architecture.md#the-compilers-context), whose types they pass on without looking
+inside. The entry points are in `cargo-cgp-rustc-walk`, since they read a class and a name off the
+seed.
 
-- which traits are CGP's own machinery: a check of a provider and an access to a field, and which
-  read stands behind a change of a field,
-- whether an impl is written for types of one form, and whether a type can have a field,
-- when two nodes are the same one, and by which key a result is kept,
-- whether an obligation holds a type that the call leaves open, or a `{type error}`,
-- whether a type can be a context,
-- by which key the program would write an entry that is missing,
-- which associated type keeps an impl from applying, and what a provider needs whose header names
-  the consumer trait,
-- which definition a type is an instance of, how large a requirement is, whether it holds an
-  earlier one, and whether the solver leaves it without an answer,
-- what a node reads as in the chain, and how a trait with its arguments reads.
-
-The context also sets the depth at which the walk gives up, and `RustcCx` takes `MAX_DEPTH` from
-`cargo-cgp-walk`. It keeps the [results of the nodes](../cached-dependency-resolution.md) too. Which
-cause a node ends in is the question of [the cases](../causes/README.md#the-order-of-the-cases) and
-of the two components beside them. A requirement for which none of these has a cause is left out.
+A question that another decision asks too, such as whether a requirement holds, is a component of
+`cargo-cgp-facts`, and so is which trait looks a key up in a table. One that the walk alone asks
+is in `cargo-cgp-walk`, whose README lists them. Which cause a node ends in is the question of
+[the cases](../causes/README.md#the-order-of-the-cases) and of the two components beside them. A
+requirement for which none of these has a cause is left out.
 
 **A question to the trait solver is one fact, however much it does inside,** because no inference
 variable may leave [the context that made
@@ -459,9 +342,3 @@ bind the caller:
   `component_key_of` answers for it as well.
 - **Ask for an associated type last.** The search runs the solver for each associated type that the
   impl requires, so the walk asks only at an impl that it follows.
-
-## Further reading
-
-- [Typed root-cause resolution](overview.md): the pipeline overview, and the boundaries.
-- [Panic hazards](../panic-hazards.md#contaminating-one-inference-context-with-anothers-variables): the
-  rules the walk keeps when an obligation crosses inference contexts.

@@ -18,6 +18,8 @@ the order a failure passes through them.
   which entries a wiring table has.
 - [Walking to the root cause](walk.md): the descent to every terminal unmet bound, the decisions a
   simpler walk would get wrong, and the class of a walk.
+- [Lookups that never end](endless-lookups.md): the guards that stop the walk in a cycle or a
+  lookup that grows, and what the tool says of an overflow.
 - [Root causes](../causes/README.md), a directory of its own: which cause each terminal bound is,
   how it is worded, and its `help`.
 - [The transformed diagnostic](output.md): the headline classes, the single `root cause:` note, and

@@ -59,7 +59,7 @@ the endless lookup, which is one subject of its own:
 | `cargo-cgp-cause` | `Causes` with the nodes of their chains, the components that a context answers about a cause, and what the `help`s and the headlines of several causes share | [Root causes](causes/README.md), [Dependency-graph rendering](dependency-graph-rendering.md) |
 | `cargo-cgp-leaf-case` | The component of one case of the leaf classifier, the impls that let `FirstTake` ask a list of cases, and the components of the causes that a requirement states by what its impl lacks | [Root causes](causes/README.md#the-order-of-the-cases) |
 | `cargo-cgp-graph` | `DependencyGraph` and its rendering | [Dependency-graph rendering](dependency-graph-rendering.md) |
-| `cargo-cgp-wiring-overflow` | Why a wiring lookup never resolves, with its header and its `help` | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
+| `cargo-cgp-wiring-overflow` | Why a wiring lookup never resolves, with its header and its `help` | [Lookups that never end](typed-resolution/endless-lookups.md) |
 
 **The crates that join the domains** hold a whole failure. Each one uses those before it in this
 table, and only the last names the providers that word a cause:
@@ -198,7 +198,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | `cargo-cgp-rustc-impl-anchors` | The anchors that read a hand-written impl | [The anchors](typed-resolution/anchors.md#the-impl-anchors) |
 | `cargo-cgp-rustc-use-site-anchors` | The anchors that read the items at a diagnostic's places | [The anchors](typed-resolution/anchors.md#the-use-site-anchors) |
 | `cargo-cgp-rustc-call-anchors` | The anchors that read a failing call | [The call-site anchor](typed-resolution/call-site.md) |
-| `cargo-cgp-rustc-overflow` | Why the lookup behind an overflow never resolves | [The text rewrite](reshapes/text-rewrite.md#wiring-overflows) |
+| `cargo-cgp-rustc-overflow` | Why the lookup behind an overflow never resolves | [Lookups that never end](typed-resolution/endless-lookups.md) |
 | `cargo-cgp-rustc-context` | `RustcCx`, with the provider of each fact, the cache, and the lists of the anchors and of the leaf cases | [The compiler's context](architecture.md#the-compilers-context) |
 | `cargo-cgp-rustc-diag` | Reading and editing rustc's own diagnostic, such as writing a stage's reshape into it | [Diagnostic reshapes](reshapes/README.md) |
 

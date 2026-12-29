@@ -37,6 +37,7 @@ rows reads both:
 | Change how an expression's type, or a call's parameters, are read | [The expression typer](typed-resolution/expression-typer.md) |
 | Change what counts as a CGP trait or type | [Recognizing CGP's items](typed-resolution/recognizers.md) |
 | Change how a resolution finds its causes | [Walking to the root cause](typed-resolution/walk.md) and [Cached dependency resolution](cached-dependency-resolution.md) |
+| Change how a cycle or a growing lookup is found, or what an `E0275` says | [Lookups that never end](typed-resolution/endless-lookups.md), and the class [wiring cycle](../../cgp/errors/wiring/wiring-cycle.md) |
 | Add or change a root cause | [Root causes](causes/README.md), then the document of the cause's domain, and the class's document in the [error catalog](../../cgp/errors/README.md#the-classes-by-code) |
 | Add or change a `CGP-E` code | [What the tool is for](../README.md#what-the-tool-is-for), then [the blocks of codes](../error-code.md#codes) and the heading of the code, then the row for the message that carries it |
 | Change a resolved failure's headline or tree | [The transformed diagnostic](typed-resolution/output.md) and [Dependency-graph rendering](dependency-graph-rendering.md) |
@@ -100,7 +101,7 @@ own. Register a new document in the same change that adds it, with its row in th
   lacks its context.
 - [Dispatch overlaps](reshapes/dispatch-overlaps.md): an impl beside a `#[cgp_auto_dispatch]` blanket impl.
 - [Body mistakes](reshapes/body-mistakes.md): a mistake in a `#[handle_error]` or `#[handle_log]` body.
-- [The text rewrite](reshapes/text-rewrite.md): the name map, the wiring notes, and the overflows.
+- [The text rewrite](reshapes/text-rewrite.md): the name map, and the wiring notes.
 
 [The emitter](emitter/README.md):
 
@@ -129,6 +130,8 @@ own. Register a new document in the same change that adds it, with its row in th
 - [Recognizing CGP's items](typed-resolution/recognizers.md): CGP's traits told from lookalikes, and
   the entries of a wiring table.
 - [Walking to the root cause](typed-resolution/walk.md): the descent to each unmet bound.
+- [Lookups that never end](typed-resolution/endless-lookups.md): the guards against a cycle and a
+  type that grows.
 - [The transformed diagnostic](typed-resolution/output.md): the headline, the note, and the plan
   applied.
 

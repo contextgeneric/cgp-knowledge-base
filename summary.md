@@ -705,8 +705,8 @@ it stale.
   `#[cgp_auto_dispatch]` trait's blanket impl.
 - [reshapes/body-mistakes.md](cargo-cgp/implementation/reshapes/body-mistakes.md) — a mistake in a body that `#[handle_error]` or
   `#[handle_log]` rewrites.
-- [reshapes/text-rewrite.md](cargo-cgp/implementation/reshapes/text-rewrite.md) — the name map that turns a component marker
-  into its traits, the wiring notes it rewrites, and the wording of a wiring overflow.
+- [reshapes/text-rewrite.md](cargo-cgp/implementation/reshapes/text-rewrite.md) — the name map
+  that turns a component marker into its traits, and the wiring notes it rewrites.
 - [emitter/README.md](cargo-cgp/implementation/emitter/README.md) — the emitter around the compiler's own, and the
   documents on how it queues, orders, merges, and drops diagnostics.
 - [emitter/deferral.md](cargo-cgp/implementation/emitter/deferral.md) — when the diagnostics of rustc's
@@ -741,8 +741,11 @@ it stale.
 - [typed-resolution/recognizers.md](cargo-cgp/implementation/typed-resolution/recognizers.md) — how a
   component's traits, a blanket trait, a builder step, a dispatch walk, a namespace, and a context
   are told from lookalikes, and which entries a wiring table has.
-- [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to every
-  terminal unmet bound, and the class that a walk gives its diagnostic.
+- [typed-resolution/walk.md](cargo-cgp/implementation/typed-resolution/walk.md) — the descent to
+  every terminal unmet bound, and the class that a walk gives its diagnostic.
+- [typed-resolution/endless-lookups.md](cargo-cgp/implementation/typed-resolution/endless-lookups.md)
+  — the guards that stop the walk in a cycle or a lookup that grows, the provider that is blamed,
+  and the wording of a wiring overflow.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk,
   the domains of causes, the order of the cases, and the rules on every `help`.
 - [causes/providers.md](cargo-cgp/implementation/causes/providers.md) — a wired type that is not a provider or

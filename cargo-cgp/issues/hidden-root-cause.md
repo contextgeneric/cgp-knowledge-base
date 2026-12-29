@@ -48,15 +48,18 @@ One is a `#[cgp_auto_dispatch]` call:
 
 One is behind a limit of the tool:
 
-- **A cause at the end of a long lookup:** a lookup that uses up a list reaches the walk's depth cap
-  after some sixty steps, and
-  [is given up](../implementation/typed-resolution/walk.md#ending-a-branch-early). When its last
-  provider lacks a field, rustc's `E0275` stays, and asks for a higher recursion limit. With that
-  limit, rustc says that the check does not hold, and the tool still gives up before the field
-  (`tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`). A list whose state doubles at
-  each step is given up for its size after about twenty steps, with the same result. So is a lookup
-  that asks for the rest of its list in two branches
-  (`tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`).
+- **A cause at the end of a long lookup:** a lookup that uses up a list reaches the walk's depth
+  cap after some sixty steps, and [is given
+  up](../implementation/typed-resolution/endless-lookups.md#the-guards). When its last provider
+  lacks a field, rustc's `E0275` stays, and asks for a higher recursion limit. With that limit,
+  rustc says that the check does not hold, and the tool still gives up before the field
+  (`tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`). A list whose state doubles
+  at each step is given up for its size after about twenty steps, with the same result. So is a
+  lookup that asks for the rest of its list in two branches
+  (`tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`). A chain of more
+  than about eighty components, each of which needs the next, has the same limit. Under a
+  recursion limit that is high enough for rustc, its check gets a `[CGP-E002]` that names neither
+  the field nor the component that reads it. No fixture shows that one.
 
 One is a second mistake behind a reported one:
 

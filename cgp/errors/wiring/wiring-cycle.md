@@ -157,36 +157,36 @@ which ends, where rustc's advice to raise the recursion limit is right
 ([`growing_lookup_that_ends`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs)).
 When the last provider of such a lookup lacks a field, nothing in the output names the field
 ([`long_lookup_that_lacks_a_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs)).
-A walk that stops at a bound instead of a cut means that bound's own evaluation overflowed, which
-no root cause states truly, so the tool names none: in
-[`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)
-a cycle runs through a plain trait bound on another context, whose blanket impl the walk does not
-follow. An overflow that follows from an unresolved name in the context's wiring, rather than from
-the wiring itself, is the other case: its walk ends with neither cut, and the earlier error on the
-name stays the one to fix. It is an `E0425`, or an `E0433` for a module or a crate in a path. A
-real cycle beside such a name is still a cycle, since the walk does not descend the `{type error}`
-the name leaves
+Another is that of a cycle through a plain trait bound on another context, whose blanket impl the
+tool does not follow, as in
+[`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs).
+An overflow can also follow from an unresolved name in the context's wiring, and the earlier error
+on the name is then the one to fix. It is an `E0425`, or an `E0433` for a module or a crate in a
+path. A real cycle beside such a name still gets its `[CGP-E020]`
 ([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)).
 
-The tool does more than restate the overflow when a cycle is tangled with a recoverable cause, and
-this is where its cycle guard earns its keep. In
+A cycle beside another mistake gives way to that mistake. In
 [`mutual_cycle_with_cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs)
 (`ProviderA` depends on `CanB`, `ProviderB` depends back on `CanA`, walked alongside a genuinely
-missing `width` field) the resolver cuts the `CanA → CanB → CanA` loop and follows the other branch
-to the leaf, leading with `` [CGP-E001] missing field `width` on `App` `` over a
+missing `width` field) the tool leaves the `CanA → CanB → CanA` loop out and follows the other
+branch to its cause. It leads with `` [CGP-E001] missing field `width` on `App` `` over a
 `` root cause: [CGP-E110] missing field `width` on `App` `` dependency tree (`[CGP-E101]`
 consumer-impl hop → `[CGP-E102]` provider-impl hop → `[CGP-E104]` `HasWidth` hop → the leaf). The
-cycle is not the headline; the concrete cause reachable down the non-cyclic branch is. Beside a
-field of the wrong type, rustc reports the field and not the overflow, as an `E0271`. The tool
-states it as `[CGP-E004]`, and neither output mentions the cycle
+output does not mention the cycle. Beside a field of the wrong type, rustc reports the field and
+not the overflow, as an `E0271`. The tool states it as `[CGP-E004]`, and neither output mentions
+the cycle
 ([`cycle_beside_mistyped_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_mistyped_field.rs)).
 
 Reached by a method call instead of a check, the cycle reads the same. On the nightly `cargo-cgp`
-pins, the call overflows on the consumer trait itself (`Person: CanGreet`), where stable prints the
-hidden `E0599`. The tool walks the call's consumer obligation as it walks a check entry's, so the
-block is the same `[CGP-E020]`, with the caret on the method name and the same `help:`. A check
-and a call of the same loop print one block, at the check, since the call's states the same cause. A growing lookup reached by a call is `[CGP-E021]` the same way. The codes are defined in
-the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
+pins, the call overflows on the consumer trait itself (`Person: CanGreet`), where stable prints
+the hidden `E0599`. The tool walks the call's consumer obligation as it walks a check entry's, so
+the block is the same `[CGP-E020]`, with the caret on the method name and the same `help:`. A
+check and a call of the same loop print one block, at the check, since the call's states the same
+cause. A growing lookup reached by a call is `[CGP-E021]` the same way. The codes are defined in
+the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md). [Lookups that never
+end](../../../cargo-cgp/implementation/typed-resolution/endless-lookups.md) has how the tool
+decides, and its [open cases](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) are
+listed with the other issues of the tool.
 
 ## Resolving it
 

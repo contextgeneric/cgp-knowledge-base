@@ -269,7 +269,7 @@ block takes no new code.
   inner provider, which can be a default `UseContext`.
 - **More:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md),
   [namespace inheritance cycle](../cgp/errors/wiring/namespace-inheritance-cycle.md), and
-  [the text rewrite](implementation/reshapes/text-rewrite.md#wiring-overflows) for how the tool
+  [lookups that never end](implementation/typed-resolution/endless-lookups.md) for how the tool
   decides.
 
 ### `CGP-E021`: wiring that grows without end
@@ -284,7 +284,7 @@ block takes no new code.
   leads to.
 - **Fix:** wire a provider whose requirements do not grow. A higher recursion limit does not help.
 - **More:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md), and
-  [the text rewrite](implementation/reshapes/text-rewrite.md#wiring-overflows) for how the tool
+  [lookups that never end](implementation/typed-resolution/endless-lookups.md) for how the tool
   decides.
 
 ### `CGP-E022`: orphan-rule namespace registration
@@ -975,7 +975,7 @@ The tool also changes messages without giving them a code. Each change has a doc
   own headline ([the transformed diagnostic](implementation/typed-resolution/output.md)).
 - **A lookup that also grows:** the note ``the lookup also grows at every step (`<Larger>`, …)``
   stands beside other causes
-  ([the text rewrite](implementation/reshapes/text-rewrite.md#wiring-overflows)).
+  ([lookups that never end](implementation/typed-resolution/endless-lookups.md)).
 - **Traits for markers:** a note that names `IsProviderFor` or a component's marker names the
   consumer or provider trait
   ([the text rewrite](implementation/reshapes/text-rewrite.md#component-markers)).

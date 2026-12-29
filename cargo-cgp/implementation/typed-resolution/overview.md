@@ -121,9 +121,10 @@ The gate excludes these shapes, and each exclusion prevents a false or fatal res
 - **A coherence conflict (`E0119`)** can name `HasField`, but two overlapping impls leave no bound
   unmet. A walk would therefore invent a missing-impl cause
   (`tests/ui/wiring/conflicting-wiring/deref_has_field_conflict.rs`).
-- **An `E0275` overflow** is explained only by the reason a walk was cut: a cycle, or a lookup that
-  grows. [The text path](../reshapes/text-rewrite.md#wiring-overflows) words it from the overflow
-  walk. The walk stops at a bound whose own evaluation overflowed, which no root cause states truly.
+- **An `E0275` overflow** is explained only by the reason a walk was cut: a cycle, or a lookup
+  that grows. [An overflow at a caret](endless-lookups.md#an-overflow-at-a-caret) has a walk of
+  its own. Where that walk ends at a bound, the evaluation of the bound overflowed itself, which
+  no root cause states truly.
 - **A `?`-operator error** is about `Try` on the call's result, not about the call's bounds.
 
 Two more shapes reach [the data-call anchor](call-site.md#calls-to-extensible-data-operations): the
@@ -154,7 +155,7 @@ The stages run in order, and each has a document:
 1. **[Anchoring the starting obligation](anchors.md)** recovers what the compiler failed to prove,
    from the diagnostic's spans or from [the failing call](call-site.md).
 2. **[Walking to the root cause](walk.md)** descends the obligation's dependency graph to every
-   terminal unmet bound.
+   terminal unmet bound. [Lookups that never end](endless-lookups.md) are cut on the way.
 3. **[Root causes](../causes/README.md)** decides what each terminal bound means and how each hop
    reads.
 4. **[The transformed diagnostic](output.md)** words the headline and the note, and applies the plan
@@ -199,9 +200,12 @@ by guessing. It declines the consumer-trait walk in these cases:
   (`tests/ui/hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs`).
 - **A parameter only an untyped argument carries,** such as a variable bound to a field access, or
   an unsuffixed literal. The by-component anchor skips a generic component's bare marker, and the
-  by-consumer anchor needs a consumer whose only generic is `Self`. The call-site seed's unknown
-  makes every root cause depend on it. The emitter strips the method-probe advice, so the unmet
-  bound leads (`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`).
+  by-consumer anchor needs a consumer whose only generic is `Self`. The call-site anchor seeds the
+  walk with an unknown in its place. A cause that does not depend on the unknown is found where
+  the provider takes any type, and [lost where it is written for one
+  type](../../issues/usability.md#calls). Where the resolver declines, the emitter strips the
+  method-probe advice, so the unmet bound leads
+  (`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`).
 - **A method's own `where` bound.** The bound-call anchor reads a path call's function, not a
   method's bound. An unmet bound still leads with `[CGP-E002]` from the provider's trait
   (`tests/ui/hidden/unsatisfied-dependency/method_own_bound_call.rs`), while an `E0271` on its
@@ -225,9 +229,6 @@ The walk also drops what it cannot state truly: a wiring lookup that leads to no
 depends on a call-site unknown, and an associated-type mismatch on anything but a trait's
 projection. An opaque, inherent, or const alias has no `Trait::Assoc` to name. Where a projection
 does not reduce to a concrete type, the leaf renders that side as `_`.
-
-The cost grows with the square of the chain depth past about 120 chained hops, a known limit that
-[Dependency-graph rendering](../dependency-graph-rendering.md#known-limits) explains.
 
 ## Further reading
 

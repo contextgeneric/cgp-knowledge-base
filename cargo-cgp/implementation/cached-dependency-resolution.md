@@ -1,10 +1,10 @@
 # Cached dependency resolution
 
 The typed resolver memoizes its walk at every node, so each distinct obligation resolves once and
-its result is reused wherever it recurs, without changing a byte of the output. The soundness of
-that reuse is the point of this document: a node's result is not a pure function of the node, so two
-guards complete the key. The cache only saves work, so a change of it that changes a snapshot is a
-bug. The fixtures cited here are under
+its result is reused wherever it recurs. The soundness of that reuse is the point of this
+document: a node's result is not a pure function of the node, so two guards complete the key. The
+cache is meant to save work alone, so a change of it that changes a snapshot is a bug. [Two
+cases](#known-issues) break that rule today. The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Why cache the resolution at all
@@ -41,11 +41,12 @@ parent prepends its own. So a value serves a future seed and a splice into a lar
 no re-rooting pass, and a seed is simply a node with no ancestors.
 
 Only **non-terminal** nodes are cached. A terminal leaf's classification reads its parent
-obligation, which lies outside a leaf-rooted subtree, and a leaf is cheap to derive again. The same
-holds for a cause that an obligation with an impl [states
+obligation, which lies outside a leaf-rooted subtree, and a leaf is cheap to derive again. The
+same holds for a cause that an obligation with an impl [states
 itself](causes/README.md#the-order-of-the-cases), such as a copied field, whose `help` depends on
 the impl that asks for the read. A non-terminal node's leaves classify against parents within its
-subtree, so its value is self-contained.
+subtree, so its value is self-contained. **A result that reads anything above its node must not be
+kept.**
 
 ## Node keys and complete keys
 
@@ -77,8 +78,8 @@ cacheable. Telling them apart would mean threading the collision's depth back up
 a few extra entries in a rare crate. Caching too little costs only a re-walk.
 
 A cached node is therefore complete: every branch ended on a natural terminator, so no branch
-depended on the remaining depth budget. A cache hit can even return a fuller subtree than a fresh
-bounded walk from a deep position would.
+depended on the remaining depth budget. A cache hit can return a fuller subtree than a fresh walk
+from a deep position would, and then [the order of the walks shows](#known-issues).
 
 `tests/ui/wiring/wiring-cycle/cycle_cut_rechecked.rs` fails without this guard. Within one walk a
 cut loses no cause, so the fixture checks both components of a cycle, and the second walk must
@@ -132,12 +133,23 @@ under different environments would collide.
 - **Hit rate at call sites:** a [call-site seed](typed-resolution/expression-typer.md#unknown-parameters) carries rigid
   placeholders whose identities are in the fingerprint, so two call sites of one unknown-argument
   trait do not cross-hit. The cache misses where it harmlessly could hit, and nothing else changes.
-- **Cost past about 120 hops:** the tool's cost grows with the square of the chain depth, from the
-  [merged graph](dependency-graph-rendering.md#known-limits) rather than from the walk this cache
-  memoizes.
 - **An end that is not complete shows in no output by itself:** the overflow of `divergent_wiring`
   is worded from the reason of its cut, and a lookup that was given up keeps rustc's error. The
   tests of `cargo-cgp-walk` pin that neither is kept.
+
+## Known issues
+
+- **An empty result of a walk's root is kept.** Severity: medium. Confidence: confirmed. A
+  requirement whose impl its type can never use is a leaf below another requirement. At the root
+  it gives no cause, since rustc's error states it, and `select_children` returns that as
+  `NodeStep::Complete`. A later walk that comes to the same requirement takes the empty result and
+  [loses its cause](../issues/usability.md#calls). A fix ends the branch with
+  `NodeStep::Terminal`, which is never kept.
+- **A chain deeper than the walk's cap has its cause by the order of the checks.** Severity: low.
+  Confidence: confirmed. For ninety components in a row with a check for each, under a raised
+  recursion limit, the first checks [lack the cause](../issues/hidden-root-cause.md#open-cases)
+  when they run from the top. From the end up, each walk finds the lower results in the cache, and
+  every check has it. A fix is a cap that follows the crate's recursion limit.
 
 ## Relation to the de-duplication ledger
 

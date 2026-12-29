@@ -61,11 +61,11 @@ these facts from the end of each path, so both routes end at one node
 The two getters of that fixture are therefore two steps, `metric::HasHeight` and
 `imperial::HasHeight`.
 
-**Merging is cross-path only.** A linear descent can pass through two hops that render identically
-and mean different things, such as a recursive `RedirectLookup` resolving `Outer` then `Inner`, and
-merging those would fold the spine into a false cycle. So `graph_from_paths` keeps a within-path
-repeat as a fresh node, and registers only a label's first occurrence, so a later path still finds
-the canonical one.
+**Merging is cross-path only.** Two hops of one linear descent that were equal would fold the
+spine into a false cycle if they were merged. No program is known to have such a pair, since a
+redirect holds its key and the walk meets no requirement twice. So `graph_from_paths` keeps a
+within-path repeat as a fresh node, and registers only a label's first occurrence, so a later path
+still finds the canonical one.
 
 ## Labels
 
@@ -211,9 +211,6 @@ one tree inside another, which is simpler. The
   `(*)` ends a distinct branch naming a distinct consumer, so dropping the repeats would leave those
   branches dangling. The length is inherent to wiring in which many traits need one shared thing.
   Only a subtree drawn in another block is worth collapsing.
-- **A very long chain costs quadratic work here.** Past about 120 chained hops, every check entry of
-  the chain fails and coalesces, so the merged graph folds one path per member, each up to twice the
-  chain's length.
 
 ## Further reading
 
