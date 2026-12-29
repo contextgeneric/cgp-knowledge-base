@@ -17,7 +17,8 @@ in this scope", so a search for one of them misses the other:
 | the last segment of a path to a type | `E0425` | `inner::Db`, "in module `inner`" |
 | a trait, in a bound, an impl header, or a full path | `E0405` | `T: Named`, `<u8 as Named>` |
 | a struct before braces, in an expression or a pattern | `E0422` | `Amount { .. }` |
-| a path in a `use` | `E0432` | `use db::Row;` |
+| one of the last two names of a path in a `use` | `E0432` | `use db::Row;` |
+| an earlier name of such a path | `E0433` | `use db::types::Row;` |
 
 A name that exists as something else gives another code. Where a trait is expected, it is an
 `E0404`, and before braces an `E0574`, although rustc's index describes the latter case under
@@ -61,7 +62,7 @@ compare it with the item that it names.
 `E0210` and `E0117` are two messages of one rule. A crate may implement a trait of another crate
 only when one of the impl's types is its own, and no bare type parameter stands before that type.
 The order starts with the type that gets the impl, and the arguments of the trait follow. A
-parameter is bare when it stands alone or in a `&T` or a `Box<T>`:
+parameter is bare when it stands alone, or in a `&T`, a `&mut T`, a `Box<T>`, or a `Pin<T>`:
 
 - **`E0210` names a bare parameter:** "type parameter `T` must be used as an argument to some local
   type". When a type of the crate follows, the message says that `T` "must be covered by another
@@ -76,10 +77,11 @@ and [the class on it](wiring/orphan-rule.md) has the mistakes in CGP code that b
 
 ## Parameters of an impl
 
-Every type parameter of an impl has to follow from what the impl is for, or rustc rejects it with an
-`E0207`. Nobody can name an impl to choose the parameter, as [RFC
-447](https://github.com/rust-lang/rfcs/blob/master/text/0447-no-unused-impl-parameters.md) explains.
-These places determine `T`:
+Every type or const parameter of an impl has to follow from what the impl is for, or rustc rejects
+it with an `E0207`. A lifetime has to as well when an associated type of the impl names it. Nobody
+can name an impl to choose the parameter, as [RFC
+447](https://github.com/rust-lang/rfcs/blob/master/text/0447-no-unused-impl-parameters.md)
+explains. These places determine `T`:
 
 - the arguments of the trait, as in `impl<T> Load<T> for App`
 - the type that gets the impl, as in `impl<T> Named for List<T>`
