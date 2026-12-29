@@ -348,7 +348,7 @@ it stale.
   whether the component targets `Self` or a parameter, with the promotion refactoring worked and the
   two traps: a parameter is not always a target, and per-application choice needs no parameter.
 - [sizing-a-component.md](cgp/guides/sizing-a-component.md) — group the items one provider choice decides
-  together, the two cases where several belong, the three costs of grouping unrelated decisions, and
+  together, the two cases where several belong, the costs of grouping unrelated decisions, and
   splitting a trait that has along the axis its contexts differ on.
 - [method-supertraits.md](cgp/guides/method-supertraits.md) — prefer `#[extend]` over native
   `:` supertrait syntax.

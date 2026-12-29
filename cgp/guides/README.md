@@ -39,7 +39,7 @@ recommendations and follow a link for the full before/after mapping and the rule
   other one here, since it cannot be revised without a breaking change.
 - [Sizing a component](sizing-a-component.md): which items belong in one component (the ones a
   single provider choice decides together, often one method and sometimes several), with the
-  three costs of grouping unrelated decisions and how to split a trait that has.
+  costs of grouping unrelated decisions and how to split a trait that has.
 - [Writing providers](writing-providers.md): `#[cgp_impl]` in consumer-trait shape, omitting the
   context parameter, instead of the inside-out provider forms.
 - [Declaring a provider's dependencies](declaring-dependencies.md): `#[uses]` and `#[use_provider]`
