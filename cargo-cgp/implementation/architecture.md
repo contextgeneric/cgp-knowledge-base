@@ -173,17 +173,19 @@ that links the compiler when a plain-data boundary allows it:
 - **A [domain crate](#the-domain-crates)** takes what concerns the causes or the classes of one
   domain.
 
-**Each dependence on rustc's phrasing is one pure function.** The phrasings that the emitter matches
-or reads a name out of are in the crate of a class's domain when only that domain's stages or passes
-need them, apart from rustc's advice on the recursion limit, which is in
-`cargo-cgp-wiring-overflow`. Those that the edits of a diagnostic or more than one stage read are in
-the text crate `cargo-cgp-signals`, beside the readers of the component or the trait that a message
-names. The footer lines that the emitter writes back are in `cargo-cgp-explain-footer`, and the
-heading of the implementor list is in `cargo-cgp-candidate-list`. The two text transforms that
-reword a sentence of rustc's, `cargo-cgp-missing-field` and `cargo-cgp-rewrite`, each match it
-themselves. When a nightly rewords a message, the fix and its test are in that one place, and
-[the guide to a bump](distribution/pinned-nightly-bump.md#finding-the-matches-of-rustcs-phrasings)
-says how to find it.
+**Each dependence on rustc's phrasing is one pure function.** The phrasings that the emitter
+matches or reads a name out of are in the crate of a class's domain when only that domain's stages
+or passes need them, apart from rustc's advice on the recursion limit, which is in
+`cargo-cgp-wiring-overflow`. Those that the edits of a diagnostic or more than one stage read are
+in the text crate `cargo-cgp-signals`, beside the readers of the component, the trait, or the unmet
+bound that a message names. The footer lines that the emitter writes back are in
+`cargo-cgp-explain-footer`, and the heading of the implementor list is in
+`cargo-cgp-candidate-list`. The two text transforms that reword a sentence of rustc's,
+`cargo-cgp-missing-field` and `cargo-cgp-rewrite`, each match it themselves, apart from the header
+of an unmet bound, which the second takes from `cargo-cgp-signals`. When a nightly rewords a
+message, the fix and its test are in that one place, and [the guide to a
+bump](distribution/pinned-nightly-bump.md#finding-the-matches-of-rustcs-phrasings) says how to find
+it.
 
 ## The text crates
 
@@ -195,7 +197,7 @@ the names it publishes:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
-| [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax) | Telling a string literal from code, the spelling of a name, and where a generic type opens | [Resugaring](resugaring.md) |
+| [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax) | Telling a string literal from code, the spelling of a name, where a generic type opens, and where its arguments divide | [Resugaring](resugaring.md) |
 | [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape) | `Struct!` and `Enum!` spellings, shared by the text, typed, and syntax-tree resugaring so they cannot disagree | [Resugaring](resugaring.md#struct-and-enum) |
 | [`cargo-cgp-macro-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names) | The reserved names CGP macros invent, a generated lifetime written as `'_`, a dispatch walk's name, and the macro of an invocation | [Dropped suggestions](emitter/dropped-suggestions.md#generated-identifiers) |
 | [`cargo-cgp-byte-range`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-byte-range) | A range of source bytes, compared as rustc compares spans | [The anchors](typed-resolution/anchors.md) |
@@ -203,7 +205,7 @@ the names it publishes:
 | [`cargo-cgp-phrase`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-phrase) | The phrases several messages share: a quoted list, a required type, and a name with its arguments | [The transformed diagnostic](typed-resolution/output.md) |
 | [`cargo-cgp-similar`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-similar) | The near miss of a misspelled name or wiring key | [Root causes](causes/README.md) |
 | [`cargo-cgp-coded-header`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-coded-header) | A coded headline taken apart into its code and its sentence, and the test of a class's code | [The transformed diagnostic](typed-resolution/output.md) |
-| [`cargo-cgp-signals`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals) | The rustc phrasings that the edits of a diagnostic or more than one stage read, and the component or trait that a message names | [The rustc-free crates](#the-rustc-free-crates) |
+| [`cargo-cgp-signals`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-signals) | The rustc phrasings that the edits of a diagnostic or more than one stage read, and the component, the trait, or the unmet bound that a message names | [The rustc-free crates](#the-rustc-free-crates) |
 | [`cargo-cgp-explain-footer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-explain-footer) | The `rustc --explain` footer lines, read, written, and rebuilt for the errors still shown | [Dropped suggestions](emitter/dropped-suggestions.md#the-explain-footer) |
 | [`cargo-cgp-candidate-list`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-candidate-list) | The implementor list cut back to rustc's length | [The injected flags](driver/flags.md#un-eliding-the-diagnostic) |
 | [`cargo-cgp-tree`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-tree) | The `cargo tree`-style renderer the graph expands into | [Dependency-graph rendering](dependency-graph-rendering.md) |

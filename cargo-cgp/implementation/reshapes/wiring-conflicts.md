@@ -12,10 +12,13 @@ twice, on two traits the user never wrote. The reshape **drops** the `IsProvider
 stay.
 
 **The drop needs its companion confirmed, because suppressing a lone `E0119` could leave a failing
-build with no error.** It fires only when a genuine local `IsProviderFor` impl sits at the caret and
-the two colliding sites carry two local impls of one common other trait that overlap. rustc reports
-that trait's own `E0119`. A delegation entry colliding with a provider impl lacks a common trait, so
-it is left alone. Two `#[cgp_impl(P)]` blocks for one struct keep the provider-trait error
+build with no error.** It fires only when a genuine local `IsProviderFor` impl sits at the caret
+and the two colliding sites carry two local impls of one common other trait that overlap. rustc
+reports that trait's own `E0119`. The whole name of the trait tells the two errors apart, since a
+context such as `IsProviderForApp` puts a similar name into the message on `DelegateComponent`
+(`tests/ui/wiring/conflicting-wiring/duplicate_keys_named_like_cgp_traits.rs`). A delegation entry
+colliding with a provider impl lacks a common trait, so it is left alone. Two `#[cgp_impl(P)]`
+blocks for one struct keep the provider-trait error
 (`tests/ui/wiring/conflicting-wiring/duplicate_provider_impl.rs`), and two `#[cgp_impl(new P)]`
 blocks never reach this, since rustc stops at the `E0428`
 (`tests/ui/wiring/conflicting-wiring/duplicate_provider_name.rs`).

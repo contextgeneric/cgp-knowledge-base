@@ -53,8 +53,7 @@ A few crates match a wording inside a larger function or under another name, so 
 
 - **`cargo-cgp-missing-field`:** the clause on an unmet `HasField` bound, and the lines that list
   similar impls.
-- **`cargo-cgp-rewrite`:** the "required for" note, and the headline on a trait bound that is not
-  satisfied.
+- **`cargo-cgp-rewrite`:** the "required for" note.
 - **`cargo-cgp-candidate-list`:** the heading of the list of a trait's implementors, and the indent
   of its lines.
 - **`cargo-cgp-explain-footer`:** the codes in the two footer lines.
@@ -62,9 +61,9 @@ A few crates match a wording inside a larger function or under another name, so 
   `is_closed_stdout_panic`. The driver's test on a closed pipe does not reach this panic, since
   rustc's own print fails first.
 
-**A match of a name alone does not depend on rustc's wording.** Several places look in a message for
-a name that CGP or one of its macros writes, such as `conflict_trait_of` for the trait of a
-conflict. They hold as long as rustc prints the name, and some of them the bound around it, as in
+**A match of a name alone does not depend on rustc's wording.** Several places look in a message
+for a name that CGP or one of its macros writes, such as `names_component` for the component of a
+check. They hold as long as rustc prints the name, and some of them the bound around it, as in
 `Provider: IsProviderFor<…>`. The search lists one of them, `mentions_wiring_text`. It also lists
 `is_rejected_variant_text`, whose text comes from `#[derive(CgpData)]` and changes with `cgp`.
 

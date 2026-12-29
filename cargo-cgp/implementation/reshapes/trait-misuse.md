@@ -93,12 +93,15 @@ into the running query.
 
 A provider trait has `IsProviderFor` as a supertrait, and `#[cgp_provider]` writes that impl. A
 hand-written provider-trait impl lacks it, so the compiler rejects the impl with an `E0277` at its
-`Self` and lists every unrelated implementor. The decision confirms the caret is the `Self` of a
-local impl of a CGP provider trait the user named, on a struct, enum, or union with no
-`IsProviderFor` impl for that marker. It words `[CGP-E039]`, and a failing check that the
-macro would make pass is dropped as the same mistake. Before the analysis's queue is transformed, a
-collect pass records every such impl, so the check is dropped whether it arrives before or after the
-impl's error (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs`,
+`Self` and lists every unrelated implementor. An error at that place on another bound, such as one
+of the provider's argument, stays
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_named_like_marker.rs`).
+The decision confirms the caret is the `Self` of a local impl of a CGP provider trait the user
+named, on a struct, enum, or union with no `IsProviderFor` impl for that marker. It words
+`[CGP-E039]`, and a failing check that the macro would make pass is dropped as the same mistake.
+Before the analysis's queue is transformed, a collect pass records every such impl, so the check is
+dropped whether it arrives before or after the impl's error
+(`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro.rs`,
 `tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_wired.rs`).
 
 **The walk is asked before a check is dropped.** The provider can also need something that the
