@@ -140,9 +140,9 @@ pub fn is_blank_shape(&self, shape: Shape) -> bool {
 
 The field has the type `shape_types::shape_types_types::Label<…>`, and `is_blank` takes
 `<Self as HasShapeTypes>::Label`. Without the pin of an open import, the compiler does not take the
-two as one type, so the call fails with `E0308`. A plain import of `Label` leaves it just as opaque:
-a function that takes a `Label` and puts it into a `Shape` fails the same way, with the two types
-the other way round.
+two as one type, so the call fails with `E0308`. A plain import of `Label` leaves it just as
+opaque: a function that takes a `Label` and puts it into a `Shape` fails the same way, with the two
+types the other way round. So does a struct literal of a type that is imported plain.
 
 **A module type without its context.** The alias `Amount<Context>` stands for the inner item
 `Amount<<Context as HasQuantityType>::Quantity>`, and many contexts can have one `Quantity`. The

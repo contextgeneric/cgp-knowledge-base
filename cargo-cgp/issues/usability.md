@@ -275,8 +275,8 @@ simplest repair is often to leave the error to rustc:
 
 - **A provider trait called unimplemented, though its impl is there:** the `[CGP-E039]` covers only
   an impl whose trait reference the program wrote, for a struct, an enum, or a union by its own
-  name. The other impls without `#[cgp_provider]` get the `[CGP-E002]` text rewrite, which says that
-  the provider trait is not implemented, where only the marker is missing. It calls the impl's
+  name. The other impls without `#[cgp_provider]` get the `[CGP-E002]` text rewrite, which says
+  that the provider trait is not implemented, where only the marker is missing. It calls the impl's
   parameter a context, over rustc's list of `IsProviderFor` implementors. This happens to an impl
   that a `macro_rules!` macro writes
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_from_macro_rules.rs`), one whose
@@ -286,6 +286,7 @@ simplest repair is often to leave the error to rustc:
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_self_types.rs`). A
   check of a provider wired without its default argument, as `ShowAs` for `ShowAs<u8>`, gets it too
   (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_default_argument.rs`).
+  So does an impl of an ordinary trait that has `IsProviderFor` as its supertrait.
 - **A `[CGP-E031]` for the type of a value:** the tool takes such a parameter for an inner provider
   when a `#[cgp_fn]` calls through its own parameter, or when the provider's own type names the
   component's parameter, as `ShowAs<Value>`. The help then imports a provider, where an ordinary

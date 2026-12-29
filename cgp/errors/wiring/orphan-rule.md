@@ -98,15 +98,16 @@ namespace mechanics without the fix; the gap is knowledge, not information the c
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` reshapes this class into a `[CGP-E022]` message that names the foreign namespace and key
-rather than the machinery parameter. The header reads
+`cargo-cgp` reshapes this class into a `[CGP-E022]` message that names the foreign namespace and
+key rather than the machinery parameter. The header reads
 `` cannot register the foreign <key> into the foreign namespace `<Namespace>` ``, where `<key>` is
-`` component `GreeterComponent` `` for a bare marker, `` type `String` `` for a per-type default, or
-`` path `@app.AnnouncerComponent` `` for a prefix path (resugared from its `PathCons<Symbol<…>>`
-list), and the raw coherence notes are replaced by one `help` carrying the ownership-based fix from
-[Resolving it](#resolving-it) below. The caret still points at the offending `#[cgp_impl]`
-attribute, `cgp_namespace!` block, or hand-written impl, and the Rust code stays `E0210`/`E0117`,
-kept alongside the `[CGP-E022]` tag.
+`` component `GreeterComponent` `` for a bare marker, `` type `String` `` for a per-type default,
+or `` path `@app.AnnouncerComponent` `` for a prefix path (resugared from its `PathCons<Symbol<…>>`
+list). A key that is a reference stands there without its lifetime, as `&str`. The raw coherence
+notes are replaced by one `help` carrying the ownership-based fix from [Resolving
+it](#resolving-it) below. The caret still points at the offending `#[cgp_impl]` attribute,
+`cgp_namespace!` block, or hand-written impl, and the Rust code stays `E0210`/`E0117`, kept
+alongside the `[CGP-E022]` tag.
 
 The tool recovers what it names from the compiler, not the error text: it finds the offending impl
 at the caret, confirms it is a foreign namespace trait (recognized by the single-`Delegate`

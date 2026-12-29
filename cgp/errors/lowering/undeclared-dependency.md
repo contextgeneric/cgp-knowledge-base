@@ -41,11 +41,14 @@ pub fn describe(&self) -> String {
 }
 ```
 
-`describe` calls `get_count`, a method of the `#[cgp_fn]` trait `GetCount`, but `#[uses]` lists only
-`GetName`. The same mistake arises for a consumer trait called in a `#[cgp_impl]` body, for an
+`describe` calls `get_count`, a method of the `#[cgp_fn]` trait `GetCount`, but `#[uses]` lists
+only `GetName`. The same mistake arises for a consumer trait called in a `#[cgp_impl]` body, for an
 associated function called on `Self` (`Self::raise_error(…)` needs `CanRaiseError`), and for a
 generic trait, whose declaration must also give the arguments the call uses
-(`#[uses(CanFormatPair<(u32, u64)>)]`).
+(`#[uses(CanFormatPair<(u32, u64)>)]`). A provider for one concrete context, as
+`impl Greeter for Person`, is no case of this class. A trait that its body calls and `Person` does
+not wire is missing in the wiring of `Person`, and `#[uses]` would not add it
+([`provider_for_concrete_context_calls_unwired`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/provider_for_concrete_context_calls_unwired.rs)).
 
 An untyped `.raise_error()` in a [`#[handle_error]`](../../reference/attributes/handle_error.md) body
 needs its source type declared by other means, because it does not add a bound of its own. It uses

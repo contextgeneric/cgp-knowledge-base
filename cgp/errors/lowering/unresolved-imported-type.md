@@ -84,9 +84,10 @@ type, which the compiler suggests whatever the name's spelling and which is the 
 of the trait can give, or else one the name is a slip of. Where the trait declares neither, the
 tool adds no `help`
 ([`use_type_unknown_assoc_no_candidate`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs)).
-The trait is the one that the import resolves to, and the help writes it as the import does. A
-qualified path the program wrote itself, `<Self as HasScalarType>::Scalr`, is respelled where it
-stands, so the compiler's help is right for it and stays.
+The trait is the one that the import resolves to, and the help writes it as the import does, also
+where another crate exports it under a new name. A qualified path the program wrote itself,
+`<Self as HasScalarType>::Scalr`, is respelled where it stands, so the compiler's help is right for
+it and stays.
 
 The codes cargo-cgp stamps on the classes it does rewrite are defined in the
 [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
