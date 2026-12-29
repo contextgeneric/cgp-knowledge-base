@@ -36,7 +36,7 @@ an ordinary bound on a foreign type is itself the cause. [The order of the
 cases](#the-order-of-the-cases) says how it chooses among them.
 
 Each variant of `Leaf` holds one struct of the same name, with the facts of its cause, and each
-domain in the table above has a [crate](../architecture.md#the-domain-crates) of such structs, as
+domain in the table above has a [crate](../crates.md#the-domain-crates) of such structs, as
 `cargo-cgp-wiring`. The reader crate beside it, as `cargo-cgp-rustc-wiring`, answers what the
 decisions of the domain ask of the compiler. The domain's crate also has an enum of its own causes,
 such as `WiringLeaf`, whose variants have the same names, so it widens into `Leaf`. Together, the

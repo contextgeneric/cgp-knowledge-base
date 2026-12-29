@@ -755,8 +755,10 @@ it stale.
   of task on the tool needs, and a one-line catalog of the implementation documents.
 - [improving-errors.md](cargo-cgp/implementation/improving-errors.md) — the loop that turns a real
   failing CGP project into a UI fixture and a better rewrite.
-- [architecture.md](cargo-cgp/implementation/architecture.md) — the map of the tool: the crates, the flow of a diagnostic, the
-  driver's module layers, and `RustcCx`.
+- [architecture.md](cargo-cgp/implementation/architecture.md) — the map of the tool: the groups of
+  crates and their order, the flow of a diagnostic, and `RustcCx`.
+- [crates.md](cargo-cgp/implementation/crates.md) — the list of the library crates, with what each
+  holds and the document that explains it.
 - [executable-structure.md](cargo-cgp/implementation/executable-structure.md) — the two-executable
   split, the cargo wrapping, and the environment contract between front-end and driver.
 - [driver/README.md](cargo-cgp/implementation/driver/README.md) — the driver as a program,

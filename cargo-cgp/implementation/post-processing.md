@@ -3,7 +3,7 @@
 Post-processing is the text pass over each message, which shows CGP's encodings in the form a
 programmer writes. It runs after the [typed resolver](typed-resolution/overview.md) and the [text
 rewrite](reshapes/text-rewrite.md). Its transforms are pure functions in [the text
-crates](architecture.md#the-text-crates), and the driver runs them over each diagnostic as a list of
+crates](crates.md#the-text-crates), and the driver runs them over each diagnostic as a list of
 CGP providers. The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 

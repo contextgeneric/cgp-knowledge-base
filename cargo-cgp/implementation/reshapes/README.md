@@ -17,7 +17,7 @@ Four rules hold across the reshapes, and a new one should keep them:
   decision asks only what is safe to read at its error's phase, and several are answered from HIR
   alone.
 - **Keep the wording rustc-free.** A decision fills an owned model, and providers in the crate of
-  the class's [domain](../architecture.md#the-domain-crates) word it. The wording is therefore
+  the class's [domain](../crates.md#the-domain-crates) word it. The wording is therefore
   tested without a compiler. That crate also has the decisions and the stages, as
   `cargo-cgp-check-tables`, and the reader crate beside it, as `cargo-cgp-rustc-check-tables`,
   answers what they ask of the compiler. A mistake with a code of its own has a struct and providers

@@ -22,12 +22,13 @@ reasons and the rules behind them. A task on a message starts with [what the too
 for](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for),
 since most mistakes inside one definition stay with rustc.
 
-An agent new to the source reads [Architecture](architecture.md) first, for the crates and the flow
-of a diagnostic. Each kind of task then needs these documents, and a task that covers two rows reads
-both:
+An agent new to the source reads [Architecture](architecture.md) first, for the groups of crates and
+the flow of a diagnostic. Each kind of task then needs these documents, and a task that covers two
+rows reads both:
 
 | Task | Documents |
 | --- | --- |
+| Find a crate, or add, divide, or remove one | [The library crates](crates.md), which is a list to search, and [the order of the groups](architecture.md#the-crates) |
 | Improve the message of a real failing project | [Improving error messages](improving-errors.md), then the row for the part that changes |
 | Change what the tool says about one class of mistake | [What the tool is for](../README.md#what-the-tool-is-for), then [Diagnostic reshapes](reshapes/README.md) for the rules and [the stages](reshapes/README.md#the-stages), then the document that the stage links |
 | Change which failure a resolution starts from | [Overview](typed-resolution/overview.md) and [Anchoring the starting obligation](typed-resolution/anchors.md), with [The call-site anchor](typed-resolution/call-site.md) for a failing call |
@@ -59,7 +60,9 @@ Every implementation document has one entry here, and each subdirectory's `READM
 own. Register a new document in the same change that adds it, with its row in the table above:
 
 - [Improving error messages](improving-errors.md): the loop from a failing project to a better rewrite.
-- [Architecture](architecture.md): the crates, the flow of a diagnostic, and the driver's modules.
+- [Architecture](architecture.md): the groups of crates and their order, the flow of a diagnostic,
+  and the compiler's context.
+- [The library crates](crates.md): what each library crate holds, and the document that explains it.
 - [Executable structure](executable-structure.md): the two executables and the contract between them.
 - [Cached dependency resolution](cached-dependency-resolution.md): the cache over the resolver's walk.
 - [Dependency-graph rendering](dependency-graph-rendering.md): the `root cause:` note's tree.

@@ -200,7 +200,7 @@ The resugaring lives in the library crate `cargo-cgp-expand`, which links no com
 it builds and its tests run on any toolchain. It is separate from the crate that resugars a
 diagnostic's text, because the two read [different inputs](resugaring.md#the-three-approaches). Both
 take their spelling rules (`shape_name`, `is_ident`, `is_primitive_type`) from the same
-[text crates](architecture.md#the-text-crates), so the two cannot spell a name differently.
+[text crates](crates.md#the-text-crates), so the two cannot spell a name differently.
 
 It parses the compiler's text with `syn`, narrows to the `--item`, rewrites the tree, prints with
 `prettyplease::unparse`, and tightens the printed spacing.

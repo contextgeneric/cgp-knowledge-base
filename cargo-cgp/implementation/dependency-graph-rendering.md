@@ -189,6 +189,6 @@ one tree inside another, which is simpler. The
 
 - [Typed root-cause resolution](typed-resolution/overview.md): the resolver whose walk fills the
   paths.
-- [The model crates](architecture.md#the-model-crates), which hold the causes and the graph.
+- [The model crates](crates.md#the-model-crates), which hold the causes and the graph.
 - [De-duplicating and coalescing](emitter/merging.md): how the emitter builds the coalesced block's
   note.

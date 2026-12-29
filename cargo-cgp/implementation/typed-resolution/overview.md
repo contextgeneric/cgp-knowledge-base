@@ -232,8 +232,8 @@ The cost grows with the square of the chain depth past about 120 chained hops, a
 ## Further reading
 
 - [The emitter](../emitter/README.md), which this resolver runs in.
-- [The model crates](../architecture.md#the-model-crates), which hold the `Resolved` model and the
-  message of a failure, and [the domain crates](../architecture.md#the-domain-crates), which word
+- [The model crates](../crates.md#the-model-crates), which hold the `Resolved` model and the
+  message of a failure, and [the domain crates](../crates.md#the-domain-crates), which word
   each cause.
 - [Check traits](../../../cgp/concepts/check-traits.md): why `IsProviderFor` and `CanUseComponent`
   exist.

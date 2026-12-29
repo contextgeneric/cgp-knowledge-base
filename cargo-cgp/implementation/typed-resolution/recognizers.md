@@ -1,6 +1,6 @@
 # Recognizing CGP's items
 
-The [reader crates](../architecture.md#the-reader-crates) tell CGP's traits and types from
+The [reader crates](../crates.md#the-reader-crates) tell CGP's traits and types from
 lookalikes by their shape, or by the crate that defines them, for the resolver and the readers for
 each class of mistake. A name alone never decides. The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
