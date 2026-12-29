@@ -74,10 +74,11 @@ gives `FirstTake` a type-level list of them in the order they run. These rules h
   builds their context only then.
 - **It edits the buffer through `CanEditBuffer`,** which locks the output for one edit. A stage runs
   its queries before the edit, never inside it.
-- **It returns its edits as data.** A `Reshape` holds the class's plan, its `help`s, and which spans
-  stay. A stage asks its context for the reshape of the class it found, through `reshape_class`. No
-  stage gives an editor fix. Only the pass over [unresolved wiring names](wiring-names.md) adds one,
-  as a `Suggestion`, and it leaves out the `help`s there, since the fix carries what they name.
+- **It returns its edits as data.** A `Reshape` holds the class's plan, its `help`s, and which
+  spans stay. A stage asks its context for the reshape of the class it found, through
+  `reshape_class`. No stage gives an editor fix. Only the pass over [unresolved wiring
+  names](wiring-names.md#fixes) adds one, as a `Suggestion`, and it leaves out the `help`s there,
+  since the fix carries what they name.
 
 The first stage only records the span of a variant that a derive rejected, for
 [the resolver's drop](rejected-derives.md). The others run in this order:
@@ -112,7 +113,8 @@ claim one diagnostic. The list has a comment on each:
   it on its own.
 - **A header that derives another struct comes before a missing macro.** Both leave a provider
   without its marker impl. The second stage passes over the headers that `#[cgp_impl]` writes, so
-  the two meet on a header under [`#[cgp_provider]`](wiring-names.md).
+  the two meet on a header under
+  [`#[cgp_provider]`](wiring-names.md#a-derived-name-that-is-another-structs).
 - **An undeclared trait comes before an unimported inner provider.** One macro of the program can
   write a call on the context and one on an inner provider at one place. Only the first stage reads
   which type the error is on.
@@ -130,11 +132,10 @@ declines, a check that only restates
 and otherwise the [text rewrite](text-rewrite.md#component-markers) runs.
 
 Four passes run after name resolution rather than as stages, because they need the `TyCtxt` the
-`after_expansion` hook provides:
-[the wiring entries' name-resolution errors](wiring-names.md),
-[a provider header whose key lacks its lifetimes](wiring-names.md),
-[a suggestion naming a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers),
-and
-[the help on a misspelled `#[use_type]` import](undeclared-requirements.md#misspelled-imports).
-`run_after_expansion` builds one [`RustcCx`](../architecture.md#the-compilers-context) and runs all
-of them.
+`after_expansion` hook provides: [the wiring entries' name-resolution
+errors](wiring-names.md#when-each-error-arrives), [a provider header whose key lacks its
+lifetimes](wiring-names.md#a-key-with-parameters-or-lifetimes), [a suggestion naming a generated
+identifier](../emitter/dropped-suggestions.md#generated-identifiers), and [the help on a
+misspelled `#[use_type]` import](undeclared-requirements.md#misspelled-imports).
+`run_after_expansion` builds one [`RustcCx`](../architecture.md#the-compilers-context) and runs
+all of them.

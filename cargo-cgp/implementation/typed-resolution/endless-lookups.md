@@ -207,7 +207,7 @@ A cut then changes the diagnostic in these places:
 - The overflow follows from a name that does not resolve, whose `{type error}` [ends the
   branch](walk.md#ending-a-branch-early) (`tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs`).
   When the name is a wiring entry's, the emitter drops the overflow as [that entry's
-  consequence](../reshapes/wiring-names.md).
+  consequence](../reshapes/wiring-names.md#what-an-entry-leaves-open).
 
 ## Known issues
 

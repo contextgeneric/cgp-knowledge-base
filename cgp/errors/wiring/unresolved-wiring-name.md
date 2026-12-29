@@ -312,8 +312,8 @@ parameters. A component that the context also wires by another entry keeps its o
 be a cycle of its own. So does one whose name the tool does not find in the entry.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
-places in `@`-paths. Some names keep `rustc`'s `E0425` by design, since its text already leads to
-the fix:
+places in `@`-paths, also where two modules lack one import. Some names keep `rustc`'s `E0425` by
+design, since its text already leads to the fix:
 
 - **A name declared elsewhere but not imported,** such as a provider that some module of the crate,
   or a public module of a dependency, declares. The fix is `rustc`'s suggestion to import it, when

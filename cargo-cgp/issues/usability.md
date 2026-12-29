@@ -318,6 +318,25 @@ changes to `acceptable`, and the entry goes.
   keep rustc's `E0425`. So does an entry of `check_components!`. Its suggestion is right for a
   misspelled key there. For a key that a dependency keeps private, rustc says only that the name is
   not found, and can suggest another component of a similar name. No fixture shows this.
+- **A misspelled provider under a path:** for `@app.GreeterComponent: GreetHelo` and
+  `@ShowerComponent.u8: ShowAnny`, the `[CGP-E043]` has no `help`, since the tool looks for a
+  similar provider only under a component's own key. rustc's suggestion of the similar struct,
+  which is right, is dropped with the rest of its text. No fixture shows it.
+- **A component that two modules lack in a path:** each module needs its own import, and only the
+  first is reported, since a type of one name in the paths is reported once. The second shows once
+  the first is fixed. A key is reported in each module. No fixture shows it.
+- **One misspelled component in a key and in a path:** in
+  `open GreeterComponet; @GreeterComponet.u8: Hello`, the first name gets a `[CGP-E042]`, and the
+  second a `[CGP-E044]` on an undeclared type. No fixture shows it.
+- **An edit of a misspelled key that does not help:** the edit from `GreeterComponet` to
+  `GreeterComponent` is offered beside an entry that wires `GreeterComponent` already, and then
+  gives a `[CGP-E010]`
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). It is also
+  offered where a struct of the module hides the component behind a glob, or where only the body
+  of a function declares it. No fixture shows these two.
+- **A component that only an indirect dependency exports:** a segment of an `@`-path that names it
+  gets a `[CGP-E044]`, which says that the type is not declared. A key and a header keep rustc's
+  `E0425`. Nothing says which crate has the component. No fixture shows it.
 - **A trait in the place of a type:** a trait that is not a consumer trait as a key, or any trait in
   another place, keeps rustc's `E0782`, which suggests `dyn`
   (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).
@@ -404,6 +423,11 @@ simplest repair is often to leave the error to rustc:
   `CanCalculateArea<Shape>` has no argument for `Shape`, so the help names the consumer trait bare,
   `#[uses(CanCalculateArea)]`, which does not compile either
   (`tests/ui/lowering/wrong-component-half/uses_provider_trait_generic_bare.rs`).
+- **A `[CGP-E038]` for a misspelled provider:** for `pub struct GreetHello;` and
+  `#[cgp_impl(GreetHelo)]`, the report says to declare `GreetHelo` with `new`, and drops rustc's
+  edit to `GreetHello`. The advice makes a second provider, and leaves the wired one without its
+  impl. Two impls of one undeclared provider each get the advice, and following both gives an
+  `E0428`. No fixture shows either.
 - **A `[CGP-E041]` with a path that fails, for a component of a dependency:** the tool takes the
   shortest public path without asking whether a program can write it. The path can end in `_`,
   after a `pub use … as _`. It can lack the `r#` of a module, or start with the library's own name
@@ -412,7 +436,11 @@ simplest repair is often to leave the error to rustc:
 - **A `[CGP-E070]` for a header that a macro writes:** where the key takes a type that the macro
   gets as an argument, the help writes the type of one call, as `DrawerComponent<Square>`. In the
   macro's body, that attribute fits no other call
-  (`tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`).
+  (`tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`). Where the macro
+  also takes the provider as an argument, a `#[use_provider(...)]` below the `#[cgp_impl]` is
+  taken for the provider's attribute. No fixture shows that one.
+- **A `[CGP-E070]` for an attribute under a `cfg_attr`:** the attribute in the `help` lacks its
+  last parenthesis. No fixture shows it.
 - **A type error of the program's own beside a misused `#[cgp_impl]`:** an `E0308` that names
   `__Context__`, as for `let width: u8 = self;`, is dropped with a `[CGP-E032]` or a `[CGP-E034]` in
   that impl, since nothing tells it from one that the mistake causes. It shows once the trait is

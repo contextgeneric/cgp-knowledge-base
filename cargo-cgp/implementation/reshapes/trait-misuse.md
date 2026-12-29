@@ -143,5 +143,5 @@ say what the default is, so a right argument cannot be told from a wrong one
 
 **A header that derives another struct leaves the same bound unmet.** The macro then wrote the
 marker impl for that struct, so the provider lacks the one for the real key. The stage of
-[`CGP-E070`](wiring-names.md) records that bound in the same memory, and its checks are dropped by
-the same rules.
+[`CGP-E070`](wiring-names.md#a-derived-name-that-is-another-structs) records that bound in the
+same memory, and its checks are dropped by the same rules.

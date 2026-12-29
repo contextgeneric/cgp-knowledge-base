@@ -62,13 +62,12 @@ three hooks:
   `trimmed_def_paths`, as rustc's own driver does. A compiler run through `rustc_driver` leaves it
   off. Every diagnostic the tool leaves alone would then print paths plain rustc shortens,
   suggestions included (`tests/ui/pass-through/suggestion_full_paths.rs`).
-- **`after_expansion`,** called once name resolution is over, reshapes in a check
-  [an unresolved wiring name and a derived key without its lifetimes](../reshapes/wiring-names.md)
-  and
-  [a misspelled `#[use_type]` import](../reshapes/undeclared-requirements.md#misspelled-imports),
-  and
-  [drops a suggestion that names a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers).
-  In [expand mode](../expand-command.md) it prints the crate and stops the compilation instead.
+- **`after_expansion`,** called once name resolution is over, reshapes in a check [an unresolved
+  wiring name and a derived key without its
+  lifetimes](../reshapes/wiring-names.md#when-each-error-arrives) and [a misspelled `#[use_type]`
+  import](../reshapes/undeclared-requirements.md#misspelled-imports), and [drops a suggestion that
+  names a generated identifier](../emitter/dropped-suggestions.md#generated-identifiers). In
+  [expand mode](../expand-command.md) it prints the crate and stops the compilation instead.
 - **`after_analysis`,** called once the analysis of a crate that type-checks returns, transforms the
   diagnostics the analysis queued
   ([transforming at the end of the analysis](../emitter/deferral.md)).

@@ -126,7 +126,7 @@ These keep rustc's `E0428`:
 
 - **A check macro under another name.** The definition of the macro cannot be asked for yet, and
   holding the error back until it can be would take a pass like that of
-  [the unresolved names](wiring-names.md).
+  [the unresolved names](wiring-names.md#when-each-error-arrives).
 - **Two tables in one macro call.** rustc puts both definitions at the call, so there is no label
   to read.
 - **A trait that the program wrote,** with the name of a check trait

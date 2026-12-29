@@ -59,14 +59,14 @@ These behaviors are easy to break:
 Rust Analyzer turns a check's suggestion into a quick fix anchored at the suggestion's own spans,
 whether rustc marks the suggestion `MachineApplicable` or `MaybeIncorrect`, and makes a
 machine-applicable one the preferred fix. So a fix appears in the menu only where one of its parts
-sits. `CGP-E041`'s import carries an unchanged part over the name the error points at, which puts it
-on a provider header's trait name and on a wiring key, as [Wiring
-names](../reshapes/wiring-names.md) records. The fix's title is its message followed by every
-replacement, so it shows the inserted `use` line and the unchanged name. Under plain `cargo check`,
-rustc's own import suggestion has a part only on the module's first `use` line, so its fix appears
-there alone, while Rust Analyzer's own import assist works on a key written in the source, such as a
-wiring key or a `#[cgp_impl(... : Key)]` attribute, but not on a key a header derives, which has no
-token of its own.
+sits. `CGP-E041`'s import carries an unchanged part over the name the error points at, which puts
+it on a provider header's trait name and on a wiring key, as [Wiring
+names](../reshapes/wiring-names.md#fixes) records. The fix's title is its message followed by
+every replacement, so it shows the inserted `use` line and the unchanged name. Under plain
+`cargo check`, rustc's own import suggestion has a part only on the module's first `use` line, so
+its fix appears there alone, while Rust Analyzer's own import assist works on a key written in the
+source, such as a wiring key or a `#[cgp_impl(... : Key)]` attribute, but not on a key a header
+derives, which has no token of its own.
 
 Rust Analyzer's own "Qualify as" fails on a provider header whose trait is not imported. It rebuilds
 the path from the macro's output, where `#[cgp_impl]` has added the context, and so writes

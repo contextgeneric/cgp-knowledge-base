@@ -163,15 +163,15 @@ right, but the help respells the alias, which leaves the import wrong (the
 [unresolved imported abstract type](../../../cgp/errors/lowering/unresolved-imported-type.md) class).
 
 The fix runs from the `after_expansion` hook, with the same collect, plan, and rewrite steps as
-[the wiring-name pass](wiring-names.md). It takes the `E0576` only when the caret sits in an item
-that a CGP macro generated and the source writes the name bare. A path that the program
-qualified itself is respelled where it stands, so rustc's help is right for it. A macro of the
-program can write such a path around a name from its call. So a `#[use_type]` before the caret also
-has to name the type
+[the wiring-name pass](wiring-names.md#when-each-error-arrives). It takes the `E0576` only when
+the caret sits in an item that a CGP macro generated and the source writes the name bare. A path
+that the program qualified itself is respelled where it stands, so rustc's help is right for it. A
+macro of the program can write such a path around a name from its call. So a `#[use_type]` before
+the caret also has to name the type
 (`tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`). The type
-meant is the trait's only associated type, or one that the name misspells. The trait is the one that
-the generated path goes through. Name resolution records what each name of a path stands for, also
-when it does not find the last one. So the name by which the program knows the trait does not
+meant is the trait's only associated type, or one that the name misspells. The trait is the one
+that the generated path goes through. Name resolution records what each name of a path stands for,
+also when it does not find the last one. So the name by which the program knows the trait does not
 matter, nor does another trait of the same name
 (`tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_under_other_names.rs`,
 `tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_shared_trait_name.rs`). The
