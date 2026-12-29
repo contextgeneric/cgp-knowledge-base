@@ -63,8 +63,8 @@ Write one attribute for each namespace. Two for the same namespace conflict (`E0
 component has one route in a namespace.
 
 Other hosts have no component to register.
-[`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md#known-issues) drops the attribute without an
-error, and `#[cgp_impl]` and `#[cgp_fn]` leave it to the compiler, which does not know it.
+[`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md#known-limitations) drops the attribute without
+an error, and `#[cgp_impl]` and `#[cgp_fn]` leave it to the compiler, which does not know it.
 
 ## Syntax Grammar
 
