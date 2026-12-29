@@ -42,30 +42,3 @@ The contrast with [`#[extend]`](extend.md) is the crux and worth holding in mind
 impl-side `Self` bound that the trait interface does not expose, whereas `#[extend]` makes its bound
 a *supertrait* of the generated trait, visible to every caller. `#[uses]` is therefore the way to
 declare an impl-side dependency, and `#[extend]` the way to widen the interface.
-
-## Tests
-
-The behavioral tests exercise `#[uses]` on both hosts and alongside generics:
-
-- [impl_side_dependencies/fn_uses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/impl_side_dependencies/fn_uses.rs)
-  pins the `#[cgp_fn]` form: a `Self` trait bound imported as an impl-side dependency.
-- [impl_side_dependencies/impl_uses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/impl_side_dependencies/impl_uses.rs)
-  pins the `#[cgp_impl]` form.
-- [generic_components/fn_impl_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/fn_impl_generics.rs)
-  exercises it alongside generic parameters.
-- [impl_side_dependencies/fn_uses_associated_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/impl_side_dependencies/fn_uses_associated_type.rs)
-  pins the associated-type-equality bound (`HasErrorType<Error = ...>`) that `#[uses]` also accepts,
-  on the `#[cgp_fn]` form.
-- [impl_side_dependencies/impl_uses_associated_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/impl_side_dependencies/impl_uses_associated_type.rs)
-  exercises the same equality bound end-to-end on the `#[cgp_impl]` form.
-
-## Source
-
-- `UsesAttributes` and its `ToTypeParamBounds` impl are in
-  [cgp-macro-core/src/types/attributes/uses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/uses.rs).
-- The `#[cgp_impl]` collector is `CgpImplAttributes` in
-  [cgp_impl_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs);
-  the `#[cgp_fn]` collector is `FunctionAttributes` in
-  [function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- The hosts that drive it: [entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md) and
-  [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).

@@ -35,21 +35,3 @@ flag `is_fallible`. Its `eval` builds the
 
 Both nodes are built with `parse_internal!` from quoted tokens, naming every CGP item through the
 crate's `exports` markers.
-
-## Tests
-
-- The rejections `preprocess` enforces are pinned, with their messages, by
-  [parser_rejections/cgp_producer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_producer.rs).
-
-## Source
-
-- The stack lives in
-  [cgp-macro-extra-core/src/types/cgp_producer/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_producer/):
-  `ItemCgpProducer` and its checks in `item.rs`, `PreprocessedCgpProducer` and its `eval` in
-  `preprocessed.rs`.
-- The shared helper `return_type` is in
-  [cgp-macro-extra-core/src/functions/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/functions/),
-  and `find_impl_trait` in
-  [cgp-macro-extra-core/src/visitors/find_impl_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-core/src/visitors/find_impl_trait.rs).
-- The IR it lowers through is [the `cgp_provider` stack](cgp_provider.md) and
-  [the `delegate_component` stack](delegate_component.md).

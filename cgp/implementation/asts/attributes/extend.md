@@ -36,25 +36,3 @@ impl's `Self` alone, hidden from callers, while `#[extend]` makes the bound a su
 caller sees. And the contrast with [`#[extend_where]`](extend_where.md) is placement: `#[extend]`
 adds a *supertrait* (a bound on the trait's own `Self`), while `#[extend_where]` adds a full `where`
 predicate that may bound any type.
-
-## Tests
-
-The behavioral tests exercise both hosts and the interaction with getters and `#[use_type]`:
-
-- [impl_side_dependencies/fn_extend.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/impl_side_dependencies/fn_extend.rs)
-  pins the `#[cgp_fn]` supertrait form.
-- [abstract_types/extend_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/extend_component.rs)
-  exercises it on a component, and
-  [abstract_types/use_type_fn_extend.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_fn_extend.rs)
-  alongside `#[use_type]`.
-- [getters/abstract_type_extend.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/getters/abstract_type_extend.rs)
-  uses it with a getter.
-
-## Source
-
-- The `extend` field is on `FunctionAttributes` in
-  [function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs)
-  and on `CgpComponentAttributes` in
-  [cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- The hosts that drive it: [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md) and
-  [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).

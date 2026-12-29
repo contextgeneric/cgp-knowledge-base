@@ -50,34 +50,3 @@ The finished impl takes the span of the path through `override_item_span`, as `#
 takes that of its key. Two prefixes into one namespace then put the carets of their `E0119` on the
 two paths. On stable, the span is that of the last segment, because `Span::join` needs a nightly
 (`UniPath::span`).
-
-## Tests
-
-The namespace snapshots exercise the emitted impl across the path encodings and the repeat form:
-
-- [namespaces/namespace_type_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_type_path.rs)
-  and
-  [namespaces/namespace_symbol_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_symbol_path.rs)
-  pin a type segment and a `Symbol` segment in the prefix path.
-- [namespaces/namespace_multi.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_multi.rs)
-  pins two `#[prefix]` attributes on one component, one namespace impl each.
-- [namespaces/prefix_default_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/prefix_default_namespace.rs)
-  pins a nested prefix into `DefaultNamespace`.
-- [namespaces/multi_param_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/multi_param_namespace.rs)
-  wires a prefixed component with a lifetime and two type parameters by full path, checking that
-  only the type parameters take part in the path.
-- [namespaces/namespace_basic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_basic.rs)
-  is the canonical end-to-end case: a prefixed component, a joining context, and a
-  `check_components!` over the result.
-
-## Source
-
-- `PrefixAttribute`, its parser, and `to_namespace_impl` are in
-  [cgp-macro-core/src/types/attributes/prefix.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/prefix.rs);
-  `UniPath` and `PathElement` are in
-  [cgp-macro-core/src/types/path/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/path/).
-- The collector is `CgpComponentAttributes` in
-  [cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs);
-  emission is `to_prefix_impls` in
-  [cgp_component/evaluated/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/item.rs).
-- The host that drives it: [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md).

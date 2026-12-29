@@ -126,18 +126,3 @@ Two limitations belong to this stack and are described in the
 `ProviderImplArgs` rejects a const argument in the provider trait's arguments, and the
 `replace_provider` rewrite reads a bound's first generic argument as the context, so an
 inner-provider bound over a lifetime-carrying component gets no `IsProviderFor` counterpart.
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/cgp_provider/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_provider/):
-  `ProviderArgs` in `args.rs`, `ItemCgpProvider` and its helpers in `item.rs`, `LoweredCgpProvider`
-  in `lower.rs`, and `ProviderImplArgs` in `provider_impl_args.rs`.
-- The `IsProviderFor` derivation (`ItemProviderImpl`) is in
-  [cgp-macro-core/src/types/provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/provider_impl.rs),
-  the provider struct (`EmptyStruct`) in
-  [cgp-macro-core/src/types/empty_struct.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/empty_struct.rs),
-  and the provider-name rewrite in
-  [cgp-macro-core/src/visitors/replace_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/replace_provider.rs).
-- The consumer-style stack that hands off to this one is documented in
-  [asts/cgp_impl.md](cgp_impl.md).

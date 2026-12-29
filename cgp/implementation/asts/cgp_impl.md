@@ -143,21 +143,3 @@ A `#[default_impl]` on the explicit form `impl<Context> Trait for Context` copie
 parameter into the registration impl, where nothing constrains it, so the expansion fails with
 `E0207`; only the concise form can register a default. The defect and its fix are described in the
 [entrypoint document's Known issues](../entrypoints/cgp_impl.md#known-issues).
-
-## Tests
-
-- [error_handling_desugar/qualified_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/qualified_self.rs)
-  checks `ItemCgpImpl::qualified_self` for each header form.
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/cgp_impl/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_impl/):
-  `ImplArgs` in `args.rs`, `ItemCgpImpl` in `item.rs`, `LoweredCgpImpl` and `to_raw_item_impl` in
-  `lowered.rs`, and `CgpProviderOrBareImpl` in `provider_or_bare.rs`.
-- The companion-attribute parsing is in
-  [cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs),
-  and the `self`/`Self` rewriting in
-  [cgp-macro-core/src/visitors/replace_self/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/visitors/replace_self/).
-- The provider stage this stack hands off to is documented in
-  [asts/cgp_provider.md](cgp_provider.md).

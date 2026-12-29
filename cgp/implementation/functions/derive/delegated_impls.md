@@ -96,52 +96,7 @@ projected as `<… as ProviderTrait>::Output`, because the value lives on the pr
 such name (a `_` parameter, which Rust allows in a bodiless trait method, or in a default method a
 `ref value` binding, a `pair @ (a, b)` binding, or a destructuring pattern such as
 `(a, b): (u32, u32)`) is rejected with a spanned message saying to name it, such as `_value`. A
-`mut value` parameter is forwarded as `value`, and the forwarding method's signature drops the `mut`,
-which only the default body that mutates the parameter needs. A `mut self` receiver loses its `mut`
-the same way, while a `&mut self` receiver keeps it, since there the `mut` is part of the receiver's
-type.
-
-## Tests
-
-These functions have no dedicated unit test; they are covered through the `#[cgp_component]`
-expansion snapshots, which pin the forwarding bodies.
-
-- The plain case in
-  [basic_delegation/component_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/component_macro.rs)
-  shows method forwarding through the consumer and provider blanket impls and through `UseContext`
-  and `RedirectLookup`.
-- [cgp-macro-tests/tests/parser_rejections/cgp_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_component.rs)
-  pins the rejection of a `_` parameter, a `ref` and an `@` binding, and a destructuring parameter,
-  with the message.
-- [basic_delegation/default_method_mut_parameter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/default_method_mut_parameter.rs)
-  forwards a `mut` parameter of a default method, to an empty provider that inherits the body and to
-  a provider that writes its own, and a `mut self` receiver of a default method, with rustc's
-  `unused_mut` lint, which the clippy runs deny, guarding the forwarding signatures.
-- The default-method case in
-  [basic_delegation/default_methods.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/default_methods.rs)
-  confirms a forwarded call resolves to a default body.
-- Associated-type forwarding is pinned by the `#[cgp_type]` snapshots in the `abstract_types`
-  target.
-- [basic_delegation/component_assoc_const.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/component_assoc_const.rs)
-  pins associated-const forwarding in all four impls and reads the const through wiring.
-- [async_and_send/component_async.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/async_and_send/component_async.rs)
-  pins `.await` forwarding for an `async` method.
-- [dyn_providers/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/expansion.rs)
-  pins the qualified calls of the `AsDyn` and `UseDyn` impls, and
-  [dyn_providers/send_future.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/send_future.rs)
-  runs their `.await` forwarding.
-- [dyn_providers/default_method_mut_parameter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/default_method_mut_parameter.rs)
-  checks that a default method's `mut` parameter leaves a valid dyn-compatible declaration.
-
-## Source
-
-- The functions live in
-  [cgp-macro-core/src/functions/delegated_impls/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/delegated_impls/):
-  - `trait_items.rs` holds `trait_items_to_delegated_impl_items` and the per-item dispatch
-    `trait_item_to_delegated_impl_items`.
-  - `forwarding_impl.rs` holds `ForwardingImpl`.
-  - `signature.rs` holds the method-forwarding builder `signature_to_delegated_impl_item_fn` and
-    the parameter readers `arg_to_ident` and `arg_to_expr`.
-  - `qualified_call.rs` holds `signature_to_qualified_call_impl_item_fn` and
-    `strip_parameter_mutability`.
-  - `item_type.rs` holds `trait_to_impl_item_type`.
+`mut value` parameter is forwarded as `value`, and the forwarding method's signature drops the
+`mut`, which only the default body that mutates the parameter needs, and which rustc would report
+there as `unused_mut`. A `mut self` receiver loses its `mut` the same way, while a `&mut self`
+receiver keeps it, since there the `mut` is part of the receiver's type.

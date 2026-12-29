@@ -38,18 +38,3 @@ an asymmetry with the parse path: `Symbol::parse` records the string literal ver
 constructor keeps the identifier's span and reuses the same `ToTokens` emission, bypassing the
 `LitStr` parser. `Symbol` also implements the internal `ToType` trait, so a caller that needs a
 `syn::Type` rather than raw tokens can obtain one.
-
-## Tests
-
-- [field_access/symbol.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/field_access/symbol.rs)
-  pins the runtime round trip: a `Symbol!` value `Display`s back to its string and
-  `StaticString::VALUE` recovers the literal, across the empty string, ASCII, and multi-byte
-  Unicode, confirming the char chain rather than `LEN` drives the reconstruction.
-
-## Source
-
-- The type lives in
-  [cgp-macro-core/src/types/field/symbol.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/field/symbol.rs).
-- The runtime types `Symbol<const LEN: usize, Chars>`, `Chars<const CHAR: char, Tail>`, and `Nil`
-  are defined in
-  [cgp-base-types](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-base-types/src/types/).

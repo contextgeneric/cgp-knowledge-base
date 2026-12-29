@@ -30,17 +30,19 @@ may not take a `#[generics]` name.
 
 ## Parameter inference
 
-`collect_type_mentions` (`mentions.rs`) reads, from each module type's fields, variants, alias body,
-and `where` clause, the abstract-type aliases, the `#[generics]` parameters, and a bare `Self`
-through the shared `bare_alias_ident` guard, and the module types it names as single-segment paths
-with or without arguments, so a path of more than one segment counts as neither.
+`collect_type_mentions` (`mentions.rs`) reads, from each module type's fields, variants, alias
+body, and `where` clause, the abstract-type aliases, the `#[generics]` parameters, and a bare
+`Self` through the shared `bare_alias_ident` guard, and the module types it names as single-segment
+paths with or without arguments, so a path of more than one segment counts as neither.
 `infer_module_type_params` (`params.rs`) grows each type's set through the types it mentions until
-no set changes, so recursive and mutually recursive types end with finite lists, and orders each set
-as `Self`, the `#[use_type]` aliases, and then the `#[generics]` parameters.
-`capture_module_generics` then gives every capturing type every type and const module generic, in
-declaration order, and in a module with `#[generics]` every type captures. A const named only in an
-expression, as `[u8; N]`, is not a mention, and the capture still gives it to every type of the
-module. The module's lifetimes reach every type through `ModuleTypeNames::new`, not the inference.
+no set changes, so recursive and mutually recursive types end with finite lists
+([inference_matches_reachability.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_matches_reachability.rs)
+tries every graph of three types and two aliases), and orders each set as `Self`, the `#[use_type]`
+aliases, and then the `#[generics]` parameters. `capture_module_generics` then gives every
+capturing type every type and const module generic, in declaration order, and in a module with
+`#[generics]` every type captures. A const named only in an expression, as `[u8; N]`, is not a
+mention, and the capture still gives it to every type of the module. The module's lifetimes reach
+every type through `ModuleTypeNames::new`, not the inference.
 
 ## `ModuleTypeNames` and the emitted types
 
@@ -102,49 +104,3 @@ public and private methods, and the implicit, error, and log bounds of every fun
 `to_items` builds the traits and impls through `BlanketTraitBuilder`, then each `pub` function's
 builder step from its `ModuleBuilderStep`, and wraps them in the private module and its re-export,
 as [entrypoints/cgp_module.md](../entrypoints/cgp_module.md#builder-steps) describes.
-
-## Tests
-
-The `module_types` target of `cgp-macro-tests` holds the unit tests of the pure functions, one
-file each:
-
-- [inference_matches_reachability.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_matches_reachability.rs): inference agrees with
-  a depth-first model on every graph of three types and two aliases.
-- [capture_takes_every_module_generic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/capture_takes_every_module_generic.rs):
-  `capture_module_generics` against a filter model, exhaustively, with and without `#[generics]`.
-- [inference_orders_generics_after_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inference_orders_generics_after_aliases.rs):
-  the order of the inferred parameters.
-- [mentions_by_position.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_by_position.rs) and
-  [mentions_of_generic_module_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_of_generic_module_types.rs): what
-  `collect_type_mentions` reads, and
-  [mentions_of_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/mentions_of_self.rs) its reading of a
-  bare `Self` beside the near miss `Self::Amount`.
-- [inner_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/inner_items.rs), [context_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/context_aliases.rs), and
-  [generic_aliases_take_their_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/generic_aliases_take_their_arguments.rs): the inner
-  items, the aliases, and a generic alias inlined with its arguments or defaults, its own lifetime
-  and const included, and a const argument given to a type parameter passed as written.
-- [recursive_aliases_end.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/recursive_aliases_end.rs): a recursive alias is inlined once.
-- [function_rewrite_by_position.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/function_rewrite_by_position.rs): each position against
-  each kind of module type.
-- [nested_items_keep_their_names.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/nested_items_keep_their_names.rs): a nested item stays
-  as written.
-- [impl_predicates_name_aliases.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/impl_predicates_name_aliases.rs) and
-  [self_projections_in_impl_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/self_projections_in_impl_predicates.rs): the two
-  impl rewrites.
-- [module_generics_follow_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/module_generics_follow_self.rs):
-  every type of a generic module takes the context and every module generic on its alias and on
-  every form over `Self`.
-- [self_names_the_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/self_names_the_context.rs): a
-  body's `Self` becomes the inner item's `__Context__` and the alias's `Context`, also when reached
-  through another type.
-- [lifetime_and_const_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/lifetime_and_const_generics.rs): the module's
-  lifetimes lead every declaration and reference, a const keeps its type, and a lifetime alone makes
-  every type capture.
-
-## Source
-
-- [cgp-macro-core/src/types/cgp_module/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_module/): `item.rs`, `items.rs`,
-  `attributes.rs`, `checks.rs`, `mentions.rs`, `params.rs`, `names.rs`, `module_type.rs`,
-  `types.rs`, `rewrite.rs`, and `preprocessed.rs`.
-- The builder of the traits and impls:
-  [cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).

@@ -73,33 +73,3 @@ with `invalid type generics syntax`.
 `name:` key parses the component name with it, and so do the `delegate_components!` `new` table name
 and the provider type `#[cgp_new_provider]` declares, all of which name a struct with those
 parameters.
-
-## Tests
-
-The parse rules are pinned directly in `cgp-macro-tests`, by parsing token streams into each type
-with `assert_parses` and `assert_rejects`:
-
-- [ident_with_type_params/new_ident_with_type_args.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/ident_with_type_params/new_ident_with_type_args.rs)
-  covers `IdentWithTypeArgs`: the accepted lifetime, type, composite, and const forms, the rejected
-  associated bindings and bounds, a path head, a turbofish, and an unterminated list, and a
-  parse-print round trip.
-- [ident_with_type_params/new_ident_with_type_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/ident_with_type_params/new_ident_with_type_generics.rs)
-  covers `IdentWithTypeGenerics`: the accepted bare, lifetime, and const parameters, the rejected
-  bounds, defaults, composite forms, and path head, the lowering to `syn::Generics`, and a round
-  trip.
-- [ident_with_type_params/path_with_type_args.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/ident_with_type_params/path_with_type_args.rs)
-  covers `PathWithTypeArgs`: single- and multi-segment paths, a leading `::`, the shared argument
-  forms, the rejected intermediate generics, turbofish, bindings, and parenthesized arguments, the
-  `ident()` accessor, and `to_bound_tokens` merging bindings into one argument list.
-
-## Source
-
-- The types live in
-  [cgp-macro-core/src/types/ident/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/ident/):
-  - `TypeArg` and `TypeArgs` in `type_arg.rs`;
-  - `TypeGenericParam`, `ConstGenericParam`, and `TypeGenericParams` in `type_generic_param.rs`;
-  - `IdentWithTypeArgs`, `IdentWithTypeGenerics`, and `PathWithTypeArgs` in the files of the same
-    names;
-  - the shared list helpers in `angle_bracketed.rs`.
-- `TypeGenerics`, the adapter for an already-parsed `syn::Generics`, is in
-  [cgp-macro-core/src/types/generics/type_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/generics/type_generics.rs).

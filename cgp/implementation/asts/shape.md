@@ -81,27 +81,3 @@ other than `Visibility::Inherited`, the `_` name, and a name seen earlier in the
 compared after `unraw`, matching the `Symbol::from_ident` tagging that would otherwise give two
 fields the same tag. Both macros call it, so a field rule cannot differ between a `Struct!` body and
 an `Enum!` variant.
-
-## Tests
-
-- [shape_macro_parsing/struct_form.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/shape_macro_parsing/struct_form.rs)
-  pins the form `StructType` reads each body as.
-- [shape_macro_parsing/enum_variants.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/shape_macro_parsing/enum_variants.rs)
-  pins the shape `EnumType` gives each variant, including that `V()` and `V {}` keep their
-  delimiter's form.
-- [parser_rejections/struct_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/struct_macro.rs)
-  and
-  [parser_rejections/enum_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/enum_macro.rs)
-  pin every rejection message of `parse_shape_fields`, `parse_variant_fields`,
-  `validate_shape_fields`, and `parse_variant`.
-
-## Source
-
-- The AST types live in
-  [cgp-macro-core/src/types/shape/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/shape):
-  `StructType` in `struct_type.rs`, `EnumType` with `parse_variant` in `enum_type.rs`, and the
-  encoder in `entry.rs`, `encode.rs`, and `list.rs`.
-- The helpers live in
-  [cgp-macro-core/src/functions/shape/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/shape),
-  and `reject_non_empty_attributes` in
-  [cgp-macro-core/src/functions/reject_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/reject_attributes.rs).

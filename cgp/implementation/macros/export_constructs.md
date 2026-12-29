@@ -16,28 +16,11 @@ each through `export_construct!`, which is how
 [`exports.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/exports.rs)
 declares the whole set in one block.
 
-The point of the indirection is hygiene. Generated code interpolates the marker (`#is_provider_for`)
-rather than a literal `::cgp::...` path, so the emitted tokens carry the fully-qualified path
-without the macro author writing it out and without depending on what the user has imported. To emit
-a new CGP item from a macro, add it to the `export_constructs!` list in `exports.rs` and interpolate
-its marker; do not write `::cgp::...` path literals inline.
-
-## Tests
-
-- These macros have no dedicated test; they are exercised by every expansion snapshot in the suite,
-  since the fully-qualified paths in generated code all originate from these markers.
-
-## Source
-
-- The macros are defined in
-  [cgp-macro-core/src/macros/export.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/macros/export.rs);
-  the marker set they generate lives in
-  [cgp-macro-core/src/exports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/exports.rs),
-  and the `::cgp::macro_prelude` re-export surface is what makes the emitted paths resolve. It is a
-  module of its own, separate from `cgp::prelude`, in
-  [crates/main/cgp/src/macro_prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp/src/macro_prelude.rs),
-  which re-exports the `macro_prelude` modules of `cgp-core` and `cgp-extra`; a name a marker emits
-  needs no place in the prelude. Those modules hold the names of the markers and no others, so a
-  new marker adds its name there, and one that goes takes it away.
-- The convention that all CGP items are referenced through these markers is recorded in
-  the [macro crates' rules](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#rules-for-every-macro-crate).
+The point of the indirection is hygiene. Generated code interpolates the marker
+(`#is_provider_for`) rather than a literal `::cgp::...` path, so the emitted tokens carry the
+fully-qualified path without the macro author writing it out and without depending on what the user
+has imported. To emit a new CGP item from a macro, add it to the `export_constructs!` list in
+`exports.rs` and interpolate its marker; do not write `::cgp::...` path literals inline. Add its
+name to `cgp::macro_prelude` too, a module apart from `cgp::prelude` that joins the `macro_prelude`
+modules of `cgp-core` and `cgp-extra`. These modules hold the names of the markers and no others,
+so a marker that goes takes its name away.

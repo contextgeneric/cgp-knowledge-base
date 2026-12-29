@@ -89,9 +89,9 @@ then contributes in two directions. `bound` gives an `ImplicitBound`, the type t
 with the `FieldRead`, and `to_statement` produces the `let #name: #arg_type = <read>;` binding that
 `prepend_to_block` splices onto the front of the body. The hosts keep only the bounds once the
 bindings are in the body, so their `where` clause does not depend on how an argument is read. The
-conversion of a bare reference is chosen by `parse_field_type`, the same field-mode logic the getter
-macros use; the receiver's mutability enters only to validate that a `&mut T` argument is paired
-with a `&mut self` receiver.
+conversion of a bare reference is chosen by `parse_field_type`, the same field-mode logic [the
+getter macros](cgp_getter.md#getterfield-and-parse_getter_fields) use; the receiver's mutability
+enters only to validate that a `&mut T` argument is paired with a `&mut self` receiver.
 
 ```rust
 // for `#[implicit] name: &str` on `&self`, to_statement produces:
@@ -129,33 +129,3 @@ messages:
 
 A regular and an implicit source need no distinction, because the binding of an implicit source has
 the type that its argument declares. A chain therefore needs no support of its own.
-
-## Tests
-
-- The rejections enforced during implicit-argument extraction (a read from the context without a
-  `self` receiver, a `mut` binding pattern on an implicit argument, a `&mut` implicit beside another
-  read from the context, a malformed `#[implicit]` attribute, a mutable slice or option under
-  `&self`, each getter rejection, and each rejected source) are pinned by
-  [parser_rejections/cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_fn.rs).
-- The read decision's exhaustive table is in
-  [implicit_read/mod.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_read/mod.rs).
-- The functions that decide a source and order the bounds are unit-tested by the [`implicit_source`
-  target](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-macro-tests/tests/implicit_source/).
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/cgp_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_fn/):
-  `ItemCgpFn` and its `preprocess` in `item.rs`, `PreprocessedItemCgpFn` and its `to_builder` in
-  `preprocessed.rs`.
-- `BlanketTraitBuilder`, with its `to_item_trait` and `to_item_impl`, is in
-  [cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
-- The implicit-argument types are in
-  [cgp-macro-core/src/types/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/implicits/)
-  and their extraction in
-  [cgp-macro-core/src/functions/implicits/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/implicits/);
-  the field-mode conversion (`parse_field_type`) is in
-  [cgp-macro-core/src/functions/field/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/field/parse.rs),
-  shared with the getter stack in [asts/cgp_getter.md](cgp_getter.md).
-- Companion-attribute parsing is in
-  [cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).

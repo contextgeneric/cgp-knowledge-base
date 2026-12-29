@@ -50,33 +50,13 @@ two flags select: `PromoteComputer`, `PromoteTryComputer`, `PromoteAsyncComputer
 rather than emitted macro invocations:
 
 - `item_fn`: the annotated function, emitted unchanged;
-- `provider`: the base impl as an `ItemCgpProvider` with `new` set and its component given
-  explicitly, the node `#[cgp_new_provider]` would build from the same impl;
-- `delegate_table`: the promotion wiring as a `DelegateTable`, the node `delegate_components!` would
-  parse from the same body.
+- `provider`: the base impl as an [`ItemCgpProvider`](cgp_provider.md#itemcgpprovider) with `new`
+  set and its component given explicitly, the node `#[cgp_new_provider]` would build from the same
+  impl;
+- `delegate_table`: the promotion wiring as a
+  [`DelegateTable`](delegate_component.md#delegatetable-and-evaluateddelegatetable), the node
+  `delegate_components!` would parse from the same body.
 
 The entrypoint lowers it with the owning types' own methods, `ItemCgpProvider::lower` and
 `DelegateTable::eval`, through a helper in `cgp-macro-extra-lib` that both function macros
 call, so the expansion is the final code in one step.
-
-## Tests
-
-- The rejections `preprocess` and `MaybeResultType` enforce are pinned, with their messages, by
-  [parser_rejections/cgp_computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_computer.rs).
-
-## Source
-
-- The stack lives in
-  [cgp-macro-extra-core/src/types/cgp_computer/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_computer/):
-  `ItemCgpComputer` in `item.rs`, and `PreprocessedCgpComputer` with its `eval` in
-  `preprocessed.rs`.
-- `EvaluatedHandlerFn` and `MaybeResultType` are in
-  [cgp-macro-extra-core/src/types/handler_fn/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/handler_fn/),
-  and its lowering in
-  [cgp-macro-extra-lib/src/handler_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/handler_fn.rs).
-- The shared helper `return_type` is in
-  [cgp-macro-extra-core/src/functions/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/functions/),
-  and `find_impl_trait` in
-  [cgp-macro-extra-core/src/visitors/find_impl_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-core/src/visitors/find_impl_trait.rs).
-- The IR it lowers through is [the `cgp_provider` stack](cgp_provider.md) and
-  [the `delegate_component` stack](delegate_component.md).

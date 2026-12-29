@@ -81,14 +81,3 @@ The body inherits the two sharp edges of `DelegateEntries` recorded in the
 [entrypoint document's Known issues](../entrypoints/cgp_namespace.md#known-issues): a `namespace`
 statement names its namespace by a bare identifier, and every list in the grammar accepts being
 empty.
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/namespace/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/namespace/):
-  `NamespaceTable` and its `build_*`/`eval` methods in `table.rs`, `InheritNamespaceStatement` in
-  `inherit.rs`, and `EvaluatedNamespaceTable` in `eval.rs`.
-- The entry table and the for-entry machinery it reuses live in
-  [cgp-macro-core/src/types/delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/).
-- The entrypoint that drives the stack is documented in
-  [entrypoints/cgp_namespace.md](../entrypoints/cgp_namespace.md).

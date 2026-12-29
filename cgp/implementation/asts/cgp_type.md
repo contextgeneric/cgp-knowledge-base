@@ -37,21 +37,3 @@ generics and `where` clause, so the two can never disagree. `ItemProviderImpls` 
 collection of them, and its `to_item_impls` flattens the pairs into the `Vec<ItemImpl>` that
 `ItemCgpType::to_items` folds into the output. This pairing helper is shared with other macros that
 emit provider impls, so `#[cgp_type]` gets the `IsProviderFor` bookkeeping for free.
-
-## Tests
-
-- [parser_rejections/cgp_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_type.rs)
-  pins the trait-shape rejections in `extract_item_type_from_trait`: an empty trait, a method, two
-  associated types, a generic associated type, and a `where`-bounded one.
-
-## Source
-
-- `ItemCgpType` and `extract_item_type_from_trait` live in
-  [cgp-macro-core/src/types/cgp_type/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_type/item.rs).
-- The `ItemProviderImpl`/`ItemProviderImpls` helpers are in
-  [cgp-macro-core/src/types/provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/provider_impl.rs).
-- `AssocTypeParam` is in
-  [cgp-macro-core/src/types/assoc_type_param.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/assoc_type_param.rs),
-  and the shared component types are in
-  [cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/),
-  documented in [asts/cgp_component.md](cgp_component.md).

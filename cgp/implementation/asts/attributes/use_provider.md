@@ -48,27 +48,3 @@ name an imported type, as `#[use_provider(Inner: Encoder<Message>)]`.
 predicate on the provider parameter. There is no call-site rewriting: the body still calls the inner
 provider explicitly through the associated-function form (`Inner::area(self)`), so the attribute's
 whole job is the bound, not the invocation.
-
-## Tests
-
-The behavioral tests exercise both hosts and a full higher-order provider:
-
-- [higher_order_providers/use_provider_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/use_provider_fn.rs)
-  pins the `#[cgp_fn]` form.
-- [higher_order_providers/use_provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/use_provider_impl.rs)
-  pins the `#[cgp_impl]` form.
-- [higher_order_providers/scaled_area.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/scaled_area.rs)
-  wires a full higher-order provider through it.
-- [abstract_types/use_type_in_use_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_in_use_provider.rs)
-  pins and runs a bound that names a `#[use_type]` import, on both hosts.
-- [parser_rejections/use_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_provider.rs)
-  refuses a provider without a bound, and a trait after a comma that should be a `+`.
-
-## Source
-
-- The `use_provider/` submodule in
-  [cgp-macro-core/src/types/attributes/use_provider/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/use_provider/):
-  `attribute.rs` holds `UseProviderAttribute` and the bound completion, `attributes.rs` holds
-  `UseProviderAttributes` and its `to_predicates`.
-- The hosts that drive it: [entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md) and
-  [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).

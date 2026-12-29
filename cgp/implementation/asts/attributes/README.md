@@ -121,15 +121,3 @@ provider impls; the namespace machinery those impls plug into is in
 `#[cgp_fn]` pipeline in [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md) injects into the impl's
 generic list. Each has a reference document of its own under
 [reference/attributes/](../../../reference/attributes/prefix.md), as `#[default_impl]` does.
-
-## Source
-
-- The modifiers live in
-  [cgp-macro-core/src/types/attributes/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/),
-  one module or submodule per modifier, re-exported from `mod.rs`.
-- The host collectors are `CgpComponentAttributes` in
-  [cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs),
-  `CgpImplAttributes` in
-  [cgp_impl_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs),
-  and `FunctionAttributes` in
-  [function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).

@@ -111,29 +111,3 @@ fragment rather than as a full impl.
 The codegen these types drive has one recorded defect, described with its fix in the owning
 entrypoint document: a derived `HasField` impl overlaps the `Deref` blanket impl for a field name the
 `Deref` target shares ([derive_has_field.md](../entrypoints/derive_has_field.md#known-issues)).
-
-## Tests
-
-- The shape-dispatch rejections are pinned in `cgp-macro-tests`'s `parser_rejections` target:
-  [derive_cgp_data.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/derive_cgp_data.rs)
-  drives `ItemCgpData` and asserts it refuses a non-struct/non-enum item and a variant with several
-  or named fields, and
-  [derive_from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/derive_from_variant.rs)
-  covers the variant-shape rejection (raised by the `get_variant_payload` helper) plus `CgpVariant`'s
-  non-enum rejection. The record derives' non-struct rejection (raised at `syn::parse2` of
-  `ItemStruct`) has no dedicated test and is exercised only implicitly.
-
-## Source
-
-- The stack lives in
-  [crates/macros/cgp-macro-core/src/types/cgp_data/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/):
-  `ItemCgpData` in `item.rs`, `ItemCgpRecord` in `record.rs`, and `ItemCgpVariant` in `variant.rs`.
-- The record codegen helpers are under `derive_has_field.rs`, `derive_has_fields/`, and
-  `derive_builder/`; the variant codegen helpers under `derive_has_fields/`,
-  `derive_from_variant.rs`, and `derive_extractor/`.
-- The field-tag types are in
-  [crates/macros/cgp-macro-core/src/types/field/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/field/):
-  `Symbol` in `symbol.rs`, `Index` in `index.rs`, `FieldName` in `field_name.rs`, and
-  `HasFieldBound` in `has_field_bound.rs`.
-- The runtime traits these impls satisfy are defined in
-  [crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/).

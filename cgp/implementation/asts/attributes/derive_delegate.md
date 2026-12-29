@@ -63,22 +63,3 @@ active use across the library.
 **The synthetic parameters use the reserved double-underscore form.** `__Components__` and
 `__Delegate__` are constructed with `Span::call_site()` and the double-underscore convention so they
 cannot clash with a user's own type parameters or with the component's generics that precede them.
-
-## Tests
-
-- [dispatching/use_delegate_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatching/use_delegate_getter.rs)
-  wires a component defined with `#[derive_delegate]` through a `UseDelegate` table.
-
-The `UseDelegate` impl a `#[derive_delegate]` attribute adds to a bare component has no dedicated
-expansion snapshot yet; it is exercised through the error and handler families instead (noted as a
-missing snapshot in [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md)).
-
-## Source
-
-- The `derive_delegate/` submodule in
-  [cgp-macro-core/src/types/attributes/derive_delegate/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/derive_delegate/):
-  `attribute.rs` holds `DeriveDelegateAttribute`, its parser, and `to_provider_impl`;
-  `attributes.rs` holds the `DeriveDelegateAttributes` collection.
-- The forwarding method bodies come from the
-  [delegated-impl helpers](../../functions/derive/delegated_impls.md).
-- The host that drives it: [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md).

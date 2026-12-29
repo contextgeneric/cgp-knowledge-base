@@ -77,21 +77,3 @@ dyn-compatible trait, which is not a provider trait, so it has none either.
 naming the component key. The stored `provider_trait` field lacks that line, because the provider
 impls copy its attributes; the
 [entrypoint document](../entrypoints/cgp_component.md#behavior-and-corner-cases) gives the line.
-
-## Tests
-
-- [cgp-macro-tests/tests/parser_rejections/cgp_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_component.rs)
-  pins the rejection of a non-trait item, a const generic parameter, a repeated key, an unknown key,
-  and a keyed form with no `provider`.
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/):
-  - the argument types in `args/` (`raw.rs` and `component_args.rs`);
-  - `ItemCgpComponent` in `item.rs`;
-  - `PreprocessedCgpComponent` in `preprocessed/`, one file per derived item;
-  - `EvaluatedCgpComponent` in `evaluated/`, with the `UseContext` and `RedirectLookup` builders,
-    and `#[derive_dyn]`'s builders in `to_dyn_items.rs`.
-- The `self`/`Self` rewriting is done by the visitors in
-  [cgp-macro-core/src/visitors/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/visitors/).

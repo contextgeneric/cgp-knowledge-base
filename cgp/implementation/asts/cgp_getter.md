@@ -113,36 +113,3 @@ getter macros share the defect; it is described with its fix in
 error, as the same document records. `#[cgp_getter]` instead rejects `#[derive_dyn]`:
 `ItemCgpGetter::to_items` checks for it before emitting anything and fails with a spanned error on
 the trait's name, since a getter reads a field and a dyn value would have nothing to choose.
-
-## Tests
-
-- [parser_rejections/getters.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/getters.rs)
-  pins the getter-method contract checks in `parse_getter_fields`, driven through the shared
-  `cgp_auto_getter` entrypoint: it rejects const, async, unsafe, and generic getter methods, a
-  by-value `self` receiver, a `&mut` return under a `&self` receiver, an optional reference to a
-  slice or a trait object (`Option<&[u8]>`, `Option<&mut [u8]>`, `Option<&dyn Debug>`, each with its
-  message, and the message's spelling of the written type: an array element, a function trait's
-  argument list, and a parenthesized type after `&mut` or a lifetime), more than one associated
-  type, an associated type alongside a second method, and a non-getter trait item, plus
-  `#[cgp_auto_getter]`'s rejection of any attribute argument.
-
-## Source
-
-- The auto-getter stack lives in
-  [cgp-macro-core/src/types/cgp_auto_getter/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_auto_getter/)
-  (`item.rs`, `blanket.rs`), driven by
-  [cgp-macro-lib/src/cgp_auto_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_auto_getter.rs)
-  and documented in [entrypoints/cgp_auto_getter.md](../entrypoints/cgp_auto_getter.md).
-- The full-getter stack lives in
-  [cgp-macro-core/src/types/cgp_getter/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_getter/)
-  (`item.rs`, `getter_field.rs`, `to_use_fields_impl.rs`, `use_field.rs`, `with_provider.rs`),
-  driven by
-  [cgp-macro-lib/src/cgp_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_getter.rs)
-  and documented in [entrypoints/cgp_getter.md](../entrypoints/cgp_getter.md); it reuses the
-  [`cgp_component` stack](cgp_component.md).
-- The shared getter-field parser is in
-  [cgp-macro-core/src/functions/getter/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/getter/parse.rs),
-  the field-mode conversion in
-  [cgp-macro-core/src/functions/field/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/field/parse.rs),
-  and the field-mode and getter-method emit types in
-  [cgp-macro-core/src/types/getter/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/getter/).

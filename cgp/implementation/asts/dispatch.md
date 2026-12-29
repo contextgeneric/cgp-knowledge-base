@@ -282,39 +282,3 @@ a `Field`, which needs a size, while the walk's own parameters are sized unless 
 `__Tag__`, `__Value__`, `__Rest__`, `__Variants__`, `'__a__`, and the `__arg_i__` bindings cannot
 clash with a trait's own generics or arguments. The parameters that are derived from the names of
 types avoid them through `WalkNames`.
-
-## Tests
-
-The shared parts have unit tests in the `dispatch_walk` target of `cgp-macro-tests`:
-
-- [dispatch_walk/walk_lifetimes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/walk_lifetimes.rs)
-  checks `classify_walk_lifetime` over the small domain of a marked input's position, form, lifetime
-  kind, asynchrony, and the places that name its lifetime, against a model of the rules in
-  [Behavior and corner cases](#behavior-and-corner-cases).
-- [dispatch_walk/component_specs.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/component_specs.rs)
-  checks `DispatchSpec::for_component` against its postcondition.
-- [dispatch_walk/plain_trait_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/plain_trait_items.rs)
-  checks `DispatchSpec::for_plain_trait` and `to_plain_trait_dispatch` against their
-  postconditions.
-- [dispatch_walk/receiver_records.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/receiver_records.rs)
-  checks `receiver_records` and its two rejections.
-- [dispatch_walk/validation_wording.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/validation_wording.rs)
-  checks `validate_dispatch`'s wording for each macro.
-- [dispatch_walk/dispatched_type_uses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/dispatched_type_uses.rs)
-  classifies each type with `find_dispatched_type`, and reads projections with `self_projection`.
-- [dispatch_walk/bound_substitution.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/bound_substitution.rs)
-  rewrites the trait's bounds on the dispatched type for a payload.
-
-Each macro's own tests check the walk through its expansion, in the `dispatch_derive` and
-`auto_dispatch` targets of `cgp-tests`.
-
-## Source
-
-- The module:
-  [crates/macros/cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/).
-- `#[derive_dispatch]`'s callers: the marker pass in
-  [types/attributes/derive_dispatch/markers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/derive_dispatch/markers.rs),
-  and the `UseDispatch` impl in
-  [types/cgp_component/evaluated/to_dispatch_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs).
-- `#[cgp_auto_dispatch]`'s caller: `to_plain_trait_dispatch` and `to_blanket_impl` in
-  [types/cgp_auto_dispatch/blanket_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_auto_dispatch/blanket_impl.rs).

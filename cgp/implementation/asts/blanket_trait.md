@@ -33,16 +33,3 @@ empty bound `__Context__:`. The impl targets the trait (with the trait's own typ
 context type, and it copies the trait's attributes and `unsafe` marker, so an attribute such as
 `#[async_trait]` on the trait also lands on the impl. The
 [entrypoint document](../entrypoints/blanket_trait.md) shows the resulting shapes.
-
-## Tests
-
-- [parser_rejections/blanket_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/blanket_trait.rs)
-  pins the three rejections: a method without a default body, a const without a default expression,
-  and a macro item.
-
-## Source
-
-- `ItemBlanketTrait` lives in
-  [cgp-macro-core/src/types/blanket_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait.rs).
-- The `Self::<AssocType>`-to-parameter rewriting is done by `RemoveSelfPathVisitor` in
-  [cgp-macro-core/src/visitors/remove_self_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/remove_self_path.rs).

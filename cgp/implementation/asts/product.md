@@ -44,25 +44,3 @@ Cons(a, Cons(b, Cons(c, Nil)))
 Parsing the items as `Expr` and re-parsing the fold as `Expr` is what keeps `product!` in expression
 position: the macro emits a value, so its output is dropped into an expression context, exactly as
 `ProductType`'s `syn::Type` output is dropped into a type context.
-
-## Tests
-
-- The `Cons`/`Nil` field list is pinned as embedded output by the record derive snapshots
-  ([extensible_records/person_record.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/person_record.rs),
-  [extensible_records/record_derive.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/record_derive.rs)),
-  which emit a `Product!` of `Field<Tag, Value>` entries.
-- [handlers/pipe_handlers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/handlers/pipe_handlers.rs)
-  exercises the type-level `Product![…]` as a list of provider types in a handler pipeline.
-- [extensible_records/product_value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/product_value.rs)
-  exercises the value-level `product!`: that expression items (a method call, an arithmetic
-  expression) build the nested `Cons(..)`/`Nil` value, that the value's type is the matching
-  `Product!`, and that the empty and trailing-comma forms work.
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/product/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/product/):
-  `ProductType` in `product_type.rs` and `ProductExpr` in `product_expr.rs`, both re-parsing their
-  fold through [parse_internal!](../macros/parse_internal.md).
-- The runtime types `Cons<Head, Tail>` and `Nil` are defined in
-  [cgp-base-types](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-base-types/src/types/).

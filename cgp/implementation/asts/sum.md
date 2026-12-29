@@ -25,19 +25,3 @@ The only thing that distinguishes this from `ProductType` is the terminator: a s
 `Void`, the uninhabited empty enum, rather than `Nil`, so an empty sum is a type with no values
 while an empty product is the unit-like `Nil`. `Either` and `Void` come from the
 [export markers](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/exports.rs).
-
-## Tests
-
-- [extensible_variants/sum_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/sum_macro.rs)
-  asserts `Sum![u32, String, bool]` is the identical type to the hand-written
-  `Either<u32, Either<String, Either<bool, Void>>>`, pinning the fold directly.
-- [extensible_variants/has_fields_enum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/has_fields_enum.rs)
-  exercises the `Sum!` variant list an enum derives through `#[derive(HasFields)]`.
-
-## Source
-
-- The type lives in
-  [cgp-macro-core/src/types/sum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/sum.rs),
-  re-parsing its fold through [parse_internal!](../macros/parse_internal.md).
-- The runtime types `Either<Head, Tail>` and the uninhabited `Void` are defined in
-  [cgp-field](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/types/sum.rs).

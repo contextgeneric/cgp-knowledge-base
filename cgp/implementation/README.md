@@ -159,9 +159,12 @@ the owning macro's entrypoint or AST document.
 ## Cross-cutting implementation notes
 
 The macros share a handful of mechanics that are easy to misread and that recur across many
-constructs, so a reviewer should hold them in mind before reading any single document. This section
-explains *why the code behaves as it does*; the review workflow in
-[the macro review document](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/implementation/review.md#scrutinize-the-macro-codegen)
+constructs, so a reviewer should hold them in mind before reading any single document. [The README
+of the macro
+crates](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#rules-for-every-macro-crate)
+has the rules that every macro follows. This section explains *why the code behaves as it does*;
+the review workflow in [the macro review
+document](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/implementation/review.md#scrutinize-the-macro-codegen)
 under "Scrutinize the macro codegen" lists *what to check* against these same mechanics for each
 macro, and the per-construct documents show where each one bites.
 
@@ -311,8 +314,8 @@ explicit span field forward, as `EvaluatedCheckEntry.span` and `EvaluatedDelegat
 the provider macros reuse the user's own `for` token so the middle of a generated impl header never
 falls on `call_site`.
 
-A name that replaces one of the user's tokens takes that token's place and keeps its own resolution.
-`ident_in_place` in
+A name that replaces one of the user's tokens takes that token's place and keeps its own
+resolution. `ident_in_place` in
 [`replace_self_value.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/replace_self/replace_self_value.rs)
 does so for each `self` in a body, whose `__context__` is printed at the `self` and resolved as the
 macro's parameter. The parameter has to stand at the receiver's `self` for the same reason: with it
@@ -320,12 +323,14 @@ at `call_site`, rust-analyzer answers go-to-definition on a `self` of the body w
 and the macro. With the parameter at the receiver, the answer is the receiver first and the
 attribute after it, since the name keeps the macro's resolution. A pass that rebuilds the groups of
 a macro call's tokens also has to give each group its own span back, since `Group::new` stamps
-`call_site`. Without it, the span of `self.name(1)` runs from the `self` to the attribute.
+`call_site`. Without it, the span of `self.name(1)` runs from the `self` to the attribute. The
+fixture `mismatch_in_macro_call_in_provider_body` of `cargo-cgp` pins the right one.
 
 A token that replaces the user's and stands beside a type from elsewhere also needs the macro's
 resolution. `replace_self_receiver` gives it to the `&` of the parameter. With the user's
 resolution, the compiler joins the place of the `&` with that of a context named in the header of
-the impl, and proposes `&mut self` as an edit to that header.
+the impl, and proposes `&mut self` as an edit to that header, where the fixture
+`mutable_call_on_shared_receiver_of_concrete_context` expects it in the receiver.
 
 Only the compiler side is pinned by a test: the raw `.rust.stderr` baseline of a `cargo-cgp` UI
 fixture records the exact line and column of each caret, so an error-span regression changes a
@@ -334,18 +339,6 @@ crates as well as within one, since the derived-name leak above is invisible fro
 defining crate. The per-macro detail lives in each document's error-spans discussion;
 [`delegate_components!`](entrypoints/delegate_components.md) and
 [`#[cgp_impl]`](entrypoints/cgp_impl.md) are the worked examples.
-
-These fixtures of `cargo-cgp`, all under `tests/ui/pass-through/`, pin the places of `self` in a
-provider:
-
-- **`borrow_conflict_in_provider_body`:** a borrow conflict has a label on each `self`.
-- **`mismatch_in_macro_call_in_provider_body`:** a mismatch on `self.name(1)` inside `vec!` is
-  marked at its `self`.
-- **`mutable_call_on_shared_receiver_in_provider_body`:** the edit to `&mut self` is in the
-  receiver.
-- **`mutable_call_on_shared_receiver_of_concrete_context`:** the same edit for a concrete context is
-  in the receiver too, and not in the header.
-- **`provider_context_without_arguments`:** an error on a concrete context stays in the header.
 
 ### Parsing
 

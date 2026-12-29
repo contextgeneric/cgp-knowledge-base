@@ -26,15 +26,3 @@ have.
 `#[uses]` hides a dependency behind the impl, `#[extend_where]` makes a bound a visible part of the
 trait interface, and its full-predicate grammar is what lets it express a bound on a type other than
 `Self`.
-
-## Tests
-
-- [abstract_types/use_type_fn_nested_foreign.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_fn_nested_foreign.rs)
-  exercises `#[extend_where]` alongside `#[use_type]` on a `#[cgp_fn]`, where it adds a
-  `Scalar: Copy` bound (rewritten to the two-hop path) to the generated trait's `where` clause.
-
-## Source
-
-- The `extend_where` field is on `FunctionAttributes` in
-  [function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- The host that drives it: [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).

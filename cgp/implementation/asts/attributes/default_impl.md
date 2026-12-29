@@ -56,8 +56,10 @@ bounds into it: a provider with `#[use_type(HasErrorType.Error)]`, for instance,
 never on this registration impl, whose only job is `type Delegate = Provider`. The registration
 impl's `Self` is the path key (`PathCons<..>`), so a retained `Self: HasErrorType` would demand
 `PathCons<..>: HasErrorType`, a bound that never holds, and silently break every context that joins
-the namespace. `to_item_impl` therefore clears `generics.where_clause` before splitting, keeping
-the impl's parameters, with the bounds that stand beside them, plus the `__Components__` table.
+the namespace, as
+[default_impl_use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impl_use_type.rs)
+checks. `to_item_impl` therefore clears `generics.where_clause` before splitting, keeping the
+impl's parameters, with the bounds that stand beside them, plus the `__Components__` table.
 
 Every generic parameter of the provider impl is copied, and the compiler rejects one that the key
 does not name (`E0207`, with the caret on the parameter in the impl header). The
@@ -73,35 +75,3 @@ A `#[cgp_impl(Self)]` block still emits the registration. `ItemCgpImpl::lower` b
 impls before `LoweredCgpImpl::lower` chooses between the provider branch and the `Bare` branch, so
 `type Delegate = Self` names the key and not a provider. The macro does not check for it, since the
 expansion needs no such check, and the two attributes have no meaning together.
-
-## Tests
-
-The behavioral and snapshot tests exercise the emitted impl, the wiring it enables, the
-`where`-clause drop, and the cross-crate orphan restriction:
-
-- [namespaces/default_impls.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impls.rs)
-  pins the emitted namespace-default impl (`snapshot_cgp_impl!`), and
-  [namespaces/default_impls_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impls_wiring.rs)
-  checks a context picks up the default.
-- [namespaces/default_impl_use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impl_use_type.rs)
-  pins that the registration impl carries no `where` clause when the provider has a `#[use_type]`
-  dependency, and resolves such a provider through a context that joins the namespace.
-- The cross-crate orphan restriction on a default is pinned by the `cargo-cgp` UI fixtures
-  [`wiring/orphan-rule/default_impl_foreign_prefix_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_prefix_path.rs)
-  (a *prefixed* component's foreign path key) and
-  [`wiring/orphan-rule/default_impl_foreign_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_component.rs)
-  (a foreign *unprefixed* component marker key), both the
-  [orphan-rule violation](../../../errors/wiring/orphan-rule.md) class.
-
-The duplicate-key conflict `#[cgp_impl]` defers to the compiler is covered on the host's own page,
-under [Failure modes in entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md#failure-modes).
-
-## Source
-
-- The `default_impl/` submodule in
-  [cgp-macro-core/src/types/attributes/default_impl/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/default_impl/):
-  `attribute.rs` holds `DefaultImplAttribute`, its parser, and `to_item_impl`; `attributes.rs` holds
-  the `DefaultImplAttributes` collection and `to_item_impls`.
-- Boundary re-spanning is
-  [`override_item_span`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/override_span.rs).
-- The host that drives it: [entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md).

@@ -46,24 +46,3 @@ which runs, in order:
 
 `EvaluatedCgpAutoDispatch` is the IR: the trait, emitted unchanged; the hidden helper and walk
 traits with their impls; and the blanket impl. Its `to_items` returns them in that order.
-
-## Tests
-
-- `to_plain_trait_dispatch` and `DispatchSpec::for_plain_trait` are checked against their
-  postconditions by
-  [dispatch_walk/plain_trait_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/plain_trait_items.rs),
-  and `receiver_records` by
-  [dispatch_walk/receiver_records.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/receiver_records.rs).
-- The rejections `preprocess` and `validate_dispatch` enforce are pinned, with their messages, by
-  [parser_rejections/cgp_auto_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_auto_dispatch.rs).
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/cgp_auto_dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_auto_dispatch/):
-  `ItemCgpAutoDispatch` with its checks in `item.rs`, `PreprocessedCgpAutoDispatch` in
-  `preprocessed.rs`, `EvaluatedCgpAutoDispatch` in `evaluated.rs`, and `to_plain_trait_dispatch` and
-  `to_blanket_impl` in `blanket_impl.rs`.
-- The walk, the records, and the validation:
-  [cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/),
-  described in [the dispatch walk](dispatch.md).

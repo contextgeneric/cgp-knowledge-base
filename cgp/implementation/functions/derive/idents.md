@@ -31,8 +31,3 @@ and `self_` gives the keyword `Self`. The message ends with the caller's `remedy
 `context_value_ident` gives the argument that stands for `self` in a provider's methods the name
 `__context__`. The name does not follow the context type, so no variable or argument of the author
 can stand in for `self`, whatever the context is called.
-
-## Source
-
-- The functions are in
-  [cgp-macro-core/src/names.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/names.rs).

@@ -33,20 +33,3 @@ constrain the parameters, through their `Value = T` bindings. A parameter absent
 argument's type is therefore unconstrained, and the compiler rejects it. That failure, a parameter
 named after the function, and a parameter default are the compiler-deferred failures on the
 [host's page](../../entrypoints/cgp_fn.md#failure-modes).
-
-## Tests
-
-- [generic_components/fn_impl_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/fn_impl_generics.rs)
-  pins the expansion: the parameter on the impl with its inline bound, absent from the trait, and
-  pinned by the implicit argument's field or getter bound; a second `#[cgp_fn]` then consumes the
-  trait through `#[uses]` and drives a runtime assertion.
-- No library fixture pins the unconstrained-parameter (`E0207`), name-clash (`E0404`), or
-  default-parameter rejections; each is a plain compiler error on the emitted impl.
-
-## Source
-
-- Parsing: the `impl_generics` arm of `FunctionAttributes::parse` in
-  [cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- Injection: `to_item_impl` in
-  [cgp-macro-core/src/types/cgp_fn/preprocessed.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/preprocessed.rs).
-- The host that drives it: [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md).

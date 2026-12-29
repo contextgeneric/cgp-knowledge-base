@@ -84,35 +84,3 @@ disambiguation for a `PathHead`, but no macro uses it.
 ## Known issues
 
 `PathHeadOrType` is dead code: nothing constructs or parses it.
-
-## Tests
-
-`Path!` is rarely written directly, so the stack is exercised mainly through the constructs that
-reuse it.
-
-- [namespaces/path_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/path_macro.rs)
-  asserts by type equality that `Path!` classifies lowercase, capitalized, and primitive segments
-  (each of the seventeen primitive names on its own) and ends the chain in `Nil`.
-- [namespaces/redirect_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/redirect_lookup.rs)
-  pins, through a `snapshot_cgp_component!` golden, the chain a
-  `#[prefix(@bar.baz in DefaultNamespace)]` attribute builds with `append_type`.
-- [namespaces/namespace_symbol_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_symbol_path.rs)
-  and
-  [namespaces/namespace_type_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_type_path.rs)
-  exercise the symbol and type classification of a leading segment.
-- [namespaces/namespace_group.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_group.rs)
-  and
-  [namespaces/combined_forms.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/combined_forms.rs)
-  pin `PathHead`'s bracketed and braced groups and a per-segment generic, expanded into `PrefixPath`
-  keys.
-
-## Source
-
-- The stack lives in
-  [cgp-macro-core/src/types/path/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/path/):
-  - `PathElement` and `is_primitive_type` in `path_element.rs`;
-  - `UniPath` in `unipath.rs` and `PrefixPath` in `prefix.rs`;
-  - `PathHead` in `path_head.rs` and `PathElementWithGenerics` in `path_element_with_generics.rs`;
-  - `UniPathOrType` in `unipath_or_type.rs` and `PathHeadOrType` in `path_head_or_type.rs`.
-- The runtime list `PathCons` is defined in
-  [cgp-base-types](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/path.rs).

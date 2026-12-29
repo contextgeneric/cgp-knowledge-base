@@ -20,18 +20,3 @@ as when a table's `<T>` is followed by a key's `<'a>`, but `Generics::to_tokens`
 lifetimes first, so the rendered impl is valid. The
 [implementation README](../../README.md#generic-parameter-insertion-and-lifetime-ordering) explains
 the rule.
-
-## Tests
-
-- The helper has no dedicated test. It is covered by the snapshots that merge generics:
-  [basic_delegation/delegate_generic_table.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_generic_table.rs)
-  for a table and a key, and
-  [checking/check_generic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/checking/check_generic.rs)
-  for a check table and a generic check value.
-
-## Source
-
-- The function lives in
-  [cgp-macro-core/src/functions/generics/merge_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/generics/merge_generics.rs).
-- Its callers are `types/delegate_component/mapping/eval.rs`,
-  `types/delegate_component/key/path.rs`, and `types/check_components/table.rs`.

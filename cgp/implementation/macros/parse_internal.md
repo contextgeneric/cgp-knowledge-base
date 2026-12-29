@@ -35,20 +35,3 @@ function `parse_internal(tokens)?` is available for the cases where the token st
 built (for example when a `quote!` block was assembled conditionally), and several builders call it
 directly for exactly that reason, among them the provider blanket impl, the `Product!` and `Sum!`
 folds, and the getter impls.
-
-## Tests
-
-- `parse_internal!` has no dedicated test; it is exercised by every macro-expansion snapshot in the
-  suite, since essentially all generated code passes through it. Its error path is observed
-  indirectly whenever a codegen change produces unparseable tokens during development.
-
-## Source
-
-- The macro is defined in
-  [cgp-macro-core/src/macros/parse.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/macros/parse.rs)
-  and the backing function in
-  [cgp-macro-core/src/functions/parse_internal.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/parse_internal.rs).
-- The `quote!` re-export it depends on is in `cgp-macro-core/src/vendor.rs`, and the
-  prefix-stripping helper is `strip_macro_prelude` in `cgp-macro-core/src/functions/strip.rs`.
-- The convention that all AST nodes are built through this macro is recorded in
-  the [macro crates' rules](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#rules-for-every-macro-crate).
