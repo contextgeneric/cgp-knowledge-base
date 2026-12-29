@@ -63,7 +63,8 @@ Each construct stands in one group, with the reason to open its document.
   `FieldGetter`, `MutFieldGetter`, `FieldMapper`).
 - [`ValueGetter`, `CopyField`, `CloneField`](traits/value_getter.md): read a field by value, with a
   copy or a clone.
-- [`OptionAsRef`](attributes/implicit.md#access-forms): the bound of an `Option<&str>` argument.
+- [`OptionAsRef`](attributes/implicit.md#access-forms): borrow the text inside an `Option`, the
+  bound of an `Option<&str>` argument.
 - [`#[cgp_auto_getter]`](macros/cgp_auto_getter.md): define a getter trait by its method's name, for
   a read that `#[implicit]` cannot express.
 - [`#[cgp_getter]`](macros/cgp_getter.md): define a getter whose field each context chooses by its
@@ -135,7 +136,8 @@ Each construct stands in one group, with the reason to open its document.
 - [`RedirectLookup`](providers/redirect_lookup.md): the provider that sends a lookup along a path,
   as a namespace and `open` do.
 - [`Path!`](macros/path.md): write such a path as a type.
-- [`PathCons`](types/path_cons.md): the list behind a path, as errors print it.
+- [`PathCons`](types/path_cons.md): the list behind a path, as errors print it, and `ConcatPath`,
+  which joins two paths.
 
 ### Errors
 

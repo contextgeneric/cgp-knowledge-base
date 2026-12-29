@@ -64,7 +64,6 @@ type Joined = <Path!(@a.b) as ConcatPath<Path!(@c.d)>>::Output; // Path!(@a.b.c.
 
 ## Examples
 
-
 The entry of a namespace that redirects a component has a route as its value:
 
 ```rust
