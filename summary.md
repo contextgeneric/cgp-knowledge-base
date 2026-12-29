@@ -249,7 +249,6 @@ it stale.
   `HasFieldMut`, reads through `Deref`, and the provider-side `FieldGetter`.
 - [value_getter.md](cgp/reference/traits/value_getter.md) — by-value field access for owned
   `#[implicit]` arguments, with the providers `CopyField` and `CloneField`.
-- [option_as_ref.md](cgp/reference/traits/option_as_ref.md) — borrows the value inside an `Option` as a `&T`, the bound an `Option<&str>` implicit argument generates.
 - [has_fields.md](cgp/reference/traits/has_fields.md) — the shape of a whole struct or enum:
   `#[derive(HasFields)]`, `ToFields`, `FromFields`, and the borrowed `HasFieldsRef`.
 - [impl_kind.md](cgp/reference/traits/impl_kind.md) — the kind traits `ErrorImplKind` and
@@ -487,12 +486,9 @@ it stale.
 - [delegate_components.md](cgp/implementation/entrypoints/delegate_components.md) — how every form
   of a wiring table becomes one flat entry, the parameters of the impls, the parser's decisions,
   and the spans.
-- [derive_cgp_data.md](cgp/implementation/entrypoints/derive_cgp_data.md) — the data derives: the
-  parts that each emits, what a companion type copies, `UpdateField`, the extractors, and the spans.
-- [derive_has_field.md](cgp/implementation/entrypoints/derive_has_field.md) — the per-field accessor
-  derive.
-- [derive_has_fields.md](cgp/implementation/entrypoints/derive_has_fields.md) — the whole-shape
-  field-list derive.
+- [derive_cgp_data.md](cgp/implementation/entrypoints/derive_cgp_data.md) — the data derives, with
+  `HasField` and `HasFields`: the parts that each emits, the conversions, what a companion type
+  copies, `UpdateField`, the extractors, and the spans.
 - [snapshot_macros.md](cgp/implementation/entrypoints/snapshot_macros.md) — the `snapshot_*!` family
   that pins macro expansions as `insta` snapshots, and its `only: [...]` view.
 - [type_level_macros.md](cgp/implementation/entrypoints/type_level_macros.md) — `Symbol!`, `Product!`,

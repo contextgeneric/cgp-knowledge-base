@@ -234,6 +234,13 @@ with more parameters, and a part of the copy then means something else. They fai
   `non_camel_case_types`, `missing_docs`, or `missing_debug_implementations` fails on it. Allow
   the lint on the module around the type.
 
+A constant beside the type can break a derive too:
+
+- **A constant called `_tag` or `tag`.** Severity: low. Confidence: confirmed. `_tag` breaks
+  `BuildField`, `ExtractField`, and `FromVariant`, and `tag` breaks `BuildField` (`E0308`). The
+  generated methods have parameters of these names, as [`HasField` has
+  `key`](../traits/has_field.md#known-issues). Rename the constant. A fix would reserve the names.
+
 One more issue concerns every type:
 
 - **A partial type cannot be printed, cloned, or compared.** Severity: low. Confidence: confirmed.

@@ -96,6 +96,12 @@ The type of a bare argument decides how the field is read, and which type the fi
 used, so an argument of an abstract type works in each context that sets the type to a `Copy` one.
 For a `String`, take a `&str`, or name [`CloneField`](../traits/value_getter.md).
 
+**An `Option<&str>` has a bound of its own,** `Value: OptionAsRef<str>`, because an
+`Option<String>` does not implement `AsRef<str>`. The trait has one impl, for any `Option<U>` with
+`U: AsRef<T>`, and its method `option_as_ref` gives an `Option<&T>`. So the field may be an
+`Option<String>`, an `Option<Box<str>>`, or an `Option<Cow<str>>`. `OptionAsRef` comes from
+`cgp::core::field::traits`, for a bound written by hand.
+
 **A field may itself hold a borrow.** A `&str` argument reads the `&'a str` or the `Cow<'a, str>`
 of a `Request<'a>`, for a borrow of any length.
 

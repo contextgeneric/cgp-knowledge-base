@@ -193,7 +193,8 @@ provider of your own.
   `WithField<Tag>`. A fix is one impl over `HasFieldMut`.
 - **A constant called `key` breaks the derive.** Severity: low. Confidence: confirmed. The
   generated methods have a parameter of that name, which Rust reads as the constant (`E0308`).
-  Rename the constant. A fix would reserve the name, as `__key__`.
+  Rename the constant. A fix would reserve the name, as `__key__`. The names `tag` and `_tag`
+  [break other derives](../derives/derive_cgp_data.md#known-issues).
 - **A deprecated struct warns at its own derive.** Severity: low. Confidence: confirmed. The impls
   use the struct, and do not carry `#[allow(deprecated)]`.
 

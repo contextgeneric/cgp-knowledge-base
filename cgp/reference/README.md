@@ -63,8 +63,7 @@ Each construct stands in one group, with the reason to open its document.
   `FieldGetter`, `MutFieldGetter`, `FieldMapper`).
 - [`ValueGetter`, `CopyField`, `CloneField`](traits/value_getter.md): read a field by value, with a
   copy or a clone.
-- [`OptionAsRef`](traits/option_as_ref.md): borrow the value inside an `Option`, the bound of an
-  `Option<&str>` read.
+- [`OptionAsRef`](attributes/implicit.md#access-forms): the bound of an `Option<&str>` argument.
 - [`#[cgp_auto_getter]`](macros/cgp_auto_getter.md): define a getter trait by its method's name, for
   a read that `#[implicit]` cannot express.
 - [`#[cgp_getter]`](macros/cgp_getter.md): define a getter whose field each context chooses by its

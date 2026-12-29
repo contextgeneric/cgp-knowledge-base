@@ -18,19 +18,19 @@ macros share its types.
 
 ## The encoder
 
-One encoder writes every shape. `StructType` and `EnumType` hold the form that a declaration has in
-`syn`, so they call the same `struct_shape` and `enum_shape` as
-[`#[derive(HasFields)]`](derive_has_fields.md). A `Struct!` or an `Enum!` can therefore not drift
-from the derived `Fields`. Both functions also take the tokens that stand before the type of each
-field. The derive passes `&'__a` there for its borrowed shape, and the macros pass nothing, since a
-user writes the borrow in the field's type.
+One encoder writes every shape. `StructType` and `EnumType` hold the form that a declaration has
+in `syn`, so they call the same `struct_shape` and `enum_shape` as
+[`#[derive(HasFields)]`](derive_cgp_data.md#fields-and-conversions). A `Struct!` or an `Enum!` can
+therefore not drift from the derived `Fields`. Both functions also take the tokens that stand
+before the type of each field. The derive passes `&'__a` there for its borrowed shape, and the
+macros pass nothing, since a user writes the borrow in the field's type.
 
 The parts below describe each field once, so that a shape, a pattern, and a constructor cannot
 disagree on its name, its place, or the order:
 
 - **`Entry`** has a field's tag, its type, the member that reaches it, the reserved name that a
   pattern binds, and its span. `field_entries` gives the entries of any `syn::Fields`.
-  [`#[derive(HasField)]`](derive_has_field.md) and the builder's impls use them too.
+  [`#[derive(HasField)]`](derive_cgp_data.md) and the builder's impls use them too.
 - **`Payload`** is what a struct or a variant holds: `Bare` for the one unnamed field of a variant,
   and `List` for anything else. A struct is always a `List`, because a walk over the fields reads
   `Cons` and `Nil`, and no trait could tell a bare type from a list for it.

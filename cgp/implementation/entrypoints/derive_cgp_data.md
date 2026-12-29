@@ -1,17 +1,17 @@
 # The data derives: implementation
 
-Eight derives read a struct or an enum, and each emits a part of the same items. Six of them share
-this document. `#[derive(HasField)]` and `#[derive(HasFields)]` write impls for the author's type
-alone, and have documents of their own. The
-[references](../../reference/derives/derive_cgp_data.md) have the syntax and the expansions.
+Eight derives read a struct or an enum, and each emits a part of the same items. The references on
+[the data derives](../../reference/derives/derive_cgp_data.md),
+[`HasField`](../../reference/traits/has_field.md), and
+[`HasFields`](../../reference/traits/has_fields.md) have the syntax and the expansions.
 
 `ItemCgpRecord` holds a struct and `ItemCgpVariant` an enum. Each has one method for each part,
 and a derive calls the methods of its parts:
 
 | Derive | Input | Methods |
 | --- | --- | --- |
-| [`HasField`](derive_has_field.md) | a struct | `to_has_field_impls` |
-| [`HasFields`](derive_has_fields.md) | either | `to_has_fields_impls`, and for an enum the function behind it |
+| `HasField` | a struct | `to_has_field_impls` |
+| `HasFields` | either | `to_has_fields_impls`, and for an enum the function behind it |
 | `BuildField` | a struct | `to_build_field_items` |
 | `ExtractField` | an enum | `to_extract_field_items` |
 | `FromVariant` | an enum | `to_from_variant_impls` |
@@ -25,6 +25,22 @@ reference](../../reference/derives/derive_cgp_data.md#wiring-of-partial-types) d
 `BuildField` and `ExtractField` leave these impls out, so an author can write a
 `DelegateComponent` impl for such a partial type by hand. For an enum, `to_delegate_impls` builds
 both extractors once more, to take their generics as they are.
+
+## Fields and conversions
+
+`HasField`, `HasFields`, and `FromVariant` write impls for the author's type alone. The tags, the
+members, and the shapes come from [the encoder](type_level_macros.md#the-encoder), so an accessor,
+a shape, and a builder cannot name a field in different ways.
+
+**The conversions of `HasFields` bind reserved names,** such as `__field_0__` and `__rest__`. In a
+pattern, a field's own name would mean a constant of that name, where the author's module has one.
+The parameters `key`, `tag`, and `_tag` of other generated methods are not reserved, so such a
+constant breaks [`HasField`](../../reference/traits/has_field.md#known-issues) and [the
+derives with a tag](../../reference/derives/derive_cgp_data.md#known-issues).
+
+**The conversions wrap each value with `into()`,** and not with a literal `Field`. A bound
+`Into<…>` on a parameter of the type then takes part in the call, which is a [known
+issue](../../reference/traits/has_fields.md#known-issues).
 
 ## The companion is a clone
 
@@ -100,8 +116,9 @@ with the square of its fields.
 **Each associated type is written as a qualified projection,** such as
 `<Self as ExtractField<Tag>>::Value`. In an impl for an enum, `Self::Value` could also mean a
 variant called `Value`, and rustc refuses it as ambiguous. The companions repeat the variants'
-names, so their impls need the projection as well. `extensible_variants/reserved_variant_names.rs`
-derives every part for an enum with such names.
+names, so their impls need the projection as well. The impls for a struct keep `Self::Fields`,
+since a struct has no variants. `extensible_variants/reserved_variant_names.rs` derives every part
+for an enum with such names.
 
 **`ExtractField` has one impl for each variant and each extractor,** and its `match` rebuilds
 every other variant. The number of arms is twice the square of the variants, which makes a wide
@@ -117,8 +134,8 @@ The borrowed extractor of such an enum is a bare empty enum. Two rules of rustc 
 
 - **Unused parameters are refused** (`E0392`), so `'__a__` and `__R__` are left out, in the enum
   and in each impl that names it.
-- **A reference is never empty** (`E0004`), so the borrowed accessors write `match *self {}`. The
-  owned ones match `self`.
+- **A reference is never empty** (`E0004`), so the borrowed accessors and `to_fields_ref` write
+  `match *self {}`. The owned ones match `self`.
 
 ### A variant without fields
 
@@ -155,6 +172,10 @@ keyword and the braces of its body onto what the author wrote. A conflict with a
 | `FromVariant`, `ExtractField` | the variant |
 | any other, the forwarding included | the name of the type |
 
+A missing field gains from the first row too. rustc lists the `HasField` impls that the struct
+does have, and marks the field of each one. A tuple field has no name, so stable Rust marks the
+first token of its declaration, such as `pub`, and a nightly the whole.
+
 The macro's own tokens inside a body keep the span of the derive. An error on them is marked at
 the derive's name, as the `E0509` for a type that implements `Drop`.
 
@@ -165,7 +186,9 @@ A companion needs no such step. Its fields and variants are the author's own tok
 
 All of these work, as tried by hand:
 
-- **A const parameter, or two lifetimes,** on a type with a builder or an extractor.
-- **A type that `macro_rules!` writes,** with its name, field, and type from fragments.
+- **A const parameter,** on a type with any of the derives.
+- **Two lifetimes,** on a type with a builder or an extractor.
+- **A type that `macro_rules!` writes,** with its name, field, and type from fragments. The tests
+  have only a macro that writes the name, or passes a whole body on.
 - **The refusal of an enum** by `BuildField` and `CgpRecord`, and of a struct by `ExtractField`
   and `FromVariant`. The tests have it for `HasField` and `CgpVariant`.

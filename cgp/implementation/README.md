@@ -78,12 +78,10 @@ Type-level construction macros:
 
 Data derives:
 
-- [`#[derive(HasField)]`](entrypoints/derive_has_field.md),
-  [`#[derive(HasFields)]`](entrypoints/derive_has_fields.md): field-access derives.
 - [`#[derive(CgpData)]`](entrypoints/derive_cgp_data.md): one document on it, on
-  `#[derive(CgpRecord)]` and `#[derive(CgpVariant)]`, and on the builder, the extractor, and the
-  constructors, which `#[derive(BuildField)]`, `#[derive(ExtractField)]`, and
-  `#[derive(FromVariant)]` give alone.
+  `#[derive(CgpRecord)]` and `#[derive(CgpVariant)]`, on `#[derive(HasField)]` and
+  `#[derive(HasFields)]`, and on the builder, the extractor, and the constructors, which
+  `#[derive(BuildField)]`, `#[derive(ExtractField)]`, and `#[derive(FromVariant)]` give alone.
 
 Handlers and other extra macros:
 
