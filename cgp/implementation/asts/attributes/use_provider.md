@@ -61,8 +61,6 @@ The behavioral tests exercise both hosts and a full higher-order provider:
   wires a full higher-order provider through it.
 - [abstract_types/use_type_in_use_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/abstract_types/use_type_in_use_provider.rs)
   pins and runs a bound that names a `#[use_type]` import, on both hosts.
-- [higher_order_providers/use_provider_bounds.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/use_provider_bounds.rs)
-  pins a list with an associated-type binding, and runs bounds with lifetimes.
 - [parser_rejections/use_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/use_provider.rs)
   refuses a provider without a bound, and a trait after a comma that should be a `+`.
 
