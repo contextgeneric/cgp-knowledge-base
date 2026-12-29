@@ -215,7 +215,7 @@ Each construct stands in one group, with the reason to open its document.
 - [`CanUpcast` / `CanDowncast` / `CanBuildFrom`](traits/cast.md): convert between enums or records
   that share variants or fields.
 - [`MapType`](traits/map_type.md): the markers of a field's state, such as `IsPresent` and
-  `IsNothing`.
+  `IsNothing`, and `TransformMapFields`, which changes them for a whole record.
 - [`MapFields`](traits/map_fields.md): rewrite every entry of a list of types.
 
 ### Type-level names and lists

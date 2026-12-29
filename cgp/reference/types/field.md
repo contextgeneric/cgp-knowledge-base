@@ -1,30 +1,16 @@
 # `Field`
 
-`Field<Tag, Value>` is the named entry of CGP's structural data, pairing a `Value` with a type-level
-`Tag` that records the entry's name at no runtime cost.
+`Field<Tag, Value>` is a value with its name as a type. The [shape](../traits/has_fields.md) of a
+struct has one for each field, and that of an enum one for each variant.
 
 ## Purpose
 
-`Field` lets a field's name and value travel together as one type, so generic code knows not only
-what a struct holds but what each piece is called. A bare [`Product!`](../macros/product.md) list
-such as `Product![String, u8]` records only the types and their order; it cannot tell `name: String`
-from any other `String`. Wrapping each element as `Field<Symbol!("name"), String>` attaches the name
-as a phantom type, so a struct's structural representation describes itself and a provider walking
-the list can match on the tag to find the field it wants.
-
-The tag is a phantom type because the name is needed only at compile time, for trait resolution and
-dispatch. A `Field<Tag, Value>` is exactly as large as its `Value`, since `PhantomData<Tag>` takes
-no space. This is the string-as-type device that [`Symbol!`](../macros/symbol.md) provides for names
-and [`Index`](index.md) for positions; `Field` is where the tag meets the value it labels.
-
-`Field` fills both structural lists. A struct's [`HasFields`](../traits/has_fields.md)
-representation is a `Product!` of `Field` entries, one per field, and an enum's is a
-[`Sum!`](../macros/sum.md) of `Field` entries, one per variant, whose `Value` is the variant's
-payload.
+A `Product![String, u8]` says which types a struct holds, and not what they are called.
+`Field<Symbol!("name"), String>` keeps the name beside the value, so that generic code can print
+it, or find the field by it. The name exists only at compile time, and a `Field` is as large as
+its value.
 
 ## Definition
-
-`Field` is a two-parameter struct holding the value beside a phantom tag:
 
 ```rust
 pub struct Field<Tag, Value> {
@@ -33,103 +19,41 @@ pub struct Field<Tag, Value> {
 }
 ```
 
-`Tag` is the entry's type-level name. It appears only inside `PhantomData<Tag>`, and it is usually a
-type-level string such as `Symbol!("name")` for a named field or variant, or a type-level number
-such as `Index<0>` for a tuple position. `Value` is the entry's type, and `value` is the only data
-the struct stores.
+The tag is a [`Symbol!`](../macros/symbol.md) for a named field or a variant, and an
+[`Index`](index.md) for a tuple field. `Field` is not in the prelude. It comes from
+`cgp::core::field::types`.
 
-## Behavior
+## Usage
 
-A `Field` is built from its value alone, because the tag is fixed by the target type. The
-`From<Value>` impl fills `value` and sets `phantom`, so
-`let f: Field<Symbol!("name"), String> = "Alice".to_string().into();` works, with the tag inferred
-from the annotation. This is why generated `HasFields` code builds each entry with a plain
-`.into()`.
-
-The remaining impls defer to the value and ignore the tag, so a `Field` compares and prints like its
-`Value`. `Debug` forwards to the value's `Debug` without showing the tag, and `PartialEq` and `Eq`
-compare only `value`, each requiring the matching bound on `Value`. Code that needs the name reads
-it from the `Tag` parameter through trait resolution, such as matching a `Field<Symbol!("name"), _>`
-against a `HasField<Symbol!("name")>` bound, never from stored data. Those four impls are the whole
-set: `Field` is not `Clone`, `Copy`, or `Default` whatever its `Value` is. It is not in the prelude
-and is imported from `cgp::core::field::types`.
-
-### Usage and common mistakes
-
-`Field` is read far more often than it is written. The derives,
-[`#[derive(HasFields)]`](../traits/has_fields.md) and
-[`#[derive(CgpData)]`](../derives/derive_cgp_data.md), produce a type's entries, so a type the
-author owns gets them from one derive rather than from a hand-written list that restates the type
-and drifts from it. A `Field` is built directly only in generic shape code that assembles or
-rewrites a record or variant entry by entry, with `.into()` and the expected type supplying the
-tag. Code that needs the names works on a list of `Field` entries, never a bare `Product!` of
-values, since the operations that walk a shape match on the tags.
-
-The mistakes follow from the tag being a type. It never affects equality or printing, so two
-entries with equal values compare equal and `Debug` prints `"Bob"` for a
-`Field<Symbol!("name"), String>` holding `"Bob"`. It adds no size, so a `Field` is free at run
-time. It must match exactly for a lookup to resolve, so `Symbol!("first_name")` against
-`Symbol!("firstName")` surfaces as an unsatisfied `HasField` bound rather than as a typo.
-
-## Examples
-
-`Field` most often appears in the `HasFields` representation a derive generates, where each struct
-field becomes one entry tagged by its name:
-
-```rust
-use cgp::prelude::*;
-
-#[derive(HasFields)]
-pub struct Person {
-    pub name: String,
-    pub age: u8,
-}
-
-// generated:
-// impl HasFields for Person {
-//     type Fields = Product![
-//         Field<Symbol!("name"), String>,
-//         Field<Symbol!("age"), u8>,
-//     ];
-// }
-```
-
-A single `Field` can be built from its value, with the tag supplied by the annotation:
+The derives write the entries of a type, and [`Struct!`](../macros/struct.md) and
+[`Enum!`](../macros/enum.md) name them. Only code that builds or reads a shape has a `Field` in
+its hands:
 
 ```rust
 use cgp::core::field::types::Field;
 use cgp::prelude::*;
 
-let name: Field<Symbol!("name"), String> = "Alice".to_string().into();
-assert_eq!(name.value, "Alice");
+pub fn shout(name: Field<Symbol!("name"), String>) -> Field<Symbol!("name"), String> {
+    name.value.to_uppercase().into()
+}
 ```
 
-A tuple struct tags its entries by position instead, as in `Field<Index<0>, u32>`, the one entry of
-`struct Wrap(u32)`. An enum variant with one unnamed field has no such entry: its bare field type
-is the payload inside the variant's `Field`.
+- **`into()` or `Field::from` builds one** from the value. The tag has to be known from the
+  expected type, or the error is an `E0282`.
+- **`value` reads it.** There is no conversion back.
+- **`==` and `{:?}` use the value alone.** Two fields with different tags are different types, so
+  `==` between them is an `E0308`.
+- **The text of the tag** comes from the type, as
+  [the document on `Symbol!`](../macros/symbol.md#the-text-of-a-name) shows.
 
-## Related constructs
+The impls of a walk match on `Field` in the head of a list, as
+[this example](../traits/has_fields.md#examples) does.
 
-These constructs are the ones `Field` relates to:
+## Known issues
 
-- [`Product!`](../macros/product.md) and [`Sum!`](../macros/sum.md): the lists `Field` entries
-  fill.
-- [`Struct!`](../macros/struct.md) and [`Enum!`](../macros/enum.md): write a list of `Field`
-  entries as a struct or enum body, with each tag taken from a field or variant name.
-- [`Symbol!`](../macros/symbol.md) and [`Index`](index.md): produce the tag for a named entry and a
-  positional one.
-- [`HasFields`](../traits/has_fields.md): its derive gives a type its list of entries.
-- [`HasField`](../traits/has_field.md): single-field access against a matching tag.
-
-## Source
-
-- `Field<Tag, Value>` and its `From`, `Debug`, `PartialEq`, and `Eq` impls are defined in
-  [crates/core/cgp-field/src/types/field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/types/field.rs).
-- It is consumed by the field machinery: [`HasFields`](../traits/has_fields.md) in
-  [crates/core/cgp-field/src/traits/has_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_fields.rs),
-  with the record and variant conversion traits in
-  [crates/core/cgp-field/src/traits/from_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/from_fields.rs)
-  and
-  [crates/core/cgp-field/src/traits/to_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/to_fields.rs).
-- The derive that emits `Product!`/`Sum!` lists of `Field` entries is under
-  [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/).
+- **A shape lacks common traits.** Severity: low. Confidence: confirmed. `Field` has `From`,
+  `Debug`, `PartialEq`, and `Eq` alone, so `person.to_fields().clone()` fails (`E0277`), whatever
+  the values allow. `Default`, `Copy`, `Hash`, and `PartialOrd` are missing as well. `Copy`,
+  `Hash`, and `PartialOrd` are also missing on [`Cons` and `Nil`](../macros/product.md) and on
+  [`Either` and `Void`](../macros/sum.md). Clone the struct and take its shape again. A fix would
+  write the impls with a bound on the value alone.

@@ -1,34 +1,19 @@
-# `MapType`
+# `MapType` and the transforms
 
-`MapType` is the type-level marker trait whose associated `Map<T>` describes how a single field's
-value type is wrapped, so that builders and extractors can track each field's presence at the type
-level rather than at runtime.
+`MapType` is a marker that says how a partial type stores one field: its value, nothing, or an
+`Option` of it. `TransformMapFields` changes the marker of every field of a partial record.
 
 ## Purpose
 
-`MapType` exists to make "what state is this field in?" a question the compiler answers, not the
-program. CGP's extensible-record machinery represents a half-built struct or a partially-extracted
-enum as a single type whose every field is independently wrapped: a field that is present carries
-its value, a field that has been consumed carries nothing, and a field that may or may not be there
-carries an `Option`. Rather than hard-code those three shapes, CGP parameterizes each field by a
-`MapType` marker and reads the field's actual storage type out of that marker's `Map<T>`. The marker
-is the field's state, expressed as a type.
+The [builder](has_builder.md) and the [extractor](extract_field.md) keep the state of each field
+in a type. A `Person` under construction is a `__PartialPerson<IsPresent, IsNothing>`: the first
+field is set, and the second is not. The compiler reads the markers, and so refuses to finish a
+record with a field that is missing.
 
-This is what lets the builder family in [`HasBuilder`](has_builder.md) and the extractor family in
-[`ExtractField`](extract_field.md) move a record through intermediate states without ever changing
-the runtime representation of a value. A builder starts every field as "nothing" and flips each one
-to "present" as it is filled; an extractor starts every variant as "present" and flips each one to
-"void" as it is consumed. Because the flip is a change of type parameter, the compiler tracks
-exactly which fields are filled and refuses to finalize a record with a missing field. `MapType` is
-the vocabulary for those per-field states.
+You meet the markers in the errors of those two. You name them in a function that takes or returns
+a partial type, and you write a transform to give a whole record a new state in one step.
 
-The companion trait [`MapTypeRef`](#maptyperef) does the same job for borrowed views, where the
-wrapping additionally introduces a lifetime and a shared or a mutable reference.
-
-## Definition
-
-`MapType` is a trait with a single generic associated type. The implementor is a zero-sized marker,
-and `Map<T>` names the storage type that the marker assigns to a field whose value type is `T`:
+## The markers
 
 ```rust
 pub trait MapType {
@@ -36,31 +21,20 @@ pub trait MapType {
 }
 ```
 
-The four standard markers in `cgp-field` cover the states a field passes through. `IsPresent` is
-the identity wrapping: the field holds its value directly. `IsNothing` erases the value to the
-unit type, marking the field as absent. `IsVoid` maps to the uninhabited
-[`Void`](../macros/sum.md#the-end-of-a-sum) type, marking a variant that can never be reached.
-`IsOptional` wraps the value in `Option<T>`, marking a field that is optionally present:
+A field of the type `T` is stored as `Map<T>`:
 
-```rust
-impl MapType for IsPresent { type Map<T> = T; }
-impl MapType for IsNothing { type Map<T> = (); }
-impl MapType for IsVoid    { type Map<T> = Void; }
-impl MapType for IsOptional { type Map<T> = Option<T>; }
-```
+| Marker | Stores | Means |
+| --- | --- | --- |
+| `IsPresent` | `T` | the field is set, or the variant is still possible |
+| `IsNothing` | `()` | the field of a record is not set |
+| `IsVoid` | [`Void`](../macros/sum.md#the-end-of-a-sum) | the variant of an enum is ruled out |
+| `IsOptional` | `Option<T>` | the field [may be set](optional_fields.md) |
 
-None of `MapType` and its markers is in the prelude: `MapType` is imported from
-`cgp::core::field::traits`, and `IsPresent`, `IsNothing`, `IsVoid`, and `IsOptional` from
-`cgp::core::field::impls`. The library also implements `MapType` for two list mappers that are not
-field states, `TryPromoteProviders` (in `cgp-monad`, `Map<P> = TryPromote<P>`) and
-`ToBuildAndMergeHandler` (in `cgp-dispatch`), which [`MapFields`](map_fields.md) applies to every
-provider in a list.
+The two that stand for an absence are not interchangeable. A record without a field still exists,
+and an enum cannot be a variant that is ruled out.
 
-## `MapTypeRef`
-
-`MapTypeRef` is the borrowed-view counterpart, used when a record is viewed by reference rather
-than by value. Its `Map<'a, T>` additionally threads a lifetime, so the marker decides not just
-whether the value is present but whether it is borrowed shared or mutably:
+A borrowed extractor has one more marker for all variants, which says how the payloads are
+borrowed. Its trait is `MapTypeRef`:
 
 ```rust
 pub trait MapTypeRef {
@@ -68,40 +42,28 @@ pub trait MapTypeRef {
 }
 ```
 
-The two standard markers correspond to the two ways of borrowing a value. `IsRef` maps to `&'a T`,
-and `IsMut` to `&'a mut T`:
+`IsRef` stores a `&'a T`, and `IsMut` a `&'a mut T`.
 
-```rust
-impl MapTypeRef for IsRef   { type Map<'a, T: 'a> = &'a T; }
-impl MapTypeRef for IsMut   { type Map<'a, T: 'a> = &'a mut T; }
-```
+The traits come from `cgp::core::field::traits`, and the markers from `cgp::core::field::impls`.
 
-`HasExtractorRef` and `HasExtractorMut` fix their borrowed extractors to `IsRef` and `IsMut`. Both
-markers are imported from `cgp::core::field::impls`.
+**A marker of your own** can be stored with `UpdateField`, and changed with a transform.
+`finalize_build`, `get_field`, and the traits on optional fields know the markers of CGP alone. So
+turn yours into `IsPresent` before the end. Code that is generic over a marker can fix what it
+stores with a bound, as `M: MapType<Map<String> = String>`.
 
-A borrowed extractor combines the two families: the partial type carries one outer `MapTypeRef`
-marker (`IsRef` for `extractor_ref`, `IsMut` for `extractor_mut`) shared across all fields, and one
-`MapType` marker per field. A field's storage type is then `MapType::Map<MapTypeRef::Map<'a, T>>`,
-the per-field presence marker applied to the borrowed value type.
+Any list of types can be mapped with a marker too, as [`MapFields`](map_fields.md) does. CGP has
+two markers for lists of providers, which are no states of a field.
 
-## `TransformMap` and `TransformMapFields`
+## The transforms
 
-`TransformMap` is a value-level natural transformation that converts a field from one `MapType`
-wrapping to another. Where `MapType` only names storage types, `TransformMap<M1, M2, T>` carries the
-function that turns an `M1::Map<T>` value into an `M2::Map<T>` value:
+`TransformMap` changes one field from the marker `M1` to `M2`. `TransformMapFields` does it for
+all fields of a partial record:
 
 ```rust
 pub trait TransformMap<M1: MapType, M2: MapType, T> {
     fn transform_mapped(value: M1::Map<T>) -> M2::Map<T>;
 }
-```
 
-`TransformMapFields` lifts such a transform across every field of a whole partial record. It is
-implemented for any context that is a [`PartialData`](has_builder.md), and it walks the target's
-[`HasFields`](has_fields.md) product field by field, applying the `Transform` to re-wrap each field
-from its current marker into `TargetMap`:
-
-```rust
 pub trait TransformMapFields<Transform, TargetMap> {
     type Output;
 
@@ -109,130 +71,72 @@ pub trait TransformMapFields<Transform, TargetMap> {
 }
 ```
 
-The recursion is the essential part, and it lives in a private helper trait,
-`TransformMapFieldsImpl`, implemented over the target's field list. For each `Field<Tag, Value>` in
-the list, after first recursing into the rest of the list, `TransformMapFields` uses
-[`UpdateField`](has_builder.md) twice: it first takes the field out
-(replacing its marker with `IsNothing`), reads its current marker, applies
-`Transform::transform_mapped` to convert the value to the `TargetMap` wrapping, then writes it back
-under `TargetMap`. The result type therefore has every field re-marked to `TargetMap`, with the
-values transformed accordingly.
+You implement the first for a type of your own, once for each marker that a field may have before.
+CGP implements the second.
 
-### Usage and common mistakes
-
-`transform_map_fields` takes no type arguments, so something must fix `Transform` and `TargetMap`.
-Inside generic code a `where` clause does, and the method is called bare; at a concrete call site
-they are named on the trait, as
-`TransformMapFields::<FillDefaults, IsPresent>::transform_map_fields(partial)`. A bare
-`Point { x: 1 }.into_builder().transform_map_fields()` at a concrete site fails with
-``error[E0283]: type annotations needed for `__PartialPoint<_>` ``. Because each list cell recurses
-into the rest of the list before converting its own field, the fields are visited from the last
-declared to the first, which a transform with a side effect (one that logs, say) observes.
-
-A transform needs an impl for every source marker a field may be in. Applying a
-`pub struct OnlyAbsent;` with only a `TransformMap<IsNothing, IsPresent, T>` impl to a builder whose `port: u16`
-is set fails twice: first with a misleading
-``error[E0271]: type mismatch resolving `<__PartialConfig<IsPresent, IsPresent> as UpdateField<Symbol<4, …>, IsNothing>>::Mapper == IsNothing` ``,
-then with the real cause,
-``error[E0277]: the trait bound `OnlyAbsent: TransformMap<IsPresent, IsPresent, u16>` is not satisfied``,
-which identifies the field by its value type rather than its name. Reached through a method call on
-an operation built from the walk, such as `finalize_with_default`, the error instead stops at the
-`TransformMapFields` bound; see [optional_fields](optional_fields.md).
-
-A marker of one's own implementing `MapType` gets only part of the machinery. The derive's
-`UpdateField` impls are generic over any marker, so `update_field` moves a field into a custom state
-and a `TransformMap` can convert to and from it, but the finalize impls, the `HasField` impls on a
-partial type, and the optional layer are written against the standard markers. A bound that pins a
-marker's storage names the generic associated type with its argument, as
-`M: MapType<Map<String> = String>`. `IsNothing` and `IsVoid` are not interchangeable: the first is
-inhabited (`()`), the second is not (`Void`), and an error naming the wrong one usually means record
-and variant machinery have been crossed.
-
-## Examples
-
-These markers are mostly seen through the generated partial types of
-[`#[derive(CgpData)]`](../derives/derive_cgp_data.md), but the transform family is directly useful.
-A common application fills in default values for absent fields by transforming every field's marker
-to `IsPresent`, supplying `Default::default()` wherever a field was `IsNothing` or an empty
-`Option`:
+This transform fills the fields that are not set from a trait of the program:
 
 ```rust
-use cgp::core::field::impls::{IsNothing, IsOptional, IsPresent};
-use cgp::core::field::traits::TransformMap;
+use cgp::core::field::impls::{IsNothing, IsPresent};
+use cgp::core::field::traits::{
+    BuildField, FinalizeBuild, HasBuilder, TransformMap, TransformMapFields,
+};
 use cgp::prelude::*;
 
-pub struct FillDefaults;
+pub trait Fallback {
+    fn fallback() -> Self;
+}
 
-impl<T> TransformMap<IsPresent, IsPresent, T> for FillDefaults {
+impl Fallback for String {
+    fn fallback() -> Self {
+        "localhost".to_owned()
+    }
+}
+
+impl Fallback for u16 {
+    fn fallback() -> Self {
+        8080
+    }
+}
+
+pub struct FillFallback;
+
+impl<T> TransformMap<IsPresent, IsPresent, T> for FillFallback {
     fn transform_mapped(value: T) -> T {
         value
     }
 }
 
-impl<T: Default> TransformMap<IsNothing, IsPresent, T> for FillDefaults {
+impl<T: Fallback> TransformMap<IsNothing, IsPresent, T> for FillFallback {
     fn transform_mapped(_value: ()) -> T {
-        T::default()
+        T::fallback()
     }
 }
-
-impl<T: Default> TransformMap<IsOptional, IsPresent, T> for FillDefaults {
-    fn transform_mapped(value: Option<T>) -> T {
-        value.unwrap_or_default()
-    }
-}
-```
-
-Applied through `transform_map_fields`, this turns a partial record whose fields are present,
-absent, or optional into a fully present builder with defaults filled in. The method takes no
-generic arguments, so the transform and target marker are named on the trait:
-
-```rust
-use cgp::core::field::traits::TransformMapFields;
 
 #[derive(CgpData)]
 pub struct Config {
+    pub host: String,
     pub port: u16,
-    pub verbose: bool,
 }
 
-fn with_defaults() -> Config {
-    let partial = Config::builder().build_field(PhantomData::<Symbol!("port")>, 8080);
+pub fn local(port: u16) -> Config {
+    let partial = Config::builder().build_field(PhantomData::<Symbol!("port")>, port);
 
-    TransformMapFields::<FillDefaults, IsPresent>::transform_map_fields(partial).finalize_build()
+    TransformMapFields::<FillFallback, IsPresent>::transform_map_fields(partial).finalize_build()
 }
 ```
 
-`port` is present and kept, and the absent `verbose` becomes `bool::default()`.
+For the `Default` of each type, use [`finalize_with_default`](optional_fields.md), which is such a
+transform.
 
-## Related constructs
-
-`MapType` is the per-field state vocabulary that [`HasBuilder`](has_builder.md) and its
-`PartialData`/`UpdateField` family use to track which fields are filled, and that
-[`ExtractField`](extract_field.md) uses to track which variants are still reachable. The
-`IsPresent`/`IsNothing`/`IsVoid`/`IsOptional` markers wrap field values; `IsVoid` maps to the
-uninhabited [`Void`](../macros/sum.md#the-end-of-a-sum), the terminator of the
-[`Either`](../macros/sum.md) sum list. The borrowed markers `IsRef`/`IsMut` of `MapTypeRef` feed
-the reference extractors. [`MapFields`](map_fields.md) applies a single `MapType` marker uniformly
-to every entry of a [`Cons`](../macros/product.md) product or `Either` sum. The whole scheme is
-generated by [`#[derive(CgpData)]`](../derives/derive_cgp_data.md). The [optional-field
-traits](optional_fields.md) build on this vocabulary with the `TransformMapDefault` and
-`TransformOptional` markers, which fill or wrap fields when finalizing a partially-built record.
-The conceptual overviews that show these markers tracking field and variant state are [extensible
-records](../../concepts/extensible-records.md) and [extensible
-variants](../../concepts/extensible-variants.md).
-
-## Source
-
-- `MapType` is defined in
-  [crates/core/cgp-field/src/traits/map_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/map_type.rs)
-  and `MapTypeRef` in
-  [crates/core/cgp-field/src/traits/map_type_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/map_type_ref.rs).
-- The standard markers are in
-  [crates/core/cgp-field/src/impls/map_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/map_type.rs)
-  (`IsPresent`, `IsNothing`, `IsVoid`, `IsOptional`) and
-  [crates/core/cgp-field/src/impls/map_type_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/map_type_ref.rs)
-  (`IsRef`, `IsMut`).
-- `TransformMap` and `TransformMapFields` are in
-  [crates/core/cgp-field/src/traits/transform_map.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/transform_map.rs).
-- The default-filling transform built on this machinery lives in
-  [crates/extra/cgp-field-extra/src/impls/build_default.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-field-extra/src/impls/build_default.rs).
+- **Name the transform and the target on the trait,** as above. A plain
+  `partial.transform_map_fields()` works only where a bound names both, and is an `E0283`
+  otherwise.
+- **It takes a partial record,** and not an extractor. An extractor has an `Either` list, for
+  which no impl exists (`E0277`).
+- **The fields are changed from the last to the first,** which matters for a transform with an
+  effect.
+- **A missing impl gives two errors.** Without the impl from `IsPresent`, a builder with `port`
+  set gives first an `E0271` on `UpdateField`, which misleads, and then
+  "`FillFallback: TransformMap<IsPresent, IsPresent, u16>` is not satisfied" (`E0277`). The second
+  is the cause, and names the field by its type.

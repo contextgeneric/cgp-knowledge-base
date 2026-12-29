@@ -135,8 +135,8 @@ class](../../errors/data/extensible-data.md#the-raw-diagnostic) has the messages
 - **A complete record** becomes an optional builder with `record.into_builder().to_optional()`.
 
 A conversion that neither end has, such as one that takes defaults from elsewhere, is a
-[`TransformMap`](map_type.md#examples) of your own. `finalize_with_default` and `to_optional` are
-such conversions, under the names `TransformMapDefault` and `TransformOptional`.
+[`TransformMap`](map_type.md#the-transforms) of your own. `finalize_with_default` and
+`to_optional` are such conversions, under the names `TransformMapDefault` and `TransformOptional`.
 
 ## Known issues
 
