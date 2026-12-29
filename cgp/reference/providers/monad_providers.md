@@ -80,7 +80,9 @@ For `TryComputer` and `Handler`, these rules follow:
   success alone. `PipeMonadic` applies it to that value by stacking it over `AndThenMonadic`.
 - **`IdentMonadic` is the marker for a plain value.** A pipeline of several steps that return
   `Result<T, Error>` works under `AndThenMonadic` for `ComputerComponent`, and fails with `E0277`
-  for `HandlerComponent`. The error names `ComposeHandlers<TryPromote<…>, …>` and not the marker.
+  for `HandlerComponent`. The error names `ComposeHandlers<TryPromote<…>, …>`, and `cargo cgp check`
+  a step:
+  ``[CGP-E127] `AndThen<AndThenMonadic, …>` implements `AsyncComputer` only with `Input = Result<_, _>`, not `Input = u8` ``.
 - **One pipeline can answer its members differently.** With steps that return
   `Result<Result<T, E>, E>`, `PipeMonadic<OrElseMonadic, L>` goes on after an outer `Err` in
   `compute`, and stops at it in `try_compute`.
@@ -234,6 +236,7 @@ fn quarter(value: u8) -> Option<u8> {
 | `AsyncComputer` | an `AsyncComputer` impl of the step |
 | a `Result` marker inside this one, as `AndThenMonadicTrans<OptionMonadic>` | `MonadLayer` for the marker |
 | `TryComputer` and `Handler`, or this marker inside another | `MonadicTrans`, and a step that takes the layer around it; for `Handler`, also its `AsyncComputer` impl |
+| both of the last two, as `AndThenMonadicTrans<OptionMonadic>` for `TryComputer` | also `MonadLayer` for the stacked form, as `OrElseMonadicTrans` has it |
 
 ### The layer over an output
 

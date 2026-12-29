@@ -124,7 +124,8 @@ These constructs are the ones the handler family works with:
 - [Dispatching per type](../guides/dispatching-per-type.md): routing a handler on its `Code` or
   `Input`.
 - [`UseDispatch`](../reference/providers/use_dispatch.md): matching an enum input on its variant.
-- [Monadic handlers](monadic-handlers.md): chaining handlers with short-circuiting.
+- [Monadic handlers](monadic-handlers.md): pipelines in which each output decides whether the next
+  step runs.
 
 ## Source
 

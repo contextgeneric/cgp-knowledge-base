@@ -345,8 +345,8 @@ These constructs are the ones the handler combinators work with:
   `Code`-keyed sibling of `UseInputDelegate`, and the attribute that generates both.
 - [`delegate_components!`](../macros/delegate_components.md) and
   [`RedirectLookup`](redirect_lookup.md): the `open` form of input dispatch.
-- [Monad providers](monad_providers.md): `PipeMonadic` and the bind combinators that extend
-  `PipeHandlers` with short-circuiting.
+- [Monad providers](monad_providers.md): `PipeMonadic`, a pipeline in which each step's output
+  decides whether the next one runs.
 
 ## Source
 

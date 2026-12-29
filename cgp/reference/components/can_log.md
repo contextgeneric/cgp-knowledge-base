@@ -154,14 +154,17 @@ that reads no common fields, such as `IgnoreLog`, serves the whole path by itsel
 
 ### Removing a level
 
-A level whose filter is wired to `IgnoreLog` never runs a call: neither the fields nor the message
-of a magic macro is evaluated. The wiring decides this for one context, while the `max_level_*`
-Cargo features of `log` and `tracing` act on a whole build. Two things stay:
+A level whose filter is wired to `IgnoreLog` never runs a magic macro's call: neither its fields nor
+its message is evaluated. Code that calls a logger directly has to ask the filter itself. The wiring
+decides this for one context, while the `max_level_*` Cargo features of `log` and `tracing` act on a
+whole build. Two things stay:
 
 - **The bound on a logger.** A function that logs at the level still requires a logger for it. A
   context that wires only the filter for DEBUG, with `open` loggers, therefore lacks the trait of
-  that function. Wire one logger for every level, and only the filter per level. With entries per
-  level, wire `IgnoreLog` as the level's logger too.
+  that function, and `cargo cgp check` reports
+  ``[CGP-E113] missing wiring for `@LoggerWithContextComponent.LevelDebug.LogEvent<'_>` on `App` ``.
+  Wire one logger for every level, and only the filter per level. With entries per level, wire
+  `IgnoreLog` as the level's logger too.
 - **The code in an unoptimized build.** The filter's constant `false` lets an optimized build leave
   out the call. A build without optimization can still hold its code, with the text of the message.
 

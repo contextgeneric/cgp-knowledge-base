@@ -131,7 +131,10 @@ assert_eq!(describe(&LogOption(Some(4u8))), "u64 4");
 ### Recording an error
 
 An error is recorded with its sources when the field holds it as a `dyn Error + 'static`. A concrete
-error type such as `io::Error` has no `LogValue` impl, so the call casts a reference to it:
+error type such as `io::Error` has no `LogValue` impl, so the call casts a reference to it. For a
+field without the cast, `cargo cgp check` reports
+``[CGP-E083] the log field `error` has the type `std::io::Error`, which is not a `LogValue` ``. Its
+help names the forms `?error` and `%error`, which record text alone:
 
 ```rust
 #[cgp_fn]
