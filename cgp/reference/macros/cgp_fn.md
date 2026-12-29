@@ -83,7 +83,8 @@ these cases:
 - **A trait of Rust's prelude:** `fn send`, `fn clone`, or `fn drop` declares a trait `Send`,
   `Clone`, or `Drop`, which hides Rust's in that module. A bound `T: Send` below it then means the
   new trait, often without an error. Write `#[cgp_fn(CanSend)]`.
-- **A type or a trait of the same name,** which fails with an `E0428`.
+- **A type or a trait of the same name,** which fails with an `E0428`, or with an `E0255` when the
+  module imports it.
 - **A generic parameter of the function:** `fn scalar<Scalar>` fails with an `E0404` on the
   function's name, since the parameter hides the trait inside the impl.
 
@@ -214,6 +215,7 @@ The impl's `where` clause has this order, which helps when reading an expansion:
 
 - **A function's parameter belongs to the trait, and not to the method.** A caller with the bound
   `C: Show<u8>` can call `show` with a `u8` alone, and `context.show::<u8>(1)` fails with an
-  `E0107`. The macro leaves parameters of the method out as an advanced case. For a type that each
-  call chooses, write the argument as `value: impl Display`, or put the function into a
-  [`#[cgp_module]`](cgp_module.md), which keeps the parameters of a function on its method.
+  `E0107`. A lifetime of the function is a parameter of the trait too, so a bound on `fn pick<'a>`
+  is `C: for<'a> Pick<'a>`. The macro leaves parameters of the method out as an advanced case. For
+  a type that each call chooses, write the argument as `value: impl Display`, or put the function
+  into a [`#[cgp_module]`](cgp_module.md), which keeps the parameters of a function on its method.

@@ -80,8 +80,11 @@ Their docs state the results as postconditions, and the targets `implicit_source
 `implicit_read` of `cgp-macro-tests` compare each with its postcondition. Extend the test beside a
 new case.
 
-**A mutable read is alone** because `get_field_mut` borrows the whole context for the rest of the
-body. The impl would otherwise fail with an `E0502`, on a borrow that the author did not write.
+**A mutable read is alone** because `get_field_mut` borrows the whole context while the argument
+is in use. A second borrow would fail with an `E0502` or an `E0499`, on a borrow that the author
+did not write. An owned argument holds no borrow once it is read, and the check refuses it too,
+which is [a known issue](../../reference/attributes/implicit.md#known-issues): the reads stand in
+the order of the arguments, so an owned one after the mutable one would fail.
 
 **Without a `self`, an argument is parsed as if the context could be borrowed mutably.** A `&mut`
 argument then reaches `check_context_reads`, whose message says that `self` is missing, and not

@@ -198,6 +198,8 @@ apart from the mutable forms. Its declared type decides which type has the field
 `Foo` is an abstract type, a generic parameter, `Self`, or a concrete type. It may also be a
 pointer to the type with the field, such as `Arc<Foo>`, since [`HasField`](../traits/has_field.md)
 reads through `Deref`. A function that names a concrete struct can read `config.host` directly.
+When the field's type is an abstract type of the source, import it from there, as
+`#[use_type(HasBarType.Bar in Foo)]` with `#[implicit(in foo)] bar: &Bar`.
 
 Two more rules follow from the bound:
 
@@ -253,8 +255,10 @@ pub fn database_host(
 
 A function that returns a borrow of a regular source has to tie its result to that source. The
 implicit argument has left the signature, and Rust ties an elided lifetime of the result to
-`&self`. So name the lifetime, or leave `&self` out. The examples import their types from a trait
-`HasServerTypes`, which declares `Config`, `Server`, and `Name`:
+`&self`. So name the lifetime, or leave `&self` out. A named lifetime becomes [a parameter of the
+trait](../macros/cgp_fn.md#known-limitations), so generic code writes `for<'a> ServerOf<'a>`, also
+in `#[uses]`. The examples import their types from a trait `HasServerTypes`, which declares
+`Config`, `Server`, and `Name`:
 
 ```rust
 #[cgp_fn]
@@ -424,6 +428,12 @@ A `#[cgp_module]` has one impl too, and refuses
   from the context fails with an `E0308` on the macro, "expected `&__Context__`". The read should
   borrow the context, as a read from a source by value does. Read the field in a function that
   takes `&self`, and call that one. `ImplicitSource::receiver` passes `self` as it stands.
+- **An owned argument is refused beside a mutable one.** Severity: medium. Confidence: confirmed.
+  `count: u32` with `name: &mut String` gives the message on the mutable read alone, although a
+  copy or a clone that is read first holds no borrow of the context. Take the value in another
+  function, and pass it on: `go(&mut self, #[implicit] count: u32)` calls `self.add(count)`, and
+  `add` has the mutable argument. A fix would read the owned arguments first, and starts in
+  `check_context_reads`.
 - **`self: &mut Self` is not taken for `&mut self`.** Severity: low. Confidence: confirmed. A
   mutable argument is refused there with "&mut self is required". Under a `mut self`, which the
   check lets pass, it fails with an `E0308`. `extract_and_parse_implicit_args` looks at the `mut`
@@ -434,9 +444,9 @@ A `#[cgp_module]` has one impl too, and refuses
 The macro checks only what its expansion needs, so most of these cases compile, or fail without a
 message of its own:
 
-- **A mutable read beside another read from `self`.** Rust sees that two fields are apart only in
-  a concrete struct, and the generated impl knows the context by its bounds. Bound the context by
-  [`HasFieldMut`](../traits/has_field.md), and access one field after the other in the body.
+- **A mutable read beside another borrow from `self`.** Rust sees that two fields are apart only
+  in a concrete struct, and the generated impl knows the context by its bounds. Bound the context
+  by [`HasFieldMut`](../traits/has_field.md), and access one field after the other in the body.
 - **A renamed or nested field as a `&str`.** A getter returns the type of the field, and a `str`
   is unsized. Read a `&String`.
 - **A parameter of the method.** The bound goes on the impl, where a type parameter or a lifetime
