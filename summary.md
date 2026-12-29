@@ -1253,12 +1253,13 @@ it stale.
   `SerializeVariantFields`, `DeserializeVariantFields`, and `SerializeUnit`: enums in Serde's
   externally tagged form, one payload or none per variant, `Nil` for a variant with no fields, the
   rejection messages, and the serializer's `'static` limit.
-- [projects/cgp-examples/README.md](projects/cgp-examples/README.md) — the repository of five
-  independent example crates: what each demonstrates, its context shape, worked example, citing post,
-  whether it runs, the revision the documents describe and the unmerged
-  `profile-picture` branch, the build setup, workspace gaps, and the subproject catalog.
-- [projects/cgp-examples/constructs.md](projects/cgp-examples/constructs.md) — each CGP construct the
-  five crates use, mapped to the subproject documents that show it in running code.
+- [projects/cgp-examples/README.md](projects/cgp-examples/README.md) — the repository of
+  independent example crates: what each demonstrates, its context shape, worked example, citing
+  post, whether it runs, the crates of the worked examples, the revision the documents describe
+  and the unmerged `profile-picture` branch, the build setup, workspace gaps, and the subproject
+  catalog.
+- [projects/cgp-examples/constructs.md](projects/cgp-examples/constructs.md) — each CGP construct
+  the crates use, mapped to the place that shows it in running code.
 - [projects/cgp-examples/transfer/README.md](projects/cgp-examples/transfer/README.md) — the
   money-transfer HTTP service: its endpoints and seeded data, how to run it and what it returned, its
   idioms, its confirmed gaps, the section catalog, and the worked example and techniques it applies.

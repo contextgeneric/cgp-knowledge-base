@@ -60,7 +60,7 @@ not.
   clearest demonstration of CGP's coherence workaround on a library every Rust developer already
   knows. Documented in the full project shape, with one document per runnable example in its
   `cgp-serde-examples` crate, against its `main` branch.
-- [cgp-examples/](cgp-examples/README.md): a repository of five independent example crates, each
+- [cgp-examples/](cgp-examples/README.md): a repository of independent example crates, each
   documented as its own subproject: an HTTP money-transfer service, a modular interpreter, an
   application builder, a web-app wiring study, and a greeting program. Documented against its
   `main` branch, with all five subprojects written.

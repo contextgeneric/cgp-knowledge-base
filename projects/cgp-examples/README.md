@@ -1,28 +1,28 @@
 # cgp-examples
 
-`cgp-examples` is a repository of five independent example crates, each a small program that shows
-one area of CGP in use: an HTTP service, a modular interpreter, an application builder, a study of
-wiring at scale, and a greeting program. The crates share a workspace and nothing else, so these
-documents treat each one as its own subproject.
+`cgp-examples` is a repository of independent example crates, each a small program that shows one
+area of CGP in use. These documents treat five of them as subprojects: an HTTP service, a modular
+interpreter, an application builder, a study of wiring at scale, and a greeting program. The other
+crates are the programs of worked examples, and [their documents](#crates-of-the-worked-examples)
+describe them.
 
 - **Repository**: <https://github.com/contextgeneric/cgp-examples>
 - **Local checkout**: `../cgp-examples`, per [sibling-projects.md](../../sibling-projects.md)
 - **Branch documented**: `main`
-- **Crates**: `cgp-example-transfer`, `cgp-example-expression`, `cgp-example-builder`,
-  `cgp-example-web-app`, and `cgp-example-greet`, all at 0.1.0 and unpublished
-- **Tracks**: `cgp` 0.8.0, through a git patch to the `cgp` repository's `main` branch
+- **Crates**: each is named after its directory, such as `cgp-example-transfer`, and all are at
+  0.1.0 and unpublished
+- **Tracks**: `cgp` 0.8.0 from crates.io in the five subprojects, and `cgp`'s `v0.9.0` branch by Git
+  in the crates of the worked examples
 - **Status**: Demonstrations rather than libraries; see [Workspace gaps](#workspace-gaps)
 
 ## What it is
 
-Each crate develops one scenario, and four of the five correspond to a worked example under
-[examples/](../../examples/README.md) that teaches the same patterns on its own. The crates are the
-code as it ships; the worked examples are where an agent learns the patterns, per
-[../../AGENTS.md](../../AGENTS.md#owners-of-facts-and-patterns). The table
-records, for each crate, what kind of context it wires, which blog post presents its code, and
+Each subproject develops one scenario, and all but `greet` are the program of a worked example
+under [examples/](../../examples/README.md), which says what the program demonstrates. The table
+records, for each one, what kind of context it wires, which blog post presents its code, and
 whether it runs. Every post in it links the repository at the crate or directory it shows. Every
-crate uses current CGP idioms, so its code is safe to copy for the patterns it shows, apart from
-`greet`'s hand-written expansion, which is not the macro's current output:
+subproject uses the idioms of `cgp` 0.8.0, so its code is safe to copy for the patterns it shows,
+apart from `greet`'s hand-written expansion, which is not the macro's current output:
 
 | Subproject | Scenario | Context shape | Worked example | Blog post | Runs |
 |---|---|---|---|---|---|
@@ -32,11 +32,22 @@ crate uses current CGP idioms, so its code is safe to copy for the patterns it s
 | [`web-app`](web-app/README.md) | one social-media backend wired four ways, up to namespace defaults | environmental; self-targeted | [social media app](../../examples/social-media-app.md) | [v0.8.0 release](../../website/blog/v0-8-0-release.md), linking | compiles only |
 | [`greet`](greet/README.md) | a greeting written as a function, a component, and over an abstract type | value context; self-targeted | none | none | yes, three binaries |
 
+## Crates of the worked examples
+
+These crates were written as the programs of worked examples. They have no section of their own
+here: the example's document describes the crate, and its `src/lib.rs` gives the order of the
+modules.
+
+| Crate | Worked example | Context shape | Tests |
+|---|---|---|---|
+| [`area`](https://github.com/contextgeneric/cgp-examples/tree/main/area) | [area calculation](../../examples/area-calculation.md) | value context; self-targeted | the results of each step |
+| [`notifier`](https://github.com/contextgeneric/cgp-examples/tree/main/notifier) | [configured notifier](../../examples/configured-notifier.md) | environmental; self-targeted | each channel, the choice by configuration, and a recording notifier |
+| [`shapes`](https://github.com/contextgeneric/cgp-examples/tree/main/shapes) | [extensible shapes](../../examples/extensible-shapes.md) | environmental and parameter-targeted for the area, a value context for the perimeter | each operation on an enum, and the conversions between enums |
+
 ## Which revision these documents describe
 
-These documents describe `main`, which builds against the published `cgp` 0.8.0. None of the
-crates is published. Source links point at `main`, per
-[../writing-guide.md](../writing-guide.md#a-project-section-documents-its-project-in-depth).
+These documents describe `main`. None of the crates is published. Source links point at `main`,
+per [../writing-guide.md](../writing-guide.md#a-project-section-documents-its-project-in-depth).
 
 The repository also carries an unmerged `profile-picture` branch, which adds a `profile-picture`
 crate and drops `web-app`. Nothing on that branch is documented here; the published version of that
@@ -46,16 +57,14 @@ repository, taught as the [profile picture](../../examples/profile-picture.md) w
 
 ## Building
 
-The workspace builds against `cgp` from git: its `[patch.crates-io]` section overrides `cgp`
-and `cgp-error-anyhow` with the `cgp` repository's `main` branch by git URL, and the lockfile pins
-the commit. To test against a local change to `cgp`, switch the same entries to the commented-out
-paths into `../cgp`. It needs stable Rust 1.90 or later, uses the 2024 edition, and pins 1.90 in
-`rust-toolchain.toml`, the same version as the workspace's `rust-version`. These documents were
-verified against `cgp` `main` at commit
-`adc616c` (2026-09-26), with `rustc` 1.98.1, where `cargo test --workspace` passes. The lockfile
-now pins `1c11cb0f` (2026-11-16), where `cargo build --workspace` and `cargo test --workspace` also pass on
-the pinned `rustc` 1.90.0. The only tests
-in the workspace are three unit tests in `expression`; the other crates check their wiring at
+The five subprojects take `cgp` and `cgp-error-anyhow` 0.8.0 from crates.io. The crates of the
+worked examples take `cgp` from its `v0.9.0` branch by Git, and the lockfile pins the commit. The
+repository's [README](https://github.com/contextgeneric/cgp-examples/blob/main/README.md#building)
+has the patch for building the five against a local change to `cgp`.
+
+The workspace needs stable Rust 1.90 or later, uses the 2024 edition, and pins 1.90 in
+`rust-toolchain.toml`, the same version as the workspace's `rust-version`. `cargo test --workspace`
+passes on it. Among the subprojects, only `expression` has tests. The others check their wiring at
 compile time with `check_components!` blocks, so a successful build is most of their verification.
 
 ## Workspace gaps
@@ -132,8 +141,8 @@ follows `web-app`.
 
 ## How it relates to the base
 
-The worked examples in the table are the teaching versions of these crates and stand alone; an agent
-learning a pattern reads the worked example, and an agent changing a crate reads its section here.
-The blog records in the table track how far each post has drifted from the current release, and link
-here for the code as it stands. The CGP constructs the crates use are documented under
+A worked example says what its crate demonstrates and why. An agent learning a pattern reads it
+first, beside the code, and an agent changing a subproject reads its section here. The blog
+records in the table track how far each post has drifted from the current release, and link here
+for the code as it stands. The CGP constructs the crates use are documented under
 [cgp/](../../cgp/README.md) and linked from each subproject rather than re-explained.
