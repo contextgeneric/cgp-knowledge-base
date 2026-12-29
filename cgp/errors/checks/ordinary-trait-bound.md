@@ -15,9 +15,9 @@ concrete type that does not satisfy it. Because
 [wiring](../../reference/macros/delegate_components.md) is lazy, the entry is accepted without
 checking the bound; it fails only when the wiring is exercised.
 
-The canonical case is an ordinary bound on an abstract type. `CompareScalars` needs the context's
-`Scalar` type to be `Eq`, and the context wires `Scalar` to `f64`, which is `PartialEq` but not
-`Eq`:
+The canonical case is an ordinary bound on an [abstract type](../../concepts/abstract-types.md).
+`CompareScalars` needs the context's `Scalar` type to be `Eq`, and the context wires `Scalar` to
+`f64`, which is `PartialEq` but not `Eq`:
 
 ```rust
 #[cgp_type]
@@ -63,13 +63,20 @@ The bound can also fail behind an impl. A provider that needs `Json<Body>: IntoR
 `impl<Body: Serialize> IntoResponse for Json<Body>`, so a `Body` without `Serialize` is the cause,
 behind the impl for the bound that the provider names.
 
+A bound can also be one that a combinator puts on its list of providers. `PipeHandlers<Product![]>`
+wires a component to a pipeline without a stage. The bound that fails is `Nil: ComposeProviders`, a
+trait of `cgp`'s own
+([`pipe_handlers_empty`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/constrained-key/pipe_handlers_empty.rs)).
+The list is empty, and no wiring is missing.
+
 ## The raw diagnostic
 
 This section describes plain `cargo check`, the fallback when `cargo-cgp` is not on hand. This is a
-**surfaced** class, and the **primary** error is the leaf itself: `` the trait bound `f64: Eq` is not satisfied ``,
-with the caret on the checked entry labelled `` the trait `Eq` is not implemented for `f64` ``. Beneath it,
-a `help:` lists the standard types that implement the trait (`i128`, `i16`, `i32`, …), rather than the
-"but trait `HasField<other>` is implemented" hint a missing field produces.
+**surfaced** class, and the **primary** error, an [`E0277`](../error_codes/e0277.md), is the leaf
+itself: `` the trait bound `f64: Eq` is not satisfied ``, with the caret on the checked entry
+labelled `` the trait `Eq` is not implemented for `f64` ``. Beneath it, a `help:` lists the
+standard types that implement the trait (`i128`, `i16`, `i32`, …), rather than the "but trait
+`HasField<other>` is implemented" hint a missing field produces.
 
 The position of the cause tells this class from a [check-trait failure](check-trait-failure.md). A missing
 `HasField` roots the primary error at `Ctx: CanUseComponent<Component>` and puts the leaf in a `help:`. An
@@ -81,6 +88,12 @@ trait.
 Exercised by calling the consumer method, the same wiring produces the
 [hidden `E0599`](../hidden/unsatisfied-dependency.md), which never mentions `f64: Eq`, because the method probe
 drops a nested bound of any kind.
+
+A bound on a lifetime has a code of its own. Where a provider needs a `'static` type and gets
+`&'a str`, the error is an [`E0477`](../error_codes/e0477.md), "the type `&'a str` does not fulfill
+the required lifetime", on the check entry. It names neither the provider nor its bound, and
+`cargo-cgp` [leaves it as it is](../../../cargo-cgp/issues/usability.md)
+([`borrowed_detail`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/ordinary-trait-bound/borrowed_detail.rs)).
 
 ## Where the root cause is
 
@@ -116,34 +129,3 @@ abstract-type component to its `UseType<…>` entry remains the reader's step.
 Make the concrete type satisfy the trait. Wire the abstract type, or instantiate the generic, to a type that
 does (an integer for `Eq` instead of `f64`), or derive or implement the trait on a type you own. When the bound
 is stricter than the behavior needs, relax the provider's `where` clause.
-
-## Backing fixtures
-
-- [`checks/ordinary-trait-bound/ordinary_bound_unsatisfied.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/ordinary-trait-bound/ordinary_bound_unsatisfied.rs):
-  `Scalar: Eq` on a context wiring `Scalar` to `f64`, checked; the headline stays uncoded over the tree.
-- [`checks/ordinary-trait-bound/generic_context_ordinary_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/ordinary-trait-bound/generic_context_ordinary_bound.rs):
-  the same through impl generics: `<T> Wrapper<T>` checked at `Wrapper<f64>`.
-- [`checks/ordinary-trait-bound/borrowed_detail.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/ordinary-trait-bound/borrowed_detail.rs):
-  wrapping an error with a borrowed detail through a wrapper that needs `'static` details.
-
-The hidden (method-call) form of the same mistake is
-[`hidden/unsatisfied-dependency/ordinary_bound_unsatisfied_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/ordinary_bound_unsatisfied_call.rs),
-cataloged with the [hidden unsatisfied dependency](../hidden/unsatisfied-dependency.md) class.
-
-## Related
-
-- [Check-trait failure (surfaced)](check-trait-failure.md): the sibling surfaced class whose leaf is
-  a CGP trait (`HasField`, a component); contrast the leaf's *kind* (an ordinary trait here) and its
-  *position* (the primary error here, a `help:` note there).
-- [Unsatisfied dependency (hidden)](../hidden/unsatisfied-dependency.md): the `E0599` form this
-  takes when reached by a method call, where the ordinary bound is suppressed just like any other
-  leaf.
-- [Verbose dependency cascade](verbose-cascade.md): when several providers share the unmet ordinary
-  bound, this diagnostic multiplies the same way.
-- [`E0277`](../error_codes/e0277.md): the Rust error code this class is reported under, and its
-  `Sized` special case.
-- [`#[use_type]`](../../reference/attributes/use_type.md),
-  [`#[cgp_type]`](../../reference/macros/cgp_type.md), and
-  [`check_components!`](../../reference/macros/check_components.md): the abstract-type import, the
-  abstract-type component, and the check that surfaces the bound.
-- [Debugging CGP compile errors](../../guides/debugging.md): the `E0277` entry in the decoder.

@@ -7,13 +7,14 @@ path-keyed `DefaultNamespace` (or `DelegateComponent`) bound that has no impl.
 ## What triggers it
 
 This class is a *lookup* failure rather than a *dependency* failure: no provider is found for the
-component at all, as opposed to a provider being found whose `where` clause is unmet. It arises when
-a component is registered into a [namespace](../../reference/macros/cgp_namespace.md) under a path,
-through [`#[prefix]`](../../reference/attributes/prefix.md), and a context joins that namespace, but
-nothing ever terminates the path with a concrete provider. The prefix registers the *routing* (the
-namespace resolves the component to a `RedirectLookup` along the path), yet the path itself stays
-empty because the author forgot the `#[default_impl]`, the namespace body entry, or the direct
-wiring that would place a provider there.
+component at all, as opposed to a provider being found whose `where` clause is unmet. It arises
+when a component is registered into a [namespace](../../reference/macros/cgp_namespace.md) under a
+path, through [`#[prefix]`](../../reference/attributes/prefix.md), and a context joins that
+namespace, but nothing ever terminates the path with a concrete provider. The prefix registers the
+*routing* (the namespace, here [`DefaultNamespace`](../../reference/traits/default_namespace.md),
+resolves the component to a `RedirectLookup` along the path), yet the path itself stays empty
+because the author forgot the `#[default_impl]`, the namespace body entry, or the direct wiring
+that would place a provider there.
 
 ```rust
 #[cgp_component(Greeter)]
@@ -117,11 +118,15 @@ types. A type that nothing registers then reads as such a missing entry,
 `` missing entry for `@ShowerComponent.Item` in provider `ShowDefaults` ``. The fix is to register
 a provider for the type, or to add an entry for it beside the loop.
 
-For a path that the context lacks, a `help` names the entry to write,
+For a path that the context lacks
+([`unregistered_prefix_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/unregistered_prefix_path.rs)),
+a `help` names the entry to write,
 `` wire `@app.GreeterComponent` to a provider in the wiring of `App` ``. When the context wires a
 likely slip of the key, such as a recased symbol or a doubled prefix segment, a near miss comes
-first: `` a similar key exists in the wiring of `App`: `@App.GreeterComponent` ``. The [cargo-cgp
-error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
+first: `` a similar key exists in the wiring of `App`: `@App.GreeterComponent` ``. When the joined
+namespace lacks the parent that routes the component, a `help` says to inherit it:
+``make `AppNamespace` inherit `DefaultNamespace` ``. The [cargo-cgp error-code
+catalog](../../../cargo-cgp/error-code.md) defines the codes.
 
 A provider can also ask a namespace for an entry by a bound of its own, as in
 `where Path!(@app.Label): AppNamespace<Self>`. Wiring the path on the context does not meet that
@@ -138,73 +143,3 @@ a joined namespace does not inherit the base the component was prefixed into, re
 
 A related variant resolves to a delegate that is not a provider for the component: a path wired to the wrong provider
 fails on the provider's own trait rather than the lookup, and the fix is to wire a provider that implements it.
-
-## Notes for tooling
-
-A marker that resolves beside a path that does not shows the binding alone is missing, so a tool could add "you likely
-forgot a `#[default_impl]` or body entry". The `[CGP-E113]` `help` names the entry to write, without that reason.
-
-## Backing fixtures
-
-- [`checks/unregistered-namespace-path/unregistered_prefix_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/unregistered_prefix_path.rs):
-  a `#[prefix]`ed `Greeter` joined through `DefaultNamespace`, with nothing bound at `@app.GreeterComponent`.
-- [`checks/unregistered-namespace-path/qualified_prefix_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/qualified_prefix_path.rs):
-  a deep prefix whose leaf renders the full `@app.finance.types.QuantityTypeProviderComponent` path.
-- [`checks/unregistered-namespace-path/multi_redirect_missing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/multi_redirect_missing.rs):
-  a chain of redirects that never terminates, one `[CGP-E103]` hop per link.
-- [`checks/unregistered-namespace-path/open_missing_type_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/open_missing_type_key.rs):
-  an `open` dispatch missing a type key, named in the path (`@ItemEncoderComponent.Vec<u8>`).
-- [`checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs):
-  an aggregate provider that `open`s `ComputerComponent` and lacks the input the check asks for: the `[CGP-E114]` leaf.
-- [`checks/unregistered-namespace-path/namespace_aggregate_missing_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_aggregate_missing_entry.rs):
-  a path-keyed aggregate that joins `DefaultNamespace` itself and lacks `@app.NamerComponent`: the `[CGP-E114]` leaf.
-- [`checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs):
-  a context joining a namespace that does not inherit the namespace its component is prefixed into;
-  a help says to make that namespace inherit `DefaultNamespace`.
-- [`checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_provider_bound.rs):
-  a provider whose own bound looks `@app.EmptyLabel.Nil` up in `DefaultNamespace`, below the
-  dispatch of a variant without fields: the `[CGP-E117]` leaf, which states the bound.
-- [`checks/unregistered-namespace-path/namespace_entry_required_by_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_entry_required_by_provider.rs):
-  four providers whose own bound asks a namespace for an entry, on contexts that wire the key
-  themselves, which does not meet the bound.
-- [`checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs):
-  a provider whose own bound looks `@app.Label` up in `DefaultNamespace` for the table `Labels`,
-  which is not its context: the `[CGP-E117]` leaf.
-- [`checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs):
-  a provider whose bound looks an ordinary type up in a namespace that has no entry for it: the
-  `[CGP-E117]` leaf, which states the bound.
-- [`checks/unregistered-namespace-path/near_miss_in_another_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs):
-  two contexts miss `@app.GreeterComponent`, and only `Other` wires the near miss `@App.GreeterComponent`.
-- [`checks/unregistered-namespace-path/near_miss_in_another_instance.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_another_instance.rs):
-  `Store<u8>` misses `@app.GreeterComponent`, and `Store<u16>` wires the near miss, which no `help`
-  names.
-- [`checks/unregistered-namespace-path/near_miss_in_a_generic_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_a_generic_table.rs):
-  contexts that miss `@app.GreeterComponent`, where an entry over a parameter wires the near miss;
-  the `help` names it for each instance that the entry covers.
-- [`checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs):
-  `Pair<u8, u16>` misses `@app.GreeterComponent`, and `<T> Pair<T, T>` wires the near miss, which
-  the `help` places in the wiring of `Pair<u8, u16>` (`usability`).
-- [`checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs):
-  two prefixed components left unwired, the second with a slipped path, whose near miss comes
-  before the merged wiring `help`.
-- [`checks/unregistered-namespace-path/prefix_case_slip.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/prefix_case_slip.rs):
-  `@App.GreeterComponent` wired where the component's prefix is `@app`.
-
-## Related
-
-- [Check-trait failure (surfaced)](check-trait-failure.md): the sibling surfaced class, where a
-  provider *is* found but its dependency is unmet; contrast the position of the cause (a `help:`
-  note there, the primary error here) and the failing bound (a concrete `HasField` there, a
-  `PathCons` lookup here).
-- [Unsatisfied dependency (hidden)](../hidden/unsatisfied-dependency.md): the `E0599` shape this
-  class takes when exercised by a method call instead of a check; a missing wiring and an unmet
-  dependency are indistinguishable in that hidden form.
-- [Verbose dependency cascade](verbose-cascade.md): when several components route through the same
-  empty path, this diagnostic multiplies the same way.
-- [`cgp_namespace!`](../../reference/macros/cgp_namespace.md),
-  [`RedirectLookup`](../../reference/providers/redirect_lookup.md),
-  [`DefaultNamespace`](../../reference/traits/default_namespace.md), and the
-  [namespaces guide](../../guides/namespaces-and-prefixes.md): the routing mechanics and the wiring
-  that fills a path.
-- [Debugging CGP compile errors](../../guides/debugging.md): the `DelegateComponent`/`Namespace`
-  "lookup failed" entry in the decoder.

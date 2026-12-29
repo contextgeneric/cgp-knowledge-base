@@ -139,9 +139,12 @@ whose consumer trait takes type parameters (`CanCalculateArea<Shape>`) is checke
 its entry names, and an entry that names none, in
 [`check_components!`](../../reference/macros/check_components.md) or
 [`delegate_and_check_components!`](../../reference/macros/delegate_and_check_components.md), is
-checked at the **unit parameters** `()`. A provider written for particular parameters does not serve
-`()`, so the check fails even though the context uses the component correctly at the parameters it
-actually needs:
+checked at the **unit parameters** `()`. A provider written for particular parameters does not
+serve `()`, so the check fails even though the context uses the component correctly at the
+parameters it actually needs. For a component with two parameters or with a lifetime, a provider
+that is generic over all of them fails too, since `()` is neither a pair nor a `Life`. With one
+type parameter, such a provider passes, and the check shows nothing about the parameters in use.
+The first case looks like this:
 
 ```rust
 #[cgp_component(AreaCalculator)]
@@ -200,9 +203,11 @@ check_components! {
 
 The raw output is an `E0277` on the entry,
 `` the trait bound `App: CanUseComponent<NotAKey>` is not satisfied ``, with a `help:` that the
-context does not implement `CanUseComponent<NotAKey>`. Where `delegate_and_check_components!` wires
-the type as well, the bound is `GreetHello: IsProviderFor<NotAKey, App>`. Neither says that the key
-itself is wrong. The fix is to name the `…Component` key that `#[cgp_component]` defines.
+context does not implement `DelegateComponent<NotAKey>`, as for a component without wiring. The
+nightly that `cargo-cgp` pins names `CanUseComponent<NotAKey>` there. Where
+`delegate_and_check_components!` wires the type as well, the bound is
+`GreetHello: IsProviderFor<NotAKey, App>`. Neither says that the key itself is wrong. The fix is to
+name the `…Component` key that `#[cgp_component]` defines.
 
 ## When the provider takes other arguments
 
@@ -381,11 +386,13 @@ Every consumer that fails through one abstract type is listed in one block over 
 
 A [check that names no parameters](#when-a-check-names-no-parameters) has no tree:
 ``[CGP-E060] the check of `AreaCalculatorComponent` on `App` names no parameters, so it checks the component at the unit parameters `()` ``,
-its caret on the entry and rustc's notes and `where` suggestion dropped. A `help` names the parameters
-for the macro the entry is in:
+its caret on the entry and rustc's notes and `where` suggestion dropped. A `help` names the
+parameters for the macro the entry is in:
 ``check it at the parameters its provider implements: `#[check_params(Rectangle)]` `` (or
 `` `AreaCalculatorComponent: Rectangle` `` in `check_components!`). It offers only parameters the
-context passes the check at, and with none the error keeps its ordinary reshaping.
+context passes the check at, and with none the error keeps its ordinary reshaping. So a generic
+provider of a component with two parameters or with a lifetime gets a `[CGP-E002]`, over rustc's
+"expected `(_, _)`, found `()`" or "expected `Life<'_>`, found `()`".
 
 A [check that names no component](#when-a-check-names-no-component) has no tree either:
 `` [CGP-E062] the check of `NotAKey` on `App` names no component ``, its caret on the entry, with

@@ -193,20 +193,19 @@ diagnostic names it. Each shape adds suggestions of its own:
 - **A component that is not in scope:** an [`E0425`](../error_codes/e0425.md) "cannot find type
   `ErrorTypeProviderComponent` in this scope", reported twice at the key, with a `help:` to add a
   type parameter (`ErrorTypeProviderComponent<ErrorTypeProviderComponent>`) and no import. For a
-  component of the same crate, rustc reports it once, suggests the right import
-  (`use crate::components::GreeterComponent;`), and also suggests a similarly named component of
-  another kind (`ComputerComponent`).
+  component of the same crate, rustc reports it once and suggests the right import
+  (`use crate::components::GreeterComponent;`).
 - **A key guessed from a trait's name:** the same `E0425`, reported twice, with a `help:` to add a
-  type parameter or to use a similarly named item, such as the trait `CanUseComponent` for
-  `CanGreetComponent`.
+  type parameter. When a struct with a similar name is in scope, such as `GreeterComponent` for
+  `CanGreetComponent`, rustc also offers the edit to it.
 - **A misspelled key:** the same `E0425`, reported twice, whose `help:` offers the edit to the
   similarly named struct when the component is in scope. The first report also has the one to add a
   type parameter.
-- **A type in an `@`-path:** the same `E0425`, reported at each use of the path, so the redirect and
-  the key above each report it. The first gets a `help:` to add a type parameter to the entry's key
-  (`GreeterComponent<Missing> => …`), which no wiring entry can take, and a similarly named struct
-  is suggested when there is one. A check on the context then overflows (`E0275`) on the lookup
-  through the unresolved key.
+- **A type in an `@`-path:** the same `E0425`, reported at each use of the path, so the redirect
+  and the key above each report it. The first gets a `help:` to add a type parameter to the entry's
+  key (`GreeterComponent<Missing> => …`), which no wiring entry can take, and a similarly named
+  struct is suggested when there is one. On the nightly that `cargo-cgp` pins, a check on the
+  context then overflows (`E0275`) on the lookup through the unresolved key.
 - **A provider header whose component is not in scope:** an `E0425` "cannot find type
   `GreeterComponent` in this scope" on the trait's name in the header, the span the macro gives the
   key. For a key of the same crate, rustc suggests the import on the module's first `use` line. For

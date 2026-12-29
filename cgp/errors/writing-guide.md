@@ -25,7 +25,8 @@ A class document describes one kind of failure from real compilations, backed by
 - Summarize the kind of error; never paste the verbatim output.
 - Record the diagnostic kind, whether the root cause is present, and where it sits.
 - Follow the document structure: What triggers it, the raw diagnostic, where the root cause is, how
-  cargo-cgp presents it, resolving it, notes for tooling, and Related.
+  cargo-cgp presents it, resolving it, and notes for tooling. Add a Related section only for a link
+  that the text has no place for.
 - Describe a variant of the failure in the text on its trigger or its output, without a list of
   fixtures. Name a fixture beside the claim that it proves.
 - Say here what the user sees and does. How the tool decides the case, what it excludes, and why

@@ -149,7 +149,9 @@ signs are those of stable `rustc`, and `__Context__` is the name that the macros
 | `E0277` | `App: CanUseComponent<…>`, `GreetHello: Greeter<App>`, or a consumer trait that a called function requires, with the missing bound in a `help:` | [Check-trait failure](checks/check-trait-failure.md) |
 | `E0277` | the same, with an inner and an outer provider in the chain | [Higher-order provider layer failure](checks/higher-order-provider-layer.md) |
 | `E0277` | many such blocks at once, for components that need each other | [Verbose dependency cascade](checks/verbose-cascade.md) |
-| `E0277` | an ordinary bound in the headline, as `f64: Eq` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
+| `E0277` | `GreetPerson: IsProviderFor<…>`, at a check, with "expected `Person`, found `Robot`", or "found `()`" | [Check-trait failure](checks/check-trait-failure.md#when-the-provider-takes-other-arguments), for other arguments, or for [a check without parameters](checks/check-trait-failure.md#when-a-check-names-no-parameters) |
+| `E0277` | `String: Copy`, with `CopyField` in the first note | [Check-trait failure](checks/check-trait-failure.md#when-a-field-is-read-by-value), for a field that is read by value |
+| `E0277` | an ordinary bound in the headline, as `f64: Eq`, or a bound on an empty list, as `Nil: ComposeProviders` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0277` | `PathCons<…>: DefaultNamespace<App>`, or `Item: DefaultImpls1<…>` for a type without a default | [Unregistered namespace path](checks/unregistered-namespace-path.md) |
 | `E0277` | ``the size for values of type `[u8]` cannot be known``, on a getter macro | [Ill-formed generated type](lowering/ill-formed-generated-type.md) |
 | `E0277` | ``the size for values of type `Self` cannot be known``, on `#[cgp_module]` | [Module type parameter mismatch](lowering/module-type-parameters.md) |

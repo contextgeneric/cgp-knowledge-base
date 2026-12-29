@@ -55,10 +55,11 @@ When the **inner** layer fails, stable prints two `E0277` blocks. The first repo
 [near-contradiction](../../guides/debugging.md) hint that `AreaCalculator<__Context__>` is
 "conditionally implemented" for `BaseArea`: the generic impl exists but is inapplicable here. The
 second is `Rectangle: CanUseComponent<AreaCalculatorComponent>`, whose `help:` names the missing
-`HasField<Symbol<9, Chars<'b', …>>>`. Its `unsatisfied trait bound introduced here` caret lands on the
-inner provider's `Self: HasBaseArea`, and its chain runs through `BaseArea`'s `IsProviderFor` and,
-after a `1 redundant requirement hidden` note, through `ScaledArea<BaseArea>`'s. The nightly
-`cargo-cgp` pins prints only the second block, so there the chain alone marks the inner layer.
+`HasField<Symbol<9, Chars<'b', …>>>`. Its `unsatisfied trait bound introduced here` caret lands on
+the inner provider's `Self: HasBaseArea`, and its chain runs through `BaseArea`'s
+[`IsProviderFor`](../../reference/traits/is_provider_for.md) and, after a
+`1 redundant requirement hidden` note, through `ScaledArea<BaseArea>`'s. The nightly `cargo-cgp`
+pins prints only the second block, so there the chain alone marks the inner layer.
 
 When the **outer** layer fails, the compiler prints one shorter `E0277` block, the same
 `CanUseComponent` headline. Its `help:` names the missing `HasField<Symbol<12, Chars<'s', …>>>`, its caret
@@ -69,10 +70,11 @@ inner `BaseArea`, since the outer layer fails before it delegates inward.
 ## Where the root cause is
 
 The root cause is **present** in the `help:` note of the `CanUseComponent` block in both cases. The
-failing layer shows first in the `unsatisfied trait bound introduced here` caret, on the `where` clause
-of the provider whose dependency is unmet, and then in the chain: both providers' `IsProviderFor` with a
-redundancy note for an inner failure, the outer provider's alone for an outer one. The intermediate block
-of the inner case points inward too, but a reader skips it to reach the block with the leaf.
+failing layer shows first in the `unsatisfied trait bound introduced here` caret, on the `where`
+clause of the provider whose dependency is unmet, and then in the chain: both providers'
+`IsProviderFor` with a redundancy note for an inner failure, the outer provider's alone for an
+outer one. The intermediate block of the inner case points inward too, but a reader skips it to
+reach the block with the leaf, as in a [verbose cascade](verbose-cascade.md).
 
 ## How cargo-cgp presents it
 
@@ -83,8 +85,8 @@ beneath two `[CGP-E102]` hops, `ScaledArea<BaseArea>` then `BaseArea`, and a `[C
 one `[CGP-E102]` hop, with the inner provider never named. The tree does not state the layer in words, so
 a reader infers inner or outer from the depth.
 
-Checked with `#[check_providers(...)]`, each failing layer is its own `[CGP-E002]` block, whose tree starts
-at that layer
+Checked with [`#[check_providers(...)]`](../../reference/macros/check_components.md), each failing
+layer is its own `[CGP-E002]` block, whose tree starts at that layer
 ([`check_providers_layer`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/higher-order-provider-layer/check_providers_layer.rs)).
 The [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
 
@@ -97,33 +99,3 @@ To locate the layer in a deep stack, use the `#[check_providers(...)]` form of
 [`check_components!`](../../reference/macros/check_components.md). It asserts `IsProviderFor` on each named
 provider, so a dependency missing only from the outer wrapper errors on that line alone, and one missing from
 the inner provider errors on both. The [debugging guide](../../guides/debugging.md) prescribes this move.
-
-## Backing fixtures
-
-- [`checks/higher-order-provider-layer/higher_order_inner_dependency.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/higher-order-provider-layer/higher_order_inner_dependency.rs):
-  `ScaledArea<BaseArea>` on a `Rectangle` with `scale_factor` but no `base_area`: the inner layer fails, with two `[CGP-E102]` hops.
-- [`checks/higher-order-provider-layer/higher_order_outer_dependency.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/higher-order-provider-layer/higher_order_outer_dependency.rs):
-  the mirror, with `base_area` but no `scale_factor`: one `[CGP-E102]` hop, and the inner provider absent.
-- [`checks/higher-order-provider-layer/deep_nesting.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/higher-order-provider-layer/deep_nesting.rs):
-  a deeply nested stack whose tree descends through every layer to the missing field.
-- [`checks/higher-order-provider-layer/scaled_area_1.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/higher-order-provider-layer/scaled_area_1.rs):
-  an inner-layer failure, whose tree shows the layer without naming it.
-- [`checks/higher-order-provider-layer/scaled_area_2.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/higher-order-provider-layer/scaled_area_2.rs):
-  the outer layer of a higher-order provider fails.
-
-## Related
-
-- [Check-trait failure (surfaced)](check-trait-failure.md): the single-layer form of the same
-  surfaced diagnostic; this class is what it looks like when the failing provider wraps another.
-- [Verbose dependency cascade](verbose-cascade.md): the sibling class whose intermediate
-  provider-trait blocks are the same noise this class also emits for an inner failure.
-- [`check_components!`](../../reference/macros/check_components.md) and its
-  `#[check_providers(...)]` form: the macro this class is expressed through and the tool that
-  localizes the layer by hand.
-- [`IsProviderFor`](../../reference/traits/is_provider_for.md) and
-  [`#[use_provider]`](../../reference/attributes/use_provider.md): the supertrait that carries each
-  layer's `where` clause into the chain, and the attribute that completes the inner provider's
-  bound.
-- [Higher-order providers](../../concepts/higher-order-providers.md) and
-  [Debugging CGP compile errors](../../guides/debugging.md): the concept this class fails in, and
-  the playbook that prescribes `#[check_providers]`.

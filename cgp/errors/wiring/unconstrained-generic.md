@@ -52,19 +52,11 @@ lowers to: `delegate_and_check_components!` adds a check impl, so it prints thre
 component generic. An entry whose parameter appears nowhere prints once, with only the help to
 remove it, which is the right fix there.
 
-The rule behind it is that an impl parameter must be *determined* by the impl, and knowing why makes
-the fix obvious. Rust requires every generic parameter on an impl to appear in the implemented
-trait, in the self type, or in a `where`-clause predicate that pins it as an associated type (one of
-the three "constrained" positions the message names), because otherwise, given a trait reference,
-the compiler could not decide which `T` the impl is for. Here `T` reaches only the `Delegate`
-*value* (`GreetWith<T>`), an associated-type position on the right of the `=`, which does not
-constrain the impl: `DelegateComponent<GreeterComponent>` names no `T`, so any `T` would satisfy the
-header equally. Permitting that would also break coherence, since a downstream crate adding another
-`GreetWith<U>` would make the choice ambiguous. This is the rule introduced by
-[RFC 447](https://github.com/rust-lang/rfcs/pull/447) ("prohibit unused type parameters in impls");
-the [`E0207`](../error_codes/e0207.md) reference summarizes it. It is the same negative-reasoning
-concern that underlies the [orphan rule](orphan-rule.md) and coherence conflicts: an impl must be
-resolvable no matter what impls other crates add later.
+An impl parameter must be determined by the impl, since nothing else tells the compiler which `T`
+the impl is for ([RFC
+447](https://github.com/rust-lang/rfcs/blob/master/text/0447-no-unused-impl-parameters.md)). Here
+`T` reaches only the `Delegate` value, `GreetWith<T>`, and `DelegateComponent<GreeterComponent>`
+names no `T`. The [`E0207`](../error_codes/e0207.md) entry says which places determine a parameter.
 
 ## Where the root cause is
 
