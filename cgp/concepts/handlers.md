@@ -6,21 +6,23 @@ fallible, and owned or borrowed input.
 
 ## The idea
 
-A handler is a provider that maps `(context, Code, Input)` to an `Output`. The consumer method takes
-a `PhantomData<Code>` to say which computation is wanted and the `Input` to compute over, and
-returns an associated `Output` type. The `Code` tag carries no data. It exists so one context can
-host many handlers, one per tag, and so wiring can dispatch on it.
+A handler is a provider that maps `(context, Code, Input)` to an `Output`. The consumer method
+takes a `PhantomData<Code>` to say which computation is wanted and the `Input` to compute over,
+and returns an associated `Output` type. The `Code` tag carries no data. It exists so one context
+can host many handlers, one per tag, and so wiring can dispatch on it. A computation that needs no
+tag takes the code `()`, whose value is `PhantomData::<()>`, or `NoCode` for short.
 
 `Output` is an associated type chosen by the provider, not a parameter the caller fixes, so the
 provider decides what it returns for a given `Code` and `Input`, and downstream code reads that
 choice back. The fallible and async members refine this signature, wrapping `Output` in a `Result`
 or returning it from a future, without changing the correspondence.
 
-The family exists because real computations differ along independent dimensions. Adding two numbers
-needs nothing from the context; reading a file may fail and needs the context's error type; talking
-to the network must be async. Instead of forcing every computation into the most general signature,
-CGP gives each combination its own component, and combinators promote a provider written for a
-simple member into the more capable ones. An author writes the weakest member that fits.
+The family exists because real computations differ along independent dimensions. Adding two
+numbers needs nothing from the context; reading a file may fail and needs the context's error
+type; talking to the network must be async. Instead of forcing every computation into the most
+general signature, CGP gives each combination its own component.
+[Promotion](#promoting-providers-between-members) then lets a provider of a simple member serve
+the others, so an author writes the weakest member that fits.
 
 ## The three axes of variation
 
@@ -70,70 +72,35 @@ The components also keep the legacy dispatchers: each input-taking component dec
 Per-type dispatch picks a provider for an input type. An input that is an enum can also be matched
 on its variant, since every input-taking component carries
 [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) with `#[dispatch] input`.
-`@HandlerComponent.Show.FooBar: UseDispatch` then sends each variant's payload to the provider wired
-for its type under the same code, as the
+`@HandlerComponent.Show.FooBar: UseDispatch`, with the provider
+[`UseDispatch`](../reference/providers/use_dispatch.md), then sends each variant's payload to the
+provider wired for its type under the same code, as the
 [`Handler`](../reference/components/handler.md#dispatching-an-enum-input) reference describes.
 
 ## Promoting providers between members
 
-Promotion lifts a provider along the natural inclusions between the axes:
+**A provider of one member can serve the members that ask for more.** Promotion follows from what
+the members mean:
 
 - An infallible computation is a fallible one that always returns `Ok`.
 - A synchronous computation is an async one whose future is ready at once.
-- An input-free producer is a computer that ignores its input.
-- A by-reference computation serves an owned-input slot by dereferencing the input. The reverse
-  holds only for a computation that accepts a borrow as its input, since `PromoteRef` passes
-  `&Input` through and needs the provider to work for `&'a Input` at every lifetime.
+- A producer is a computer that ignores its input.
+- A computation over a borrow serves an owned input that dereferences to it, as one over `str`
+  serves a `String`.
 
-Each inclusion is a one-step combinator provider:
+The step from an owned to a borrowed member has a condition. The provider gets the borrow as its
+input, so it has to accept `&'a Input` for every lifetime `'a`. Promotion also never takes a
+failure or an `await` away.
 
-- `Promote` makes an infallible member fallible (`Computer` to `TryComputer`, `AsyncComputer` to
-  `Handler`) and a `Producer` into a `Computer`.
-- `PromoteAsync` makes a synchronous member async (`Computer` to `AsyncComputer`, `TryComputer` to
-  `Handler`).
-- `PromoteRef` moves between owned and borrowed input.
-- `TryPromote` converts in both directions between a fallible member and the infallible member whose
-  `Output` is a `Result` over the context's error type.
-
-A lift of two steps chains them, as `PromoteAsync<Promote<P>>` makes a `Handler` from a `Computer`.
-
-The promotion bundles, such as `PromoteComputer<P>`, `PromoteTryComputer<P>`, and
-`PromoteProducer<P>`, are delegation tables that route every other handler component through the
-steps that lead there from `P`, so one provider answers the whole family. `P` needs to implement
-only the member that the bundle starts from.
+[Handler combinators](../reference/providers/handler_combinators.md#promoting-a-provider-to-another-member)
+has a provider for each step, and the bundles that serve all members at once.
 [`#[cgp_computer]`](../reference/macros/cgp_computer.md) and
-[`#[cgp_producer]`](../reference/macros/cgp_producer.md) turn a plain function into a provider for
-the narrowest fitting member and wire that provider to the bundle with `Self`. The full catalogue,
-with `ReturnInput`, `ComposeHandlers`, and `PipeHandlers`, is in [handler
-combinators](../reference/providers/handler_combinators.md).
+[`#[cgp_producer]`](../reference/macros/cgp_producer.md) write a provider from a plain function
+and wire it to its bundle, so a context can name that provider for each member that it answers.
 
-## Related constructs
+## Pipelines
 
-These constructs are the ones the handler family works with:
-
-- [`Computer`](../reference/components/computer.md),
-  [`TryComputer`](../reference/components/try_computer.md),
-  [`Handler`](../reference/components/handler.md), and
-  [`Producer`](../reference/components/producer.md): the components, one document per corner.
-- [`HasErrorType`](../reference/components/has_error_type.md): the supertrait of the fallible
-  members.
-- [Handler combinators](../reference/providers/handler_combinators.md): promotion and composition.
-- [`#[cgp_computer]`](../reference/macros/cgp_computer.md) and
-  [`#[cgp_producer]`](../reference/macros/cgp_producer.md): generate handler providers from
-  functions.
-- [Dispatching per type](../guides/dispatching-per-type.md): routing a handler on its `Code` or
-  `Input`.
-- [`UseDispatch`](../reference/providers/use_dispatch.md): matching an enum input on its variant.
-- [Monadic handlers](monadic-handlers.md): pipelines in which each output decides whether the next
-  step runs.
-
-## Source
-
-The handler components are defined in
-[crates/extra/cgp-handler/src/components/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/components/),
-with one module per corner: `computer.rs`, `async_computer.rs`, `try_compute.rs`, `handler.rs`, and
-`produce.rs`. The promotion combinators and the `UseInputDelegate` dispatch type live in
-[crates/extra/cgp-handler/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/providers/)
-and `types.rs`. The family is re-exported through `cgp::extra::handler`. Behavioral tests covering
-the full promotion surface are in
-[crates/tests/cgp-tests/tests/handlers/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/handlers/).
+Handlers of one member can run in a row, each on the output of the one before, with
+[`PipeHandlers`](../reference/providers/handler_combinators.md#composing-a-list-of-handlers). For
+the fallible members, the pipeline stops at the first error. In
+[monadic handlers](monadic-handlers.md), each output decides whether the next step runs.

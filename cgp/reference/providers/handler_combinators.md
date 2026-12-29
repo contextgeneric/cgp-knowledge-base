@@ -6,45 +6,20 @@ unchanged, and lift a provider written for one member of the handler family into
 
 ## Purpose
 
-The combinators let a provider written for one handler trait be used wherever another is wanted, and
-let small providers be glued into larger ones. The handler family is several related traits,
+The [handler family](../../concepts/handlers.md) has nine components of one shape:
 [`Computer`](../components/computer.md), [`TryComputer`](../components/try_computer.md),
-`AsyncComputer`, [`Handler`](../components/handler.md), and [`Producer`](../components/producer.md),
-most with a `…Ref` variant. An author writes whichever shape is natural for the computation, and the
-combinators supply the rest without reimplementing it for every trait.
+`AsyncComputer`, and [`Handler`](../components/handler.md), each with a `…Ref` form over a
+borrowed input, and [`Producer`](../components/producer.md), which has no input. An author writes
+a provider for the one that fits, and the combinators do these jobs with it:
 
-They do three jobs:
+- **Composition:** `ComposeHandlers` and `PipeHandlers` give the output of one handler to the next
+  as its input.
+- **Identity:** `ReturnInput` returns its input.
+- **Promotion:** `Promote`, `PromoteAsync`, `PromoteRef`, `TryPromote`, and the promotion bundles
+  let a provider of one member serve another.
 
-- **Composition.** `ComposeHandlers` and `PipeHandlers` sequence handlers, so the output of one
-  becomes the input of the next.
-- **Identity.** `ReturnInput` passes its input straight through, the neutral element of composition.
-- **Promotion.** `Promote`, `PromoteAsync`, `PromoteRef`, `TryPromote`, and the promotion bundles
-  lift a provider from one handler trait to another.
-
-Every combinator is a zero-sized type, with any inner providers or dispatch tables held in
-`PhantomData`. The work happens at the type level through delegation, so the combinators nest
-freely.
-
-## The handler family
-
-Every member shares one method shape: a context reference, a `PhantomData<Code>` tag selecting the
-operation, and an input, producing an associated `Output`. The members differ in fallibility and
-asynchrony:
-
-| | infallible | fallible (`Result<Output, Context::Error>`) |
-| --- | --- | --- |
-| **synchronous** | `Computer` | `TryComputer` |
-| **async** | `AsyncComputer` | `Handler` |
-
-Each of the four has a `…Ref` companion whose method takes `&Input`. `Producer` takes no input at
-all.
-
-Promotion follows the natural inclusions among these. An infallible provider is a fallible one that
-always returns `Ok`, and a synchronous provider is an async one whose future is ready at once. A
-by-reference provider serves an owned-input slot by dereferencing the input, and an owned-input
-provider serves a by-reference slot only if it accepts a borrow as its input. No promotion removes a
-failure path or an `await`: `TryPromote` can present a fallible provider as an infallible one, but
-only by making the `Result` its output.
+Every combinator is a type without a value, which holds its inner providers in `PhantomData`. So
+the combinators nest freely.
 
 ## Composing handlers in sequence
 
@@ -75,10 +50,10 @@ where
 }
 ```
 
-The same impl exists for `TryComputer`, `AsyncComputer`, and `Handler`, and for no other member:
-`ComposeHandlers` has no `…Ref` or `Producer` impl. The fallible impls short-circuit on the first
-error with `?` and require `Context: HasErrorType`, and the async impls `.await` each step. Both
-providers always share one context and one `Code`; only the value between them changes type.
+The same impl exists for `TryComputer`, `AsyncComputer`, and `Handler`, and
+[for no other member](#the-members-that-a-pipeline-lacks). The fallible impls short-circuit on the
+first error with `?` and require `Context: HasErrorType`, and the async impls `.await` each step.
+Both providers always share one context and one `Code`; only the value between them changes type.
 
 ## Composing a list of handlers
 
@@ -103,12 +78,32 @@ delegate_components! {
 
 The private `ComposeProviders` trait does the fold. A one-element list folds to its only provider,
 and `Cons<A, Cons<B, Rest>>` folds to `ComposeHandlers<A, fold(Cons<B, Rest>)>`. An empty list has
-no fold, so `PipeHandlers<Product![]>` provides nothing.
+no fold, so `PipeHandlers<Product![]>` provides nothing, and
+[`ReturnInput`](#returning-the-input-unchanged) takes its place.
 
 So `PipeHandlers<Product![A, B, C]>` is `ComposeHandlers<A, ComposeHandlers<B, C>>`: the input
 passes through `A`, then `B`, then `C`. Because the delegation is generic over the component key,
 the same pipeline serves whichever of `Computer`, `TryComputer`, `AsyncComputer`, or `Handler` the
-wiring asks for, provided every stage supports that member.
+wiring asks for, provided every stage supports that member. For the fallible two, it stops at the
+first error. [`PipeMonadic`](monad_providers.md) is the pipeline in which each output decides
+whether the next step runs.
+
+### The members that a pipeline lacks
+
+A pipeline of two or more stages is no `…Ref` provider and no `Producer`. A list of one stage is
+that stage, so it serves whatever the stage does. For the others, change what stands around the
+pipeline:
+
+- **A borrowed input:** wire `ComputerRefComponent: PromoteRef<PipeHandlers<Product![A, B]>>`. The
+  first stage then gets the borrow, so it needs an input of `&'a Input` for every lifetime.
+- **A producer at the start:** `PipeHandlers<Product![Five, Double]>` is a `Computer` over any
+  input, such as `()`, where `Five` comes from [`#[cgp_producer]`](../macros/cgp_producer.md). For
+  a producer written by hand, write `Promote<Five>` as the first stage. In a later place, a
+  producer drops the value so far.
+- **Stages of another member:** promote each stage, as
+  `PipeHandlers<Product![Promote<Double>, TryPromote<Check>]>` for `TryComputer`. When no stage
+  can fail, one promotion around the whole does the same, as
+  `Promote<PipeHandlers<Product![Double, Double]>>`.
 
 ## Returning the input unchanged
 
@@ -121,8 +116,9 @@ pub struct ReturnInput;
 
 It implements `Computer`, `TryComputer`, `AsyncComputer`, and `Handler` with `Output = Input`,
 wrapping the input in `Ok` for the fallible members, which therefore require
-`Context: HasErrorType`. Composing it before or after a handler leaves that handler unchanged, so it
-serves as a placeholder stage or as the base case of a pipeline built step by step.
+`Context: HasErrorType`. Composing it before or after a handler leaves that handler unchanged, so
+it serves as a placeholder stage or as the base case of a pipeline built step by step. It has no
+`…Ref` form.
 
 ## Promoting a provider to another member
 
@@ -144,7 +140,8 @@ the provider's source trait. Each takes exactly one step:
 | `PromoteRef<P>` | each `…Ref` member | its owned-input companion, for every `&'a Input` | passing the borrow as the input |
 
 Every `TryPromote` impl, and every impl whose target or source is fallible, requires
-`Context: HasErrorType`.
+`Context: HasErrorType`. No step takes a failure or an `await` away: `TryPromote` gives a fallible
+provider as an infallible one only by making the `Result` its output.
 
 `PromoteRef` covers `Computer`, `TryComputer`, `AsyncComputer`, and `Handler`, in both directions.
 The owned-input direction requires `Input: Deref<Target = Target>` and calls the inner `…Ref`
@@ -152,7 +149,8 @@ provider on `input.deref()`, so a provider that borrows a `T` serves a slot that
 `Box<T>` or another smart pointer, and one that borrows a `str` serves a slot for `String`. The
 by-reference direction requires `P: for<'a> Computer<Context, Code, &'a Input>` (or the matching
 trait) and passes the borrow through. A provider written for an owned `u64` does not meet that
-bound, so it cannot answer `compute_ref` through `PromoteRef`.
+bound, so it cannot answer `compute_ref` through `PromoteRef`. Neither can one
+[whose output borrows from its input](../components/computer.md#known-limitations).
 
 A lift that takes two steps chains the combinators. A plain `Computer` becomes a `Handler` as
 `PromoteAsync<Promote<P>>`: `Promote` makes the `TryComputer`, and `PromoteAsync` makes the
@@ -163,8 +161,11 @@ A lift that takes two steps chains the combinators. A plain `Computer` becomes a
 A promotion bundle is a delegation table, defined with
 [`delegate_components!`](../macros/delegate_components.md), that wires every other member of the
 family to the steps that lead there from a given base. It lets an author implement one trait and
-have the bundle answer the rest. [`#[cgp_computer]`](../macros/cgp_computer.md) and
-[`#[cgp_producer]`](../macros/cgp_producer.md) wire their generated providers into one.
+have the bundle answer the rest. A context names it where it needs another member, as
+`HandlerComponent: PromoteComputer<Double>` for a `Computer` written by hand.
+[`#[cgp_computer]`](../macros/cgp_computer.md) and [`#[cgp_producer]`](../macros/cgp_producer.md)
+wire their generated providers into one. The bundles are in
+[`promote_all.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs).
 
 `PromoteComputer<Provider>` fills in the family from a `Computer` base:
 
@@ -183,11 +184,11 @@ delegate_components! {
 }
 ```
 
-Each entry names all of its steps, from the base on. So a bundle needs only the one member that its
-base implements, whether a context wires `PromoteComputer<P>` or the provider wires itself to
-`PromoteComputer<Self>`, as the macros do. If the base also has a `TryComputer` impl of its own, no
-entry uses it. To derive a member from that impl, name the step, as
-`HandlerComponent: PromoteAsync<P>`.
+Each entry names all of its steps, from the base on. So a bundle needs only the one member that
+its base implements, whether a context wires `PromoteComputer<P>` or the provider wires itself to
+`PromoteComputer<Self>`, as the macros do. It has no entry for that member, which the context
+wires to `P` itself. If the base also has a `TryComputer` impl of its own, no entry uses it. To
+derive a member from that impl, name the step, as `HandlerComponent: PromoteAsync<P>`.
 
 The other bundles start from other bases:
 
@@ -247,7 +248,8 @@ pub struct UseInputDelegate<Components>(pub PhantomData<Components>);
 ```
 
 It is the `Input`-keyed sibling of [`UseDelegate`](use_delegate.md), which keys on `Code`. Every
-handler component except `Producer` declares both `#[derive_delegate(UseDelegate<Code>)]` and
+handler component except `Producer` declares both
+[`#[derive_delegate(UseDelegate<Code>)]`](../attributes/derive_delegate.md) and
 `#[derive_delegate(UseInputDelegate<Input>)]`, and the second generates an impl that looks the
 `Input` type up in `Components` and forwards to the delegate found there:
 
@@ -331,33 +333,3 @@ The pipeline is `ComposeHandlers<Multiply<…>, ComposeHandlers<Add<…>, Multip
 `((5 * 2) + 3) * 4`. To wire the same stages to `HandlerComponent`, lift each `Computer` stage with
 `PromoteAsync<Promote<…>>`, as in `PromoteAsync<Promote<Add<Symbol!("bar")>>>`, and give the context
 an error type.
-
-## Related constructs
-
-These constructs are the ones the handler combinators work with:
-
-- [`Computer`](../components/computer.md), [`TryComputer`](../components/try_computer.md),
-  [`Handler`](../components/handler.md), and [`Producer`](../components/producer.md): the traits
-  they implement, with the overview in [handlers](../../concepts/handlers.md).
-- [`#[cgp_computer]`](../macros/cgp_computer.md) and [`#[cgp_producer]`](../macros/cgp_producer.md):
-  generate a one-trait provider and wire it into a promotion bundle.
-- [`UseDelegate`](use_delegate.md) and [`#[derive_delegate]`](../attributes/derive_delegate.md): the
-  `Code`-keyed sibling of `UseInputDelegate`, and the attribute that generates both.
-- [`delegate_components!`](../macros/delegate_components.md) and
-  [`RedirectLookup`](redirect_lookup.md): the `open` form of input dispatch.
-- [Monad providers](monad_providers.md): `PipeMonadic`, a pipeline in which each step's output
-  decides whether the next one runs.
-
-## Source
-
-- The combinators are defined in `cgp-handler` under
-  [crates/extra/cgp-handler/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/providers/):
-  `compose.rs` (`ComposeHandlers`), `pipe.rs` (`PipeHandlers` and the internal `ComposeProviders`
-  fold), `return_input.rs` (`ReturnInput`), `promote.rs` (`Promote`), `promote_async.rs`
-  (`PromoteAsync`), `promote_ref.rs` (`PromoteRef`), `try_promote.rs` (`TryPromote`), and
-  `promote_all.rs` (the bundles).
-- `UseInputDelegate` is defined in
-  [crates/extra/cgp-handler/src/types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/types.rs),
-  and its provider impls are generated from the `#[derive_delegate(UseInputDelegate<Input>)]`
-  directive on the handler component traits in
-  [crates/extra/cgp-handler/src/components/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/components/).

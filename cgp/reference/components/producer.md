@@ -11,9 +11,11 @@ configuration, a constant, or a value read entirely from the context. The rest o
 an `Input` through every method; `Producer` is the case where that input is absent. It is the
 simplest member: synchronous, infallible, and inputless.
 
-A producer still feeds the rest of the family. Promotion turns it into any computer or handler by
-ignoring the input that member supplies, which is how a constant or a context-derived value enters a
-pipeline of input-taking handlers.
+A producer still feeds the rest of the family.
+[Promotion](../providers/handler_combinators.md#promoting-a-provider-to-another-member) turns it
+into any computer or handler by ignoring the input that member supplies, which is how a constant
+or a context-derived value enters
+[a pipeline](../providers/handler_combinators.md#the-members-that-a-pipeline-lacks).
 
 ## Definition
 
@@ -35,8 +37,9 @@ The parts are these:
 - **`produce`** takes the context as `&self` and a `PhantomData<Code>` naming which value to
   produce, and returns the associated `Output`. The provider trait is `Producer<Context, Code>`,
   wired with `ProducerComponent`.
-- **`#[derive_delegate(UseDelegate<Code>)]`** generates the `UseDelegate` impl for the legacy table
-  that dispatches on `Code`. There is no `UseInputDelegate`, since there is no input.
+- **`#[derive_delegate(UseDelegate<Code>)]`** generates the `UseDelegate` impl for the
+  [legacy table](../../guides/dispatching-per-type.md) that dispatches on `Code`. There is no
+  `UseInputDelegate`, since there is no input.
 - **`#[prefix(@cgp.extra.handler in DefaultNamespace)]`** registers the component under
   `@cgp.extra.handler`, like the rest of the family.
 
@@ -59,21 +62,14 @@ impl<Context, Code> Producer<Context, Code> for MagicNumber {
 }
 ```
 
-Promotion lifts a producer into the input-taking members. `Promote<P>` makes a
-[`Computer`](computer.md) from a producer: it accepts an input of any type, ignores it, and returns
-`P::produce(context, code)`. The `PromoteProducer<P>` bundle wires `ComputerComponent` to
-`Promote<P>` and every other handler component to `PromoteComputer<Promote<P>>`, which derives them
-from that computer. Because the promoted computer accepts any input type, including a borrow, the
-`…Ref` members work too.
+A context wires the input-taking members of such a provider through the bundle
+[`PromoteProducer<P>`](../providers/handler_combinators.md#promotion-bundles), as
+`TryComputerComponent: PromoteProducer<MagicNumber>`. The promoted member accepts an input of any
+type, a borrow included, so the `…Ref` members work too.
 
-The bundle serves any producer, so a context can wire `TryComputerComponent` to
-`PromoteProducer<MagicNumber>`. A producer can also be wired to the bundle itself, as
-[`#[cgp_producer]`](../macros/cgp_producer.md) wires its provider to `PromoteProducer<Self>`, after
-which a context wires `TryComputerComponent: MagicNumber` directly. The promotions are documented in
-[handler combinators](../providers/handler_combinators.md).
-
-Because a `#[cgp_producer]` provider is wired to its own bundle, a context wires any member of the
-family to it directly, and each member returns the produced value whatever input it is given:
+A provider from [`#[cgp_producer]`](../macros/cgp_producer.md) is wired to its own bundle. A
+context names it for any member directly, and each one returns the produced value whatever input
+it is given:
 
 ```rust
 #[cgp_producer]
@@ -91,8 +87,8 @@ delegate_components! {
 
 `App.compute(PhantomData::<()>, ())` returns `8080`, and `App.handle(PhantomData::<()>, ())`
 resolves to `Ok(8080)`. The fallible members need the context's error type to form their `Result`.
-They return `Ok` here, since the function returns no `Result`. A function that returns
-`Result<T, E>` is wired to `PromoteTryProducer<Self>`, whose fallible members fail with its `Err`.
+They return `Ok` here, since the function returns no `Result`, and
+[fail with the `Err`](../macros/cgp_producer.md#syntax) of one that does.
 
 ## Examples
 
@@ -134,34 +130,5 @@ pub fn demo() {
 
 `App` delegates `ProducerComponent` to `MagicNumber`, so it implements
 `CanProduce<(), Output = u64>` and `produce` returns `42`. The component is self-targeted: with no
-input, the operation describes the context, and `Code` is a selector naming which value is wanted. The
-[`#[cgp_producer]`](../macros/cgp_producer.md) macro writes this provider from
-`fn magic_number() -> u64 { 42 }` and also wires `PromoteProducer<Self>`, so the generated
-`MagicNumber` answers `compute`, `compute_ref`, and the rest of the family with `42`, whatever input
-it is given.
-
-## Related constructs
-
-These constructs are the ones `Producer` works with:
-
-- [`Computer`](computer.md), [`TryComputer`](try_computer.md), and [`Handler`](handler.md): the
-  input-taking members a producer promotes into, in the
-  [handler family](../../concepts/handlers.md).
-- [Handler combinators](../providers/handler_combinators.md): `Promote` and the `PromoteProducer`
-  bundle.
-- [`#[cgp_producer]`](../macros/cgp_producer.md): builds a producer from a zero-argument function.
-- [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
-  `Code`, replacing the legacy [`UseDelegate`](../providers/use_delegate.md) table described in
-  [dispatching per type](../../guides/dispatching-per-type.md).
-
-## Source
-
-- `Producer` is defined in
-  [crates/extra/cgp-handler/src/components/produce.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/produce.rs).
-- The `Promote` combinator that lifts it into a `Computer` is in
-  [crates/extra/cgp-handler/src/providers/promote.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote.rs),
-  and the `PromoteProducer` table in
-  [crates/extra/cgp-handler/src/providers/promote_all.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs).
-- The component is re-exported through `cgp::extra::handler`.
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/cgp_producer](../../implementation/entrypoints/cgp_producer.md).
+input, the operation describes the context, and `Code` is a selector naming which value is wanted.
+`#[cgp_producer]` writes this provider from `fn magic_number() -> u64 { 42 }`.

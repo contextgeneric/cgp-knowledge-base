@@ -12,12 +12,12 @@ the macro builds the provider struct and impl around it. Where `#[cgp_computer]`
 [`Computer`](../components/computer.md), `#[cgp_producer]` implements a
 [`Producer`](../components/producer.md), whose method takes only the context and the `Code` tag.
 
-A single producer serves the whole handler family, because a handler that ignores its input behaves
-like a producer. The macro therefore wires the generated provider into every member of the family.
-One `#[cgp_producer]` function answers `produce`, `compute`, `try_compute`, `compute_async`,
-`handle`, and the `…Ref` variants, and each returns the same produced value. Its usual place is the
-first step of a pipeline, as in `PipeHandlers<Product![MagicNumber, Double]>`, where it seeds the
-value the later steps transform.
+A single producer serves all nine members of the [handler family](../../concepts/handlers.md),
+because a handler that ignores its input behaves like a producer. Each member accepts any input, a
+borrow included, and returns the produced value. Its usual place is
+[the first step of a pipeline](../providers/handler_combinators.md#the-members-that-a-pipeline-lacks),
+as in `PipeHandlers<Product![MagicNumber, Double]>`, where it gives the value that the later steps
+transform.
 
 **The function cannot reach its context**, since it has no parameters at all, so a producer that
 reads a field, names an abstract type, or calls another trait is a `Producer` provider written with
@@ -47,10 +47,12 @@ first, so `r#loop` produces `Loop`. The return type becomes the producer's
 output, and an omitted return type is `()`.
 
 A return type written as the bare `Result<T, E>` makes the producer fallible, as it does for
-[`#[cgp_computer]`](cgp_computer.md): `try_compute` and `handle` fail with its `Err`. `E` must then
-be the context's error type. Any other type is a plain value, a qualified
-`core::result::Result<T, E>` included, so its error [is returned as a
-success](cgp_computer.md#known-limitations).
+[`#[cgp_computer]`](cgp_computer.md): `produce`, `compute`, and `compute_async` give the whole
+`Result`, and `try_compute` and `handle` fail with its `Err`, so a pipeline of fallible steps that
+such a producer starts stops there. `E` must then be
+[the context's error type](cgp_computer.md#known-limitations). Any other type is a plain value, a
+qualified `core::result::Result<T, E>` included, so its error
+[is returned as a success](cgp_computer.md#known-limitations).
 
 The provider is `pub` whatever the function is, so [each type in the output has to be
 `pub`](cgp_computer.md#syntax) too.
@@ -130,23 +132,16 @@ delegate_components! {
 }
 ```
 
-The `#[cgp_new_provider]` attribute declares the `MagicNumber` struct and derives its
-`IsProviderFor` impl. The context and code parameters use the reserved names `__Context__` and
-`__Code__`, and `produce` ignores both and calls the function.
+The [`#[cgp_new_provider]`](cgp_provider.md#cgp_new_provider) attribute declares the `MagicNumber`
+struct and derives its `IsProviderFor` impl. The context and code parameters use the reserved
+names `__Context__` and `__Code__`, and `produce` ignores both and calls the function.
 
-The `delegate_components!` block maps all eight handler components to
-[`PromoteProducer<Self>`](../providers/handler_combinators.md), an aggregate provider built for a
-producer base. Inside that bundle, `ComputerComponent` goes to `Promote<Self>`, which discards the
-computer's input and calls `produce`, and the remaining components are forwarded to
-`PromoteComputer<Promote<Self>>`, which derives them from that computer. So every handler shape
-returns the produced value, whatever input it is given.
+The table gives all eight other members to the bundle
+[`PromoteProducer<Self>`](../providers/handler_combinators.md#promotion-bundles). A function that
+returns `Result<T, E>` gets `PromoteTryProducer<Self>` instead, and nothing else in the expansion
+differs.
 
-A function that returns `Result<T, E>` is wired to
-[`PromoteTryProducer<Self>`](../providers/handler_combinators.md) instead, and nothing else in the
-expansion differs. `produce`, `compute`, and `compute_async` then give the whole `Result`, and the
-fallible shapes fail with its `Err`, so a pipeline that such a producer starts stops there.
-
-The fallible shapes need the context to wire `ErrorTypeProviderComponent`, imported from
+The fallible members need the context to wire `ErrorTypeProviderComponent`, imported from
 `cgp::core::error`, while `produce` and `compute` do not.
 
 ## Examples
@@ -182,35 +177,5 @@ fn main() {
 }
 ```
 
-The computer and handler shapes accept an input of any type and ignore it. The fallible shapes need
-the context's error type to form their `Result`, which is why `App` wires
-`ErrorTypeProviderComponent`. They return `Ok`, since the function returns no `Result`.
-
-## Related constructs
-
-These constructs are the ones `#[cgp_producer]` builds on or parallels:
-
-- [`Producer`](../components/producer.md): the component the macro implements, part of the family
-  described in [handlers](../../concepts/handlers.md).
-- [`#[cgp_computer]`](cgp_computer.md): the counterpart for a function with parameters, producing a
-  [`Computer`](../components/computer.md).
-- [`#[cgp_fn]`](cgp_fn.md): the same function-to-construct idea for a blanket-impl trait.
-- [`#[cgp_new_provider]`](cgp_provider.md#cgp_new_provider): the attribute the generated impl is
-  emitted through.
-- [`PromoteProducer`](../providers/handler_combinators.md): the bundle that lifts the producer into
-  the whole family, wired through [`delegate_components!`](delegate_components.md).
-
-## Source
-
-- Entrypoint:
-  [crates/macros/cgp-macro-extra/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra/src/lib.rs),
-  forwarding to
-  [crates/macros/cgp-macro-extra-lib/src/cgp_producer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/cgp_producer.rs).
-- The parsing and codegen:
-  [crates/macros/cgp-macro-extra-core/src/types/cgp_producer/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_producer/).
-- `Producer` trait:
-  [crates/extra/cgp-handler/src/components/produce.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/produce.rs);
-  the `PromoteProducer` bundle in
-  [crates/extra/cgp-handler/src/providers/promote_all.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs).
-- Internal walkthrough (the signature validation and the generated items):
-  [implementation/entrypoints/cgp_producer.md](../../implementation/entrypoints/cgp_producer.md).
+`App` wires an error type for `try_compute` and `handle`, which return `Ok`, since the function
+returns no `Result`.

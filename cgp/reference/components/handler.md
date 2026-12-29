@@ -11,12 +11,11 @@ Every other member of the family drops one of these properties: without failure 
 [`AsyncComputer`](computer.md), without asynchrony it is a [`TryComputer`](try_computer.md), and
 without both it is a [`Computer`](computer.md).
 
-That generality makes `Handler` the bound for generic code that should accept any computation. Every
-simpler provider can be promoted to a `Handler`: a computer becomes a handler that neither awaits
-nor fails, a fallible computer becomes one that does not await, and an async computer becomes one
-that never fails. The reverse is impossible, because a general computation cannot be assumed
-synchronous or infallible. So a provider author implements the weakest member that fits, and the
-wiring lifts it to `Handler` where a handler is needed.
+That generality makes `Handler` the bound for generic code that should accept any computation.
+Every simpler provider can be
+[promoted](../providers/handler_combinators.md#promoting-a-provider-to-another-member) to a
+`Handler`, and no promotion goes back. So a provider author implements the weakest member that
+fits, and the wiring lifts it to `Handler` where a handler is needed.
 
 ## Definition
 
@@ -47,21 +46,22 @@ The parts are these:
 - **`handle`** is the async counterpart of `try_compute` and the fallible counterpart of
   `compute_async`. Its future is not boxed, and nothing promises that it is `Send`. The provider
   trait is `Handler<Context, Code, Input>`, wired with `HandlerComponent`.
-- **`#[use_type(HasErrorType.Error)]`** adds `HasErrorType` as a supertrait and rewrites the bare
-  `Error` to `<Self as HasErrorType>::Error`.
+- **`#[use_type(HasErrorType.Error)]`** adds [`HasErrorType`](has_error_type.md) as a supertrait
+  and rewrites the bare `Error` to `<Self as HasErrorType>::Error`.
 - **The `#[derive_delegate(...)]` and [`#[prefix(...)]`](../attributes/prefix.md) attributes** are
-  the same as on every handler-family component: legacy delegation tables on `Code` and `Input`, and
+  the same as on every handler-family component:
+  [legacy delegation tables](../../guides/dispatching-per-type.md) on `Code` and `Input`, and
   registration under `@cgp.extra.handler` in `DefaultNamespace`.
 - **`#[derive_dispatch]` with `#[dispatch] input`** implements the provider trait for
-  [`UseDispatch`](../providers/use_dispatch.md), as [Dispatching an enum
-  input](#dispatching-an-enum-input) describes.
+  [`UseDispatch`](../providers/use_dispatch.md), as
+  [Dispatching an enum input](#dispatching-an-enum-input) describes.
 
 `HandlerRef`, with consumer trait `CanHandleRef`, is identical except that `handle_ref` takes
 `#[dispatch] input: &Input`, whose type may be unsized, such as `str`.
 
-The consumer traits `CanHandle` and `CanHandleRef`, the provider traits `Handler` and `HandlerRef`,
-the keys `HandlerComponent` and `HandlerRefComponent`, and the one-step promotion providers are
-imported from `cgp::extra::handler`.
+The consumer traits `CanHandle` and `CanHandleRef`, the provider traits `Handler` and
+`HandlerRef`, and the keys `HandlerComponent` and `HandlerRefComponent` are imported from
+`cgp::extra::handler`.
 
 ## Implementations
 
@@ -86,23 +86,13 @@ where
 }
 ```
 
-Most `Handler` impls come from the [promotion providers](../providers/handler_combinators.md) rather
-than from hand-written code. Each promotion takes one step:
-
-- **`PromoteAsync<P>`** makes a `Handler` from a `TryComputer` by running it inside an `async`
-  method.
-- **`Promote<P>`** makes a `Handler` from an `AsyncComputer` by wrapping its awaited output in `Ok`.
-- **`TryPromote<P>`** makes a `Handler` from an `AsyncComputer` whose `Output` is already
-  `Result<T, Context::Error>`.
-- **`PromoteRef<P>`** converts between `Handler` and `HandlerRef`, dereferencing an owned input or
-  passing a borrow through. The borrow direction needs a `Handler` written for `&'a Input` at every
-  lifetime, and it is the `HandlerRefComponent` entry every promotion bundle ends in.
-
-A plain `Computer` takes two steps, as `PromoteAsync<Promote<P>>`. The [promotion
-bundles](../providers/handler_combinators.md#promotion-bundles) chain these steps for the author,
-as `HandlerComponent: PromoteComputer<P>`. A provider that `#[cgp_computer]` or
-[`#[cgp_producer]`](../macros/cgp_producer.md) generates is wired to its own bundle, so a context
-wires `HandlerComponent` to it directly.
+Many contexts wire a `Handler` that was written as a simpler member. A provider from
+[`#[cgp_computer]`](../macros/cgp_computer.md) or [`#[cgp_producer]`](../macros/cgp_producer.md)
+stands in the table directly. One that was written by hand goes through a
+[bundle](../providers/handler_combinators.md#promotion-bundles), as
+`HandlerComponent: PromoteComputer<Double>` for a `Computer`, or through the
+[steps](../providers/handler_combinators.md#promoting-a-provider-to-another-member) by name, as in
+the example below.
 
 ## Dispatching an enum input
 
@@ -159,10 +149,10 @@ where
 ```
 
 `run_with` works for any context whose `HandlerComponent` answers the given `Code` with a `String`
-input. The provider behind it may be a genuine `Handler` or a simpler provider lifted by promotion,
-such as a `Computer` wired as `PromoteAsync<Promote<MyComputer>>`, or one generated by
-[`#[cgp_computer]`](../macros/cgp_computer.md) or [`#[cgp_producer]`](../macros/cgp_producer.md),
-which wire their own promotions.
+input. The provider behind it may be a genuine `Handler` or a simpler one lifted by promotion.
+Handlers also run in a row, through
+[`PipeHandlers`](../providers/handler_combinators.md#composing-a-list-of-handlers) or as
+[monadic handlers](../../concepts/monadic-handlers.md).
 
 A context answers that bound with a synchronous computer lifted in two steps:
 
@@ -244,34 +234,8 @@ delegate_components! {
 `App.handle_ref(PhantomData::<()>, &request).await` returns `Ok(request.len())` for a non-empty
 request and `Err("empty request".to_owned())` for an empty one.
 
-## Related constructs
+## Known limitations
 
-These constructs are the ones `Handler` works with:
-
-- [`Computer`, `AsyncComputer`](computer.md), and [`TryComputer`](try_computer.md): the simpler
-  members it generalizes, and [`Producer`](producer.md), the no-input member.
-- [`HasErrorType`](has_error_type.md): the supertrait whose error it returns.
-- [Handler combinators](../providers/handler_combinators.md): promotion, composition, and piping.
-- [Monadic handlers](../../concepts/monadic-handlers.md): chaining handlers into pipelines.
-- [`#[derive_dispatch]`](../attributes/derive_dispatch.md) and
-  [`UseDispatch`](../providers/use_dispatch.md): dispatching an enum input on its variant.
-- [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
-  `Code` or `Input`, replacing the legacy [`UseDelegate`](../providers/use_delegate.md) and
-  `UseInputDelegate` tables described in the
-  [dispatching-per-type](../../guides/dispatching-per-type.md) guide.
-
-## Calls by path
-
-A concrete context calling `App::handle(…)` is
-[ambiguous](../macros/cgp_component.md#calls-by-path) (`E0034`) when both `CanHandle` and the
-`Handler` provider trait are imported.
-
-## Source
-
-- `Handler` and `HandlerRef` are defined in
-  [crates/extra/cgp-handler/src/components/handler.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/handler.rs).
-- The `ReturnInput` provider is in
-  [crates/extra/cgp-handler/src/providers/return_input.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/return_input.rs),
-  and the promotion combinators that lift simpler providers into `Handler` are in
-  [crates/extra/cgp-handler/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/).
-- The components are re-exported through `cgp::extra::handler`.
+- **A call by path is ambiguous where both traits are imported,** as `App::handle(…)` with
+  `CanHandle` and `Handler`. [`Computer`](computer.md#known-limitations) has the reason and the
+  ways around, and the limit on what a borrowed member can return.

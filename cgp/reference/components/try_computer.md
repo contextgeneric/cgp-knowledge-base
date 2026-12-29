@@ -41,15 +41,15 @@ pub trait CanTryCompute<Code, Input> {
 
 The parts are these:
 
-- **`try_compute`** takes `&self`, a `PhantomData<Code>` naming the computation, and the `Input` by
-  value, and returns the `Output` or the context's error. The provider trait is
+- **`try_compute`** takes `&self`, a `PhantomData<Code>` naming the computation, and the `Input`
+  by value, and returns the `Output` or the context's error. The provider trait is
   `TryComputer<Context, Code, Input>`, wired with `TryComputerComponent`.
 - **`#[use_type(HasErrorType.Error)]`** adds `HasErrorType` as a supertrait and rewrites the bare
   `Error` to `<Self as HasErrorType>::Error`. The trait's own `Output` stays written as
   `Self::Output`.
 - **The `#[derive_delegate(...)]` and `#[prefix(...)]` attributes** are the same as on every
-  handler-family component: legacy delegation tables on `Code` and `Input`, and registration under
-  `@cgp.extra.handler` in `DefaultNamespace`.
+  handler-family component: [legacy delegation tables](../../guides/dispatching-per-type.md) on
+  `Code` and `Input`, and registration under `@cgp.extra.handler` in `DefaultNamespace`.
 - **`#[derive_dispatch]` with `#[dispatch] input`** implements the provider trait for
   [`UseDispatch`](../providers/use_dispatch.md), so a context dispatches an enum input to the
   provider of each variant's payload, as [`Handler`](handler.md#dispatching-an-enum-input)
@@ -59,9 +59,9 @@ The parts are these:
 `try_compute_ref` takes `#[dispatch] input: &Input`, whose type may be unsized, such as `str`.
 
 The consumer traits `CanTryCompute` and `CanTryComputeRef`, the provider traits `TryComputer` and
-`TryComputerRef`, the keys `TryComputerComponent` and `TryComputerRefComponent`, and the one-step
-promotion providers are imported from `cgp::extra::handler`. A context calling either member must
-also wire an error type, since both consumer traits have `HasErrorType` as a supertrait.
+`TryComputerRef`, and the keys `TryComputerComponent` and `TryComputerRefComponent` are imported
+from `cgp::extra::handler`. A context calling either member must also wire an error type, since
+both consumer traits have `HasErrorType` as a supertrait.
 
 ## Implementations
 
@@ -87,20 +87,11 @@ where
 }
 ```
 
-The [promotion providers](../providers/handler_combinators.md) connect `TryComputer` to its
-neighbors:
-
-- **`Promote<P>`** makes a `TryComputer` from an infallible `Computer` by wrapping its output in
-  `Ok`.
-- **`TryPromote<P>`** converts in both directions between a `TryComputer` and a `Computer` whose
-  `Output` is `Result<T, Context::Error>`. As a `TryComputer` it passes the computer's result
-  through, and as a `Computer` it returns the fallible provider's result as a plain value.
-- **`PromoteAsync<P>`** makes an async `Handler` from a `TryComputer` by running it inside an
-  `async` method.
-- **`PromoteRef<P>`** bridges `TryComputer` and `TryComputerRef`. As a `TryComputerRef` it needs a
-  `TryComputer` written for `&'a Input` at every lifetime, and as a `TryComputer` it calls a
-  `TryComputerRef` provider on the dereferenced owned input, the two directions described for
-  [`ComputerRef`](computer.md#implementations).
+A context can also make a `TryComputer` from another member, as
+[handler combinators](../providers/handler_combinators.md#promoting-a-provider-to-another-member)
+describes: `Promote<P>` from a `Computer` that cannot fail, `TryPromote<P>` from one whose
+`Output` is a `Result` with the context's error, and `PromoteRef<P>` from a `TryComputerRef`.
+`PromoteAsync<P>` makes a [`Handler`](handler.md) of a `TryComputer`.
 
 ## Examples
 
@@ -162,12 +153,9 @@ check_components! {
 returns `Err(AppError(...))`.
 
 A function returning `Result<u64, String>` becomes a similar provider through
-[`#[cgp_computer]`](../macros/cgp_computer.md). The generated provider implements `Computer` with
-the `Result` as its output, and its `PromoteTryComputer` bundle derives `TryComputer` from it
-through `TryPromote`. Wired to both components, it returns the whole `Result` from `compute` and
-propagates the `Err` from `try_compute`. The function's error type must equal the context's, because
-the bundle passes the `Err` through unconverted, so a provider that must raise a concrete error into
-the context's error is written by hand, as `ParseU64` is.
+[`#[cgp_computer]`](../macros/cgp_computer.md#returning-a-result), for a context whose error type
+is `String`. A provider that has to [raise](can_raise_error.md) a concrete error into the
+context's is written by hand, as `ParseU64` is.
 
 The by-reference member has the same shape with a borrowed input. This provider parses a port from
 a borrowed setting, on a context wired like `App` above but with
@@ -194,31 +182,3 @@ impl<Code> TryComputerRef<Code, String> {
 
 `App.try_compute_ref(PhantomData::<()>, &" 8080 ".to_owned())` returns `Ok(8080)` and leaves the
 caller owning the string.
-
-## Related constructs
-
-These constructs are the ones `TryComputer` works with:
-
-- [`Computer`](computer.md) and [`Handler`](handler.md): its infallible counterpart and its async
-  generalization, in the [handler family](../../concepts/handlers.md).
-- [`HasErrorType`](has_error_type.md) and [`CanRaiseError`](can_raise_error.md): the error it
-  returns and the usual way to build that error.
-- [Handler combinators](../providers/handler_combinators.md): `Promote`, `TryPromote`,
-  `PromoteAsync`, and the promotion bundles.
-- [`#[cgp_computer]`](../macros/cgp_computer.md): builds a provider from a fallible function.
-- [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
-  `Code` or `Input`, replacing the legacy [`UseDelegate`](../providers/use_delegate.md) and
-  `UseInputDelegate` tables described in the
-  [dispatching-per-type](../../guides/dispatching-per-type.md) guide.
-
-## Source
-
-- `TryComputer` and `TryComputerRef` are defined in
-  [crates/extra/cgp-handler/src/components/try_compute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/try_compute.rs).
-- The `ReturnInput` provider is in
-  [crates/extra/cgp-handler/src/providers/return_input.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/return_input.rs),
-  and the promotion combinators in
-  [crates/extra/cgp-handler/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/).
-- The components are re-exported through `cgp::extra::handler`.
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/cgp_computer](../../implementation/entrypoints/cgp_computer.md).

@@ -6,16 +6,16 @@ a phantom `Code` tag, in synchronous and async forms, taking the input by value 
 
 ## Purpose
 
-The computer components are for computations that always succeed. Adding two numbers, formatting a
-value, or projecting a field never fails, so returning a `Result` and requiring the context's error
-type would be noise. A `Computer` provider names an `Output` type and produces it from the context,
-a `Code` tag, and an `Input`, with no failure path.
+The computer components are for computations that always succeed. One that can fail is a
+[`TryComputer`](try_computer.md) or a [`Handler`](handler.md), and one without an input a
+[`Producer`](producer.md). Adding two numbers, formatting a value, or projecting a field never
+fails, so returning a `Result` and requiring the context's error type would be noise. A `Computer`
+provider names an `Output` type and produces it from the context, a `Code` tag, and an `Input`,
+with no failure path.
 
-It is the member a provider author reaches for first, because promotion runs one way. The
-[promotion providers](../providers/handler_combinators.md) lift an infallible computer into the
-fallible and async members by wrapping its output in `Ok` or its call in an async method, but no
-promotion removes a failure path or an `await`. `TryPromote` can present a `TryComputer` as a
-`Computer`, but only by making the `Result` its `Output`.
+It is the member a provider author reaches for first, because
+[promotion](../providers/handler_combinators.md#promoting-a-provider-to-another-member) makes the
+fallible and async members from it, and no promotion takes a failure or an `await` away.
 
 The four computer components differ along two axes:
 
@@ -91,11 +91,11 @@ because none can fail.
 Every name of the four components is imported from `cgp::extra::handler`, because the prelude
 exports none of the handler family: the consumer traits `CanCompute`, `CanComputeRef`,
 `CanComputeAsync`, and `CanComputeAsyncRef`, the provider traits `Computer`, `ComputerRef`,
-`AsyncComputer`, and `AsyncComputerRef`, their four keys, the one-step promotion providers
-(`Promote`, `PromoteAsync`, `PromoteRef`, `TryPromote`), and the promotion bundles such as
-`PromoteComputer`. A provider written with `#[cgp_impl]` or `#[cgp_provider]` on `Computer` also
-needs `ComputerComponent` in scope, because the macro names the key as `{Trait}Component`, unless
-its header names the trait by path: `impl<Code> cgp::extra::handler::Computer<Code, u64>` derives
+`AsyncComputer`, and `AsyncComputerRef`, their four keys, and the
+[handler combinators](../providers/handler_combinators.md). A provider written with `#[cgp_impl]`
+or `#[cgp_provider]` on `Computer` also needs `ComputerComponent` in scope, because the macro
+names the key as `{Trait}Component`, unless its header names the trait by path:
+`impl<Code> cgp::extra::handler::Computer<Code, u64>` derives
 `cgp::extra::handler::ComputerComponent`.
 
 The `#[prefix]` registration decides how a context that joins `DefaultNamespace` wires these
@@ -107,58 +107,25 @@ bare key as usual.
 
 ## Implementations
 
-A computer provider is an ordinary provider: a zero-sized struct implementing the provider trait for
-a generic context, with `Output` chosen per `Code` and `Input`. Three sources supply them:
+A computer provider is an ordinary provider: a zero-sized struct implementing the provider trait
+for a generic context, with `Output` chosen per `Code` and `Input`. These sources supply one
+without writing the impl:
 
-- **`UseField<Tag>`** is the one provider the crate defines next to the components. It forwards to
-  the value stored in the context's `Tag` field, for `Computer` and `AsyncComputer`:
+- **[`#[cgp_computer]`](../macros/cgp_computer.md)** turns a plain function into a provider that
+  also answers the other members.
+- **The [handler combinators](../providers/handler_combinators.md)** build a computer from other
+  handlers: `PipeHandlers` runs them in a row, `ReturnInput` returns its input, and the promotion
+  providers let a provider of one member serve another.
+- **[`UseField<Tag>`](../providers/use_field.md)** hands the computation to the value in the
+  context's field `Tag`, whose type has to implement `CanCompute` itself. It serves `Computer` and
+  `AsyncComputer`.
 
-```rust
-#[cgp_provider]
-impl<Context, Code, Input, Tag, Output> Computer<Context, Code, Input> for UseField<Tag>
-where
-    Context: HasField<Tag>,
-    Context::Value: CanCompute<Code, Input, Output = Output>,
-{
-    type Output = Output;
-
-    fn compute(context: &Context, code: PhantomData<Code>, input: Input) -> Output {
-        context.get_field(PhantomData).compute(code, input)
-    }
-}
-```
-
-- **The [handler combinators](../providers/handler_combinators.md)** build computers from other
-  handlers. `ReturnInput` returns its input, `ComposeHandlers` feeds one handler's output into the
-  next, and the promotion providers lift one member of the family into others.
-- **[`#[cgp_computer]`](../macros/cgp_computer.md)** turns a plain function into a `Computer`
-  provider and wires the promotions for it.
-
-Promotion lets one `Computer` impl answer the other members, with one limit. Lifting to
-`AsyncComputer` runs the computation inside an `async` method, and lifting to `TryComputer` or
-`Handler` wraps the output in `Ok`. Lifting to a `…Ref` member passes the borrow through as the
-input, so it works only when the provider accepts `&'a Input` for every lifetime `'a`. A computer
-written for an owned `u64` answers `compute`, `try_compute`, and `compute_async` through promotion,
-but not `compute_ref`; the check reports it as
-``required for `Double` to implement `for<'a> Computer<App, (), &'a u64>` ``. A
-[`#[cgp_computer]`](../macros/cgp_computer.md) function over a reference parameter, as
-`fn double(value: &u64) -> u64`, does meet the bound and answers `compute_ref`. One over `&str`
-answers it for the input `str`.
-
-`PromoteRef<P>` also runs the other way: as a `Computer` it takes an owned input that dereferences
-to `Target`, such as `String` for `Target = str` or `Box<T>` for `Target = T`, and calls the
-`ComputerRef` provider `P` on `input.deref()`, so any `ComputerRef` provider serves that direction.
-The same two directions hold for `AsyncComputer` and `AsyncComputerRef`.
-
-A `Computer` whose `Output` is a `Result` over the context's error type is how
-[`#[cgp_computer]`](../macros/cgp_computer.md) writes a synchronous function returning `Result`; its
-`PromoteTryComputer` bundle routes `TryComputerComponent` to `TryPromote`, which reads that `Result`
-as the failure path, while `compute` returns the whole `Result`.
-
-A context can also wire a member to a [promotion
-bundle](../providers/handler_combinators.md#promotion-bundles) over a provider that implements
-`Computer` alone. `HandlerComponent: PromoteComputer<Double>` serves `Handler`, and
-`PromoteAsync<Promote<Double>>` spells the two steps that the bundle takes there.
+A `Computer` written by hand serves another member of the family through a
+[bundle](../providers/handler_combinators.md#promotion-bundles), as
+`HandlerComponent: PromoteComputer<Double>`. The borrowed members have a condition of their own:
+the computer has to take `&'a Input` for every lifetime `'a`. One over an owned `u64` answers
+`compute`, `try_compute`, and `compute_async`, but not `compute_ref`, and the check reports
+``required for `Double` to implement `for<'a> Computer<App, (), &'a u64>` ``.
 
 ## Examples
 
@@ -299,41 +266,28 @@ pub async fn run(app: &App, text: &str) -> (u64, usize) {
 }
 ```
 
-The futures need an executor to run, which CGP leaves to the application. `AsyncComputer` and
-`AsyncComputerRef` are both imported from `cgp::extra::handler`.
+The futures need an executor to run, which CGP leaves to the application.
 
-## Related constructs
+## Known issues
 
-These constructs are the ones the computer components work with:
+- **`UseField` serves two of the nine members.** Severity: low. Confidence: confirmed. An entry
+  such as `TryComputerComponent: UseField<Symbol!("inner")>` fails with an `E0277`, and so does
+  one for `ProducerComponent` or a `…Ref` member. A context that holds another context in a field
+  therefore forwards some members and not others. Until the impls exist, write the forwarding
+  provider by hand. For a fallible member, a fix has to ask that both contexts have the same error
+  type.
 
-- [The handler family](../../concepts/handlers.md): the axes that separate these components from the
-  fallible and general members.
-- [`TryComputer`](try_computer.md), [`Handler`](handler.md), and [`Producer`](producer.md): the
-  fallible counterpart, the general async-and-fallible member, and the no-input member.
-- [Handler combinators](../providers/handler_combinators.md): promotion, composition, and
-  `ReturnInput`.
-- [`#[cgp_computer]`](../macros/cgp_computer.md): turns a function into a computer provider.
-- [`UseField`](../providers/use_field.md): the general provider whose computer impl is shown above.
-- [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
-  `Code`, `Input`, or both, replacing the legacy `UseDelegate` and `UseInputDelegate` tables
-  described in the [dispatching-per-type](../../guides/dispatching-per-type.md) guide.
+## Known limitations
 
-## Calls by path
-
-A concrete context that wires `ComputerComponent` implements `Computer` too, so
-`App::compute(&App, PhantomData::<()>, 21)` is
-[ambiguous](../macros/cgp_component.md#calls-by-path) (`E0034`) in a module that imports both
-`CanCompute` and `Computer`. Write `App.compute(…)`, or
-`<App as CanCompute<(), u64>>::compute(…)`. This holds for every member of the handler family.
-
-## Source
-
-- The synchronous computers `Computer`/`ComputerRef` are defined in
-  [crates/extra/cgp-handler/src/components/computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/computer.rs),
-  and the async computers `AsyncComputer`/`AsyncComputerRef` in
-  [crates/extra/cgp-handler/src/components/async_computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/async_computer.rs).
-- The `UseInputDelegate` dispatch type is in
-  [crates/extra/cgp-handler/src/types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/types.rs).
-- The components are re-exported through `cgp::extra::handler`.
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/cgp_computer](../../implementation/entrypoints/cgp_computer.md).
+- **A borrowed member cannot return a borrow of its input.** The associated type `Output` stands
+  on the trait, and only the method names the lifetime of the borrow. So one `Output` has to serve
+  every lifetime, for a provider written by hand and for a promoted one. Use the owned member over
+  a reference, as `Computer<Context, Code, &'a String>` with `Output = &'a str`. A redesign would
+  give `Output` a lifetime parameter, in four traits and in every provider of them.
+- **A call by path is ambiguous where both traits are imported.** A context that wires
+  `ComputerComponent` implements `Computer` as well as `CanCompute`, so
+  `App::compute(&App, PhantomData::<()>, 21)` fails with
+  [`E0034`](../macros/cgp_component.md#calls-by-path) in a module that imports both. The same
+  holds for every member of the family, and for a call on a provider, as `Double::compute(…)`.
+  Write `App.compute(…)` or `<App as CanCompute<(), u64>>::compute(…)`, or import only one of the
+  traits. Another name for each provider's method would avoid it.

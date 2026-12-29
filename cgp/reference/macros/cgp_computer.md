@@ -14,11 +14,11 @@ plumbing. For a computation as small as adding two numbers, that plumbing outwei
 The macro plays the role for handlers that [`#[cgp_fn]`](cgp_fn.md) plays for blanket-impl traits:
 the author writes only the function, and the macro builds the provider around it.
 
-One function definition yields a provider that serves every handler shape. The macro reads two facts
-from the function's signature: whether it is `async`, and whether it returns a `Result`. From those
-it picks a base trait to implement and a [promotion bundle](../providers/handler_combinators.md)
-that derives the other traits from that base. The resulting provider answers `compute`,
-`try_compute`, `compute_async`, `handle`, and their `…Ref` variants.
+One function definition yields a provider for several members of the
+[handler family](../../concepts/handlers.md). The macro reads from the signature whether the
+function is `async`, and whether it returns a `Result`. From those it picks a base trait to
+implement and a [promotion bundle](../providers/handler_combinators.md#promotion-bundles) that
+derives the others.
 
 **The function cannot reach its context.** It has no receiver and no context parameter, so
 `#[implicit]` arguments and `#[uses]` have nothing to attach to, and it can only transform its
@@ -26,6 +26,29 @@ inputs. A computation that needs a field, an abstract type, or another trait of 
 `Computer` or `Handler` provider written with [`#[cgp_impl]`](cgp_impl.md). A computation with no
 input is a [`#[cgp_producer]`](cgp_producer.md), and an operation called as a method on the context
 rather than composed as a pipeline step is a [`#[cgp_fn]`](cgp_fn.md).
+
+### The members that a function answers
+
+A context can wire the provider to each member that this table names, by whether the function is
+`async` and by what its parameters are:
+
+| Function | `Computer`, `TryComputer` | `AsyncComputer`, `Handler` | `ComputerRef`, `TryComputerRef` | `AsyncComputerRef`, `HandlerRef` |
+| --- | --- | --- | --- | --- |
+| one parameter by reference, as `&T`, `&str`, or `&[T]` | yes | yes | yes | yes |
+| one parameter of a type parameter, as `value: T`, with an output that does not name `T` | yes | yes | yes | yes |
+| any other parameters, as `u64`, none, or several | yes | yes | no | no |
+| `async` | no | as above | no | as above |
+
+A borrowed member gives the function a borrow of its input, for any lifetime. So
+`fn double(value: &u64) -> u64` answers `compute_ref` for the input `u64`, and
+`fn add(a: u64, b: u64) -> u64` does not. Nor does a function over `&'static str`, or
+`fn add(a: &u64, b: &u64) -> u64`, whose input is a tuple of borrows and not a borrow of a tuple.
+A function [whose output borrows from its input](../components/computer.md#known-limitations)
+answers the owned members alone.
+
+**The fallible members need an error type on the context.** Without an entry for
+`ErrorTypeProviderComponent`, imported from `cgp::core::error`, `TryComputer` and `Handler` fail
+on `HasErrorType` while `compute` works.
 
 ## Syntax
 
@@ -71,6 +94,13 @@ fn origin(_input: u8) -> Point {
 Write `pub struct Point;`. The type may stand in a private module, which it does not leave by this.
 A private type among the inputs is accepted.
 
+**A borrow in the output needs a named lifetime,** as `fn first<'a>(text: &'a str) -> &'a str`.
+The lifetime that Rust lets a function leave out [is not filled in](#known-issues).
+
+**A function and a type of one name clash.** `fn circle(radius: f64) -> Circle` declares a second
+`Circle`, the provider, and fails with ``E0428: the name `Circle` is defined multiple times``.
+Name the provider, as `#[cgp_computer(MakeCircle)]`.
+
 **Only the bare two-argument `Result<T, E>` counts as fallible.** The macro reads the return type's
 tokens, not its meaning, so a return type whose first token is `Result` must be written exactly as
 `Result<T, E>`. Any other form that starts with `Result` is rejected with
@@ -88,8 +118,9 @@ error pointing at the offending part of the signature:
   has no receiver of its own, because the handler machinery passes the context in as a separate
   argument.
 - **`impl Trait`**, which a provider impl's trait arguments and `Output` type cannot hold, fails
-  with ``Computer function parameters cannot use `impl Trait`; declare a generic parameter instead``
-  in a parameter, and with ``Computer functions cannot return `impl Trait` `` in the return type.
+  with
+  ``Computer function parameters cannot use `impl Trait`; declare a generic parameter instead`` in
+  a parameter, and with ``Computer functions cannot return `impl Trait` `` in the return type.
 - **A type or const parameter that no argument type names**, as in
   `fn parse<T: FromStr>(value: String) -> Option<T>`, fails with
   ``the parameter `T` appears in no argument type, so the generated `Computer` impl cannot determine it``,
@@ -97,7 +128,13 @@ error pointing at the offending part of the signature:
   names is accepted, since a bound such as `I: IntoIterator<Item = T>` on an input `I` determines
   `T`, and so is one named inside a type macro, as in `pair: Product![T, T]`. A bound that names
   the parameter without determining it, as `I: Into<T>`, is accepted too, and the compiler then
-  rejects the impl with [`E0207`](../../errors/rust-codes.md#parameters-of-an-impl).
+  rejects the impl with [`E0207`](../../errors/rust-codes.md#parameters-of-an-impl). So does a
+  parameter that only a projection names, as in `items: Vec<T::Item>`, and a lifetime that only
+  the output names. [Known limitations](#known-limitations) has the ways around.
+
+The macro has no message of its own for two more forms. An `unsafe` function fails with `E0133` in
+the generated call. A `#[cfg]` on a parameter fails with `E0061`, because CGP's macros do not
+support `#[cfg]` and the call passes the argument in any case.
 
 ## Syntax Grammar
 
@@ -179,23 +216,22 @@ destructures it back into arguments. Two parameters give the tuple `(u64, u64)`.
 gives `(u64)`, which is the type `u64` itself rather than a one-element tuple, so a one-argument
 computer is called with the bare value. No parameters give `()`.
 
-The `#[cgp_new_provider]` attribute declares the `Add` struct and derives its `IsProviderFor` impl,
-as it does for any provider, with the params tuple `(__Code__, (u64, u64))`. The wiring uses the
-`->` operator rather than `:`, so each listed key resolves to `PromoteComputer<Self>`'s own entry
-for that key rather than to the bundle itself, and `ComputerComponent` is absent from the list
-because `Add` implements it directly. The context and code parameters use the reserved names
-`__Context__` and `__Code__`. The `delegate_components!` block forwards every other handler
-component to [`PromoteComputer<Self>`](../providers/handler_combinators.md), which derives
-`TryComputer`, `AsyncComputer`, `Handler`, and the `…Ref` variants from the `Computer` impl. So
-`Add` answers `compute`, `try_compute`, `compute_async`, and `handle`, each computing `a + b`.
+The [`#[cgp_new_provider]`](cgp_provider.md#cgp_new_provider) attribute declares the `Add` struct
+and derives its `IsProviderFor` impl, as it does for any provider, with the params tuple
+`(__Code__, (u64, u64))`. The wiring uses the `->` operator of
+[`delegate_components!`](delegate_components.md) rather than `:`, so each listed key resolves to
+`PromoteComputer<Self>`'s own entry for that key rather than to the bundle itself, and
+`ComputerComponent` is absent from the list because `Add` implements it directly. The context and
+code parameters use the reserved names `__Context__` and `__Code__`. The table lists every other
+member, also those that `Add` [cannot answer](#the-members-that-a-function-answers). An entry for
+`ComputerRef` is therefore no promise: a context that wires `ComputerRefComponent: Add` fails at
+its check.
 
 ### Returning a `Result`
 
 A synchronous function returning `Result` keeps `Computer` as its base, with the `Result` as its
-`Output`, and switches the bundle to
-[`PromoteTryComputer<Self>`](../providers/handler_combinators.md). That bundle treats the `Result`
-as success or failure rather than as a plain value, so `try_compute` and `handle` propagate the
-`Err`. Given:
+`Output`, and takes the bundle `PromoteTryComputer<Self>`. So `compute` gives the whole `Result`,
+and `try_compute` and `handle` fail with its `Err`. Given:
 
 ```rust
 #[cgp_computer]
@@ -204,18 +240,14 @@ fn add_with_error(a: u64, b: u64) -> Result<u64, String> {
 }
 ```
 
-the `Computer` impl has `Output = Result<u64, String>`, and the other components forward to
-`PromoteTryComputer<Self>`. The detection is purely syntactic: only the bare `Result<T, E>` counts,
-as Syntax states.
+the `Computer` impl has `Output = Result<u64, String>`. The fallible members work in a context
+[whose error type is `String`](#known-limitations).
 
 ### Asynchronous functions
 
-An `async` function implements `AsyncComputer` instead: the generated method is `compute_async`, and
-it `.await`s the function call. A value-returning async function forwards the other components to
-[`PromoteAsyncComputer<Self>`](../providers/handler_combinators.md), and one returning `Result`
-forwards them to [`PromoteHandler<Self>`](../providers/handler_combinators.md). Both forward only
-`AsyncComputerRefComponent`, `HandlerComponent`, and `HandlerRefComponent`, because the synchronous
-members of the family cannot be derived from an async base.
+An `async` function implements `AsyncComputer` instead: the generated method is `compute_async`,
+and it `.await`s the function call. Its table has `AsyncComputerRefComponent`, `HandlerComponent`,
+and `HandlerRefComponent` alone, because no synchronous member can be made from an async one.
 
 ### Generics and references
 
@@ -229,16 +261,15 @@ pub fn add_generic<T: core::ops::Add<Output = T>>(a: T, b: T) -> T {
 }
 ```
 
-produces an impl over `<T: Add<Output = T>, __Context__, __Code__>`, so the provider `AddGeneric` is
-itself generic over `T`. A reference parameter is preserved in the input type:
+produces an impl over `<T: Add<Output = T>, __Context__, __Code__>`, so the provider `AddGeneric`
+is itself generic over `T`. A reference parameter is preserved in the input type:
 `fn to_string_ref<Value: Display>(value: &Value) -> String` becomes a `Computer` whose input is
-`&Value`. The `PromoteComputer` bundle's `PromoteRef` entries then let it serve the `…Ref`
-components too.
+`&Value`. So it serves the `…Ref` members too.
 
 ## Examples
 
-This example defines a computer and a context that supplies the error type the fallible shapes need,
-then calls every handler shape on the one provider:
+This example defines a computer and a context that supplies the error type the fallible shapes
+need, then calls the four owned members on the one provider:
 
 ```rust
 use cgp::prelude::*;
@@ -268,41 +299,23 @@ fn main() {
 }
 ```
 
-Because `add` returns a plain `u64`, `try_compute` and `handle` always succeed. Defining
-`add_with_error` instead makes the same calls return `Err("Overflow")` when the addition overflows,
-with no change at the call sites.
-
-## Related constructs
-
-These constructs are the ones `#[cgp_computer]` builds on or parallels:
-
-- [`Computer`](../components/computer.md): the component the macro implements, or `AsyncComputer`
-  for an `async` function; the family is described in [handlers](../../concepts/handlers.md).
-- [`#[cgp_producer]`](cgp_producer.md): the counterpart for a function with no input, producing a
-  [`Producer`](../components/producer.md).
-- [`#[cgp_fn]`](cgp_fn.md): the same function-to-construct idea for a blanket-impl trait rather than
-  a handler provider.
-- [`#[cgp_new_provider]`](cgp_provider.md#cgp_new_provider): the attribute the generated impl is
-  emitted through.
-- [Promotion bundles](../providers/handler_combinators.md): `PromoteComputer`, `PromoteTryComputer`,
-  `PromoteAsyncComputer`, and `PromoteHandler`, wired through
-  [`delegate_components!`](delegate_components.md) to fill in the family.
+Because `add` returns a plain `u64`, `try_compute` and `handle` always succeed. With
+`add_with_error` in its place, `compute` returns the `Result`, and the fallible calls fail with
+`Err("Overflow")` when the addition overflows.
 
 ## Known issues
 
-**The fallible forms need an error type on the context.** `try_compute` and `handle` name the
-context's abstract error, so a context without an `ErrorTypeProviderComponent` wiring fails on those
-members while `compute` works. The key is not in the prelude and comes from `cgp::core::error`.
-
-**A `Result` function's error type must equal the context's error type.** The fallible bundles pass
-the `Err` through unconverted, so a function returning `Result<u64, String>` wired on a context
-whose `HasErrorType::Error` is anything but `String` fails its fallible members with
-``E0271: type mismatch resolving `<App as HasErrorType>::Error == String` ``. Convert inside the
-function, or write a `TryComputer` provider by hand that raises through the context.
-
-**Argument-position `impl Trait` is rejected.** It is sugar for a generic parameter, which the macro
-otherwise accepts, so the macro could rewrite it into one, but it does not. Declare the generic
-parameter explicitly instead, as the error message suggests.
+- **A lifetime that the signature leaves out is not filled in.** Severity: medium. Confidence:
+  confirmed. `fn first(text: &str) -> &str` fails with "missing lifetime in associated type", on
+  the `&` of the output, and `Cow<'_, str>` as the output fails with `E0637`. Rust accepts both on
+  a plain function. Name the lifetime, as `fn first<'a>(text: &'a str) -> &'a str`. An input such
+  as `Cow<str>` fails with `E0726`, and needs `Cow<'_, str>`. A fix would name each left-out
+  lifetime of a parameter, and give the output the one that Rust's rules select.
+- **The names of the generated parameters can clash.** Severity: low. Confidence: confirmed. The
+  impl calls them `arg_0`, `arg_1`, `_context`, and `_code`. A function with one of these names is
+  hidden by the parameter (`E0618`), also with a provider name in the attribute. A constant called
+  `arg_0` gives an `E0005`, and a static called `_context` an `E0530`. Rename the item. A fix
+  would write reserved names, as `__arg_0__`.
 
 ## Known limitations
 
@@ -313,21 +326,16 @@ parameter explicitly instead, as the error message suggests.
   function is wired to `PromoteComputer`, or to `PromoteAsyncComputer` when it is `async`. Its
   `try_compute` and `handle` then give `Ok(Err(…))`, which only the output type shows: a function
   that returns `io::Result<()>` reports a full disk as a success. Write the type out in the
-  signature of a fallible function, as `Result<(), std::io::Error>`. A rule by the last name of the
-  path would accept the qualified forms and refuse `io::Result<u64>`, which compiles today.
-
-## Source
-
-- Entrypoint:
-  [crates/macros/cgp-macro-extra/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra/src/lib.rs),
-  forwarding to
-  [crates/macros/cgp-macro-extra-lib/src/cgp_computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-extra-lib/src/cgp_computer.rs).
-- The parsing and codegen:
-  [crates/macros/cgp-macro-extra-core/src/types/cgp_computer/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_computer/),
-  with the `Result`-versus-value detection in `maybe_result.rs` under `types/handler_fn/`.
-- Base `Computer`/`AsyncComputer` traits:
-  [crates/extra/cgp-handler/src/components/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/components/);
-  the promotion bundles in
-  [crates/extra/cgp-handler/src/providers/promote_all.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs).
-- Internal walkthrough (the sync/async and value/`Result` branching and the generated items):
-  [implementation/entrypoints/cgp_computer.md](../../implementation/entrypoints/cgp_computer.md).
+  signature of a fallible function, as `Result<(), std::io::Error>`. A rule by the last name of
+  the path would accept the qualified forms and refuse `io::Result<u64>`, which compiles today.
+- **The error of a function must be the context's own.** The bundles pass the `Err` on as it is. A
+  function returning `Result<u64, ParseIntError>` fails its fallible members with an `E0271` on a
+  context whose error type is `String`. Raising the error would ask every context for a raiser of
+  that type, also those that have the same error. Convert the error inside the function, or write
+  a [`TryComputer`](../components/try_computer.md#examples) provider that raises it. A bundle that
+  raises could be added beside the present ones.
+- **A parameter that only the output names is refused.** The input types are all that a caller
+  gives to a provider without parameters, so nothing would choose the `T` of
+  `fn parse<T: FromStr>(text: String) -> Option<T>`. Take an argument whose type names it, as
+  `_target: PhantomData<T>`, or write a provider with the parameter by hand, as `ParseAs<T>`.
+  Supporting it would make the generated struct generic, which changes how it is named and wired.
