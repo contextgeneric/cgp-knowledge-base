@@ -104,4 +104,6 @@ fn common_fields<Context: HasCommonLogFields>(context: &Context) -> Vec<String> 
 ```
 
 `common_fields(&RequestApp { request_id: 7 })` returns `["request_id=7"]`, pairing the constant's
-keys with the values in the way a backend does.
+keys with the values in the way a backend does. The [payment
+import](../../../examples/payment-import.md) adds its batch to each line in this way, and has a
+logger that records the common fields.

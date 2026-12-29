@@ -43,6 +43,7 @@ modules.
 | [`area`](https://github.com/contextgeneric/cgp-examples/tree/main/area) | [area calculation](../../examples/area-calculation.md) | value context; self-targeted | the results of each step |
 | [`notifier`](https://github.com/contextgeneric/cgp-examples/tree/main/notifier) | [configured notifier](../../examples/configured-notifier.md) | environmental; self-targeted | each channel, the choice by configuration, and a recording notifier |
 | [`shapes`](https://github.com/contextgeneric/cgp-examples/tree/main/shapes) | [extensible shapes](../../examples/extensible-shapes.md) | environmental and parameter-targeted for the area, a value context for the perimeter | each operation on an enum, and the conversions between enums |
+| [`payment-import`](https://github.com/contextgeneric/cgp-examples/tree/main/payment-import) | [payment import](../../examples/payment-import.md) | environmental; self-targeted | the report, the errors, and the log, in the nightly application and in one of the tests |
 
 ## Which revision these documents describe
 
@@ -58,9 +59,11 @@ repository, taught as the [profile picture](../../examples/profile-picture.md) w
 ## Building
 
 The five subprojects take `cgp` and `cgp-error-anyhow` 0.8.0 from crates.io. The crates of the
-worked examples take `cgp` from its `v0.9.0` branch by Git, and the lockfile pins the commit. The
-repository's [README](https://github.com/contextgeneric/cgp-examples/blob/main/README.md#building)
-has the patch for building the five against a local change to `cgp`.
+worked examples take `cgp` from its `v0.9.0` branch by Git, and `payment-import` takes its
+[error](../error/README.md) and [logging](../log/README.md) backends from `cgp-crates` in the same
+way. The lockfile pins each commit. The repository's
+[README](https://github.com/contextgeneric/cgp-examples/blob/main/README.md#building) has the
+patch for building the five against a local change to `cgp`.
 
 The workspace needs stable Rust 1.90 or later, uses the 2024 edition, and pins 1.90 in
 `rust-toolchain.toml`, the same version as the workspace's `rust-version`. `cargo test --workspace`

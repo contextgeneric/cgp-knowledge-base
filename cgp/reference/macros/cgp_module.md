@@ -429,6 +429,9 @@ impl<C: Display, Q: Display> Display for transfers_types::Amount<C, Q> {
 }
 ```
 
+The [payment import](../../../examples/payment-import.md) is a program with a module of this kind,
+which also raises errors and logs.
+
 ## Related constructs
 
 `#[cgp_module]` extends [`#[cgp_fn]`](cgp_fn.md) from one function to a module, and relates to these

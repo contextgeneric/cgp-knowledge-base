@@ -292,7 +292,9 @@ the example builds with `cgp = { version = "0.9", features = ["alloc"] }`.
 
 `serve(8080)` on an `App` named `"api"` adds
 `LevelInfo app::server: listening on 8080 port=8080 name=api` to its `log_lines` and never prints
-`summarizing`, because the DEBUG filter answers `false` before the call evaluates its field.
+`summarizing`, because the DEBUG filter answers `false` before the call evaluates its field. The
+[payment import](../../../examples/payment-import.md) logs from a module, through `tracing` in its
+application and into a list in its tests.
 
 ## Known issues
 

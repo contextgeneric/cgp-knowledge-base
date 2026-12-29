@@ -167,51 +167,62 @@ source type in its table.
 ## Details from the context
 
 A raiser for the components with a context reads the context that raised an error. An application
-adds a session ID or the current action to every message this way. `raise_error_with_context` takes
-`&self`, so the provider reads the context from its receiver. The pattern is a higher-order provider
-that builds a new message from the context and defers to an inner raiser with a context, such as
-`RaiseErrorWithoutContext`, which reaches the backend's raiser:
+adds a batch number, a session ID, or the current action to every message this way.
+`raise_error_with_context` takes `&self`, so the provider reads the context from its receiver. The
+pattern is a higher-order provider that builds a new message from the context and gives it to an
+inner raiser. This one is from the [payment import](../../examples/payment-import.md), a nightly job
+whose errors name the batch:
 
 ```rust
-#[cgp_impl(new WithSession<Inner>)]
-#[uses(HasSession)]
+#[cgp_impl(new WithBatch<Inner>)]
 #[use_type(HasErrorType.Error)]
 impl<'a, Inner> ErrorRaiserWithContext<FormattedArguments<'a>>
 where
-    Inner: for<'b> ErrorRaiserWithContext<Self, FormattedArguments<'b>>,
+    Inner: for<'b> ErrorRaiser<Self, FormattedArguments<'b>>,
 {
-    fn raise_error_with_context(&self, message: FormattedArguments<'a>) -> Error {
-        Inner::raise_error_with_context(
-            self,
-            FormattedArguments::new(format_args!(
-                "[session {}] {}",
-                self.session(),
-                message.arguments
-            )),
-        )
+    fn raise_error_with_context(
+        &self,
+        #[implicit] batch: &str,
+        message: FormattedArguments<'a>,
+    ) -> Error {
+        Inner::raise_error(FormattedArguments::new(format_args!(
+            "{} (batch {batch})",
+            message.arguments
+        )))
     }
 }
 
 delegate_components! {
-    <'a> App<'a> {
-        open ErrorRaiserWithContextComponent;
+    NightlyImport {
+        namespace DefaultNamespace;
 
-        ErrorTypeProviderComponent: UseAnyhowErrorType,
-        [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
-        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
-        @ErrorRaiserWithContextComponent.<'m> FormattedArguments<'m>:
-            WithSession<RaiseErrorWithoutContext>,
+        @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+        @cgp.core.error.raiser.ErrorRaiserWithContextComponent: WithBatch<RaiseAnyhowError>,
+        @cgp.core.error.wrapper: RaiseAnyhowError,
     }
 }
 ```
 
-The context uses `WithSession` by opening its raiser component with a context and routing
-`FormattedArguments` to it. Every other source type it raises with a receiver then needs an entry of
-its own. The inner bound is higher-ranked because the new message borrows a `format_args!` that
+The provider formats `message.arguments`, since a `FormattedArguments` does not implement
+`Display`. The inner bound is higher-ranked because the new message borrows a `format_args!` that
 lives only for the call, shorter than the impl's `'a`. The context may itself borrow, since the
-bound a magic method adds quantifies over the message's lifetime alone. A function on this `App`
-that raises `raise_error!("no entry {key:?}")` for the key `host`, on a context whose session is
-`s-42`, fails with `[session s-42] no entry "host"`.
+bound that a magic method adds quantifies over the message's lifetime alone. An inner raiser that
+reads the context itself takes `ErrorRaiserWithContext<Self, …>` as its bound instead, so that
+several such providers can be nested.
+
+These entries serve a context whose functions raise only messages, each with a receiver:
+
+- **Another source type:** `WithBatch` serves `FormattedArguments` alone. A context that also
+  raises a `ParseIntError` with a receiver has an entry for each source type, as
+  `@cgp.core.error.raiser.ErrorRaiserWithContextComponent.<'a> FormattedArguments<'a>` for the
+  message. When `RaiseAnyhowError` serves the other type, the context has an entry for
+  `ErrorRaiserComponent` too, to which that provider forwards.
+- **A function without a receiver:** it calls `CanRaiseError`, which has no context to read, and
+  needs an entry for `ErrorRaiserComponent`.
+
+For an amount of 11 above a limit of 10, the import raises the message
+`11 is above the limit of 10`. In the batch `b7`, the error reads
+`11 is above the limit of 10 (batch b7)`.
 
 ## Dispatching per source error type
 
@@ -259,8 +270,8 @@ pub trait CanRaiseHttpError<Code, Detail> {
 ```
 
 The markers `ErrUnauthorized`, `ErrNotFound`, and the like are empty structs that map to status
-codes, and a provider such as `DisplayHttpError` builds the concrete application error from the code
-and a `Display` detail. The context then wires this custom component exactly as it wires the
+codes, and a provider such as `DisplayHttpError` builds the concrete application error from the
+code and a `Display` detail. The context then wires this custom component exactly as it wires the
 built-in ones, opening it and routing each detail type to a provider, so a handler deep in the
 request pipeline writes `Self::raise_http_error(ErrUnauthorized, "you must first login".into())`
 without knowing the concrete error type or how status codes are attached. This is the modular
@@ -268,4 +279,6 @@ error-handling pattern carried up to the application's own vocabulary: the same 
 abstract error, a raising operation, and a wiring choice, applied to errors that are richer than a
 plain message. The [money-transfer API](../../examples/money-transfer-api.md) example has a
 component of this shape, and the [modular serialization](../../examples/modular-serialization.md)
-example wires a backend for a deserializer that can fail.
+example wires a backend for a deserializer that can fail. The [payment
+import](../../examples/payment-import.md) has `#[handle_error]` and a raiser that reads its
+context.

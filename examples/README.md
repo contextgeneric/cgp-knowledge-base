@@ -14,6 +14,7 @@ second label of a shape says what the components target:
 | --- | --- | --- | --- |
 | [Area calculation](area-calculation.md) | the areas of several shapes, from one function to composed providers | value context; self-targeted | `area` in `cgp-examples` |
 | [Configured notifier](configured-notifier.md) | a service whose configuration chooses email or Slack | environmental; self-targeted | `notifier` in `cgp-examples` |
+| [Payment import](payment-import.md) | a nightly job whose errors and log name the batch, and a test that reads the log | environmental; self-targeted | `payment-import` in `cgp-examples` |
 | [Extensible shapes](extensible-shapes.md) | operations on an enum of shapes, without a `match` | environmental, parameter-targeted for the area; value context, self-targeted for the perimeter | `shapes` in `cgp-examples` |
 | [Profile picture lookup](profile-picture.md) | a database query and a download, over several engines and storage services | environmental; self-targeted | `cgp-example-profile-picture` |
 | [Social media app](social-media-app.md) | a table of wiring that grows, and is then grouped | environmental; self-targeted | `web-app` in `cgp-examples` |
@@ -43,13 +44,17 @@ in `cgp-examples`:
 
 | Construct | Examples |
 | --- | --- |
-| [`#[cgp_fn]`](../cgp/reference/macros/cgp_fn.md) | [area](area-calculation.md), [profile picture](profile-picture.md) |
+| [`#[cgp_fn]`](../cgp/reference/macros/cgp_fn.md) | [area](area-calculation.md), [payment import](payment-import.md), [profile picture](profile-picture.md) |
+| [`#[cgp_module]`](../cgp/reference/macros/cgp_module.md) and an [open import](../cgp/reference/attributes/use_type_open.md) of its type | [payment import](payment-import.md) |
 | [`#[impl_generics]`](../cgp/reference/attributes/impl_generics.md) | [profile picture](profile-picture.md) |
 | [`#[use_provider]`](../cgp/reference/attributes/use_provider.md) and [higher-order providers](../cgp/concepts/higher-order-providers.md) | [area](area-calculation.md), [social media](social-media-app.md), [money transfer](money-transfer-api.md) |
-| [abstract types](../cgp/concepts/abstract-types.md) of the program itself | [money transfer](money-transfer-api.md), [interpreter](expression-interpreter.md) |
+| [abstract types](../cgp/concepts/abstract-types.md) of the program itself | [money transfer](money-transfer-api.md), [interpreter](expression-interpreter.md), [payment import](payment-import.md) |
 | [errors](../cgp/concepts/modular-error-handling.md) through [`CanRaiseError`](../cgp/reference/components/can_raise_error.md) | [notifier](configured-notifier.md), [builder](application-builder.md), [shell scripts](shell-scripting-dsl.md) |
+| [`#[handle_error]`](../cgp/reference/attributes/handle_error.md), and an error that takes details from the context | [payment import](payment-import.md) |
+| [`#[handle_log]`](../cgp/reference/attributes/handle_log.md), [common log fields](../cgp/reference/components/has_common_log_fields.md), and a logger of its own | [payment import](payment-import.md) |
 | an error component of its own | [money transfer](money-transfer-api.md) |
 | [`#[async_trait]`](../cgp/reference/macros/async_trait.md) and [`Send` bounds](../cgp/concepts/send-bounds.md) | [money transfer](money-transfer-api.md), [profile picture](profile-picture.md) |
+| [`CloneField`](../cgp/reference/traits/value_getter.md) in an implicit argument | [payment import](payment-import.md) |
 | [`#[derive_dyn]`](../cgp/reference/attributes/derive_dyn.md) and [`UseDyn`](../cgp/reference/providers/use_dyn.md) | [notifier](configured-notifier.md) |
 | [`#[check_providers]`](../cgp/reference/macros/check_components.md) | [notifier](configured-notifier.md) |
 | [`#[cgp_auto_dispatch]`](../cgp/reference/macros/cgp_auto_dispatch.md) | [shapes](extensible-shapes.md) |

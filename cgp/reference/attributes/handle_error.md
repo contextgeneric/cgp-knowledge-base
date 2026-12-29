@@ -307,7 +307,9 @@ pub fn check_twice(&self, code: u32) -> Result<u32, Error> {
 `FormatMessage`, which reads the context's name. `.wrap_error` then wraps the abstract error that
 `check_code` returned, rather than raising it again. A context whose raisers ignore the context
 wires `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` instead, as
-[`CanRaiseError`](../components/can_raise_error.md#examples) shows.
+[`CanRaiseError`](../components/can_raise_error.md#examples) shows. The [payment
+import](../../../examples/payment-import.md) has the attribute on a module, with `anyhow` as the
+error.
 
 ## Known issues
 

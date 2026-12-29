@@ -622,6 +622,9 @@ it stale.
   deserializing into a context-supplied arena.
 - [money-transfer-api.md](examples/money-transfer-api.md) — a balance-and-transfer web backend, from
   abstract domain types to a namespace-organized wiring served over HTTP.
+- [payment-import.md](examples/payment-import.md) — a nightly import of payments with
+  `#[cgp_module]`, `#[handle_error]`, and `#[handle_log]`, whose errors and log lines take the batch
+  from the context.
 - [profile-picture.md](examples/profile-picture.md) — a profile-picture lookup across a database query
   and an object-storage download.
 - [shell-scripting-dsl.md](examples/shell-scripting-dsl.md) — a type-level DSL whose programs are
