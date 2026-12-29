@@ -36,10 +36,17 @@ These corners need care:
   program's own named `check_components!` writes the impls
   (`tests/ui/pass-through/own_check_trait_implemented_twice.rs`). Such a trait can lack the
   parameters that a generated one has, so nothing reads them before this test.
+- **A repeat is known by its table.** The stages share one memory, which holds each reported
+  mistake with the check trait of its table. An equal mistake in another table therefore gets its
+  own error, also for two contexts of one name. Several errors on one entry share the check trait,
+  so a wrong key with a list of parameters gives one report. For `CGP-E016`, which has no trait to
+  ask for yet, the memory holds the place of the error
+  (`tests/ui/checks/check-trait-failure/checks/same_mistake_in_two_tables.rs`,
+  `tests/ui/wiring/conflicting-wiring/check_twice_in_several_modules.rs`).
 - **An entry listed three times is reported once, with its count.** rustc gives an `E0119` for each
-  check impl after the first, and the stage drops a mistake that it already reported. The count is
-  that of the impls of the check trait for the same types that a check macro wrote. An impl that the
-  program writes by hand is therefore no repeat
+  check impl after the first, and those after the first error are repeats. The count is that of the
+  impls of the check trait for the same types that a check macro wrote. An impl that the program
+  writes by hand is therefore no repeat
   (`tests/ui/wiring/conflicting-wiring/check_entry_three_times.rs`).
 - **What the check conflicts with decides the wording.** An impl that no check macro wrote, at the
   label of the error, is one by hand, and the `help` asks to remove it
@@ -89,7 +96,10 @@ These corners need care:
   context there is of one type
   (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_beside_others.rs`). The
   message names the type and not the text at the caret, which can be a parameter
-  (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_forms.rs`).
+  (`tests/ui/checks/check-trait-failure/checks/check_of_non_component_forms.rs`). The type prints
+  as in rustc's messages, with a path where two types share a name. Two wrong keys of one name in
+  one table would otherwise read as a repeat
+  (`tests/ui/checks/check-trait-failure/checks/check_of_two_non_components_of_one_name.rs`).
 - **`CGP-E062` reads an associated type as the type that it stands for.** That type can be a
   component's key, whose check fails for a reason of its own. An associated type that the program
   does not settle, such as `T::Key`, keeps rustc's error

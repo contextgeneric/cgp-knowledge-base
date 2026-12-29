@@ -18,8 +18,11 @@ These corners need care:
   a lookup trait on the parameter is a `for` loop's. The stage of `CGP-E018` runs first, and takes a
   registration by the same test: the impl of its provider declares the parameter too
   (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
-- **One mistake can produce several `E0207`s,** a loop's two variables or a parameter in each impl
-  an entry lowers to, so each is reported once.
+- **A repeat is known by its entry.** One mistake can produce several `E0207`s: a loop's two
+  variables, or a parameter in each impl that an entry lowers to. The decision takes the same impl
+  for all of them, and the stages remember each reported mistake with that impl. An equal mistake
+  in another entry gets its own error, such as that of a second context with the same name
+  (`tests/ui/wiring/unconstrained-generic/same_mistake_in_two_entries.rs`).
 - **The `E0207` decisions print a type by its own name,** rather than through the trimmed-paths map.
   An `E0207` comes before any type was printed with trimmed paths. The first such print records
   itself on the diagnostic context, whose lock the emitter holds. The name drops a qualifier, so a

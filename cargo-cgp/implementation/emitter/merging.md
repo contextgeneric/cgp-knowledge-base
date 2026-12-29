@@ -5,7 +5,9 @@ two steps: de-duplication as each diagnostic is transformed, and coalescing at t
 step removes re-reports of one failure, and the second states a cause once for the different
 failures that share it, and names the place of each.
 
-Four rules can remove an error, so look here first when one is lost:
+Four rules of the emitter can remove an error, so look here first when one is lost. A
+[stage](../reshapes/README.md#the-stages) can drop one too, when it restates a mistake that has a
+report:
 
 | Rule | Where | It removes an error when |
 | --- | --- | --- |
