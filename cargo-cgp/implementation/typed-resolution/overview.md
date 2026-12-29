@@ -243,9 +243,8 @@ The cost grows with the square of the chain depth past about 120 chained hops, a
 ## Tests
 
 The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui). The error classes
-under [`cgp/errors/`](../../../cgp/errors/README.md) list each fixture with what it shows. These
-directories pin the resolver:
+[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui), and the comment that
+opens each one says what it shows. These directories pin the resolver:
 
 - `tests/ui/checks/check-trait-failure/`:
   [the class](../../../cgp/errors/checks/check-trait-failure.md) that the resolver reshapes most,

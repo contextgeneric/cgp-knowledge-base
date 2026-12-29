@@ -111,14 +111,24 @@ kept alongside the `[CGP-E022]` tag.
 The tool recovers what it names from the compiler, not the error text: it finds the offending impl
 at the caret, confirms it is a foreign namespace trait (recognized by the single-`Delegate`
 fingerprint every `cgp_namespace!` trait and the built-in `DefaultNamespace`/`DefaultImpls…` share)
-implemented for a foreign key, and reads the trigger off the impl's own parameter (`__Table__` for a
-`cgp_namespace!` re-open, `__Components__` for a `#[default_impl]`/`#[prefix]` registration) so the
-`help` names the fix that fits: keying the registration on a local component (or registering it from
-the namespace's crate) for a registration, and inheriting the namespace into a new local one for a
-re-open. An impl written by hand has neither parameter, and gets the `help` of a registration. The
-triggers and key shapes are pinned by the fixtures under
-[`wiring/orphan-rule/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui/wiring/orphan-rule);
-`[CGP-E022]` is catalogued in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
+implemented for a foreign key, and reads the trigger off the impl's own parameter (`__Table__` for
+a `cgp_namespace!` re-open, `__Components__` for a `#[default_impl]`/`#[prefix]` registration) so
+the `help` names the fix that fits: keying the registration on a local component (or registering it
+from the namespace's crate) for a registration, and inheriting the namespace into a new local one
+for a re-open. An impl written by hand has neither parameter, and gets the `help` of a
+registration. `[CGP-E022]` is catalogued in the [cargo-cgp error-code
+catalog](../../../cargo-cgp/error-code.md).
+
+These errors stay as rustc wrote them:
+
+- **An orphan impl that registers nothing,** such as `Display` for a type of another crate.
+- **`delegate_components!` on a type of another crate:** the `E0117` says that the type is not
+  local, and the `E0210` beside it names `__Context__`
+  ([`orphan_registration_beside_foreign_table`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_foreign_table.rs)).
+- **Two `#[default_impl]` registrations in one crate:** both keep the `E0210` on `__Components__`,
+  since the tool cannot tell which of them a caret means. Each caret is still on the attribute to
+  change
+  ([`two_orphan_registrations`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/two_orphan_registrations.rs)).
 
 ## Resolving it
 
@@ -144,64 +154,6 @@ CGP remedy: own one end, by keying the registration on a local component, regist
 namespace's own crate, or (for a `cgp_namespace!` re-open) inheriting the namespace into a new local
 one. The raw diagnostic was accurate but framed a CGP wiring decision as a bare coherence rule, so
 the value the rewrite adds is the translation, not the extraction.
-
-## Backing fixtures
-
-Each fixture sits under `wiring/orphan-rule/`, where its `.cgp.stderr` pins the output of
-`cargo-cgp` and its `.rust.stderr` the raw baseline, an `E0210` unless its entry says otherwise.
-
-- [`wiring/orphan-rule/default_impl_foreign_prefix_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_prefix_path.rs):
-  a downstream crate registering a `#[default_impl]` for an upstream *prefixed* component into the
-  upstream namespace, so the key is a foreign `PathCons<Symbol<…>>` path; the reshaped snapshot
-  names the `` path `@app.AnnouncerComponent` `` and the foreign namespace.
-- [`wiring/orphan-rule/default_impl_foreign_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_component.rs):
-  the same `#[default_impl]` orphan keyed on a foreign *unprefixed* component marker rather than a
-  path, showing the restriction is not specific to prefixes; the snapshot names the
-  `` component `GreeterComponent` `` instead.
-- [`wiring/orphan-rule/default_impl_foreign_type_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_type_key.rs)
-  and
-  [`default_impl_foreign_primitive_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_primitive_key.rs):
-  a per-type default keyed on a foreign struct and on a primitive; the snapshots name the
-  `` type `String` `` and `` type `u64` ``.
-- [`wiring/orphan-rule/orphan_registration_beside_plain_orphan.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_plain_orphan.rs):
-  an orphan registration beside plain orphan impls, one written by a `macro_rules!` macro, which keep
-  rustc's `E0117`. Its pass-through counterpart,
-  [`pass-through/plain_orphan_beside_type_registration.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/plain_orphan_beside_type_registration.rs),
-  has legal registrations beside the plain impl.
-- [`wiring/orphan-rule/orphan_registration_under_renamed_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_under_renamed_macro.rs):
-  a registration through `#[cgp_impl]` imported under another name, still `[CGP-E022]`.
-- [`wiring/orphan-rule/orphan_registration_beside_foreign_table.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_foreign_table.rs):
-  a registration beside `delegate_components!` on a foreign type, whose impls keep rustc's `E0210` and
-  `E0117`.
-- [`wiring/orphan-rule/two_orphan_registrations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/two_orphan_registrations.rs):
-  two registrations in one crate, which both keep rustc's `E0210`.
-- [`wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_boxed_registration.rs):
-  a registration beside a legal one for `Box<Local>`, still `[CGP-E022]`.
-- [`wiring/orphan-rule/orphan_registration_beside_legal_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_beside_legal_keys.rs):
-  a registration beside other legal ones, whose key or argument the orphan rule takes as local: a
-  local trait's object, and a local type behind `Pin`, `Box`, and a reference.
-- [`wiring/orphan-rule/reopen_foreign_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/reopen_foreign_namespace.rs):
-  a `cgp_namespace!` block without `new` re-opening a foreign namespace; its `__Table__` trigger
-  selects the inherit-a-new-namespace `help`, with the caret on the whole `cgp_namespace!` block.
-- [`wiring/orphan-rule/orphan_registration_in_table_of_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registration_in_table_of_types.rs):
-  the same into a foreign namespace that has an entry for a type alone.
-- [`wiring/orphan-rule/hand_written_orphan_registrations.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/hand_written_orphan_registrations.rs):
-  three impls written by hand, whose raw error is `E0117`. Each is reshaped at its own caret.
-- [`wiring/orphan-rule/orphan_registrations_by_two_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registrations_by_two_macro_calls.rs):
-  two impls that one macro of the program writes in two calls; each `[CGP-E022]` names its own key.
-- [`wiring/orphan-rule/orphan_registrations_by_one_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registrations_by_one_macro_call.rs):
-  two such impls by one call; the `[CGP-E022]` of the second shows once the first is fixed
-  (`usability`).
-- [`wiring/orphan-rule/orphan_registrations_of_generic_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/orphan_registrations_of_generic_types.rs):
-  keys with a type, a constant, or a lifetime as their parameter, by `cgp_namespace!` and by hand.
-  Each is named with the parameter, apart from the lifetime of a reference.
-
-The orphan-*safe* counterpart is the positive fixture
-[`ok/cross_crate_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/cross_crate_wiring.rs),
-which compiles clean: its auxiliary crates (`cgp-test-crate-a` upstream, `cgp-test-crate-b`
-downstream) wire a foreign component to a foreign provider, join an upstream namespace, and register
-a *local* component into the upstream namespace with `#[default_impl]`, every cross-crate impl
-coherent because one end is always local.
 
 ## Related
 

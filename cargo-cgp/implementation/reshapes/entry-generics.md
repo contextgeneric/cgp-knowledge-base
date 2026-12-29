@@ -41,6 +41,9 @@ These corners need care:
 - **A bound on the entry itself binds nothing.** An entry by hand can ask for its own `Delegate`,
   and the reader leaves such a bound out, as the compiler does. The same bound on another entry
   counts (`tests/ui/wiring/unconstrained-generic/entry_bound_on_itself_shapes.rs`).
+- **A bound on an associated type binds the parameters on its right,** once those in its own types
+  are bound, whichever bound comes first
+  (`tests/ui/wiring/unconstrained-generic/hand_written_entry_parameters.rs`).
 - **`CGP-E017` tries every entry at the place of the loop's variables,** which the entries of one
   loop share. It names the first key that skips the variable and has a wording
   (`tests/ui/wiring/unconstrained-generic/for_loop_several_keys.rs`,

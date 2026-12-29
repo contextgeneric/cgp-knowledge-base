@@ -107,9 +107,13 @@ These points need care:
   `use` line. The suggestion therefore inserts the `use` line there and keeps the name at the caret
   unchanged as a second part. The new line starts where the old one starts, with the same
   indentation. The terminal then shows a plain insertion, and applying the fix leaves both lines
-  indented. A `use` item with an attribute is passed over, since the HIR keeps the attribute without
-  a span. The fix is machine-applicable only when one path imports the component into the module,
-  counted through the crate's visible modules and the dependencies' public ones
+  indented. A `use` item with an attribute is passed over, since the HIR keeps the attribute
+  without a span. So is one that a macro wrote, and the line then goes to the start of the module.
+  A `use` that shares its line with other code gets the import before it on that line, and a module
+  that a macro wrote whole gets the plain `help`
+  (`tests/ui/wiring/unresolved-wiring-name/component_import_places.rs`). The fix is
+  machine-applicable only when one path imports the component into the module, counted through the
+  crate's visible modules and the dependencies' public ones
   (`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`). A name or an edit inside a
   macro's body gets the plain `help` instead
   (`tests/ui/wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs`).

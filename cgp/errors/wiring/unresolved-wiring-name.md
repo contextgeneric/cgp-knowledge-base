@@ -269,15 +269,19 @@ catalog](../../../cargo-cgp/error-code.md):
   ``the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
   and ``help: name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]` ``. A
   key with parameters takes the header's arguments in that form
-  (`AreaCalculatorComponent<Square>`), a key not in scope is written by its path, or the `help` is
-  left out where the header can see none, and a renamed import beside an import of the key gets a
-  `note` on the unused-import warning. A program can give the derived name to a struct of its own.
-  Nothing is then unresolved, and `rustc` says that the provider lacks an `IsProviderFor` impl for
-  the real key, with an `E0107` beside it when the struct takes a parameter. Both become one
-  `[CGP-E070]`, which writes the key by its path when the struct has the key's own name. When the
-  struct or the key takes a lifetime, the report is on the `E0726`, and the later errors on the
-  same header are dropped. A check of the provider that fails for the header alone gets no report
-  of its own, while a call keeps `rustc`'s `E0599`.
+  (`AreaCalculatorComponent<Square>`), and an argument that the header leaves out keeps the name of
+  the key's parameter. A header that lacks the trait's own argument too keeps rustc's `E0107` on
+  the trait beside the `[CGP-E070]`
+  ([`parameterized_key_trait_arity`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/parameterized_key_trait_arity.rs)).
+  A key not in scope is written by its path, or the `help` is left out where the header can see
+  none, and a renamed import beside an import of the key gets a `note` on the unused-import
+  warning. A program can give the derived name to a struct of its own. Nothing is then unresolved,
+  and `rustc` says that the provider lacks an `IsProviderFor` impl for the real key, with an
+  `E0107` beside it when the struct takes a parameter. Both become one `[CGP-E070]`, which writes
+  the key by its path when the struct has the key's own name. When the struct or the key takes a
+  lifetime, the report is on the `E0726`, and the later errors on the same header are dropped. A
+  check of the provider that fails for the header alone gets no report of its own, while a call
+  keeps `rustc`'s `E0599`.
 - **`[CGP-E042]`** for a key guessed from a trait's name:
   ``the wiring key `HasScalarTypeComponent` names no component``, and
   ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
@@ -359,6 +363,10 @@ These cases still keep `rustc`'s output:
   name. A `#[cgp_impl]` header that names its context, and a `#[cgp_provider]` impl, lack the
   parameter by which `[CGP-E038]` knows the impl
   ([`provider_not_declared_other_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs)).
+- **A call on a context that also has a key which does not resolve:** the key can stand for any
+  key, so the compiler settles no lookup in that table. The call of a component that is wired keeps
+  `rustc`'s `E0599`, and a field that its provider lacks shows only once the key is right
+  ([`wired_component_beside_unresolved_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs)).
 - **An overflow on a context that another entry wires in part:** a call on `Shop<u8>` keeps its
   `E0275` after a misspelled key on `Shop<T>`, when `Shop<u32>` has an entry of its own
   ([usability](../../../cargo-cgp/issues/usability.md#names-in-the-wiring)).
@@ -373,243 +381,6 @@ These cases still keep `rustc`'s output:
 - **A type argument outside an `@`-path:** a value such as `UseDelegate<Missing>` keeps both
   `E0425`s and the type-parameter suggestion, since only a type inside a path is recognized
   ([`value_nested_type_not_declared`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs)).
-
-## Backing fixtures
-
-These fixtures pin the class, one group per shape:
-
-- [`wiring/unresolved-wiring-name/consumer_trait_as_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/consumer_trait_as_key.rs):
-  the consumer trait `CanGreet` as a key; `[CGP-E040]` names `GreeterComponent`.
-- [`wiring/unresolved-wiring-name/error_key_not_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/error_key_not_imported.rs):
-  `ErrorTypeProviderComponent` without its import; `[CGP-E041]` names
-  `cgp::core::error::ErrorTypeProviderComponent`.
-- [`wiring/unresolved-wiring-name/component_in_module_not_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_in_module_not_imported.rs):
-  a component of a sibling module without its import; `[CGP-E041]` names the `crate::` path.
-- [`wiring/unresolved-wiring-name/scalar_type_guessed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/scalar_type_guessed_key.rs):
-  `HasScalarTypeComponent` for a `#[cgp_type]` trait; `[CGP-E042]`.
-- [`wiring/unresolved-wiring-name/consumer_trait_name_as_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/consumer_trait_name_as_key.rs):
-  `CanGreetComponent` for a `#[cgp_component]` trait; `[CGP-E042]`.
-- [`wiring/unresolved-wiring-name/value_not_declared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared.rs):
-  a misspelled provider as a value; `[CGP-E043]` without a help.
-- [`wiring/unresolved-wiring-name/provider_not_declared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_not_declared.rs):
-  `#[cgp_impl(GreetHello)]` without `new`, wired and called; one `[CGP-E038]`.
-- [`wiring/unresolved-wiring-name/path_segment_not_declared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/path_segment_not_declared.rs):
-  an undeclared type as an `@`-path segment, in a redirect and a key and then checked; one
-  `[CGP-E044]`, with the repeat and the `E0275` overflow dropped.
-- [`wiring/unresolved-wiring-name/path_segment_near_miss.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/path_segment_near_miss.rs):
-  a misspelled type as a segment; `[CGP-E044]` keeps the compiler's similarly named struct.
-- [`wiring/unresolved-wiring-name/path_segment_component_not_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/path_segment_component_not_imported.rs):
-  a component of another module as a segment; `[CGP-E041]` names the `crate::` path.
-- [`wiring/unresolved-wiring-name/path_segment_nested_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/path_segment_nested_type.rs):
-  a type nested in a segment's generic arguments; `[CGP-E044]` without a help.
-- [`wiring/unresolved-wiring-name/value_not_declared_near_miss.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_near_miss.rs):
-  a misspelled provider beside a closer name that provides another component; `[CGP-E043]`'s help
-  names the provider of the key's component.
-- [`wiring/unresolved-wiring-name/generic_component_value_not_declared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/generic_component_value_not_declared.rs):
-  an undeclared provider for a component with a parameter, called; `[CGP-E043]`, with the overflow
-  on `App: CanCalculateArea<Rectangle>` dropped.
-- [`wiring/unresolved-wiring-name/generic_component_path_type_checked.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/generic_component_path_type_checked.rs):
-  an undeclared type in the path a component with a parameter is redirected to, checked at a
-  parameter; `[CGP-E044]`, with the check's overflow dropped.
-- [`wiring/unresolved-wiring-name/value_not_declared_beside_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_beside_cycle.rs):
-  an undeclared provider beside a wiring cycle whose consumer trait's name begins with the first
-  component's; the cycle's overflow is kept, as `[CGP-E020]`.
-- [`wiring/unresolved-wiring-name/provider_header_key_not_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_key_not_imported.rs):
-  a `#[cgp_impl]` and a `#[cgp_provider]` header importing a local provider trait without its key;
-  `[CGP-E041]` names the `crate::` path at each.
-- [`wiring/unresolved-wiring-name/provider_header_dependency_key_not_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_dependency_key_not_imported.rs):
-  headers importing a library's provider traits without their keys, one defined in a library
-  module, one in a crate the library re-exports, and `cgp`'s `ErrorTypeProvider`; `[CGP-E041]`
-  names each key's public path.
-- [`wiring/unresolved-wiring-name/component_import_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs):
-  headers and a wiring key missing their keys, in modules with and without `use` lines; its JSON
-  pins `[CGP-E041]`'s fix, machine-applicable for keys one path reaches and maybe correct for one
-  two paths reach.
-- [`wiring/unresolved-wiring-name/provider_header_facade.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_facade.rs):
-  a header naming the trait through a module that re-exports it alone; `[CGP-E041]` in its module
-  form.
-- [`wiring/unresolved-wiring-name/provider_header_crate_root.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_crate_root.rs):
-  a header naming the trait through the root of a crate that re-exports it alone; the same form.
-- [`wiring/unresolved-wiring-name/provider_header_renamed_import.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_renamed_import.rs):
-  a `#[cgp_impl]` and a `#[cgp_provider]` header naming the trait under another name;
-  `[CGP-E070]` names `GreeterComponent` and each attribute's form.
-- [`wiring/unresolved-wiring-name/derived_component_fix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_fix.rs):
-  renamed imports with and without the key imported, and a parameterized key with and without the
-  header's argument; `[CGP-E070]`'s `help` gives a key not in scope by its path, and keeps the
-  parameter's name for an argument the header does not write. Its JSON has no edit.
-- [`wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_conditional_attribute.rs):
-  a parameterized key under a provider attribute inside `cfg_attr`; `[CGP-E070]`'s `help` writes a
-  plain `#[cgp_provider]`.
-- [`wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs):
-  a renamed import of a dependency's trait whose key two public paths reach; `[CGP-E070]`'s `help`
-  names the key by one of them.
-- [`wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_from_macro_rules.rs):
-  a header that a `macro_rules!` macro writes whole, and one whose trait name comes from the macro's
-  call; `[CGP-E041]` and `[CGP-E070]` each in a plain `help`, without a fix.
-- [`wiring/unresolved-wiring-name/provider_header_renamed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_renamed_key.rs):
-  a header for a component whose `name:` renames its key; `[CGP-E070]`.
-- [`wiring/unresolved-wiring-name/parameterized_name_default_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/parameterized_name_default_component.rs):
-  a header for a component whose key takes a parameter; `[CGP-E070]` replaces the `E0107`.
-- [`wiring/unresolved-wiring-name/parameterized_key_trait_arity.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/parameterized_key_trait_arity.rs):
-  the same header without the trait's own argument; the trait's arity `E0107` keeps rustc's
-  wording beside the `[CGP-E070]`, whose attribute form keeps the key's parameter name.
-- [`wiring/unresolved-wiring-name/provider_header_names_another_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct.rs):
-  a header that derives `AreaCalculatorComponent`, a struct of the program that is not the
-  component's key; one `[CGP-E070]` replaces `rustc`'s `E0107` and `E0277`.
-- [`wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_plain_struct.rs):
-  the same with a struct that takes no parameter, and with one that has the name of the component's
-  key; each `E0277` becomes a `[CGP-E070]`.
-- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_checked.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_checked.rs):
-  such headers with their providers wired and checked; the checks that fail for the header alone get
-  no report, and one of another component keeps its `[CGP-E001]`.
-- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_called.rs):
-  the same with the provider called; `rustc`'s `E0599` stays beside the `[CGP-E070]`.
-- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_with_other_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_with_other_mistakes.rs):
-  the same for providers that also need a field or a bound; a `[CGP-E001]` for each need beside the
-  `[CGP-E070]`s.
-- [`wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_another_struct_generic_check.rs):
-  the same for a check of `<T> App<T>`, which lacks a field; the `[CGP-E070]` alone, so the field
-  shows only once the header is fixed (`hidden`).
-- [`wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_headers_by_macro_calls.rs)
-  and
-  [`wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/unresolved_provider_header_by_macro_call.rs):
-  headers that macros of the program write in several calls; each `[CGP-E070]` is about its own
-  header and shows the attribute as the macro has it.
-- [`wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_beside_wrong_half.rs):
-  a header missing its key beside a consumer-trait and a non-CGP-trait header; `[CGP-E041]` beside
-  `[CGP-E032]` and `[CGP-E033]`, whose own `E0425`s stay dropped.
-- [`wiring/unresolved-wiring-name/names_not_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported.rs):
-  providers, a `#[cgp_impl]` provider, and a path type declared in another module or a dependency
-  but not imported; each `E0425` is left as rustc wrote it.
-- [`wiring/unresolved-wiring-name/ambiguous_component_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/ambiguous_component_names.rs):
-  a key two components share the name of, and a guessed key two consumer traits could mean; both
-  `E0425`s are left as rustc wrote them.
-- [`wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs):
-  an undeclared type nested in a value's generic arguments, left as rustc wrote it.
-- [`wiring/unresolved-wiring-name/names_by_qualified_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_by_qualified_path.rs):
-  a key and a value written by a path whose module lacks the name; each `E0425` is left as rustc
-  wrote it.
-- [`wiring/unresolved-wiring-name/key_names_nothing.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/key_names_nothing.rs):
-  a key without the `Component` suffix, and one that no consumer trait explains; each `E0425` is
-  left, once (`usability`).
-- [`wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs):
-  undeclared providers under an array of keys, a type, and an `@`-path; each is `[CGP-E043]`, and
-  the call through the table keyed by types keeps its overflow (`usability`).
-- [`wiring/unresolved-wiring-name/value_not_declared_path_keys.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_path_keys.rs):
-  undeclared providers under the shapes of an `@`-path, one written by a macro and one with an
-  undeclared segment among them; each `[CGP-E043]` names its path.
-- [`wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs):
-  undeclared providers with arguments, under a header that names its context, and under
-  `#[cgp_provider]`; each `E0425` is left (`usability`).
-- [`wiring/unresolved-wiring-name/namespace_names_not_declared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs):
-  an undeclared value, key, and path type in `cgp_namespace!`; each `E0425` is left (`usability`).
-- [`wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs):
-  an undeclared provider that a `macro_rules!` macro wires for two contexts, both called; a
-  `[CGP-E043]` for each call of the macro, with both overflows dropped.
-- [`wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/paths_wired_by_one_macro.rs):
-  an undeclared path type that a macro wires for two contexts, both checked; one `[CGP-E044]`,
-  with both overflows dropped.
-- [`wiring/unresolved-wiring-name/value_declared_in_one_module.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_declared_in_one_module.rs):
-  a provider that a macro wires in two modules, and that one of them does not import; rustc's
-  `E0425` with its import, and the `[CGP-E020]` of the other module's cycle.
-- [`wiring/unresolved-wiring-name/path_segment_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs):
-  a component in two paths, one of two components of a name, a component and an undeclared type
-  inside a segment, and a type in a tuple; `[CGP-E041]` and `[CGP-E044]`, with the rest left
-  (`usability`).
-- [`wiring/unresolved-wiring-name/value_not_declared_generic_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_generic_context.rs):
-  an undeclared provider on `App<T>` and on `Shop`; the overflows on `App<u32>` and on `Shop` are
-  dropped.
-- [`wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs):
-  the same on contexts with a lifetime, a constant, and a parameter in two places; each call's
-  overflow is dropped.
-- [`wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs):
-  names that do not resolve on contexts with parameters, beside cycles on other instances and other
-  types; each cycle keeps its `[CGP-E020]`.
-- [`wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs):
-  a misspelled key on `Shop<T>` beside an entry of `Shop<u32>`; the overflow on `Shop<u8>` stays
-  (`usability`).
-- [`wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs):
-  a call of a wired component on a context that also has a key which does not resolve; rustc's
-  `E0599` stays, and the missing field shows once the key is right (`hidden`).
-- [`wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs):
-  the same on `App<T>` (`hidden`).
-- [`wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs):
-  the same for a component that is not wired; rustc's `E0599` stays, and asks for `IsProviderFor`
-  on a type error (`usability`).
-- [`wiring/unresolved-wiring-name/trait_in_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs):
-  a consumer trait with an argument, a provider trait, and an ordinary trait as a key, and a
-  consumer trait as a value and in a path; `[CGP-E040]` for the first, with each other `E0782` left
-  (`usability`).
-- [`wiring/unresolved-wiring-name/component_key_private.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private.rs):
-  a dependency's component whose provider trait alone is public; `[CGP-E041]` says that it is
-  private at the header, the key, and a path segment.
-- [`wiring/unresolved-wiring-name/component_key_private_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs):
-  the same for headers through the crate, for a renamed trait, for entries by one macro, and for a
-  component whose consumer trait alone is public.
-- [`wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs):
-  a component whose key the dependency keeps private, beside a type of the program with the key's
-  name; the `[CGP-E041]` replaces `rustc`'s `E0277` on the provider.
-- [`wiring/unresolved-wiring-name/component_key_of_indirect_dependency.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_of_indirect_dependency.rs):
-  the same for a key that is public in a crate that the program does not depend on; the
-  `[CGP-E070]` gives the key by the path of its definition, without a `help`.
-- [`wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs):
-  an undeclared key and path segment with the name of a component that a dependency hides whole; the
-  `E0425` and the `[CGP-E044]` stay, and neither names the dependency (`usability`).
-- [`wiring/unresolved-wiring-name/component_import_places.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_import_places.rs):
-  modules whose first `use` shares its line, comes from a macro, or is written with the whole module
-  by one; where `[CGP-E041]` inserts its line, and the plain `help`s without a place for it.
-- [`wiring/unresolved-wiring-name/provider_header_parameterized_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_parameterized_key.rs):
-  headers for keys with a type and with a lifetime parameter that no module imports, and a header
-  through a module that renames the trait; `[CGP-E070]` names each key by its path.
-- [`wiring/unresolved-wiring-name/provider_header_key_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_key_in_scope.rs):
-  renamed imports beside each kind of import of the key; `[CGP-E070]` gives the path only of a key
-  that the module knows under another name.
-- [`wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_earlier_attribute.rs):
-  a parameterized key under `cfg_attr`, below an impl with its own `#[cgp_provider]`; `[CGP-E070]`'s
-  `help` passes that attribute over, and writes a plain `#[cgp_provider]`.
-- [`wiring/unresolved-wiring-name/derived_component_commented_attribute.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/derived_component_commented_attribute.rs):
-  the same key under `cfg_attr`, below a doc comment that spells `#[cgp_provider]`; `[CGP-E070]`'s
-  `help` passes the comment over in the same way.
-- [`wiring/unresolved-wiring-name/provider_header_lifetime_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key.rs):
-  headers for a key with a lifetime and a type, and with a lifetime alone; one `[CGP-E070]` for
-  each.
-- [`wiring/unresolved-wiring-name/provider_header_lifetime_key_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key_shapes.rs):
-  such headers with the trait named by a path, with two lifetimes, and from two calls of one macro;
-  one `[CGP-E070]` for each.
-- [`wiring/unresolved-wiring-name/provider_header_lifetime_key_checked.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_lifetime_key_checked.rs):
-  such a header with its provider wired and checked; the `[CGP-E070]`, and the `[CGP-E001]` of the
-  context that lacks a field.
-- [`wiring/unresolved-wiring-name/provider_header_names_a_struct_with_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_names_a_struct_with_lifetime.rs):
-  headers that derive the name of another struct, which takes a lifetime; one `[CGP-E070]` replaces
-  the `E0726` and the `E0277` of each.
-- [`wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/provider_header_trait_lifetime_left_out.rs):
-  headers that leave out a lifetime of the trait itself, whose `E0726` on the attribute is left
-  without rustc's suggestion, one of them for a key with a lifetime, which gets its `[CGP-E070]`
-  (`local`).
-- [`wiring/unresolved-wiring-name/names_not_imported_used.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs):
-  a provider, a component, and a type of a path that are declared elsewhere, in the values of
-  contexts that are called or checked; each overflow is dropped, whatever becomes of the name.
-- [`wiring/unresolved-wiring-name/component_not_imported_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs):
-  a key that is not imported, on a context that is called; `[CGP-E041]`, with the call's overflow
-  dropped.
-- [`wiring/unresolved-wiring-name/component_keys_unclear_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_keys_unclear_called.rs):
-  a guessed key, and one that two components share the name of, on contexts that are called;
-  `[CGP-E042]` for the first and rustc's `E0425` for the second, with each call's overflow dropped.
-- [`wiring/unresolved-wiring-name/names_out_of_reach_called.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs):
-  a key and a provider named through a module that lacks them, and an undeclared provider inside
-  another one's arguments, on contexts that are called; rustc's `E0425`s with their edits, beside
-  each call's overflow (`usability`).
-- [`wiring/unresolved-wiring-name/component_key_misspelled.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs):
-  a misspelled key, on a context that is called; `[CGP-E042]` with the edit, and the call's
-  overflow dropped.
-- [`wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs):
-  a misspelled key beside an entry that wires the same component to a cycle; `[CGP-E042]`, with
-  the cycle's `[CGP-E020]` kept.
-- [`wiring/unresolved-wiring-name/component_key_misspelled_beside_alias.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_alias.rs):
-  the same, where the other entry names the component's key by a type alias.
-- [`wiring/unresolved-wiring-name/component_key_misspelled_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_shapes.rs):
-  misspelled keys of a component not in scope and from a macro, whose `[CGP-E042]` has a plain
-  `help`, and a key that is a struct declared elsewhere, whose `E0425` is left.
 
 ## Related
 

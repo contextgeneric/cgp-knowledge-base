@@ -41,11 +41,11 @@ delegate_components! {
 }
 ```
 
-Both reduce to the same mistake: two impls that each claim every key. A context can forward through
-at most one namespace, and a `for` loop's key must sit inside a path
-(`@app.SomeComponent.Key: Value`) so it keys a *concrete* path rather than every key. CGP lowers
-each blanket impl faithfully and cannot see from one block that two of them span the same keys, so
-it defers the overlap to the compiler.
+Joining one namespace in two blocks of a context has the same effect. All reduce to the same
+mistake: two impls that each claim every key. A context can forward through at most one namespace,
+and a `for` loop's key must sit inside a path (`@app.SomeComponent.Key: Value`) so it keys a
+*concrete* path rather than every key. CGP lowers each blanket impl faithfully and cannot see from
+one block that two of them span the same keys, so it defers the overlap to the compiler.
 
 ## The raw diagnostic
 
@@ -88,8 +88,9 @@ the second header and the loop's `Key: Value` line), because they already point 
 reconcile; there is no `root cause:` tree, this being a structural class. The bare-key `for` loop
 form produces the *same* `[CGP-E012]` headline, naming the loop's table (`GreeterTable`) as the
 second "namespace", which is exactly right: a bare-key loop forwards over every key just as a
-namespace join does. The code is defined in the
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
+namespace join does. A namespace that is joined in two blocks stands in the headline twice
+([`namespace_joined_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/namespace_joined_twice.rs)).
+The code is defined in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
 
 ## Resolving it
 
@@ -104,23 +105,6 @@ also why a `for` loop is the natural tool for a generic-parameter component, who
 the loop overlaps those entries instead, which is the
 [namespace override conflict](namespace-override-conflict.md), reported as `[CGP-E011]`. Either fix
 leaves the context with one forwarding impl and the overlap gone.
-
-## Backing fixtures
-
-The `.rust.stderr` snapshot pins the raw generic `E0119` pair and the `.cgp.stderr` the `[CGP-E012]`
-reshaping.
-
-- [`wiring/namespace-forwarding-conflict/two_namespaces_joined.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/two_namespaces_joined.rs):
-  two `namespace` joins on one context; the `.rust.stderr` pins the `E0119` pair with carets on the
-  two `namespace` lines and no downstream note, the `.cgp.stderr` the single `[CGP-E012]` headline
-  naming both `NamespaceA` and `NamespaceB`.
-- [`wiring/namespace-forwarding-conflict/for_loop_bare_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/for_loop_bare_key.rs):
-  a bare-key `for` loop beside a namespace join; the `.rust.stderr` pins the same generic `E0119`
-  pair with the conflicting caret on the loop's `Key: Value` line, the `.cgp.stderr` the
-  `[CGP-E012]` headline naming `DefaultNamespace` and the loop's `GreeterTable`.
-- [`wiring/namespace-forwarding-conflict/namespace_joined_twice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/namespace_joined_twice.rs):
-  one namespace joined in two blocks; the `.cgp.stderr` pins the `[CGP-E012]` headline with `Base`
-  named twice.
 
 ## Related
 

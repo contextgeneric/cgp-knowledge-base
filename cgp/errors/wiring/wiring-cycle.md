@@ -152,20 +152,27 @@ A context that forwards the component to an aggregate provider gets a `help:` th
 provider, since its entry names the aggregate
 ([`growing_lookup_in_aggregate_provider`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_aggregate_provider.rs)).
 
-Any overflow the walk does not cut keeps rustc's wording and notes. A walk that stops at a bound
-instead of a cut means that bound's own evaluation overflowed, which no root cause states truly, so
-the tool names none: in `cross_context_cycle_reuse_distinct` a cycle runs through a plain trait
-bound on another context, whose blanket impl the walk does not follow. An overflow that follows from
-an unresolved name in the context's wiring, rather than from the wiring itself, is the other case:
-its walk ends with neither cut, and the earlier `E0425` stays the error to fix. A real cycle beside
-such a name is still a cycle, since the walk does not descend the `{type error}` the name leaves
+Any overflow the walk does not cut keeps rustc's wording and notes. One is that of a long lookup
+which ends, where rustc's advice to raise the recursion limit is right
+([`growing_lookup_that_ends`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs)).
+When the last provider of such a lookup lacks a field, nothing in the output names the field
+([`long_lookup_that_lacks_a_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs)).
+A walk that stops at a bound instead of a cut means that bound's own evaluation overflowed, which
+no root cause states truly, so the tool names none: in
+[`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs)
+a cycle runs through a plain trait bound on another context, whose blanket impl the walk does not
+follow. An overflow that follows from an unresolved name in the context's wiring, rather than from
+the wiring itself, is the other case: its walk ends with neither cut, and the earlier `E0425` stays
+the error to fix. A real cycle beside such a name is still a cycle, since the walk does not descend
+the `{type error}` the name leaves
 ([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)).
 
 The tool does more than restate the overflow when a cycle is tangled with a recoverable cause, and
-this is where its cycle guard earns its keep. In `mutual_cycle_with_cause` (`ProviderA` depends on
-`CanB`, `ProviderB` depends back on `CanA`, walked alongside a genuinely missing `width` field) the
-resolver cuts the `CanA → CanB → CanA` loop and follows the other branch to the leaf, leading with
-`` [CGP-E001] missing field `width` on `App` `` over a
+this is where its cycle guard earns its keep. In
+[`mutual_cycle_with_cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs)
+(`ProviderA` depends on `CanB`, `ProviderB` depends back on `CanA`, walked alongside a genuinely
+missing `width` field) the resolver cuts the `CanA → CanB → CanA` loop and follows the other branch
+to the leaf, leading with `` [CGP-E001] missing field `width` on `App` `` over a
 `` root cause: [CGP-E110] missing field `width` on `App` `` dependency tree (`[CGP-E101]`
 consumer-impl hop → `[CGP-E102]` provider-impl hop → `[CGP-E104]` `HasWidth` hop → the leaf). The
 cycle is not the headline; the concrete cause reachable down the non-cyclic branch is.
@@ -188,157 +195,6 @@ replacement that produces the value itself, and a lookup that grows needs a prov
 requirement stays at a fixed type. Raising `#![recursion_limit = "…"]` is the wrong fix, because
 neither shape terminates at any depth, so no limit is high enough. It is the right fix only for a
 lookup that ends, such as one that takes a long list apart item by item.
-
-## Backing fixtures
-
-- [`wiring/wiring-cycle/generic_check_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/generic_check_cycle.rs):
-  a cycle under a check that carries a generic parameter, which keeps rustc's `E0275`.
-- [`wiring/wiring-cycle/use_context_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle.rs):
-  a component wired to `UseContext` with no terminating provider, forced through a
-  `check_components!`; its `.rust.stderr` pins the raw `E0275` overflow as the pinned nightly prints
-  it, on `Person: CanUseComponent<GreeterComponent>` with no note chain (stable overflows on
-  `Person: IsProviderFor<GreeterComponent, Person>` and prints the `Greeter<Person>` → `CanGreet` →
-  `UseContext` chain), and its `.cgp.stderr` the `[CGP-E020]` "leads back to itself" rewrite with
-  the chain dropped, the caret held on the `GreeterComponent` entry, and a `help:` naming
-  `UseContext`.
-- [`wiring/wiring-cycle/use_context_cycle_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_call.rs):
-  the same wiring reached by a method call, an `E0275` on `Person: CanGreet` that the tool rewrites
-  to the same `[CGP-E020]` with the `help:` naming `UseContext`, the caret on the method name.
-- [`wiring/wiring-cycle/use_context_cycle_call_module_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_call_module_trait.rs):
-  the same call where another module declares a trait of the same name, so the `E0275` is on
-  `Person: greeting::CanGreet`; the tool prints the same `[CGP-E020]`, with the trait's module.
-- [`wiring/wiring-cycle/same_named_component_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/same_named_component_cycle.rs):
-  a cycle found by a check, in a component that shares its name with another one; the headline and
-  the `help:` name both of its traits with their module.
-- [`wiring/wiring-cycle/same_named_component_growing_lookup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/same_named_component_growing_lookup.rs):
-  a growing lookup in such a component; the `[CGP-E021]` names the larger requirement with its
-  module too.
-- [`wiring/wiring-cycle/use_context_cycle_check_and_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_check_and_call.rs):
-  the same wiring reached by a check and a call; the compiler reports both overflows, and the tool
-  prints one `[CGP-E020]` at the check entry, dropping the call's as a repeat of the same mistake.
-- [`wiring/wiring-cycle/debug_error_string_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/debug_error_string_cycle.rs):
-  an `open` error raiser routing `String` to `DebugError`, which raises through
-  `CanRaiseError<String>` again; a `[CGP-E020]` whose `help:` names `DebugError`.
-- [`wiring/wiring-cycle/type_error_in_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs):
-  the same cycle beside a wiring value naming an unresolved type; still a `[CGP-E020]` naming
-  `DebugError`, beside the `E0433` for the type.
-- [`wiring/wiring-cycle/dispatcher_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/dispatcher_cycle.rs):
-  a dispatcher wired as the entry for the type it dispatches; two `[CGP-E020]` blocks, one whose
-  `help:` names `EvalAdd` and one whose loop closes at the dispatcher's inner `UseContext`, so its
-  `help:` names no provider.
-- [`wiring/wiring-cycle/dispatch_self_containing_generic_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/dispatch_self_containing_generic_provider.rs):
-  a self-containing enum dispatched through `UseDispatch`, whose boxed payload's provider is generic
-  over the context; `[CGP-E020]`, whose `help:` names `EvalNegate`.
-- [`wiring/wiring-cycle/mutual_cycle_with_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs):
-  a two-component cycle (`ProviderA` ↔ `ProviderB`) walked alongside a genuinely missing `width`
-  field; its `.rust.stderr` is not an overflow but a raw `E0277` on
-  `DoA: IsProviderFor<ProviderAComponent, App>`, and its `.cgp.stderr` shows the resolver's cycle
-  guard cutting the loop and leading with `[CGP-E001]` over a
-  `` root cause: [CGP-E110] missing field `width` `` tree, the cause down the non-cyclic branch
-  rather than the cycle.
-- [`wiring/wiring-cycle/cycle_beside_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_mistyped_field.rs):
-  a two-component cycle beside a field of the wrong type; rustc's `E0271` is about the field, and
-  the tool states it as `[CGP-E004]` with the cycle cut.
-- [`wiring/wiring-cycle/cycle_cut_rechecked.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_cut_rechecked.rs):
-  the same cycle with both components checked, which merge into one `[CGP-E001]` block over the
-  `width` tree; the check of `CanB` resolves only because the resolver does not reuse the subtree
-  the first walk cut.
-- [`wiring/wiring-cycle/cross_context_cycle_reuse.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse.rs):
-  a cycle through two contexts (`Inner`'s provider needs `Outer: Linked`, which needs `Outer: CanM`,
-  whose provider needs `Inner: CanN`) beside a missing `name` field; `Outer`'s tree keeps only the
-  field, because the resolver does not reuse `Inner`'s cached subtree where it would repeat
-  `Outer: Linked`.
-- [`wiring/wiring-cycle/every_lifetime_context_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/every_lifetime_context_cycle.rs):
-  a cycle in the wiring of `View`, which a provider requires as `for<'a> View<'a>: CanGreet`; the
-  `help:` names no provider.
-- [`wiring/wiring-cycle/divergent_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_wiring.rs):
-  the growing `CanShow<Vec<T>>` lookup above; its `.rust.stderr` pins the raw `E0275` and its
-  `.cgp.stderr` the `[CGP-E021]` rewrite, with a `help:` naming
-  `ShowNested`.
-- [`wiring/wiring-cycle/divergent_wiring_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_wiring_call.rs):
-  the same growing lookup reached by a method call, an `E0275` on `App: CanShow<u32>` that the tool
-  rewrites to the same `[CGP-E021]`, dropping rustc's recursion-limit advice.
-- [`wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs):
-  the two-context cycle with errors that share no cause, so `Outer`'s tree shows only its missing
-  `name` field, pinning that the resolver does not reuse a cached subtree that would repeat an
-  ancestor; `Inner`'s overflow, which the walk does not cut, keeps rustc's wording.
-- [`wiring/wiring-cycle/cycle_beside_growing_lookup.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_growing_lookup.rs):
-  a provider whose requirements both grow and loop through `UseContext`, rewritten to the
-  `[CGP-E020]` cycle, since a cycle explains the lookup more exactly than its growth.
-- [`wiring/wiring-cycle/divergent_self_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring.rs):
-  a lookup that grows in the type `CanShow` is required of (`Vec<u32>`, then `Vec<Vec<u32>>`),
-  rewritten to `[CGP-E021]` naming the first larger type, with a `help:` naming `ShowWrapped`.
-- [`wiring/wiring-cycle/growing_lookup_below_another_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_below_another_component.rs):
-  the growing `CanShow<Vec<T>>` lookup required by another component's provider; the `help:` names
-  `ShowNested`, whose requirement grows.
-- [`wiring/wiring-cycle/growing_lookup_from_another_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_from_another_type.rs):
-  a growing lookup that the provider of another type requires; the `help:` names the provider whose
-  requirement grows, and not the one that leads to it.
-- [`wiring/wiring-cycle/growing_lookup_of_one_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_of_one_provider.rs):
-  the same where one provider serves both types; the `help:` names it by its requirement for the
-  first type.
-- [`wiring/wiring-cycle/growing_lookup_of_two_components.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_of_two_components.rs):
-  a lookup that grows through two components below a third; the `help:` names the provider that
-  requires the larger type.
-- [`wiring/wiring-cycle/growing_lookup_along_a_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_along_a_path.rs):
-  the growing lookup on a context that wires its components by the paths of a namespace.
-- [`wiring/wiring-cycle/growing_lookup_in_aggregate_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_aggregate_provider.rs):
-  the growing lookup wired through an aggregate provider; the `help:` names no provider, since the
-  context's entry names the aggregate.
-- [`wiring/wiring-cycle/growing_lookup_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_beside_missing_field.rs):
-  the growing lookup whose provider also reads a field that the context lacks; the `[CGP-E001]`
-  names the field once, and a note says that the lookup grows.
-- [`wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_beside_mistyped_field.rs):
-  the same with a field of another type, as `[CGP-E004]`.
-- [`wiring/wiring-cycle/growing_lookup_in_two_branches.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches.rs):
-  a provider that requires both `CanShow<Vec<T>>` and `CanShow<Option<T>>`; the `[CGP-E021]` names
-  the first.
-- [`wiring/wiring-cycle/growing_lookup_in_two_branches_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_in_two_branches_beside_missing_field.rs):
-  the same provider, which also reads a missing field; the `[CGP-E001]` names the field.
-- [`wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_beside_other_mistakes.rs):
-  the same growing lookup before a type without an entry and one whose provider lacks a field;
-  both are reported, with the note on the growth.
-- [`wiring/wiring-cycle/growing_lookup_through_shared_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_through_shared_provider.rs):
-  the same, where one aggregate provider stands on the growing lookup and on the way to the
-  missing field.
-- [`wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/divergent_self_wiring_in_two_branches.rs):
-  a lookup that grows in the type `CanShow` is required of, by a `Vec` and by an `Option` of it.
-- [`wiring/wiring-cycle/growing_lookup_that_doubles.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles.rs):
-  a provider of `CanShow<T>` that requires `CanShow<(T, T)>`; the `[CGP-E021]` names
-  `CanShow<(u8, u8)>`.
-- [`wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_doubles_beside_missing_field.rs):
-  the same, whose provider also reads a missing field; the `[CGP-E001]` names the field.
-- [`wiring/wiring-cycle/growing_lookup_that_swaps.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_swaps.rs):
-  a lookup in two branches that swaps the two parts of its type at every step, so that each
-  requirement holds the one from two steps before.
-- [`wiring/wiring-cycle/growing_lookup_that_ends.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_that_ends.rs):
-  a lookup that grows while it uses up a list of sixty, and ends; rustc's `E0275` stays, with its
-  advice to raise the recursion limit.
-- [`wiring/wiring-cycle/long_lookup_beside_deep_requirement.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_beside_deep_requirement.rs):
-  the same beside code that goes past the recursion limit itself; rustc's warning on that code
-  stays.
-- [`wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_that_lacks_a_field.rs):
-  a lookup that uses up a list of seventy and ends in a provider that lacks a field; rustc's `E0275`
-  stays, and does not name the field (`hidden`).
-- [`wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_in_two_branches_lacks_a_field.rs):
-  the same where each step asks for the rest of the list in two branches; the field shows once the
-  recursion limit is raised (`hidden`).
-- [`wiring/wiring-cycle/long_lookup_that_doubles.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/long_lookup_that_doubles.rs):
-  a lookup that uses up such a list while its state doubles, and ends; rustc's `E0275` stays, with
-  its advice to raise the recursion limit.
-- [`wiring/wiring-cycle/growing_lookup_lacks_a_trait_at_each_step.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_lacks_a_trait_at_each_step.rs):
-  a growing lookup whose every larger type lacks a trait too; the output names the first type alone,
-  with the note on the growth.
-- [`wiring/wiring-cycle/growing_lookup_lacks_another_field_later.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_lookup_lacks_another_field_later.rs):
-  a growing lookup whose first type reads one missing field, and whose larger types read another;
-  the headline names both.
-- [`wiring/wiring-cycle/growing_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/growing_provider.rs):
-  a higher-order provider that requires a larger one of its own kind; the first larger type is the
-  provider `Repeat<Repeat<()>>`.
-- [`wiring/wiring-cycle/glob_reexported_provider_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_cycle.rs):
-  a provider reached through glob re-exports of private modules, named in a cycle's help.
-- [`wiring/wiring-cycle/glob_reexported_provider_name_shared.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs):
-  two providers named `EvalAdd`, one glob-imported, each named in a cycle's help.
 
 ## Related
 
