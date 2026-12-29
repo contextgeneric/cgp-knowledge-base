@@ -109,7 +109,8 @@ copied into the walk with `P` replaced by each payload, so every payload must me
 `P` is left out of the copy, since a payload always has a size, so a component that also serves
 `str` may take the attribute. The trait's other type parameters, such as a handler's `Code`, pass
 through the walk unchanged, and a method's own type and lifetime parameters move to the walk's
-method with their bounds.
+method. The bounds move with them, apart from the [bound on the lifetime of a marked
+borrow](#known-issues).
 
 **`#[cgp_getter]` and `#[cgp_type]` reject the attribute.** `#[cgp_getter]` refuses it with
 `` `#[derive_dispatch]` does not apply to a `#[cgp_getter]` trait, whose getters read the context's fields rather than a variant's payload ``,
@@ -495,6 +496,27 @@ walk. The plain component compiles, with `type Out: 'static;` for the own type. 
 `'__a__`, as it does from a synchronous method's `&'__a__ __Text__`. A concrete `&str` works, and so
 does an owned `Text`. A fix would start from a bound `__Text__: '__a__` on the walk, which the
 `UseDispatch` impl then has to prove for every `'__a__`.
+
+**A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
+confirmed. `trait CanJoin<'a, 'b: 'a>` fails with `E0478`, "lifetime bound not satisfied", and
+`fn pick<'a: 'b, 'b>(#[dispatch] &'a self, other: &'b str) -> &'b str` with "lifetime may not live
+long enough". The macro drops a lifetime's bound in the trait's parameter list, and that of the
+lifetime on a marked borrow in the method's. Write the bound in a `where` clause of the trait or the
+method, as `where 'b: 'a`, which the walk keeps. A fix would move both bounds as it moves those of
+types.
+
+**A returned future loses its further bounds.** Severity: medium. Confidence: confirmed. The walk of
+a method that returns `impl Future<Output = T> + Send` returns `impl Future<Output = T>`, so the
+generated impl fails with `E0277`, "cannot be sent between threads safely". `+ 'static` fails with
+`E0310`. Leave the bound out. The future of a concrete enum is `Send` when each variant's future is,
+but code that is generic over the context cannot rely on it. A fix would pass the bounds on to the
+walk's output.
+
+**An output cannot leave its lifetime out when the method has no receiver.** Severity: medium.
+Confidence: confirmed. `fn encode(#[dispatch] value: &T) -> &str` fails with `E0106`, "missing
+lifetime specifier", although the plain component compiles. Write the lifetime, as
+`fn encode<'a>(#[dispatch] value: &'a T) -> &'a str`. A fix would name the walk's `'__a__` in the
+output, as it does after a marked receiver.
 
 **A self-containing enum overflows with a provider generic over the context.** Under argument
 dispatch, an enum whose variant holds the enum through `Box` dispatches when the boxed payload's

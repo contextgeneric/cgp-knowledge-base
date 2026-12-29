@@ -35,12 +35,14 @@ pub trait HasArea {
 The trait declares at least one method, and may carry these items and shapes:
 
 - **Generics and bounds:** generic parameters, lifetimes and consts included, with or without
-  defaults, supertraits, and a `where` clause that bounds `Self`, such as `where Self: Clone`, or a
-  supertrait's type, such as `where Self::Error: Debug`.
+  defaults (a bound on a lifetime goes into the [`where` clause](#known-issues)), supertraits, and a
+  `where` clause that bounds `Self`, such as `where Self: Clone`, or a supertrait's type, such as
+  `where Self::Error: Debug`.
 - **Receivers:** each method takes `self` by value, by shared reference, or by mutable reference.
 - **Method shapes:** each method may take further arguments by value or by reference, name or elide
-  lifetimes anywhere in its signature, have its own type and const parameters, have a default body,
-  carry `#[track_caller]`, and be `async`.
+  lifetimes in its signature, have its own type and const parameters, have a default body, carry
+  `#[track_caller]`, and be `async`. [Known issues](#known-issues) has the return types that need a
+  written lifetime or lose a bound.
 - **Associated types:** without parameters or a `where` clause, with bounds, `?Sized` among them,
   named in a method as `Self::Unit` or `<Self as HasUnit>::Unit`. Every payload must give each the
   same type.
@@ -48,7 +50,7 @@ The trait declares at least one method, and may carry these items and shapes:
   method's `where Self: Sized`.
 
 The macro rejects these shapes at expansion time, each with its own message. [Known
-limitations](#known-limitations) has two more, which fail in the generated code:
+limitations](#known-limitations) has others, which fail in the generated code:
 
 | Shape | Message |
 | --- | --- |
@@ -360,6 +362,17 @@ therefore fails with `E0106` (missing lifetime specifier), whose help names the 
 Writing the lifetime out as `Cow<'_, str>` compiles, and `cargo cgp check`'s help suggests it. The
 same type in an argument, as `prefix: Cow<str>`, keeps its elided lifetime and compiles.
 
+**A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
+confirmed. `trait CanJoin<'a, 'b: 'a>` fails with `E0478`, and
+`fn pick<'a: 'b, 'b>(&'a self, other: &'b str) -> &'b str` with "lifetime may not live long enough".
+Write the bound in a `where` clause of the trait or the method, as
+[under `#[derive_dispatch]`](../attributes/derive_dispatch.md#known-issues).
+
+**A returned future loses its further bounds.** Severity: medium. Confidence: confirmed. A method
+that returns `impl Future<Output = T> + Send` fails with `E0277`, "cannot be sent between threads
+safely", since the walk returns the future without the bound. Leave the bound out: the future of a
+concrete enum is `Send` when each payload's is.
+
 **An async method cannot return a borrow of an own associated type.** An `async fn` with the return
 type `&Self::Out` fails with `E0309` on the generated walk, although the trait alone compiles, as
 [under `#[derive_dispatch]`](../attributes/derive_dispatch.md#known-issues). Return an owned value,
@@ -388,6 +401,9 @@ So rustc reports each one on the generated code.
   `trait CanConvert: Into<<Self as CanConvert>::Out>`. The enum's impl would then need its own type
   to prove its bound, which overflows the trait solver (`E0275`), as for the trait's `where`
   clause. Require the supertrait where the trait is used, as in `T: CanConvert + Into<T::Out>`.
+- **`#[cfg]` on a method or an argument.** The generated impl keeps what the condition removes, and
+  fails with `E0407` or `E0425`. CGP's macros leave `#[cfg]` out. Put the method into a trait of its
+  own, and the condition on that trait.
 
 ## Source
 

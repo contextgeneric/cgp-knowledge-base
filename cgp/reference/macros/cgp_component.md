@@ -117,12 +117,31 @@ name a provider header derives, so its providers name it in the attribute, as
 methods, associated types, and associated consts, and every one of them is reproduced on the
 generated provider trait, so a provider implements the whole set. CGP's own
 [`CanCompute`](../components/computer.md) declares an associated `Output` beside its `compute`
-method, and a [getter trait](cgp_getter.md) commonly declares one method per field. The only
-rejected declaration is a **const generic parameter** on the trait, for the reason given under Known
-issues. Which items are worth grouping into one component is a design question rather than a limit
-of the macro, and [sizing a component](../../guides/sizing-a-component.md) answers it: everything in
-one component is decided by one provider, so items that a single provider choice settles belong
-together, while items that separate choices settle are better off in separate components.
+method, and a [getter trait](cgp_getter.md) commonly declares one method per field. Which items are
+worth grouping into one component is a design question rather than a limit of the macro, and
+[sizing a component](../../guides/sizing-a-component.md) answers it: everything in one component is
+decided by one provider, so items that a single provider choice settles belong together, while items
+that separate choices settle are better off in separate components.
+
+**Some parts of a trait have limits,** as this table gives them. The macro refuses the shapes marked
+*refused* with a message on the item. The others fail in the generated code, where rustc reports
+them. [Known issues](#known-issues) and [Known limitations](#known-limitations) have the way around
+for each:
+
+| Part of the trait | Accepted | Not accepted |
+| --- | --- | --- |
+| Generic parameters | types and lifetimes with bounds, and `?Sized` on the last type parameter | a const parameter (refused), a default such as `T = u32`, and `?Sized` on another type parameter |
+| Supertraits and the `where` clause | bounds on `Self`, on the parameters, and on a supertrait's types | a bound that names one of the trait's own associated types |
+| Receivers | none, `self`, `&self`, `&mut self`, and a borrow with a written lifetime | a typed receiver, such as `self: Rc<Self>` |
+| Generics of a method | lifetimes, types, and consts, also ones that no argument names, and `impl Trait` arguments | |
+| Parameters of a method | a plain name | `_`, and a pattern (both refused) |
+| Return types | any type, `Self::Out` for an own type, `impl Trait`, and an `async fn` | `<Self as CanDo>::Out` for an own type, and a borrow without its lifetime beside a second borrowed argument |
+| Default bodies | calls to supertraits, and own consts | a call to another method of the trait |
+| Associated types and consts | bounds, `?Sized`, type parameters, lifetimes, and a const's default value | a macro invocation as an item (refused) |
+| Attributes | doc comments, lint levels, `#[must_use]`, and `#[track_caller]` | `#[deprecated]` or `#[doc(alias = "…")]` on the trait, and `#[cfg]` on a method or a parameter |
+
+An `unsafe` trait is accepted too, and each provider then needs the long header, as
+`unsafe impl<Context> Doer for Context`.
 
 Five companion attributes extend the macro for special cases, and each is documented separately:
 
@@ -555,6 +574,28 @@ needed. [`#[cgp_fn]`](cgp_fn.md), [`#[cgp_module]`](cgp_module.md), and
 would name the receiver's lifetime in the provider trait and in the provider's impl, as
 [`#[derive_dyn]`](../attributes/derive_dyn.md#expansion) does in the trait that it generates.
 
+**A default for a parameter of the trait is rejected.** Severity: medium. Confidence: confirmed.
+`trait CanConvert<T = u32>` and `trait CanAdd<Rhs = Self>` are valid Rust traits, but the macro
+copies the default onto its impls, which rustc refuses with "defaults for generic parameters are not
+allowed here" at the parameter. Leave the default out. A fix would keep it on the two traits alone.
+
+**A typed receiver loses its type.** Severity: medium. Confidence: confirmed. A method that takes
+`self: &Self`, `self: Rc<Self>`, or `self: Pin<&mut Self>` gets the parameter `context: Context` in
+the provider trait, so the definition fails with `E0308`, "mismatched types". Take the value as an
+ordinary argument, as `fn run(this: Rc<Self>)`, and call it as `<App as CanRun>::run(app)`. A fix
+would give the parameter the receiver's own type.
+
+**An own type written through the trait asks for wiring.** Severity: medium. Confidence: confirmed.
+In a trait `CanMeasure` with `type Size;`, the return type `<Self as CanMeasure>::Size` fails with
+`E0277`, which says that the context implements neither `DelegateComponent` nor `IsProviderFor`.
+Write `Self::Size`. A fix would read both forms alike.
+
+**A component trait cannot carry `#[deprecated]` or `#[doc(alias = "…")]`.** Severity: medium.
+Confidence: confirmed. The macro copies the trait's attributes onto its impls, where rustc refuses
+these two. `#[deprecated]` on a method compiles, but warns at the definition, as the generated impls
+call the method. `#[expect(...)]` and `#[diagnostic::on_unimplemented]` on the trait warn as well. A
+fix would put each attribute only where Rust allows it.
+
 **The macro must be applied to a trait**, and anything else is rejected at parse time rather than
 lowered into non-compiling code: applying it to a struct, an enum, or a free function fails with
 ``expected `trait` ``. Three rejections come from `#[use_type]` and are worth knowing here, because
@@ -630,6 +671,20 @@ inherits, keeps it.
   Otherwise, write the method in each provider. The macro has one rule for `self`, which means the
   context in every body. A call of the provider's own method would need a second rule, and a borrow
   written for each pair of receivers.
+- **A bound of the trait cannot name one of its own associated types.** Neither
+  `trait CanMeasure where Self::Size: Clone` nor a supertrait such as
+  `Into<<Self as CanMeasure>::Size>` works. The generated impls would have to prove the bound before
+  they define the type, and rustc reports `E0275`, "overflow evaluating the requirement". Bound the
+  type itself, as `type Size: Clone;`, or require the supertrait where the trait is used. The macro
+  has no check for this case, since it [validates only what its desugaring
+  needs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
+- **Only the last type parameter may be `?Sized`.** The provider trait hands the parameters to
+  [`IsProviderFor`](../traits/is_provider_for.md) as a tuple, and only the last element of a tuple
+  may be unsized. `trait CanConvert<From: ?Sized, To>` fails with `E0277`, "the size for values of
+  type `From` cannot be known". Put that parameter last.
+- **`#[cfg]` on a method or a parameter is not supported.** The generated impls keep the item that
+  the condition removes, and fail with `E0407` or `E0425`. A context chooses its providers by its
+  wiring, so CGP's macros leave `#[cfg]` out. Put the method into a component of its own.
 
 ## Source
 
