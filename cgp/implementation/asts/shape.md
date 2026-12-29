@@ -94,9 +94,6 @@ an `Enum!` variant.
   [parser_rejections/enum_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/enum_macro.rs)
   pin every rejection message of `parse_shape_fields`, `parse_variant_fields`,
   `validate_shape_fields`, and `parse_variant`.
-- The `shape_macros` target of `cgp-tests` pins what `eval` produces; its files are indexed in the
-  [`Struct!`](../entrypoints/struct.md#tests) and [`Enum!`](../entrypoints/enum.md#tests) entrypoint
-  documents.
 
 ## Source
 

@@ -70,34 +70,3 @@ The `LEN` const argument exists to work around stable Rust's inability to comput
 list at the type level, the macro precomputes it and bakes it in as a separate parameter. This is
 why the length appears redundantly in every `Symbol` type and why it is a byte length rather than a
 character count; it is a limitation of the encoding, not a bug.
-
-## Snapshots
-
-`Symbol!` has no `snapshot_*!` macro, since it emits a single type rather than items. Its output
-appears in every golden that names a field, such as the `snapshot_derive_cgp_data!` golden listed
-under Tests.
-
-## Tests
-
-The behavior is exercised through runtime round-trip tests and, indirectly, through the field-derive
-snapshots that embed `Symbol` in their output.
-
-- [field_access/symbol.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/field_access/symbol.rs)
-  checks that a `Symbol!` value `Display`s back to its string and that `StaticString::VALUE`
-  recovers the original literal, covering the empty string, a single character, a multi-word string,
-  and a multi-byte Unicode string, the last pinning that the char chain, not `LEN`, drives the
-  reconstruction.
-- [extensible_records/person_record.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/person_record.rs)
-  pins, through a `snapshot_derive_cgp_data!` golden, how a multi-character field name such as
-  `first_name` expands into its `Symbol<N, Chars<…>>` list with the leading length.
-
-## Source
-
-- Entry point: `Symbol` in
-  [cgp-macro-lib/src/symbol.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/symbol.rs).
-- `Symbol` AST type:
-  [cgp-macro-core/src/types/field/symbol.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/field/symbol.rs),
-  documented in [asts/symbol.md](../asts/symbol.md).
-- Runtime types `Symbol<const LEN: usize, Chars>`, `Chars<const CHAR: char, Tail>`, and `Nil`:
-  defined in
-  [cgp-base-types](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-base-types/src/types/).

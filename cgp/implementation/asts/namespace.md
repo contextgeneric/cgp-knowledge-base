@@ -82,12 +82,6 @@ The body inherits the two sharp edges of `DelegateEntries` recorded in the
 statement names its namespace by a bare identifier, and every list in the grammar accepts being
 empty.
 
-## Tests
-
-- The stack is exercised end to end by the expansion snapshots and behavioral tests indexed in the
-  [entrypoint document](../entrypoints/cgp_namespace.md), which pin each entry form (redirect,
-  direct mapping, array key, inheritance, and path-prefix rewrite) and the wiring they produce.
-
 ## Source
 
 - The stack lives in

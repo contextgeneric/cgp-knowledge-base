@@ -127,13 +127,6 @@ Two limitations belong to this stack and are described in the
 `replace_provider` rewrite reads a bound's first generic argument as the context, so an
 inner-provider bound over a lifetime-carrying component gets no `IsProviderFor` counterpart.
 
-## Tests
-
-- The stage transforms are exercised by the `snapshot_cgp_provider!` snapshots and the behavioral
-  tests indexed in the [`#[cgp_provider]` entrypoint document](../entrypoints/cgp_provider.md);
-  `#[cgp_new_provider]`'s direct coverage is indexed in
-  [its entrypoint document](../entrypoints/cgp_new_provider.md).
-
 ## Source
 
 - The stack lives in

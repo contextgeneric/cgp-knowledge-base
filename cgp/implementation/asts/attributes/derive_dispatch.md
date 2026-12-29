@@ -214,13 +214,12 @@ The generated items have behavior tests in the `dispatch_derive` target of `cgp-
   so each holds the walk, its `Either` and `Void` impls, and the `UseDispatch` impl with its
   `IsProviderFor` pair, and none of the component's other items: `expand_encoder`, a component that
   dispatches on `value: &T` with an imported abstract type, `expand_area_calculator`, a component
-  that dispatches on `&self`, and `expand_async_pricer`, an `#[async_trait]` method over `value: &T`
-  whose walk does not take a lifetime parameter. The owned and mutable forms, the associated-type
-  helper, and the imported projections have no snapshot; `generated_items.rs` and
+  that dispatches on `&self`, and `expand_async_pricer`, an `#[async_trait]` method over
+  `value: &T` whose walk does not take a lifetime parameter. The owned and mutable forms, the
+  associated-type helper, and the imported projections have no snapshot; `generated_items.rs` and
   `receiver_items.rs` check them. The component's own items are pinned with the other
-  `#[cgp_component]` snapshots, which the
-  [entrypoint document's Snapshots](../../entrypoints/cgp_component.md#snapshots) index with this
-  file, and the trait without its markers in `dispatch_desugar/stripped_trait.rs`.
+  `#[cgp_component]` snapshots, and the trait without its markers in
+  `dispatch_desugar/stripped_trait.rs`.
 
 ## Source
 

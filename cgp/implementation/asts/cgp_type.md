@@ -40,8 +40,6 @@ emit provider impls, so `#[cgp_type]` gets the `IsProviderFor` bookkeeping for f
 
 ## Tests
 
-- The stage is exercised end to end by the expansion snapshots indexed in the
-  [entrypoint document's Snapshots section](../entrypoints/cgp_type.md#snapshots).
 - [parser_rejections/cgp_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_type.rs)
   pins the trait-shape rejections in `extract_item_type_from_trait`: an empty trait, a method, two
   associated types, a generic associated type, and a `where`-bounded one.

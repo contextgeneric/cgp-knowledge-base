@@ -186,6 +186,11 @@ The blanket impl also requires the trait's supertraits of the enum, so a dispatc
 supertrait, for instance by dispatching it as well. A trait `where` clause takes `__Variants__` in
 place of `Self`, so it bounds the enum, and, since the walk copies it, each payload.
 
+The walk serves each payload that implements the trait. Two variants may have the same payload
+type, since a step matches its variant by the tag. A payload may be an extensible enum itself,
+which gets the trait from the same blanket impl. An enum may also hold itself through a `Box`, with
+an impl of the trait for `Box<Expr>` that calls it on the `Expr` inside.
+
 Each hidden trait is named after the trait and the method or the type, with the `__Cgp` prefix, as
 `__CgpDispatchWalk__{Trait}__{method}` and `__CgpDispatchType__{Trait}__{Type}`, from the method's
 name without its raw-identifier prefix, so `r#type` gives `__CgpDispatchWalk__HasKind__type`. Two

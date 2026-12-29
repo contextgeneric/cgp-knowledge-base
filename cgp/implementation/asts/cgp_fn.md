@@ -132,8 +132,6 @@ the type that its argument declares. A chain therefore needs no support of its o
 
 ## Tests
 
-- The stage transforms are exercised end to end by the expansion snapshots indexed in the
-  [entrypoint document's Snapshots section](../entrypoints/cgp_fn.md).
 - The rejections enforced during implicit-argument extraction (a read from the context without a
   `self` receiver, a `mut` binding pattern on an implicit argument, a `&mut` implicit beside another
   read from the context, a malformed `#[implicit]` attribute, a mutable slice or option under
@@ -141,9 +139,8 @@ the type that its argument declares. A chain therefore needs no support of its o
   [parser_rejections/cgp_fn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_fn.rs).
 - The read decision's exhaustive table is in
   [implicit_read/mod.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/implicit_read/mod.rs).
-- The functions that decide a source and order the bounds are unit-tested by the
-  [`implicit_source` target](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-macro-tests/tests/implicit_source/),
-  which the [entrypoint document's Tests section](../entrypoints/cgp_fn.md#tests) indexes.
+- The functions that decide a source and order the bounds are unit-tested by the [`implicit_source`
+  target](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-macro-tests/tests/implicit_source/).
 
 ## Source
 

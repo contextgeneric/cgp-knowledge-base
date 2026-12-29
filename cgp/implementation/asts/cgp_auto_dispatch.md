@@ -49,8 +49,6 @@ traits with their impls; and the blanket impl. Its `to_items` returns them in th
 
 ## Tests
 
-- The stages are exercised end to end by the snapshots and behavioral tests indexed in the
-  [entrypoint document](../entrypoints/cgp_auto_dispatch.md).
 - `to_plain_trait_dispatch` and `DispatchSpec::for_plain_trait` are checked against their
   postconditions by
   [dispatch_walk/plain_trait_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/plain_trait_items.rs),

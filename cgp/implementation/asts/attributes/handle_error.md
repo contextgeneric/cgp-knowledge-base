@@ -213,10 +213,6 @@ Build checks outside the integration targets cover the expansion:
 - [cgp-tests/src/generated_docs.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/src/generated_docs.rs)
   denies `missing_docs` over a `#[handle_error]` function and provider.
 
-The snapshots that use every magic method are indexed in
-[entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md#snapshots) for `#[cgp_fn]` and
-[entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md#snapshots) for `#[cgp_impl]`.
-
 ## Source
 
 - `HandleErrorAttribute`, `add_error_import`, `to_source_error_bounds`, and

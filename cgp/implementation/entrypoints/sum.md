@@ -47,32 +47,3 @@ than `Nil`. This is what makes an empty sum uninhabited: `Void` is an empty enum
 an empty choice cannot be constructed, whereas an empty product (`Nil`) is a valid unit-like value.
 Otherwise the parsing is identical: a trailing comma is accepted through `parse_terminated`, and an
 empty body is valid.
-
-## Snapshots
-
-`Sum!` has no `snapshot_*!` macro, since it emits a single type. Its chain appears in the goldens of
-every derived enum variant list.
-
-## Tests
-
-The expansion is exercised by a dedicated same-type assertion and by the enum field-derive that
-emits a `Sum!` of `Field<Tag, Value>` branches.
-
-- [extensible_variants/sum_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/sum_macro.rs)
-  writes `Sum![u32, String, bool]` and asserts it is the identical type to the hand-written
-  `Either<u32, Either<String, Either<bool, Void>>>`, pinning the expansion directly, then builds
-  values by nesting `Left`/`Right` to select each branch.
-- [extensible_variants/has_fields_enum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/has_fields_enum.rs)
-  exercises the `Sum!` variant list an enum derives through `#[derive(HasFields)]`, where each
-  branch is a `Field<Symbol!("Variant"), Payload>`.
-
-## Source
-
-- Entry point: `Sum` in
-  [cgp-macro-lib/src/sum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/sum.rs).
-- `SumType` AST type:
-  [cgp-macro-core/src/types/sum.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/sum.rs),
-  documented in [asts/sum.md](../asts/sum.md).
-- The fold re-parses through [parse_internal!](../macros/parse_internal.md).
-- Runtime types `Either<Head, Tail>` and the uninhabited `Void`: defined in
-  [cgp-field](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/types/sum.rs).

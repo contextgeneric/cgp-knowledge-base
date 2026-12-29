@@ -145,14 +145,6 @@ generic's `E0207` still lands on the user's `<T>`, as
 on the same type, is used by the namespace preset machinery to emit a `Namespace for Key` impl
 instead.)
 
-## Tests
-
-- The stack is exercised end to end by the expansion snapshots and behavioral tests indexed in the
-  [entrypoint document](../entrypoints/delegate_components.md), and its attribute rejection
-  (including the recursion through mapping values into inner tables) is pinned by the failure cases
-  in
-  [parser_rejections/delegate_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/delegate_components.rs).
-
 ## Source
 
 - The stack lives in

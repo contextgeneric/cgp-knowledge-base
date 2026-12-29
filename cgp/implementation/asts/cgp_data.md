@@ -122,11 +122,6 @@ entrypoint document: a derived `HasField` impl overlaps the `Deref` blanket impl
   covers the variant-shape rejection (raised by the `get_variant_payload` helper) plus `CgpVariant`'s
   non-enum rejection. The record derives' non-struct rejection (raised at `syn::parse2` of
   `ItemStruct`) has no dedicated test and is exercised only implicitly.
-- The stage transforms are exercised end to end by the expansion snapshots indexed in the entrypoint
-  documents' Snapshots sections: the
-  [`snapshot_derive_has_field`](../entrypoints/derive_has_field.md#snapshots),
-  [`snapshot_derive_has_fields`](../entrypoints/derive_has_fields.md#snapshots), and
-  [`snapshot_derive_cgp_data`](../entrypoints/derive_cgp_data.md#snapshots) families.
 
 ## Source
 

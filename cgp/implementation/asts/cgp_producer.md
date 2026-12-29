@@ -38,8 +38,6 @@ crate's `exports` markers.
 
 ## Tests
 
-- The stages are exercised end to end by the snapshots and behavioral tests indexed in the
-  [entrypoint document](../entrypoints/cgp_producer.md).
 - The rejections `preprocess` enforces are pinned, with their messages, by
   [parser_rejections/cgp_producer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_producer.rs).
 

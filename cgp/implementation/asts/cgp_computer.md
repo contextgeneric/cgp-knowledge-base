@@ -61,8 +61,6 @@ call, so the expansion is the final code in one step.
 
 ## Tests
 
-- The stages are exercised end to end by the snapshots and behavioral tests indexed in the
-  [entrypoint document](../entrypoints/cgp_computer.md).
 - The rejections `preprocess` and `MaybeResultType` enforce are pinned, with their messages, by
   [parser_rejections/cgp_computer.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_computer.rs).
 

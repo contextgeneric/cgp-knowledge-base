@@ -24,7 +24,6 @@ into an `async move` block, which is not the body of an `async fn`: an argument 
 a pattern would be dropped before the body runs, and a boxed value would not be coerced to the
 declared return type. `async_and_send/default_body.rs` has a case for each.
 
-## Tests
-
-No snapshot shows the macro's output, since a `snapshot_*!` macro records what its host macro gives
-before `#[async_trait]` runs. The `async_and_send` target of `cgp-tests` pins the behavior instead.
+**No snapshot shows the macro's output,** since a `snapshot_*!` macro records what its host macro
+gives before `#[async_trait]` runs. The `async_and_send` target of `cgp-tests` pins the behavior
+instead.

@@ -36,8 +36,6 @@ context type, and it copies the trait's attributes and `unsafe` marker, so an at
 
 ## Tests
 
-- `ItemBlanketTrait` is exercised end to end by the expansion snapshots indexed in the
-  [entrypoint document's Snapshots section](../entrypoints/blanket_trait.md#snapshots).
 - [parser_rejections/blanket_trait.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/blanket_trait.rs)
   pins the three rejections: a method without a default body, a const without a default expression,
   and a macro item.

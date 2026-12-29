@@ -44,6 +44,11 @@ ones. `DeriveMacroSnapshot` is parameterized on the item type, so those three na
 `ItemStruct` or `ItemEnum` rather than `Item`, which makes a mis-shaped input fail at the snapshot
 macro rather than inside the derive.
 
+The type-level macros, `Symbol!`, `Path!`, `Product!`, `Sum!`, `Struct!`, and `Enum!`, have no
+member either, since each emits one type and not items. Tests of their own check the type instead.
+Those of `Struct!` and `Enum!` are in the `shape_macros` target, where one body also goes through
+`#[derive(HasFields)]`.
+
 ## Pipeline
 
 Every family member follows the same three-step shape, differing only in which parser reads the
@@ -163,52 +168,3 @@ golden output lives beside the invocation rather than in a separate `.snap` file
 expansion contains a double quote, such as a string literal in a method body or a `Symbol!("name")`
 that was not expanded, must use a raw `@r#"…"#` literal, or the test file fails to parse inside the
 snapshot macro.
-
-## Tests
-
-The snapshot macros are the test harness rather than the thing under test, so their coverage is the
-set of snapshot invocations across the suite. Per
-the [test suite's rules](https://github.com/contextgeneric/cgp/blob/main/crates/tests/README.md#snapshots),
-each CGP macro's expansion is snapshotted only in the concept target that owns its feature, and each
-owning target's snapshots are indexed by that macro's own implementation document. Representative
-usages:
-
-- [basic_delegation/component_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/component_macro.rs):
-  the canonical `snapshot_cgp_component!` invocation, using the `AttributeMacroSnapshot` shape.
-- [async_and_send/cgp_fn_async.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/async_and_send/cgp_fn_async.rs):
-  a `snapshot_cgp_fn!` over a stacked `#[cgp_fn]` / `#[async_trait]`.
-- [dispatching/use_delegate_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatching/use_delegate_getter.rs):
-  `snapshot_delegate_components!` and `snapshot_delegate_and_check_components!`, using the
-  `StatementMacroSnapshot` shape.
-- [dispatch_derive/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatch_derive/expansion.rs):
-  `snapshot_cgp_component!` with an `only: [...]` view.
-
-The views themselves have unit tests in the `snapshot_views` target of `cgp-macro-tests`:
-
-- [snapshot_views/parsed_views.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/snapshot_views/parsed_views.rs):
-  the parsing of a snapshot's binding with and without a view.
-- [snapshot_views/selected_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/snapshot_views/selected_items.rs):
-  the items `select_items` keeps, checked against its postcondition.
-
-The per-macro Snapshots sections, for example [cgp_component.md](cgp_component.md), are the
-canonical index of which expansion variants each family member pins and which are still missing.
-
-## Source
-
-- Proc-macro shims:
-  [cgp-macro-test-util/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util/src/lib.rs).
-- Per-macro entrypoints:
-  [cgp-macro-test-util-lib/src/entrypoints/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-test-util-lib/src/entrypoints/).
-- Snapshot wrapper types:
-  [src/types/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-test-util-lib/src/types/).
-- Pretty-printer:
-  [src/functions/pretty_format.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/functions/pretty_format.rs).
-- Snapshot views: `SnapshotView` in
-  [src/types/snapshot_view.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/types/snapshot_view.rs),
-  and `select_items` and `pretty_format_view` in
-  [src/functions/snapshot_view.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/functions/snapshot_view.rs).
-- Keyword markers:
-  [src/keywords.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-test-util-lib/src/keywords.rs).
-- Each snapshot calls the matching production entry function in
-  [cgp-macro-lib](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-lib/) or
-  [cgp-macro-extra-lib](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-lib/).

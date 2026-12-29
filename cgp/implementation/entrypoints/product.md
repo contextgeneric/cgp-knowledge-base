@@ -69,38 +69,3 @@ body is valid and yields `Nil` (a value for `product!`, a type for `Product!`).
 Because `eval` re-parses its output through `parse_internal!`, a fold that produced malformed tokens
 would surface as a spanned `syn::Error` rather than raw token garbage, though with `Cons`/`Nil` and
 well-formed elements this path does not normally fail.
-
-## Snapshots
-
-`Product!` and `product!` have no `snapshot_*!` macro, since each emits a single type or expression.
-The type-level chain appears in every golden of a derived field list, because `#[derive(HasFields)]`
-emits a `Product!` of `Field<Tag, Value>` entries; the record goldens are listed under Tests.
-
-## Tests
-
-The value-level form has a dedicated behavioral test, and the type-level form is exercised through
-derived field lists and handler pipelines.
-
-- [extensible_records/product_value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/product_value.rs)
-  exercises the value-level `product!` directly: that expression items build the nested
-  `Cons(..)`/`Nil` value, that its type is the matching `Product!`, and that the empty and
-  trailing-comma forms work.
-- [extensible_records/person_record.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/person_record.rs)
-  and
-  [extensible_records/record_derive.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/record_derive.rs)
-  pin, through `snapshot_derive_cgp_data!` goldens, the `Product!` field list a record derives, so
-  the `Cons`/`Nil` shape is checked as embedded output.
-- [handlers/pipe_handlers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/handlers/pipe_handlers.rs)
-  uses `Product![…]` to write a handler pipeline, exercising the type-level form as a list of
-  provider types rather than fields.
-
-## Source
-
-- Entry points: `Product` and `product` in
-  [cgp-macro-lib/src/product.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/product.rs).
-- `ProductType` and `ProductExpr` AST types:
-  [cgp-macro-core/src/types/product/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/product/),
-  documented in [asts/product.md](../asts/product.md).
-- The fold re-parses through [parse_internal!](../macros/parse_internal.md).
-- Runtime types `Cons<Head, Tail>` and `Nil`: defined in
-  [cgp-base-types](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-base-types/src/types/).

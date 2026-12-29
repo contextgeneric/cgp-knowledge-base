@@ -83,8 +83,6 @@ impls copy its attributes; the
 - [cgp-macro-tests/tests/parser_rejections/cgp_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_component.rs)
   pins the rejection of a non-trait item, a const generic parameter, a repeated key, an unknown key,
   and a keyed form with no `provider`.
-- The stage transforms are exercised end to end by the expansion snapshots indexed in the
-  [entrypoint document's Snapshots section](../entrypoints/cgp_component.md#snapshots).
 
 ## Source
 

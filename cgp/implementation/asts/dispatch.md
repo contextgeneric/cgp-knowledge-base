@@ -305,9 +305,8 @@ The shared parts have unit tests in the `dispatch_walk` target of `cgp-macro-tes
 - [dispatch_walk/bound_substitution.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/dispatch_walk/bound_substitution.rs)
   rewrites the trait's bounds on the dispatched type for a payload.
 
-Each macro's own tests check the walk through its expansion, as
-[`#[derive_dispatch]`'s](attributes/derive_dispatch.md#tests) and
-[`#[cgp_auto_dispatch]`'s](../entrypoints/cgp_auto_dispatch.md#tests) Tests sections index.
+Each macro's own tests check the walk through its expansion, in the `dispatch_derive` and
+`auto_dispatch` targets of `cgp-tests`.
 
 ## Source
 

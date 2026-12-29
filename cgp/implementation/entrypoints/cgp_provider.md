@@ -131,61 +131,9 @@ unchanged and nothing is emitted that fails to compile. What is lost is the prop
 dependency unmet inside the inner provider does not surface at the outer one, so
 `#[check_providers(...)]` cannot localize which layer of such a stack is at fault. The correct
 behavior is to skip leading lifetime arguments when locating the context, exactly as
-`from_generic_args` already does, and to lift them into `Life<'a>` when rebuilding the counterpart's
-params tuple; the visitor's current `rest_generics` would otherwise carry a bare lifetime into a
-tuple type position. The user-visible consequence is recorded in the
-[reference's Known issues](../../reference/macros/cgp_provider.md), and the current behavior is
-pinned by the `higher_order_providers/lifetime_inner_provider.rs` snapshot indexed below.
-
-## Snapshots
-
-Every `snapshot_cgp_provider!` invocation across the suite is indexed here:
-
-- [generic_components/component_const.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/component_const.rs):
-  a const-generic provider `UseConstant<CONSTANT>`, with the const on the struct flowing through to
-  the `IsProviderFor` impl unchanged.
-- [generic_components/component_generic_const.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/component_generic_const.rs):
-  the same const-generic provider carrying an impl-side dependency that ties the const's type to the
-  context's abstract `Unit`.
-- [generic_components/component_lifetime.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/component_lifetime.rs):
-  a lifetime-carrying `UseField` provider, showing the lifetime lifted into `Life<'a>` in the
-  `Params` tuple.
-
-No snapshot pins a provider trait with several type parameters grouped into one `Params` tuple, such
-as the `(Code, Input)` case shown above.
-
-## Tests
-
-`#[cgp_provider]` is also exercised by direct behavioral use:
-- [dispatching/compose.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatching/compose.rs)
-  and
-  [async_and_send/spawn.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/async_and_send/spawn.rs)
-  exercise `#[cgp_provider]` and `#[cgp_new_provider]` directly in real wiring.
-- [basic_delegation/provider_trait_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/provider_trait_path.rs)
-  wires a `#[cgp_provider]` and a `#[cgp_new_provider]` impl whose header names the provider trait
-  as `super::components::Greeter<Context>`, in a module that imports no key.
-- [higher_order_providers/lifetime_inner_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/lifetime_inner_provider.rs)
-  snapshots the Known-issues case: a higher-order provider over a *lifetime-carrying* component,
-  where the inner-provider bound gets no `IsProviderFor` counterpart because the rewrite reads the
-  bound's first generic argument as the context and finds a lifetime there. Compare
-  `higher_order_providers/use_provider_impl.rs`, where the component has no lifetime and the
-  counterpart is added.
-- [parser_rejections/cgp_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_provider.rs)
-  checks that an inherent `impl` (no trait), a provider trait with no context type argument, a const
-  argument in the trait's argument list, the `new Name` struct-declaration form (which belongs to
-  `#[cgp_new_provider]`), and a non-`impl` item are each rejected.
-
-## Source
-
-- Entry points: `cgp_provider` in
-  [cgp-macro-lib/src/cgp_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_provider.rs)
-  and `cgp_new_provider` in
-  [cgp-macro-lib/src/cgp_new_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_new_provider.rs).
-- Shared lowering and its AST types:
-  [cgp-macro-core/src/types/cgp_provider/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_provider/),
-  documented in [asts/cgp_provider.md](../asts/cgp_provider.md).
-- `IsProviderFor` derivation:
-  [cgp-macro-core/src/types/provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/provider_impl.rs).
-- Provider-name-to-`IsProviderFor` rewrite: the
-  [`replace_provider` visitor](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/replace_provider.rs).
-- This macro is the handoff target of [`#[cgp_impl]`](cgp_impl.md).
+`from_generic_args` already does, and to lift them into `Life<'a>` when rebuilding the
+counterpart's params tuple; the visitor's current `rest_generics` would otherwise carry a bare
+lifetime into a tuple type position. The user-visible consequence is recorded in the [reference's
+Known issues](../../reference/macros/cgp_provider.md), and the current behavior is pinned by the
+snapshot in
+[`lifetime_inner_provider.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/lifetime_inner_provider.rs).

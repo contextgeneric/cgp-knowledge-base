@@ -116,9 +116,6 @@ the trait's name, since a getter reads a field and a dyn value would have nothin
 
 ## Tests
 
-- The stage transforms are exercised end to end by the expansion snapshots indexed in the two
-  entrypoint documents: the [`#[cgp_getter]` snapshots](../entrypoints/cgp_getter.md#snapshots) and
-  the [`#[cgp_auto_getter]` snapshots](../entrypoints/cgp_auto_getter.md#snapshots).
 - [parser_rejections/getters.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/getters.rs)
   pins the getter-method contract checks in `parse_getter_fields`, driven through the shared
   `cgp_auto_getter` entrypoint: it rejects const, async, unsafe, and generic getter methods, a

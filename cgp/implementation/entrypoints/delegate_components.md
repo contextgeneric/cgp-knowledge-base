@@ -64,7 +64,9 @@ output. `build_is_provider_for_impl` pushes `__Params__: ?Sized`, matching the t
 `IsProviderFor` through this impl. With a bare, implicitly `Sized` `__Params__`, a component whose
 `?Sized` type parameter is used at an unsized argument, with a params tuple such as
 `(Life<'a>, str)`, would be unusable through a table even though `check_components!` passes for it,
-since the check asks the delegate's impl rather than the table's.
+since the check asks the delegate's impl rather than the table's. So
+[`unsized_parameter.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/unsized_parameter.rs)
+also calls the component.
 
 When the body carries a leading `new` keyword, the macro additionally emits the target struct
 (`struct Rectangle;`, or a generic struct if the target carries parameters), and a
@@ -143,10 +145,11 @@ table by its type arguments (`split_for_impl`), turning `new Inner<const N: usiz
 in the outer entry. `EmptyStruct` keeps a const on the struct and leaves it out of the `PhantomData`
 field, so a struct carrying only a const gets `PhantomData<()>`.
 
-The **`open` statement is exactly a `=>` redirect** whose key is the opened component and whose path
-is that component alone: both lower to `RedirectLookup<TableType, PathCons<Component, Nil>>`, so
-`open C;` and `C => @C,` produce identical impls and differ only in which token the entry's span
-comes from.
+The **`open` statement is exactly a `=>` redirect** whose key is the opened component and whose
+path is that component alone: both lower to `RedirectLookup<TableType, PathCons<Component, Nil>>`,
+so `open C;` and `C => @C,` produce identical impls, as the two snapshots of
+[`redirect_mapping.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/redirect_mapping.rs)
+show, and differ only in which token the entry's span comes from.
 
 ## Error spans
 
@@ -230,9 +233,16 @@ the whole block it claims every error, and on the full `->` it claims the impl's
 bound, which rustc then reports a second time at a different span. On the `-`, it contains neither,
 so both errors land on `-> Table`, and rustc prints the copy once.
 
-Because the `.stderr` fixtures record the exact line and column of each caret, they double as
-regression tests for these spans: reverting the re-span snaps the carets back to the block and the
-snapshots change (see [Tests](#tests)).
+Because the `.stderr` fixtures of `cargo-cgp` record the exact line and column of each caret, they
+double as regression tests for these spans: reverting the re-span snaps the carets back to the
+block and the snapshots change. Such fixtures exist for a plain key
+([`duplicate_key_same_block`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_key_same_block.rs)),
+an `@`-path
+([`delegate_duplicate_path_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_duplicate_path_key.rs)),
+an `open` header
+([`duplicate_open_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_open_key.rs)),
+and a `->` entry
+([`direct_delegation_missing_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs)).
 
 ## Failure modes
 
@@ -262,20 +272,21 @@ error class.
 
 The macro's parser is permissive about the body shape and surfaces most mistakes as generic `syn`
 parse errors rather than tailored diagnostics. An `open` header written after a plain mapping fails
-to parse because statements must lead the block, but by then the parser expects only mappings, so it
-reads `open` as a *key type* and reports `expected ':'` with the caret on the **component name**,
-blaming the component rather than the misplaced statement. A braced path group followed by more path
-reports the same `expected ':'` on the trailing segment, and a bounded generic list on a nested
-table reports `expected ','`, because the value parser tries the nested-table form speculatively and
-falls back to reading the whole value as a plain type. All three are pinned as rejection cases (see
-[Tests](#tests)). The same fallback explains two further messages: a qualified wrapper such as
+to parse because statements must lead the block, but by then the parser expects only mappings, so
+it reads `open` as a *key type* and reports `expected ':'` with the caret on the **component
+name**, blaming the component rather than the misplaced statement. A braced path group followed by
+more path reports the same `expected ':'` on the trailing segment, and a bounded generic list on a
+nested table reports `expected ','`, because the value parser tries the nested-table form
+speculatively and falls back to reading the whole value as a plain type. All three are pinned as
+[rejection
+cases](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/delegate_components.rs).
+The same fallback explains two further messages: a qualified wrapper such as
 `cgp::prelude::UseDelegate<new Inner { … }>` and a default on the inner table's generics, such as
 `const N: usize = 3`, both report `expected ','` at the inner table's name, since
 `DelegateValueWithInnerTable` reads the wrapper as a bare `Ident` and `TypeGenerics::parse` rejects
-a bound, a default, or a `where` clause. A generic list written
-before a list key, `<T> [A<T>, B]`, reports `expected square brackets`: `DelegateKey::parse` forks
-past the generics, sees the bracket, and hands the input, generics and all, to `MultiDelegateKey`,
-which parses no generics.
+a bound, a default, or a `where` clause. A generic list written before a list key, `<T> [A<T>, B]`,
+reports `expected square brackets`: `DelegateKey::parse` forks past the generics, sees the bracket,
+and hands the input, generics and all, to `MultiDelegateKey`, which parses no generics.
 
 The `namespace` statement parses its namespace as a bare `Ident`, so a namespace from another module
 cannot be named by path: `namespace some_mod::MyNs;` fails with ``expected `;` `` at the `::`. The
@@ -285,177 +296,6 @@ statement is the one position that does not; parsing a `Path` there would fix it
 workaround of importing the trait first.
 
 Every bracketed or braced list in the body grammar accepts being empty and then emits nothing: an
-empty table, an empty array key `[]: P`, an empty `open { }`, and an empty path group. None of these
-is rejected, so a list left empty by an edit compiles silently rather than reporting the dead entry.
-
-## Snapshots
-
-Every `snapshot_delegate_components!` invocation across the suite is indexed here, since these
-snapshots all belong to this entrypoint. The basic-delegation snapshots pin the plain-table forms:
-
-- [basic_delegation/delegate_components_macro.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_components_macro.rs):
-  the canonical `new`-table expansion (two entries) plus the `->` forwarding form that delegates to
-  another table's entry.
-- [basic_delegation/delegate_array_key.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_array_key.rs):
-  an array key expanding to one impl pair per bracketed key.
-- [basic_delegation/delegate_generic_table.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_generic_table.rs):
-  a leading `<'a, T1: Clone>` generic list threaded onto every impl, with a key introducing its own
-  extra generic (`<T2> BazKey<T1, T2>`).
-
-The namespace snapshots pin the statement and `@`-path forms:
-
-- [namespaces/open_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/open_dispatch.rs):
-  the braced `open { A, B }` header opening two components at once, plus `@Component.Key` per-value
-  entries, including a brace group sharing one provider across several keys.
-- [namespaces/multi_param_open.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/multi_param_open.rs):
-  the braceless single-component `open Component;` form, dispatched on a multi-segment
-  `@Component.A.B` path with one segment carrying an entry generic.
-- [namespaces/open_later_param.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/open_later_param.rs):
-  `open` dispatch on the second type parameter alone, through keys whose first segment is an entry
-  generic (`@DescriberComponent.<Code> Code.u64`); the snapshot pins the
-  `PathCons<DescriberComponent, PathCons<Code, …>>` keys, and the test calls one context with two
-  codes per input.
-- [namespaces/namespace_basic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_basic.rs),
-  [namespaces/namespace_symbol_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_symbol_path.rs),
-  [namespaces/namespace_type_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_type_path.rs):
-  the `namespace …;` header forwarding every lookup through a namespace trait, with bare,
-  symbol-path, and type-path `@`-keys.
-- [namespaces/namespace_multi.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_multi.rs),
-  [namespaces/namespace_group.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_group.rs):
-  brace-group and array-group `@`-keys expanding to the cartesian product of segments.
-- [namespaces/multi_param_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/multi_param_namespace.rs):
-  multi-segment namespace paths with a per-segment generic.
-- [namespaces/extended_namespace_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/extended_namespace_wiring.rs):
-  a namespace table mixing plain and nested-group `@`-paths across several crates' components.
-- [namespaces/prefix_default_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/prefix_default_namespace.rs):
-  a `DefaultNamespace` header with fully-qualified `@cgp.core.error.…` paths.
-- [namespaces/default_impls_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impls_wiring.rs):
-  the `for <T, Provider> in SomeTable { … }` loop form pulling entries from another lookup table.
-- [namespaces/for_where_clause.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/for_where_clause.rs):
-  the `for <..> in .. where ..` loop with a `where` clause, pinning the clause merged onto each
-  generated impl beside the reconstructed namespace bound.
-- [namespaces/redirect_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/redirect_lookup.rs):
-  a `namespace` header producing the `RedirectLookup`-style blanket `DelegateComponent` impl.
-- [namespaces/redirect_mapping.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/redirect_mapping.rs):
-  the `=>` operator written directly on a context: a component redirected to its own name, and a
-  list key redirecting two components onto one shared `@`-path slot. Its second snapshot is the
-  `open` spelling of the first entry, so the two goldens are identical modulo the context name,
-  which is how the `open C;` ≡ `C => @C,` equivalence is pinned rather than asserted.
-- [namespaces/combined_forms.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/combined_forms.rs):
-  every body form in one block: an `open` statement, a `->` entry into an aggregate provider, a list
-  key, and `@`-path keys using a braced group, a bracketed group, and a per-segment generic. The
-  only place the composition itself is pinned.
-- [dispatching/const_generic_tables.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatching/const_generic_tables.rs):
-  a `<const N: u64> new ConstantTable<N>` target declaring `ConstantTable<const N: u64>` with a
-  `PhantomData<()>` field, and a nested `UseDelegate<new CountTable<const N: usize> { … }>` table
-  named `CountTable<N>` in the outer entry; the tests call through both.
-- [dispatching/use_delegate_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dispatching/use_delegate_getter.rs):
-  the legacy `UseDelegate<new … { … }>` nested-table value, including a custom `UseDelegate2`
-  wrapper over tuple keys.
-
-The plain non-`new` table form is covered by `delegate_array_key.rs`, whose table `Components` opens
-with a plain `Key: Provider` mapping. No snapshot pins an empty list form.
-
-## Tests
-
-The behavioral tests confirm the generated wiring resolves and compiles:
-
-- [basic_delegation/delegate_new_struct.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_new_struct.rs)
-  checks that `new` declares the table struct and the table resolves as written.
-- [basic_delegation/delegate_new_array_key.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_new_array_key.rs)
-  checks the array-key and nested-`new` forms parse and expand together.
-- [basic_delegation/delegate_new_generic_struct.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_new_generic_struct.rs)
-  checks that `<T> new MyComponents<T>` declares a generic table struct.
-- [basic_delegation/delegate_nested_use_delegate.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_nested_use_delegate.rs)
-  checks a two-level nested `UseDelegate` value builds an inline dispatch table.
-- [basic_delegation/delegate_generic_nested_value.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/delegate_generic_nested_value.rs)
-  checks a per-entry `<T>` list threads through both the outer key and the inner generated table
-  struct.
-- [basic_delegation/consumer_delegate_getter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/consumer_delegate_getter.rs)
-  and
-  [basic_delegation/consumer_delegate_generic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/basic_delegation/consumer_delegate_generic.rs)
-  check that a context may satisfy some components by wiring and others by a direct trait impl, and
-  that a generic component resolves independently per type argument.
-
-- [generic_components/unsized_parameter.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/unsized_parameter.rs)
-  wires a component over `T: ?Sized` at `str`, checks it at `(Life<'a>, str)`, and *calls* it,
-  directly and through a generic bound, which pins the `__Params__: ?Sized` on the forwarding impl
-  (the check alone passes either way).
-
-- [namespaces/for_loop_nested_table.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/for_loop_nested_table.rs)
-  checks that a nested table opened inside a `for` loop's body is lifted out and carries its entry,
-  covering the statement half of the extraction walk. It asserts the lifted struct's
-  `DelegateComponent` entry directly rather than wiring the component through, since the loop
-  already dispatches the parameter that the nested table would dispatch again.
-
-The failure cases in `cgp-macro-tests` pin the attribute rejection:
-
-- [parser_rejections/delegate_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/delegate_components.rs)
-  asserts the macro rejects an attribute on the table, on a key, and on a key nested inside a
-  `UseDelegate<new Inner { … }>` value (the last confirms the validator recurses through mapping
-  values rather than dropping the attribute), and that a braceless `open` header listing more than
-  one component is rejected (the braceless form opens exactly one). Three further cases pin
-  body-grammar rejections whose diagnostics are misleading enough to be worth guarding: a statement
-  written after a mapping, a braced path group followed by more path (both reported as
-  `expected ':'`), and a bounded generic list on a nested table (reported as `expected ','`, because
-  the value parser falls back to reading the whole value as a plain type).
-
-The post-codegen compile-fail cases are `cargo-cgp` UI fixtures that pin the expansions that fail to
-compile. All are **acceptable** failures, deferred to the compiler by design and none a defect, and
-their anatomy is documented in the [error catalog](../../errors/README.md); the
-[Failure modes](#failure-modes) section links each to its class. `cargo-cgp` files each fixture
-under its error class and records the *quality of the output* it renders in a header field
-(such as `acceptable` when the tool already leads with the cause, and `usability` when the cause is
-present but buried), which is independent of whether the failure is a defect:
-
-- [`wiring/conflicting-wiring/duplicate_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_key.rs):
-  two blocks mapping the same key expand to conflicting `DelegateComponent` impls (`E0119`).
-- [`wiring/conflicting-wiring/duplicate_key_same_block.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_key_same_block.rs):
-  the same conflict from two entries in one block; its `.rust.stderr` pins the per-entry
-  [error spans](#error-spans), each caret landing on its own `GreeterComponent` key rather than the
-  whole block.
-- [`wiring/conflicting-wiring/delegate_duplicate_path_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_duplicate_path_key.rs):
-  the `@`-path analogue: two identical `@cgp.core.error.ErrorTypeProviderComponent` entries under a
-  `namespace` header conflict, and its `.rust.stderr` pins the [error span](#error-spans) landing on
-  the duplicated path leaf rather than the whole block, even though the key lowers to a synthesized
-  `PathCons<..>` type.
-- [`wiring/conflicting-wiring/duplicate_open_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_open_key.rs):
-  an `open` header colliding with an explicit mapping for the same component; its `.rust.stderr`
-  pins the [error span](#error-spans) of the `open`-header entry, whose span comes from the opened
-  component (a source distinct from the plain key path).
-- [`checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs):
-  a `->` entry into a table that lacks the key; its `.rust.stderr` pins the
-  [error spans](#error-spans) of the failing bound and of the `Sized` error, both on `-> Bundle`
-  rather than on the whole block.
-- [`wiring/conflicting-wiring/overlapping_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/overlapping_generic.rs):
-  a generic `<T> Wrapper<T>` entry overlaps a specific `Wrapper<u64>` entry at the same key
-  (`E0119`).
-- [`hidden/unsatisfied-dependency/missing_dependency_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/missing_dependency_call.rs):
-  a lazily-wired provider whose `Self: HasName` dependency the context does not satisfy; the unmet
-  bound surfaces at the call site (`E0599`). Its anatomy is the
-  [hidden unsatisfied-dependency](../../errors/hidden/unsatisfied-dependency.md) error class.
-- [`hidden/unsatisfied-dependency/ordinary_bound_unsatisfied_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/ordinary_bound_unsatisfied_call.rs):
-  the same hidden `E0599` where the suppressed dependency is an *ordinary* trait bound
-  (`Scalar: Eq`, unmet by a wired `f64`) rather than a `HasField`, called rather than checked. Same
-  [hidden unsatisfied-dependency](../../errors/hidden/unsatisfied-dependency.md) class; its surfaced
-  counterpart is the [unsatisfied ordinary trait bound](../../errors/checks/ordinary-trait-bound.md)
-  class.
-- [`wiring/unconstrained-generic/unconstrained_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/unconstrained_generic.rs):
-  a per-entry generic that appears only in the value (`<T> GreeterComponent: GreetWith<T>`) lowers
-  to an impl with an unconstrained `T` (`E0207`), which the compiler rejects as it would a
-  hand-written impl.
-- [`wiring/unconstrained-generic/entry_generic_shapes.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unconstrained-generic/entry_generic_shapes.rs):
-  the same mistake in three more entry shapes: two parameters on one entry, a parameter the entry
-  never uses, and a `->` entry forwarding to a table named with its parameter.
-
-## Source
-
-- Entry point: `delegate_components` in
-  [cgp-macro-lib/src/delegate_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/delegate_components.rs).
-- The table, its entries, keys, values, and statements:
-  [cgp-macro-core/src/types/delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/),
-  documented in [asts/delegate_component.md](../asts/delegate_component.md).
-- Attribute rejection is in `validate_attributes.rs`; the impl pair is built in `mapping/eval.rs`.
-- Fragment construction: [parse_internal!](../macros/parse_internal.md).
-- The `open` and `@`-path forms build on the [`RedirectLookup`](cgp_component.md) impl that
-  `#[cgp_component]` generates.
+empty table, an empty array key `[]: P`, an empty `open { }`, and an empty path group. None of
+these is rejected, so a list left empty by an edit compiles silently rather than reporting the dead
+entry. The empty table alone has a test.

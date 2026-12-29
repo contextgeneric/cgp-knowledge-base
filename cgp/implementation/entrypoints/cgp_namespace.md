@@ -111,8 +111,8 @@ introduces `__Wildcard__` for the inherited tail. The marker struct is always
 `Components`.
 
 The body **reuses the `delegate_components!` grammar wholesale**: array keys, `@`-path keys with
-their bracketed and braced groups, the leading `open`/`namespace`/`for` statements, and all three of
-the `:`, `->`, and `=>` mappings parse, because the entries are a `DelegateEntries`. Anything
+their bracketed and braced groups, the leading `open`/`namespace`/`for` statements, and all three
+of the `:`, `->`, and `=>` mappings parse, because the entries are a `DelegateEntries`. Anything
 `delegate_components!` accepts in a table, a namespace body accepts too, lowered to
 `impl Namespace<__Table__> for Key` rather than to a `DelegateComponent` impl.
 
@@ -186,13 +186,14 @@ sit inside a path.
 
 **Registering into a namespace the crate does not own, keyed on a type it does not own**, fails the
 orphan rule (`E0210`), the [orphan-rule violation](../../errors/wiring/orphan-rule.md) error class.
-This covers a `#[default_impl]` on a *prefixed* component (`impl Namespace<_> for PathCons<..>`,
-offending parameter `__Components__`), a `#[default_impl]` keyed on a foreign *unprefixed* component
-marker (`impl Namespace<_> for GreeterComponent`), and a `cgp_namespace!` block *without* `new`
-re-opening a foreign namespace (`impl ForeignNamespace<_> for Key`, offending parameter `__Table__`,
-caret on the whole block). Each is an impl of a foreign trait for a foreign type. The orphan-safe
-alternatives are owning either end: register from the namespace's crate, key on a local component,
-use a namespace body entry, or inherit the namespace into a new local one.
+This covers a [`#[default_impl]`](../asts/attributes/default_impl.md) on a *prefixed* component
+(`impl Namespace<_> for PathCons<..>`, offending parameter `__Components__`), a `#[default_impl]`
+keyed on a foreign *unprefixed* component marker (`impl Namespace<_> for GreeterComponent`), and a
+`cgp_namespace!` block *without* `new` re-opening a foreign namespace
+(`impl ForeignNamespace<_> for Key`, offending parameter `__Table__`, caret on the whole block).
+Each is an impl of a foreign trait for a foreign type. The orphan-safe alternatives are owning
+either end: register from the namespace's crate, key on a local component, use a namespace body
+entry, or inherit the namespace into a new local one.
 
 **Joining a namespace that routes a component to a path no entry binds** produces an `E0277` when
 the wiring is checked, the
@@ -241,169 +242,3 @@ path. A parent through any other path, such as `crate::Ns`, names an item the ma
 so `new Ns: crate::Ns` reaches the compiler, which rejects the cycle with an `E0207` on the
 generated `__Value__`, pinned by
 [`namespace_self_inherit_crate_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/pass-through/namespace_self_inherit_crate_path.rs).
-
-## Snapshots
-
-Every `snapshot_cgp_namespace!` invocation across the suite is indexed here, since these snapshots
-all belong to this entrypoint:
-
-- [namespaces/namespace_basic.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_basic.rs):
-  a `new` namespace with one `=>` redirect to a bare component, showing the struct, trait, and
-  single `RedirectLookup` impl over a two-element path.
-- [namespaces/namespace_symbol_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_symbol_path.rs):
-  the same shape with a lowercase leading segment (`@my_app.…`), so the path's head is a `Symbol!`
-  rather than a type name.
-- [namespaces/namespace_type_path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_type_path.rs):
-  an uppercase leading segment (`@MyApp.…`) that stays a type name in the `PathCons` list.
-- [namespaces/namespace_multi.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_multi.rs):
-  two namespaces defined in one module (`MyNamespace` with a type-path head, `OtherNamespace` with a
-  symbol head), confirming distinct marker structs and traits.
-- [namespaces/extended.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/extended.rs):
-  a `: DefaultNamespace` parent with a `@cgp.core.error => @app` prefix rewrite, capturing both the
-  inheritance blanket impl and the wildcard-tail path-rewrite impl.
-- [namespaces/default_impls.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impls.rs):
-  an array-key direct-mapping namespace (`[String, u64]: ShowWithDisplay`) expanding to one impl per
-  key, and an empty `: DefaultNamespace` extension emitting only the inheritance impl.
-- [namespaces/namespace_header_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_header_only.rs):
-  the header-only form written without a brace pair: `new HeaderOnlyNamespace` emitting just the
-  struct and trait, and `new HeaderOnlyExtendedNamespace: DefaultNamespace` emitting the struct,
-  trait, and inheritance impl, byte-for-byte what the braced empty bodies produce.
-- [namespaces/namespace_nested_table.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_nested_table.rs):
-  a legacy `UseDelegate<new FooTable { … }>` value in a namespace body, pinning the lifted
-  `FooTable` struct and its two `DelegateComponent` pairs rendered after the trait and before the
-  namespace impl.
-
-One variant has no dedicated `snapshot_cgp_namespace!` yet: a namespace body carrying a `namespace`
-or `for` statement (as opposed to plain mappings and `=>` redirects), which is exercised only
-through the wiring tests below.
-
-## Tests
-
-- [namespaces/default_impls2.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impls2.rs)
-  establishes that [`DefaultImpls2`](../../reference/traits/default_namespace.md) is reachable
-  rather than a declared-but-unusable trait. Because `#[default_impl]` accepts an arbitrary
-  namespace path and appends only the table parameter, a two-type key registers and a `for … in`
-  loop consumes it with no new construct. Nothing in the library emits or consumes it, so this is
-  its only coverage.
-
-The behavioral tests confirm the generated namespaces wire correctly:
-
-- [namespaces/namespace_group.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_group.rs)
-  wires a context to a namespace and checks the grouped components resolve.
-- [namespaces/extended_namespace_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/extended_namespace_wiring.rs)
-  checks that an extended namespace inherits its parent's entries and that the child's prefix
-  rewrite takes effect.
-- [namespaces/default_impls_wiring.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impls_wiring.rs)
-  checks that a `DefaultNamespace`-based namespace supplies defaults a context can override.
-- [namespaces/multi_param_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/multi_param_namespace.rs)
-  and
-  [namespaces/prefix_default_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/prefix_default_namespace.rs)
-  exercise parameterized namespaces and the `#[prefix(...)]` join that attaches a component to one.
-- [namespaces/for_where_clause.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/for_where_clause.rs)
-  pins the `for <..> in .. where ..` loop's `where` clause landing on each generated impl (a
-  `snapshot_delegate_components!`, since `delegate_components!` owns the `for`-loop form).
-- [namespaces/namespace_nested_table.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_nested_table.rs)
-  checks that a nested table declared in a namespace body resolves for two contexts that join it,
-  which is what putting the dispatch table in the namespace rather than on a context buys.
-- [namespaces/namespace_header_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/namespace_header_only.rs)
-  joins a context to the header-only `HeaderOnlyExtendedNamespace: DefaultNamespace` and wires the
-  inherited error components under their full `@cgp.core.error.*` paths, confirming a braceless
-  definition is a usable namespace rather than only a successful parse.
-- [namespaces/default_impl_use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/default_impl_use_type.rs)
-  registers a provider with a `#[use_type]` abstract-type dependency into a namespace via
-  `#[default_impl]` and resolves it through a context that joins the namespace. Its
-  `snapshot_cgp_impl!` pins that the namespace-registration impl carries no `where` clause: the
-  provider's impl-side bounds must not leak onto the registration impl's `Self` (the path key), or
-  the abstract-type dependency would be demanded of the path rather than the context. See
-  [asts/attributes/default_impl.md](../asts/attributes/default_impl.md) for the mechanism.
-
-The cross-crate coverage confirming the orphan-safe direction of the default-impl coherence rule
-lives in `cargo-cgp`, whose auxiliary crates `cgp-test-crate-a` and `cgp-test-crate-b` supply the
-two crates:
-
-- [`ok/cross_crate_wiring.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/cross_crate_wiring.rs)
-  builds `cgp-test-crate-b`, which registers a *local* component into `cgp-test-crate-a`'s foreign
-  `AppNamespace` with `#[default_impl(FarewellComponent in AppNamespace)]`, legal because the crate
-  owns the component key, and resolves it through a local context that joins the namespace. Its
-  failing orphan-rule counterparts are the `wiring/orphan-rule/` fixtures cataloged under
-  [orphan-rule](../../errors/wiring/orphan-rule.md).
-
-The rejection cases in `cgp-macro-tests` pin the attribute rejection and the edge of the header-only
-form:
-
-- [parser_rejections/cgp_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_namespace.rs)
-  asserts the macro rejects an attribute on a `:` mapping key, on a `=>` redirect key, and on a key
-  inside a `for` loop, and a namespace naming itself as its parent, with and without type arguments,
-  with arguments of its own (a fixed `u32` and a growing `Vec<T>`), and through a `self::` path,
-  with its message. The same file asserts that a token other than `{` after the header
-  (`new MyNamespace: DefaultNamespace;`, `new MyNamespace foo`) is rejected, so the header-only form
-  accepts only an input that ends at the header.
-
-The post-codegen compile-fail cases are `cargo-cgp` UI fixtures that pin accepted expansions failing
-to compile. All are **acceptable** failures (deferred to the compiler by design, none a defect)
-documented in the [error catalog](../../errors/README.md); the [Failure modes](#failure-modes)
-section links each to its class. `cargo-cgp` records the *quality of the output* it renders in each
-fixture's header, and every fixture below has `acceptable` quality because the tool's output already
-leads with the cause:
-
-- [`wiring/conflicting-wiring/namespace_duplicate_path_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/namespace_duplicate_path_key.rs):
-  two identical `@`-path prefix-rewrite entries conflict (`E0119`); its `.rust.stderr` pins the
-  [error span](#error-spans) landing on the duplicated path leaf rather than the whole block, even
-  though the key lowers to a synthesized `PathCons<..>` type.
-- [`wiring/namespace-override-conflict/override_registered_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/override_registered_path.rs):
-  a context joins a namespace that registers a path (via `#[default_impl]`) and also wires that path
-  directly, so the `namespace` blanket impl and the direct entry both implement `DelegateComponent`
-  for the path (`E0119`, with the `downstream crates may implement` note); the context-level shape
-  of the [namespace override conflict](../../errors/wiring/namespace-override-conflict.md) class.
-- [`wiring/namespace-override-conflict/inherited_override_conflict.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/inherited_override_conflict.rs):
-  a child namespace that redefines a key its parent binds, so the inheritance blanket impl and the
-  child's specific entry overlap (a *single* `E0119` on `ChildNs<_>` for the component marker, no
-  note); the namespace-level shape of the
-  [namespace override conflict](../../errors/wiring/namespace-override-conflict.md) class.
-- [`wiring/namespace-forwarding-conflict/for_loop_bare_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/for_loop_bare_key.rs):
-  a bare-key `for` loop alongside a `namespace` join, whose two blanket
-  `DelegateComponent`/`IsProviderFor` impls overlap (`E0119`, fully-generic carets, no downstream
-  note); the
-  [overlapping namespace forwarding](../../errors/wiring/namespace-forwarding-conflict.md) class.
-- [`wiring/namespace-forwarding-conflict/two_namespaces_joined.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/two_namespaces_joined.rs):
-  two `namespace` joins on one context, each emitting a blanket forwarding impl over every key,
-  which overlap (`E0119`, fully-generic carets); the same
-  [overlapping namespace forwarding](../../errors/wiring/namespace-forwarding-conflict.md) class.
-- [`wiring/orphan-rule/default_impl_foreign_prefix_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_prefix_path.rs):
-  a downstream crate registers a default for an upstream *prefixed* component into the upstream
-  namespace, whose `impl Namespace<_> for PathCons<..>` is wholly foreign and violates the orphan
-  rule (`E0210` on `__Components__`); the
-  [orphan-rule violation](../../errors/wiring/orphan-rule.md) class. A cross-crate case: an
-  `//@aux-build` upstream crate supplies the component and namespace.
-- [`wiring/orphan-rule/default_impl_foreign_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/default_impl_foreign_component.rs):
-  the same orphan keyed on a foreign *unprefixed* component marker rather than a path (`E0210` on
-  `__Components__`); shows the restriction is not specific to prefixes. Same
-  [orphan-rule violation](../../errors/wiring/orphan-rule.md) class.
-- [`wiring/orphan-rule/reopen_foreign_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/orphan-rule/reopen_foreign_namespace.rs):
-  a `cgp_namespace!` block without `new` re-opening a foreign namespace, whose entry impl is foreign
-  (`E0210` on `__Table__`, caret on the whole block); same
-  [orphan-rule violation](../../errors/wiring/orphan-rule.md) class.
-- [`checks/unregistered-namespace-path/unregistered_prefix_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/unregistered-namespace-path/unregistered_prefix_path.rs):
-  a `#[prefix]`-ed component joined through its namespace with no provider bound at its path, so a
-  `check_components!` reports the redirect target's `DefaultNamespace`/`DelegateComponent` lookup as
-  unsatisfied (`E0277`); the
-  [unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) class.
-
-The next-generation trait solver of the nightly that `cargo-cgp` pins accepts two namespaces that
-inherit from each other, and rejects a context that joins one, or an entry in one, as the
-[namespace inheritance cycle](../../errors/wiring/namespace-inheritance-cycle.md) class describes.
-
-## Source
-
-- Entry point: `cgp_namespace` in
-  [cgp-macro-lib/src/cgp_namespace.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_namespace.rs).
-- Pipeline and its AST types:
-  [cgp-macro-core/src/types/namespace/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/namespace/),
-  documented in [asts/namespace.md](../asts/namespace.md).
-- The entry table reuses the `DelegateEntries` grammar from
-  [cgp-macro-core/src/types/delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/);
-  the inheritance impl comes from `inherit.rs`.
-- The `RedirectLookup` marker and every generated fragment are built with
-  [parse_internal!](../macros/parse_internal.md).
-- The `#[prefix(...)]` attribute that attaches a component to a namespace is handled as part of
-  `#[cgp_component]`; see [entrypoints/cgp_component.md](cgp_component.md).

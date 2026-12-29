@@ -72,8 +72,9 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
 
 - **The shared `where` clause:** the implicit-argument bounds, the error bounds, and the log bounds
   of every function join one list each, so both impls require what any function needs, and the
-  functions call each other in any direction. The private impl leaves out `Self: Trait`, which would
-  make the module types opaque in the private functions (`E0609`).
+  functions call each other in any direction. An `async fn` that recurses needs a `Box::pin`, as in
+  plain Rust (`E0733`). The private impl leaves out `Self: Trait`, which would make the module
+  types opaque in the private functions (`E0609`).
 - **Implicit arguments of one field:** two functions that read one field as different types would
   give the shared clause two equality bounds (`E0284`), so `reject_conflicting_implicit_fields`
   rejects them. Its key holds the type that has the field, the field name, and a named getter's
@@ -137,13 +138,14 @@ module trait:
 The macro adds no field for a parameter a capturing type leaves unused and leaves the error to
 rustc, as the design decided: a module generic or lifetime left unused fails with `E0392` on the
 inner item, pointing at the `#[generics]` parameter, and the context left unused fails with `E0091`
-on the alias, pointing at the type's name. The reference names the `PhantomData` fix. The macro adds
-no outlives bound either: a type that borrows an abstract type for a module lifetime fails with
-`E0309` on the impl until the module states the bound, as the reference describes. A private module
-type that names `Self` needs `where Self: Sized` on the functions whose signatures name it
-(`E0277`). An open import that omits a defaulted trait argument of a generic associated type fails
-with `E0107` on the pin. A module function that names a module type inside another macro's call
-fails with `E0284`, since the rewrite of a body does not read the call's tokens.
+on the alias, pointing at the type's name. The reference names the `PhantomData` fix. The macro
+adds no outlives bound either: a type that borrows an abstract type for a module lifetime fails
+with `E0309` on the impl until the module states the bound, as the reference describes. A private
+module type that names `Self` needs `where Self: Sized` on the functions whose signatures name it
+(`E0277`). An [open import](../asts/attributes/use_type.md#openmoduletypes) that omits a defaulted
+trait argument of a generic associated type fails with `E0107` on the pin. A module function that
+names a module type inside another macro's call fails with `E0284`, since the rewrite of a body
+does not read the call's tokens.
 
 The unused parameters, the missing outlives bound, the missing `Self: Sized`, the omitted default,
 and the name in a macro's call form a class of the catalog. So do an open import of a type without
@@ -165,117 +167,3 @@ user-visible cases. Two are implementation limits:
   invocation stay as written.
 - **`#[cfg]` on an item that adds a predicate** leaves the predicate on the shared clause, since
   attributes on `where` predicates are unstable; the combination is unsupported.
-
-## Snapshots
-
-The `cgp_modules` target of `cgp-tests` owns the `snapshot_cgp_module!` snapshots, apart from the
-builder step's, which
-[builder_functions/module_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/module_step.rs)
-pins as `expand_cache_setup`: the step's trait and impl after the module trait, without the
-function's `#[builder]` or its implicit argument in the trait's method.
-
-- [cgp_modules/expand_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_types.rs):
-  a struct over two abstract types, a plain struct, and a type alias, with their associated types.
-- [cgp_modules/expand_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_predicates.rs):
-  an implicit argument of a module type and `#[bounds]`, whose impl predicates name the alias.
-- [cgp_modules/bounds_on_imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/bounds_on_imports.rs):
-  `#[bounds]` that name a type the module imports. The impl predicate names the type through its
-  trait.
-- [cgp_modules/expand_private_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_private_functions.rs):
-  a public and a private function that call each other, with the private trait and its impl.
-- [cgp_modules/expand_emission.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_emission.rs):
-  a private and a `pub` module, with the re-export's visibility and its `allow`.
-- [cgp_modules/expand_module_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_module_generics.rs):
-  a module with `#[generics]`, whose types take the context and every module generic, a body's
-  `Self` as `__Context__`, and an alias default.
-- [cgp_modules/expand_lifetime_const_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/expand_lifetime_const_generics.rs):
-  a module with `#[generics('a, T, const N: usize = 3)]`, whose struct, enum, tuple struct, and type
-  alias take `'a` first and `N` with its type, and whose impl carries the user's outlives bound.
-
-## Tests
-
-The behavioral tests run modules through the real macro, one test per file in the `cgp_modules`
-target:
-
-- [transfers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/transfers.rs): the design's
-  `transfers` module end to end, with a raise through `#[handle_error]` and a private function.
-- [derives.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/derives.rs): derives bound the abstract
-  types, so a context that is neither `Clone` nor `Debug` holds and clones a module type.
-- [plain_consumers.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/plain_consumers.rs): plain imports
-  through builders, getters, `#[bounds]`, and a consumer's own bound.
-- [generic_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/generic_types.rs): a module type with
-  its own parameter as a generic associated type.
-- [types_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/types_only.rs): a module of types alone,
-  imported by a second module.
-- [imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/imports.rs): `use` and `pub use` in the body.
-- [module_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/module_generics.rs) and
-  [generic_defaults.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/generic_defaults.rs):
-  `#[generics]` on the types and the traits, and a parameter's default kept off the impls.
-- [lifetime_and_const_generics.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/lifetime_and_const_generics.rs):
-  lifetime and const `#[generics]` end to end: a lifetime alone and a const alone, a borrowed
-  abstract type with the user's outlives bound, every kind of module type with the lifetime first, a
-  private type with a lifetime of its own, a lifetime's bound, and `#[cgp_fn]` consumers that open a
-  type by a lifetime of their own or by `'static`.
-- [self_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/self_context.rs): `PhantomData<Self>` names
-  the context in a type without abstract types, and a unit struct of a generic module becomes a
-  tuple struct.
-- [implicit_sources.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/implicit_sources.rs):
-  `#[implicit(in amount)]` over a public and a private module type, over the module's type and
-  lifetime `#[generics]`, and fields of one name on two types.
-- [logging.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/logging.rs) and
-  [async_functions.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/async_functions.rs): `#[handle_log]`
-  and `#[async_trait]` on a module.
-- [recursion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/recursion.rs): functions
-  that recurse directly, through each other across the public and the private trait, in a generic
-  module, and over a recursive module type. Its `async fn`s recurse through `Box::pin`, without
-  which rustc rejects the recursion with `E0733`.
-- [foreign_imports.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/foreign_imports.rs): a module type over
-  an abstract type imported `in` another context, which names the context as `PhantomData<Self>`,
-  alone and beside one of the module's context.
-- [cfg_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/cfg_items.rs): `#[cfg]` on a type and on a
-  function, on and off.
-- [name_resolution.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/name_resolution.rs): an attribute that
-  names its trait through `super::`.
-- [private_self_types.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/private_self_types.rs): a private type that
-  names `Self` needs `where Self: Sized` on the function whose signature names it, and not on one
-  that only builds it and calls that function.
-- [near_misses.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/cgp_modules/near_misses.rs): the near misses of the
-  name checks, which the macro accepts, with a `pub` type that borrows for the module's lifetime, an
-  implicit argument over the module's const, and a `#[generics]` parameter named apart from an
-  import.
-- The `open_*` files test [open imports](../asts/attributes/use_type.md#openmoduletypes) of module
-  types from consumers, and `open_generic_modules.rs` opens a generic module's types by the
-  trait's arguments, a generic associated type by its own, a default-filled argument, and `in`
-  another context; `open_hand_written.rs` opens a hand-written trait's associated type with a
-  lifetime argument.
-
-- [builder_functions/module_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/module_step.rs):
-  a field step and an initializer in modules, a module type as a step's value and argument, a
-  composite whose `#[use_type]` imports a module type, a generic module's step, an async step, a
-  `#[handle_error]` module's step, and a step under `#[cfg]`; and the unit test of
-  `RewriteModuleTypes::in_step_signatures` in `cgp-macro-tests`'
-  [module_types/step_signatures_qualify_projections.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/module_types/step_signatures_qualify_projections.rs).
-
-The library's `generated_docs` module and `cgp-no-std-tests` each hold a module, so the build checks
-the generated docs and the `no_std` build. The rejections are pinned in
-[parser_rejections/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_module.rs),
-each with its message: a module without an inline body, each unsupported item kind, restricted
-visibilities, companion attributes on items, `#[bounds]` outside a public type, a public type with a
-lifetime of its own, implicit arguments that disagree on a field's type through a bare read or one
-named getter or through two sources of one type, a getter or a source that names a method generic,
-duplicate names, and each name collision, the inner items' `__Context__`, a type's own lifetime or
-const named like a `#[generics]` one, and a `#[generics]` parameter named like an import in each
-import form included, with a test that runs the macro on the near miss of each; the passing cases of
-the field check are pinned by `accepts_two_getters_on_one_field` and
-`accepts_one_field_name_on_several_types`.
-
-## Source
-
-- Entry point: `cgp_module` in
-  [cgp-macro-lib/src/cgp_module.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_module.rs).
-- Pipeline and its AST types:
-  [cgp-macro-core/src/types/cgp_module/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_module/),
-  documented in [asts/cgp_module.md](../asts/cgp_module.md).
-- Trait and impl builder:
-  [cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
-- Snapshot macro: `snapshot_cgp_module!`, as [snapshot_macros.md](snapshot_macros.md) lists.

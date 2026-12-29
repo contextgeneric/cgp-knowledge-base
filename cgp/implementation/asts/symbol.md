@@ -45,8 +45,6 @@ constructor keeps the identifier's span and reuses the same `ToTokens` emission,
   pins the runtime round trip: a `Symbol!` value `Display`s back to its string and
   `StaticString::VALUE` recovers the literal, across the empty string, ASCII, and multi-byte
   Unicode, confirming the char chain rather than `LEN` drives the reconstruction.
-- The `Symbol<N, Chars<…>>` emission is checked as embedded output by the record and field derive
-  snapshots indexed in the [entrypoint document's Tests section](../entrypoints/symbol.md).
 
 ## Source
 

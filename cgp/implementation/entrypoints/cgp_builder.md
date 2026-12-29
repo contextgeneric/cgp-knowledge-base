@@ -62,10 +62,13 @@ trait's declaration, which a method without a body may not carry (`E0642`), whil
   its chain and position, and a chain's last step takes the last output.
 - **Merged steps:** `chain_step_names` keys each step by its input and its trait path's tokens, and
   merges the steps with one key into one name when at most one of them is named: that name, or the
-  first step's hidden name. A last output counts as named, `__Last__` included. Each pass merges one
-  key's steps, and passes repeat until nothing changes, so the steps after a merged step merge as
-  well. Two or more different names with one key stay apart, and the hidden steps beside them take
-  one hidden name.
+  first step's hidden name. A last output counts as named, `__Last__` included. Each pass merges
+  one key's steps, and passes repeat until nothing changes, so the steps after a merged step merge
+  as well. Two or more different names with one key stay apart, and the hidden steps beside them
+  take one hidden name. The unit test
+  [`chain_predicates.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/chain_predicates.rs)
+  compares the result with a model of this rule, over every shape of one or two chains of up to
+  three steps.
 - **Shared predicates:** `push_unique` drops a predicate whose tokens an earlier chain already
   added, such as a first step that two chains share.
 - **Step arguments:** `with_output_binding` appends `Output = Name` inside the step path's last
@@ -103,69 +106,3 @@ users, and its
 the success type. `cargo-cgp`'s fixtures pin two of them: diverging chains in the
 [extensible-data class](../../errors/data/extensible-data.md), and the body out of order in the
 [undeclared-dependency class](../../errors/lowering/undeclared-dependency.md).
-
-## Snapshots
-
-The `builder_functions` target of `cgp-tests` owns the `snapshot_cgp_builder!` snapshots:
-
-- [builder_functions/composite_chain.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_chain.rs):
-  `expand_build_config_and_database`, a two-step chain with named outputs and the shared-error
-  bounds.
-- [builder_functions/composite_branches.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_branches.rs):
-  `expand_build_in_either_order`, two chains with a shared first step, hidden middle names, and one
-  last name; and `expand_build_either_way`, two chains whose unnamed first step merges into one
-  `__Chain0Step0__` that both continue from.
-- [builder_functions/composite_finalize.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_finalize.rs):
-  `expand_load_app`, an initializer composite under `#[finalize]`, with `__Last__`, the
-  `FinalizeBuild` bound, and the closure.
-
-## Tests
-
-The behavioral tests compare each composite with its steps called by hand:
-
-- [composite_chain.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_chain.rs):
-  a chain over inputs that every step accepts and that each step rejects, a plain step between
-  fallible ones, a composite of composites with `mut self` and a `where` bound on its output, a
-  concrete-error composite without `#[use_type]`, a generic composite over a generic step, a
-  concrete success type finished under a `where` bound, and a concrete step error converted through
-  a `From` bound.
-- [composite_branches.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_branches.rs):
-  each branch of a two-chain composite, chains of different lengths that meet at one output, the
-  same chains under sync and async `#[finalize]`, and each branch of two chains that share an
-  unnamed first step.
-- [composite_finalize.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/composite_finalize.rs):
-  an initializer composite under `#[finalize]`, `return` and `?` in sync and async finalizing
-  bodies, and `Self::Target` composites, sync and async, on two contexts.
-- [module_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/builder_functions/module_step.rs):
-  a composite whose `#[use_type]` imports a module type.
-- The unit tests of the helpers, in `cgp-macro-tests`' `builder_parsing` target:
-  [builder_chains.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/builder_chains.rs)
-  for `BuilderChains::new`, and
-  [chain_predicates.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/builder_parsing/chain_predicates.rs)
-  for `chain_predicates`, which it checks against a model of the merge rule over every shape of one
-  or two chains of one to three steps, for `chain_step_names` on a shared unnamed step, a named step
-  beside an unnamed one, two different names, a cascade, steps after different inputs, a step that
-  three or four chains share, and a last step beside an intermediate, and for
-  `with_output_binding` and the shared-type bounds.
-
-`cgp-tests`' `generated_docs` module and `cgp-no-std-tests`, with and without `alloc`, each hold a
-composite, the latter a finalizing one. The rejections are pinned in
-[parser_rejections/cgp_builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/cgp_builder.rs),
-each with its message: borrowing and typed receivers, each excluded attribute, an `#[implicit]`
-argument, a missing or empty `#[use_builder]`, differing last names, mixed named and unnamed last
-steps, and an unnamed last step without `#[finalize]`, with a test that runs the macro on the near
-miss of each.
-
-## Source
-
-- Entry point: `cgp_builder` in
-  [cgp-macro-lib/src/cgp_builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_builder.rs).
-- Pipeline:
-  [cgp-macro-core/src/types/cgp_builder/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_builder/).
-- Chain parsing:
-  [cgp-macro-core/src/types/attributes/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/builder.rs).
-- The return shape:
-  [cgp-macro-core/src/types/builder/return_shape.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/builder/return_shape.rs).
-- Trait and impl builder:
-  [cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs).
-- Snapshot macro: `snapshot_cgp_builder!`, as [snapshot_macros.md](snapshot_macros.md) lists.

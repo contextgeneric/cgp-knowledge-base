@@ -189,9 +189,7 @@ The generated items have behavior tests in the `dyn_providers` target of `cgp-te
 - [dyn_providers/expansion.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/dyn_providers/expansion.rs)
   pins the whole expansion of a component with an imported abstract type, an associated type, and a
   `#[track_caller]` method: the dyn-compatible trait, the `AsDyn` impl, and the `UseDyn` impl with
-  its `IsProviderFor` pair, among the component's other items. The
-  [entrypoint document's Snapshots](../../entrypoints/cgp_component.md#snapshots) index it with the
-  other `#[cgp_component]` snapshots.
+  its `IsProviderFor` pair, among the component's other items.
 
 ## Source
 

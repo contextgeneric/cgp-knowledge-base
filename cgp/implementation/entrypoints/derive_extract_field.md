@@ -82,10 +82,12 @@ evaluates both before a derive sees its input.
 
 **Every associated type is named through a qualified projection.** The accessors return
 `<Self as HasExtractor>::Extractor` and its borrowed counterparts, and each `extract_field` returns
-`Result<<Self as ExtractField<Tag>>::Value, <Self as ExtractField<Tag>>::Remainder>`. Inside an impl
-for an enum, a bare `Self::Value` could also name a variant of that name, which `rustc` rejects as
-`ambiguous associated item`; the companion enums repeat the user's variant names, so the extract
-impls need the qualification as much as the accessors on the user's enum.
+`Result<<Self as ExtractField<Tag>>::Value, <Self as ExtractField<Tag>>::Remainder>`. Inside an
+impl for an enum, a bare `Self::Value` could also name a variant of that name, which `rustc`
+rejects as `ambiguous associated item`; the companion enums repeat the user's variant names, so the
+extract impls need the qualification as much as the accessors on the user's enum. The test
+[`reserved_variant_names.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/reserved_variant_names.rs)
+derives all the slices on an enum whose variants have these names.
 
 A variant's name is keyed by the [`Symbol!`](../../reference/macros/symbol.md) of its identifier,
 and the enum's generic parameters are threaded onto every impl and onto both companion enums, with
@@ -170,76 +172,3 @@ class is the error catalog's
 [`lowering/out-of-scope-generated-name/no_std_empty_variant_without_box.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/no_std_empty_variant_without_box.rs),
 and its working counterpart, which imports `Box`, by
 [`ok/no_std_empty_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/no_std_empty_variant.rs).
-
-## Snapshots
-
-`snapshot_derive_extract_field!` pins this derive's output on its own, which is what makes the slice
-claim checkable rather than asserted: the snapshot shows both partial enums and their impls and *no*
-representation impls or `FromVariant` constructors:
-
-- [extensible_variants/extract_field_derive.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/extract_field_derive.rs):
-  the canonical two-variant extractor slice in isolation, owned and borrowed.
-
-The same items also appear inside the variant expansion pinned by the `snapshot_derive_cgp_data!`
-snapshots indexed in [derive_cgp_data.md's Snapshots section](derive_cgp_data.md#snapshots), which
-is where the generic, struct-payload, variantless, and empty-variant enum shapes are covered.
-
-## Tests
-
-The behavioral extractor tests in
-[crates/tests/cgp-tests/tests/extensible_variants/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/extensible_variants/)
-exercise the machinery:
-
-- [extract_field_derive.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/extract_field_derive.rs)
-  drives the slice on its own: both outcomes of a two-step extraction chain closed by
-  `finalize_extract_result`, the borrowed and mutable extractors, and the
-  `to_extractor`/`from_extractor` round trip.
-- [shape_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/shape_dispatch.rs)
-  drives the owned extractor.
-- [shape_dispatch_ref.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/shape_dispatch_ref.rs)
-  drives the borrowed extractor.
-- [variant_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/variant_dispatch.rs)
-  drives the extract-and-dispatch flow.
-- [derive_cgp_data_empty.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/derive_cgp_data_empty.rs)
-  snapshots the variantless-enum expansion, pinning the empty-enum special case: bare
-  `__PartialNever`/`__PartialRefNever` enums with no parameters and `match *self {}` in the borrowed
-  accessors.
-- [empty_variants.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/empty_variants.rs)
-  drives variants with no fields in all three forms: owned, shared, and mutable extraction of their
-  `Nil` payload, an exhaustive chain over a C-like enum, casts, and value and field dispatch,
-  including the mutable value matcher that reaches the leaked `Box<Nil>`. A `Lookup<'a, T>` enum
-  places an empty variant beside a generic and a borrowed payload, so the partial enums carry both
-  kinds of parameter.
-- The variant-shape requirement (Known issues) is pinned with its exact message by
-  [parser_rejections/derive_from_variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/derive_from_variant.rs),
-  whose `extract_field_rejects_struct_style_variant` drives this derive directly.
-- The reserved-`'__a__` lifetime is exercised against a lifetime-parameterized enum by
-  [derive_cgp_data_lifetime.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/derive_cgp_data_lifetime.rs),
-  which derives `#[derive(CgpData)]` on an `enum Message<'a>` and drives the owned, borrowed, and
-  mutable extractors.
-- [reserved_variant_names.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/reserved_variant_names.rs)
-  derives `#[derive(CgpData)]` on an enum whose variants are named `Value`, `Remainder`,
-  `Extractor`, `ExtractorRef`, `ExtractorMut`, `Fields`, and `FieldsRef`, and drives each slice on
-  it, which compiles only because the impls write qualified projections.
-- [companion_attrs/helper_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/companion_attrs/helper_attributes.rs)
-  checks the derive's output directly: a field's or variant's `#[serde(…)]` and `#[default]` do not
-  reach the companions, while its documentation does.
-- [variant_helper_attribute.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_variants/variant_helper_attribute.rs)
-  derives `Default` and `CgpData` on an enum whose variant carries `#[default]`, and checks both
-  derives work.
-
-## Source
-
-- Entry point: `derive_extract_field` in
-  [cgp-macro-lib/src/derive_extract_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/derive_extract_field.rs).
-- Codegen: `ItemCgpVariant::to_extract_field_items` in
-  [cgp-macro-core/src/types/cgp_data/variant.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/variant.rs),
-  which composes the
-  [derive_extractor/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_extractor/)
-  helpers (`extractor_enum.rs`, `partial_data.rs`, `has_extractor_impl.rs`,
-  `finalize_extract_impl.rs`, `extract_field_impls.rs`, `utils.rs`); the AST types are documented in
-  [asts/cgp_data.md](../asts/cgp_data.md).
-- The `ExtractField`, `HasExtractor`/`HasExtractorRef`/`HasExtractorMut`, `FinalizeExtract`,
-  `FinalizeExtractResult`, and `PartialData` traits and the `MapType`/`MapTypeRef` markers live
-  under
-  [crates/core/cgp-field/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/).
