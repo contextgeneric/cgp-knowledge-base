@@ -29,13 +29,21 @@ constrained bounds first.
 
 ## Finding the impl that satisfies an obligation
 
-Three rules matter past a flat wiring:
+These rules matter past a flat wiring:
 
-- **A concrete-`Self` impl is preferred over a blanket.** A provider obligation unifies with both
-  the provider's own impl and the delegation blanket `impl<P: DelegateComponent> Trait<…> for P`,
-  and only the first leads to the cause. The blanket leads to an unmet `DelegateComponent` bound,
-  which is not the cause. The blanket is used only when it is the sole match, as for an obligation
-  whose `Self` is the context.
+- **Of several impls that match, the one with the most special header is read,** whatever the order
+  of their definitions (`matched_impl`). One header is more special than another when it is an
+  instance of it. Rust accepts two impls that match one type only when a bound of one of them fails
+  for it. For `impl<T: Copy> Shower<T>` beside `impl Shower<Local>`, that is `Local: Copy`, which is
+  no cause, because meeting it would make the two impls overlap
+  (`tests/ui/checks/check-trait-failure/providers/provider_impls_apart_by_a_bound.rs`). A provider's
+  own impl comes before the delegation blanket `impl<P: DelegateComponent> Trait<…> for P` by the
+  same rule. The blanket is read only when it is the sole match, as for an obligation whose `Self`
+  is the context.
+- **Headers that cannot be compared keep a fixed order.** One with a concrete `Self` comes before a
+  blanket one, and then the first definition counts. An example is `Shower<(T, Local)>` beside
+  `Shower<(Other, T)>`, for the type `(Other, Local)`. The bound that keeps the two apart can then
+  stand among the causes.
 - **An impl the type can never use is skipped.** Such an impl has an unmet clause on a data trait
   that only a derive implements, and that derive cannot give the obligation's `Self` the trait. A
   struct, for example, can never gain `HasExtractorRef`, since only an enum's
@@ -195,10 +203,10 @@ its leaf names a field to fix. Among several of one kind, the first that the pro
 reported, and the next one shows once it is fixed
 (`tests/ui/checks/check-trait-failure/field-types/two_mistyped_fields.rs`).
 
-This search prefers the concrete impl too, since the delegation blanket carries no projection. A
-blanket is deferred, not skipped: a getter trait's only impl is a blanket, and it carries the
-projection. A branch with no projection yields nothing, unless the failing scaffolding is itself the
-cause, the
+This search reads the same impl as the walk, and so does the reader of the type that a missing field
+needs. The cause, its mismatch, and the type in its `help` therefore belong together. For a getter
+trait, that impl is a blanket, the only one there is, and it carries the projection. A branch with
+no projection yields nothing, unless the failing scaffolding is itself the cause, the
 [wiring-without-`IsProviderFor` leaf](../causes/providers.md#wiring-without-isproviderfor).
 
 An associated type that is required over every lifetime, as in

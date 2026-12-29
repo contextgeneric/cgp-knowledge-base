@@ -162,7 +162,10 @@ These limits keep the anchor to impls that it can explain:
 `Box<App>: CanAddRoute<App, GreetApi>`, so `App` appears only as a type argument. The wrapper-chain
 anchor descends the impl's unmet supertrait through each impl's `where` clauses until one lands on a
 CGP consumer on a context, and every ordinary hop becomes a node, outermost first
-(`tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_route_hops.rs`). A descent into
+(`tests/ui/hidden/unsatisfied-dependency/foreign_wrapper_two_route_hops.rs`). Where a general impl
+covers the wrapper too, the wrapper's own impl is read, by
+[the walk's choice](walk.md#finding-the-impl-that-satisfies-an-obligation)
+(`tests/ui/hidden/unsatisfied-dependency/wrapper_impl_beside_general_impl.rs`). A descent into
 unrelated clauses contributes nothing, since only a CGP consumer is reported, and
 `MAX_WRAPPER_DEPTH` bounds it.
 
