@@ -250,8 +250,8 @@ changes to `acceptable`, and the entry goes.
   an undeclared provider with arguments, under a header that names its context, or under
   `#[cgp_provider]` (`tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`)
   keep rustc's `E0425`. So does an entry of `check_components!`. Its suggestion is right for a
-  misspelled key there. For a key that a dependency keeps private, it names another component of a
-  similar name, and no fixture shows this.
+  misspelled key there. For a key that a dependency keeps private, rustc says only that the name is
+  not found, and can suggest another component of a similar name. No fixture shows this.
 - **A trait in the place of a type:** a trait that is not a consumer trait as a key, or any trait in
   another place, keeps rustc's `E0782`, which suggests `dyn`
   (`tests/ui/wiring/unresolved-wiring-name/trait_in_wiring.rs`).

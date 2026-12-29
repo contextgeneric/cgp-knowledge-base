@@ -75,6 +75,6 @@ the path from the macro's output, where `#[cgp_impl]` has added the context, and
 ## When the editor and the check disagree
 
 Rust Analyzer analyzes the code by itself while the user types, and the check runs the rustc of the
-pinned nightly, so either can show a diagnostic that the other does not. Both use the
-next-generation trait solver, which Rust Analyzer has built in, but the analysis around it is not
-rustc's. This has no fix.
+pinned nightly, so either can show a diagnostic that the other does not. A current Rust Analyzer has
+the next-generation trait solver built in, whatever the project's toolchain is, so the solver is not
+the difference. The analysis around it is not rustc's. This has no fix.

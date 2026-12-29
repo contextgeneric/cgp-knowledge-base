@@ -3,8 +3,8 @@
 A [`flake.nix`](https://github.com/contextgeneric/cargo-cgp/blob/main/flake.nix) packages
 `cargo-cgp` for a machine without rustup, which [the rustup-based flow](provisioning.md) cannot
 serve, and for a user who prefers Nix. Nix builds both binaries under the pinned nightly, and the
-front-end runs in [unmanaged mode](provisioning.md#escape-hatches-for-local-development).
-Provisioning becomes a build-time fact, and a user upgrades by updating the flake input.
+front-end runs in [unmanaged mode](../../reference/usage.md#environment-overrides). Provisioning
+becomes a build-time fact, and a user upgrades by updating the flake input.
 
 ## Design points
 

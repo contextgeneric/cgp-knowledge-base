@@ -35,7 +35,7 @@ Start from the part that your task needs:
 - [error-code.md](error-code.md): what each `[CGP-Exxx]` code means, and how to fix the error.
 - [implementation/](implementation/README.md): how the tool works and why it is built that way. Its
   [table of tasks](implementation/README.md#which-documents-a-task-needs) names the documents that a
-  change needs, and [Architecture](implementation/architecture.md) has the map of the crates.
+  change needs, and [Architecture](implementation/architecture.md) has the map of the tool.
 - [issues/](issues/README.md): the errors that the tool should explain and does not explain well
   yet. It is not a queue: work on an entry needs the maintainer's word. An entry goes when the tool
   closes the gap.
