@@ -259,7 +259,7 @@ alone leave the forwarding out, so their partial types do not use the type's wir
 ## Examples
 
 A struct example shows the builder view end to end. Because `Person` derives `CgpData`, it gains a
-builder that can be filled field by field and from other structs that share field names:
+builder that can be filled field by field, and with all fields of another struct at once:
 
 ```rust
 use cgp::core::field::impls::CanBuildFrom;

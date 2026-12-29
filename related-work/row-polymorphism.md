@@ -327,9 +327,9 @@ the containment bound against whatever concrete context is wired.
 
 Assembling a struct field by field is CGP's record concatenation, the combination predicate
 `ρ₁ ⊙ ρ₂ ~ ρ₃`. The [builder family](../cgp/reference/traits/has_builder.md) walks a *partial
-record* from empty to complete, and [`CanBuildFrom`](../cgp/reference/traits/cast.md) absorbs the
-shared fields of one struct into another's builder in a single step, the direct analogue of
-PureScript's `Record.union` and the paper's record concatenation:
+record* from empty to complete, and [`CanBuildFrom`](../cgp/reference/traits/cast.md) moves every
+field of one struct into another's builder in a single step, the direct analogue of PureScript's
+`Record.union` and the paper's record concatenation:
 
 ```rust
 let combined: FooBarBaz = FooBarBaz::builder()

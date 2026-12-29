@@ -119,7 +119,7 @@ with no hand-written conversion, through the [casting traits](../reference/trait
 `CanUpcast` lifts a value of a narrow enum into a wider one whose variants are a superset; it always
 succeeds, since every source variant has a home in the target. `CanDowncast` goes the other way,
 narrowing a wide enum into a smaller one and succeeding only if the value's current variant exists
-in the target, otherwise handing back a remainder that can be downcast again against another
+in the target, otherwise handing back a remainder, which `CanDowncastFields` tries against another
 candidate. Both reuse the same extractor recursion that powers deconstruction, differing only in
 whether the variant list comes from the source or the target. Upcasting is also how a provider can
 construct a value using only the subset of variants it cares about: it builds a small local enum and

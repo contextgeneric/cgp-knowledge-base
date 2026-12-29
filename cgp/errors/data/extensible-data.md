@@ -157,19 +157,25 @@ surfaced class in that the cause is encoded in the output, but it is never state
 - **`E0271` on a builder's marker**: a field set twice or taken while unset reads
   ``type mismatch resolving `<__PartialPerson<…> as UpdateField<…>>::Mapper == IsNothing` ``, with
   ``note: expected this to be `IsNothing` `` on the derive. A merged field of another type is an
-  `E0271` on the `Value` of `BuildField` instead, which states both types.
+  `E0271` on the `Value` of `BuildField` instead, and a variant of another type one on the `Value`
+  of `FromVariant`. Both state the two types. `set` on a strict builder gives two, on
+  `Mapper == IsOptional` and on the `Output`.
 - **`E0277` on a partial type**: a missing field reads
   ``the trait bound `__PartialEmployee<IsPresent, IsNothing>: UpdateField<…>` is not satisfied``,
   followed by the `UpdateField` impls that exist, one per declared field; an incomplete match behind
   a bound, as a provider or `FinalizeExtract::finalize_extract(…)` has it, reads
   ``the trait bound `__PartialShape<IsVoid, IsPresent>: FinalizeExtract` is not satisfied``, with a
-  help naming the configuration that does implement it; a cast's missing variant reads
-  ``the trait bound `Big: FromVariant<Symbol<3, …>>` is not satisfied``.
+  help naming the configuration that does implement it; an upcast into an enum that lacks a variant
+  reads ``the trait bound `Big: FromVariant<Symbol<3, …>>` is not satisfied``, and a downcast to a
+  variant that the source lacks, or that the chain has tried,
+  ``the trait bound `__PartialFooBar<IsVoid, IsPresent>: ExtractField<Symbol<3, …>>` is not satisfied``.
 - **`E0599`**: a finalize too early reads "no method named `finalize_build` found", labelled with
   the partial type, and an incomplete match that calls the method reads "no method named
   `finalize_extract` found for enum `__PartialShape<…>`" in the same way. A missing derive reads
   "the method `upcast` exists for enum `Small`, but its trait bounds were not satisfied", with a
-  note that `HasFields` and `HasExtractor` must be implemented.
+  note that `HasFields` and `HasExtractor` must be implemented. `downcast` on a remainder reads the
+  same way, and so do `to_optional` on an optional builder, `finalize_optional` on a strict one, and
+  `finalize_with_default` with a type that has no `Default`, which the message does not name.
 - **`E0599` on a builder step's method call**: a step called before the field it reads reads
   ``the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied``,
   with ``the trait `ConnectDatabase` must be implemented``, which names the source function's trait

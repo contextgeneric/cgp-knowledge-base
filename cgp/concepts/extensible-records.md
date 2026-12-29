@@ -93,15 +93,15 @@ another's builder.
 
 ## Merging one record into another
 
-Moving the shared fields of a source struct into a target builder in a single step is the job of
+Moving every field of a source struct into a target builder in a single step is the job of
 `CanBuildFrom`, documented with the other [structural casts](../reference/traits/cast.md). Its
 `build_from` method turns the source into its own all-present builder with `IntoBuilder`, then
 recurses over the source's field list, using `TakeField` to pull each field out and `BuildField` to
 write it into the target, so a builder can absorb fields from several smaller structs in sequence
 before being finalized. This is what lets a small struct like a database client be merged into a
 larger application struct without either type knowing about the other: they share only the field
-names, matched at the type level. The source needs `HasFields` as well as a builder, since the
-recursion walks its field list.
+names, matched at the type level. A source field that the target lacks is a compile error. The
+source needs `HasFields` as well as a builder, since the recursion walks its field list.
 
 ## The extensible builder pattern
 

@@ -99,8 +99,8 @@ The per-field tracking makes a missing handler a compile error. The operation th
 record into the struct exists only when every field is present, so a builder that omits a field
 cannot finalize. Just as a matcher proves it covered every variant, a builder proves it filled every
 field. The field adapters are one that computes and sets a single named field, and one that computes
-a whole record and merges every shared field at once, which suits extending a record with a few
-extra fields.
+a whole record and merges all its fields at once, which suits extending a record with a few extra
+fields.
 
 ## How the pieces fit together
 

@@ -171,7 +171,8 @@ to read a field back out mid-build.
 ## Examples
 
 The builder is driven through `builder()`, `build_field`, and `finalize_build`, with `build_from`
-(from the field crate's `CanBuildFrom`) copying every shared field from another record at once:
+(from the field crate's `CanBuildFrom`) moving every field of another record into the builder at
+once:
 
 ```rust
 use cgp::core::field::impls::CanBuildFrom;

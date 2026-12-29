@@ -22,9 +22,9 @@ with ``expected `struct` ``, since it reads its input as a struct.
 The defining operation a record gains is incremental construction. Beyond plain field access, the
 derive generates a *partial* companion type that tracks, in its type parameters, which fields are
 present and which are still absent. Generic code can start from an empty builder, set fields
-individually or copy them in bulk from other records that share field names, and finalize only once
-every field is present. This present/absent tracking happens entirely at the type level, so a
-missing field is a compile error, not a runtime panic.
+individually or move all fields of another record in at once, and finalize only once every field is
+present. This present/absent tracking happens entirely at the type level, so a missing field is a
+compile error, not a runtime panic.
 
 ## Syntax
 
@@ -147,7 +147,7 @@ Last, it emits two impls that forward every component of `__PartialPerson` to `P
 ## Examples
 
 A record is most useful when assembling one struct from field-compatible parts. Because both structs
-derive the record machinery, a builder can copy shared fields in bulk with `build_from` and fill the
+derive the record machinery, a builder can take every field of one with `build_from`, and get the
 rest individually:
 
 ```rust

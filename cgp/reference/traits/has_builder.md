@@ -304,7 +304,7 @@ reason: the value cannot exist, rather than being complete.
 
 The family is normally driven through `builder()`, a series of `build_field` calls, and
 `finalize_build`, with `build_from` (from the field crate's `CanBuildFrom`, itself layered on
-`BuildField`) copying every shared field from another record in one step:
+`BuildField`) moving every field of another record into the builder in one step:
 
 ```rust
 use cgp::core::field::impls::CanBuildFrom;
