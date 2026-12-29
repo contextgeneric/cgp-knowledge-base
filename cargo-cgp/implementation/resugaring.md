@@ -328,11 +328,9 @@ a reader can also copy one from a diagnostic or an expansion back into code.
 
 **A shape is printed only when it has an exact spelling, since the output must parse back to the
 same type.** A product folds to `Struct! { a: A, … }` when every tag is a name a struct body can
-write, and to `Struct!(A, B, …)` when the tags are `Index<0>`, `Index<1>`, … in order with at least
-two cells. Several lists have no such spelling and keep their `Product!` form:
+write, and to `Struct!(A, B, …)` when the tags are `Index<0>`, `Index<1>`, … in order, also for one
+cell. Several lists have no such spelling and keep their `Product!` form:
 
-- **A single `Index` cell:** the fold leaves out this one, although `Struct!(T)` spells it, so
-  `Cons<Field<Index<0>, T>, Nil>` stays `Product![Field<Index<0>, T>]`.
 - **Positions out of order or with a gap,** and a list that **mixes** name and position tags.
 - **A name that is not an identifier,** such as a hand-written `Symbol!("foo bar")`. A keyword is
   writable raw, so a `Symbol!("type")` tag prints as `r#type`, which `Struct!` tags by its logical
@@ -348,9 +346,10 @@ and then:
 
 - **A `Nil` payload** is a unit variant, `Empty`, rather than `Empty(Nil)`.
 - **A payload that folded to `Struct! { … }`** lends the variant its braces: `Rect { w: f64 }`.
-- **A payload that folded to `Struct!(…)`** lends the variant its parentheses: `Pair(u8, u16)`.
-- **Any other payload** is the single positional field: `Circle(f64)`, or
-  `One(Product![Field<Index<0>, u8>])` for a one-element positional list.
+- **A payload that folded to `Struct!(A, B, …)`** with several types lends the variant its
+  parentheses: `Pair(u8, u16)`.
+- **Any other payload** is the single unnamed field: `Circle(f64)`. A payload `Struct!(u8)` belongs
+  here too and prints as `One(Struct!(u8))`, since `One(u8)` has the bare `u8` as its payload.
 
 Field values are resugared recursively, so a nested record folds in turn.
 

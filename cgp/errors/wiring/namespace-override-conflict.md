@@ -47,7 +47,7 @@ cgp_namespace! {
 
 cgp_namespace! {
     new AppDefaults: DefaultNamespace {
-        @cgp.core.error.ErrorRaiserComponent.String: DisplayError,
+        @cgp.core.error.raiser.ErrorRaiserComponent.String: DisplayError,
     }
 }
 
@@ -56,7 +56,7 @@ delegate_components! {
         namespace AppDefaults;
 
         for <Key, Value> in ErrorHandlers {
-            @cgp.core.error.ErrorRaiserComponent.Key: Value, // covers `.String` too
+            @cgp.core.error.raiser.ErrorRaiserComponent.Key: Value, // covers `.String` too
         }
     }
 }
@@ -222,10 +222,10 @@ The `.rust.stderr` snapshot pins the raw `E0119` shape and the `.cgp.stderr` the
   the resugared `@app.GreeterComponent` path.
 - [`wiring/namespace-override-conflict/for_loop_prefixed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/for_loop_prefixed_key.rs):
   the context-level shape reached through a `for` loop keyed
-  `@cgp.core.error.ErrorRaiserComponent.Key` beside a namespace that binds `….String`; the
+  `@cgp.core.error.raiser.ErrorRaiserComponent.Key` beside a namespace that binds `….String`; the
   `.rust.stderr` pins the same `E0119` pair and downstream note, the `.cgp.stderr` the `[CGP-E011]`
   headline
-  `` conflicting wiring: `App` wires `@cgp.core.error.ErrorRaiserComponent.Key`, which `AppDefaults` already covers ``,
+  `` conflicting wiring: `App` wires `@cgp.core.error.raiser.ErrorRaiserComponent.Key`, which `AppDefaults` already covers ``,
   the loop's key parameter named as written.
 - [`wiring/namespace-override-conflict/inherited_override_conflict.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/inherited_override_conflict.rs):
   the namespace-level shape against a key the parent *binds*: a child namespace redefining an
