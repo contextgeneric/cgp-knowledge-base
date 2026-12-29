@@ -1,9 +1,18 @@
 # De-duplicating and coalescing
 
-One mistake surfaces at many sites because CGP wiring is lazy, so the emitter removes repeats in two
-steps: de-duplication as each diagnostic is transformed, and coalescing at the flush. **No trait's
-failure is ever hidden:** the first step removes only re-reports of one failure, and the second
-states a shared cause once while naming every site.
+One mistake surfaces at many sites because CGP wiring is lazy, so the emitter removes repeats in
+two steps: de-duplication as each diagnostic is transformed, and coalescing at the flush. The first
+step removes re-reports of one failure, and the second states a cause once for the different
+failures that share it, and names the place of each.
+
+Four rules can remove an error, so look here first when one is lost:
+
+| Rule | Where | It removes an error when |
+| --- | --- | --- |
+| a repeat of a CGP failure | [the ledger](#the-ledger) | its context, consumers, and causes were reported, or its text |
+| a declined report | the ledger, and the flush | a resolved report has its coded headline |
+| a `?` error | [the cascade](dropped-suggestions.md#question-mark-cascades) | its caret overlaps that of a CGP failure |
+| a repeat of rustc's | [the merge](#errors-that-rustc-repeats) | the message, the line, and the label agree, and the caret or the notes do too |
 
 ## The ledger
 
@@ -71,20 +80,39 @@ the flush, even one that does not coalesce, because only then is the emission or
 
 ## Errors that rustc repeats
 
-**An untouched error is merged only when rustc reports it twice.** In a crate that uses CGP,
-`merge_repeats` merges two diagnostics with the same level, code, and message, and a primary caret
-on the same line. The merged block stands at the earlier one's position. It is written as the block
-with more notes, or the earlier on a tie, so the fuller notes survive whichever arrived first. rustc
-repeats an error that way when it checks one requirement per generated item, or a call's bound for
-the call and an argument (`tests/ui/uncataloged/implicit-arguments/implicit_conflicting_types.rs`,
-`tests/ui/data/extensible-data/transform_map_fields_missing_marker.rs`). A caret the earlier block
+**Two errors on one line are merged only when they say the same.** rustc repeats an error when it
+checks one requirement per generated item, or a call's bound for the call and an argument
+(`tests/ui/uncataloged/implicit-arguments/implicit_conflicting_types.rs`,
+`tests/ui/data/extensible-data/transform_map_fields_missing_marker.rs`). In a crate that uses CGP,
+`merge_repeats` takes two diagnostics with the same level, code, and message, and a primary caret on
+the same line, for such a repeat when both of these hold:
+
+- **The label:** the labels at their primary carets agree.
+- **The caret or the notes:** the carets are at the same place, or one error has no note or help
+  that the other lacks.
+
+The message alone does not decide, because it can leave the type out. Two `?` on one line, on errors
+that do not convert, share rustc's headline and differ in the label
+(`tests/ui/pass-through/two_question_marks_on_one_line.rs`). A trait of the program can give itself a
+message and a label that name no type, and then only a note tells two errors apart, also where one
+caret lies inside the other (`tests/ui/pass-through/one_message_for_two_types_on_one_line.rs`). Two
+consumer traits that fail on one bound differ in their chains
+(`tests/ui/checks/check-trait-failure/duplication/two_consumers_on_one_line.rs`).
+
+A place is the bytes of a caret with the macro call behind it, so two calls of one macro are two
+places. It leaves out the item that an incremental compilation marks each span with, since one
+repeat can come from two items. That is why CI also runs `implicit_conflicting_types` with
+`CARGO_INCREMENTAL=1`.
+
+The merged block stands at the earlier one's position. It is written as the block that says more, or
+the earlier on a tie, so the fuller notes survive whichever arrived first. A caret the earlier block
 does not cover is kept, labelled, so no location is lost. A crate without CGP keeps both
 (`tests/ui/pass-through/repeated_bound_without_cgp.rs`).
 
-**An error that the tool worded is a repeat only with the same notes and helps.** The headline of a
-class can leave out what differs. Two calls of an inner provider on one line that need `Pairer<u8>`
-and `Pairer<bool>` share the headline of `[CGP-E031]`, and only their helps name the arguments, so
-both are kept
+**An error with the headline of a class is a repeat only with the same notes and helps.** The
+headline can leave out what differs. Two calls of an inner provider on one line that need
+`Pairer<u8>` and `Pairer<bool>` share the headline of `[CGP-E031]`, and only their helps name the
+arguments, so both are kept
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_with_other_arguments_on_one_line.rs`).
 
 ## Tests

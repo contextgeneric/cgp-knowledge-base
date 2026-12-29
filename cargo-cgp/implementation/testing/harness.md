@@ -185,8 +185,9 @@ whose output varies by the tool's own order shows a defect of the
 [canonical order](../emitter/order.md), and does not get the directive.
 
 CI runs the suite on one thread in its UI job, and with `--threads default --iterations 3` in a
-second job. The UI job then runs the fixtures under `tests/ui/uncataloged/log-fields/`, and
-those with `provider_header` in their name, once more with `CARGO_INCREMENTAL=1`.
+second job. The UI job then runs the fixtures under `tests/ui/uncataloged/log-fields/`, and those
+with `provider_header` or `implicit_conflicting` in their name, once more with
+`CARGO_INCREMENTAL=1`.
 
 ## Comparison with Clippy
 
