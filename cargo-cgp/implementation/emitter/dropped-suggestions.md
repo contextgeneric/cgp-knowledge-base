@@ -124,3 +124,15 @@ and the flush writes the result. It filters the footer's own codes rather than b
 since rustc lists only codes with an extended explanation. If it parses no code from any footer
 line, rustc reworded them, so the footer stays as written. A stale footer is a smaller fault than a
 deleted one.
+
+## Known issues
+
+- **The rebuilt footer hides that there are more codes.** Severity: low. Confidence: confirmed.
+  rustc lists nine codes, and ends the line in `...` when there are more. The rebuilt line ends in
+  a full stop, so the list reads as complete, and when only a tenth code is left, both lines go. A
+  fix would take the codes from the errors that are shown, in `rebuild_footer`.
+- **The notes on several candidates can stay without their head.** Severity: low. Confidence:
+  likely. `is_method_probe_advice_text`, in `cargo-cgp-signals`, looks for "the candidates are
+  defined in", which rustc does not write. It numbers them, as "candidate #1 is defined in the
+  trait". An error that loses the probe's advice would then keep these notes. No program is known
+  that shows it.

@@ -65,7 +65,7 @@ The two getters of that fixture are therefore two steps, `metric::HasHeight` and
 spine into a false cycle if they were merged. No program is known to have such a pair, since a
 redirect holds its key and the walk meets no requirement twice. So `graph_from_paths` keeps a
 within-path repeat as a fresh node, and registers only a label's first occurrence, so a later path
-still finds the canonical one.
+still finds the canonical one. Two paths that shared such a repeat would each draw it.
 
 ## Labels
 

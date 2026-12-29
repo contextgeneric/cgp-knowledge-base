@@ -141,3 +141,9 @@ another type it [prints as the compiler writes it](#known-issues).
   `app.pay(&Wrap(5))` gives a chain with `CanPay<Wrap<!2>>`, where a reader expects
   `CanPay<Wrap<_>>`. `render_ty`, in `cargo-cgp-rustc-render`, replaces a placeholder on its own,
   in a tuple, and in a list of CGP, and leaves any other type to rustc's printer.
+- **Two unknown types can become one placeholder.** Severity: low. Confidence: likely. A
+  placeholder has the number of its inference variable. A `where` clause that holds one from the
+  call can also hold a variable of the matched impl, which has a number of its own context. Where
+  the two numbers agree, both read as one type, so a header such as `(T, T)` could match where it
+  should not. No program is known that shows it. A fix would number from above the largest
+  placeholder that the value holds, in `unknowns_to_placeholders` of `cargo-cgp-rustc-solver`.

@@ -15,9 +15,10 @@ recognized from the generated items at the caret, by a stage of its own:
 These corners need care:
 
 - **`CGP-E019` tells a namespace entry from a registration,** since a `#[default_impl]` copies its
-  provider impl's parameters: an entry is the only impl declaring its parameter. An entry bounded by
-  a lookup trait on the parameter is a `for` loop's. The stage of `CGP-E018` runs first, and takes a
-  registration by the same test: the impl of its provider declares the parameter too
+  provider impl's parameters: an entry is the only impl declaring its parameter. An entry bounded
+  by a lookup trait on the parameter counts as a `for` loop's, [also where the program wrote no
+  loop](../../issues/usability.md#wiring-conflicts). The stage of `CGP-E018` runs first, and takes
+  a registration by the same test: the impl of its provider declares the parameter too
   (`tests/ui/wiring/unconstrained-generic/namespace_entry_unused_generic.rs`).
 - **A repeat is known by its entry.** One mistake can produce several `E0207`s: a loop's two
   variables, or a parameter in each impl that an entry lowers to. The decision takes the same impl

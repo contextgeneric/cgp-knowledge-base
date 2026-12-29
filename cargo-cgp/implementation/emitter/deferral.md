@@ -20,13 +20,15 @@ is transformed.
 **The wrapper transforms the queue of a failing crate, and the `after_analysis` callback the queue
 of a crate that type-checks.** When the required analysis reported an error other than a lint's,
 `full_analysis` raises a `FatalErrorMarker` right after the query. The `after_analysis` callback
-never sees a failing crate, so the wrapper transforms its queue. When the query raises a fatal error
-or reports such an error, the wrapper does so in the [canonical order](order.md), with the compiler
-still usable. It then resumes the fatal error, or returns for `full_analysis` to raise one. A crate
-that type-checks keeps queueing through the passes after the query, and the `after_analysis`
-callback transforms the queue once they return. Any other unwind out of the query is a crash, which
-the panic hook has already handled. The wrapper resumes that unwind at once. Clippy's late passes
-meet the same limit, so they run only on code that type-checks.
+never sees a failing crate, so the wrapper transforms its queue. When the query raises a fatal
+error or reports such an error, the wrapper does so in the [canonical order](order.md), with the
+compiler still usable. It then resumes the fatal error, or returns for `full_analysis` to raise
+one. A crate that type-checks keeps queueing through the passes after the query, and the
+`after_analysis` callback transforms the queue once they return. Any other unwind out of the query
+is a crash, which the panic hook has already handled. The wrapper resumes that unwind at once.
+Clippy's late passes meet the same limit, so they run only on code that type-checks. No fixture
+would fail without the `after_analysis` callback, since `Drop` prints the queue too, and the tool
+changes no diagnostic that is known to come from those passes.
 
 ## Batches
 

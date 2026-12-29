@@ -51,6 +51,9 @@ changes to `acceptable`, and the entry goes.
   (`tests/ui/checks/check-tables/check_providers_that_overlap.rs`). A provider that a macro of the
   program names twice by one argument gets a `[CGP-E015]` that blames a repeated entry
   (`tests/ui/checks/check-tables/check_providers_by_one_argument.rs`).
+- **A parameter that a check lists twice:** for `ShowerComponent: [u8, u8]`, the `help` of the
+  `[CGP-E015]` asks to remove one of the two `ShowerComponent: u8` entries, which the table does
+  not have. The headline and the carets are right. No fixture shows this.
 - **Two check tables for contexts whose paths end alike,** as `a::Ctx` and `b::Ctx`, or `Gen<u8>`
   and `Gen<u16>`: a `[CGP-E016]` says that both tables check `Ctx`, and its `help` asks to merge
   them first. The two only share the name of their check trait, so naming one with
@@ -123,6 +126,16 @@ changes to `acceptable`, and the entry goes.
   `<T> Pair<T, T>` as one of `Pair<u8, u16>`, since it compares each argument alone. The `help` for
   the second can then name a near miss that its wiring does not have
   (`tests/ui/checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs`).
+- **A near miss among short names:** a name counts as near another within one edit, however short
+  both are. So a `Point` with `x` and `y` that lacks `z` gets "a similar field exists on `Point`:
+  `x`" ahead of the right `help`. The same rule serves variants, providers, components, and types.
+  No fixture shows it.
+- **An `#[implicit(in server)]` argument whose source has a concrete type:** the bound names no
+  parameter, so rustc reports it at the definition. For a missing field, its first error names the
+  field, and two `E0308`s follow. For an owned field that is not `Copy`, the `E0277` on
+  `String: Copy` names neither the field nor a fix, and asks for `trivial_bounds`. An owned
+  `#[implicit]` field in a direct impl on a context gives that `E0277` too, where a call gets a
+  `[CGP-E001]` with both fixes. No fixture shows these.
 
 ## Calls
 
@@ -161,6 +174,9 @@ changes to `acceptable`, and the entry goes.
   that end in different partial records, and an initializer whose function needs wiring, keep
   rustc's `E0599` (`tests/ui/data/extensible-data/builder_chains_diverge.rs`,
   `tests/ui/data/extensible-data/initializer_step_without_error_type.rs`).
+- **A step that the context cannot run:** where a field is not set, the `[CGP-E051]` advises each
+  step of the program that sets it, also one that reads a field which this context lacks. The call
+  of that step then names the missing field. No fixture shows it.
 - **An ordinary trait bound on a builder:** a builder step runs its function on the partial record,
   so a trait that only the struct implements does not serve it. The headline states the bound on the
   generated type, as `` `__PartialApp<IsPresent, IsNothing>: Local<Http>` ``. Nothing says that an
@@ -191,6 +207,8 @@ changes to `acceptable`, and the entry goes.
   dispatch one enum and both fail at that variant, the second block has a `(*)` at the step, as if
   the first had drawn what lies below. The first drew the wiring of its own context. The cause of
   each block is right. No fixture shows it.
+- **A dispatched trait with two underscores in its name:** for `area` of `Has__Area`, the step in
+  the chain reads ``the dispatch of `Area__area` ``. No fixture shows it.
 - **An empty enum dispatched for a trait with an associated type:** the tree ends at the hidden
   helper's bound on the empty variant list,
   `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`
@@ -246,6 +264,11 @@ changes to `acceptable`, and the entry goes.
   [the name map](../implementation/reshapes/text-rewrite.md#component-markers) then knows two
   components. At a method call the same cycle gets its `[CGP-E020]`, since the message names the
   trait there. No fixture shows it.
+- **An abstract type of the context as its last field:** a struct that ends in
+  `<App as HasDatabaseType>::Database` gives a dozen `E0275`s, and none says that the size of
+  `App` and the type of the field depend on each other. [Abstract
+  types](../../cgp/concepts/abstract-types.md) has the rule and the ways around. No fixture shows
+  it.
 - **A false cycle beside a name that does not resolve:** a table has an entry whose key is not
   declared and one for `u8`, and a provider needs both `CanShow<u8>` and `CanShow<u16>`. The
   missing name gets its own error. The component of that provider gets a `[CGP-E020]` as well,
@@ -289,6 +312,19 @@ changes to `acceptable`, and the entry goes.
 - **A blanket entry with a second parameter:** for `<T, U> T: Wrap<U>`, rustc's `E0207`s stay, whose
   suggestions do not compile. A key that is a bare parameter has no form that `[CGP-E019]` can name
   (`tests/ui/wiring/unconstrained-generic/entry_generic_blanket_key.rs`).
+- **A key that names its parameter in a projection alone,** as `Vec<<T as HasUnit>::Unit>`:
+  rustc's `E0207` stays, whose suggestions to remove `T` or to add it to `App` do not fit. The
+  compiler does not let a projection bind a parameter, and the tool counts the key as using it. So
+  do a loop with such a key, and a bound such as `P: Iterator<Item = <T as HasUnit>::Unit>`. No
+  fixture shows these.
+- **A parameter of the whole table:** for `<T> App { GreeterComponent: GreetWith<T>, … }`, where
+  `App` takes no parameter, the `[CGP-E019]` says that the entry binds `T`, and asks to remove it
+  from the entry's parameters. The table binds it, and every other entry has the fault too. No
+  fixture shows this.
+- **An entry that a namespace bounds:**
+  `<T: DefaultNamespace<App>> GreeterComponent: GreetWith<T>` gets the `[CGP-E017]` of a `for`
+  loop, which the program does not have. The caret is on the right parameter. No fixture shows
+  this.
 - **A qualified key in a structural code:** `[CGP-E019]` and its neighbours print a key's type by
   its own name, so `std::io::Error` reads `Error`, and only the caret tells it from a local `Error`
   (`tests/ui/wiring/unconstrained-generic/entry_generic_qualified_key.rs`).
@@ -480,10 +516,15 @@ simplest repair is often to leave the error to rustc:
 - **A `?` lost around a failed call:** in `count(app.greet())?`, where `count` returns `usize`, the
   `?` is wrong by itself. When `app.greet()` fails for a CGP reason, the tool takes the error on the
   `?` for its consequence and drops it, so it shows only in the next run. No fixture shows this.
-- **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum that
-  never had the derive, when one macro writes it and a rejected one, or when the two share a name in
-  two blocks of one function or in two `const _` items. It shows once the derive's error is fixed
-  (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`).
+- **A failure that repeats a rejected derive:** a bound on a data trait itself, as `T: HasFields`,
+  keeps its `E0277` beside the derive's error. So does a check of an enum whose
+  `#[derive(CgpRecord)]` says "expected `struct`", since only the error on a variant is known as a
+  derive's. No fixture shows these.
+- **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum
+  that never had the derive, when one macro writes it and a rejected one, or when the two share a
+  name in two blocks of one function or in two `const _` items. The same happens to an enum that
+  derives `ExtractField` alone, and so lacks `HasFields` too. It shows once the derive's error is
+  fixed (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`).
 - **Two definitions that one macro writes:** they share a place in the source, so the report on one
   speaks of the other. A `[CGP-E036]` for two providers names the first alone
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`). A
@@ -493,6 +534,18 @@ simplest repair is often to leave the error to rustc:
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`). Each `[CGP-E080]`
   to `[CGP-E082]` names the first function's source
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
+- **A `help` that leaves out the `r#` of a name:** it writes `?type` for a log field `r#type`,
+  `fn type(&self)` for a getter, and `type::State::<App>` for a type of the module `r#type`. None
+  of them parses. No fixture shows these.
+- **A `[CGP-E071]` over two abstract types of one name:** a getter that returns the `Name` of two
+  traits is told to declare `Self::Name: Copy` twice, which gives an `E0221`. No fixture shows it.
+- **A `[CGP-E083]` on an abstract type:** the `help` leaves out the arguments of its trait, as
+  `HasItemType<Item: LogValue>` for `HasItemType<u8>`, and names the trait by its declaration
+  where the module imports it under another name. Neither compiles. No fixture shows these.
+- **A name that a macro made in a headline:** a `[CGP-E083]` can name the type
+  `Held<<__Context__ as HasUserType>::User>`, and a `[CGP-E072]` the output `__Chain0Step0__` of a
+  step that the chain leaves unnamed
+  (`tests/ui/lowering/undeclared-dependency/cgp_builder_unnamed_outputs.rs`).
 - **A `[CGP-E074]` with the context of another value:** a definition takes a `Slot<Peer>`, and its
   body builds a `Slot::Empty` for its own context. The tool takes the one context that the
   signature gives, and writes `Slot::<Peer>`, which leads to an `E0308`. The fix is
@@ -503,7 +556,10 @@ simplest repair is often to leave the error to rustc:
   raise and wrap traits by hand are worded as magic methods
   (`tests/ui/uncataloged/handle-error-bodies/raise_and_wrap_called_by_hand.rs`). For a concrete
   context, a `[CGP-E082]` speaks of an abstract `Error` that is a concrete type
-  (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`).
+  (`tests/ui/uncataloged/handle-error-bodies/handle_error_for_concrete_context.rs`). Two more
+  cases have no fixture. A declared `&'static str` counts for a `&str`, so the advised
+  `.raise_error()?` gives an `E0521`. A mismatch in an argument of `wrap_error`, called by its
+  path, is lost beside the `[CGP-E082]`.
 
 ## Left to rustc
 
@@ -534,7 +590,12 @@ the quality `local`:
 - **A step that a `#[cgp_builder]` body calls outside its chain,** and a method that belongs to a
   chain's output and is called on `self`.
 - **A mistake in a `#[handle_error]` or `#[handle_log]` body** on a value whose type the tool does
-  not read, and a signature that names a concrete error where the body raises the abstract one.
+  not read, such as an awaited call, a field of a struct, a source that is a type parameter, or
+  the untyped parameter of a closure, and a signature that names a concrete error where the body
+  raises the abstract one.
+- **A use of a module type that is not open,** other than an `E0308` between two values: a field
+  that is read, a variant, a method, a pattern, an alias of the module, and a value where an
+  import fixes the abstract type.
 - **A wrong tag or type in one call or field,** such as `Symbol!("0")` for a tuple field, a
   misspelled or a computed tag, one implicit field read as two types, or a `UseDyn` field of the
   provider trait.
