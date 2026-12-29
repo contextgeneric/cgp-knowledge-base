@@ -7,11 +7,10 @@ documents.
 
 ## How these differ from the worked example
 
-**These documents record the contexts as the crate ships them; the
-[expression interpreter](../../../../examples/expression-interpreter.md) worked example is the
-teaching progression to learn from.** The worked example develops the same interpreter in the same
-order and stands alone. The documents here each describe one context module with its checks, its
-tests, and its gaps, so an agent changing the crate knows what it is changing.
+**The [expression interpreter](../../../../examples/expression-interpreter.md) worked example says
+what the contexts demonstrate, in the same order.** The documents here each describe one context
+module with its checks, its tests, and its gaps, so an agent changing the crate knows what it is
+changing.
 
 ## Running them
 

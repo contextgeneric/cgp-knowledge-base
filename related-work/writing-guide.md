@@ -48,8 +48,8 @@ Every factual claim rests on a source the document names:
 
 The CGP side uses current, verified code and the knowledge base's vocabulary, in a fixed shape:
 
-- Verify every CGP snippet against the source, use the modern idioms, and draw from
-  [../examples/](../examples/README.md).
+- Verify every CGP snippet against the source, use the modern idioms, and draw from the programs
+  that [../examples/](../examples/README.md) lists.
 - Use the knowledge base's vocabulary on the CGP side, and introduce the related work's own term once.
 - Follow the document shape: Purpose, the concept in depth, how CGP expresses it, what users like and
   dislike, how CGP compares, presenting CGP, and Sources.

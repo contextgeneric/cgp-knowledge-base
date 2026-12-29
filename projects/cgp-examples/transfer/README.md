@@ -104,11 +104,11 @@ It also feeds the `transfer` index of the
 
 ## How it relates to the base
 
-The [money-transfer API](../../../examples/money-transfer-api.md) worked example teaches this
-scenario's patterns and stands alone, so an agent learning them reads that example rather than these
-documents. The general techniques the crate applies are documented where they belong:
-[organizing wiring with namespaces and prefixes](../../../cgp/guides/namespaces-and-prefixes.md) for
-its wiring, [recovering `Send` bounds](../../../cgp/concepts/send-bounds.md) for its HTTP layer,
-[modular error handling](../../../cgp/concepts/modular-error-handling.md) for its errors, and
-[higher-order providers](../../../cgp/concepts/higher-order-providers.md) for its wrappers. These
-documents say only what this crate does with each.
+The [money-transfer API](../../../examples/money-transfer-api.md) worked example says what this
+service demonstrates, step by step. An agent learning the patterns starts there. The general
+techniques the crate applies are documented where they belong: [organizing wiring with namespaces
+and prefixes](../../../cgp/guides/namespaces-and-prefixes.md) for its wiring, [recovering `Send`
+bounds](../../../cgp/concepts/send-bounds.md) for its HTTP layer, [modular error
+handling](../../../cgp/concepts/modular-error-handling.md) for its errors, and [higher-order
+providers](../../../cgp/concepts/higher-order-providers.md) for its wrappers. These documents say
+only what this crate does with each.

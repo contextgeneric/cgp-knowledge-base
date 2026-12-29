@@ -92,9 +92,9 @@ crate and awaits author review and publication. It also feeds the `web-app` inde
 
 ## How it relates to the base
 
-The [social media app](../../../examples/social-media-app.md) worked example teaches the crate's
-progression through the namespace stage and stands alone. The patterns themselves are
-[higher-order providers](../../../cgp/concepts/higher-order-providers.md),
-[aggregate providers](../../../cgp/concepts/aggregate-providers.md), and
-[namespaces](../../../cgp/concepts/namespaces.md), and the prescriptive treatment of the last is the
-[namespaces and prefixes guide](../../../cgp/guides/namespaces-and-prefixes.md).
+The [social media app](../../../examples/social-media-app.md) worked example says what the four
+stages demonstrate, in their order. The patterns themselves are [higher-order
+providers](../../../cgp/concepts/higher-order-providers.md), [aggregate
+providers](../../../cgp/concepts/aggregate-providers.md), and
+[namespaces](../../../cgp/concepts/namespaces.md), and the prescriptive treatment of the last is
+the [namespaces and prefixes guide](../../../cgp/guides/namespaces-and-prefixes.md).

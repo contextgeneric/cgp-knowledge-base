@@ -135,8 +135,8 @@ simplified example does, and the resulting `Payload<'_>` borrows its coordinates
 - A getter component wired to a field with `UseField`, and checked with `Life`: see
   [`HasArena`](../reference/allocation.md#hasarena).
 - The minimum derives for deserializing a record: see [records](../reference/records.md).
-- The form the top-level [modular serialization example](../../../examples/modular-serialization.md)
-  teaches.
+- State from the context, one of the ideas of the top-level [modular serialization
+  example](../../../examples/modular-serialization.md).
 
 ## Known issues
 

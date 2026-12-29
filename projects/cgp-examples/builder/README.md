@@ -105,10 +105,9 @@ will write one example page per builder context.
 
 ## How it relates to the base
 
-The [application builder](../../../examples/application-builder.md) worked example teaches the
-crate's pattern and stands alone. The pattern itself is
-[extensible records](../../../cgp/concepts/extensible-records.md), the merge dispatcher and its
-internals are in the
-[dispatch combinators](../../../cgp/reference/providers/dispatch_combinators.md), the builder trait
-family is [`HasBuilder`](../../../cgp/reference/traits/has_builder.md), and the merging is
-`CanBuildFrom` from the [casts](../../../cgp/reference/traits/cast.md).
+The [application builder](../../../examples/application-builder.md) worked example says what the
+crate demonstrates, step by step. The pattern itself is [extensible
+records](../../../cgp/concepts/extensible-records.md), the merge dispatcher and its internals are
+in the [dispatch combinators](../../../cgp/reference/providers/dispatch_combinators.md), the
+builder trait family is [`HasBuilder`](../../../cgp/reference/traits/has_builder.md), and the
+merging is `CanBuildFrom` from the [casts](../../../cgp/reference/traits/cast.md).

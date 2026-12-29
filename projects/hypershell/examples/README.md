@@ -7,13 +7,10 @@ library the crate carries, which two of the examples build on.
 
 ## How these differ from the top-level example
 
-**These documents are records of the repository's programs; the top-level
-[shell-scripting DSL example](../../../examples/shell-scripting-dsl.md) is the teaching progression
-to quote.** That example develops the language step by step for an agent writing a tutorial or a
-page, and imports the Hypershell crates to do it. The documents here each describe one program as
-the repository ships it, including its defects, so an agent quoting a program knows what it is
-quoting. When the two overlap, as for the checksum extension, the top-level example owns the
-explanation and a document here links to it.
+**The top-level [shell-scripting DSL example](../../../examples/shell-scripting-dsl.md) says which
+ideas these programs show together, and in which order to read four of them.** The documents here
+each describe one program as the repository ships it, including its defects, so an agent quoting a
+program knows what it is quoting.
 
 ## Running an example
 

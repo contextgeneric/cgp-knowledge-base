@@ -70,9 +70,8 @@ failure and its fix.
 - A language extension joined by changing one namespace name: see
   [extending the language](../guides/extending-the-language.md).
 - The checksum extension: see [extensions](../reference/extensions.md).
-- The same scenario as the top-level
-  [shell-scripting DSL example](../../../examples/shell-scripting-dsl.md), which owns the teaching
-  version.
+- One of the four programs behind the top-level [shell-scripting DSL
+  example](../../../examples/shell-scripting-dsl.md).
 
 ## Known issues
 

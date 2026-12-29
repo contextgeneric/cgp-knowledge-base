@@ -213,19 +213,20 @@ introducing another domain:
   - **Async where the scenario needs it:** the [profile-picture example](../examples/profile-picture.md), the `cgp`
     README, the website's storage tutorial, and the `#[async_trait]` reference page keep the async method, because
     they model a real client or teach async itself.
-- **Configured notifier:** the example for a provider chosen at runtime. `App` holds a notifier in a
-  field and wires its component to `UseDyn`, so a configuration file picks `NotifyByEmail` or
-  `NotifyBySlack`, and a test stores a recording notifier. The [example
-  document](../examples/configured-notifier.md) holds verified code.
+- **Configured notifier:** the example for a provider chosen at runtime. `App` holds a notifier in
+  a field and wires its component to `UseDyn`, so a configuration file picks `NotifyByEmail` or
+  `NotifyBySlack`, and a test stores a recording notifier. The
+  [example](../examples/configured-notifier.md) names the crate with verified code.
 - **Port parser:** `parse_port` raises and logs through `#[handle_error]` and `#[handle_log]`, and
   two applications, `Server` and `Cli`, wire different libraries behind it. The [draft for
   application developers](formats.md#a-post-for-application-developers) holds the code. It opens a
   piece for application developers, since its body reads like code they already write.
 
-Use the verified code in [examples/](../examples/README.md) and the website's `example-code` crate. When a different
-example is necessary, record why in the page's internal document and add it to this catalog. The website's
-[Projects pages](../website/writing-guides/project.md) are the standing exception: each shows its own project's
-programs. Identify the context and target whenever an example changes their roles.
+Use the verified code of the programs that [examples/](../examples/README.md) lists, and of the
+website's `example-code` crate. When a different example is necessary, record why in the page's
+internal document and add it to this catalog. The website's [Projects
+pages](../website/writing-guides/project.md) are the standing exception: each shows its own
+project's programs. Identify the context and target whenever an example changes their roles.
 
 Reuse a diagram when the same idea appears on several pages. Keep labels close to what they identify, omit
 decoration, and keep the prose understandable without the image. The website draws three shared diagrams once each,

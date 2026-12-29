@@ -165,9 +165,9 @@ which wires the same choices through `UseDelegate` tables.
 
 ## What it demonstrates
 
-- Two applications encoding the same foreign types differently: see the top-level
-  [modular serialization example](../../../examples/modular-serialization.md), which owns the
-  teaching version of this scenario.
+- Two applications encoding the same foreign types differently: the top-level [modular
+  serialization example](../../../examples/modular-serialization.md) says why that needs a
+  component.
 - Wiring every type a traversal reaches, including intermediate and reference types: see
   [wiring a context](../guides/wiring-a-context.md#wire-the-nested-types).
 - The four encodings in `cgp-serde-extra`: see [encodings](../reference/encodings.md).

@@ -1,9 +1,9 @@
 # `expression` architecture
 
 `expression` follows a small set of decisions that every provider and context in it shares, stated
-together here so the whole design fits on one page. The patterns behind them are taught in the
-[expression interpreter](../../../../examples/expression-interpreter.md) worked example, so this
-page says only what the crate does with them.
+together here so the whole design fits on one page. The [expression
+interpreter](../../../../examples/expression-interpreter.md) worked example names the patterns
+behind them and links their explanations, so this page says only what the crate does with them.
 
 ## The design on one page
 

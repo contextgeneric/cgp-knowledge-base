@@ -46,8 +46,8 @@ Demonstration first, mechanism second:
 
 ## How it relates to the knowledge base
 
-- **The source to quote:** the [modular serialization
-  example](../../examples/modular-serialization.md). The project is
+- **The source to quote:** the programs that the [modular serialization
+  example](../../examples/modular-serialization.md) names. The project is
   [projects/cgp-serde/](../../projects/cgp-serde/README.md), whose
   [issues](../../projects/cgp-serde/issues.md) record what is left of the future work. Enums whose
   variants hold one payload or none now have providers, while other formats, a benchmark, and more
@@ -61,9 +61,9 @@ Demonstration first, mechanism second:
 ## Where it diverges from CGP v0.8.0
 
 [The shared changes](README.md#reading-the-drift-at-a-glance) that affect it are the `UseDelegate`
-tables, the hand-written bounds, and one inside-out provider, the arena deserializer. The [modular
-serialization example](../../examples/modular-serialization.md) shows the current forms. These
-points are the post's own:
+tables, the hand-written bounds, and one inside-out provider, the arena deserializer. The programs
+of the [modular serialization example](../../examples/modular-serialization.md) have the current
+forms. These points are the post's own:
 
 - **`#[cgp_impl]` names a generic context**
   (`impl<Context, Value> ValueSerializer<Value> for Context`), which v0.6.1 made unnecessary; the

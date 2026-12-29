@@ -11,13 +11,10 @@ suites in `cgp-serde-tests` are tests rather than examples;
 
 ## How these differ from the top-level example
 
-**These documents are records of the repository's examples; the top-level [modular serialization
-example](../../../examples/modular-serialization.md) is the teaching progression to quote.** That
-example develops the scenario step by step for an agent writing a tutorial or a page, and imports
-the cgp-serde crates to do it. The documents here each describe one example as the repository ships
-it, including its dead wiring and redundant checks, so an agent quoting an example knows what it is
-quoting. Where the two overlap, as for the two applications and the arena, the top-level example
-owns the explanation and a document here links to it.
+**The top-level [modular serialization example](../../../examples/modular-serialization.md) says
+which ideas `messages` and `arena` show together, and links each to its explanation.** The
+documents here each describe one example as the repository ships it, including its dead wiring and
+redundant checks, so an agent quoting an example knows what it is quoting.
 
 **Each document quotes the snippets that carry the example's ideas, not the whole file.** The
 **Source** link in its header leads to the full example. A snippet may join an entry the source

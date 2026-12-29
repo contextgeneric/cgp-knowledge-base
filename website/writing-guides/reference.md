@@ -118,7 +118,7 @@ an advanced reader continues into the machinery.
   and legacy forms, each legacy form marked with its replacement. A large grammar stays a long
   section; judge it by whether a beginner can stop early and an advanced reader can find every form.
 - **Examples:** at least one realistic, self-contained example, more where forms differ
-  meaningfully, preferring code verified in [examples/](../../examples/README.md).
+  meaningfully, preferring code from the programs behind [examples/](../../examples/README.md).
 - **When to use it:** the situations the construct is for, the alternative when it is not, and the
   neighbour a reader may have wanted. It folds in the internal [guides](../../cgp/guides/README.md),
   which have no public home. It sits after the examples on purpose, because a reader judges between

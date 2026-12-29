@@ -1,10 +1,10 @@
 # `transfer` architecture
 
-`transfer` is built from a handful of decisions that every part of it follows, and this page states
-them together so a reader can hold the whole design at once before opening the reference. Each
-decision that needs more than a paragraph has its own document below. The CGP patterns behind them
-are taught in the [money-transfer API](../../../../examples/money-transfer-api.md) worked example
-and the documents it links to, so this page says only what the crate does with them.
+`transfer` is built from a handful of decisions that every part of it follows, and this page
+states them together so a reader can hold the whole design at once before opening the reference.
+Each decision that needs more than a paragraph has its own document below. The [money-transfer
+API](../../../../examples/money-transfer-api.md) worked example names the CGP patterns behind them
+and links their explanations, so this page says only what the crate does with them.
 
 ## The design on one page
 

@@ -254,7 +254,8 @@ fn main() {
 `Shape` gains both traits without an impl of its own. The generated bound requires every variant's
 payload to implement the trait, so forgetting an impl for one variant is a compile error where the
 enum's method is used. The [extensible shapes](../../../examples/extensible-shapes.md) example
-develops this macro further and compares it with the dispatch combinators used directly.
+also applies this macro to a method that changes the shape, and continues with an application that
+chooses a provider for each shape.
 
 A method may have its own type parameters, and a trait may declare an associated type, on which
 every payload agrees:

@@ -42,9 +42,9 @@ Five parts, estimated by the post at one to two hours of reading:
 
 ## How it relates to the knowledge base
 
-- **The source to quote:** the [shell-scripting DSL example](../../examples/shell-scripting-dsl.md),
-  which re-derives the scenario in current syntax, over
-  [type-level DSLs](../../cgp/concepts/type-level-dsls.md). Facts about the project come from
+- **The source to quote:** the programs that the [shell-scripting DSL
+  example](../../examples/shell-scripting-dsl.md) names, over [type-level
+  DSLs](../../cgp/concepts/type-level-dsls.md). Facts about the project come from
   [projects/hypershell/](../../projects/hypershell/README.md), verified against its source.
 - **Strategy assets:** the prototypal-inheritance comparison is a bridge for the OOP-background
   reader in [readers.md](../../communication-strategy/readers.md#the-comprehension-barriers), with

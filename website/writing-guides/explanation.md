@@ -116,5 +116,5 @@ page is the model.
   machinery that answers no question the page has raised. `DelegateComponent` appears in the trace
   on *Consumer and provider traits*, `IsProviderFor` on *Checking your wiring*, and neither on
   *Bypassing coherence*.
-- **Verify every snippet** against the source and the `/cgp` skill, preferring code verified in
-  [examples/](../../examples/README.md).
+- **Verify every snippet** against the source and the `/cgp` skill, preferring code from the
+  programs behind [examples/](../../examples/README.md).

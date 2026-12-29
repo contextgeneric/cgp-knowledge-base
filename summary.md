@@ -602,13 +602,13 @@ it stale.
 
 ## `examples/`
 
-- [README.md](examples/README.md) — the example catalog with the context shape each one wires.
+- [README.md](examples/README.md) — the example catalog, with the context shape and the program of
+  each, and an index from constructs to examples.
 - [writing-guide.md](examples/writing-guide.md) — the rules for a worked example: a program in a
   sibling project and its summary here, the `cgp` that each follows, a new program, and the document
   shape.
-- [application-builder.md](examples/application-builder.md) — assembling an application context from
-  independent per-subsystem builder providers via the extensible builder pattern, then from builder
-  functions on its own partial records.
+- [application-builder.md](examples/application-builder.md) — assembling an application context
+  from independent per-subsystem builder providers via the extensible builder pattern.
 - [area-calculation.md](examples/area-calculation.md) — computing shape areas, from field-driven
   functions to a wireable component with composable higher-order providers.
 - [configured-notifier.md](examples/configured-notifier.md) — a notifier chosen from configuration,
@@ -616,7 +616,7 @@ it stale.
 - [expression-interpreter.md](examples/expression-interpreter.md) — a modular arithmetic interpreter
   that solves the expression problem with the extensible visitor pattern.
 - [extensible-shapes.md](examples/extensible-shapes.md) — operations over shapes modeled as enum
-  variants, from auto-dispatch to context-wired visitor combinators.
+  variants, from auto-dispatch to an application that wires each shape.
 - [modular-serialization.md](examples/modular-serialization.md) — Serde's `Serialize`/`Deserialize`
   as CGP components, using the cgp-serde crates: two contexts encoding the same data differently, and
   deserializing into a context-supplied arena.

@@ -70,15 +70,17 @@ links here for the construction, while a tutorial is independent, named for an o
 its program step by step. An applied tutorial whose scenario a project also ships ends by linking
 that project's example page.
 
-Applied tutorials draw their scenarios from [examples/](../../examples/README.md), the verified
-end-to-end programs, such as the [money-transfer API](../../examples/money-transfer-api.md), the
-[social media app](../../examples/social-media-app.md), the [shell-scripting
+Applied tutorials draw their scenarios from the programs that
+[examples/](../../examples/README.md) lists, which their projects build and test, such as the
+[money-transfer API](../../examples/money-transfer-api.md), the [social media
+app](../../examples/social-media-app.md), the [shell-scripting
 DSL](../../examples/shell-scripting-dsl.md), and the [configured
 notifier](../../examples/configured-notifier.md), whose provider a configuration file picks. The
 port parser among the [canonical
 examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs) suits a
-tutorial on errors and logging. An example is the progression without the teaching prose; an applied
-tutorial puts the prose back, rather than inventing a scenario that needs its own verification.
+tutorial on errors and logging. An example's document gives the steps of its program and the
+reason for each. An applied tutorial adds the teaching prose and the code, rather than inventing a
+scenario that needs its own verification.
 
 ## What every tutorial owes its reader
 
@@ -226,4 +228,4 @@ must not break.
 - **Check what a tutorial leaves to other pages:** exhaustive syntax and the constructs' other forms
   belong to the reference, and alternatives and advice on choosing belong to the Concepts.
 - **Verify every snippet and the version pin** against the source and the `/cgp` skill, drawing on
-  [examples/](../../examples/README.md) for code that is already verified.
+  the programs behind [examples/](../../examples/README.md) for code that is already verified.

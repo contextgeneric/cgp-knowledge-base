@@ -88,11 +88,11 @@ catalogs the `[CGP-Exxx]` codes it stamps on the messages it rewrites.
 
 ### `examples/`: worked examples
 
-[examples/](examples/README.md) holds self-contained worked examples, one realistic use case
-developed end to end per document, from its contexts and components through to the wiring that
-connects them. They sit at the top level because they serve the whole base rather than one member:
-they are the canonical source of the code snippets the reference, concept, guide, and related-work
-documents reuse, so the same running scenarios recur everywhere a reader looks.
+[examples/](examples/README.md) summarizes the worked examples: realistic programs in sibling
+projects, each of which develops one use case from its simplest form to its wiring. A document
+says what its program demonstrates and where the code is, and the catalog says which example shows
+a construct. The reference, concept, guide, and related-work documents take their snippets from
+these programs, so the same scenarios recur everywhere a reader looks.
 
 ### `related-work/`: CGP against the ideas it resembles
 

@@ -120,8 +120,8 @@ series meets them, are [implicit arguments](../../cgp/concepts/implicit-argument
 [higher-order providers](../../cgp/concepts/higher-order-providers.md).
 
 The [area calculation example](../../examples/area-calculation.md) is the series' verified
-counterpart, following the same progression; draw code from it when revising, and keep the two in
-step. The Scala comparison rests on
+counterpart, following the same progression; draw code from its crate when revising, and keep the
+two in step. The Scala comparison rests on
 [implicit-parameters](../../related-work/implicit-parameters.md). The series follows the tutorial
 playbook in [formats.md](../../communication-strategy/formats.md) for the working developer in
 [readers.md](../../communication-strategy/readers.md).

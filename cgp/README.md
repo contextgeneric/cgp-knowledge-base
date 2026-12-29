@@ -59,8 +59,8 @@ Each of the five directories answers one question:
 
 These sources serve the whole ecosystem, so they are not in this section:
 
-- [examples/](../examples/README.md): the worked examples, each of which develops one use case from
-  end to end.
+- [examples/](../examples/README.md): the worked examples, each a program in a sibling project
+  with a summary of what it demonstrates.
 - [related-work/](../related-work/README.md): the comparisons with the ideas that CGP resembles.
 - [communication-strategy/](../communication-strategy/README.md): the guidance for writing about CGP
   in public.

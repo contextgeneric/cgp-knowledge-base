@@ -458,14 +458,13 @@ value-context example's single choice separate from the environmental contexts' 
 for the same value type. Wiring assertions check the listed components and parameters; a delegation
 entry alone does not establish that the provider's dependencies are satisfied.
 
-The account of the related work draws on the primary literature on type classes and their coherence,
-the official documentation of GHC, Agda, and Lean, and cited community writing for sentiment. The
-Haskell snippets were compiled with GHC 9.10, the Agda snippet type-checked with Agda 2.8.0, and the
-Lean snippet evaluated with Lean 4.34.0; the CGP snippets are drawn from the knowledge base's
-[bypassing coherence](../cgp/concepts/coherence.md),
-[consumer and provider traits](../cgp/concepts/consumer-and-provider-traits.md), and
-[modular serialization](../examples/modular-serialization.md) material and match the `cgp-serde`
-source.
+The account of the related work draws on the primary literature on type classes and their
+coherence, the official documentation of GHC, Agda, and Lean, and cited community writing for
+sentiment. The Haskell snippets were compiled with GHC 9.10, the Agda snippet type-checked with
+Agda 2.8.0, and the Lean snippet evaluated with Lean 4.34.0; the CGP snippets are drawn from the
+knowledge base's [bypassing coherence](../cgp/concepts/coherence.md), [consumer and provider
+traits](../cgp/concepts/consumer-and-provider-traits.md), and [modular
+serialization](../examples/modular-serialization.md) documents and match the `cgp-serde` source.
 
 - [Wadler & Blott, *How to make ad-hoc polymorphism less ad hoc* (POPL 1989)](https://dl.acm.org/doi/10.1145/75277.75283)
   ([PDF](http://users.csc.calpoly.edu/~akeen/courses/csc530/references/wadler.pdf)): the origin of

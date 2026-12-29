@@ -139,8 +139,8 @@ README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-c
 snippet shown as rejected by Rust, such as overlapping impls failing with `E0119`, is a `trybuild`
 compile-fail fixture under `tests/compile_fail/comparisons/`. Every wired context carries a
 `check_components!` assertion. Draw CGP snippets from the internal document, which takes them from
-[examples/](../../examples/README.md), in the modern idioms the [guides](../../cgp/guides/README.md)
-teach.
+the programs behind [examples/](../../examples/README.md), in the modern idioms the
+[guides](../../cgp/guides/README.md) teach.
 
 Foreign snippets are compiled against a named toolchain before publication, recorded in the page's
 Sources sentence, per the [related-work

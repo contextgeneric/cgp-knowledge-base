@@ -363,5 +363,5 @@ These documents have what the sections above do not link:
   [extensible records](../../concepts/extensible-records.md): the concepts these combinators serve.
 - [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): implements a plain trait for every
   extensible enum through a variant walk, without these combinators.
-- The [extensible shapes](../../../examples/extensible-shapes.md) and
-  [expression interpreter](../../../examples/expression-interpreter.md) examples.
+- The [expression interpreter](../../../examples/expression-interpreter.md) example, whose
+  contexts wire a matcher in a wrapper.

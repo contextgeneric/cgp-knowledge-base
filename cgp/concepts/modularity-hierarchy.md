@@ -5,9 +5,9 @@ fourth allows more independent implementations than the one before it, and each 
 different trait. Take the lowest tier that expresses the case. The table in
 [Choosing a tier](#choosing-a-tier) leads from a case to its form.
 
-The tiers use one operation, serializing a value, which the [modular
-serialization](../../examples/modular-serialization.md) example works through in full. All snippets
-assume `use cgp::prelude::*;` and `use serde::{Serialize, Serializer};`, and the one of tier 5 also
+The tiers use one operation, serializing a value, as the programs of the [modular
+serialization](../../examples/modular-serialization.md) example do. All snippets assume
+`use cgp::prelude::*;` and `use serde::{Serialize, Serializer};`, and the one of tier 5 also
 `use cgp::core::component::UseContext;`.
 
 ## The context and the target

@@ -130,10 +130,10 @@ no row, because nobody revises them here.
 ## Where a guide's authority stops
 
 A guide governs a page kind's shape and content, not the CGP facts on the page or the site's
-mechanics. Every snippet and claim about CGP follows the
-[synchronization rule](../../AGENTS.md#the-synchronization-rule) and is verified against the source
-and the `/cgp` skill, drawing on [examples/](../../examples/README.md) where possible. The build,
-navigation, and deployment constraints are in [site.md](../site.md#how-the-site-is-built); a guide
-that would need new site machinery raises it with the user, because the project
-[decided against it](../blog/new-website.md). The rules for every page are in the website
-repository's [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md).
+mechanics. Every snippet and claim about CGP follows the [synchronization
+rule](../../AGENTS.md#the-synchronization-rule) and is verified against the source and the `/cgp`
+skill, drawing on the programs behind [examples/](../../examples/README.md) where possible. The
+build, navigation, and deployment constraints are in [site.md](../site.md#how-the-site-is-built);
+a guide that would need new site machinery raises it with the user, because the project [decided
+against it](../blog/new-website.md). The rules for every page are in the website repository's
+[AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md).

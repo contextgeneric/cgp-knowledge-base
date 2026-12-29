@@ -97,11 +97,9 @@ four entries as it wires it, so the manager's dependency on the filter is verifi
 ## What it demonstrates
 
 - A dependency one method needs that the whole provider carries: a context can use `get_user` or
-  `update_user_data` through `PostgresUserManager` only if it implements `CanCensorUsername`, though
-  neither method calls it. The
-  [social media app](../../../examples/social-media-app.md#one-manager-per-domain) example develops
-  this strain, and [sizing a component](../../../cgp/guides/sizing-a-component.md) is the guide to
-  the decision it motivates.
+  `update_user_data` through `PostgresUserManager` only if it implements `CanCensorUsername`,
+  though neither method calls it. [Sizing a component](../../../cgp/guides/sizing-a-component.md)
+  is the guide to the decision that this strain motivates.
 - A basic context wired and checked in one macro, which suits a table of plain entries.
 
 ## Try a change

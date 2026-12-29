@@ -119,11 +119,11 @@ four contexts as its pilot example pages.
 
 ## How it relates to the base
 
-The [expression interpreter](../../../examples/expression-interpreter.md) worked example teaches
-this crate's patterns step by step and stands alone. The CGP ideas it applies are documented where
-they belong: [extensible variants](../../../cgp/concepts/extensible-variants.md) and
-[dispatching](../../../cgp/concepts/dispatching.md) for the per-variant providers, the
-[dispatch combinators](../../../cgp/reference/providers/dispatch_combinators.md) for
+The [expression interpreter](../../../examples/expression-interpreter.md) worked example says what
+this crate demonstrates, step by step. The CGP ideas it applies are documented where they belong:
+[extensible variants](../../../cgp/concepts/extensible-variants.md) and
+[dispatching](../../../cgp/concepts/dispatching.md) for the per-variant providers, the [dispatch
+combinators](../../../cgp/reference/providers/dispatch_combinators.md) for
 `MatchWithValueHandlers`, [`Computer`](../../../cgp/reference/components/computer.md) for the two
 computation components, and the [casts](../../../cgp/reference/traits/cast.md) for building target
 values through a local enum.

@@ -17,11 +17,11 @@ A construct's reference document changes with the construct and leads with its c
 
 ## Authoring conventions
 
-Documents here draw their code from the examples and verify it against the source:
+Documents here draw their code from the programs of the examples and verify it against the source:
 
 - Show code freely, and let the prose around it carry the meaning.
-- Prefer snippets that match the worked examples in [../examples/](../examples/README.md); replace an
-  ad-hoc snippet with the example-aligned one during a review.
+- Prefer snippets that match the programs of the [worked examples](../examples/README.md); replace
+  an ad-hoc snippet with the example-aligned one during a review.
 - Verify against the source before writing; the Expansion section must reflect the real default
   identifiers, not idealized ones.
 - Let a concept page use simplified code when the reduction explains the concept better; the code is

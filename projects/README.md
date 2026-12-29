@@ -30,9 +30,9 @@ A project need not have a repository of its own. The [error backends](error/READ
 `cgp` repository, but they are separate crates that an application adds on its own, and nothing in
 the `cgp` crate depends on them, so to a user they are a project built on CGP rather than part of
 it. They are documented here for that reason, while the traits they implement stay under
-[cgp/](../cgp/README.md). The worked examples that teach the same scenarios stay in
-[examples/](../examples/README.md), because an agent learning CGP should not need a project section
-to learn a pattern.
+[cgp/](../cgp/README.md). The worked examples in [examples/](../examples/README.md) say what the
+projects' programs demonstrate, because an agent learning CGP should not need a project section to
+find a pattern.
 
 The distinction from a **member project** is about what the project is, not how carefully it is
 documented. A member builds CGP itself; a project here is built with it. Both are verified against
@@ -77,17 +77,17 @@ not.
 
 ## How these relate to the base
 
-Each project connects outward in three directions, and the documents make all three explicit. It has
-a **worked example** in [examples/](../examples/README.md) that develops its scenario in verified
-current syntax, building on the project's crates where it can: the
-[shell-scripting DSL](../examples/shell-scripting-dsl.md) for Hypershell, and
+Each project connects outward in three directions, and the documents make all three explicit. It
+has a **worked example** in [examples/](../examples/README.md) that says what its programs
+demonstrate: the [shell-scripting DSL](../examples/shell-scripting-dsl.md) for Hypershell, and
 [modular serialization](../examples/modular-serialization.md) for cgp-serde, and for cgp-examples
-the worked example each subproject names in its own README, such as the
-[money-transfer API](../examples/money-transfer-api.md) for `transfer`. That example and the
-project's own section, not the project's announcement post, are what other documents quote. It has
-an **announcement post** with an internal document under [website/blog/](../website/blog/README.md)
-recording how far that post has drifted. And it exercises a set of **CGP constructs and concepts**,
-linked per project so an agent can find the semantics behind anything it meets in the source.
+the worked example each subproject names in its own README, such as the [money-transfer
+API](../examples/money-transfer-api.md) for `transfer`. The programs and the project's own
+section, not the project's announcement post, are what other documents quote. It has an
+**announcement post** with an internal document under [website/blog/](../website/blog/README.md)
+recording how far that post has drifted. And it exercises a set of **CGP constructs and
+concepts**, linked per project so an agent can find the semantics behind anything it meets in the
+source.
 
 Each project section also has a public counterpart: the website's **Projects** section ports these
 documents to the site, with each project's example programs written as short tutorials. The

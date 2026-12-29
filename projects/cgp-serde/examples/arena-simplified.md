@@ -116,10 +116,9 @@ arena instead, so it is exactly what the method can return.
 - Keys and checks for a context and value types that carry lifetimes: see
   [components](../reference/components.md#candeserializevalue).
 
-Folding the arena into the deserializer is what makes this form short, and it is also its limit: the
-allocator is fixed inside the provider rather than chosen by wiring. The [layered form](arena.md)
-separates the two with the library's own crates, and the top-level
-[modular serialization example](../../../examples/modular-serialization.md) teaches that form.
+Folding the arena into the deserializer is what makes this form short, and it is also its limit:
+the allocator is fixed inside the provider rather than chosen by wiring. The [layered
+form](arena.md) separates the two with the library's own crates.
 
 ## Known issues
 

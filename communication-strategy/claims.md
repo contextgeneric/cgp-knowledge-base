@@ -74,13 +74,14 @@ choices. Use this opening for library authors and experienced Rust developers, s
 
 ### Production and test contexts
 
-Production and test contexts can choose different providers for the same operation, and callers use the same
-consumer method while wiring selects the implementation. The
-[object-storage example](voice.md#canonical-examples-diagrams-and-diffs) carries it: `FetchS3Object` reads the
-application's S3 client and bucket, `FetchLocalObject` reads files from a folder the test context names, and the
-provider marker types hold none of that state. Introduce `App` and `TestApp` as environmental contexts that hold
-each application's choices and data. `CanFetchStorageObject` is self-targeted, because fetching a stored object is an
-operation on the application. The [profile-picture example](../examples/profile-picture.md) holds verified code.
+Production and test contexts can choose different providers for the same operation, and callers
+use the same consumer method while wiring selects the implementation. The [object-storage
+example](voice.md#canonical-examples-diagrams-and-diffs) carries it: `FetchS3Object` reads the
+application's S3 client and bucket, `FetchLocalObject` reads files from a folder the test context
+names, and the provider marker types hold none of that state. Introduce `App` and `TestApp` as
+environmental contexts that hold each application's choices and data. `CanFetchStorageObject` is
+self-targeted, because fetching a stored object is an operation on the application. The
+[profile-picture example](../examples/profile-picture.md) names the modules with verified code.
 
 ### Feature flags and existing variation
 

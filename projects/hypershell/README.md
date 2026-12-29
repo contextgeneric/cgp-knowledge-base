@@ -180,13 +180,12 @@ They feed four artifacts:
 
 ## How it relates to the base
 
-The [shell-scripting DSL example](../../examples/shell-scripting-dsl.md) develops the project's
-scenario as a teaching progression, building on these crates, and is the source other documents
-quote. The [announcement post](../../website/blog/hypershell-release.md) is the fullest published
-account, but its wiring code predates four breaking releases; its document records what has drifted.
-**Do not take current syntax from it.** The
-[communication strategy](../../communication-strategy/evidence.md) counts it as social proof for the
-evaluator profile.
+The [shell-scripting DSL example](../../examples/shell-scripting-dsl.md) summarizes what the
+project's programs demonstrate. Other documents quote the programs themselves. The [announcement
+post](../../website/blog/hypershell-release.md) is the fullest published account, but its wiring
+code predates four breaking releases; its document records what has drifted. **Do not take current
+syntax from it.** The [communication strategy](../../communication-strategy/evidence.md) counts it
+as social proof for the evaluator profile.
 
 On the CGP side, Hypershell is the reference implementation of
 [type-level DSLs](../../cgp/concepts/type-level-dsls.md), and the reason the

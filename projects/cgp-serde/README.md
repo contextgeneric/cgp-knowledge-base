@@ -204,12 +204,11 @@ They feed four artifacts:
 
 ## How it relates to the base
 
-The [modular serialization example](../../examples/modular-serialization.md) develops the project's
-scenario end to end, and is the teaching version of what the repository's own examples, documented
-in [examples/](examples/README.md), show as they stand. The [announcement
-post](../../website/blog/cgp-serde-release.md) is the fullest published account, written against an
-earlier release; its document records what has drifted. The project was also the live demonstration
-in the [RustLab 2025 talk](../../website/blog/rustlab-2025-coherence.md).
+The [modular serialization example](../../examples/modular-serialization.md) summarizes what the
+repository's own examples, documented in [examples/](examples/README.md), demonstrate. The
+[announcement post](../../website/blog/cgp-serde-release.md) is the fullest published account,
+written against an earlier release; its document records what has drifted. The project was also
+the live demonstration in the [RustLab 2025 talk](../../website/blog/rustlab-2025-coherence.md).
 
 On the CGP side, the library is the clearest available demonstration of
 [bypassing coherence](../../cgp/concepts/coherence.md), whose worked illustration uses cgp-serde's

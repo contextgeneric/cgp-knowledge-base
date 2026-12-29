@@ -1,230 +1,45 @@
 # Area calculation
 
-This example computes the area of several shapes, progressing from a single field-driven function to
-a unified, wireable area-calculation component whose implementations compose through higher-order
-providers. It is a template for any use case where one operation has several interchangeable
-implementations chosen per context; the shapes here stand in for whatever set of variants an
-application needs to treat uniformly.
+The program computes the areas of rectangles and circles, some of them scaled. It starts with one
+function and ends with a component whose providers compose. It fits any operation that has several
+interchangeable implementations, of which each context picks one.
 
-The contexts here are **value contexts** and the component is **self-targeted**: the wired types are
-the shapes themselves, and `CanCalculateArea` is about the shape it is called on. That is the
-simplest arrangement to follow, which is why this example is the one the website's area-calculation
-tutorial series is built from, but it is the least common one in real CGP code:
-[eight of the nine examples](README.md#which-shape-each-example-wires) here wire an **environmental
-context** instead, a type standing for an application. Nothing in a signature marks the difference,
-so a document that draws on this example alongside one of the others has to say when it crosses
-over; the two arrangements and the reason both exist are worked out in the
-[modularity hierarchy](../cgp/concepts/modularity-hierarchy.md).
+The contexts are **value contexts** and the component is **self-targeted**: the wired types are the
+shapes, and `CanCalculateArea` is about the shape that it is called on. That is the simplest shape
+to follow, and the least common one in CGP code. Most other examples wire an application instead. No
+signature shows the difference, so a document that uses both has to say where it changes over. The
+[modularity hierarchy](../cgp/concepts/modularity-hierarchy.md) explains both.
 
-The concepts each step demonstrates are documented in full in the reference; this example only notes
-which one is in play and links to it:
+## The program
 
-- context-generic functions: [`#[cgp_fn]`](../cgp/reference/macros/cgp_fn.md) with
-  [implicit arguments](../cgp/concepts/implicit-arguments.md)
-- importing trait dependencies: [`#[uses]`](../cgp/reference/attributes/uses.md)
-- field access on contexts: [`#[derive(HasField)]`](../cgp/reference/derives/derive_has_field.md)
-- components and named providers: [`#[cgp_component]`](../cgp/reference/macros/cgp_component.md),
-  [`#[cgp_impl]`](../cgp/reference/macros/cgp_impl.md), and the
-  [consumer/provider trait duality](../cgp/concepts/consumer-and-provider-traits.md)
-- wiring a context to providers:
-  [`delegate_components!`](../cgp/reference/macros/delegate_components.md)
-- composing providers: [higher-order providers](../cgp/concepts/higher-order-providers.md) with
-  [`#[use_provider]`](../cgp/reference/attributes/use_provider.md)
+The crate [`area`](https://github.com/contextgeneric/cgp-examples/tree/main/area) holds the program.
+`cargo test -p cgp-example-area` checks the result of each step.
 
-All snippets assume `use cgp::prelude::*;`.
+## What it demonstrates
 
-## A field-driven function
-
-The smallest unit of reuse is a function that reads its inputs from the context's fields instead of
-from explicit arguments. Marking `rectangle_area` with
-[`#[cgp_fn]`](../cgp/reference/macros/cgp_fn.md) and tagging its parameters
-[`#[implicit]`](../cgp/reference/attributes/implicit.md) turns it into a method available on any
-context that carries a `width` and a `height` field:
-
-```rust
-#[cgp_fn]
-pub fn rectangle_area(
-    &self,
-    #[implicit] width: f64,
-    #[implicit] height: f64,
-) -> f64 {
-    width * height
-}
-```
-
-A context becomes eligible by deriving [`HasField`](../cgp/reference/derives/derive_has_field.md),
-which generates the field accessors the implicit arguments resolve through. No per-context
-implementation is needed:
-
-```rust
-#[derive(HasField)]
-pub struct PlainRectangle {
-    pub width: f64,
-    pub height: f64,
-}
-
-let area = PlainRectangle { width: 2.0, height: 3.0 }.rectangle_area();
-assert_eq!(area, 6.0);
-```
-
-## Building on another function
-
-A context-generic function can call another by importing it with
-[`#[uses]`](../cgp/reference/attributes/uses.md), which adds the imported trait as a hidden bound on
-the context rather than a visible parameter. Here `scaled_rectangle_area` reuses `rectangle_area`
-while contributing only its own `scale_factor` field:
-
-```rust
-#[cgp_fn]
-#[uses(RectangleArea)]
-pub fn scaled_rectangle_area(
-    &self,
-    #[implicit] scale_factor: f64,
-) -> f64 {
-    self.rectangle_area() * scale_factor * scale_factor
-}
-```
-
-The imported name `RectangleArea` is the trait `#[cgp_fn]` derives from the `rectangle_area`
-function: a function `foo` generates a trait `Foo`. A context that adds the extra field can use both
-functions, while the original `PlainRectangle` keeps working with `rectangle_area` alone:
-
-```rust
-#[derive(HasField)]
-pub struct ScaledRectangle {
-    pub width: f64,
-    pub height: f64,
-    pub scale_factor: f64,
-}
-
-let r = ScaledRectangle { width: 3.0, height: 4.0, scale_factor: 2.0 };
-assert_eq!(r.rectangle_area(), 12.0);
-assert_eq!(r.scaled_rectangle_area(), 48.0);
-```
-
-## A unified interface across shapes
-
-A single `#[cgp_fn]` defines exactly one implementation, so it cannot serve as a common interface
-that different shapes implement differently. For that, define a
-[component](../cgp/concepts/consumer-and-provider-traits.md) with
-[`#[cgp_component]`](../cgp/reference/macros/cgp_component.md). The annotated `CanCalculateArea`
-trait is the *consumer trait* callers use; the `AreaCalculator` argument names the generated
-*provider trait* that implementations target:
-
-```rust
-#[cgp_component(AreaCalculator)]
-pub trait CanCalculateArea {
-    fn area(&self) -> f64;
-}
-```
-
-Each implementation is a *named provider* written with
-[`#[cgp_impl]`](../cgp/reference/macros/cgp_impl.md). Unlike a blanket `impl`, named providers may
-overlap freely: a rectangle calculator and a circle calculator can both exist even though a context
-could in principle have the fields for either. Implicit arguments work here just as in `#[cgp_fn]`,
-so the field-reading logic can be inlined directly:
-
-```rust
-#[cgp_impl(new RectangleAreaCalculator)]
-impl AreaCalculator {
-    fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-        width * height
-    }
-}
-
-#[cgp_impl(new CircleAreaCalculator)]
-impl AreaCalculator {
-    fn area(&self, #[implicit] radius: f64) -> f64 {
-        core::f64::consts::PI * radius * radius
-    }
-}
-```
-
-## Wiring contexts to providers
-
-Defining a provider does not attach it to any context; a context chooses its provider by wiring with
-[`delegate_components!`](../cgp/reference/macros/delegate_components.md). Each entry maps the
-component (keyed by its generated `…Component` name) to the provider that should implement it for
-that context:
-
-```rust
-#[derive(HasField)]
-pub struct PlainCircle {
-    pub radius: f64,
-}
-
-delegate_components! {
-    PlainRectangle {
-        AreaCalculatorComponent: RectangleAreaCalculator,
-    }
-}
-
-delegate_components! {
-    PlainCircle {
-        AreaCalculatorComponent: CircleAreaCalculator,
-    }
-}
-```
-
-With the wiring in place, the consumer-trait method is available on each context, dispatched to its
-chosen provider at compile time with no runtime indirection:
-
-```rust
-assert_eq!(PlainRectangle { width: 2.0, height: 3.0 }.area(), 6.0);
-assert_eq!(PlainCircle { radius: 4.0 }.area(), 16.0 * core::f64::consts::PI);
-```
-
-## Composing providers
-
-Scaling applies to every shape the same way, so writing a separate scaled provider per shape would
-duplicate the same logic. A [higher-order provider](../cgp/concepts/higher-order-providers.md)
-captures the transformation once and takes the base calculation as a provider parameter,
-`InnerCalculator`, declared as an impl generic. The
-[`#[use_provider]`](../cgp/reference/attributes/use_provider.md) attribute supplies that inner
-provider's bound, filling in the leading context argument a provider trait carries, while the body
-invokes it as an associated function:
-
-```rust
-#[cgp_impl(new ScaledAreaCalculator<InnerCalculator>)]
-#[use_provider(InnerCalculator: AreaCalculator)]
-impl<InnerCalculator> AreaCalculator {
-    fn area(&self, #[implicit] scale_factor: f64) -> f64 {
-        InnerCalculator::area(self) * scale_factor * scale_factor
-    }
-}
-```
-
-A context now selects its base calculator and its scaling in one wiring entry by nesting the
-providers. The same `ScaledAreaCalculator` composes over any inner calculator, so a scaled circle
-reuses exactly the scaling logic a scaled rectangle uses:
-
-```rust
-#[derive(HasField)]
-pub struct ScaledCircle {
-    pub radius: f64,
-    pub scale_factor: f64,
-}
-
-delegate_components! {
-    ScaledRectangle {
-        AreaCalculatorComponent: ScaledAreaCalculator<RectangleAreaCalculator>,
-    }
-}
-
-delegate_components! {
-    ScaledCircle {
-        AreaCalculatorComponent: ScaledAreaCalculator<CircleAreaCalculator>,
-    }
-}
-
-let r = ScaledRectangle { width: 3.0, height: 4.0, scale_factor: 2.0 };
-assert_eq!(r.area(), 48.0);
-
-let c = ScaledCircle { radius: 3.0, scale_factor: 2.0 };
-assert_eq!(c.area(), 36.0 * core::f64::consts::PI);
-```
-
-Because providers are plain type-level markers, a long composition can be given a shorter name with
-an ordinary type alias,
-`pub type ScaledRectangleAreaCalculator = ScaledAreaCalculator<RectangleAreaCalculator>;`, and used
-anywhere the expanded form would be.
+1. **A function over fields.** `rectangle_area` in
+   [`functions.rs`](https://github.com/contextgeneric/cgp-examples/blob/main/area/src/functions.rs)
+   is a [`#[cgp_fn]`](../cgp/reference/macros/cgp_fn.md) with
+   [`#[implicit]`](../cgp/reference/attributes/implicit.md) arguments. Every shape that derives
+   [`HasField`](../cgp/reference/derives/derive_has_field.md) and has a `width` and a `height` gets
+   it, without an impl for each shape.
+2. **A function on top of another.** `scaled_rectangle_area` imports the first one with
+   [`#[uses(RectangleArea)]`](../cgp/reference/attributes/uses.md), the trait that the macro names
+   after it. It needs one field more, and shapes without that field keep the first function.
+3. **One interface for every shape.** A function has a single implementation, so it cannot serve
+   circles too.
+   [`CanCalculateArea`](https://github.com/contextgeneric/cgp-examples/blob/main/area/src/components/area_calculator.rs)
+   is a [component](../cgp/reference/macros/cgp_component.md) instead, and each shape's formula is a
+   [provider](../cgp/reference/macros/cgp_impl.md) with a name. Providers may overlap where blanket
+   impls may not.
+4. **Wiring.** A provider belongs to no shape until a table names it. Each file under
+   [`contexts/`](https://github.com/contextgeneric/cgp-examples/tree/main/area/src/contexts) has a
+   shape with its one entry, which
+   [`delegate_and_check_components!`](../cgp/reference/macros/delegate_and_check_components.md) also
+   checks.
+5. **A provider over a provider.** Scaling is the same for every shape. The
+   [higher-order provider](../cgp/concepts/higher-order-providers.md)
+   [`ScaledAreaCalculator`](https://github.com/contextgeneric/cgp-examples/blob/main/area/src/providers/scaled.rs)
+   therefore takes the area from an inner provider, whose bound
+   [`#[use_provider]`](../cgp/reference/attributes/use_provider.md) completes. A scaled circle is
+   one entry, `ScaledAreaCalculator<CircleAreaCalculator>`.

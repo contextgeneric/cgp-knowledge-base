@@ -174,9 +174,9 @@ These constructs are the ones `UseContext` works with:
 - [Higher-order providers](../../concepts/higher-order-providers.md) and
   [`#[use_provider]`](../attributes/use_provider.md): the pattern it serves and the attribute that
   binds the inner provider.
-- [Dispatch combinators](dispatch_combinators.md): `MatchWithValueHandlers` defaults its per-variant
-  provider to `UseContext`, as the [extensible shapes](../../../examples/extensible-shapes.md)
-  example shows.
+- [Dispatch combinators](dispatch_combinators.md): `MatchWithValueHandlers` defaults its
+  per-variant provider to `UseContext`, as the [expression
+  interpreter](../../../examples/expression-interpreter.md) example shows.
 - [`WithProvider`](with_provider.md): the adapter behind the `WithContext` alias.
 - [`CopyField` and `CloneField`](../traits/value_getter.md): its `FieldGetter` impl is the default
   inner getter of `CopyField` and `CloneField` for owned `#[implicit]` arguments.

@@ -36,13 +36,12 @@ their sources and compile their foreign-language snippets.
 
 Related work answers a question none of the other sections do: *how does CGP relate to the idea I
 already know?* A [reference document](../cgp/reference/README.md) explains one CGP construct
-completely. A [concept document](../cgp/concepts/README.md) explains one cross-cutting CGP idea. An
-[example](../examples/README.md) develops one use case end to end. A
+completely. A [concept document](../cgp/concepts/README.md) explains one cross-cutting CGP idea.
+An [example](../examples/README.md) summarizes a program that develops one use case. A
 [guide](../cgp/guides/README.md) directs a choice between CGP constructs. All four look inward at
 CGP. A related-work document looks outward. It takes something from outside CGP as the subject,
-explains it on its own terms, and uses CGP only as the point of comparison. Where an example is
-re-derived as native material with no pointer to its origin, a related-work document is the
-opposite: its credibility depends on being a traceable, cited account of the external thing.
+explains it on its own terms, and uses CGP only as the point of comparison. Its credibility
+depends on being a traceable, cited account of the external thing.
 
 The documents therefore lean on the rest of the base rather than restating it. A related-work
 document links to the [concepts](../cgp/concepts/README.md) for the CGP idea a comparison rests on

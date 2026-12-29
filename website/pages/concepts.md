@@ -69,7 +69,8 @@ A revision keeps these properties:
   carries across. *Selecting one provider for each type* keeps the original wiring anchor.
 - **`DelegateComponent` and `IsProviderFor` do not appear.**
 - **Its pacing follows the [RustLab transcript](../blog/rustlab-2025-coherence.md),** and its
-  verified code comes from [modular serialization](../../examples/modular-serialization.md).
+  verified code comes from `cgp-serde`, whose programs [modular
+  serialization](../../examples/modular-serialization.md) summarizes.
 
 ### Consumer and provider traits
 
