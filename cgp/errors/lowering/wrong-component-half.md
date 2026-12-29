@@ -1,37 +1,23 @@
 # Wrong component half
 
-A CGP definition names one half of a component where the other half belongs, or applies
-`#[cgp_impl]` to a trait with no provider half, so the macro gives a trait the wrong number of
-arguments and the compiler reports an `E0107` arity error about the generated code.
+A definition names one half of a component where the other half belongs, or applies `#[cgp_impl]`
+to a trait that is no component. A component has
+[two halves](../../concepts/consumer-and-provider-traits.md): the consumer trait
+`CanCalculateArea`, and the provider trait `AreaCalculator<Context>`, with the context as its
+first argument. The macros write that argument by the position, so the wrong half gets one too
+many or one too few, and the compiler reports an `E0107`.
 
-## What triggers it
+**An `E0107` on a trait's name in a `#[cgp_impl]` header or in a CGP attribute is the sign of this
+class.** The caret is on the word to change, and the message only counts arguments. Its `help:`
+does not work, as it removes an argument that the macro wrote, or adds `__Context__`.
 
-This class is a *lowering* failure in how a definition refers to a component. A component has two
-halves, described in [consumer and provider traits](../../concepts/consumer-and-provider-traits.md):
-the consumer trait `CanCalculateArea` that callers use and a context implements, and the provider
-trait `AreaCalculator<Context>` that providers implement, with the context moved to a leading
-parameter. Each attribute expects one half and writes the context argument for that half:
+| Position | Needs |
+| --- | --- |
+| the header of `#[cgp_impl]` | the provider trait |
+| [`#[use_provider]`](../../reference/attributes/use_provider.md) | the provider trait |
+| [`#[uses]`](../../reference/attributes/uses.md), [`#[extend]`](../../reference/attributes/extend.md), and `where Self: …` | the consumer trait |
 
-- **`#[cgp_impl]`** implements a provider trait, so it inserts the context as the leading argument
-  of the trait in its header.
-- **[`#[use_provider]`](../../reference/attributes/use_provider.md)** bounds an inner provider by a
-  provider trait, so it inserts the context in the bound.
-- **[`#[uses]`](../../reference/attributes/uses.md)** declares a trait the context implements, a
-  consumer trait, so it writes the bound without a context argument.
-
-Naming the other half gives the trait one argument too many (a consumer trait where a provider trait
-belongs) or one too few (a provider trait where a consumer trait belongs). The macros cannot catch
-it, because they do not resolve the trait names they are given, so the mistake reaches the compiler
-as an
-[acceptable failure](../../implementation/writing-guide.md#documenting-failure-modes).
-The shapes follow, one per position. A provider's attribute on a component trait, `#[uses]` where
-[`#[extend]`](../../reference/attributes/extend.md) belongs, is not among them: `#[cgp_component]`
-reads its own attributes, so it rejects `#[uses]` with a message naming the `#[extend]` form.
-
-### A consumer trait in a `#[cgp_impl]` header
-
-The header of a provider names the provider trait; naming the consumer trait is the most common form
-of the mistake:
+## A consumer trait in a `#[cgp_impl]` header
 
 ```rust
 #[cgp_component(AreaCalculator)]
@@ -47,16 +33,35 @@ impl CanCalculateArea { // should be `impl AreaCalculator`
 }
 ```
 
-The macro turns the header inside out into
-`impl<__Context__> CanCalculateArea<__Context__> for RectangleArea` and derives the component marker
-from the trait name, `CanCalculateAreaComponent`, which nothing declares. A component with type
-parameters fails the same way, since the context is always one argument more than the consumer trait
-takes.
+The macro writes `impl<__Context__> CanCalculateArea<__Context__> for RectangleArea`, and derives
+the key `CanCalculateAreaComponent`, which nothing declares. Stable prints several errors on this
+impl:
 
-### `#[cgp_impl]` on a non-component trait
+1. `E0425`, "cannot find type `CanCalculateAreaComponent`", with a `help:` that writes
+   `AreaCalculatorComponent` into the header
+2. `E0107`, "trait takes 0 generic arguments but 1 generic argument was supplied"
+3. for a component without parameters, `E0186` on the method's `&self`, and an
+   [`E0207`](../rust-codes.md#parameters-of-an-impl) on `__Context__`
 
-A trait without [`#[cgp_component]`](../../reference/macros/cgp_component.md) has no provider half
-at all:
+A check or a call of the component fails after them, since `RectangleArea` is no provider. For a
+component with one parameter whose header leaves it out, as `impl CanCalculateArea` for
+`CanCalculateArea<Shape>`, the count is right by accident. An `E0119` beside the `E0425` takes the
+place of the `E0107`.
+
+`cargo-cgp` gives one error for all of them:
+
+```text
+error[E0107]: [CGP-E032] `CanCalculateArea` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `AreaCalculator`
+  = help: change the impl header to target the provider trait: `impl AreaCalculator` (not `impl CanCalculateArea`)
+```
+
+Errors of their own stay beside it, such as a misspelled name in the body, a field that the
+context lacks, or a check at other parameters than the header's.
+
+**Name the provider trait,** with the arguments of the consumer trait, as
+`impl AreaCalculator<Rectangle>` for `impl CanCalculateArea<Rectangle>`.
+
+## A trait that is no component
 
 ```rust
 pub trait Greet {
@@ -71,13 +76,14 @@ impl Greet { // `Greet` is an ordinary trait
 }
 ```
 
-The expansion is the same inside-out impl, of a trait that takes no context parameter, and the
-marker it names, `GreetComponent`, does not exist.
+The errors are the same, with the `E0425` on `GreetComponent`. `cargo-cgp` gives a `[CGP-E033]`,
+`` `#[cgp_impl]` can only implement a CGP component's provider trait, but `Greet` is not a CGP component ``.
 
-### A consumer trait in an inner-provider bound
+**Make the trait a component,** as `#[cgp_component(GreetProvider)]`, and write
+`impl GreetProvider` in the header. Without that second change, the header has a consumer trait.
+For an ordinary trait, write a plain `impl Greet for GreetHello`, and declare the struct.
 
-A [higher-order provider](../../concepts/higher-order-providers.md) imports its inner provider by
-the provider trait:
+## A consumer trait for an inner provider
 
 ```rust
 #[cgp_impl(new ScaledArea<InnerCalculator>)]
@@ -89,13 +95,14 @@ impl<InnerCalculator> AreaCalculator {
 }
 ```
 
-`#[use_provider]` writes the bound `InnerCalculator: CanCalculateArea<Self>`, giving the consumer
-trait a context argument it does not take. For a component with a lifetime, the context follows the
-lifetime, as in `Inner: CanRead<'a, Self, Source>`.
+The `E0107` is on the trait in the attribute. An `E0308` in the body follows it, "expected
+`&InnerCalculator`, found `&__Context__`", since the call now means the consumer trait's method.
+`cargo-cgp` gives a `[CGP-E034]` for both,
+`` `CanCalculateArea` is a consumer trait and cannot bound an inner provider ``.
 
-### A provider trait in `#[uses]`
+**Name the provider trait,** as `#[use_provider(InnerCalculator: AreaCalculator)]`.
 
-`#[uses]` declares a dependency of the context, which is a consumer trait:
+## A provider trait as a dependency
 
 ```rust
 #[cgp_fn]
@@ -105,129 +112,33 @@ pub fn double_area(&self) -> f64 {
 }
 ```
 
-`#[uses]` writes `Self: AreaCalculator`, which lacks the context argument the provider trait takes
-first. The same holds for `#[uses]` on a `#[cgp_impl]` provider.
+The `E0107` reads "missing generics for trait `AreaCalculator`", and its `help:` writes
+`#[uses(AreaCalculator<__Context__>)]`. The provider trait in `#[extend]` on a component, and in a
+`where Self: …`, gives the same.
 
-## The raw diagnostic
+`cargo-cgp` gives a `[CGP-E037]`,
+`` `AreaCalculator` is a provider trait and cannot be a `#[uses]` dependency ``, with the consumer
+trait to write. It speaks of `#[uses]` for the other two forms as well.
 
-This section describes what plain `cargo check` prints on stable `rustc`, the fallback when
-`cargo-cgp` is not on hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers
-the readable form. This is a **surfaced** class whose cause is named but misread: the headline is
-an [`E0107`](../rust-codes.md#errors-before-any-bound-is-checked) arity error on the trait the user
-wrote, framed as a count of generic arguments rather than as the wrong half. Each shape adds its
-own companions:
+**Name the consumer trait where the provider trait stands:** `#[uses(CanCalculateArea)]`,
+`#[extend(CanCalculateArea)]`, or `where Self: CanCalculateArea`. The arguments stay, as
+`#[uses(CanCalculateArea<Rectangle>)]`. In `#[extend]` the `help` of the tool does not fit, since
+a component rejects `#[uses]`.
 
-- **A consumer trait in a `#[cgp_impl]` header:** a burst of lowering errors. An `E0425` "cannot
-  find type `CanCalculateAreaComponent` in this scope" comes first, on the trait's name in the
-  header, with a `help:` that replaces that name with `AreaCalculatorComponent`. The `E0107`
-  follows, "trait takes 0 generic arguments but 1 generic argument was supplied", on the header
-  trait, with a `help:` to "remove the unnecessary generics" the user never wrote. For a component
-  without type parameters, an `E0186` ("method `area` has a `&self` declaration in the trait, but
-  not in the impl") and an [`E0207`](../rust-codes.md#parameters-of-an-impl) on the unconstrained
-  `__Context__` follow, the latter suggesting `RectangleArea<__Context__>`. A call of the component
-  then fails too, with an `E0599`, since the provider implements no provider trait.
-- **`#[cgp_impl]` on a non-component trait:** the same burst, with the `E0425` on
-  `GreetComponent`.
-- **A consumer trait in an inner-provider bound:** the `E0107` on the trait in the `#[use_provider]`
-  attribute, and an `E0308` "mismatched types" in the body, "expected `&InnerCalculator`, found
-  `&__Context__`", because the inner call now resolves to the consumer trait's method.
-- **A provider trait in `#[uses]`:** an `E0107` "missing generics for trait `AreaCalculator`" on the
-  name in the attribute, whose `help:` adds the generated parameter,
-  `#[uses(AreaCalculator<__Context__>)]`, writing a name the user never declared into their source.
+## Mistakes that keep rustc's errors
 
-## Where the root cause is
+`cargo-cgp` leaves these as rustc words them, since each mistake is
+[inside one definition](../../../cargo-cgp/issues/usability.md#left-to-rustc). The fixes above are
+the same:
 
-The root cause is **present but misread**. The `E0107` caret sits on the trait name the user wrote,
-the exact token to change, but it does not say that the trait is the wrong half of its component or
-which half belongs there. The surrounding helps point at wrong fixes: deleting generics the macro
-inserted, adding the generated `__Context__`, renaming the trait in the header to
-`AreaCalculatorComponent`, or parameterizing the provider struct by `__Context__`. In the header
-shapes the `E0107` is not first: the `E0425` arrives before it, since name resolution runs before
-the compiler lowers the impl's types, and the `E0186` and `E0207` after it repeat the mistake.
-
-The landmark is an `E0107` whose caret sits on a trait name inside a `#[cgp_impl]` header or a CGP
-attribute. Read the trait it names and compare it with the half the position expects: a provider
-trait in a `#[cgp_impl]` header or a `#[use_provider]` bound, a consumer trait in `#[uses]`.
-
-## How cargo-cgp presents it
-
-`cargo-cgp` reshapes four of the shapes into one error each, on the `E0107`, naming both halves and
-carrying the fix in a `help`; it keeps `rustc`'s `E0107` code. The codes are defined in the
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md):
-
-- **`[CGP-E032]`** for a consumer trait in the header:
-  `` `CanCalculateArea` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `AreaCalculator` ``,
-  and
-  ``help: change the impl header to target the provider trait: `impl AreaCalculator` (not `impl CanCalculateArea`)``.
-  For a component with parameters, each trait the help names carries the arguments the header
-  wrote, without the context the macro inserts: `impl AreaCalculator<Rectangle>` for
-  `impl CanCalculateArea<Rectangle>`, and `impl Reader<'a, Text>` for `impl<'a> CanRead<'a, Text>`.
-  The `E0425` on the trait's name, the `E0207` at the attribute, each `E0186`, and the downstream
-  check report are dropped. So is an `E0308` in the impl that names the generated `__Context__`.
-  Every other error in the impl stays, such as one on a misspelled name. A requirement of the impl
-  that fails on its own, such as a field the context lacks, is a second mistake, so it is reported
-  beside the `[CGP-E032]` as the error the program gives once the header is fixed: `[CGP-E001]` for
-  a missing field, `[CGP-E004]` for a field of the wrong type. An impl for `GreetWith<u8>` does not
-  explain the failure of `GreetWith<u16>`, which stays, and a header of `CanShow<u8>` does not
-  explain that of a check for `u16`.
-- **`[CGP-E033]`** for a trait that is not a component:
-  `` `#[cgp_impl]` can only implement a CGP component's provider trait, but `Greet` is not a CGP component ``,
-  with a `help` to make `Greet` a component, as in `#[cgp_component(GreetProvider)]`, and implement
-  its provider trait in the header (`impl GreetProvider`), or to drop `#[cgp_impl]` and write a
-  plain `impl`.
-- **`[CGP-E034]`** for a consumer trait in an inner-provider bound:
-  `` `CanCalculateArea` is a consumer trait and cannot bound an inner provider; a higher-order provider imports its provider trait `AreaCalculator` ``,
-  with a `help` naming `#[use_provider(… : AreaCalculator)]`, or `AreaCalculator<Shape>` when the
-  bound wrote `CanCalculateArea<Shape>`. The `E0308` body cascade is dropped.
-- **`[CGP-E037]`** for a provider trait in `#[uses]`:
-  `` `AreaCalculator` is a provider trait and cannot be a `#[uses]` dependency; a dependency names its consumer trait `CanCalculateArea` ``,
-  and
-  ``help: name the consumer trait instead: `#[uses(CanCalculateArea)]` (not the provider trait `AreaCalculator`)``.
-  A generic component's provider trait written with its own arguments,
-  `#[uses(AreaCalculator<Rectangle>)]`, reads the same, with the consumer trait's arguments in the
-  help, `#[uses(CanCalculateArea<Rectangle>)]`, and the body's call of the consumer trait, which
-  then fails too, is dropped.
-
-Each message writes the two traits by the names that the module imports them by.
-
-A provider trait bounding an inner provider without its context argument keeps `rustc`'s `E0107`,
-without the `help:` that adds the generated `__Context__`. A consumer trait given the wrong number
-of arguments in `#[uses]` keeps it too, since that bound is on the context, not on an inner
-provider.
-
-These impls keep `rustc`'s errors as well, because the tool does not know them as the program's own
-`#[cgp_impl]`:
-
-- **A header that names its context,** as `impl<Context> CanGreet for Context` does. The tool knows
-  a `#[cgp_impl]` by the context parameter that the macro inserts, for a bound as for a header.
-- **A provider that is an alias or is not declared.** Only a struct, an enum, or a union of the
-  program counts
+- **A header that names its context,** as `impl<Context> CanGreet for Context`. The tool knows a
+  `#[cgp_impl]` by the parameter that the macro inserts.
+- **A provider that is an alias or is not declared,** and a header that a `macro_rules!` macro
+  writes
   ([`consumer_trait_in_provider_impl_shapes`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_shapes.rs)).
-- **A header that a `macro_rules!` macro writes**
-  ([`consumer_trait_in_provider_impl_from_macro`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_from_macro.rs)).
+- **A consumer trait for the inner provider of a `#[cgp_fn]`.**
+- **A header that leaves out the one argument of its component.**
+- **A wrong count of arguments,** as `where Inner: AreaCalculator` without the context, or
+  `#[uses(CanCalculateArea)]` for a component with a parameter. The half is right there.
 
-## Resolving it
-
-Name the half the position expects:
-
-- **A `#[cgp_impl]` header:** name the provider trait, `impl AreaCalculator`, with the arguments
-  the consumer trait had, as in `impl AreaCalculator<Rectangle>`.
-- **A trait that is not a component:** make it one and implement its provider trait,
-  `#[cgp_component(GreetProvider)]` on `Greet` and `impl GreetProvider` in the header, or write a
-  plain `impl Greet for GreetHello` with the struct declared, if it is an ordinary trait. Making
-  `Greet` a component alone leaves its consumer trait in the header, the first shape.
-- **A `#[use_provider]` bound:** name the provider trait,
-  `#[use_provider(InnerCalculator: AreaCalculator)]`.
-- **A `#[uses]` dependency:** name the consumer trait, `#[uses(CanCalculateArea)]`, with the
-  arguments the provider trait had, as in `#[uses(CanCalculateArea<Rectangle>)]`.
-
-## Related
-
-- [Consumer and provider traits](../../concepts/consumer-and-provider-traits.md): the two halves of
-  a component and why each position names one of them.
-- [`#[cgp_impl]`](../../reference/macros/cgp_impl.md),
-  [`#[use_provider]`](../../reference/attributes/use_provider.md),
-  [`#[uses]`](../../reference/attributes/uses.md), and
-  [`#[extend]`](../../reference/attributes/extend.md): the positions and the half each expects.
-- [Undeclared dependency](undeclared-dependency.md): the sibling class, where a dependency is used
-  but not declared at all.
+A dependency that is not declared at all is an [undeclared dependency](undeclared-dependency.md).

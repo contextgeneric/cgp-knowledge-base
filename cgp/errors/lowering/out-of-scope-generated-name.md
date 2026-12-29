@@ -1,20 +1,26 @@
 # Out-of-scope generated name
 
-An `#[impl_generics]` parameter is named in the trait's own signature, where the generated trait
-cannot see it, so the compiler rejects the generated code with "cannot find type", as `E0433` or
-`E0425`.
+A macro moves a name that the program wrote to a place where the name means nothing, or something
+else. The compiler rejects it before it checks any bound, with "cannot find type" (`E0425` or
+`E0433`), "cannot find trait" (`E0405`), or "expected trait" (`E0404`). The caret is on the name,
+and nothing says that a macro moved it. `cargo-cgp` leaves these errors as they are.
 
-## What triggers it
+| Error on stable Rust | Mistake |
+| --- | --- |
+| `E0433` on `Db::Row`, or `E0425` on a bare `Db` | [a parameter of the impl in a signature](#a-parameter-of-the-impl-in-a-signature) |
+| `E0404`, "expected trait, found type parameter" | [a getter's type named like its bound](#a-getters-type-named-like-its-bound) |
+| `E0433`, "use of undeclared type `Box`" | [`Box` in a `no_std` crate](#box-in-a-no_std-crate) |
+| `E0425` in the turbofish of a magic method | [a turbofish type that a body declares](#a-turbofish-type-declared-in-a-handle_error-body) |
+| `E0405` in an attribute of a module, or `E0425` with `E0422` in an open import | [a trait or an alias that is not imported](#a-cgp_modules-attribute-trait-or-an-open-imports-alias) |
 
-This class is a *lowering* failure: the name the author wrote is real and the construct they used is
-real, but the two do not meet, because the macro placed the name where it cannot resolve. It is not
-a wiring mistake: the failure precedes any trait solving, so no `IsProviderFor` or
-`DelegateComponent` frame appears anywhere in the output.
+An `E0425` on a `…Component` is no case of this class. It is a
+[wrong component half](wrong-component-half.md), or an
+[unresolved wiring name](../wiring/unresolved-wiring-name.md).
 
-[`#[impl_generics]`](../../reference/attributes/impl_generics.md) adds a generic parameter to the
-generated *impl* alone, which is what lets a context supply the type implicitly through the type of
-a field, with no parameter on the trait for a caller to thread. The generated trait therefore does
-not carry it, so a signature that names it refers to nothing:
+## A parameter of the impl in a signature
+
+[`#[impl_generics]`](../../reference/attributes/impl_generics.md) adds a parameter to the
+generated impl alone. A signature that names it stands on the trait too, which does not have it:
 
 ```rust
 #[cgp_fn]
@@ -24,68 +30,23 @@ pub fn fetch_row(&self, #[implicit] database: &Pool<Db>) -> Db::Row {
 }
 ```
 
-The `&Pool<Db>` annotation is fine: that parameter is stripped from the signature and becomes a
-`HasField` bound on the impl, where `Db` *is* in scope, while the `Db::Row` return type is not,
-because the return type stays on the trait. The same holds for an explicit (non-implicit) parameter,
-and for any other position that survives into the trait.
-
-This is an acceptable failure CGP defers to the compiler, because the macro cannot second-guess
-which of two things the author meant: promoting the type to an abstract type so it can be named, or
-keeping it out of the signature so it need not be. The choice between those is the subject of
-[naming a type dependency](../../guides/naming-a-type-dependency.md), and this diagnostic is the
-condition that forces it.
-
-## The raw diagnostic
-
-This section describes plain `cargo check`, which for this class is also what the tool prints. This
-is a **surfaced** class with a short diagnostic: one `E0433` "cannot find type `Db` in this scope"
-carrying the trailing label `use of undeclared type`, with no note chain and no CGP scaffolding,
-because the failure is caught during name resolution before any bound is evaluated.
-
-The caret lands on the offending segment of the return type in the author's own signature (the code
-to change) rather than on the `#[impl_generics]` attribute that scoped the parameter.
-
-The same parameter named alone, as in `-> Db`, gives `E0425` instead, with the same "cannot find
-type" headline but the bare label `not found in this scope`, since [only a name before a
-`::`](../rust-codes.md#names-that-do-not-resolve) gives an `E0433`. A grep for one code does not
-find the other. In CGP, an `E0425` is most often a generated `…Component` marker a `#[cgp_impl]`
-header derived, where the caret sits on the trait's name in the header: from a trait that is not a
-provider trait, a [wrong component half](wrong-component-half.md), or from a provider trait whose
-key the module does not import, an [unresolved wiring name](../wiring/unresolved-wiring-name.md).
-
-## Where the root cause is
-
-The root cause is **present and is the entire diagnostic**: the message names the unresolved type
-and the caret points at where it could not be resolved. Nothing is suppressed and there is no
-cascade to wade through.
-
-The message never says which construct introduced the name, but the caret is inside the definition
-that carries the attribute, so a reader who knows `#[impl_generics]` scopes its parameter to the impl
-has the answer.
-
-## How cargo-cgp presents it
-
-`cargo-cgp` passes this class through unchanged. It is a name-resolution error, so the [typed
-resolver](../../../cargo-cgp/implementation/typed-resolution/overview.md) has no obligation to
-trace, and the pass-through has `acceptable` quality: the caret is on the author's own token and
-the message names what is missing
+`&Pool<Db>` is fine, since an implicit argument leaves the signature. A return type and an
+ordinary argument stay in it. [The part before a `::`](../rust-codes.md#names-that-do-not-resolve)
+gives an `E0433`, "use of undeclared type `Db`", and a name alone an `E0425`, "not found in this
+scope"
 ([`impl_generics_in_signature`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/impl_generics_in_signature.rs)).
 
-## Resolving it
-
-The parameter is the wrong construct for a type the signature names. Promote the type to an
-[abstract type](../../concepts/abstract-types.md) with
-[`#[cgp_type]`](../../reference/macros/cgp_type.md) and import it with
-[`#[use_type]`](../../reference/attributes/use_type.md), so it is determined by the context and
-nameable everywhere, or, when the type genuinely need not be named, keep `#[impl_generics]` and take
-the value through an implicit argument instead of returning it.
+**Make the type an [abstract type](../../concepts/abstract-types.md)** with
+[`#[cgp_type]`](../../reference/macros/cgp_type.md), and import it with
+[`#[use_type]`](../../reference/attributes/use_type.md). The context then fixes it, and every
+signature can name it. Or keep the type out of the signature.
+[Naming a type dependency](../../guides/naming-a-type-dependency.md) helps to choose.
 
 ## A getter's type named like its bound
 
-A related failure has the opposite cause: the name resolves, but to the wrong thing. The generated
-impls of [`#[cgp_auto_getter]`](../../reference/macros/cgp_auto_getter.md) and
-[`#[cgp_getter]`](../../reference/macros/cgp_getter.md) have a type parameter named after the
-trait's associated type, which hides a trait of that name in the bound:
+The impls that [`#[cgp_auto_getter]`](../../reference/macros/cgp_auto_getter.md) and
+[`#[cgp_getter]`](../../reference/macros/cgp_getter.md) write have a parameter with the name of
+the trait's associated type. It hides a trait of that name in the bound:
 
 ```rust
 use std::error::Error;
@@ -98,24 +59,18 @@ pub trait HasLastError {
 }
 ```
 
-The compiler reports `E0404` "expected trait, found type parameter `Error`", with a "you might have
-meant to refer to this trait" note pointing at the real trait and a "found this type parameter"
-label under the declaration. Nobody wrote a type parameter, so the message misleads: Rust has no
-bare name for an associated type, and the trait alone would compile. Write the bound by its path,
-as `type Error: std::error::Error`, or name the two apart.
-[`#[cgp_type]`](../../reference/macros/cgp_type.md) accepts such a type, since its impls name their
-parameter `__Type__`.
+The `E0404` reads "expected trait, found type parameter `Error`", although the program wrote no
+type parameter, and the trait alone would compile.
+
+**Write the bound by its path,** as `type Error: std::error::Error`, or name the two apart.
+`#[cgp_type]` accepts such a type, since its impls name their parameter `__Type__`.
 
 ## `Box` in a `no_std` crate
 
-The third shape is a name the expansion deliberately leaves to the caller. The variant derives
-([`#[derive(CgpVariant)]`](../../reference/derives/derive_cgp_variant.md), `CgpData` on an enum, and
-[`#[derive(ExtractField)]`](../../reference/derives/derive_extract_field.md)) give a variant with no
-fields the payload `Nil`, and the mutable extractor needs a `&mut Nil` for it. Rust does not promote
-`&mut Nil` to a constant, so the expansion builds it with `Box::leak(Box::new(Nil))`, which never
-allocates because `Nil` is zero-sized. `cgp` links no `alloc`, so the expansion writes `Box` bare,
-resolved where the derive is used. A `std` crate has it in the prelude; a `no_std` crate that has
-not imported it does not:
+[`#[derive(CgpVariant)]`](../../reference/derives/derive_cgp_variant.md), `CgpData` on an enum,
+and [`#[derive(ExtractField)]`](../../reference/derives/derive_extract_field.md) write a bare
+`Box` for a variant without fields. `cgp` links no `alloc`, so the name resolves where the derive
+is used. The prelude of `std` has it, and a `no_std` crate has to import it:
 
 ```rust
 #![no_std]
@@ -127,25 +82,19 @@ use cgp::prelude::*;
 #[derive(CgpVariant)]
 pub enum Status {
     Active(u64),
-    Closed, // the mutable extractor's `Box::leak(Box::new(Nil))` for this variant
+    Closed, // `Box::leak(Box::new(Nil))` for this variant
 }
 ```
 
-The compiler reports ``E0433: cannot find type `Box` in this scope`` with the label
-``use of undeclared type `Box` `` on the empty variant, where the codegen spans the token, and a
-`help` suggesting `use std::boxed::Box;` (or the `alloc` path in a crate that links `alloc`).
-`cargo-cgp` passes it through unchanged, and it needs nothing more: the caret names the variant and
-the suggestion is the fix. This is an acceptable failure rather than a defect, since naming `Box`
-from `cgp` would make every `cgp` user link `alloc`, and the only alternative way to make a
-`&'a mut Nil` is `unsafe` code.
+The caret is on the variant, and the `help:` is the fix: **`use std::boxed::Box;`,** or the same
+from `alloc`. The `Box` never allocates, since `Nil` has no size. Without it, a `&mut Nil` for the
+mutable extractor would need `unsafe` code.
 
 ## A turbofish type declared in a `#[handle_error]` body
 
-In the fourth shape, the macro copies a name from a function's body into a bound outside it.
 [`#[handle_error]`](../../reference/attributes/handle_error.md) turns the turbofish of
-`.raise_error::<E>()` into the bound `Self: CanRaiseErrorWithContext<E>` on the generated impl, or
-`Self: CanRaiseError<E>` in a function without a receiver, where a type the body declares or
-imports is out of scope:
+`.raise_error::<E>()` into a bound on the generated impl, where a type of the body is out of
+scope:
 
 ```rust
 #[cgp_fn]
@@ -159,41 +108,22 @@ pub fn check_code(&self, code: u32) -> Result<u32, Error> {
 }
 ```
 
-The compiler reports a type it cannot find, though the type is declared a few lines above the
-caret: `E0425` ``cannot find type `CodeError` in this scope``, labeled `not found in this scope`,
-on the turbofish's type. The message does not say that the name was copied into a bound, and
-`cargo-cgp` passes it through unchanged. Declare or import the type at the module's level.
-
-This shape is an acceptable failure as well. The bound has to stand on the impl, where a type of the
-body cannot be named. The attribute's [known
-limitations](../../reference/attributes/handle_error.md#known-limitations) give the reason, with the
-other types that fail in this way.
+The error says that `CodeError` is not found, a few lines below its declaration. **Declare or
+import the type in the module.** The attribute's
+[known limitations](../../reference/attributes/handle_error.md#known-limitations) have the reason,
+and the other types that fail in this way.
 
 ## A `#[cgp_module]`'s attribute trait or an open import's alias
 
-Two names reach generated code that resolves them in another scope than the author expects. A
-[`#[cgp_module]`](../../reference/macros/cgp_module.md)'s attributes resolve inside the module,
-where its traits and impls live, so a module-level `#[use_type(HasCurrencyType.Currency)]` whose
-body does not import `HasCurrencyType` fails with `E0405` on the attribute. An [open
-import](../../reference/attributes/use_type_open.md) pins the type to the module's alias at the
-trait's path, so a consumer that imports the trait but not the alias fails with `E0425` and `E0422`
-on the opened name. Both are acceptable failures, and `cargo-cgp` passes them through; the fix is a
-`use` of the trait in the module's body, or of the alias beside the trait. For the alias, rustc
-suggests two imports, as `crate::ledger::Amount` and `crate::ledger::amounts_types::Amount`. The
-first is the alias, and the right one. The second is the struct behind it. It compiles there, and
-then no context has the function, since the struct does not take a context.
+Two names resolve in another scope than their place suggests:
 
-## Related
-
-- [`#[cgp_fn]`](../../reference/macros/cgp_fn.md): the host of `#[impl_generics]`.
-- [`#[handle_error]`](../../reference/attributes/handle_error.md): the attribute whose turbofish
-  bound names a body's type outside the body.
-- [Naming a type dependency](../../guides/naming-a-type-dependency.md): the prescriptive guide this
-  class is the failure mode of: which of the two homes a type dependency belongs in, and the
-  conditions that force the climb.
-- [Unresolved imported abstract type](unresolved-imported-type.md): the sibling lowering class,
-  where a `#[use_type]` import names an associated type the trait does not declare (`E0576`).
-- [Ill-formed generated type](ill-formed-generated-type.md): the third lowering class, where the
-  generated type resolves but is not well-formed.
-- [Debugging CGP compile errors](../../guides/debugging.md): the prescriptive playbook this catalog
-  supports.
+- **An attribute of a [`#[cgp_module]`](../../reference/macros/cgp_module.md)** resolves inside
+  the module, where its traits and impls are. A `#[use_type(HasCurrencyType.Currency)]` gives an
+  `E0405` when the module's body does not import `HasCurrencyType`. **Import the trait in the
+  body,** as `use super::HasCurrencyType;`.
+- **An [open import](../../reference/attributes/use_type_open.md)** names the module's alias at
+  the trait's path. An item that imports the trait and not the alias gets an `E0425` and an
+  `E0422` on the opened name. **Import the alias beside the trait.** rustc suggests two paths, as
+  `crate::ledger::Amount` and `crate::ledger::amounts_types::Amount`. The first is the alias. The
+  second is the struct behind it, which takes no context. With it, a function that builds the type
+  fails, and one that only names it compiles and is missing on every context.

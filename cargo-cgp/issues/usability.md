@@ -388,9 +388,10 @@ the quality `local`:
   function.
 - **An abstract type that is not imported,** where no requirement names its trait, where two traits
   declare the name, in a type of a `#[cgp_module]`, or in a name that a macro's argument gives.
-- **A requirement that a provider does not declare,** in a header that names its own context, for
-  `Send`, `Iterator`, or `Display`, or in a form that no attribute can hold, and any other bound on
-  the generated `__Context__` beside it.
+- **A requirement that a provider does not declare,** when it comes from the component of its
+  inner provider, in a header that names its own context, for `Send`, `Iterator`, or `Display`, or
+  in a form that no attribute can hold, and any other bound on the generated `__Context__` beside
+  it.
 - **The wrong half of a component,** in a header or a bound that names its context, that a macro of
   the program writes, or that has further arguments.
 - **A call on a type parameter without a bound,** where several traits could give the method, or
