@@ -1,19 +1,18 @@
 # `#[finalize]`
 
-`#[finalize]` on a [`#[cgp_builder]`](../macros/cgp_builder.md) function finishes the build: the
-body returns the last step's output, and the macro turns it into the finished record with
-[`FinalizeBuild`](../traits/has_builder.md), so the function returns the context itself.
+`#[finalize]` on a [`#[cgp_builder]`](../macros/cgp_builder.md) function finishes the build. The
+body returns the last step's output, and the macro turns it into the finished record, so the
+function returns the context itself.
 
 ## Purpose
 
 A composite without `#[finalize]` returns a partial record, which its caller finishes with
-`finalize_build()`. `#[finalize]` moves that call into the composite. With an initializer composite,
-one that takes no receiver, a program then builds a context in one call, such as
-`App::load_app(text)?`, and writes neither `App::builder()` nor `.finalize_build()`.
+`finalize_build()`. `#[finalize]` moves that call into the composite. A composite without a
+receiver then builds a context in one call, as `App::load_app(text)?`.
 
 ## Syntax
 
-The attribute is written without arguments. The function's success type names what it finishes:
+The attribute takes no arguments. The success type of the function says what it finishes:
 
 ```rust
 #[cgp_builder]
@@ -21,24 +20,27 @@ The attribute is written without arguments. The function's success type names wh
 #[use_type(HasErrorType.Error)]
 #[use_builder(InitConfig, BuildCache)]
 pub fn load_app(text: &str) -> Result<Self, Error> {
-    Self::init_config(text)?.build_cache()
+    Ok(Self::init_config(text)?.build_cache())
 }
 ```
 
-The success type takes one of these forms:
+| The composite | Its success type | What it finishes |
+| --- | --- | --- |
+| takes no receiver | `Self` | the context that it is called on |
+| takes `self` | `Self::Target` | the record that the partial record belongs to |
+| either | a type such as `App` | that context alone |
 
-- **`Self` in an initializer composite:** the context the composite runs on.
-- **`Self::Target` in a composite that takes `self`:** the target of the partial record that `self`
-  holds. One such composite finishes every context whose steps it chains.
-- **A concrete type,** as `App`: that context alone.
-
-Under `#[finalize]`, the last `#[use_builder]` step needs no `=> Name`, and the last output takes
-the hidden name `__Last__`.
+- **`Self` in a composite that takes `self`** is the partial record, and not the finished one. The
+  composite compiles, and every call fails, with a bare `E0599` as a method and an `E0271` through
+  its trait. Write `Self::Target`.
+- **The body returns the last step's output,** also when it leaves early with `return`. A call of
+  `finalize_build()` in it fails with an `E0308`.
+- **The last [`#[use_builder]`](use_builder.md) step** needs no `=> Name`.
+- **Other hosts,** as `#[cgp_fn]`, `#[cgp_module]`, and `#[cgp_impl]`, refuse the attribute.
 
 ## Expansion
 
-The attribute changes three parts of the composite, as the `builder_functions` target's snapshot of
-`load_app` pins them:
+The impl of `load_app` shows the three parts that change:
 
 ```rust
 impl<__Context__, __Chain0Step0__, __Last__> LoadApp for __Context__
@@ -54,26 +56,25 @@ where
     fn load_app(text: &str) -> Result<Self::Output, <Self as HasErrorType>::Error> {
         let __built__: Result<__Last__, <Self as HasErrorType>::Error> =
             (move || -> Result<__Last__, <Self as HasErrorType>::Error> {
-                Self::init_config(text)?.build_cache()
+                Ok(Self::init_config(text)?.build_cache())
             })();
         __built__.map(<__Last__ as FinalizeBuild>::finalize_build)
     }
 }
 ```
 
-- **The bound:** the last output gets `FinalizeBuild<Target = R>`, where `R` is the success type.
-  For `Self::Target`, `R` is `<Self as PartialData>::Target`, and the impl adds `Self: PartialData`.
-- **The output:** `type Output` is the success type rather than the last output.
-- **The body:** the body runs in a `move` closure that returns the last output, or in an
-  `async move` block that the function awaits in an async composite. Its result passes through
-  `finalize_build`, mapped over the `Result` or applied to a plain value. A `return` or `?` in the
-  body therefore leaves the closure or block with the last output, as the body's code expects.
+- **The bound:** the last output needs `FinalizeBuild<Target = Self>`. For `Self::Target`, the
+  target is `<Self as PartialData>::Target`, and the impl requires `Self: PartialData`.
+- **The output:** `type Output` is the finished type.
+- **The body:** it runs in a `move` closure, or in an `async move` block in an async composite, so
+  that `?` and `return` leave with the last output. It takes ownership of the arguments that it
+  reads, as every such closure does.
 
-The call names `FinalizeBuild` by its trait path, so the user's module does not import it.
+The call names `FinalizeBuild` by its path, so the module does not import it.
 
 ## Examples
 
-A composite that takes `self` and returns `Self::Target` finishes two different contexts:
+A composite that takes `self` finishes every context whose steps it chains:
 
 ```rust
 #[cgp_builder]
@@ -81,7 +82,7 @@ A composite that takes `self` and returns `Self::Target` finishes two different 
 #[use_type(HasErrorType.Error)]
 #[use_builder(BuildCache)]
 pub fn finish_with_cache(self) -> Result<Self::Target, Error> {
-    self.build_cache()
+    Ok(self.build_cache())
 }
 
 let app = App::init_config("2")?.finish_with_cache()?;
@@ -90,31 +91,16 @@ let other = OtherApp::init_config("2")?
     .finish_with_cache()?;
 ```
 
-## Related constructs
-
-`#[finalize]` is a companion attribute of [`#[cgp_builder]`](../macros/cgp_builder.md), whose
-chains [`#[use_builder]`](use_builder.md) declares. It calls `FinalizeBuild` from the
-[`HasBuilder` family](../traits/has_builder.md), and pairs with the initializer steps that
-[`#[builder]`](builder.md) generates on a source without a receiver.
-
 ## Known issues
 
-These cases are rejected or worth recognizing:
+- **`Self::Target` is read only as the whole success type.** Severity: low. Confidence: confirmed.
+  In parentheses, inside another type, as `Option<Self::Target>`, or from a `$t:ty` fragment of
+  `macro_rules!`, it fails with an `E0220`, "associated type `Target` not found for `Self`". Write
+  `Self::Target` or `Result<Self::Target, E>`. A fix looks through the group in `finalize_target`,
+  in `cgp_builder/item.rs`.
 
-- **Rejections:** `#[finalize]` with arguments, a second `#[finalize]`, and `#[finalize]` on
-  `#[cgp_fn]`, `#[cgp_module]` and its functions, and `#[cgp_impl]`, each with its own message.
-- **The success type differs from what the body returns,** since the body returns the last step's
-  output and the macro finishes it.
-- **A finalizing composite ends a chain.** Its `Output` is the finished context, which lacks builder
-  methods, so it cannot serve as a step of another composite.
-- **The closure moves its captures.** The body runs in a `move` closure or block, so it takes
-  ownership of the arguments it reads, as any `move` closure does.
+## Known limitations
 
-## Source
-
-- Parsing: `#[finalize]` in `FunctionAttributes::parse` in
-  [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- The bound and the body: `finalize_target` and `finalize_block` in
-  [crates/macros/cgp-macro-core/src/types/cgp_builder/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_builder/item.rs).
-- Implementation document:
-  [Builder functions](../../implementation/entrypoints/builder_functions.md).
+- **A finalizing composite ends a chain.** Its output is the finished context, which has no
+  builder methods, so it cannot be a step of another composite. Put the shared steps into a
+  composite without `#[finalize]`, and call that one from both.

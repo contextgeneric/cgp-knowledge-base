@@ -1,20 +1,15 @@
 # `#[builder(...)]`
 
-`#[builder(field => method)]` on a [`#[cgp_fn]`](../macros/cgp_fn.md) function, or on a `pub`
-function of a [`#[cgp_module]`](../macros/cgp_module.md), also generates a **builder step**: a
-blanket trait whose method consumes a partial record of the context, runs the function on it, and
-inserts the function's value into one field.
+`#[builder(field => method)]` on a function of [`#[cgp_fn]`](../macros/cgp_fn.md), or on a `pub`
+function of a [`#[cgp_module]`](../macros/cgp_module.md), also generates a **builder step**. The
+step is a blanket trait whose method consumes a partial record of the context, runs the function
+on it, and inserts the function's value into one field.
 
 ## Purpose
 
-`#[builder]` lets a project build a CGP context field by field from functions it already has, with
-the compiler checking that every field is built once and only after the fields it reads. A builder
-step runs on a partial record, the type that [`HasBuilder`](../traits/has_builder.md) builds a
-record through, as its context. The step reads the fields that earlier steps built as `#[implicit]`
-arguments. It also uses the record's own wiring: a record that derives
-[`CgpData`](../derives/derive_cgp_data.md), [`CgpRecord`](../derives/derive_cgp_record.md), or
-[`CgpVariant`](../derives/derive_cgp_variant.md) forwards every component of its partial types to
-itself. A program then calls the steps as methods in a chain:
+`#[builder]` lets a project build a CGP context field by field from functions that it already has.
+The compiler checks that every field is built once, and only after the fields that it reads. A
+program calls the steps in a chain:
 
 ```rust
 let app = App::builder()
@@ -23,18 +18,23 @@ let app = App::builder()
     .finalize_build();
 ```
 
-The source function's own trait stays as it is, so the function stays callable on any context.
-[`#[cgp_builder]`](../macros/cgp_builder.md) chains several steps into one named step, and
-[Extensible records](../../concepts/extensible-records.md#builder-functions) places the feature
-beside the other forms of the extensible builder pattern.
+A step runs on a partial record, the type through which [`HasBuilder`](../traits/has_builder.md)
+builds a record. Its function reads the fields that earlier steps built as `#[implicit]`
+arguments. It also uses the wiring of the record, since a record with
+[`CgpData`](../derives/derive_cgp_data.md), [`CgpRecord`](../derives/derive_cgp_record.md), or
+[`CgpVariant`](../derives/derive_cgp_variant.md) forwards every component of its partial types to
+itself.
+
+The function's own trait stays as it is, so the function can be called on any context.
+[`#[cgp_builder]`](../macros/cgp_builder.md) chains several steps into one with a name of its own,
+and [`#[finalize]`](finalize.md) finishes the build there.
+[Extensible records](../../concepts/extensible-records.md#builder-functions) compares builder
+functions with the other ways to build a record.
 
 ## Syntax
 
-The attribute names what the step inserts, then `=>` and the builder method's name. The builder
-trait takes the method's name in PascalCase, by the [rules of
-`#[cgp_fn]`](../macros/cgp_fn.md#syntax). The attribute has no other way to name the trait, so
-choose another method name when the module already has an item of the trait's name. Two items of one
-name fail with `E0428`:
+The attribute names what the step inserts, then `=>` and the name of the builder method. It goes
+below `#[cgp_fn]`:
 
 ```rust
 #[cgp_fn]
@@ -46,47 +46,59 @@ pub fn load_config(&self, text: &str) -> Result<Config, Error> {
 }
 ```
 
-The attribute has three forms of target:
+The step's trait takes the method's name in PascalCase, here `BuildConfig`, by the
+[rules of `#[cgp_fn]`](../macros/cgp_fn.md#syntax). The attribute cannot name the trait in another
+way, so choose another method name when the module already has an item called like the trait
+(`E0428`). The method needs another name than the function too, which the macro checks.
 
-- **A field name,** as `config` or `r#type`: a **field step**, which inserts the function's value
-  into that field with [`BuildField`](../traits/has_builder.md). A raw identifier takes the tag
-  that the derive gives the field, `Symbol!("type")`.
-- **A tuple index,** as `0`: a field step into a tuple record's field, tagged `Index<0>`.
-- **`..`:** a **record step**, which inserts every field of the record the function returns with
-  `CanBuildFrom`, as `build_from` does. The returned record needs `HasFields` and `IntoBuilder`,
-  which [`#[derive(CgpData)]`](../derives/derive_cgp_data.md) supplies, and every one of its fields
-  must exist on the target and still be absent.
+A function takes one `#[builder]`. A provider of [`#[cgp_impl]`](../macros/cgp_impl.md) and a
+composite of `#[cgp_builder]` take none.
 
-The source function's receiver decides where the step runs:
+### The target
 
-- **`&self`:** the step consumes the partial record and calls the source with a borrow of it.
-- **`&mut self`:** the same, with a mutable borrow.
-- **Without a receiver:** an **initializer step**, which starts a build rather than continuing one.
-  The trait is implemented on the context type itself, so a chain starts as
-  `App::init_config(text)`. Without `self`, every implicit argument reads from another argument, as
-  `#[implicit(in settings)] host: &str`. The step inserts into `<App as HasBuilder>::builder()`. A
-  record that derives only [`BuildField`](../derives/derive_build_field.md) has `HasBuilder` too, so
-  it takes initializers.
+- **A field name,** as `config` or `r#type`, gives a **field step**. It inserts the function's
+  value into that field with [`BuildField`](../traits/has_builder.md). A raw identifier takes the
+  tag of its field, `Symbol!("type")`.
+- **A tuple index,** as `0`, gives a field step into a field of a tuple struct, with the tag
+  `Index<0>`.
+- **`..`** gives a **record step**. It inserts every field of the record that the function
+  returns, as `build_from` does. The returned record needs
+  [`#[derive(CgpData)]`](../derives/derive_cgp_data.md), and each of its fields has to exist on
+  the target and still be absent.
 
-The step keeps the source function's form. Its method returns the partial record after the step,
-`Self::Output`, wrapped as the source wraps its value:
+### The receiver
 
-| Source function | Builder method |
+- **`&self` or `&mut self`:** the step consumes a partial record and lends it to the function.
+  Leave out a named lifetime, as in `&'a self`, which makes the step fail with an `E0505`. A
+  `self` by value or a typed receiver, as `self: Box<Self>`, is refused, since the step needs the
+  partial record afterwards.
+- **No receiver:** the step is an **initializer**, which starts a build. Its trait is implemented
+  on the context itself, so a chain starts as `App::init_config(text)`. An implicit argument then
+  needs a [source](implicit.md#sources), as `#[implicit(in settings)] host: &str`. A context with
+  only [`#[derive(BuildField)]`](../derives/derive_build_field.md) takes initializers too.
+
+### The return type
+
+The method returns the partial record after the step, in the form in which the function returns
+its value:
+
+| Function | Builder method |
 | --- | --- |
 | `fn f(&self, args) -> T` | `fn build_f(self, args) -> Self::Output` |
 | `fn f(&self, args) -> Result<T, E>` | `fn build_f(self, args) -> Result<Self::Output, E>` |
 | `async fn f(&self, args) -> T` | `async fn build_f(self, args) -> Self::Output` |
-| `async fn f(&self, args) -> Result<T, E>` | `async fn build_f(self, args) -> Result<Self::Output, E>` |
 | `fn f(args) -> T` | `fn init_f(args) -> Self::Output` |
-| `fn f(args) -> Result<T, E>` | `fn init_f(args) -> Result<Self::Output, E>` |
 
-The macro reads a return type whose last path segment is `Result` with two type arguments as
-fallible. It keeps the path the source wrote, so `core::result::Result<T, E>` beside a local
-one-argument `Result` alias still resolves. Every other return type is a plain value. The step keeps
-the source's explicit arguments, in order, and drops its `#[implicit]` ones, since the source reads
-those from the partial record. One that names another argument, as
-[`#[implicit(in settings)]`](implicit.md#sources), is read from that argument instead. An `async`
-source carries `#[async_trait]` under `#[cgp_fn]`, and the step takes it too.
+- **`Result` with two type arguments** makes a step that can fail, and the step inserts the
+  success value. The macro goes by the name at the end of the path, so
+  `core::result::Result<T, E>` works too.
+- **`Result` with one argument,** as `anyhow::Result<T>`, is refused, because the step has to
+  write the error type.
+- **Any other type** is the value itself. A function without a return type is refused, and
+  `-> impl Trait` fails with an `E0562`.
+
+The method keeps the explicit arguments in their order, and drops the implicit ones. An `async`
+function has `#[async_trait]` below `#[cgp_fn]`, and the step takes it too.
 
 ## Syntax Grammar
 
@@ -103,9 +115,8 @@ index. The `IDENTIFIER` after `=>` names the builder method.
 
 ## Expansion
 
-`#[builder]` adds a trait and its blanket impl beside the two items that `#[cgp_fn]` already
-emits. The `load_config` field step above expands, as the `builder_functions` target's snapshot
-pins it, to this trait and impl after `LoadConfig` and its impl:
+`#[builder]` adds a trait and its blanket impl beside the two items of `#[cgp_fn]`. For
+`load_config`, these are:
 
 ```rust
 /// The builder step `build_config`, which inserts the value of `load_config`.
@@ -144,44 +155,33 @@ where
 }
 ```
 
-The trait's supertraits include the step's **marker**, from `cgp::core::field::traits`:
-`IsFieldBuilderStep<Tag>` for a field step, with the field's tag, and `IsRecordBuilderStep<Record>`
-for a record step, with the returned record, as `IsRecordBuilderStep<Storage>`. An initializer
-takes the marker of its target in the same way. Each marker has a blanket impl for every type, so
-the bound always holds and adds no requirement. The marker lets a tool recognize a builder step, and
-the field or record it builds, from the trait's supertraits.
+The first supertrait is the step's **marker,** from `cgp::core::field::traits`:
+`IsFieldBuilderStep<Tag>` for a field step, and `IsRecordBuilderStep<Record>` for a record step,
+initializers included. A marker holds for every type and adds no requirement. By it, a tool
+recognizes a step and what the step builds.
 
 The other forms change one part each:
 
-- **The impl's bounds:** the step requires the source's trait, which carries the source's `#[uses]`,
-  implicit arguments, and `#[handle_error]` and `#[handle_log]` bounds into the step, and the
-  insertion: `BuildField<field, Value = T, Output = __Output__>` for a field step, or
-  `CanBuildFrom<T, Output = __Output__>` for a record step. A type that the source imports with
-  `#[use_type]` appears in `T` through its trait, as `<Self as HasDatabaseType>::Database`. Of the
-  source's companion attributes, the step's trait takes only the `#[use_type]` imports,
-  `#[handle_error]`'s import included, which give it the `HasErrorType` supertrait and the `Error`
-  alias above.
-- **The body:** a `&mut self` source binds `let mut __context__ = self;` and passes
-  `&mut __context__`; an async source awaits the call before the insertion; a plain source returns
-  the insertion without `Ok`.
-- **An initializer:** the method has no receiver, the impl requires
-  `__Context__: Source + HasBuilder` and puts the insertion bound on
-  `<__Context__ as HasBuilder>::Builder`, and the body runs the source first, then inserts into
-  `<__Context__ as HasBuilder>::builder()`.
-- **Generics:** a generic source gives its parameters to both traits, so a step of
-  `make_label<T>` is `BuildLabel<T>`, while `#[impl_generics]` stays on the source's impl.
-- **Other attributes:** an attribute the macro passes through, such as `#[async_trait]`, `#[cfg]`,
-  or `#[allow]`, goes on the step's trait and impl as on the source's; the function's doc stays on
-  the source's method, and the step's items get the generated doc lines above.
+- **A record step** has `CanBuildFrom<Storage, Output = __Output__>` in place of `BuildField`.
+- **A step on `&mut self`** passes `&mut __context__`, and an async one awaits the call. A step
+  that cannot fail returns the insertion without `Ok`.
+- **An initializer** requires `__Context__: LoadConfig + HasBuilder`, runs the function first, and
+  inserts into `<__Context__ as HasBuilder>::builder()`.
+- **The parameters of a generic function** go on both traits, so a step of `make_label<T>` is
+  `BuildLabel<T>`. A parameter of `#[impl_generics]` stays with the function.
+- **Attributes such as `#[async_trait]`, `#[cfg]`, and `#[allow]`** go on the step's items too. Of
+  the companion attributes, the step's trait takes the imports of `#[use_type]` alone, with the
+  one that `#[handle_error]` adds. The others reach the step through the bound on the function's
+  trait.
 
-The body names `BuildField`, `CanBuildFrom`, and `HasBuilder` by their trait paths, so the user's
-module imports none of them. The steps in a module follow
-[`#[cgp_module]`'s builder steps](../macros/cgp_module.md#builder-steps).
+The body names the builder traits by their paths, so a program that only calls steps does not
+import them. `App::builder()` and `.finalize_build()` need `HasBuilder` and `FinalizeBuild` in
+scope.
 
 ## Examples
 
-A field step, a record step, and an initializer together build a three-field `App`, whose
-`database` and `cache` come from one record:
+An initializer, a record step, and the call that finishes the build make an `App` of three fields.
+Its `database` and `cache` come from one record:
 
 ```rust
 use cgp::core::field::traits::FinalizeBuild;
@@ -220,88 +220,69 @@ fn build_app(text: &str) -> App {
 }
 ```
 
-`open_storage` reads `config`, so `build_storage` compiles only after a step builds `config`. The
-chain then reaches `finalize_build`, which exists only with every field present.
+`open_storage` reads `config`, so `build_storage` can be called only after a step builds `config`.
 
 ## Rules for writing steps
 
-These rules follow from the partial record, and the compiler enforces each:
+The compiler enforces these rules, which follow from the partial record:
 
-- **Order:** through the source's `HasField` bound, a step that reads a field compiles only after
-  an earlier step builds the field. A step that builds a field twice fails at `BuildField`, which
-  needs the field absent, and a chain that leaves a field absent lacks `finalize_build`. The
-  method-call form of an ordering mistake hides its cause, and the trait-path form names it, as
-  [Known issues](#known-issues) shows.
-- **Own fields:** a step reads only other fields. A source that reads the field its step inserts
-  needs the field present for `HasField` and absent for `BuildField`, so every call fails.
-- **Owned values:** the step moves the partial record into the insertion after the source returns,
-  so the source returns an owned value. A value that borrows from `self` fails in the borrow
-  checker.
-- **Wiring:** a step runs on a partial record. The partial record uses the record's wiring through
-  `delegate_components!`, but it is a different type with fewer fields. A component that `App`
-  implements directly, a provider written for `App` alone, and a field whose type names `App`, such
-  as a [`UseDyn`](../providers/use_dyn.md) component's trait object, do not reach the step, as
-  [`#[derive(CgpData)]`](../derives/derive_cgp_data.md#wiring-of-partial-types) describes. A
-  provider that reads a context field, such as an error raiser with a context, needs that field
-  built first.
+- **Order:** a step that reads a field can be called only after a step that builds the field. A
+  field that is built twice fails, and so does `finalize_build` while a field is absent.
+- **Own fields:** a function cannot read the field that its step inserts. The field would have to
+  be present and absent, so every call fails.
+- **Owned values:** the function returns a value that does not borrow from `self`, because the
+  step moves the partial record into the insertion afterwards.
+- **What the value's type may name:** the type stands in a bound of the step's impl, where the
+  function's own scope does not reach. A borrowed value needs a named lifetime, as
+  `fn mk<'a>(s: &'a str) -> &'a str` (`E0637` without it). In a module, the type cannot name a
+  parameter that only the function declares, as the `T` of `Vec<T>` (`E0425`) or a lifetime
+  (`E0261`). Declare the parameter in [`#[generics]`](generics.md). A parameter in an argument
+  alone works.
+- **Wiring:** the partial record uses the record's wiring, but it is another type with fewer
+  fields. These do not reach a step: a component that `App` implements directly, a provider
+  written for `App` alone, and a field whose type names `App`, such as the trait object of a
+  [`UseDyn`](../providers/use_dyn.md) component. A provider that reads a field of the context,
+  such as an error raiser with a context, needs that field built first.
+  [`#[derive(CgpData)]`](../derives/derive_cgp_data.md#wiring-of-partial-types) has the details.
 
-## Related constructs
+A step that is called too early, as `App::builder().build_database()`, fails with an `E0599`.
+rustc names the function's trait there, and not the field:
 
-`#[builder]` is a companion attribute of [`#[cgp_fn]`](../macros/cgp_fn.md) and of a `pub`
-[`#[cgp_module]`](../macros/cgp_module.md) function, and relates to these constructs:
+```text
+error[E0599]: the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied
+```
 
-- [`#[cgp_builder]`](../macros/cgp_builder.md) chains steps into a composite, which
-  [`#[use_builder]`](use_builder.md) declares and [`#[finalize]`](finalize.md) can finish.
-- [`HasBuilder`](../traits/has_builder.md) and its family hold the insertion, `BuildField`, and the
-  finish, `FinalizeBuild`; `CanBuildFrom` from the [casts](../traits/cast.md) holds a record
-  step's merge. The builder-step markers sit beside the family in `cgp::core::field::traits`.
-- [`#[derive(CgpData)]`](../derives/derive_cgp_data.md) generates the partial records and their
-  forwarded wiring.
-- `BuildAndMergeOutputs` among the [dispatch combinators](../providers/dispatch_combinators.md)
-  builds a record from handler providers that a separate builder context wires, rather than from
-  steps on the record's own partial records.
+`cargo cgp check` names it, as ``field `config` of `App` is not set``. Without the tool, call the
+step through its trait, as `BuildDatabase::build_database(App::builder())`. The error is then an
+`E0277` that has the missing `HasField`. The class
+[extensible data](../../errors/data/extensible-data.md#builder-steps-out-of-order) shows both.
 
 ## Known issues
 
-These cases are rejected or worth recognizing:
-
-- **Rejections:** the macro rejects a second `#[builder]` on one function; a target or `=>`
-  missing; a source that takes `self` by value, which would consume the partial record before the
-  insertion, or a typed receiver such as `self: Box<Self>`; a source without a return type; a
-  `Result` with one type argument, such as `anyhow::Result<T>`, whose error the step cannot name;
-  a builder method named like its source function, which would make a call ambiguous; `#[builder]`
-  on a `#[cgp_module]` module, on a private module function, and on a
-  [`#[cgp_impl]`](../macros/cgp_impl.md) provider; and `#[builder]` on a `#[cgp_builder]` function.
-  Each rejection points at the attribute or receiver with its own message.
-- **Ordering errors hide their cause in the method-call form.** A step called before the field it
-  reads, as `App::builder().build_database()`, fails with `E0599`,
-  ``the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied``,
-  naming the source trait (``the trait `ConnectDatabase` must be implemented``) but not the field.
-  The same mistake through the trait path, `BuildDatabase::build_database(App::builder())`, fails
-  with `E0277` and names the missing `HasField` for `config`, followed by
-  ``required for `__PartialApp<IsNothing, IsNothing, IsNothing>` to implement `ConnectDatabase` ``.
-  `cargo cgp check` names `config` in both forms, as ``field `config` of `App` is not set``, with
-  the help to run `build_config` first. The
-  [extensible-data error class](../../errors/data/extensible-data.md#builder-steps-out-of-order)
-  shows both.
 - **A step cannot change a field that is already set.** Severity: medium. Confidence: confirmed. A
-  source with `&mut self` and `#[implicit] log: &mut Vec<u8>` works on the finished struct, but its
-  step fails at every call, also once `log` is set. The partial record implements `HasField` for
-  each field that it holds, and not `HasFieldMut`, so the error asks for `DerefMut` on the partial
-  record. A fix would add that impl to `#[derive(BuildField)]`. Until then, let the step return its
-  value, and change the field on the finished struct.
-- **A step on a `#[cgp_module]` function needs every function of the module**, since the module has
-  one blanket impl, as [`#[cgp_module]`](../macros/cgp_module.md#builder-steps) describes.
+  function with `&mut self` and `#[implicit] log: &mut Vec<u8>` works on the finished struct, and
+  its step fails at every call. The partial record implements `HasField` for each field that it
+  holds, and not `HasFieldMut`, so the error asks for `DerefMut` on the partial record. A fix
+  would add that impl to `#[derive(BuildField)]`. Until then, let the step return its value, and
+  change the field on the finished struct.
+- **`#[extend_where]` fails beside a step,** unless its predicate is on `Self`. Severity: medium.
+  Confidence: confirmed. The step's trait lacks the predicate, so `#[extend_where(T: Clone)]`
+  gives an `E0277` that asks for `T: Clone` on the predicate itself. Write the bound on a
+  parameter in the function's `where` clause, and one on an imported type as
+  `#[extend(HasDatabaseType<Database: Clone>)]`. A fix gives `BuilderStepSource` the predicates,
+  in `builder_items.rs`.
+- **A `Result` in parentheses, or from a `$t:ty` fragment of `macro_rules!`,** is taken for a
+  plain value. Severity: medium. Confidence: confirmed. The step then inserts the whole `Result`,
+  and every call fails with an `E0599`. Write `Result<$t, String>` with the fragment inside. A fix
+  looks through the group in `result_arguments`, in `return_shape.rs`.
 
-## Source
+## Known limitations
 
-- Parsing: `BuilderAttribute` in
-  [crates/macros/cgp-macro-core/src/types/attributes/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/builder.rs),
-  read by `FunctionAttributes::parse` in `function.rs`.
-- The return shape: `ReturnShape` in
-  [crates/macros/cgp-macro-core/src/types/builder/return_shape.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/builder/return_shape.rs).
-- The step's items: `to_builder_items` and `builder_signature_and_call` in
-  [crates/macros/cgp-macro-core/src/types/cgp_fn/builder_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/builder_items.rs).
-- The markers: `IsFieldBuilderStep`, `IsRecordBuilderStep`, and `IsCompositeBuilderStep` in
-  [crates/core/cgp-field/src/traits/builder_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/builder_step.rs).
-- Implementation document: [Builder functions](../../implementation/entrypoints/builder_functions.md).
+- **A field whose own type is a `Result`** cannot take the value of a function that returns the
+  same `Result`. The step takes the success value out, and every call fails with an `E0599`. A
+  return type alone cannot say which of the two is meant. Give the field's type an alias, as
+  `type Outcome = Result<u8, String>;`, and return `Outcome`. A function that can also fail
+  returns `Result<Result<u8, String>, E>`.
+- **A step in a `#[cgp_module]` needs the fields of every function in the module,** since the
+  functions share one `where` clause.
+  [The module's reference](../macros/cgp_module.md#builder-steps) has the ways around.

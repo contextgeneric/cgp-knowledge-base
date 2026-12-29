@@ -352,6 +352,9 @@ from the one `where` clause:
   abstract types and parameters of `#[generics]` always works, as `pub report: Report<Ledger>`,
   since the partial record has the abstract types of its target.
 
+`#[extend_where]` on the module makes a step fail unless its predicate is on `Self`, which is [an
+issue of the step](../attributes/builder.md#known-issues).
+
 ## Rejected modules
 
 The macro refuses these with a message on the item:
@@ -396,9 +399,6 @@ rename:
   for `type Text: ?Sized`, and so does `Box<T>` under `#[generics(T: ?Sized)]`, since the inner
   item drops the `?Sized`. For an abstract type, give the struct a parameter, as
   `pub struct Page<B: ?Sized> { pub text: Box<B> }`, and write `Page<Text>` in the functions.
-- **`#[extend_where]` on a module with a builder step fails.** Severity: medium. Confidence:
-  confirmed. The step's trait lacks the predicate, so the compiler reports it as unmet, with an
-  `E0277` on the predicate itself.
 - **`#[deprecated]` on a function fails,** and `#[must_use]` gives a warning. Severity: low.
   Confidence: confirmed. The macro copies both to the method in the impl, where Rust does not
   allow them.

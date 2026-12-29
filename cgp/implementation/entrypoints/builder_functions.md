@@ -40,8 +40,9 @@ The receiver of the function decides how the step calls it and where the value g
   scope, which excludes an elided lifetime, and in a module also a parameter of the function
   itself.
 - **The step's trait takes the `#[use_type]` imports of the function and no other bound.**
-  `BuilderStepSource` has no place for the predicates of `#[extend_where]`, which is an
-  [issue in the module's reference](../../reference/macros/cgp_module.md#known-issues).
+  `BuilderStepSource` has no place for the predicates of `#[extend_where]`, which is an [issue in
+  the reference](../../reference/attributes/builder.md#known-issues). A predicate on `Self` works,
+  since Rust takes it for a supertrait.
 - **A marker is a supertrait of each generated trait,** such as `IsFieldBuilderStep<Tag>`. It
   holds for every type and adds no requirement. `cargo-cgp` recognizes a step by it, and learns
   the field, without a convention for names.

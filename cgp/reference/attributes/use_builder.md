@@ -1,22 +1,21 @@
 # `#[use_builder(...)]`
 
 `#[use_builder(Step => Name, ...)]` on a [`#[cgp_builder]`](../macros/cgp_builder.md) function
-declares one chain of builder steps that the function's body calls, and binds the output of each
-step that takes a `=> Name` to a type parameter of the composite's impl.
+declares one chain of builder steps that the body calls. A step with a `=> Name` binds its output
+to a type parameter of that name.
 
 ## Purpose
 
-A composite builder is generic over the partial record it consumes. The compiler therefore checks
-its body against bounds rather than against one concrete record. `#[use_builder]` states those
-bounds: each step's trait on the output of the step before it, starting from `Self`. A name after
-`=>` lets the body and the function's `where` clause refer to the partial record after that step,
-and the composite returns the last step's name, which becomes its `Output`.
+A composite is generic over the partial record that it consumes, so the compiler checks its body
+against bounds and not against one record. `#[use_builder]` states those bounds: each step's trait
+on the output of the step before it, from `Self` on. A name lets the body and the `where` clause
+refer to the partial record after that step. The composite returns the last step's name.
 
 ## Syntax
 
-Each attribute holds one chain, its steps in the order the body calls them, separated by commas.
-A step is the path of a builder trait, which [`#[builder]`](builder.md) or another
-`#[cgp_builder]` generates, with its own arguments if it has any, and an optional `=> Name`:
+An attribute holds one chain, with its steps in the order in which the body calls them. A step is
+the path of a trait that [`#[builder]`](builder.md) or another `#[cgp_builder]` generates, with
+its arguments if it has any:
 
 ```rust
 #[cgp_builder]
@@ -25,29 +24,45 @@ A step is the path of a builder trait, which [`#[builder]`](builder.md) or anoth
 pub fn build_config_and_database(self, text: &str) -> Result<WithDatabase, Error> {
     let with_config: WithConfig = self.build_config(text)?;
 
-    with_config.build_database()
+    Ok(with_config.build_database())
 }
 ```
 
-The chains follow these rules:
+Every composite has at least one `#[use_builder]`, and every chain at least one step. `#[cgp_fn]`,
+`#[cgp_module]`, and `#[cgp_impl]` refuse the attribute.
 
-- **Repeated attributes:** each `#[use_builder]` declares a chain of its own, and several declare
-  branches that the body chooses among, as
-  [`#[cgp_builder]`](../macros/cgp_builder.md#branching-composites) describes. Attributes never join
-  into one longer chain.
-- **Names:** a `=> Name` may follow any step. A name repeated across chains, at any step, states
-  that those outputs are one type. A step without a name gets a hidden parameter,
-  `__Chain{c}Step{s}__`.
-- **Shared steps:** two steps with the same input and the same trait path, with its arguments, take
-  one output: the name that one of them gives, or the first chain's hidden name when neither names
-  it. The steps after a shared step share by the same rule, from its one output.
-- **The last step:** every chain ends at the composite's one output. Either every chain names its
-  last step, with one shared name, or none does. A last step without a name is allowed only
-  under [`#[finalize]`](finalize.md), where the output takes the hidden name `__Last__`.
-- **Step arguments:** a step written with its own arguments, as `BuildLabel<T>`, takes the `Output`
-  binding inside the same angle brackets, as `BuildLabel<T, Output = Built>`.
-- **Shadowing:** a name hides any type of the same name in the body and the `where` clause, so a
-  name should describe the partial record, as `WithConfig`, rather than repeat a record's name.
+### Names
+
+- **Any step may have a name.** One without a name gets a hidden one, such as `__Chain0Step1__`.
+- **The last step** needs a name, which the return type uses. Only under
+  [`#[finalize]`](finalize.md) can it be left out.
+- **A name hides a type of the same name** in the body and the `where` clause. Describe the
+  partial record, as `WithConfig`, and do not repeat the name of a field's type. The name of an
+  imported type, as `=> Error` beside `#[use_type(HasErrorType.Error)]`, fails with an `E0207`,
+  and the name of a parameter of the function with an `E0403`.
+- **Two steps of one chain** take two names. One name for both says that the second step changes
+  nothing, so every call fails.
+
+### Several chains
+
+Each `#[use_builder]` declares a chain of its own, and the body chooses among them, as
+[branching composites](../macros/cgp_builder.md#branching-composites) do. Several attributes never
+join into one longer chain. These rules hold for the chains together:
+
+- **All chains end at one output.** Either each names its last step, with one name, or none does.
+  The macro refuses two names, or a name in some chains alone.
+- **All chains build the same fields,** in any order. The type of a partial record says which
+  fields it holds, so chains that build different fields cannot end at one type.
+- **All chains bind.** A context needs the fields and the wiring of every chain, also of one that
+  a run never takes. The macro cannot see which chains the body calls.
+- **A step that two chains share has one output.** Two steps are shared when they have the same
+  input and are written with the same path. The output takes the name that one of the chains gives
+  it, and the steps after it are shared by the same rule.
+
+A shared step therefore has one name in all chains, or none. Two names, as `BuildConfig => A` and
+`BuildConfig => B`, state two types, and the definition fails with an `E0284`, "type annotations
+needed", on `#[cgp_builder]`. The same happens when two chains write the path differently, as
+`BuildConfig` and `self::BuildConfig`, since the macro compares the paths as they are written.
 
 ## Syntax Grammar
 
@@ -59,13 +74,11 @@ UseBuilderArgs -> UseBuilderStep ( `,` UseBuilderStep )* `,`?
 UseBuilderStep -> TypePath ( `=>` IDENTIFIER )?
 ```
 
-`TypePath` is the builder trait's path, with its generic arguments.
+`TypePath` is the path of the step's trait, with its generic arguments.
 
 ## Expansion
 
-The chain becomes one `where` predicate per step, and each name becomes an impl type parameter, in
-the order the chains first name them. The `build_config_and_database` example expands to this impl
-header, as the `builder_functions` target's snapshot pins it:
+Each step becomes one predicate, and each name an impl parameter. The example has this header:
 
 ```rust
 impl<__Context__, WithConfig, WithDatabase> BuildConfigAndDatabase for __Context__
@@ -77,14 +90,14 @@ where
     WithDatabase: HasErrorType<Error = <Self as HasErrorType>::Error>,
 ```
 
-A predicate that two chains share, such as a common first step, appears once. The last two
-predicates come from the composite's `#[use_type]` import, which bounds every step output, as
-[`#[cgp_builder]`](../macros/cgp_builder.md#shared-abstract-types) describes.
+A predicate that two chains share appears once. A step with arguments takes the binding behind
+them, as `BuildLabel<T, Output = Built>`. The last two predicates come from the `#[use_type]`
+import, as [shared abstract types](../macros/cgp_builder.md#shared-abstract-types) describes.
 
 ## Examples
 
-Two chains that share their first step and their last name, and differ in between, let the body
-build the database or the cache first:
+Two chains share their first step and end at one output, so the body can build the database or the
+cache first:
 
 ```rust
 #[cgp_builder]
@@ -102,39 +115,32 @@ pub fn build_in_either_order(self, text: &str, database_first: bool) -> Result<B
 }
 ```
 
-The middle steps take the hidden names `__Chain0Step1__` and `__Chain1Step1__`, and
+The steps in the middle have the hidden names `__Chain0Step1__` and `__Chain1Step1__`, and
 `Self: BuildConfig<Output = WithConfig>` appears once.
 
-## Related constructs
+## Chains that no call can meet
 
-`#[use_builder]` is the step list of [`#[cgp_builder]`](../macros/cgp_builder.md); its steps come
-from [`#[builder]`](builder.md) or from other composites, and [`#[finalize]`](finalize.md) changes
-what the last step's output must be. It reads like [`#[uses]`](uses.md), which a composite rejects.
+A composite can compile and still fail at every call. The macro sees only the names of the steps,
+and not which fields they build, so it cannot refuse these with a message:
 
-## Known issues
+| Mistake | Example |
+| --- | --- |
+| chains that build different fields | `BuildDatabase => Built` beside `BuildCache => Built` |
+| a last step that another chain goes on from | `BuildDatabase => Built` beside `BuildDatabase, BuildCache => Built` |
+| one name for two steps of a chain | `BuildDatabase => Built, BuildCache => Built` |
+| an initializer in a composite that takes `self` | `InitConfig => Built` |
 
-These cases are rejected or worth recognizing:
+A call as a method fails with a bare `E0599`, "its trait bounds were not satisfied". For the first
+three, its notes on stable Rust list `&__PartialApp<..>`, which has nothing to do with the
+mistake. Call the composite through its trait, as `BuildRest::build_rest(partial)`. The error is
+then an `E0271` that names two partial records which should be one. For the last one, the notes of
+the `E0599` say that the partial record lacks the initializer's trait.
 
-- **Rejections:** an empty `#[use_builder()]`, a composite without any `#[use_builder]`, chains
-  whose last names differ, chains that mix named and unnamed last steps, and an unnamed last step
-  without `#[finalize]`, each with its own message. `#[cgp_fn]`, `#[cgp_module]` and its functions,
-  and `#[cgp_impl]` reject `#[use_builder]`.
-- **Unused chains still bind.** The impl carries every declared chain's predicates, so a context
-  gets the composite only when it supports every chain, even one the body never calls; the macro
-  cannot see which chains the body calls and does not warn. The same holds for a last step that the
-  body leaves out, as [`#[cgp_builder]`](../macros/cgp_builder.md#checks-at-the-definition) shows.
-- **A step the body calls out of order** fails at the composite's definition, as
-  [`#[cgp_builder]`](../macros/cgp_builder.md#checks-at-the-definition) describes.
-- **Two different names on a shared step** keep two outputs, so the composite's definition fails
-  with `E0284`. **A last step beside another chain's intermediate step** shares the last output, so
-  every call fails. [`#[cgp_builder]`](../macros/cgp_builder.md#known-issues) describes both.
+## Known limitations
 
-## Source
-
-- Parsing: `UseBuilderStep`, `BuilderChain`, and `BuilderChains` in
-  [crates/macros/cgp-macro-core/src/types/attributes/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/builder.rs).
-- The names, predicates, and parameters: `chain_step_names`, `chain_predicates`, `chain_params`,
-  and `with_output_binding` in
-  [crates/macros/cgp-macro-core/src/types/cgp_builder/chains.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_builder/chains.rs).
-- Implementation document:
-  [Builder functions](../../implementation/entrypoints/builder_functions.md).
+- **A chain that the body never calls still binds,** and so does a declared step that the body
+  leaves out, as [the checks of a composite](../macros/cgp_builder.md#checks-at-the-definition)
+  show. Write a composite for each group of contexts whose fields differ.
+- **Two names on one shared step are not refused with a message of their own.** The form never
+  compiles, so the macro leaves the error to the compiler, by the
+  [limit on checks](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple).
