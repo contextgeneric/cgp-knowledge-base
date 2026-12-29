@@ -334,8 +334,8 @@ it stale.
   for picking the lowest tier.
 - [monadic-handlers.md](cgp/concepts/monadic-handlers.md) — chaining handlers that short-circuit
   through a monad.
-- [namespaces.md](cgp/concepts/namespaces.md) — reusable, inheritable wiring tables as CGP's preset
-  mechanism.
+- [namespaces.md](cgp/concepts/namespaces.md) — wiring tables that several crates fill in and many
+  contexts join, why their bindings are final, and presets.
 - [send-bounds.md](cgp/concepts/send-bounds.md) — restoring the `Send` guarantee an async trait method
   drops.
 - [type-level-dsls.md](cgp/concepts/type-level-dsls.md) — encoding a small language as types and

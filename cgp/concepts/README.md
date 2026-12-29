@@ -33,7 +33,8 @@ gets a document of its own.
 - [Aggregate providers](aggregate-providers.md): bundling a group of component wirings into a
   reusable provider that contexts delegate to as a unit, why such a bundle is a provider rather than
   a context, and how a context forwards a namespace path to one.
-- [Namespaces](namespaces.md): reusable, inheritable wiring tables and preset-style configuration.
+- [Namespaces](namespaces.md): wiring tables that several crates fill in and many contexts join, how
+  a component is found through one, why its bindings are final, and presets.
 - [Handlers](handlers.md): the Computer/Producer/Handler family of computation components and their
   sync/async/fallible/by-reference variants.
 - [Extensible records](extensible-records.md): building and reading a struct by its named fields,

@@ -34,9 +34,9 @@ delegate_components! {
 }
 ```
 
-A `for` loop reaches the same shape when its key sits under a path the namespace registers. The
-loop's key parameter makes its entry cover every key beneath the prefix, so it overlaps each entry
-the namespace binds there:
+A `for` loop reaches the same shape when its table has a key that the namespace binds at the loop's
+path. A loop over other keys of that path does not conflict on a context. In a child namespace it
+does, whatever keys the two tables have, since the child leaves the joining table open:
 
 ```rust
 cgp_namespace! {
@@ -56,16 +56,16 @@ delegate_components! {
         namespace AppDefaults;
 
         for <Key, Value> in ErrorHandlers {
-            @cgp.core.error.raiser.ErrorRaiserComponent.Key: Value, // covers `.String` too
+            @cgp.core.error.raiser.ErrorRaiserComponent.Key: Value, // `.String` is one of them
         }
     }
 }
 ```
 
-This is the limit of the fix the
-[overlapping namespace forwarding](namespace-forwarding-conflict.md) class gives for a bare-key
-loop: prefixing the loop key avoids overlapping *every* key, but not a path the namespace itself
-binds.
+This is the limit of the fix the [overlapping namespace
+forwarding](namespace-forwarding-conflict.md) class gives for a bare-key loop: prefixing the loop
+key avoids overlapping *every* key, but not a path that both the namespace and the loop's table
+bind.
 
 The **namespace-level** shape is a child namespace that inherits a parent and redefines one of the
 parent's keys:
@@ -197,14 +197,13 @@ itself *terminate*: register the component's [`#[prefix]`](../../reference/attri
 redirect in a base namespace the context inherits, and leave the leaf path unclaimed so the context
 can supply it directly. If the namespace genuinely binds the path (a `:` body entry or a
 `#[default_impl]`), it is not overridable on the context; change it in the namespace instead, or
-move the binding out of the namespace so the leaf stays open. The
-[namespaces guide](../../guides/namespaces-and-prefixes.md) works this through: `MockApp` overrides
-`@app.finance.MoneyTransferrerComponent` precisely because `MockNamespace` deliberately does not
-register that path.
+move the binding out of the namespace so the leaf stays open. The [namespaces
+guide](../../guides/namespaces-and-prefixes.md) works this through: `MockApp` binds
+`@app.finance.MoneyTransferrerComponent`, which `MockNamespace` leaves open.
 
-A `for` loop that collides this way is fixed the same way: move its entries under a prefix the
-namespace does not bind, or remove the namespace's own entries under the loop's prefix so the loop
-supplies them.
+A `for` loop that collides this way is fixed the same way: remove the key from the loop's table or
+from the namespace, so that one of them supplies it. In a child namespace, also keep the loop off a
+path below which the parent binds anything.
 
 For the **namespace-level** shape, first tell the two faces apart. When the message names a
 redirected path, the fix is only to write the key in that form (`@app.GreeterComponent` rather than

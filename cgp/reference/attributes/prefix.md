@@ -219,10 +219,9 @@ binds its path, and so does a context that joins the namespace; only a `check_co
 it, as an `E0277` on the path rather than on a provider. This is the
 [unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) error class.
 
-`open` does not reach a prefixed component in a joined namespace: `open` roots the route at the bare
-marker while the prefix routes under the path, so the per-value entries `open` expects are never
-consulted. The entries must be written with the full prefixed path, as the
-[namespaces concept](../../concepts/namespaces.md) explains.
+`open` conflicts with the prefix of a component in a joined namespace, with `E0119`, since the
+component would have two redirects. Write the entries at the full path instead, as the [namespaces
+concept](../../concepts/namespaces.md#namespaces-and-open) explains.
 
 Segment case decides the encoding silently. `@app` is a `Symbol` and `@App` is a type, both are
 valid, and a capitalization slip routes to a path nothing binds, surfacing as the unregistered-path

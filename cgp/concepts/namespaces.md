@@ -1,216 +1,162 @@
 # Namespaces
 
-A namespace is a reusable, named lookup table of component wirings that a context can inherit
-wholesale and then complete with the entries it leaves open, giving CGP its preset-style
-configuration without any separate preset construct.
+A namespace is a wiring table that several crates fill in together and that any number of contexts
+can join. Each entry is an impl for the key, so a component's crate can add its own component to a
+namespace that it does not own. A context that joins takes every entry at once, and supplies the
+providers that the namespace leaves open.
 
-## The idea
+[`cgp_namespace!`](../reference/macros/cgp_namespace.md) defines a namespace.
+[Organizing wiring with namespaces and prefixes](../guides/namespaces-and-prefixes.md) says when an
+application needs one.
 
-A namespace lifts a delegation table out of any one context, gives it a name, and lets other
-contexts inherit it. With [`delegate_components!`](../reference/macros/delegate_components.md)
-alone, every context spells out its own wiring entry by entry, and two contexts that should share
-the same set of providers must repeat it. A namespace captures "this exact set of wirings" as a
-thing contexts can refer to: a context says "use everything in this namespace" and gets the whole
-group at once. It is the answer to the question "how do I reuse a block of wiring across many
-contexts," and it is defined with [`cgp_namespace!`](../reference/macros/cgp_namespace.md).
+## A table written from the key's side
 
-The defining feature is inheritance with specialization, and the shape of it is set by one rule: **a
-key the namespace itself binds is not overridable, and only a path the namespace routes to without
-terminating is left for a context to supply.** Joining a namespace generates a forwarding impl
-covering every key the namespace answers, so a direct entry for one of those keys overlaps it and is
-rejected with `E0119`, the
-[namespace override conflict](../errors/wiring/namespace-override-conflict.md) class, which catches
-the same mistake in a child namespace redefining an inherited key. The same rule holds for one table, where
-a type cannot both answer a component and delegate it, as
-[type-level tables](type-level-tables.md#prototype-chains) shows. So a namespace is designed around
-what varies: it binds what every context agrees on, leaves the rest of the paths open, and each
-context, or each inheriting namespace, one per configuration, supplies those. Most of the wiring
-then comes for free and a context states only what makes it different.
+A context's table and a namespace differ in the type that has the impl. A
+[`delegate_components!`](../reference/macros/delegate_components.md) entry is an impl for the table,
+and a namespace's entry is an impl for the key:
 
-Crucially, a namespace is *not* a context. It is a trait, named after the namespace, that carries a
-`Delegate` associated type and is implemented once per key. A context opts in and forwards its
-lookups through that trait, so the namespace supplies defaults without ever being instantiated or
-holding any wiring of its own at the context level.
+```rust
+// an entry in the table of `App`
+impl DelegateComponent<GreeterComponent> for App {
+    type Delegate = GreetHello;
+}
 
-## Path-based redirection
+// an entry in the namespace `AppNamespace`, for whichever table joins
+impl<Table> AppNamespace<Table> for GreeterComponent {
+    type Delegate = GreetHello;
+}
+```
 
-What lets one namespace inherit from another, and lets a context supply a single path the namespace
-leaves open without disturbing the rest, is that the forwarding is keyed by a *path* rather than a
-bare component name. A path is a type-level list of symbols and component names, written with the
-`@` sigil as a dotted sequence like `@MyFooComponent`, `@app.ErrorRaiserComponent`, or
-`@cgp.core.error`, and each namespace entry redirects a key along such a path instead of naming a
-provider outright. The redirection is carried by the
-[`RedirectLookup`](../reference/providers/redirect_lookup.md) provider, which resolves a key with a
-single lookup of the whole path in the table it is handed:
+The namespace itself is a trait, and nothing instantiates it. Two properties follow from the form of
+its entries:
+
+- **One entry serves every context,** since the entry leaves the table open.
+- **A crate can add an entry for a key that it owns,** to a namespace of any crate, as Rust's orphan
+  rule allows. A component's crate does so with [`#[prefix]`](../reference/attributes/prefix.md),
+  which registers the component's marker. CGP's own components register into the built-in
+  [`DefaultNamespace`](../reference/traits/default_namespace.md) in this way, and so can yours.
+
+The orphan rule also sets the limit. A key that is a path, such as `@app.GreeterComponent`, belongs
+to no crate but `cgp`, so only the namespace's own crate can add an entry for it. Another crate
+defines a namespace that inherits the first one, and adds its entries there.
+
+## How a component is found
+
+An entry either binds its key to a provider, or redirects it to a **path**. A path is a list of
+names and types, written as `@app.GreeterComponent`. `#[prefix]` writes a redirect: the component's
+crate decides where the component is looked up, and leaves the provider to others.
+
+```rust
+#[cgp_component(Greeter)]
+#[prefix(@app in DefaultNamespace)]
+pub trait CanGreet {
+    fn greet(&self) -> String;
+}
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @app.GreeterComponent: GreetHello,
+    }
+}
+```
+
+The lookup of `GreeterComponent` on `App` then takes these steps:
+
+1. The `namespace` line forwards each key that `DefaultNamespace` answers.
+2. `DefaultNamespace` answers `GreeterComponent` with a redirect to `@app.GreeterComponent`.
+3. [`RedirectLookup`](../reference/providers/redirect_lookup.md) looks this path up in the table of
+   `App`, which has `GreetHello` there.
+
+**The table is always the one of the context that joins.** A redirect that a parent namespace has
+therefore reaches the context's entries too.
+
+**A path is one key.** For a component with type parameters, the parameters are added to its end, so
+the entry `@app.ShowerComponent.String` serves `CanShow<String>`. The lookup then asks for the whole
+path at once. An entry also covers every longer path that begins with it, so `@app.ShowerComponent`
+serves every type, and `@app` can forward all components below it to an
+[aggregate provider](aggregate-providers.md#aggregate-providers-behind-namespace-paths).
+
+## Bindings are final
+
+**A context cannot replace what its namespace binds. It can only supply what the namespace leaves
+open.** The same holds for a namespace that inherits from another. Here, `AppNamespace` binds the
+greeter, and the entry of `App` fails with `E0119`:
 
 ```rust
 cgp_namespace! {
-    new MyNamespace {
-        FooProviderComponent =>
-            @MyFooComponent,
+    new AppNamespace: DefaultNamespace {
+        @app.GreeterComponent: GreetHello,
     }
 }
-```
 
-This says that when `MyNamespace` is asked for `FooProviderComponent`, it should look up the path
-`MyFooComponent` rather than resolve to a fixed provider; the actual provider is decided wherever
-the path eventually lands. Because lookups are paths rather than flat keys, a parent namespace's
-entire subtree can be rerouted at once (`@cgp.core.error => @app` redirects everything under that
-prefix), and a context can bind a path the namespace routes to but leaves open. It cannot bind a key
-the namespace already answers: that overlaps the namespace's forwarding impl and fails with `E0119`.
-`RedirectLookup` makes one `DelegateComponent` query on the whole path, after appending the
-component's type parameters, and a path entry is emitted with a generic tail, so a key matches every
-longer path beneath it: a shorter key and a longer key under it overlap with `E0119`, since the table
-has no rule that the most specific entry wins. Under the
-hood every `@` path desugars into a [`PathCons`](../reference/types/path_cons.md) type-level list
-built by the [`Path!`](../reference/macros/path.md) macro, with lowercase dotted segments becoming
-`Symbol` string literals and capitalized segments becoming named types; the `=>` entries become
-`RedirectLookup` impls while plain `:` entries map a key straight to a provider as in
-`delegate_components!`.
-
-## Per-component dispatch with `open`
-
-The most common place a path appears is the `open` statement, which uses path-based redirection to
-dispatch a single component on its generic parameter, inline, in a context's own table. Writing
-`open ValueSerializerComponent;` at the head of a
-[`delegate_components!`](../reference/macros/delegate_components.md) block redirects that
-component's lookup along a path rooted at the component name into the context's own table; the
-per-value entries that follow are then ordinary `@`-path keys pointing into that route:
-
-```rust
 delegate_components! {
-    AppA {
-        open ValueSerializerComponent;
+    App {
+        namespace AppNamespace;
 
-        @ValueSerializerComponent.Vec<u8>:
-            SerializeHex,
-        @ValueSerializerComponent.DateTime<Utc>:
-            SerializeRfc3339Date,
+        @app.GreeterComponent: GreetBye, // conflicts with the binding in `AppNamespace`
     }
 }
 ```
 
-Each `@ValueSerializerComponent.Vec<u8>: SerializeHex` entry maps one value of the component's
-dispatch parameter, here the `Vec<u8>` serialized type, to the provider that handles it, and the
-[`RedirectLookup`](../reference/providers/redirect_lookup.md) impl every component carries appends
-that parameter onto the redirect path to find the entry. The effect is the per-type dispatch that
-the legacy `UseDelegate` nested table also provides, but with the entries living on the context
-rather than in a separate table type, so no `UseDelegate` wrapper or `#[derive_delegate]` attribute
-is involved. This is the form the [modular serialization](../../examples/modular-serialization.md)
-example uses throughout. A component with several type parameters has all of them appended, one path
-segment each, so the same form dispatches on a later parameter too:
-`@ComputerComponent.<Code> Code.Plus<MathExpr>: EvalAdd` chooses a provider by a computer's input
-whatever its code, with the key forms detailed under
-[`delegate_components!`](../reference/macros/delegate_components.md).
+The reason is Rust's coherence. The `namespace` line is one impl for every key that the namespace
+answers, and the entry is a second impl for one of these keys. Rust has no rule by which the more
+specific impl wins. [Prototype chains](type-level-tables.md#prototype-chains) shows the same limit
+without CGP.
 
-`open` is a lightweight form of the full namespace machinery, suited to small applications and
-self-contained examples where a single context wires its own components directly. It roots a
-component's route at the bare component name and adds the per-value entries to that context's own
-table, without joining any shared namespace. The full namespace feature is what scales to a large
-code base: a library registers each component into a shared namespace under a path prefix with the
-`#[prefix(...)]` attribute, and many contexts join that namespace with a `namespace …;` header to
-inherit the whole bundle of wirings at once, the inherit-and-complete pattern the rest of this page
-describes.
+These cases follow from the rule:
 
-The two forms do not combine for the same component. When a context joins a namespace in which a
-component carries a prefix, that component's lookups are already routed under the prefix path, so
-`open`-ing it, which would root the route at the bare component name, does not reach those
-entries. The per-value entries must instead be written with the full prefixed path,
-`@prefix.SomeComponent.Key: Provider`, exactly as the entries shown later do. So `open` is the
-convenience for a component wired directly on a context; once a component lives behind a namespace
-prefix, the full path is what reaches it.
+- **Paths of different lengths** conflict too, because an entry covers every longer path. A context
+  cannot add `@app.ShowerComponent.u8` when the namespace binds `@app.ShowerComponent`, nor the
+  reverse.
+- **A component with a prefix** has a redirect in the namespace, and that redirect is final as well.
+  The context writes its entry at the path, and an entry for the bare `GreeterComponent` conflicts.
+- **A context joins one namespace,** since each `namespace` line is an impl for every key.
 
-## Attaching components and joining namespaces
+To let contexts differ in a provider, leave its path open. When several contexts share each choice,
+leave the path open in a base namespace, and bind it in one inheriting namespace for each choice.
+The [namespace override conflict](../errors/wiring/namespace-override-conflict.md) has the errors
+and their fixes.
 
-A namespace is consumed from two sides: components register themselves into it, and contexts join
-it. A component attaches to a namespace through the `#[prefix(...)]` attribute on its trait, which
-emits one extra impl registering the component into the named namespace under a path prefix. CGP's
-own [`HasErrorType`](../reference/components/has_error_type.md), for instance, carries
-`#[prefix(@cgp.core.error in DefaultNamespace)]`, placing it into the built-in `DefaultNamespace`
-under the `cgp.core.error` prefix so any context joining that namespace inherits the standard error
-wiring. A context joins a namespace inside
-[`delegate_components!`](../reference/macros/delegate_components.md) with a `namespace` header line,
-which forwards every key the namespace answers through the namespace.
+## Presets
 
-A namespace is a table written from the key's side. A `#[prefix]` registration, like a
-[`cgp_namespace!`](../reference/macros/cgp_namespace.md) entry, emits `impl Namespace<Table> for Key`,
-the reverse of `impl DelegateComponent<Key> for Table`, and leaves the table generic, so one entry
-serves every context that joins. Because the impl is for the component marker, the component's crate
-can register its route into any namespace. A per-type default registered with
-[`#[default_impl]`](../reference/attributes/default_impl.md) follows the orphan rule more narrowly: the
-crate must own the namespace trait, or a local type must stand ahead of the table parameter, such as
-the key or a component in the namespace path; a path key is never local. A context then joins:
+A preset is a namespace: a library binds the defaults that suit every application, and documents the
+paths that it leaves open. CGP has no separate construct for presets.
 
-```rust
-delegate_components! {
-    AppA {
-        namespace DefaultNamespace;
-
-        @test.ShowImplComponent.u64:
-            ShowWithDisplay,
-    }
-}
-```
-
-The `namespace DefaultNamespace;` line makes `AppA` resolve `DefaultNamespace`'s keys through it,
-while the direct line supplies the `u64` entry the namespace routes to but leaves unbound, which is
-the only kind of entry a context may add, per the rule above. Joining through
-[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md) wires the
-same table, but its derived checks cover only the plain `:` and `->` entries: the keys the namespace
-supplies and the `@`-path entry above go unchecked. A standalone
-[`check_components!`](../reference/macros/check_components.md) block verifies the merged wiring.
-
-## Preset-style configuration
-
-Namespaces are how CGP expresses presets, and there is no separate `cgp_preset!` macro: a preset
-*is* a namespace. The pattern a preset library would offer elsewhere, "a curated bundle of defaults
-you adopt and then customize," is exactly the inherit-wholesale-and-complete behavior namespaces
-provide. A library publishes a namespace of sensible default wirings, possibly extended from a base
-namespace; an application joins it, inherits the bundle, and supplies the few paths the bundle
-leaves open for it. An inheriting namespace can also reroute a subtree the parent routes to:
+A namespace builds on another by inheriting it. It can bind a path that the parent leaves open, or
+redirect a whole group of such paths:
 
 ```rust
 cgp_namespace! {
     new ExtendedNamespace: DefaultNamespace {
-        @cgp.core.error =>
-            @app,
+        @cgp.core.error => @app,
     }
 }
 ```
 
-`ExtendedNamespace` inherits everything `DefaultNamespace` resolves and additionally reroutes the
-`@cgp.core.error` subtree to `@app`, so any context joining `ExtendedNamespace` gets the merged
-result. Because this is all expressed through trait resolution and type-level paths, the
-configuration has no runtime cost: the inheritance, the overrides, and the redirections are resolved
-entirely at compile time, and a preset is just one more namespace in the chain.
+`DefaultNamespace` sends CGP's error components to paths below `@cgp.core.error`. A context that
+joins `ExtendedNamespace` finds them below `@app` instead, such as the raiser at `@app.raiser`.
 
-## Related constructs
+The whole lookup is resolved at compile time, so neither a namespace nor its inheritance has a cost
+at runtime.
 
-Namespaces are defined with [`cgp_namespace!`](../reference/macros/cgp_namespace.md), whose
-`#[prefix(...)]` attribute (on a [`#[cgp_component]`](../reference/macros/cgp_component.md) trait)
-registers a component into a namespace and whose entries are resolved through the
-[`RedirectLookup`](../reference/providers/redirect_lookup.md) provider. Inheritance and per-type
-default lookups go through the
-[`DefaultNamespace` / `DefaultImpls` traits](../reference/traits/default_namespace.md) in
-`cgp-component`. Every `@` path desugars into a [`PathCons`](../reference/types/path_cons.md)
-type-level list built by the [`Path!`](../reference/macros/path.md) macro. A context joins a
-namespace inside [`delegate_components!`](../reference/macros/delegate_components.md) via its
-`namespace` header (or through
-[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md), which
-checks only its plain entries, so the merged wiring still needs a
-[`check_components!`](../reference/macros/check_components.md) block); the underlying per-key table
-that `RedirectLookup` reads is [`DelegateComponent`](../reference/traits/delegate_component.md).
-There is no `cgp_preset!` macro; presets are expressed entirely through namespaces.
+## Namespaces and `open`
 
-## Source
+The [`open` statement](../reference/macros/delegate_components.md) is the same redirect inside one
+context's table. `open ShowerComponent;` sends the component to the path `@ShowerComponent`, where
+the context has an entry for each type. It suits a component that one context wires for itself, as
+[dispatching per type](../guides/dispatching-per-type.md) shows.
 
-The macro is in
-[crates/macros/cgp-macro-core/src/types/namespace/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/namespace/),
-with the `#[prefix(...)]` attribute in
-[attributes/prefix.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/prefix.rs).
-The runtime `DefaultNamespace`/`DefaultImpls1`/`DefaultImpls2` traits are in
-[crates/core/cgp-component/src/namespaces.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/namespaces.rs)
-and `RedirectLookup` in
-[crates/core/cgp-component/src/providers/redirect_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/redirect_lookup.rs);
-expansion snapshots are in
-[crates/tests/cgp-tests/tests/namespaces/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/namespaces/).
+A component that the joined namespace already redirects cannot be opened, because it would have two
+redirects, and the compiler rejects them with `E0119`. Write its entries at the full path, as
+`@app.ShowerComponent.String: ShowWithDisplay`. A component that the namespace does not answer can
+still be opened in the context.
+
+## Checking the wiring
+
+A route compiles without a provider at its end. The missing entry shows only when the component is
+used or checked, so list the components in
+[`check_components!`](../reference/macros/check_components.md).
+[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md) does not
+check the entries of the namespace, nor those that the context writes at a path.

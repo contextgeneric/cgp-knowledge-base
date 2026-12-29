@@ -101,10 +101,10 @@ and join that one, per the [namespaces guide](../../guides/namespaces-and-prefix
 bare-key `for` loop collides with a namespace join, embed the loop's key in a path
 (`@app.SomeComponent.Key: Value`) so it keys a concrete dispatch path instead of every key, which is
 also why a `for` loop is the natural tool for a generic-parameter component, whose dispatch path
-*is* the loop key. This works only when the namespace binds no entry under that prefix. Otherwise
-the loop overlaps those entries instead, which is the
-[namespace override conflict](namespace-override-conflict.md), reported as `[CGP-E011]`. Either fix
-leaves the context with one forwarding impl and the overlap gone.
+*is* the loop key. This works only when the namespace binds none of the loop's keys under that
+prefix. Otherwise the loop overlaps those entries instead, which is the [namespace override
+conflict](namespace-override-conflict.md), reported as `[CGP-E011]`. Either fix leaves the context
+with one forwarding impl and the overlap gone.
 
 ## Related
 
