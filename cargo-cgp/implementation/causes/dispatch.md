@@ -75,7 +75,8 @@ follows the search, which ends after eight impls, or where the wiring leads back
 The [decision on the mismatch](bounds.md#leaves) asks for the result through
 `CanFindDispatchedOwner`. A failed search keeps `UseContext` without a `help`. For a payload that is
 wired to `UseDispatch` itself, the search ends there, and does not go on to the payloads of the
-inner enum
+inner enum. The message names `UseDispatch` then, and has no `help`, since no program can change the
+type that `UseDispatch` gives
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
 Any other trait's type comes from the enum, such as a payload's `HasErrorType` under receiver
 dispatch, so it gets no dispatch `help`

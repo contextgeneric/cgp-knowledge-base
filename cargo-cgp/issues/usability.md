@@ -159,9 +159,8 @@ changes to `acceptable`, and the entry goes.
   `__CgpDispatchType__HasUnit__Unit`
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_first_payload_missing_impl_associated_type.rs`).
 - **A payload that is wired to `UseDispatch` like the enum that holds it:** where it gives an
-  associated type another type, the message names `UseDispatch`, and the `help` asks to make that
-  give the required type. The provider of the inner enum's first variant gives the type, and nothing
-  names it
+  associated type another type, the message names `UseDispatch` and has no `help`. The provider of
+  the inner enum's first variant gives the type, and nothing names it
   (`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
 - **A step of a dispatch marked as shown for another context:** a step such as ``[CGP-E105] the
   dispatch of `compute` to the variant `Ink` `` does not name its context. Where two contexts
