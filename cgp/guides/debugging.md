@@ -226,4 +226,5 @@ reintroduces the failure is the culprit, or interacts with one that is. Because 
 mostly independent, this converges quickly, and it works even when the error message points nowhere
 useful. The same approach applies to a context that joins a namespace *and* adds its own entries:
 reduce the context to just the `namespace N;` join first to confirm the namespace alone resolves,
-then add the `for` loops and overrides back one at a time to find which addition conflicts.
+then add the `for` loops and the context's own entries back one at a time to find which addition
+conflicts.
