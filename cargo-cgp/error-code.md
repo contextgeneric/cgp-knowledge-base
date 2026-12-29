@@ -783,8 +783,9 @@ entry has the fix.
 This is the cause behind [`CGP-E005`](#cgp-e005-abstract-type-has-the-wrong-type), in the same
 words. Below the dispatch of an enum, the owner in the message is the provider or the payload that
 gives the variant's type. A combinator such as `ComposeHandlers` is named as a whole, and its last
-stage gives the type. Dispatch takes the type from the first variant, so make every other variant
-give that one.
+stage gives the type. Where the message names `UseDispatch`, the payload is an enum itself, and the
+provider of that enum's first variant gives the type. Dispatch takes the type from the first
+variant, so make every other variant give that one.
 
 ### `CGP-E117`: ordinary trait bound
 
