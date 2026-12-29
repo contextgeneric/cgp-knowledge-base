@@ -35,7 +35,8 @@ The attributes that declare a provider's dependencies and inputs appear in every
 
 ## Wiring and checking
 
-Every crate wires with `delegate_components!`, and all but `greet` check their wiring:
+Every crate wires with `delegate_components!`. All but `greet` and `payment-import` check their
+wiring with a macro, and the tests of `payment-import` call what it wires:
 
 | Construct | Where the crates show it |
 |---|---|

@@ -60,10 +60,10 @@ not.
   clearest demonstration of CGP's coherence workaround on a library every Rust developer already
   knows. Documented in the full project shape, with one document per runnable example in its
   `cgp-serde-examples` crate, against its `main` branch.
-- [cgp-examples/](cgp-examples/README.md): a repository of independent example crates, each
-  documented as its own subproject: an HTTP money-transfer service, a modular interpreter, an
-  application builder, a web-app wiring study, and a greeting program. Documented against its
-  `main` branch, with all five subprojects written.
+- [cgp-examples/](cgp-examples/README.md): a repository of independent example crates. Five are
+  documented as subprojects: an HTTP money-transfer service, a modular interpreter, an application
+  builder, a web-app wiring study, and a greeting program. The others are the programs of worked
+  examples, whose documents describe them. Documented against its `main` branch.
 - [error/](error/README.md): the error backends `cgp-error-anyhow`, `cgp-error-eyre`, and
   `cgp-error-std`, which each make one concrete type a context's abstract error. Documented with one
   subdirectory per crate and a shared architecture and guides, against the `cgp-crates` repository's
