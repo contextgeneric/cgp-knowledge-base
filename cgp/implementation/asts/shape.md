@@ -1,10 +1,10 @@
 # The `shape` AST stack
 
 The `shape` stack is the pair of AST types behind the [`Struct!`](../entrypoints/struct.md) and
-[`Enum!`](../entrypoints/enum.md) macros, the encoder that they share with the derives, and the two
-helper functions that read and check a shape's fields. Each type holds the `syn` form a declaration
-of the same body would hold, a `syn::Fields` for `StructType` and a list of `syn::Variant` for
-`EnumType`, so that its `eval` can run the
+[`Enum!`](../entrypoints/enum.md) macros, the encoder that they share with the field derives and
+the builder, and the two helper functions that read and check a shape's fields. Each type holds the
+`syn` form a declaration of the same body would hold, a `syn::Fields` for `StructType` and a list
+of `syn::Variant` for `EnumType`, so that its `eval` can run the
 [`#[derive(HasFields)]`](../entrypoints/derive_has_fields.md) encoder unchanged. The entrypoint
 documents cover what the macros produce; this document covers the types.
 
