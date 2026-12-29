@@ -81,6 +81,13 @@ context explicitly. That spelled-out call is the one piece of source that still 
 provider trait's leading context argument. See
 [`#[use_provider]`](../reference/attributes/use_provider.md) for the exact rules.
 
+## Checking each layer
+
+A context that wires `ScaledArea<RectangleArea>` depends on what both providers need. A check with
+[`#[check_providers(...)]`](../reference/macros/check_components.md#attributes) that lists
+`RectangleArea` and `ScaledArea<RectangleArea>` shows which layer lacks something, as
+[check traits](check-traits.md#checking-higher-order-providers) describes.
+
 ## `UseContext` as a default inner provider
 
 A higher-order provider can default its inner provider to
@@ -111,9 +118,11 @@ impl<Shape, InnerCalculator> AreaCalculator<Scaled<Shape>> {
 
 Wired as `@AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea`, the provider computes a
 `Scaled<Rectangle>` by asking the context for `CanCalculateArea<Rectangle>`, whatever provider the
-context wires for rectangles. Writing `ScaledArea<RectangleArea>` instead fixes the inner calculator
-statically and bypasses the context's wiring. The
-[`UseContext`](../reference/providers/use_context.md) reference develops this example in full.
+context wires for rectangles. Writing `ScaledArea<RectangleArea>` instead fixes the inner
+calculator statically and bypasses the context's wiring. Each type can have its own entry, so the
+[`open` statement](../reference/macros/delegate_components.md) also gives each shape another inner
+provider. The [`UseContext`](../reference/providers/use_context.md) reference develops this
+example in full.
 
 ## A provider carried by a value
 
@@ -160,32 +169,3 @@ of a higher-order provider is that a generic parameter appears in a provider-tra
 invoked to do part of the work, as `InnerCalculator: AreaCalculator<Self>` does. When that bound is
 absent, the `#[use_provider]` attribute has nothing to fill in, and none of the higher-order
 machinery applies.
-
-## Related constructs
-
-Higher-order providers are written with [`#[cgp_impl]`](../reference/macros/cgp_impl.md), giving the
-inner provider as a generic parameter in the provider's `Self` position. A
-[`#[cgp_fn]`](../reference/macros/cgp_fn.md) function can bind and call a provider the same way,
-though the trait it generates is not itself a provider. The
-[`#[use_provider]`](../reference/attributes/use_provider.md) attribute is the idiomatic tool for
-higher-order providers: it supplies the hidden `<Self>` on the inner bound, leaving the body to
-invoke the inner provider as the associated-function call the provider trait actually requires.
-[`UseContext`](../reference/providers/use_context.md) serves as the default inner provider when the
-higher-order provider is given an explicit struct with a defaulted parameter, letting it fall back
-to the context's own wiring. For dispatching to different inner providers based on a generic type
-rather than naming one statically, prefer the
-[`open` statement](../reference/macros/delegate_components.md) of `delegate_components!`, which maps
-each shape to a different `ScaledArea<...>` through the `RedirectLookup` impl every component
-carries; the legacy [`UseDelegate`](../reference/providers/use_delegate.md) nested table does the
-same job for older code. Each layer of a nested provider can be verified independently with the
-`#[check_providers]` form of [`check_components!`](../reference/macros/check_components.md), which
-is what makes higher-order wiring debuggable.
-
-## Source
-
-The higher-order pattern is exercised throughout
-[crates/tests/cgp-tests/tests/higher_order_providers/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/higher_order_providers/),
-notably
-[use_provider_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/use_provider_impl.rs);
-`UseContext` lives in
-[crates/core/cgp-component/src/providers/use_context.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_context.rs).

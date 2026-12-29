@@ -4,7 +4,7 @@
 runs the identical lowering but also declares the provider struct, so a provider impl and its `Self`
 type are defined in one place. This document covers only what distinguishes it from
 `#[cgp_provider]`; for the accepted syntax and the full expansion, read the reference document
-[reference/macros/cgp_new_provider.md](../../reference/macros/cgp_new_provider.md).
+[reference/macros/cgp_provider.md](../../reference/macros/cgp_provider.md#cgp_new_provider).
 
 ## Entry point
 

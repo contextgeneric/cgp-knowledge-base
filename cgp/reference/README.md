@@ -25,9 +25,9 @@ Each construct stands in one group, with the reason to open its document.
   trait, a provider trait, and a key for wiring.
 - [`#[cgp_impl]`](macros/cgp_impl.md): write a provider in the shape of the consumer trait. This is
   the form to write.
-- [`#[cgp_provider]`](macros/cgp_provider.md): implement the provider trait directly, mostly read in
-  older code and expansions.
-- [`#[cgp_new_provider]`](macros/cgp_new_provider.md): the same, and declare the provider struct.
+- [`#[cgp_provider]` and `#[cgp_new_provider]`](macros/cgp_provider.md): implement the provider
+  trait directly, mostly read in older code and expansions. The second one also declares the
+  provider struct.
 - [`#[async_trait]`](macros/async_trait.md): declare an `async fn` in a trait without the warning of
   the lint `async_fn_in_trait`.
 

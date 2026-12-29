@@ -70,8 +70,6 @@ it stale.
 - [cgp_namespace.md](cgp/reference/macros/cgp_namespace.md) — define a reusable, inheritable wiring
   table; also documents the `#[prefix(...)]` registration attribute, and which of
   `delegate_components!`'s shared body forms mean something here.
-- [cgp_new_provider.md](cgp/reference/macros/cgp_new_provider.md) — `#[cgp_provider]` that also
-  declares the provider struct.
 - [cgp_producer.md](cgp/reference/macros/cgp_producer.md) — define a `Producer` provider from an
   input-free function.
 - [cgp_provider.md](cgp/reference/macros/cgp_provider.md) — write a provider by implementing the

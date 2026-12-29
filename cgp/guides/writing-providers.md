@@ -10,13 +10,13 @@ once its header is written this way.
 
 ## Write providers with `#[cgp_impl]`
 
-Write a provider with [`#[cgp_impl]`](../reference/macros/cgp_impl.md), which keeps `self`, `Self`,
-and the consumer method signatures, rather than with the lower-level
+Write a provider with [`#[cgp_impl]`](../reference/macros/cgp_impl.md), which keeps `self`,
+`Self`, and the consumer method signatures, rather than with the lower-level
 [`#[cgp_provider]`](../reference/macros/cgp_provider.md) or
-[`#[cgp_new_provider]`](../reference/macros/cgp_new_provider.md), which require the inside-out
-provider-trait shape. The lower forms move the context into an explicit leading type parameter and
-force the method to take `context: &Context` instead of `&self`; `#[cgp_impl]` restores the familiar
-shape and performs that rewrite for you. The legacy form:
+[`#[cgp_new_provider]`](../reference/macros/cgp_provider.md#cgp_new_provider), which require the
+inside-out provider-trait shape. The lower forms move the context into an explicit leading type
+parameter and force the method to take `context: &Context` instead of `&self`; `#[cgp_impl]`
+restores the familiar shape and performs that rewrite for you. The legacy form:
 
 ```rust
 #[cgp_new_provider]

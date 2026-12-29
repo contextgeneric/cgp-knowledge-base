@@ -621,8 +621,8 @@ Because the inner value was written with `new`, the macro also declares
 `struct AreaCalculatorComponents;`. `MyApp`'s table maps `AreaCalculatorComponent` to
 `UseDelegate<AreaCalculatorComponents>`, and `AreaCalculatorComponents` is a second table whose
 `Rectangle` and `Circle` entries tell `UseDelegate` which provider to use for each shape;
-[`UseDelegate`](../providers/use_delegate.md) describes that inner lookup. This is the legacy form,
-and the `open` expansion below is its modern equivalent.
+[`#[derive_delegate]`](../attributes/derive_delegate.md#expansion) describes that inner lookup.
+This is the legacy form, and the `open` expansion below is its modern equivalent.
 
 ### The `open` statement
 

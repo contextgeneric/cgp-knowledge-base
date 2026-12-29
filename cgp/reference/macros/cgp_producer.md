@@ -195,7 +195,8 @@ These constructs are the ones `#[cgp_producer]` builds on or parallels:
 - [`#[cgp_computer]`](cgp_computer.md): the counterpart for a function with parameters, producing a
   [`Computer`](../components/computer.md).
 - [`#[cgp_fn]`](cgp_fn.md): the same function-to-construct idea for a blanket-impl trait.
-- [`#[cgp_new_provider]`](cgp_new_provider.md): the attribute the generated impl is emitted through.
+- [`#[cgp_new_provider]`](cgp_provider.md#cgp_new_provider): the attribute the generated impl is
+  emitted through.
 - [`PromoteProducer`](../providers/handler_combinators.md): the bundle that lifts the producer into
   the whole family, wired through [`delegate_components!`](delegate_components.md).
 

@@ -6,12 +6,13 @@ of the same trait can coexist without violating Rust's coherence rules.
 
 ## The problem
 
-Rust conflates calling a trait's methods with implementing them, and its coherence rules then permit
-only one implementation per type. A plain `trait CanCalculateArea` is implemented by the same type
-that callers invoke `.area()` on, so a crate can supply at most one `area` behavior for a given
-context, and an implementation written in a downstream crate runs into the orphan rule. This is
-exactly the wall a programmer hits when they want two interchangeable strategies for the same
-operation, or want to define a behavior for a type they do not own.
+Rust conflates calling a trait's methods with implementing them, and its [coherence
+rules](coherence.md) then permit only one implementation per type. A plain
+`trait CanCalculateArea` is implemented by the same type that callers invoke `.area()` on, so a
+crate can supply at most one `area` behavior for a given context, and an implementation written in
+a downstream crate runs into the orphan rule. This is exactly the wall a programmer hits when they
+want two interchangeable strategies for the same operation, or want to define a behavior for a
+type they do not own.
 
 CGP's answer is to split the single trait into a pair. The trait is still declared once, but the
 declaration is compiled into two related traits whose roles are kept apart: one is what code
@@ -59,11 +60,11 @@ table entry, landing on the selected provider's `area`. Selecting a different pr
 is the only change needed to swap the behavior; no caller is touched.
 
 The marker [`IsProviderFor`](../reference/traits/is_provider_for.md) rides along on the provider
-trait as a supertrait, capturing each provider's dependencies so that a missing one surfaces as a
-readable compiler error rather than a bare "trait not implemented". The provider blanket impl also
-bounds the table on it, and `delegate_components!` writes an `IsProviderFor` impl beside each entry;
-[check traits](check-traits.md) explains it. It is wiring's bookkeeping, not something a provider
-author writes; it is generated for them.
+trait as a supertrait, capturing each provider's [dependencies](impl-side-dependencies.md) so that
+a missing one surfaces as a readable compiler error rather than a bare "trait not implemented".
+The provider blanket impl also bounds the table on it, and `delegate_components!` writes an
+`IsProviderFor` impl beside each entry; [check traits](check-traits.md) explains it. It is
+wiring's bookkeeping, not something a provider author writes; it is generated for them.
 
 [Type-level tables](type-level-tables.md) explains, in plain Rust, how a trait with an associated type
 works as the table the provider blanket impl reads, and its
@@ -129,34 +130,13 @@ trait split described here, and a great deal about how far one wiring choice rea
 might generalize from one example to the other, because nothing in a signature marks the difference.
 
 A context can also implement a consumer trait directly, exactly as it would a vanilla Rust trait,
-when code reuse is not the goal. The consumer/provider split is a superset of ordinary traits, not a
-replacement: the provider machinery is what you opt into when a trait needs more than one
-implementation, and skipping it costs nothing for the simple case.
+when code reuse is not the goal. The consumer/provider split is a superset of ordinary traits, not
+a replacement: the provider machinery is what you opt into when a trait needs more than one
+implementation, and skipping it costs nothing for the simple case. For a trait with one
+implementation for every context, [`#[cgp_fn]`](../reference/macros/cgp_fn.md) needs no wiring.
 
 A second provider mirrors the consumer relationship in reverse.
 [`UseContext`](../reference/providers/use_context.md) is a built-in provider that implements the
 provider trait *by routing back through the context's own consumer-trait implementation*. It is the
 dual of the consumer blanket impl, and the hook that lets a higher-order provider fall back to
 whatever the context already wires for another instance of the trait.
-
-## Related constructs
-
-[`#[cgp_component]`](../reference/macros/cgp_component.md) is the macro that generates the whole
-component (both traits, the component-name struct, and the blanket impls) and is the doc to read for
-the exact expansion. Providers are written with [`#[cgp_impl]`](../reference/macros/cgp_impl.md)
-(consumer-trait-style sugar) or its lower layer
-[`#[cgp_provider]`](../reference/macros/cgp_provider.md);
-[`#[cgp_fn]`](../reference/macros/cgp_fn.md) is the lighter alternative when only a single
-implementation is ever needed and no wiring is wanted.
-
-The connective tissue is documented in the traits and provider sections.
-[`DelegateComponent`](../reference/traits/delegate_component.md) is the type-level table the
-provider blanket impl reads, written by
-[`delegate_components!`](../reference/macros/delegate_components.md) and explained in
-[type-level tables](type-level-tables.md);
-[`IsProviderFor`](../reference/traits/is_provider_for.md) is the dependency-tracking marker on the
-provider trait; and [`UseContext`](../reference/providers/use_context.md) is the provider that
-closes the loop back to the consumer side. For the dependency-injection idea that providers express
-in their `where` clauses, see [impl-side dependencies](impl-side-dependencies.md); for why the trait
-split is needed in the first place and how local wiring restores coherent use, see
-[bypassing coherence](coherence.md).

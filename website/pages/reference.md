@@ -55,7 +55,6 @@ the documents that feed several pages, or a page of another name:
 
 | Document | Pages under `docs/reference/` |
 | --- | --- |
-| `macros/cgp_new_provider` | `macros/cgp_provider`, which it shares with the document of that name |
 | `derives/derive_cgp_data` | `derives/`: `derive_cgp_data`, `derive_cgp_record`, `derive_cgp_variant` |
 | `components/can_raise_error` | `components/`: `can_raise_error`, `can_wrap_error` |
 | `components/has_runtime` | `components/`: `has_runtime`, `has_runtime_type` |

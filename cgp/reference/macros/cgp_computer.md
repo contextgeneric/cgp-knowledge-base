@@ -282,7 +282,8 @@ These constructs are the ones `#[cgp_computer]` builds on or parallels:
   [`Producer`](../components/producer.md).
 - [`#[cgp_fn]`](cgp_fn.md): the same function-to-construct idea for a blanket-impl trait rather than
   a handler provider.
-- [`#[cgp_new_provider]`](cgp_new_provider.md): the attribute the generated impl is emitted through.
+- [`#[cgp_new_provider]`](cgp_provider.md#cgp_new_provider): the attribute the generated impl is
+  emitted through.
 - [Promotion bundles](../providers/handler_combinators.md): `PromoteComputer`, `PromoteTryComputer`,
   `PromoteAsyncComputer`, and `PromoteHandler`, wired through
   [`delegate_components!`](delegate_components.md) to fill in the family.
