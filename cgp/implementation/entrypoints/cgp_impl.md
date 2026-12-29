@@ -208,14 +208,14 @@ consumer-trait impl, but a stricter parser would reject them. A `#[default_impl]
 is *not* ignored: `ItemCgpImpl::lower` builds the registration impls before the branch is chosen and
 the entry point emits them regardless, with `provider_type` still the literal `Self`, so the
 registration reads `type Delegate = Self` and names the key rather than a provider (see
-[asts/attributes/default_impl.md](../asts/attributes/default_impl.md#known-issues)). Beyond this,
+[asts/attributes/default_impl.md](../asts/attributes/default_impl.md#known-limitations)). Beyond this,
 the macro has no known limitations specific to it apart from those inherited from
 [`#[cgp_provider]`](cgp_provider.md) (see its Known issues).
 
 A `#[default_impl]` on the explicit `impl<Context> Trait for Context` form fails with `E0207`: the
 registration copies the impl's generics before the lowering inserts the context, so the copied
 `Context` is unconstrained. Only the form that omits `for Context` can register; see
-[reference/macros/cgp_impl.md](../../reference/macros/cgp_impl.md#known-issues).
+[reference/macros/cgp_impl.md](../../reference/macros/cgp_impl.md#known-limitations).
 
 ## Snapshots
 

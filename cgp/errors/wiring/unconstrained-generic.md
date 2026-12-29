@@ -26,8 +26,8 @@ impl<T> DelegateComponent<GreeterComponent> for Person {
 ```
 
 The same shape arises in two more places. A *generic* provider registered as a per-type default
-with `#[default_impl]` leaves its parameter unbound, since the registration copies the provider
-impl's parameters and nothing in it uses them. A `for <T, Provider> in Table` loop in
+with `#[default_impl]` leaves its parameter unbound when the key does not name it, since the
+registration copies the provider impl's parameters. A `for <T, Provider> in Table` loop in
 `delegate_components!` whose key does not mention `T` leaves both variables unbound, since only the
 key binds `T` and only `T` binds `Provider`. A
 [`#[cgp_computer]`](../../reference/macros/cgp_computer.md) function whose type parameter appears

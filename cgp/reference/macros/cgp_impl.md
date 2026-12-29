@@ -464,18 +464,14 @@ whose area is computed.
 - [`delegate_components!`](delegate_components.md) wires a finished provider onto a context, and
   [`check_components!`](check_components.md) verifies the wiring.
 
-## Known issues
+## Known limitations
 
 **A [`#[default_impl(...)]`](../attributes/default_impl.md) registration works only on the concise
 form.** It copies the provider impl's generic parameters as written, so on the explicit
-`impl<Context> Trait for Context` form the copied `Context` is unconstrained and fails with `E0207`,
-as that attribute's Known issues describe.
-
-**A `#[default_impl(...)]` on the `#[cgp_impl(Self)]` passthrough form is still lowered**, with the
-provider type `Self`, so the emitted registration reads `type Delegate = Self`, which inside an impl
-for the key names the key itself rather than a provider. The registration is meaningless there and
-the attribute cannot be used sensibly on that form; unlike `new` and the component override, it is
-not even ignored.
+`impl<Context> Trait for Context` form the copied `Context` is unconstrained and fails with
+`E0207`, as [that attribute's Known limitations](../attributes/default_impl.md#known-limitations)
+describe. The attribute has no use on the `#[cgp_impl(Self)]` form either, as the same section
+says.
 
 ## Source
 

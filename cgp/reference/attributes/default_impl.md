@@ -68,11 +68,13 @@ impl Greeter {
 ```
 
 Unlike `#[prefix]`, the macro appends nothing to a path key: you write the whole path, marker
-included, and any dispatch type after it, as in `@test.ShowImplComponent.u32`. Segments follow
-[`Path!`](../macros/path.md)'s encoding, so a lowercase non-primitive identifier becomes a `Symbol`
-and any other segment names a type. A path key cannot declare generic parameters, and the parser
-accepts neither of the `[…]` and `{…}` grouping forms a
-[`delegate_components!`](../macros/delegate_components.md) key allows.
+included, with one segment after it for each type parameter of the component, as in
+`@test.ShowImplComponent.u32`. A shorter path compiles and [is never found](#known-limitations).
+Segments follow [`Path!`](../macros/path.md)'s encoding, so a lowercase non-primitive identifier
+becomes a `Symbol` and any other segment names a type. A path key cannot declare parameters of its
+own. It may name those of the provider's impl, so `@test.ShowImplComponent.T` on an
+`impl<T> ShowImpl<T>` serves every type. The parser accepts neither of the `[…]` and `{…}` grouping
+forms that a [`delegate_components!`](../macros/delegate_components.md) key allows.
 
 **The namespace path may name any trait with the lookup shape**,
 `Trait<…, Components> { type Delegate; }`, not only the three CGP ships.
@@ -87,12 +89,15 @@ what the path-key example above registers into.
 several keys or into several namespaces. The argument itself is not comma-separated: each attribute
 carries exactly one `Key in NamespacePath` pair.
 
-The registration impl carries only the parameters that name the key and the provider, plus the
-components table, and never the provider's `where` clause. A provider whose bounds come from
-[`#[uses]`](uses.md), [`#[use_type]`](use_type.md), [`#[implicit]`](implicit.md), or
-[`#[use_provider]`](use_provider.md) therefore registers cleanly; those bounds stay on the
-provider's own impl and its [`IsProviderFor`](../traits/is_provider_for.md), where a real context
-checks them. The one thing this rules out is a generic impl; see Known issues.
+The registration impl carries every generic parameter of the provider's impl, with the bounds that
+stand beside the parameter, plus the components table. It never carries the provider's `where`
+clause. A provider whose bounds come from [`#[uses]`](uses.md), [`#[use_type]`](use_type.md),
+[`#[implicit]`](implicit.md), or [`#[use_provider]`](use_provider.md) therefore registers cleanly;
+those bounds stay on the provider's own impl and its
+[`IsProviderFor`](../traits/is_provider_for.md), where a real context checks them. Each parameter
+therefore has to appear in the key, as `T` does in `Vec<T>`, `'a` in `&'a str`, and `N` in
+`[u8; N]`. [Known limitations](#known-limitations) has what this rules out, and why a bound belongs
+in the `where` clause.
 
 Where the attribute may be *written* follows Rust's orphan rule, because the emitted impl is
 `impl Namespace<…> for Key`. The impl is legal when the crate owns the namespace trait, or when a
@@ -237,21 +242,6 @@ checked.
 
 ## Known issues
 
-A provider whose impl is generic cannot register a default. The registration impl copies the
-provider impl's generic parameters but drops its `where` clause, and nothing in
-`impl DefaultImpls1<ShowImplComponent, __Components__> for String { type Delegate = ShowWithDisplay; }`
-mentions a parameter such as `T`, so the compiler rejects it with `E0207`
-(`the type parameter 'T' is not constrained by the impl trait, self type, or predicates`), with the
-caret on the parameter in the impl header. This holds even when the provider struct itself is not
-generic, as `ShowWithDisplay` above is not. It also rules out the explicit-context form of a
-provider: `impl<Context> ShowImpl<String> for Context` copies `Context` onto the registration impl,
-which fails with the same `E0207` for `Context`, while the concise `impl ShowImpl<String>` registers
-cleanly because its `__Context__` is inserted after the registration is built. Write per-type
-defaults on concise, concrete impls, and wire a generic provider in a namespace body or directly on
-the context instead. The error catalog records this as an
-[unconstrained generic](../../errors/wiring/unconstrained-generic.md), which `cargo-cgp` reports
-with the concrete impl to write.
-
 Two registrations for one key in one table conflict. Each emits an impl of the lookup trait for the
 same key, and the compiler rejects the second with `E0119`
 (`conflicting implementations of trait 'DefaultImpls1<ShowImplComponent, _>' for type 'String'`).
@@ -297,11 +287,33 @@ The orphan failure of a path key reads
 ``E0210 type parameter `__Components__` must be used as an argument to some local type``, headlined
 at the `#[cgp_impl]` attribute, because the uncovered parameter is the table the macro appended.
 
-On the [`#[cgp_impl(Self)]`](../macros/cgp_impl.md) passthrough form the attribute is still lowered,
-with the provider type `Self`, so the emitted registration reads `type Delegate = Self`, which
-inside an impl for the key names the key itself rather than a provider. The registration is
-meaningless there, and the attribute cannot be used sensibly on that form; rejecting it, as the form
-already silently ignores `new` and a component override, would be the cleaner behavior.
+## Known limitations
+
+The macro copies the provider's impl header into the registration and checks nothing about it, so
+that a reader can predict the registration. These cases follow:
+
+- **A parameter that the key does not name.** `impl<T: Display> ShowImpl<T>` cannot register for
+  `String`, since nothing in the registration fixes `T`. The compiler rejects it with `E0207`, also
+  where the provider struct is not generic. The explicit form
+  `impl<Context> ShowImpl<String> for Context` fails in the same way for `Context`. Wire such a
+  provider in the namespace's body, as `@test.ShowImplComponent.String: ShowWithDisplay`, or write
+  the concise form `impl ShowImpl<String>`. The error catalog has this as an [unconstrained
+  generic](../../errors/wiring/unconstrained-generic.md), which `cargo-cgp` reports as
+  `[CGP-E018]`.
+- **A path that ends before the component's type parameters.** The key matches its own path alone.
+  So `#[default_impl(@app.ShowerComponent in AppNamespace)]` on an `impl Shower<u8>` compiles, and
+  a context has "missing wiring for `@app.ShowerComponent.u8`". Write the path in full, as
+  `@app.ShowerComponent.u8`. An entry of a table or a namespace body differs: there,
+  `@app.ShowerComponent` serves every longer path.
+- **A bound beside the parameter narrows the default.** With `impl<T: Display> ShowImpl<Vec<T>>`,
+  the registration exists only for a `T: Display`. For another type, `cargo cgp check` reports
+  missing wiring, and does not name `Display`. Write the bound in the `where` clause, which the
+  registration drops, so the error names the bound. A key whose type itself needs the bound, as
+  `Wrap<T>` for `struct Wrap<T: Display>`, needs it beside the parameter, and so does a `?Sized`,
+  which the default loses with the clause.
+- **A direct impl.** On [`#[cgp_impl(Self)]`](../macros/cgp_impl.md), the registration reads
+  `type Delegate = Self`, which names the key and not a provider. It compiles, and a context that
+  takes the default fails. A direct impl has no provider to register, so leave the attribute out.
 
 ## Source
 

@@ -345,6 +345,12 @@ These constructs are the ones `delegate_and_check_components!` combines or defer
 
 ## Known limitations
 
+- **An entry that gets no check is accepted without a message.** This is so for a path, a `=>`, an
+  `open`, a `namespace`, and a `for`, as [Which forms are checked](#which-forms-are-checked) lists.
+  A wrong provider behind one of them shows at its first use. The macro adds checks where it can and
+  does not judge the rest of the table. Once a table has such an entry, use
+  [`delegate_components!`](delegate_components.md) with a separate
+  [`check_components!`](check_components.md).
 - **An attribute on a key inside a nested table has no effect.** The macro reads the attributes of
   the outer table's keys alone, and drops one on an inner key without an error. So this entry is in
   the table although its condition is false:

@@ -59,7 +59,8 @@ error:
 - **Mixed forms:** a body with both `name: Type` entries and bare types.
 - **A keyword name:** a keyword written as a field name, as in `Struct! { type: u8 }`, with a
   message suggesting `r#type`. The four keywords with no raw form (`self`, `Self`, `super`, and
-  `crate`) are rejected as field names outright.
+  `crate`) are rejected as field names outright. `pub` alone is read as a visibility, so its error
+  lists the tokens that a type can start with. Write it as `r#pub`.
 - **A value:** a literal where a type belongs, as in `Struct! { a: 1 }`.
 
 ## Syntax Grammar

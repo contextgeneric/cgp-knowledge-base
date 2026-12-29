@@ -230,11 +230,11 @@ These entries are the wirings that cannot register themselves with an attribute.
 type and the abstract-type choices are library providers like
 [`UseType`](../reference/providers/use_type.md), which the application has no
 [`#[cgp_impl]`](../reference/macros/cgp_impl.md) block for, and the HTTP error provider
-`DisplayHttpError` is generic over its code and detail, which
-[`#[default_impl]`](../reference/attributes/default_impl.md#known-issues) cannot register. So they
-are written directly in the namespace **body**, keyed by their full paths. The body of a namespace
-accepts exactly the same key and value forms as `delegate_components!`, including grouped keys
-(`@app.auth.types.{A, B, C}`) and generic-parameter dispatch keys
+`DisplayHttpError` is generic over its detail, a parameter that the key ending in `String` does not
+name, so [`#[default_impl]`](../reference/attributes/default_impl.md#known-limitations) cannot
+register it. So they are written directly in the namespace **body**, keyed by their full paths. The
+body of a namespace accepts exactly the same key and value forms as `delegate_components!`,
+including grouped keys (`@app.auth.types.{A, B, C}`) and generic-parameter dispatch keys
 (`@app.error.HttpErrorRaiserComponent.<Code> Code.String`).
 
 ### Registering a provider with `#[default_impl]`

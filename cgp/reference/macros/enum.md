@@ -48,6 +48,8 @@ error:
 - **Visibility:** `pub` on a variant.
 - **Discriminants:** a `= value` after a variant.
 - **Duplicate names:** a variant name given twice.
+- **A keyword name:** a keyword as a variant's name, with Rust's own message, "expected identifier,
+  found keyword". Write it as a raw identifier, such as `r#type`.
 - **Field problems:** every rule [`Struct!`](struct.md#syntax) applies to its fields, applied to
   each variant's fields with the same messages.
 - **A form the delimiter contradicts:** a bare type inside a variant's braces, as in `V { u8 }`, or

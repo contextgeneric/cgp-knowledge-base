@@ -36,7 +36,8 @@ no fields, so the number lives entirely in the type. The derived `Default`, `Clo
 a value trivially available, and `Eq`/`PartialEq` treat any two values of the same `Index<I>` as
 equal, since there is nothing to differ.
 
-`Index<I>` implements `Display` and `Debug`, and both print `I`, so `Index<0>` displays as `0`.
+`Index<I>` implements `Display` and `Debug`, and both print `I`, so `Index<0>` displays as `0`. A
+width in the format has no effect.
 
 ## Behavior
 

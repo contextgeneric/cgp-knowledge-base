@@ -57,28 +57,22 @@ never on this registration impl, whose only job is `type Delegate = Provider`. T
 impl's `Self` is the path key (`PathCons<..>`), so a retained `Self: HasErrorType` would demand
 `PathCons<..>: HasErrorType`, a bound that never holds, and silently break every context that joins
 the namespace. `to_item_impl` therefore clears `generics.where_clause` before splitting, keeping
-only the parameters that name the key and provider plus the `__Components__` table.
+the impl's parameters, with the bounds that stand beside them, plus the `__Components__` table.
 
-The one consequence of dropping the `where` clause is a limitation on generic impls. Every generic
-parameter of the provider impl is copied onto the registration impl, where nothing mentions it once
-the clause is gone, so the compiler rejects the registration as unconstrained (`E0207`, with the
-caret on the parameter in the impl header). This holds even when the provider struct itself is not
-generic, as for `impl<T: Display> ShowImpl<T>` on a unit `ShowWithDisplay`; a default is written for
-a concrete impl, and a generic provider is wired in a namespace body or directly on the context
-instead. The same copying breaks the explicit `impl<Context> Trait for Context` form, because its
-`Context` parameter reaches the registration before `#[cgp_impl]` has turned it into the provider
-trait's context argument; that case is recorded under the host's
-[Known issues](../../entrypoints/cgp_impl.md#known-issues).
+Every generic parameter of the provider impl is copied, and the compiler rejects one that the key
+does not name (`E0207`, with the caret on the parameter in the impl header). The
+[reference](../../../reference/attributes/default_impl.md#known-limitations) has the cases, and why
+the macro does not sort the parameters out. The same copying breaks the explicit
+`impl<Context> Trait for Context` form, because its `Context` parameter reaches the registration
+before `#[cgp_impl]` has turned it into the provider trait's context argument; that case is
+recorded under the host's [Known issues](../../entrypoints/cgp_impl.md#known-issues).
 
-## Known issues
+## Known limitations
 
-The `#[cgp_impl(Self)]` passthrough still emits the registration. `ItemCgpImpl::lower` builds the
-default impls before `LoweredCgpImpl::lower` chooses between the provider branch and the `Bare`
-branch, and the entry point in `cgp-macro-lib/src/cgp_impl.rs` appends them after either result,
-with `provider_type` still the literal `Self`. On that form the registration therefore reads
-`type Delegate = Self`, which inside an impl for the key names the key itself rather than a
-provider, so the registration is meaningless. The form already ignores `new` and the component
-override silently; rejecting all three there would be the cleaner behavior.
+A `#[cgp_impl(Self)]` block still emits the registration. `ItemCgpImpl::lower` builds the default
+impls before `LoweredCgpImpl::lower` chooses between the provider branch and the `Bare` branch, so
+`type Delegate = Self` names the key and not a provider. The macro does not check for it, since the
+expansion needs no such check, and the two attributes have no meaning together.
 
 ## Tests
 

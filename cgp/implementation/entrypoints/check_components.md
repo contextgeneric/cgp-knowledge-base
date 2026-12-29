@@ -140,6 +140,12 @@ the conflict at the repeated component.
 
 ## Known issues
 
+`override_span` moves the context's own tokens, so an error on the name of the context stands on
+each component, and an editor does not find the context's struct. The
+[reference Known issues](../../reference/macros/check_components.md#known-issues) have the case. A
+fix gives the component's span to a token of the macro's own, such as a helper item, and leaves the
+context's tokens where they are.
+
 `derive_check_trait_ident` parses the context type as a `PathWithTypeArgs` to take its last
 identifier, so a context that is not a path, such as `&'a Person`, has no name to derive. Without
 `#[check_trait(...)]` the table fails with `expected identifier` at the context type, which does not

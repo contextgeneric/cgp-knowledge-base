@@ -443,8 +443,10 @@ develops this technique in full, and the essentials are shown here. `MockNamespa
 built-in `DefaultNamespace` and wires the pieces that cannot register themselves with an attribute,
 as [namespace body entries](../cgp/reference/macros/cgp_namespace.md) keyed by the paths the
 `#[prefix]` attributes established. The concrete error type and the abstract type choices are
-library `UseType` providers, and `DisplayHttpError` is generic over its code and detail, which
-[`#[default_impl]`](../cgp/reference/attributes/default_impl.md#known-issues) cannot register:
+library `UseType` providers, and `DisplayHttpError` is generic over its detail, a parameter that
+the key ending in `String` does not name, so
+[`#[default_impl]`](../cgp/reference/attributes/default_impl.md#known-limitations) cannot register
+it:
 
 ```rust
 cgp_namespace! {

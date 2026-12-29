@@ -337,6 +337,15 @@ name. Without `#[check_trait(...)]`, such a table fails to parse with `expected 
 pointing at the context type rather than saying a name is needed. Give the table an explicit
 `#[check_trait(Name)]`.
 
+**A misspelled context is reported at the components.** Severity: medium. Confidence: confirmed. In
+a table `check_components! { Ap { GreeterComponent } }` for a context `App`, the error
+``E0425: cannot find type `Ap` in this scope`` stands on `GreeterComponent`, once for each component
+of the table, and none stands on `Ap`. rustc then offers to replace `GreeterComponent` with `App`,
+which breaks the table. A context without its generic arguments gives `E0107` in the same places,
+and an editor's "go to definition" on the context does not reach its struct. The macro moves the
+context's own tokens onto each component, so that an unmet check stands there. A fix would give the
+component's place to a token that the macro writes. Until then, correct the name of the context.
+
 ## Source
 
 - Entry point: `check_components` in

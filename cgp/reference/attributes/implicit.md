@@ -79,7 +79,8 @@ Three rules constrain an implicit argument, each rejected with a spanned error:
   ``an implicit argument without a source reads its field from `self`, which this function does not take; …``.
   A function whose implicit arguments all have a source does not need `self`.
 - **The pattern must be a bare identifier**, not a destructuring pattern (`Expected an identifier`)
-  or a `mut` binding. For a mutable local, bind the injected value in the body instead.
+  or a `mut` binding. For a mutable local, bind the injected value in the body instead. A `ref` or
+  an `@` is not rejected, and has [no effect](#known-limitations).
 - **A mutable implicit argument must be the only read from the context.** An argument whose type
   contains a `&mut`, whether the outer reference of `&mut T` or the inner one of `Option<&mut T>`,
   is read through `get_field_mut`, which borrows the whole context exclusively. It therefore
@@ -619,6 +620,31 @@ These limits follow from where the bounds and the bindings go:
   `foo`. A getter written by hand that needs the wiring of the CGP context cannot find it there.
 - **A source that the body moves:** a borrowed read of `request: Request` borrows it, so the body
   can move `request` only after the last use of the read (`E0505`).
+
+## Known limitations
+
+The macro checks only what its expansion needs, so it accepts these cases without a message of its
+own:
+
+- **A borrow of another unsized type than `str` or a slice.** An argument `path: &Path` or
+  `name: &dyn Debug` compiles, and no context can have its field, since the value of a field is
+  sized. The error comes at each call, where `cargo cgp check` says that the field "has type
+  `PathBuf`, but `Path` is required". Changing the field to `Path` cannot help. Take a `&PathBuf`
+  or a `&Box<dyn Debug>` instead.
+- **A field that holds a `'static` borrow.** The macro takes each reference as a borrow of the
+  field, so `label: &'static str` fails with "lifetime may not live long enough". To read the
+  value, name the type by an alias, as `type Label = &'static str;`. A borrow of the borrow works
+  too, as `label: &&'static str`. The advice in the message that rejects a getter there, to read a
+  `&String`, does not apply to such a field.
+- **An attribute on the argument.** A lint attribute has no effect, and neither has `#[cfg]`: the
+  field is required although the condition is false. CGP's macros do not support `#[cfg]`.
+- **Two `#[implicit]` on one argument.** The later getter and the later source count. Write both in
+  one attribute, as `#[implicit(CloneField in request)]`.
+- **The patterns `ref name` and `pair @ (a, b)`.** Each binds the name alone, and by value. Take a
+  `&T`, or take the value apart in the body.
+- **A `macro_rules!` macro that decorates a whole function.** When a macro puts `#[cgp_fn]` on an
+  `$i:item`, the read from the context fails with `E0424`, "cannot find value `self` in this scope".
+  Let the macro write the function's header itself.
 
 ## Source
 

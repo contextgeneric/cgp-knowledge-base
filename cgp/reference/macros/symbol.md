@@ -181,6 +181,17 @@ These corner cases report themselves in ways that do not name the cause:
   `HasField<Symbol<5, Chars<'w', Chars<'i', …>>>>`, which spells `width` one character at a time;
   [`cargo cgp check`](../cargo-cgp.md) names the field directly.
 
+## Known limitations
+
+These details are rare, and none reads a wrong field, so the macro and the printing leave them:
+
+- **A suffix is ignored.** `Symbol!("abc"foo)` is `Symbol!("abc")`.
+- **A decomposed letter is another string.** Rust normalizes the name of a field, and the macro
+  takes its string as it is. So a `Symbol!("é")` that spells the letter with a combining accent
+  misses the field `é`. Type the letter as one character.
+- **A width or a precision has no effect.** `format!("{:>6}", symbol)` prints the text without
+  padding. Format its `to_string()`, or `StaticString::VALUE`.
+
 ## Source
 
 - Entry point: `Symbol` in

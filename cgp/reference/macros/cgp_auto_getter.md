@@ -346,6 +346,18 @@ generates no component, so the three attributes that need one register nothing a
 nothing. A getter that must live in a namespace or dispatch per type is a
 [`#[cgp_getter]`](cgp_getter.md) component.
 
+## Known limitations
+
+These return types compile where no context can have the field, or fail with an error that does not
+name the cause. The macro checks only what its expansion needs, and
+[`#[implicit]`](../attributes/implicit.md#known-limitations) has the same two cases with their
+reasons:
+
+- **`&Path`, `&dyn Trait`, and every other unsized type than `str` and a slice.** Return `&PathBuf`
+  or `&Box<dyn Trait>` instead.
+- **A `'static` borrow that the field holds,** as `fn origin(&self) -> &'static Origin`. Return
+  `&&'static Origin`, or name the type by an alias.
+
 ## Source
 
 - Entry point: `cgp_auto_getter` in
