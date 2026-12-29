@@ -420,7 +420,10 @@ is emitted through a [`crate::exports`](macros/export_constructs.md) marker that
 any CGP name not interpolated from an `exports` marker. The reserved identifiers the expansion
 introduces (`__Context__`, `__Provider__`, `__Component__`, `__Components__`, `__context__`, and the
 like) are wrapped in double underscores so they cannot collide with a user's own names, and a new
-identifier the codegen invents should follow the same convention.
+identifier the codegen invents should follow the same convention. The README of the macro crates has
+[the rules for the generated
+code](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#rules-for-the-generated-code),
+such as the one to name the trait in each call.
 
 **Any other name comes from `::core`,** which every crate has, and is written by its path, as
 `::core::result::Result::Ok`. A bare `Ok` or `AsRef` would mean the author's own item where the

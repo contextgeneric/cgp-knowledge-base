@@ -23,18 +23,17 @@ dependency injection work transitively without ambiguity.
 
 ## The cost
 
-These rules are necessary for soundness but they forbid a great deal of code that would be perfectly
-useful. The canonical casualty is the blanket implementation: one cannot implement
-`serde::Serialize` for *every* type that implements `Display`, or for every type that implements
-`AsRef<[u8]>`, because a type might implement several of those bounds at once and the
-implementations would overlap, and Rust permits at most one such blanket impl, with no way to say
-which should win.
-
-Spelled out in code, the second of two overlapping blanket impls is rejected by the compiler,
-because some type could match both: `String`, say, is both `Display` and `AsRef<[u8]>`.
+These rules are necessary for soundness, but they forbid a great deal of code that would be useful.
+A crate may want its own `Serialize` trait to cover every type that implements `Display`, and every
+type that implements `AsRef<[u8]>`. It can have only one of the two blanket impls. A type such as
+`String` matches both, and Rust has no way to say which one should win:
 
 ```rust
-use serde::{Serialize, Serializer};
+use serde::Serializer;
+
+pub trait Serialize {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error>;
+}
 
 // Legal on its own: serialize anything printable as a string.
 impl<T: core::fmt::Display> Serialize for T {
@@ -43,8 +42,8 @@ impl<T: core::fmt::Display> Serialize for T {
     }
 }
 
-// error[E0119]: conflicting implementation — overlaps the impl above
-// on every `T: Display + AsRef<[u8]>`.
+// error[E0119]: conflicting implementations of trait `Serialize`,
+// since both cover every `T: Display + AsRef<[u8]>`.
 impl<T: AsRef<[u8]>> Serialize for T {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         s.serialize_bytes(self.as_ref())
@@ -52,9 +51,10 @@ impl<T: AsRef<[u8]>> Serialize for T {
 }
 ```
 
-The orphan rule bites just as often, and independently of any overlap: a crate that wants to
-serialize a `Person` type it did not define, using a `Serialize` trait it also did not define,
-simply cannot, because it owns neither side:
+The orphan rule applies independently of any overlap. On Serde's own `Serialize`, each of the two
+blanket impls fails even alone, with `E0210`, because it covers types that the crate does not own.
+An impl for a single type fails in the same situation: a crate cannot serialize a `Person` type that
+it did not define with a trait that it did not define either:
 
 ```rust
 use serde::{Serialize, Serializer};
@@ -75,27 +75,28 @@ crates to add derives they may not want.
 ## Moving `Self` to a parameter
 
 CGP's first move is to take the type that coherence ranges over, the `Self` of the implementation,
-and turn it into something the implementing crate always owns. A CGP component is declared once but
-compiled into two traits: a consumer trait that callers invoke with the ordinary `Self` receiver,
-and a **provider trait** whose `Self` is a dedicated, zero-sized provider struct while the original
-receiver becomes an explicit `Context` type parameter. Because the provider implements the provider
-trait *for its own struct* (`ValueSerializer<Context, Value>` for `SerializeBytes`, never
-`Serialize` for some foreign type), neither coherence rule applies: the `Self` type is local and
-unique, so the implementation is neither an orphan nor an overlap, however general its `Context` and
-other parameters are. The full mechanics of this split, and the blanket impls that make a context's
-`context.serialize(...)` resolve to a chosen provider, are the subject of
-[consumer and provider traits](consumer-and-provider-traits.md).
+and turn it into something the implementing crate always owns. A [CGP
+component](../reference/macros/cgp_component.md) is declared once but compiled into two traits: a
+consumer trait that callers invoke with the ordinary `Self` receiver, and a **provider trait** whose
+`Self` is a dedicated, zero-sized provider struct while the original receiver becomes an explicit
+`Context` type parameter. Because the provider implements the provider trait *for its own struct*
+(`ValueSerializer<Context, Value>` for `SerializeBytes`, never `Serialize` for some foreign type),
+neither coherence rule rejects the impl: the `Self` type is local and unique, so the implementation
+is neither an orphan nor an overlap, however general its `Context` and other parameters are. The
+full mechanics of this split, and the blanket impls that make a context's `context.serialize(...)`
+resolve to a chosen provider, are the subject of [consumer and provider
+traits](consumer-and-provider-traits.md).
 
 This is what makes incoherent implementations expressible. A crate can define `UseSerde` for any
 `Value: Serialize`, `SerializeBytes` for any `Value: AsRef<[u8]>`, and `SerializeWithDisplay` for
 any `Value: Display`, all at once: three blanket implementations of the same trait that overlap
 freely, since a type like `String` satisfies all three bounds at once, each a distinct provider
-struct the crate owns. The three impls read almost exactly like the rejected `Serialize` impls
-above, differing only in the provider name given to
-[`#[cgp_impl]`](../reference/macros/cgp_impl.md), which becomes the unique `Self` type:
+struct the crate owns. The three impls read almost exactly like the `Serialize` impls above,
+differing only in the provider name given to [`#[cgp_impl]`](../reference/macros/cgp_impl.md), which
+becomes the unique `Self` type:
 
 ```rust
-#[cgp_impl(UseSerde)]
+#[cgp_impl(new UseSerde)]
 impl<Value> ValueSerializer<Value>
 where
     Value: serde::Serialize,
@@ -104,7 +105,7 @@ where
     where S: serde::Serializer { value.serialize(serializer) }
 }
 
-#[cgp_impl(SerializeBytes)]
+#[cgp_impl(new SerializeBytes)]
 impl<Value> ValueSerializer<Value>
 where
     Value: AsRef<[u8]>,
@@ -125,9 +126,11 @@ where
 ```
 
 Because each impl targets its own `Self` (`UseSerde`, `SerializeBytes`, `SerializeWithDisplay`), all
-three compile together and overlap on `String` without complaint, where any two of the vanilla
-`Serialize` impls were rejected. A downstream crate can add yet more for types it does not own,
-since the orphan rule never enters: the `Self` type is always a struct that crate defines.
+three compile together and overlap on `String` without complaint, where the two impls of the plain
+`Serialize` trait conflicted. A downstream crate can add yet more for types it does not own, since
+the orphan rule is always met: the `Self` type is a struct that crate defines. The [modular
+serialization](../../examples/modular-serialization.md) example works this strategy through on
+Serde's `Serialize` and `Deserialize`.
 
 One thing this move does *not* by itself decide is what the `Self` of the **consumer** side is, and
 it is worth separating the two because they are often conflated. Moving the implementation's `Self`
@@ -154,16 +157,16 @@ component by becoming a type-level lookup table, written with
 names the provider to use, a lookup [type-level tables](type-level-tables.md) explains. Within that
 one context the choice is unambiguous, so `context.serialize(...)` resolves coherently; a different
 context can wire the same component to a different provider and resolve differently, with no
-conflict between them because the resolution is keyed on the context type.
+conflict between them because the resolution is keyed on the context type. The wiring alone does not
+verify that a chosen provider has what it needs;
+[`check_components!`](../reference/macros/check_components.md) does, as [check
+traits](check-traits.md) explains.
 
-**How many such scopes are available depends on who owns the wired type, and this is the part most
-easily misread.** A scope is one context type, so the number of independent choices a program can
-make is the number of context types it can define, which is unbounded when the context is an
-application the program defines, and exactly one when the context is a foreign value type like
-`Vec<u8>`. Wiring a value type therefore still yields a single program-wide answer for it, coherence
-having been narrowed rather than removed; the freedom to have several answers comes from the wired
-type being *yours*, not from the trait split alone. That is why the examples below wire `AppA` and
-`AppB` rather than wiring `Vec<u8>` twice, which would be impossible.
+**The number of such scopes is the number of context types.** A program can define several
+applications, and each one chooses for itself. A foreign type such as `Vec<u8>` is a single type, so
+wiring a component on it gives one answer for the whole program. The examples below therefore wire
+`AppA` and `AppB`. [The context and the target](modularity-hierarchy.md#the-context-and-the-target)
+compares the choices that each arrangement has.
 
 Two applications can thus serialize `Vec<u8>` as hexadecimal and as base64 respectively, each
 coherent in its own scope, where global coherence would have forced a single answer on both. The two
@@ -189,11 +192,15 @@ delegate_components! {
 `AppA` serializes a `Vec<u8>` as hexadecimal and `AppB` as base64; the overlapping `SerializeHex`
 and `SerializeBase64` providers coexist globally, while each context's choice stays unambiguous
 within itself. The `open` statement and its `@`-path entries are the
-[namespace](namespaces.md)-based wiring form that keys this dispatch on the value type. Because the
-table is consulted only at the leaves of dependency injection and never appears in a generic bound,
-the soundness problem that motivated the overlap rule (a blanket impl silently chosen inside generic
-code and later contradicted by a specialized one) cannot arise: there is no global blanket impl to
-be silently chosen, only a per-context entry.
+[namespace](namespaces.md)-based wiring form that keys this dispatch on the value type.
+
+**Inside one table, Rust's own overlap rule keeps each choice unique.** The table is a trait,
+[`DelegateComponent`](../reference/traits/delegate_component.md), with one impl for each entry, and
+the blanket impls that CGP generates find the provider through a bound on it. Two entries that can
+match the same key are therefore rejected with `E0119`, so each lookup has one answer. This also
+means that a table cannot hold a general entry beside a more specific one, such as one for every
+`Vec<T>` beside one for `Vec<u8>`, as [type-level
+tables](type-level-tables.md#duplicate-and-missing-keys) explains.
 
 ## Composing and selecting incoherent implementations
 
@@ -217,38 +224,6 @@ serialize a `String` or fetch an arena allocator, and the wiring satisfies them 
 through the same context, exactly the [impl-side dependency](impl-side-dependencies.md) mechanism
 ordinary CGP code uses. The context therefore acts as the implicit carrier of every implementation a
 computation needs, which is how CGP supplies values and behaviors to deeply nested code through the
-context rather than as explicit arguments, in stable Rust. This is the arrangement the
-[context-and-capabilities](../../communication-strategy/evidence.md#the-conversations-that-draw-attention)
-proposal describes at the language level.
-
-## Related constructs
-
-The trait split that makes incoherent implementations expressible is documented in full in
-[consumer and provider traits](consumer-and-provider-traits.md), generated by
-[`#[cgp_component]`](../reference/macros/cgp_component.md) and implemented through
-[`#[cgp_impl]`](../reference/macros/cgp_impl.md). The local-coherence wiring step is
-[`delegate_components!`](../reference/macros/delegate_components.md), which builds the per-context
-[`DelegateComponent`](../reference/traits/delegate_component.md) table;
-[`check_components!`](../reference/macros/check_components.md) verifies that a context's chosen
-providers actually satisfy their dependencies, the subject of [check traits](check-traits.md). The
-two composition patterns are per-value dispatch through the
-[`open` statement](../reference/macros/delegate_components.md) and its
-[`RedirectLookup`](../reference/providers/redirect_lookup.md) resolution (see
-[namespaces](namespaces.md) and [dispatching](dispatching.md); the legacy
-[`UseDelegate`](../reference/providers/use_delegate.md) is the older equivalent) and
-[higher-order providers](higher-order-providers.md), and the dependency-threading that ties them to
-a context is [impl-side dependencies](impl-side-dependencies.md). The
-[modularity hierarchy](modularity-hierarchy.md) concept places this strategy in a hierarchy, showing
-how the trait split and per-context wiring described here are the upper tiers above vanilla Rust's
-one-implementation-per-type coherence. The
-[modular serialization](../../examples/modular-serialization.md) example works the whole strategy
-through end to end on Serde's `Serialize` and `Deserialize`.
-
-## Source
-
-The blanket impls that restore coherent use from the provider traits, and the
-[`DelegateComponent`](../reference/traits/delegate_component.md)/[`IsProviderFor`](../reference/traits/is_provider_for.md)/[`CanUseComponent`](../reference/traits/can_use_component.md)
-machinery they rely on, live in
-[crates/core/cgp-component/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-component/src/);
-the macros that generate them are in
-[crates/macros/cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/).
+context rather than as explicit arguments, in stable Rust. This is the arrangement the [contexts and
+capabilities](../../related-work/rust-language-proposals.md#contexts-and-capabilities) proposal
+describes at the language level.

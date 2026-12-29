@@ -13,7 +13,8 @@ them. CGP's own library does this: [`CanCompute`](../reference/components/comput
 [`CanProduce`](../reference/components/producer.md) each declare an associated `Output` type
 alongside their method. So this guide is a cost curve rather than a rule, and the curve is what
 matters: items that share a provider choice cost nothing to group, while items that answer to
-different choices cost reuse in three specific ways worth knowing before you pay them.
+different choices cost reuse, in [ways worth knowing](#what-grouping-unrelated-decisions-costs)
+before you pay them.
 
 The snippets below draw on two kinds of context, and the difference matters when reading them. The
 shape components are about the data, so their contexts are **value contexts** (a `Rectangle` *is*
@@ -112,10 +113,10 @@ situations that genuinely need the trait.
 
 ## What grouping unrelated decisions costs
 
-**When items in one component answer to different choices, the component pays in three ways, and the
-cost rises with how unrelated they are rather than with the count.** Two closely related methods
+**When items in one component answer to different choices, the component pays in several ways, and
+the cost rises with how unrelated they are rather than with the count.** Two closely related methods
 cost almost nothing; five methods spanning storage, presentation, and geometry cost a great deal.
-The three costs arrive at different times, and only the first is obvious.
+The costs below arrive at different times, and only the first is obvious.
 
 **Every provider carries the union of its methods' dependencies.** A provider must satisfy the
 dependencies of every method it implements, so a dependency needed by one method is imposed on all
@@ -144,7 +145,7 @@ dependencies it uses. The [social media app](../../examples/social-media-app.md)
 the split buys: once deleting a post is its own component, code that should only read and write
 posts can be handed the getter and the updater and never receive the destructive delete.
 
-**A [higher-order provider](../concepts/higher-order-providers.md) must implement every item,
+**A [higher-order provider](../concepts/higher-order-providers.md) must forward every item,
 including the ones it does not care about.** This is the cost that arrives second and bites hardest,
 because wrapping is where CGP's composition pays. A component holding one decision wraps in four
 lines, and the wrapper composes over any inner provider:
@@ -187,16 +188,21 @@ impl<InnerShape> ShapeProvider {
 }
 ```
 
-The passthrough grows with the trait, and every method added to `Shape` later must be added to this
-wrapper and to every other wrapper written over it. The `describe` body is ceremony that exists only
-because unrelated decisions share a component. Note the contrast with the `Row` case above: there
-the associated type is carried *by* the decision the wrapper is making, so it costs nothing; here
+The passthrough grows with the trait. The `describe` body is ceremony that exists only because
+unrelated decisions share a component. Note the contrast with the `Row` case above: there the
+associated type is carried *by* the decision the wrapper is making, so it costs nothing; here
 `describe` is a second decision the wrapper has no view on.
 
-**A context that needs part of the surface must still supply all of it.** Every method and every
-associated type has to be answered, so grouping unrelated concerns forces stubs on the contexts and
-providers that use only some of them. Fold rotation into the same `Shape` trait and it brings an
-associated type with it:
+**A method with a default body can bypass the inner provider without an error.** The compiler asks a
+wrapper only for the items that lack a default. If `describe` had a default body, `ScaledShape`
+would compile without its `describe`, and would answer with the trait's default instead of calling
+`InnerShape`. So when you add such a method to `Shape` later, look for every wrapper over it
+yourself, since the compiler names none of them.
+
+**A context that needs part of the surface must still supply all of it.** Every associated type, and
+every method without a default body, has to be answered, so grouping unrelated concerns forces stubs
+on the contexts and providers that use only some of them. Fold rotation into the same `Shape` trait
+and it brings an associated type with it:
 
 ```rust
 #[cgp_component(ShapeProvider)]
@@ -215,6 +221,15 @@ is common in real codebases, most often in the mock contexts written for tests, 
 sign that one component is carrying two decisions. Splitting `Angle` out with
 [`#[cgp_type]`](../reference/macros/cgp_type.md) and `rotate` into its own component lets an
 area-only context ignore both entirely.
+
+**One method can keep the whole component from an attribute.**
+[`#[derive_dyn]`](../reference/attributes/derive_dyn.md) lets a context choose the provider at
+runtime, and [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) sends an enum to the
+provider of its variant's payload. Each reads the whole trait, and refuses it when a single method
+does not fit. `rotate` above takes `&mut self`, which `#[derive_dyn]` does not accept, so no context
+can choose its `Shape` provider at runtime in this way, not even for `area` alone. The reference of
+each attribute lists what it takes. This cost can arrive last, when the component already has
+callers.
 
 ## The entity trait
 
