@@ -94,8 +94,8 @@ Handlers and other extra macros:
   `Producer` from a function.
 - [`#[cgp_auto_dispatch]`](entrypoints/cgp_auto_dispatch.md): implement a plain trait for every
   extensible enum through the dispatch walk.
-- [`#[async_trait]`](../reference/macros/async_trait.md) has its reference alone, and what a
-  change has to keep in the comment on `allow_async_fn`.
+- [`#[async_trait]`](../reference/macros/async_trait.md) has no document here. The comment on
+  `allow_async_fn` says what a change has to keep.
 - [The `snapshot_*!` family](entrypoints/snapshot_macros.md): the `cgp-macro-test-util` macros that
   pin macro expansions as `insta` snapshots.
 

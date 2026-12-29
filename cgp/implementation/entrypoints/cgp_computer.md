@@ -56,6 +56,7 @@ author did not write. `reject_output_only_params` therefore refuses it with a me
 
 - **A bound of another parameter names it,** or a `where` predicate on another type does. The
   bound may determine it, as `I: IntoIterator<Item = T>` does, or not, as `I: Into<T>`.
+- **An input names it in a projection alone,** as `Vec<T::Item>`, which does not determine `T`.
 - **A macro in the type of an input has its name.** `syn` sees only tokens there, as in
   `Product![T, T]`.
 - **A lifetime,** which the check does not look at.
