@@ -11,7 +11,7 @@ Four rules can remove an error, so look here first when one is lost:
 | --- | --- | --- |
 | a repeat of a CGP failure | [the ledger](#the-ledger) | its context, consumers, and causes were reported, or its text |
 | a declined report | the ledger, and the flush | a resolved report has its coded headline |
-| a `?` error | [the cascade](dropped-suggestions.md#question-mark-cascades) | its caret overlaps that of a CGP failure |
+| a `?` error | [the cascade](dropped-suggestions.md#question-mark-cascades) | its caret contains that of a CGP failure |
 | a repeat of rustc's | [the merge](#errors-that-rustc-repeats) | the message, the line, and the label agree, and the caret or the notes do too |
 
 ## The ledger

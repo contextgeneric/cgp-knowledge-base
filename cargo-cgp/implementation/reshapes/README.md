@@ -157,8 +157,8 @@ of them.
 ## Source
 
 - [`cargo-cgp-emitter`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-emitter):
-  `question_mark.rs`, the stage of a `?`-operator cascade, and `read_diag_inner.rs`, which reads
-  rustc's diagnostic for a stage. The other stages are in the crate of each class's domain.
+  `read_diag_inner.rs`, which reads rustc's diagnostic for a stage. The stages are in the crate of
+  each class's domain.
 - [`cargo-cgp-rustc-resolver`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-rustc-resolver):
   the resolver's step, and the drop of a failure that restates a rejected derive's error.
 - [`cargo-cgp-stage`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/model/cargo-cgp-stage):

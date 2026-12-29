@@ -293,6 +293,9 @@ simplest repair is often to leave the error to rustc:
 - **A misspelled name in the body of a misused `#[cgp_impl]`:** the `[CGP-E032]` drops the body's
   errors by their spans, so the typo appears only once the header is fixed
   (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_body_typo.rs`).
+- **A `?` lost around a failed call:** in `count(app.greet())?`, where `count` returns `usize`, the
+  `?` is wrong by itself. When `app.greet()` fails for a CGP reason, the tool takes the error on the
+  `?` for its consequence and drops it, so it shows only in the next run. No fixture shows this.
 - **A failure lost beside a rejected derive:** the tool drops the failure of a call on an enum that
   never had the derive, when one macro writes it and a rejected one, or when the two share a name in
   two blocks of one function or in two `const _` items. It shows once the derive's error is fixed

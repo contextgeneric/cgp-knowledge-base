@@ -8,13 +8,27 @@ is not shown.
 
 Once a consumer call fails and its result meets `?`, the type of `expr?` cannot be resolved, so
 rustc adds a `Try` or `FromResidual` error that restates the failure and dumps the unresolved
-projection. The emitter records the primary span of every CGP failure it recognizes, and drops a `?`
-error whose span overlaps one. It records the span before de-duplication, so a dropped re-report
-still covers its cascade. A `?` error that arrives before its failure is held, and the flush drops
-it once every span is recorded, so the drop does not depend on which of the two arrives first.
+projection. The flush drops a `?` error when its caret contains that of a CGP failure.
 
-The scope is deliberately narrow. A `?` misuse elsewhere stays
-(`tests/ui/hidden/unsatisfied-dependency/question_mark_beside_use_site.rs`), and the resolver
+The place decides, because rustc puts the two kinds of `?` error at two places:
+
+- **An error that follows from a failure** stands on the whole `expr?`, for `Try` and for
+  `FromResidual` alike, so it contains the failed call
+  (`tests/ui/hidden/unsatisfied-dependency/cascade_after_use_site.rs`).
+- **A `?` that the function cannot use** stands on the `?` alone. It stays beside a failure, and
+  also inside a failing argument, whose caret then contains it
+  (`tests/ui/hidden/unsatisfied-dependency/question_mark_beside_use_site.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/question_mark_inside_failing_argument.rs`).
+
+One mistake of its own shares the place of the first kind: a `?` on a value that is no `Result` or
+`Option`, where a failed call is an argument, as `count(app.greet())?` with a `count` that returns
+`usize`. It is dropped too, and shows once the call is fixed. The place cannot tell it apart, and
+rustc's label could, since it names the type there. The
+[usability issues](../../issues/usability.md#faults-on-local-mistakes) record it.
+
+The emitter records the primary span of every CGP failure it recognizes, before de-duplication, so
+a dropped re-report still covers its cascade. Every `?` error is held until the flush, when each
+span is recorded, so the drop does not depend on which of the two arrives first. The resolver
 declines every `?` error, since it would otherwise attribute one to the call it overlaps. Only the
 `?` cascade is dropped, never a `[T]: Sized` one. That one can fall outside the failing expression,
 where suppressing it would risk hiding an unrelated error
@@ -143,7 +157,7 @@ The fixtures cited here are under
 - [`cargo-cgp-emitter/src/generated_names.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/generated_names.rs),
   [`cargo-cgp-rustc-diag/src/attribute_splice.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-diag/src/attribute_splice.rs),
   [`cargo-cgp-rustc-method-calls/src/left_out_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/rustc/cargo-cgp-rustc-method-calls/src/left_out_context.rs),
-  [`cargo-cgp-emitter/src/question_mark.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/emitter/cargo-cgp-emitter/src/question_mark.rs),
+  [`cargo-cgp-buffer`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-buffer),
   and [`cargo-cgp-flush`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter/cargo-cgp-flush):
   the edits and the drops.
 - [`cargo-cgp-macro-names`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-macro-names)
