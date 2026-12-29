@@ -211,7 +211,7 @@ every dependency of the module's functions.
 
 ## Pitfalls
 
-Three details are easy to get wrong.
+These details are easy to get wrong.
 
 **The wiring key comes from the associated type, not the trait.** `#[cgp_type]` keys the generated
 names off the associated type, so `type Db` yields `DbTypeProviderComponent` and `type Transaction`
@@ -229,6 +229,14 @@ the body constructs while the signature still names the abstract type, and the p
 `E0308` until it pins the type to that struct with
 `#[use_type(HasTransactionType.{Transaction = Transaction})]`. The pin makes the signature mean the
 struct too, which compiles and is almost never what you want, so name them apart.
+
+**An alias in two other places keeps its bare name.** Both fail with an `E0433`, "cannot find type",
+although the import stands above:
+
+- **In the body of a macro call,** as `vec![Scalar::default()]` or `format!("{}", A::default())`.
+  Compute the value outside the call, as `let zero = Scalar::default();`.
+- **As the qualifier of a type,** as `Pool::Conn` in a signature. Name the trait of the inner type,
+  as `<Pool as IsPool>::Conn`.
 
 ## Related guides
 

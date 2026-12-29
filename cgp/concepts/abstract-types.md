@@ -56,9 +56,11 @@ pub trait HasScalarType {
 The default provider name is keyed off the *associated type* name, not the trait name, so `Scalar`
 yields `ScalarTypeProvider` and the component `ScalarTypeProviderComponent`. A bound on the
 associated type, such as `Copy` above, is carried everywhere the type appears in the expansion and
-enforced on the concrete type a context chooses, once the component is used or checked. The decisive
-extra construct `#[cgp_type]` generates is a blanket impl for `UseType`, described next, which is
-what lets a context pick a concrete type without writing a provider of its own.
+enforced on the concrete type a context chooses, once the component is used or checked. The macro
+also generates a blanket impl for `UseType`, described next, which lets a context pick a concrete
+type without a provider of its own. A second impl connects the component to
+[`HasType`](../reference/components/has_type.md), CGP's built-in abstract type that is keyed by a
+tag.
 
 ## Wiring a concrete type with `UseType`
 
@@ -66,8 +68,8 @@ A context binds an abstract type to a concrete one by wiring its provider compon
 [`UseType<T>`](../reference/providers/use_type.md). Because every abstract-type provider has the
 same trivial shape, "the associated type *is* this concrete type", `#[cgp_type]` generates that
 shape once as a blanket impl of the provider trait for `UseType<__Type__>`, setting the associated
-type to the generic parameter. A context then names the concrete type directly in its delegation
-table:
+type to the generic parameter. A context then names the concrete type directly in its [delegation
+table](../reference/macros/delegate_components.md):
 
 ```rust
 use cgp::prelude::*;
@@ -88,12 +90,11 @@ delegate_components! {
 
 Wiring `ScalarTypeProviderComponent` to `UseType<f64>` makes `App` implement `HasScalarType` with
 `Scalar = f64`, with no bespoke provider. The `Copy` bound is checked when something requires
-`App: HasScalarType`, or at a `check_components!` block for the component, not at the entry itself,
-because wiring is lazy. This is the type-level mirror of how `UseField` supplies a value-level
-getter. The `UseType` *provider struct* should not be confused with the
-[`#[use_type]`](../reference/attributes/use_type.md) *attribute*: the provider, covered here, wires
-a concrete type into a context; the attribute imports an abstract type into a definition and
-rewrites bare mentions of it into fully-qualified form. They are complementary but different things.
+`App: HasScalarType`, or at a [`check_components!`](../reference/macros/check_components.md) block
+for the component, not at the entry itself, because wiring is lazy. This is the type-level mirror of
+how `UseField` supplies a value-level getter. The
+[`#[use_type]`](../reference/attributes/use_type.md) attribute has a similar name and another
+purpose: it imports an abstract type into a definition, which can then write the bare name.
 
 ## Sharing a type across contexts
 
@@ -145,30 +146,77 @@ arbitrarily much generic code, and built on by the further error machinery (`Can
 `CanWrapError`) that constrains `Self: HasErrorType` and works against the abstract `Error`
 throughout.
 
-## Related constructs
+## Abstract types in a context's fields
 
-Abstract types are the type-level leg of [impl-side dependencies](impl-side-dependencies.md), beside
-the trait leg declared with [`#[uses]`](../reference/attributes/uses.md) and the value leg of
-[implicit arguments](implicit-arguments.md);
-[naming a type dependency](../guides/naming-a-type-dependency.md) is the guide that decides when a
-type needs to become one. They are defined with [`#[cgp_type]`](../reference/macros/cgp_type.md),
-the abstract-type specialization of [`#[cgp_component]`](../reference/macros/cgp_component.md). They
-are built on CGP's foundational [`HasType`/`TypeProvider`](../reference/components/has_type.md)
-component, the built-in abstract-type machinery that `#[cgp_type]` adapts. A context binds a
-concrete type through the [`UseType` provider](../reference/providers/use_type.md), and other
-definitions import an abstract type and rewrite bare mentions of it with the
-[`#[use_type]` attribute](../reference/attributes/use_type.md), a different construct from the
-provider despite the shared name. [`HasErrorType`](../reference/components/has_error_type.md) is the
-canonical abstract type, supplying a shared `Error` type across a context's code. Abstract-type
-components are wired with [`delegate_components!`](../reference/macros/delegate_components.md) and
-verified with [`check_components!`](../reference/macros/check_components.md) like any other
-component.
+A context's field can have a type that the context itself chooses. Name it through the context, as
+`Amount<App>` for a type of a [`#[cgp_module]`](../reference/macros/cgp_module.md) or
+`<App as HasQuantityType>::Quantity` for a bare abstract type:
 
-## Source
+```rust
+#[derive(HasField)]
+pub struct App {
+    pub balance: Amount<App>,
+    pub limit: <App as HasQuantityType>::Quantity,
+    pub name: String,
+}
 
-The runtime `HasType`, `TypeProvider`, and `UseType` definitions are in
-[crates/core/cgp-type/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-type/src/);
-`HasErrorType` is in
-[crates/core/cgp-error/src/traits/has_error_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/traits/has_error_type.rs);
-the `#[cgp_type]` codegen is in
-[crates/macros/cgp-macro-core/src/types/cgp_type/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_type/).
+delegate_components! {
+    App {
+        CurrencyTypeProviderComponent: UseType<String>,
+        QuantityTypeProviderComponent: UseType<u64>,
+    }
+}
+```
+
+**Two cases fail with an `E0275`,** "overflow evaluating the requirement". The compiler looks the
+type up in the wiring of `App`, and has to know something about `App` first that depends on the
+field:
+
+- **The bare abstract type is the last field.** `App` is `Sized` only if its last field is, and the
+  wiring needs a `Sized` context. `limit` therefore stands before `name` above. `Amount<App>` and
+  `Option<<App as HasQuantityType>::Quantity>` do not fail there.
+- **The type trait has `Send` as a supertrait,** as `trait HasQuantityType: Send`. `App` is `Send`
+  only if every field is, so the field fails in any position, and `Amount<App>` fails too.
+
+The errors stand at the field and at the wiring, and none of them names a remedy. Put another field
+last in the first case. In the second, put the bound on the type, as `type Quantity: Send`, when the
+trait is yours. Otherwise, take one of these forms, which also serve the first case:
+
+- **An impl by hand.** `impl HasQuantityType for App { type Quantity = u64; }` in place of the
+  wiring entry gives the type without a look-up. The partial records that [builder
+  steps](../reference/attributes/builder.md) work on forward the wiring alone, so a step that needs
+  the type does not find it.
+- **A table for the types.** A unit struct wires the types, the fields name them through it, and the
+  context delegates its type components to it:
+
+```rust
+pub struct AppTypes;
+
+delegate_components! {
+    AppTypes {
+        CurrencyTypeProviderComponent: UseType<String>,
+        QuantityTypeProviderComponent: UseType<u64>,
+    }
+}
+
+#[derive(HasField)]
+pub struct App {
+    pub balance: Amount<AppTypes>,
+    pub limit: <AppTypes as HasQuantityType>::Quantity,
+}
+
+delegate_components! {
+    App {
+        [CurrencyTypeProviderComponent, QuantityTypeProviderComponent]: AppTypes,
+    }
+}
+```
+
+`Amount<AppTypes>` and `Amount<App>` are one type here, so a function that reads `balance` as the
+context's own `Amount` accepts the field. A module type that mentions `Self`, as one with a field
+`fn(&Self) -> bool`, holds the context itself. The two then differ, and a function that expects the
+context's own is missing on `App`, with an `E0599`.
+
+The field can also name the concrete type, `u64`, since the author of the context chooses it anyway.
+If the field and the wiring disagree, each method that reads the field is missing, with an `E0599`
+too.

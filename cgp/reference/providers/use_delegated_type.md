@@ -98,23 +98,3 @@ delegate_components! {
 When `App` resolves `Scalar`, `WithDelegatedType<AppTypes>` looks `ScalarTypeProviderComponent` up
 in `AppTypes` and finds `f64`; for `Index` it finds `usize`. One entry on `App` answers both
 abstract types, and the concrete choices live together in `AppTypes`.
-
-## Related constructs
-
-These constructs are the ones `UseDelegatedType` works with:
-
-- [`UseDelegate`](use_delegate.md): the same table lookup for behavioral components.
-- [`UseType`](use_type.md): the simpler provider that fixes one type.
-- [`HasType`](../components/has_type.md): the built-in component whose `TypeProvider` it implements.
-- [`WithProvider`](with_provider.md) and [`#[cgp_type]`](../macros/cgp_type.md): the adapter behind
-  `WithDelegatedType` and the macro that generates its impl.
-- [`DelegateComponent`](../traits/delegate_component.md): the table trait it reads.
-
-## Source
-
-- The `UseDelegatedType` struct, its `WithDelegatedType` alias, and the `TypeProvider` impl are in
-  [crates/core/cgp-type/src/impls/use_delegated_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/impls/use_delegated_type.rs).
-- The `HasType` consumer trait and `TypeProvider` provider trait are in
-  [crates/core/cgp-type/src/traits/has_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/traits/has_type.rs),
-  and `DelegateComponent` is in
-  [crates/core/cgp-component/src/traits/delegate_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/traits/delegate_component.rs).

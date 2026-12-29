@@ -294,7 +294,8 @@ it stale.
 
 - [README.md](cgp/concepts/README.md) — the list of concepts.
 - [abstract-types.md](cgp/concepts/abstract-types.md) — associated types each context chooses for
-  itself, and why a determined type propagates nowhere while a parameter propagates everywhere.
+  itself, why a determined type propagates nowhere while a parameter propagates everywhere, and how
+  a context's own field holds one.
 - [aggregate-providers.md](cgp/concepts/aggregate-providers.md) — bundling component wirings into a
   reusable provider, why such a bundle is a provider rather than a context, and how a context
   forwards a namespace path to one.

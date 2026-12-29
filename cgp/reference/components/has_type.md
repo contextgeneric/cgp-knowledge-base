@@ -74,9 +74,8 @@ tag with the same `T`. To give different tags different types, dispatch on the t
   [`UseDelegatedType<Table>`](../providers/use_delegated_type.md), whose table maps each tag
   straight to its type.
 
-Do not confuse the `UseType` provider with the [`#[use_type]`](../attributes/use_type.md) attribute.
-The attribute rewrites bare type names inside a definition and adds a bound on the abstract-type
-trait it names, such as `HasScalarType`.
+The [`#[use_type]`](../attributes/use_type.md) attribute has a similar name and another purpose: it
+imports the type of a named trait, such as `HasScalarType`, into a definition.
 
 ## Examples
 
@@ -116,28 +115,3 @@ instead, both tags would resolve to `f64`.
 In most code the same need is met by a named abstract type,
 `#[cgp_type] pub trait HasScalarType { type Scalar; }`, which gives the readable `Self::Scalar` and
 its own component key.
-
-## Related constructs
-
-These constructs are the ones `HasType` works with:
-
-- [`#[cgp_type]`](../macros/cgp_type.md): defines named abstract-type components, whose generated
-  `WithProvider` impl accepts any `TypeProvider`.
-- [`UseType`](../providers/use_type.md) and
-  [`UseDelegatedType`](../providers/use_delegated_type.md): its providers.
-- [`#[use_type]`](../attributes/use_type.md): the attribute with a similar name, which rewrites type
-  names in definitions.
-- [`HasErrorType`](has_error_type.md): the best-known named abstract type, defined with
-  `#[cgp_type]`.
-- [Abstract types](../../concepts/abstract-types.md): the concept.
-
-## Source
-
-- The trait, the `TypeProvider` provider trait, and the `TypeOf` alias are defined in
-  [crates/core/cgp-type/src/traits/has_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/traits/has_type.rs).
-- The `UseType` provider and its `TypeProvider` impl are in
-  [crates/core/cgp-type/src/impls/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/impls/use_type.rs).
-- The `#[cgp_type]` macro that builds named components on this substrate lives in
-  [crates/macros/cgp-macro-core/src/types/cgp_type/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_type/).
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/cgp_type](../../implementation/entrypoints/cgp_type.md).

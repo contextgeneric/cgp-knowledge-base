@@ -81,7 +81,7 @@ The `in App` clause supplies `App: HasUserIdType` on the generated trait, so the
 same clause works on `#[cgp_fn]` and `#[cgp_impl]`, and it composes: an `in Context` may itself
 point at another imported alias to chain through several hops. The written order of such chained
 imports does not matter; only a cycle, where two contexts resolve through each other, has no valid
-order and is rejected by the compiler.
+order, and the macro rejects it with an error that names the aliases in it.
 
 A getter trait such as this one is needed only where an implicit argument cannot read the field, as
 [reading context fields](reading-context-fields.md#keep-getter-traits-for-the-other-reads)
@@ -101,11 +101,17 @@ grounded wherever it appears in it. Naming another alias outright *unifies* two 
 *inside* the type is grounded in place, so
 `#[use_type(HasDbType.Db, HasTransactionType.{Transaction = Tx<Db>})]` emits
 `Self: HasTransactionType<Transaction = Tx<<Self as HasDbType>::Db>>`. That second form is how a pin
-expresses "a transaction of *this* database" without naming a concrete engine. The equality form is
-rejected on `#[cgp_component]` with
-``Type equality constraints cannot be used in component trait definition``, since a trait definition
-cannot carry the impl-side constraint it produces. This is the one place a pin stays in a
-hand-written `where` clause, and only for equality on a trait you would never `#[use_type]` from.
+expresses "a transaction of *this* database" without naming a concrete engine. `#[cgp_component]`
+rejects the equality form with
+`Type equality constraints cannot be used in component trait definition`, since a trait definition
+has no impl to carry it.
+
+Two pins are still written by hand:
+
+- **On a trait that you do not import from,** such as `Iterator`. Write
+  `#[uses(Iterator<Item = u8>)]`, or the same bound in a `where` clause.
+- **On a component's own trait,** when every provider and caller should see the concrete type. Write
+  the supertrait, as `pub trait CanLoad: HasErrorType<Error = AppError>`.
 
 ## Re-import a type that arrives through a supertrait
 

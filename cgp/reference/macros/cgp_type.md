@@ -39,10 +39,9 @@ dependency](../../guides/naming-a-type-dependency.md) carries the full decision.
 ## Syntax
 
 **The macro is applied to a trait that contains exactly one associated type and nothing else.** Any
-other item count or kind fails with `type trait should contain exactly one associated type item`. The
-associated type may carry bounds, but a generic associated type or one with a `where` clause fails
-with `generic associated type and where clause are not supported`. The simplest form takes no
-argument:
+other item count or kind fails with `type trait should contain exactly one associated type item`.
+The associated type may carry bounds. It cannot be generic, have a `where` clause, or be `?Sized`,
+as [Known limitations](#known-limitations) describes. The simplest form takes no argument:
 
 ```rust
 #[cgp_type]
@@ -93,6 +92,10 @@ type may name:
 
 The abstract type may also be named like the trait or a type in its bound, as `type Error: Error;`
 with `std::error::Error` in scope.
+
+**Put a bound such as `Send` on the type, and not on the trait.** With `trait HasScalarType: Send`,
+a context that wires the type cannot name it in its own fields, as [the
+concept](../../concepts/abstract-types.md#abstract-types-in-a-contexts-fields) shows.
 
 ## Syntax Grammar
 
@@ -188,8 +191,11 @@ impl carrying the same bounds, and the desugarings above are the exact shape the
 
 ## Examples
 
-A complete use defines the abstract type, wires a concrete type through `UseType`, and consumes
-`Self::Scalar` in generic code:
+A complete use defines the abstract type, wires a concrete type through `UseType` in
+[`delegate_components!`](delegate_components.md), checks it with
+[`check_components!`](check_components.md), and names the type in generic code. A CGP definition
+imports it as a bare `Scalar` with [`#[use_type]`](../attributes/use_type.md) instead of a bound by
+hand:
 
 ```rust
 use cgp::prelude::*;
@@ -242,37 +248,27 @@ This direct form is only marginally longer than the wired form, and is the most 
 readers new to CGP, since it makes plain that an abstract-type component is an ordinary trait with
 an associated type.
 
-## Related constructs
+## Known limitations
 
-`#[cgp_type]` is the abstract-type specialization of [`#[cgp_component]`](cgp_component.md),
-inheriting its full expansion and provider-name override syntax while keying the default name off
-the associated type. It relates to these constructs:
+The macro leaves these types out, and [`#[cgp_component]`](cgp_component.md) takes them, with a
+provider written by hand in place of `UseType`:
 
-- The [`UseType`](../providers/use_type.md) provider is its central generated construct, the
-  type-level analogue of the [`UseField`](../providers/use_field.md) provider that
-  [`#[cgp_getter]`](cgp_getter.md) generates.
-- CGP's foundational [`HasType`/`TypeProvider`](../components/has_type.md) component backs it through
-  the generated `WithProvider` impl.
-- [`delegate_components!`](delegate_components.md) wires an abstract-type component,
-  [`check_components!`](check_components.md) checks it, and [`#[use_type]`](../attributes/use_type.md)
-  imports it into other definitions.
-- [`#[cgp_auto_getter]`](cgp_auto_getter.md) can declare an abstract type inline when its only role is
-  to be a getter's return type.
+- **An unsized type,** as `type Text: ?Sized`. The declaration fails with an `E0277`, "the size for
+  values of type `__Type__` cannot be known at compilation time". `UseType<T>` and `TypeProvider`
+  hold a sized type, and only a special case in the macro could leave out the impls that need one.
+  An abstract type that a context sets to `String` or a box often serves as well.
+- **A generic associated type, or one with a `where` clause,** as `type Ref<'a>;`. The macro rejects
+  it with `generic associated type and where clause are not supported`. `UseType<T>` holds one type,
+  and cannot give one for each argument.
 
-## Source
+```rust
+#[cgp_component(TextTypeProvider)]
+pub trait HasTextType {
+    type Text: ?Sized;
+}
 
-- Entry point: `cgp_type` in
-  [crates/macros/cgp-macro-lib/src/cgp_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/cgp_type.rs),
-  which extracts the single associated type, derives the default `{Type}TypeProvider` provider name
-  from the associated type's identifier, runs the `#[cgp_component]` `preprocess → eval` pipeline,
-  and converts the result into `ItemCgpType`.
-- Logic:
-  [crates/macros/cgp-macro-core/src/types/cgp_type/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_type/item.rs),
-  which validates the trait shape (`extract_item_type_from_trait`) and builds the `UseType` and
-  `WithProvider` provider impls.
-- Runtime `HasType`, `TypeProvider`, and `UseType` definitions:
-  [crates/core/cgp-type/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-type/src/)
-  (`traits/has_type.rs` and `impls/use_type.rs`).
-- Internal walkthrough (the pipeline stages, the function that synthesizes each generated item, and
-  the corner-case handling):
-  [implementation/entrypoints/cgp_type.md](../../implementation/entrypoints/cgp_type.md).
+#[cgp_impl(new UseStr)]
+impl TextTypeProvider {
+    type Text = str;
+}
+```

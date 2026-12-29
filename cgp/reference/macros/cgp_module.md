@@ -199,7 +199,9 @@ Each `pub` module type becomes an associated type of the trait, set on the impl 
   consumer builds the struct with a literal and reads its fields, as
   [`#[use_type]`](../attributes/use_type.md#open-imports) describes.
 - **A context's field** of a module type is declared through the alias, as
-  `pub balance: Amount<App>`.
+  `pub balance: Amount<App>`. When an abstract type of the module has `Send` as a supertrait of its
+  trait, the field needs [another
+  form](../../concepts/abstract-types.md#abstract-types-in-a-contexts-fields).
 
 A module type with its own type parameters becomes a generic associated type, `type Tagged<V>;`,
 which an open import names with its own arguments, as `Tags<u8>.{open Tagged<V>}`, and a consumer

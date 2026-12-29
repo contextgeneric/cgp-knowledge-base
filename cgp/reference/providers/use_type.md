@@ -50,19 +50,8 @@ impl<Context, Tag, Type> TypeProvider<Context, Tag> for UseType<Type> {
 }
 ```
 
-- **Every [`#[cgp_type]`](../macros/cgp_type.md) component.** The macro generates an impl of the
-  component's own provider trait:
-
-```rust
-impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__>
-where
-    __Type__: Copy,
-{
-    type Scalar = __Type__;
-}
-```
-
-(shown for `type Scalar: Copy`; an unbounded associated type gives an empty `where` clause).
+- **Every [`#[cgp_type]`](../macros/cgp_type.md) component.** The macro generates [an impl of the
+  component's own provider trait](../macros/cgp_type.md#expansion) for `UseType`.
 
 The first impl ignores the tag, so a single `TypeProviderComponent: UseType<f64>` entry resolves
 `HasType<Tag>` to `f64` for every `Tag`. The second makes
@@ -75,17 +64,17 @@ A bound on the associated type, such as `type Scalar: Copy`, is copied into the 
 ``error[E0277]: the trait bound `String: Copy` is not satisfied`` with the note
 ``required for `cgp::prelude::UseType<String>` to implement `IsProviderFor<ScalarTypeProviderComponent, App>` ``.
 
-`WithType<T>` reaches the same result by another route. The `WithProvider` impl that `#[cgp_type]`
-generates accepts any `TypeProvider` for the component's key, and `UseType<T>` is one through its
-built-in impl.
+[`UseDelegatedType`](use_delegated_type.md) looks the type up in a table instead, which serves
+several components with one entry. `WithType<T>` reaches the same result as `UseType<T>` by another
+route. The `WithProvider` impl that `#[cgp_type]` generates accepts any `TypeProvider` for the
+component's key, and `UseType<T>` is one through its built-in impl.
 
 ## Examples
 
-This context fixes a `#[cgp_type]` abstract type to `f64`:
+The [examples of `#[cgp_type]`](../macros/cgp_type.md#examples) wire `UseType<f64>` and check it.
+The alias gives the same binding, after `use cgp::core::types::WithType;`:
 
 ```rust
-use cgp::prelude::*;
-
 #[cgp_type]
 pub trait HasScalarType {
     type Scalar: Copy;
@@ -95,58 +84,7 @@ pub struct App;
 
 delegate_components! {
     App {
-        ScalarTypeProviderComponent: UseType<f64>,
-    }
-}
-
-check_components! {
-    App {
-        ScalarTypeProviderComponent,
-    }
-}
-
-fn zero<Context>() -> Context::Scalar
-where
-    Context: HasScalarType,
-    Context::Scalar: Default,
-{
-    Default::default()
-}
-```
-
-`App` implements `HasScalarType` with `Scalar = f64` through the generated `UseType` impl, and the
-check confirms that `f64` meets the `Copy` bound. The same binding can be written with the alias,
-after `use cgp::core::types::WithType;`:
-
-```rust
-delegate_components! {
-    App {
         ScalarTypeProviderComponent: WithType<f64>,
     }
 }
 ```
-
-## Related constructs
-
-These constructs are the ones `UseType` works with:
-
-- [`#[cgp_type]`](../macros/cgp_type.md): defines abstract-type components and generates their
-  `UseType` impl.
-- [`HasType`](../components/has_type.md): the built-in abstract-type component whose `TypeProvider`
-  it implements.
-- [`UseDelegatedType`](use_delegated_type.md): resolves the type through a lookup table instead of a
-  fixed parameter.
-- [`WithProvider`](with_provider.md): the adapter behind the `WithType` alias.
-- [`UseField`](use_field.md): the getter counterpart.
-- [`#[use_type]`](../attributes/use_type.md): the attribute with a similar name.
-
-## Source
-
-- The `UseType` struct, its `WithType` alias, and the built-in `TypeProvider` impl are in
-  [crates/core/cgp-type/src/impls/use_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/impls/use_type.rs).
-- The `HasType` consumer trait, the `TypeProvider` provider trait, and the `TypeOf` alias are in
-  [crates/core/cgp-type/src/traits/has_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-type/src/traits/has_type.rs).
-- The `#[cgp_type]`-generated `UseType` impl is built in
-  [crates/macros/cgp-macro-core/src/types/cgp_type/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_type/item.rs).
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/cgp_type](../../implementation/entrypoints/cgp_type.md).
