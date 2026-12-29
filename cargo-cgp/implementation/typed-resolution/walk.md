@@ -117,12 +117,31 @@ rather than the target as "not a provider". The forwarding hop drops out as rout
 The walk descends provider traits, `DelegateComponent`, and any obligation whose `Self` is the
 context. It also descends [the steps of a dispatch walk](#descending-a-dispatch-walk), and CGP's
 extensible-data traits (those of `cgp-field` and `cgp-field-extra`), whose blanket impls lead to the
-presence marker at fault. Everything else is a [terminal leaf](../causes/README.md#the-leaf-shapes).
-The limit protects a guarantee: an ordinary bound such as `f64: Eq` must stay the leaf, because a
-`std` blanket impl that happens to match (`impl<F: FnPtr> Eq for F`) would otherwise fabricate an
-`f64: FnPtr` step.
+presence marker at fault.
 
-These foreign bounds are followed anyway, because their cause is only deeper:
+Everything else is a foreign bound. What the walk follows there depends on the header of the impl
+that the bound is read through (`is_met_by_impl_for_type`):
+
+- **An impl for types of one form,** such as `impl<T: Serialize> IntoResponse for Json<T>`, says
+  what such a type needs. The walk follows each clause that fails, on whatever type it is
+  (`tests/ui/checks/ordinary-trait-bound/bound_behind_impl_of_wrapper.rs`), and leads to a field of
+  the context where the wrapped type holds the context
+  (`tests/ui/checks/check-trait-failure/fields/missing_field_behind_wrapper_impls.rs`). An
+  associated type that the impl requires to be another one is a cause beside those clauses
+  (`tests/ui/checks/ordinary-trait-bound/several_needs_of_wrapper_impl.rs`).
+- **A blanket impl,** whose `Self` is a bare parameter, takes any type, so it can match by chance.
+  An ordinary bound such as `f64: Eq` must stay the leaf, because `impl<F: FnPtr> Eq for F` would
+  otherwise fabricate an `f64: FnPtr` step. Only the clauses below are followed.
+- **An impl without a clause that fails, or no impl,** leaves the bound as the
+  [terminal leaf](../causes/README.md#the-leaf-shapes). The negative impl behind `Rc<u8>: Send` is
+  one.
+
+A namespace's entry is an impl for its key, and says nothing of what the key needs. A look-up that
+fails there lacks an entry, also where the entry comes from a loop over another namespace, so the
+first rule leaves namespaces out
+(`tests/ui/checks/unregistered-namespace-path/loop_type_unregistered.rs`).
+
+These clauses of a blanket impl are followed, because their cause is only deeper:
 
 - **A getter or blanket trait on a non-context type whose impl depends on the context**, such as
   `LoginRequest: HasCredential<App>` in
@@ -140,7 +159,8 @@ These foreign bounds are followed anyway, because their cause is only deeper:
   (`tests/ui/checks/check-trait-failure/fields/getter_on_request_with_context_type.rs`). `HasField`
   is CGP's own trait, so no `std` impl leads there. Only a struct, or a reference to one, can have a
   field (`can_have_fields`), so an enum or a `u8` keeps the bound as its leaf. A field that is
-  [behind a second trait](../../issues/hidden-root-cause.md#open-cases) of the type is not followed.
+  [behind a second trait](../../issues/hidden-root-cause.md#open-cases) with a blanket impl is not
+  followed.
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the
   `f64: Eq` guarantee, since a foreign leaf's impl dependency is a different trait.

@@ -59,6 +59,10 @@ a generic context `<T> Wrapper<T>` that wires its abstract type to `T` carries t
 an ordinary bound rides on a parameter the context ultimately fills. CGP lowers the bound faithfully
 and cannot see that the wired type violates it, so it defers to the compiler.
 
+The bound can also fail behind an impl. A provider that needs `Json<Body>: IntoResponse` uses
+`impl<Body: Serialize> IntoResponse for Json<Body>`, so a `Body` without `Serialize` is the cause,
+behind the impl for the bound that the provider names.
+
 ## The raw diagnostic
 
 This section describes plain `cargo check`, the fallback when `cargo-cgp` is not on hand. This is a
@@ -95,6 +99,13 @@ is the one surfaced check class without a `[CGP-E0xx]` headline.
 The [hidden method-call form](../hidden/unsatisfied-dependency.md) differs: its raw `E0599` buries the bound, so
 the tool recovers it under `[CGP-E001]` over a ``root cause: [CGP-E117] the trait bound `f64: Eq` is not satisfied``
 tree. The [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
+
+Where the bound fails behind an impl for the type, the tree goes through that impl. For
+`Json<Receipt>: IntoResponse`, it has the hop
+``[CGP-E104] trait impl `IntoResponse` for `Json<Receipt>` `` and ends at `Receipt: Serialize`. An
+impl with several unmet needs gives one cause for each. A blanket impl such as `From` behind
+`String: Into<MyError>` is not followed, so there the tree ends at the bound that the provider
+names.
 
 The tree stops at the bound, without saying that `Scalar` resolves to `f64`, so following the
 abstract-type component to its `UseType<…>` entry remains the reader's step.

@@ -159,10 +159,10 @@ provider, since its entry names the aggregate
 Any overflow the walk does not cut keeps rustc's wording and notes. A walk that stops at a bound
 instead of a cut means that bound's own evaluation overflowed, which no root cause states truly, so
 the tool names none: in `cross_context_cycle_reuse_distinct` a cycle runs through a plain trait
-bound on another context, which the walk does not follow. An overflow that follows from an
-unresolved name in the context's wiring, rather than from the wiring itself, is the other case: its
-walk ends with neither cut, and the earlier `E0425` stays the error to fix. A real cycle beside such
-a name is still a cycle, since the walk does not descend the `{type error}` the name leaves
+bound on another context, whose blanket impl the walk does not follow. An overflow that follows from
+an unresolved name in the context's wiring, rather than from the wiring itself, is the other case:
+its walk ends with neither cut, and the earlier `E0425` stays the error to fix. A real cycle beside
+such a name is still a cycle, since the walk does not descend the `{type error}` the name leaves
 ([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)).
 
 The tool does more than restate the overflow when a cycle is tangled with a recoverable cause, and

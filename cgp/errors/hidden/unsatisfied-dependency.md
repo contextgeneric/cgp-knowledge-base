@@ -250,8 +250,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a payload that is a dispatched enum itself, whose own payloads give different types; the tree goes
   through both dispatches to the mismatch in the inner enum.
 - [`hidden/unsatisfied-dependency/auto_dispatch_first_payload_missing_impl_associated_type.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_first_payload_missing_impl_associated_type.rs):
-  a trait with an associated type that the first variant's payload lacks; the bound on the macro's
-  hidden helper stands as a second cause beside `[CGP-E130]` (`usability`).
+  a trait with an associated type that the first variant's payload lacks; the same missing trait
+  stands as `[CGP-E117]` and as `[CGP-E130]`, by way of the macro's hidden helper and of the walk
+  (`usability`).
 - [`hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_nested_enum_missing_payload_impl.rs):
   a payload that is a dispatched enum itself, one of whose payloads lacks the trait; the tree goes
   through both dispatches to the `[CGP-E130]` payload of the inner enum.
@@ -285,8 +286,8 @@ Only re-driving the solver, or promoting to a check, finds the cause.
 - [`hidden/unsatisfied-dependency/auto_dispatch_boxed_trait_object_payload.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_boxed_trait_object_payload.rs):
   a `Box<dyn Draw>` payload over a trait of the crate, with the same help for the box.
 - [`hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs):
-  a payload whose own impl of the trait needs a bound its argument lacks; the leaf stays
-  `[CGP-E117]` on the payload, without a help, and loses rustc's `Opaque: Display` (`hidden`).
+  a payload whose own impl of the trait needs a bound its argument lacks; the leaf is that bound,
+  `Opaque: Display`, as `[CGP-E117]` behind the payload's impl, without a help.
 - [`hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs):
   a fieldless variant, whose `Nil` payload lacks the trait, with the method called on another
   variant; `[CGP-E003]` names the fieldless variant `Empty` as the `[CGP-E130]` leaf, with a help to

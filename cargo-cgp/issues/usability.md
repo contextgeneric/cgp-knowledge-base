@@ -145,9 +145,10 @@ changes to `acceptable`, and the entry goes.
 ## Dispatch
 
 - **A first payload without a dispatched trait that has an associated type:** the macro takes the
-  type through a hidden helper trait, which the enum then lacks too. The output names the payload,
-  and beside it the bound on `__CgpDispatchType__HasUnit__Unit` as a second root cause, so the
-  headline states neither
+  type through a hidden helper trait, which leads to the same payload. The output states the missing
+  trait twice as a root cause, as the bound `Square: HasUnit`, `[CGP-E117]`, and as the payload,
+  `[CGP-E130]`, so the headline states neither. The chain also names the helper,
+  `__CgpDispatchType__HasUnit__Unit`
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_first_payload_missing_impl_associated_type.rs`).
 - **A payload that is wired to `UseDispatch` like the enum that holds it:** where it gives an
   associated type another type, the message names `UseContext`, and no `help` follows. The provider

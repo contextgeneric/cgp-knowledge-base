@@ -40,20 +40,16 @@ One is a call beside another mistake:
   (`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`,
   `tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`).
 
-Two are `#[cgp_auto_dispatch]` calls:
+One is a `#[cgp_auto_dispatch]` call:
 
 - **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names
   neither the payload whose future holds an `Rc` nor the `.await`. It also suggests removing the
   call (`tests/ui/uncataloged/macro-defects/auto_dispatch_async_future_not_send.rs`).
-- **A payload whose own impl fails deeper:** `Labelled<T>` implements the trait only for
-  `T: Display`, and the variant holds `Labelled<Opaque>`. The walk stops at the payload's bound,
-  `[CGP-E117]`, and does not descend the payload's own impl, so the output loses rustc's
-  `Opaque: Display`
-  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`).
 
 Two are needs of a request type, or of another type that is no context. The walk
 [names a field](../implementation/typed-resolution/walk.md#which-obligations-the-walk-follows) that
-the getter itself requires there, and stops at these
+the getter itself requires there. It also follows an impl that is written for the type. It stops at
+these, whose impls are blanket ones
 (`tests/ui/checks/check-trait-failure/fields/request_field_behind_second_trait.rs`):
 
 - **A field behind a second trait:** the provider asks for `Login: HasOwner`, whose impl requires

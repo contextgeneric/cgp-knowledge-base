@@ -22,8 +22,9 @@ whose payload is `Nil`
 `tests/ui/hidden/unsatisfied-dependency/auto_dispatch_fieldless_variant.rs`). A `#[derive_dispatch]`
 walk puts a provider hop below its step, so its payload's missing wiring keeps its own leaf
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_payload_impl_missing.rs`). A
-payload with an impl of its own that fails deeper keeps `[CGP-E117]`, since implementing the trait
-is then not the fix
+payload with an impl of its own is no such leaf, since implementing the trait is then not the fix.
+[The walk](../typed-resolution/walk.md#which-obligations-the-walk-follows) goes on to what that impl
+lacks
 (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`). The leaf
 carries the enum when the walk's context is the enum that declares the variant, and the local
 payloads' `help` names it. That `help` needs the payload to be local to the orphan rule, so that an
