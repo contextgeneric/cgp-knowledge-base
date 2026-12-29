@@ -25,7 +25,7 @@ document, register it here in the same change.
   installing from source for development, and the platforms it is tested on.
 - [Usage](usage.md): how to use `cargo-cgp` once installed. Covers the `cargo cgp check` command and
   its argument forwarding, what the check does differently from `cargo check` (the forced pinned
-  nightly, the next-generation trait solver, the isolated `target/cgp` directory), expanding a
+  nightly with its next-generation trait solver, the isolated `target/cgp` directory), expanding a
   target with `cargo cgp expand`, how to read the transformed output, its order, and its
   `[CGP-Exxx]` codes, using the tool as a Rust Analyzer check backend, running it on a project
   outside this repository through Nix (preferring a local checkout), the environment variables that

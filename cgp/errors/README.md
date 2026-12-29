@@ -108,8 +108,8 @@ output, not merely buried. Because these errors report nothing about the true ca
 with the surfaced classes would mislead a reader into looking for a root cause that is not there.
 They are isolated under [hidden/](hidden/), and recovering their root cause requires either
 re-checking the wiring to promote the error into a surfaced one, or the compiler-internal
-introspection `cargo-cgp` performs through `rustc_driver` (which is how, under its next-generation
-solver, it already surfaces causes plain `cargo check` hides).
+introspection `cargo-cgp` performs through `rustc_driver` (which is how, on a pinned nightly with
+the next-generation solver, it already surfaces causes that stable Rust hides).
 
 ## The verbosity problem
 

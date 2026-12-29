@@ -82,11 +82,11 @@ side.
 
 This kind is a wiring mistake exercised by a direct consumer-method call, where the compiler reports
 only that a method's bounds are unsatisfied (`E0599`) without ever naming the failed dependency. On
-that path the *default* solver's method-resolution heuristic stops at the provider trait and does
-not compute the real missing leaf bound at all, so no amount of text processing could recover it,
-since the leaf was never in the diagnostic. `cargo-cgp` defeats this by injecting
-`-Znext-solver=globally`, which descends to the leaf and even renders CGP's own "add
-`#[derive(HasField)]`" hint. The fixture for that path,
+that path, stable Rust's method-resolution heuristic stops at the provider trait and does not
+compute the real missing leaf bound at all, so no amount of text processing could recover it, since
+the leaf was never in the diagnostic. `cargo-cgp` runs on a pinned nightly whose [next-generation
+trait solver](../implementation/driver/flags.md#choosing-the-trait-solver) descends to the leaf and
+even renders CGP's own "add `#[derive(HasField)]`" hint. The fixture for that path,
 `tests/ui/hidden/unsatisfied-dependency/unsatisfied_dependency.rs`, demonstrates the recovered
 cause, and since the typed resolver also presents it as a `[CGP-E001]` headline over a `root cause:`
 note, it has `acceptable` quality rather than `usability`.

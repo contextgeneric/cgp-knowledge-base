@@ -79,9 +79,9 @@ parent chain is circular," not as "the chain is merely deep."
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` does not report this error at all: its pinned nightly accepts the mutually-inheriting
-namespaces, under the default solver and the next-generation one alike, so there is no `E0275` to reshape.
-This is the one class in the catalog where the tool's output is *empty*.
+`cargo-cgp` does not report this error at all: its pinned nightly uses the next-generation trait
+solver, which accepts the mutually-inheriting namespaces, so there is no `E0275` to reshape. This is
+the one class in the catalog where the tool's output is *empty*.
 
 So this class surfaces only for a reader on stable `rustc`. A mutually-inheriting namespace is still a
 mistake, only invisible under the tool, so the fix in [Resolving it](#resolving-it) still applies.
@@ -101,9 +101,9 @@ The fixture pins the class's divergence rather than an error, since under the pi
 is none to snapshot:
 
 - [`wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs):
-  two namespaces that inherit from each other, which both the default and the next-generation solver
-  on the pinned nightly accept, so its `.cgp.stderr` and `.rust.stderr` are empty; its exit-status
-  check fails if a later nightly makes the two disagree.
+  two namespaces that inherit from each other, which the pinned nightly accepts, so its
+  `.cgp.stderr` and `.rust.stderr` are empty; its exit-status check fails if a later nightly makes
+  the tool and plain `cargo check` disagree.
 
 The raw `E0275` described above therefore has no blessed `.rust.stderr`; stable `rustc` prints it,
 verified against the compiler rather than against a committed snapshot. The self-inheriting

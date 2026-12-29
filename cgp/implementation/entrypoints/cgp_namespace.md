@@ -390,11 +390,10 @@ leads with the cause:
   [unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) class.
 
 The **namespace inheritance cycle** has a `cargo-cgp` fixture with empty snapshots: on the nightly
-the tool pins, both trait solvers accept the two mutually-inheriting namespaces, so there is no
-`E0275` to snapshot, as
-[cargo-cgp's tests/README.md](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/README.md)
-records.
-The eager `E0275` overflow at both `cgp_namespace!` definitions remains a plain-`rustc` behavior,
+the tool pins, the next-generation trait solver accepts the two mutually-inheriting namespaces, so
+there is no `E0275` to snapshot, as [cargo-cgp's
+tests/README.md](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/README.md) records. The
+eager `E0275` overflow at both `cgp_namespace!` definitions remains the behavior of stable `rustc`,
 described in the [namespace inheritance cycle](../../errors/wiring/namespace-inheritance-cycle.md)
 class.
 

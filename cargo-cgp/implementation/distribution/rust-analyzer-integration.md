@@ -67,9 +67,9 @@ but not on a key a header derives, which has no token of its own.
 ## When the editor and the check disagree
 
 Rust Analyzer's inline analysis uses the project's toolchain and default solver, while the check
-uses the pinned nightly under `-Znext-solver`, so either can show a diagnostic the other does not.
-This has no fix. It is the [divergence the tool accepts](../driver/flags.md#choosing-the-trait-solver) on the
-command line.
+uses the pinned nightly and its next-generation solver, so either can show a diagnostic the other
+does not. This has no fix. It is the [divergence the tool
+accepts](../driver/flags.md#choosing-the-trait-solver) on the command line.
 
 ## Tests
 

@@ -1,26 +1,33 @@
 # The injected flags
 
-The driver injects two flags that change how the compiler produces a diagnostic, and leaves the
-front end's thread count as the invocation set it.
+The driver injects one flag that changes how the compiler produces a diagnostic, `--verbose`. It
+leaves the choice of the trait solver to the pinned nightly, and the front end's thread count as the
+invocation set it.
 
 ## Choosing the trait solver
 
-**`-Znext-solver=globally` un-hides a cause the default solver does not report, with no parsing.**
-On stable, a consumer method call's failure stops at the provider trait (`Person: Greeter<Person>`)
-and never reaches the missing bound. The pinned nightly names the bound in a note, but with the
-field name elided and under method-probe advice. The next solver names
-`Person: HasField<Symbol!("name")>`
-(`tests/ui/hidden/unsatisfied-dependency/unsatisfied_dependency.rs`). Only workspace crates go
-through the driver, so dependencies still build with the default solver.
+**The pinned nightly uses the next-generation trait solver by default, so the driver passes no flag
+for it.** The nightly uses it for every crate and command, dependencies and plain `cargo check`
+included. A test of the driver reads the compiler's default, so a bump to a nightly with another one
+fails there.
 
-**The two solvers are not fully compatible, an accepted cost of using this one as the diagnostic
-engine**
-([significant changes and quirks](https://rustc-dev-guide.rust-lang.org/solve/significant-changes.html)).
-A crate could fail under `cargo cgp check` and compile under `cargo check`, or the reverse. The
-reverse happens: stable `rustc` rejects two namespaces that inherit from each other with an `E0275`.
-They compile clean here, and under the pinned nightly's default solver too. That is a missing error,
-not a hidden cause (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`,
-which has two empty snapshots).
+**That solver finds a cause that stable Rust does not report.** On stable, a consumer method call's
+failure stops at the provider trait (`Person: Greeter<Person>`) and never reaches the missing
+bound. That nightly names the bound in a note, with the field name elided and under method-probe
+advice. With `--verbose`, the name is whole: `Person: HasField<Symbol!("name")>`
+(`tests/ui/hidden/unsatisfied-dependency/unsatisfied_dependency.rs`).
+
+**The next-generation solver and the old one of stable Rust are not fully compatible, an accepted
+cost of using this one as the diagnostic engine** ([significant changes and
+quirks](https://rustc-dev-guide.rust-lang.org/solve/significant-changes.html)). A crate could fail
+under `cargo cgp check` and compile under the project's own `cargo check`, or the reverse. The
+reverse happens: stable `rustc` rejects two namespaces that inherit from each other with an
+`E0275`, and the pinned nightly accepts them. That is a missing error, not a hidden cause
+(`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`, which has two empty
+snapshots).
+
+A user who passes `-Znext-solver=no` gets the old solver, and the tool's questions to the compiler
+are not tested under it.
 
 ## Un-eliding the diagnostic
 
@@ -71,7 +78,7 @@ with rustc's default ([parallel runs](../testing/harness.md#parallel-runs)).
 ## Further reading
 
 - [Next-gen trait solving, in the Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/solve/trait-solving.html),
-  explains what `-Znext-solver` selects and how it evaluates goals.
+  explains how the solver evaluates goals.
 
 ## Tests
 
@@ -81,9 +88,9 @@ this document:
 
 - `tests/ui/pass-through/`: diagnostics the tool leaves alone matching plain `cargo check`, and the
   `--verbose` limitation, marked `//@rewrites-falsely:`. [The driver's tests](program.md#tests)
-  cover the injection itself.
+  cover the injection itself, and the compiler's default solver.
 
 ## Source
 
 - [`src/config/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/src/config):
-  the injected flags in `rustc_flags.rs`, beside the address of a crash report.
+  the injected flag in `rustc_flags.rs`, beside the address of a crash report.

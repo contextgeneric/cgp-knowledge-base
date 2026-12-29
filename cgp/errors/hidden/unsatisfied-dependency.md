@@ -96,11 +96,13 @@ show the leaf, though the chain between the consumer trait and the leaf is still
 
 ## How cargo-cgp presents it
 
-This is the one class where the tool does more than reshape text: its next-generation solver **recovers the cause
-the raw `E0599` discarded.** It keeps the Rust code and rewrites the headline to the cause,
-`` [CGP-E001] missing field `name` on `Person` ``, over a `root cause:` note and a tree the raw output never held:
-`[CGP-E101]` consumer hop, `[CGP-E102]` provider hop, `[CGP-E104]` for `HasName`, then the `[CGP-E110]` leaf. The
-method-probe advice is dropped. The [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
+This is the one class where the tool does more than reshape text: the next-generation solver of its
+pinned nightly **recovers the cause that the raw `E0599` of stable Rust discarded.** It keeps the
+Rust code and rewrites the headline to the cause, `` [CGP-E001] missing field `name` on `Person` ``,
+over a `root cause:` note and a tree the raw output never held: `[CGP-E101]` consumer hop,
+`[CGP-E102]` provider hop, `[CGP-E104]` for `HasName`, then the `[CGP-E110]` leaf. The method-probe
+advice is dropped. The [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defines the
+codes.
 
 The leaf names the mistake, and the result reads as a [check-trait failure](../checks/check-trait-failure.md) for the
 same mistake does. Beyond the leaves that class lists, these shapes are specific to a call:

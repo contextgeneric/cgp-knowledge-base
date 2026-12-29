@@ -32,12 +32,12 @@ the only thing left.
 
 Before applying any technique in this guide, reach for [`cargo-cgp`](../../cargo-cgp/README.md),
 CGP's first-class error toolchain, because it automates by machine exactly what the rest of this
-guide does by hand. Run `cargo cgp check` in place of `cargo check`: it turns on the next-generation
-trait solver, which *un-hides* the buried dependency errors the default solver suppresses, and it
-rewrites the classes it recognizes into a compact, root-cause-first form: a `[CGP-Exxx]` headline
-over a `cargo tree`-style dependency chain that names the real cause. For the common wiring mistakes
-(a missing field, an unwired component, an unmet dependency), the cause you would otherwise trace
-through a cascade is already at the top of the output.
+guide does by hand. Run `cargo cgp check` in place of `cargo check`: it compiles on a pinned nightly
+whose next-generation trait solver *un-hides* the buried dependency errors that stable Rust
+suppresses, and it rewrites the classes it recognizes into a compact, root-cause-first form: a
+`[CGP-Exxx]` headline over a `cargo tree`-style dependency chain that names the real cause. For the
+common wiring mistakes (a missing field, an unwired component, an unmet dependency), the cause you
+would otherwise trace through a cascade is already at the top of the output.
 [Installation](../../cargo-cgp/reference/installation.md) says how to install it, and
 [usage](../../cargo-cgp/reference/usage.md) how to run it.
 

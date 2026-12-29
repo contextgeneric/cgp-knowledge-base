@@ -74,7 +74,8 @@ own. Register a new document in the same change that adds it, with its row in th
 [The driver](driver/README.md):
 
 - [The driver as a program](driver/program.md): the launch, the arguments, the hooks, and the compiler's API.
-- [The injected flags](driver/flags.md): the trait solver, `--verbose`, and the thread count.
+- [The injected flags](driver/flags.md): `--verbose`, and why the trait solver and the thread count
+  have no flag.
 
 [Diagnostic reshapes](reshapes/README.md), the rules and the order of the stages:
 

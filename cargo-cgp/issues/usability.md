@@ -181,8 +181,8 @@ changes to `acceptable`, and the entry goes.
 ## Cycles and long lookups
 
 - **A namespace inheritance cycle:** two namespaces that inherit from each other compile under the
-  pinned nightly with both trait solvers, so `cargo cgp check` reports nothing. The tool checks only
-  what the next-generation solver rejects
+  pinned nightly, so `cargo cgp check` reports nothing. The tool checks only what the
+  next-generation solver rejects
   (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`).
 - **A cycle through a plain blanket trait across two contexts:** the walk reads a plain bound on
   another type as a leaf, so the cycle is not named. Merged with a missing field, it is reported as

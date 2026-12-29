@@ -126,10 +126,10 @@ type and re-bless the whole UI suite, so make it a considered choice.
 
 ## The trait solver
 
-A cause can also be missing because the default solver never computed it, as it may not for a
-consumer call's real missing bound. No verbosity flag recovers that. When the cause is *present but
-shortened* in the text, use `--verbose`. When it is *absent* because the solver stopped early, use
-[`-Znext-solver`](driver/flags.md#choosing-the-trait-solver).
+A cause can also be missing because the solver never computed it, as stable Rust's does not for a
+consumer call's real missing bound. No verbosity flag recovers that. The pinned nightly's
+[next-generation solver](driver/flags.md#choosing-the-trait-solver) computes it, and `--verbose`
+recovers a cause that is *present but shortened* in the text.
 
 ## Finding these again
 

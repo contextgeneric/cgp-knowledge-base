@@ -18,8 +18,9 @@ A fixture that compiles has two empty `.stderr` files and still an `.expand.rs`.
 declares `//@json` has a fourth snapshot, `<name>.cgp.json`.
 
 The difference between the two `.stderr` files is the tool's work, because both come from the
-compiler's own renderer for terminal output. It includes the driver's choice of trait solver and its
-`--verbose`, as well as its rewrites.
+compiler's own renderer for terminal output. It includes the effect of the driver's `--verbose`, as
+well as its rewrites. Both runs use the pinned nightly and so [the same trait
+solver](../driver/flags.md#choosing-the-trait-solver).
 
 ## Directories
 

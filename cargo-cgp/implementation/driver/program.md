@@ -30,19 +30,18 @@ The steps run in an order that matters:
    hook reads `env::args` itself when `RUST_BACKTRACE` is unset. The direct-query checks use a lossy
    copy, in which such an argument matches no flag.
 2. **Expand `@file` arguments before reading any flag.** Cargo moves a long command line into a
-   file, so `--cgp-expand=` and a user's `-Znext-solver`, `--verbose`, or `--sysroot` may sit inside
-   it. An unreadable file ends the compilation with rustc's own fatal error.
-3. **Take out the expand request,** since it is no rustc flag. Expand mode also leaves the
-   diagnostic flags off, because it stops before analysis.
+   file, so `--cgp-expand=` and a user's `--verbose` or `--sysroot` may sit inside it. An unreadable
+   file ends the compilation with rustc's own fatal error.
+3. **Take out the expand request,** since it is no rustc flag. Expand mode also leaves `--verbose`
+   off, because it stops before analysis.
 4. **Drop the compiler path in wrapper mode** (the second argument's file stem is `rustc`).
    `compiler_entrypoint` ignores the first element and reads the rest as flags, so the path would
    become an input file.
 5. **Inject flags, each only when absent, so an explicit choice always wins:** `--sysroot` from
    [`CARGO_CGP_SYSROOT`](../executable-structure.md#the-environment-contract), since a driver
-   outside a toolchain cannot find `std`, then
-   [`-Znext-solver=globally`](flags.md#choosing-the-trait-solver) and
-   [`--verbose`](flags.md#un-eliding-the-diagnostic). Absence is checked in every spelling rustc
-   accepts: `key`, `key=value`, `-Z key=value` as two arguments, and `-v` for `--verbose`.
+   outside a toolchain cannot find `std`, then [`--verbose`](flags.md#un-eliding-the-diagnostic).
+   Absence is checked in every spelling rustc accepts: the flag alone, `flag=value`, and `-v` for
+   `--verbose`.
 
 **A thread count is left as the invocation set it**
 ([running the front end on threads](flags.md#running-the-front-end-on-threads)).
@@ -91,14 +90,13 @@ crate:
 
 ## The driver's diagnostic transformations
 
-The driver changes diagnostics in two ways. Two [injected flags](flags.md), the trait solver and
-`--verbose`, change how the compiler produces them and need no parsing. Everything else runs in a
-[custom emitter](../emitter/README.md), on diagnostics already built, using facts only the live
-compiler holds. Its stages run in order, as
-[Architecture](../architecture.md#the-flow-of-a-diagnostic) describes, and
-[Diagnostic reshapes](../reshapes/README.md) covers each. A diagnostic no stage claims goes to the
-[typed resolver](../typed-resolution/overview.md), then to the
-[text rewrite](../reshapes/text-rewrite.md#component-markers) if it declines.
+The driver changes diagnostics in two ways. The [injected](flags.md) `--verbose` changes how the
+compiler produces them and needs no parsing. Everything else runs in a [custom
+emitter](../emitter/README.md), on diagnostics already built, using facts only the live compiler
+holds. Its stages run in order, as [Architecture](../architecture.md#the-flow-of-a-diagnostic)
+describes, and [Diagnostic reshapes](../reshapes/README.md) covers each. A diagnostic no stage
+claims goes to the [typed resolver](../typed-resolution/overview.md), then to the [text
+rewrite](../reshapes/text-rewrite.md#component-markers) if it declines.
 [Post-processing](../post-processing.md) then cleans up every rewritten diagnostic, and changes an
 untransformed one only where it recovers a CGP encoding.
 
@@ -165,6 +163,8 @@ this document:
   driver without a panic or an ICE file, and an error is printed in each output format.
 - [`tests/driver/help.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/help.rs):
   the help flags and text.
+- [`tests/driver/solver.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/cargo-cgp-driver/tests/driver/solver.rs):
+  the pinned compiler's default trait solver.
 
 ## Source
 

@@ -41,8 +41,8 @@ A snapshot alone cannot catch a crash that prints nothing, a compiler that hangs
 error that the tool should leave alone. These checks do:
 
 - **The status check** requires the tool and plain `cargo check` to agree on whether the fixture
-  compiles. One mistake is known that stable rustc rejects and the next solver accepts, a cycle of
-  namespace inheritance
+  compiles. One mistake is known that stable rustc rejects and the pinned nightly accepts, a cycle
+  of namespace inheritance
   (`tests/ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs`). It compiles under
   both commands on the pinned nightly, so the check fails if a later nightly makes them disagree.
 - **The expand status check** requires `cargo cgp expand` to fail exactly when its stderr reports an
@@ -86,8 +86,8 @@ These rules are easy to break:
   binary, since cargo versions put that binary in different places. It sets `CARGO_CGP_NO_MANAGE`,
   because it runs the driver just built, under the toolchain of `cargo test`. The preflight would
   otherwise look for an installed driver that matches.
-- **A plain baseline.** The rust-stderr pass runs without the driver's `-Znext-solver=globally` and
-  `--verbose`, so it records rustc's own output under the default trait solver.
+- **A plain baseline.** The rust-stderr pass runs without the driver and its `--verbose`, so it
+  records the pinned nightly's own output.
 
 ### Auxiliary crates
 

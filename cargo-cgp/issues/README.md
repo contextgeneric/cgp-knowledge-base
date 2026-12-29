@@ -34,7 +34,8 @@ header.
 
 - [Hidden root cause](hidden-root-cause.md): cases where the output lacks the cause, such as calls
   whose receiver the tool cannot follow, two `#[cgp_auto_dispatch]` calls, and a long lookup. The
-  page also describes the two kinds that the driver's flags defeat, so they are recognized again.
+  page also describes the two kinds that the pinned nightly and the driver's `--verbose` defeat, so
+  they are recognized again.
 - [Usability issues](usability.md): output that carries the cause but buries it, by subject, and the
   faults on local mistakes. The harness lists these fixtures with
   `cargo test -p cargo-cgp-ui-tests --test ui -- --list`.

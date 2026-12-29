@@ -108,9 +108,9 @@ each one below the path, as `@cargo_cgp.facts.types.TyTypeProviderComponent: Use
 **One entry can answer a whole domain,** such as `@cargo_cgp.getters: AnswerFromProgram` in a test
 over plain values, or `@cargo_cgp.getters: GetterReaders` in a test of the readers.
 
-**The compilations use the next-generation trait solver,** as [the driver sets it for a
-check](../driver/flags.md#choosing-the-trait-solver), so a test states the answers that the tool
-gets.
+**The compilations use the pinned nightly's [trait
+solver](../driver/flags.md#choosing-the-trait-solver),** as a check does, so a test states the
+answers that the tool gets.
 
 **The compilations of one process run one at a time,** since the compiler and the emitter's queue
 keep state that belongs to the process. Each runs on two threads, because rustc also fixes once for
@@ -132,9 +132,9 @@ Each crate has one target of unit tests, and the UI suite has a target of its ow
 - [`crates/cargo-cgp/tests/binary/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp/tests/binary):
   the front-end's binary on a pipe whose reader has closed it.
 - [`crates/cargo-cgp-driver/tests/driver/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-driver/tests/driver):
-  the driver's arguments, its help, and the request of expand mode. `run.rs` runs the driver's
-  binary on a crate in each output format, since cargo asks for JSON and no UI fixture shows the
-  human-readable one ([The driver](../driver/program.md#tests)).
+  the driver's arguments, its help, the request of expand mode, and the compiler's default solver.
+  `run.rs` runs the driver's binary on a crate in each output format, since cargo asks for JSON and
+  no UI fixture shows the human-readable one ([The driver](../driver/program.md#tests)).
 - [`crates/emitter/`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/emitter):
   each [emitter crate](../architecture.md#the-emitter-crates), in its `tests/` directory. Most need
   the compiler's types but no compilation, such as the containment of a panic and the flush. Where a

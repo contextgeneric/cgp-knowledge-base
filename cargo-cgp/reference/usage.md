@@ -42,8 +42,9 @@ rather than a reproduction of your project's own check:
 
 - **The pinned nightly:** it compiles under the tool's own nightly, so the embedded compiler matches
   the driver. Your project's toolchain is left alone for its ordinary builds.
-- **The next-generation trait solver:** `-Znext-solver` surfaces the dependency errors the default
-  solver hides, reporting the real missing bound, such as `HasField<Symbol!("name")>`.
+- **The next-generation trait solver:** the pinned nightly uses it by default. It surfaces
+  dependency errors that stable Rust hides, reporting the real missing bound, such as
+  `HasField<Symbol!("name")>`.
 - **An isolated `target/cgp` directory:** cargo locks a target directory while it builds there, so a
   shared one would make each check wait for your other cargo runs and the editor's, and the reverse.
 

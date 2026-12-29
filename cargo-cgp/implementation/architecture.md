@@ -70,16 +70,14 @@ live `TyCtxt`. A front-end that saw only cargo's serialized output could not nam
 a component marker or re-run a check obligation, so the front-end plays no part beyond launching
 cargo and letting its output stream through.
 
-**Configure** adds two flags to each workspace crate's check, each changing how the compiler
-produces diagnostics rather than rewriting what it built. `-Znext-solver=globally` reaches the
-missing leaf bound the default solver may stop short of
-([choosing the trait solver](driver/flags.md#choosing-the-trait-solver)), and `--verbose` stops rustc
-compressing the deep `Symbol` and `Cons` types a CGP error carries
-([un-eliding the diagnostic](driver/flags.md#un-eliding-the-diagnostic),
-[rustc diagnostic internals](rustc-diagnostic-internals.md)). A flag the invocation already sets wins.
-The driver sets no thread count, so rustc runs its front end on its default threads, or on the
-count the invocation sets
-([running the front end on threads](driver/flags.md#running-the-front-end-on-threads)). Expand
+**Configure** adds `--verbose` to each workspace crate's check, which changes how the compiler
+produces diagnostics rather than rewriting what it built. It stops rustc compressing the deep
+`Symbol` and `Cons` types a CGP error carries ([un-eliding the
+diagnostic](driver/flags.md#un-eliding-the-diagnostic), [rustc diagnostic
+internals](rustc-diagnostic-internals.md)). The [trait
+solver](driver/flags.md#choosing-the-trait-solver) is the pinned nightly's own. The driver sets no
+thread count, so rustc runs its front end on its default threads, or on the count the invocation
+sets ([running the front end on threads](driver/flags.md#running-the-front-end-on-threads)). Expand
 mode adds neither flag, because it stops before analysis.
 
 **Transform** runs in

@@ -7,7 +7,8 @@ diagnostics.
 
 - [The driver as a program](program.md): how cargo invokes it, argument preparation, compiler-API
   access, and the comparison with Clippy.
-- [The injected flags](flags.md): the trait solver, `--verbose`, and the thread count.
+- [The injected flags](flags.md): `--verbose`, and why the trait solver and the thread count have no
+  flag.
 
 The [typed resolver](../typed-resolution/README.md), which takes the diagnostics that no stage of
 the emitter claims, has its own directory.

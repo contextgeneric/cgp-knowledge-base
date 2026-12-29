@@ -301,7 +301,7 @@ a header is a landmark too, though its message names nothing.
   ``the provider `GreetHello` is not declared``, and
   ``help: declare it with `#[cgp_impl(new GreetHello)]` ``. The wiring value's error for the same
   name is dropped as its consequence, and so is the `E0275` overflow a call then reports under the
-  tool's next-generation solver.
+  pinned nightly's next-generation solver.
 
 A call of a component whose entry lacks its key or its value then overflows (`E0275`) on the
 context, and so does a check whose path leads to an unresolved key. The tool drops that error as the
