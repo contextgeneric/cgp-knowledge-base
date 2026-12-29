@@ -135,7 +135,7 @@ for each:
 | Receivers | none, `self`, `&self`, `&mut self`, and a borrow with a written lifetime | a typed receiver, such as `self: Rc<Self>` |
 | Generics of a method | lifetimes, types, and consts, also ones that no argument names, and `impl Trait` arguments | |
 | Parameters of a method | a plain name | `_`, and a pattern (both refused) |
-| Return types | any type, `Self::Out` for an own type, `impl Trait`, and an `async fn` | `<Self as CanDo>::Out` for an own type, and a borrow without its lifetime beside a second borrowed argument |
+| Return types | a type of the program, `Self::Out` for an own type, `impl Trait`, and an `async fn` | `<Self as CanDo>::Out` for an own type, a borrow without its lifetime beside a second borrowed argument, and `&Self::Out` from an `async fn` |
 | Default bodies | calls to supertraits, and own consts | a call to another method of the trait |
 | Associated types and consts | bounds, `?Sized`, type parameters, lifetimes, and a const's default value | a macro invocation as an item (refused) |
 | Attributes | doc comments, lint levels, `#[must_use]`, and `#[track_caller]` | `#[deprecated]` or `#[doc(alias = "…")]` on the trait, and `#[cfg]` on a method or a parameter |
@@ -589,6 +589,12 @@ would give the parameter the receiver's own type.
 In a trait `CanMeasure` with `type Size;`, the return type `<Self as CanMeasure>::Size` fails with
 `E0277`, which says that the context implements neither `DelegateComponent` nor `IsProviderFor`.
 Write `Self::Size`. A fix would read both forms alike.
+
+**An `async fn` cannot return a borrow of an own type.** Severity: medium. Confidence: confirmed.
+With `type Out;`, the method `async fn read(&self) -> &Self::Out` fails with `E0311`, "the
+associated type … may not live long enough", on the generated impls, although the plain trait
+compiles. Declare the type as `type Out: 'static;`, or return an owned value. A fix would start from
+the generated impls, which do not say that the provider's type outlives the borrow.
 
 **A component trait cannot carry `#[deprecated]` or `#[doc(alias = "…")]`.** Severity: medium.
 Confidence: confirmed. The macro copies the trait's attributes onto its impls, where rustc refuses
