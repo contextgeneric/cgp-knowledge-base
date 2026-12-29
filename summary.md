@@ -39,8 +39,8 @@ it stale.
 
 - [cgp/reference/README.md](cgp/reference/README.md) — the list of every construct by its job, and
   which trait is a component.
-- [crates-and-features.md](cgp/reference/crates-and-features.md) — `no_std`, what the `alloc`
-  feature adds, and what the error backends need.
+- [crates-and-features.md](cgp/reference/crates-and-features.md) — the Rust version, which module
+  exports a name, `no_std` and the `alloc` feature, and what the error backends need.
 
 #### `cgp/reference/macros/`
 
@@ -438,10 +438,12 @@ it stale.
 
 ### `cgp/implementation/`
 
-- [README.md](cgp/implementation/README.md) — the implementation catalog plus the cross-cutting notes
-  every reviewer needs: leading-generic insertion and lifetime ordering, keeping the generic kinds
-  apart, spans for the compiler and the IDE, parsing with `parse_internal!`, lowering through
-  another macro's IR, and hygiene.
+- [README.md](cgp/implementation/README.md) — the catalog of the implementation documents.
+- [framework.md](cgp/implementation/framework.md) — what every macro uses: the names of CGP's
+  items, the facade crates, building nodes, keywords, the parsers of arguments and parameters, the
+  order of lifetimes, reserved and derived names, and doc comments.
+- [spans.md](cgp/implementation/spans.md) — the place of a generated token for the compiler and
+  for an editor, which tokens may move, and the helpers.
 - [writing-guide.md](cgp/implementation/writing-guide.md) — the rules for the implementation
   documents: keeping them in step with the code, placement and shape, gaps in the tests, issues, and
   limitations, how an expansion can fail to compile, and the split with the reference.
@@ -518,19 +520,8 @@ it stale.
 - [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`
   and `#[cgp_auto_dispatch]` share: its records, validation, specification, callee, lifetime cases,
   generated items, and hidden names.
-- [ident.md](cgp/implementation/asts/ident.md) — the restricted argument and parameter types that
-  replace `syn`'s lenient generic lists.
 - [path.md](cgp/implementation/asts/path.md) — the types behind every path that a macro takes,
   `Path!` included: segments, groups, and how a path ends.
-
-#### `cgp/implementation/macros/`
-
-- [macros/define_keyword.md](cgp/implementation/macros/define_keyword.md) — declaring a custom-keyword
-  marker type for the parsers.
-- [macros/export_constructs.md](cgp/implementation/macros/export_constructs.md) — the hygienic markers
-  that expand to fully-qualified CGP paths.
-- [macros/parse_internal.md](cgp/implementation/macros/parse_internal.md) — building a `syn` node from
-  quoted tokens with a descriptive parse error.
 
 ## `examples/`
 

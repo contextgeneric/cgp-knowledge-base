@@ -84,8 +84,8 @@ A list may be empty everywhere. A test has the empty table alone.
 
 ## Error spans
 
-[The shared note on spans](../README.md#spans) explains why a generated impl needs a place of its
-own, and what the editor needs. Three rules hold for the entries of a table:
+[The document on spans](../spans.md) explains why a generated impl needs a place of its own, and
+what the editor needs. Three rules hold for the entries of a table:
 
 - **An impl stands on the key that the author wrote.** A conflict (`E0119`) then points at the
   entry, and not at the whole call.

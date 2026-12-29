@@ -30,9 +30,9 @@ Each kind of task starts from one document, and a task that covers two rows read
 | Use a construct | its document, from [the list by job](reference/README.md#constructs) |
 | Choose between constructs, or shape a component | [the table of recommendations](guides/README.md#summary), then the guide that its row links |
 | Learn an idea that spans several constructs | its document, from [the concepts](concepts/README.md#the-catalog) |
-| Build `cgp` without `std` | [Crates and features](reference/crates-and-features.md) |
+| Import a name that is not in the prelude, or build `cgp` without `std` | [Crates and features](reference/crates-and-features.md) |
 | Find out why CGP code does not compile | [Debugging CGP compile errors](guides/debugging.md), then the class, from [the table by code](errors/README.md#the-classes-by-code) |
-| Change a macro | the construct's reference document; its entry point and its AST stack, from [the implementation catalog](implementation/README.md#catalog); [the shared notes](implementation/README.md#cross-cutting-implementation-notes); [what a macro may check](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple) and [the rules for the generated code](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#rules-for-the-generated-code); and the error class, when an error changes |
+| Change a macro | the construct's reference document; its entry point and its AST stack, from [the implementation catalog](implementation/README.md#catalog); [the framework of the macros](implementation/framework.md) and [spans](implementation/spans.md); [what a macro may check](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#keep-the-macros-simple) and [the rules for the generated code](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#rules-for-the-generated-code); and the error class, when an error changes |
 | Review a macro | [Reviewing a CGP macro](implementation/review.md), then the documents of the row above |
 | Add a class of error | [What needs a class](errors/writing-guide.md#what-needs-a-class), then the rest of that guide |
 | Write or correct a document | the writing guide: [reference, concepts, and guides](writing-guide.md), [errors](errors/writing-guide.md), or [implementation](implementation/writing-guide.md) |

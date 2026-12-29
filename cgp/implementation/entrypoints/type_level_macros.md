@@ -86,12 +86,13 @@ from names.
 ## Spans
 
 In the tokens of a symbol, only the angle brackets and the commas have the span of the name or the
-literal. `quote_spanned!` stamps what its template spells out, and nothing that is put into it. The
-names `Symbol`, `Chars`, and `Nil` come from the [export markers](../macros/export_constructs.md),
-which print at the call site, and the characters and the length are made there as well.
+literal. `quote_spanned!` stamps what its template spells out, and nothing that is put into it.
+The names `Symbol`, `Chars`, and `Nil` come from the [export
+markers](../framework.md#names-of-cgp-items), which print at the call site, and the characters and
+the length are made there as well.
 
 An editor needs the names of the types to stay away from the field. rust-analyzer takes
-[every token on a range for the one that the user wrote](../README.md#spans), so go-to-definition on
+[every token on a range for the one that the user wrote](../spans.md), so go-to-definition on
 a field would otherwise offer `Symbol`, `Chars`, and `Nil`. As it is, a field's name leads to the
 field alone under the derives, and to nothing in a `Struct!` or an `Enum!`.
 

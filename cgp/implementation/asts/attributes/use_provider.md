@@ -19,13 +19,10 @@ end of the input.
 The completion happens in two methods. `to_type_param_bounds(context_type)` clones the bounds and
 **inserts the context at index 0 of the arguments of each trait bound**, so `AreaCalculator`
 becomes `AreaCalculator<Self>` and a bound that already carries parameters keeps them after the
-context. A lifetime bound has no place for the context and stays as it is. Position 0 sits ahead of
-any lifetime argument, which would be invalid Rust on its own. The next method re-parses the
-finished predicate through `parse_internal!`, which puts lifetimes first again (see
-[Generic-parameter insertion and lifetime
-ordering](../../README.md#generic-parameter-insertion-and-lifetime-ordering)).
-`to_provider_bounds(context_type)` then wraps the completed bounds into a single
-`provider_type: bounds` `where` predicate:
+context. A lifetime bound has no place for the context and stays as it is. Position 0 sits ahead
+of any lifetime argument, and `syn` prints the lifetimes first ([The order of
+lifetimes](../../framework.md#the-order-of-lifetimes)). `to_provider_bounds(context_type)` then
+wraps the completed bounds into a single `provider_type: bounds` `where` predicate:
 
 ```rust
 // #[use_provider(Inner: AreaCalculator)]  becomes the where-predicate:

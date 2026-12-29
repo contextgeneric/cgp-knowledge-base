@@ -31,8 +31,8 @@ wrote:
   bound, as in `type Error: Error`.
 
 The impls copy the generics of the provider trait and put their own parameters in front, so a
-`?Sized` parameter and its bounds carry over. Lifetimes still come first in the output, as
-[the overview](../README.md#generic-parameter-insertion-and-lifetime-ordering) explains.
+`?Sized` parameter and its bounds carry over. Lifetimes still come first in the output, as [the
+document on the framework](../framework.md#the-order-of-lifetimes) explains.
 
 `#[derive_dyn]` is rejected in `to_items`, before any item is emitted. The collector of attributes
 is shared with `#[cgp_component]`, and accepts it.

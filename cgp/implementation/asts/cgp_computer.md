@@ -16,7 +16,7 @@ function.
 
 Its `preprocess` reads everything the expansion depends on. It resolves the provider name (the
 attribute identifier, or the function name in PascalCase from
-[`pascal_case_ident`](../README.md#derived-names)), walks the parameters, rejecting a `self`
+[`pascal_case_ident`](../framework.md#derived-names)), walks the parameters, rejecting a `self`
 receiver and any `impl Trait` in a parameter type, and records each remaining parameter's type
 with a positional `arg_i` identifier spanned on that parameter. It then reads the return type with
 the shared `return_type` helper, rejects any `impl Trait` in it, reads it as a `MaybeResultType`,

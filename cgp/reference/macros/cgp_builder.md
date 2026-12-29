@@ -261,4 +261,4 @@ let app = App::load_app(" 4")?;
 - **Names with two underscores are taken,** such as `__Context__`, `__Last__`, and
   `__Chain0Step0__`. A type parameter that has the name of a generated one fails with an `E0403`.
   An output with the hidden name of another step stands for both, which the macro does not notice.
-  All macros of CGP [reserve these names](../../implementation/README.md#hygiene).
+  All macros of CGP [reserve these names](../../implementation/framework.md#reserved-names).

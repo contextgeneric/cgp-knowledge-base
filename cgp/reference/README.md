@@ -6,7 +6,8 @@ before you write, change, or debug code that uses it. The groups start with what
 program needs. The rules for writing these documents are in
 [the writing guide](../writing-guide.md#reference-documents).
 
-[Crates and features](crates-and-features.md) says what the library needs without `std`.
+[Crates and features](crates-and-features.md) says which Rust version CGP needs, which module
+exports a name, and what works without `std`.
 
 ## Components and traits
 

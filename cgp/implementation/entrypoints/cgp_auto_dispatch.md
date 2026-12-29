@@ -45,7 +45,7 @@ adds what only a blanket impl needs:
   would otherwise have to hold for every type.
 - **The trait's `unsafe`.**
 - **The span:** `override_item_span` puts the boundary tokens on the trait's name, so an
-  [error on the impl](../README.md#spans) points there.
+  [error on the impl](../spans.md) points there.
 
 The macro sees neither the enum nor the other impls of the trait. So it leaves two mistakes to the
 compiler: a payload that lacks the trait, which fails where the enum's method is called, and an impl

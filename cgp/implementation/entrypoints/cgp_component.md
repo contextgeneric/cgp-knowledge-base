@@ -120,7 +120,7 @@ components are declared with it.
 takes the span of `Greeter` in the attribute. With the span of the whole attribute,
 go-to-definition on the key would also offer the macro, whose path lies in the same range. That
 shows only from another crate, where the editor reads the recorded definition, so no test inside a
-crate can find it. [The shared note on spans](../README.md#spans) has the background.
+crate can find it. [The document on spans](../spans.md) has the background.
 
 A test can see the place of an error, though. A module that declares its own `GreeterComponent`
 beside the generated one gets an `E0428`, whose note points at `Greeter`. The fixture

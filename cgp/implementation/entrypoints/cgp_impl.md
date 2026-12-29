@@ -118,7 +118,7 @@ as two impls written by hand would be. What the macro adds gets its place as fol
   [`override_item_span`](delegate_components.md#error-spans) moves its first and last token to the
   key in the attribute.
 
-[The shared note on spans](../README.md#spans) says what the editor needs beside the compiler.
+[The document on spans](../spans.md) says what the editor needs beside the compiler.
 
 Two mistakes give the class [conflicting wiring](../../errors/wiring/conflicting-wiring.md) and
 show these places. Two blocks with `new Foo` declare the struct twice, and the `E0428` stands at

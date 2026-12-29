@@ -208,8 +208,8 @@ so the expansion resolves with only `cgp` in scope.
 `walk_trait_ident(prefix, method)` returns `__CgpDispatchWalk__{prefix}__{method}`, and
 `assoc_helper_ident(prefix, assoc_type)` returns `__CgpDispatchType__{prefix}__{assoc_type}`. The
 prefix is the provider trait's name for a component and the trait's own name for a plain trait,
-and both functions are in the module [`names`](../README.md#derived-names), so a method `r#type`
-gives `…__type`. Each walk name starts with `__CgpDispatchWalk__`, each helper name with
+and both functions are in the module [`names`](../framework.md#derived-names), so a method
+`r#type` gives `…__type`. Each walk name starts with `__CgpDispatchWalk__`, each helper name with
 `__CgpDispatchType__`, and a walk's `Either` and `Void` impls are for `cgp`'s own
 `Either<Field<…>, …>` and `Void`. `cargo-cgp` recognizes a walk by its prefix and those impls,
 reads the method from the part after the trait's name, and descends through the walk to each

@@ -154,15 +154,15 @@ dereferences the payload:
 - **The mutable extractor** holds `Box::leak(Box::new(Nil))`, since Rust does not promote
   `&mut Nil`. Nothing is allocated, because `Nil` has no size.
 
-The bare `Box` comes from [the caller's scope](../README.md#hygiene), since `cgp` links no
-`alloc`, which [limits the derive in a `no_std`
+The bare `Box` comes from [the caller's scope](../framework.md#names-from-the-callers-scope),
+since `cgp` links no `alloc`, which [limits the derive in a `no_std`
 crate](../../reference/derives/derive_cgp_data.md#known-limitations). The error for a missing one
 stands on the variant, and belongs to the class [out-of-scope generated
 name](../../errors/lowering/out-of-scope-generated-name.md).
 
 ## Spans
 
-Each impl passes through [`override_item_span`](../README.md#spans), which moves the `impl`
+Each impl passes through [`override_item_span`](../spans.md), which moves the `impl`
 keyword and the braces of its body onto what the author wrote. A conflict with an impl by hand
 (`E0119`) is then marked there:
 
