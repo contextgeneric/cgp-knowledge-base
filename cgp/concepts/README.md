@@ -59,7 +59,7 @@ the constructs, each linking down to the per-construct references for the detail
 - [Extensible variants](extensible-variants.md): constructing and deconstructing an enum by its
   named variants, and the extensible visitor pattern.
 - [Dispatching](dispatching.md): routing extensible-data inputs to per-field and per-variant
-  handlers.
+  handlers, and which construct to choose for it.
 - [Monadic handlers](monadic-handlers.md): composing handlers through the identity, `and_then`, and
   `or_else` monads.
 - [Type-level DSLs](type-level-dsls.md): encoding a small language as types and interpreting it at

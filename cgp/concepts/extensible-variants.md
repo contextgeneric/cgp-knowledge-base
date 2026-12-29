@@ -134,6 +134,11 @@ let ident = LispSubExpr::Ident(Ident("+".to_owned())).upcast(PhantomData::<LispE
 
 ## The extensible visitor pattern
 
+The visitor pattern sends an enum to one provider per variant. A context that wires an enum starts
+with [`UseDispatch`](../reference/providers/use_dispatch.md), as [Choosing how to
+dispatch](dispatching.md#choosing-how-to-dispatch) explains. This section describes the matchers,
+which build the pattern from handlers, and the wiring around them is the same for both.
+
 The visitor dispatcher turns a per-variant handler set into a single provider over the whole enum.
 `MatchWithValueHandlers` and its by-reference counterpart `MatchWithValueHandlersRef`, among the
 [dispatch combinators](../reference/providers/dispatch_combinators.md), take the enum's variant
@@ -164,12 +169,12 @@ code, through the `open` statement of
 [`delegate_components!`](../reference/macros/delegate_components.md); existing code often wires the
 same table as a legacy `UseInputDelegate<new EvalComponents { … }>`. The `MathExpr` entry routes to
 `DispatchEval`, a thin context-specific provider that defers to `MatchWithValueHandlers`; that
-wrapper exists to break the trait-resolution cycle between the matcher and the per-variant providers
-it dispatches to. A variant with no fields reaches its handler with the payload `Nil`, so value
+wrapper exists to break the trait-resolution cycle between the matcher and the per-variant
+providers it dispatches to. `UseDispatch` in the wrapper does the same, and needs the wrapper for
+the same reason. A variant with no fields reaches its handler with the payload `Nil`, so value
 handlers see every such variant as the same `Nil`, while the field matchers, which hand over
 `Field<Tag, Nil>`, still tell them apart by tag. The routing mechanism is described in full in
-[dispatching](dispatching.md), and
-the monadic pipeline that sequences the per-variant steps in
+[dispatching](dispatching.md), and the monadic pipeline that sequences the per-variant steps in
 [monadic handlers](monadic-handlers.md).
 
 ## Related constructs

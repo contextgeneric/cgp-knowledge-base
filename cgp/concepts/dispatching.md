@@ -9,7 +9,38 @@ through wiring, with the `open` statement of
 [`delegate_components!`](../reference/macros/delegate_components.md#statements)
 or the legacy [`UseDelegate`](../reference/providers/use_delegate.md) tables, is a different
 mechanism, covered by the [dispatching per type](../guides/dispatching-per-type.md) guide. The two
-often meet: a context can wire an enum type to one of the matchers below through `open`.
+often meet: a context can wire an enum type to `UseDispatch` or to one of the matchers below through
+`open`.
+
+## Choosing how to dispatch
+
+Start with [`UseDispatch`](../reference/providers/use_dispatch.md) for an enum that a context wires,
+and with [builder functions](extensible-records.md#builder-functions) for a record. The matchers and
+builders of the [dispatch combinators](../reference/providers/dispatch_combinators.md) serve the
+cases that these two leave out. For an enum, choose by what the handlers need:
+
+| Case | Use |
+| --- | --- |
+| A context wires the enum for a component with [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md), as every handler component with an input is | `UseDispatch`, which also serves the fallible and async components, and takes arguments beside the enum in a component of your own |
+| Each payload implements a plain trait, without a component | [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md) |
+| The input of a handler is a pair of the enum and further arguments, as `(Shape, f64)` | `MatchFirstWithValueHandlers`, with its borrowed forms |
+| The input of `CanCompute` itself is a borrow, as `&Shape` or `&mut Shape` | `CanComputeRef` with `UseDispatch` for a shared borrow, and otherwise `MatchWithValueHandlersRef` or `MatchWithValueHandlersMut` |
+| A provider needs the variant's name, such as to tell variants without fields apart | `MatchWithFieldHandlers` |
+| Two variants with the same payload type need different handlers | `MatchWithHandlers` with a list, since `UseDispatch` chooses by the payload's type |
+| One handler takes a group of variants as a smaller enum | `DowncastAndHandle` in the list of `MatchWithHandlers` |
+
+For a record, choose by where a step takes its inputs from:
+
+| Case | Use |
+| --- | --- |
+| Steps read each other's results, or raise errors through the target's own wiring | [`#[builder]`](../reference/attributes/builder.md) steps, chained by [`#[cgp_builder]`](../reference/macros/cgp_builder.md) |
+| Independent subsystems, which each context puts together in its wiring | `BuildAndMergeOutputs` |
+| The same, with a step that sets a single field | `BuildWithHandlers` with a list |
+
+An enum that itself borrows, as `Event<'a>`, has one more limit. A component that takes a
+reference, such as `CanComputeRef`, dispatches it only when what it borrows is `'static`, through
+`UseDispatch` and the matchers alike. `MatchWithValueHandlersRef` under `CanCompute`, whose input
+is the reference, takes any lifetime.
 
 ## Purpose
 
@@ -45,7 +76,8 @@ every variant has been ruled out, so the remainder is an uninhabited type, and t
 discharges it with `finalize_extract`, which is sound because no such value can exist. Adding a
 variant without adding its handler leaves the final remainder inhabited, so the code fails to
 compile until the variant is handled: the guarantee of a concrete `match`, recovered for a generic
-one.
+one. `UseDispatch` and `#[cgp_auto_dispatch]` walk the variants through the same extractors, and
+give the same guarantee.
 
 The loop is a monadic pipeline. Each handler returns `Result<Output, Remainder>`, `Ok` for a match
 and `Err` for a miss, and the matcher runs the list under the `or_else` monad, which continues on
@@ -90,17 +122,6 @@ The two directions implement different members of the family. The matchers and t
 implement `Computer` and `AsyncComputer`, so they serve anywhere an infallible computer is expected.
 The builders also implement `TryComputer` and `Handler`, propagating a field handler's error.
 
-The concrete providers are these:
-
-- **Matching:** the `MatchWithHandlers` family (owned, by reference, and by mutable reference), the
-  `MatchFirstWithHandlers` family for handlers that take extra arguments, and the
-  `MatchWithValueHandlers` and `MatchWithFieldHandlers` conveniences that build the list from the
-  enum. The per-variant adapters are `ExtractFieldAndHandle`, `HandleFieldValue`, and
-  `DowncastAndHandle`, which matches a group of variants at once.
-- **Building:** `BuildWithHandlers`, which drives the assembly, the per-field adapters
-  `BuildAndSetField` and `BuildAndMerge`, and `BuildAndMergeOutputs` for a list of record-producing
-  providers.
-
 To turn a Rust trait with one impl per type into a variant-dispatching impl over an enum,
 [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md) implements the trait for every
 extensible enum, walking the variant list with the extractor traits and calling each payload's own
@@ -119,39 +140,10 @@ dispatch through the same walk, with the payload's own impl in the provider's pl
 
 ## Related constructs
 
-These constructs are the ones dispatching works with:
+These documents continue where this page ends:
 
-- [Dispatch combinators](../reference/providers/dispatch_combinators.md): the providers that
-  implement the pattern.
-- [`extract_field`](../reference/traits/extract_field.md),
-  [`has_builder`](../reference/traits/has_builder.md), and
-  [`has_fields`](../reference/traits/has_fields.md): the traits underneath.
-- [Handlers](handlers.md) and [monad providers](../reference/providers/monad_providers.md): the
-  handler interface and the matcher's pipeline.
-- [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md): automates the pattern for a
-  plain per-type trait.
-- [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md) and
-  [`UseDispatch`](../reference/providers/use_dispatch.md): the pattern through a component's own
-  provider trait.
 - [Extensible records](extensible-records.md) and [extensible variants](extensible-variants.md): the
   data-type view behind the two directions.
 - The [application builder](../../examples/application-builder.md),
   [extensible shapes](../../examples/extensible-shapes.md), and
   [expression interpreter](../../examples/expression-interpreter.md) examples.
-
-## Source
-
-The dispatching pattern is implemented entirely by the providers in
-[crates/extra/cgp-dispatch/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-dispatch/src/providers/),
-which build on the extractor and builder traits in
-[crates/core/cgp-field/src/traits/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/traits/)
-and the handler components in
-[crates/extra/cgp-handler/src/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-handler/src/).
-The matcher loop reuses the monadic pipeline from
-[crates/extra/cgp-monad/src/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-monad/src/).
-Tests covering both directions are in
-[crates/tests/cgp-tests/tests/extensible_records/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/extensible_records/)
-and
-[crates/tests/cgp-tests/tests/extensible_variants/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/extensible_variants/),
-and the macro that generates dispatch wiring is exercised in
-[crates/tests/cgp-tests/tests/dispatching/](https://github.com/contextgeneric/cgp/tree/main/crates/tests/cgp-tests/tests/dispatching/).

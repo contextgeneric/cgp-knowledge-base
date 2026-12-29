@@ -2,7 +2,11 @@
 
 The dispatch combinators are the `cgp-dispatch` providers that route an extensible-data value to
 per-variant or per-field handlers: the matchers take an enum apart and hand each variant's payload
-to a handler, and the builders assemble a record with one handler per field.
+to a handler, and the builders assemble a record with one handler per field. Most enums and records
+need none of them by name: wire an enum to [`UseDispatch`](use_dispatch.md), and build a record with
+[`#[cgp_builder]`](../macros/cgp_builder.md). [Choosing how to
+dispatch](../../concepts/dispatching.md#choosing-how-to-dispatch) lists the cases that call for a
+combinator.
 
 ## Purpose
 
@@ -119,14 +123,6 @@ forwards the payload to an inner provider. Every adapter defaults its provider t
   a borrowed extractor gives `&Circle` where `Inner` holds `Circle`, and no form of the adapter
   takes the extra arguments of the `MatchFirstWith…` matchers.
 
-```rust
-pub struct ExtractFieldAndHandle<Tag, Provider = UseContext>(pub PhantomData<(Tag, Provider)>);
-pub struct ExtractFirstFieldAndHandle<Tag, Provider = UseContext>(pub PhantomData<(Tag, Provider)>);
-pub struct HandleFieldValue<Provider = UseContext>(pub PhantomData<Provider>);
-pub struct HandleFirstFieldValue<Provider = UseContext>(pub PhantomData<Provider>);
-pub struct DowncastAndHandle<Input, Provider = UseContext>(pub PhantomData<(Input, Provider)>);
-```
-
 ## Convenience matchers
 
 The convenience matchers build the adapter list from the input enum's own variants, so no list is
@@ -174,30 +170,11 @@ The `MatchFirstWith…` convenience matchers are six aliases over `UseInputDeleg
 `MatchFirstWithFieldHandlers`, `MatchFirstWithValueHandlers`, and their `Ref` and `Mut` forms. Their
 tables key on `(Input, Args)`, `(&'a Input, Args)`, or `(&'a mut Input, Args)` and map to the
 matching `MatchFirstWithHandlers…` over a list built with `MapExtractFirstFieldAndHandle`, the
-value forms wrapping the provider in `HandleFirstFieldValue`. The three value forms are in the
-prelude.
+value forms wrapping the provider in `HandleFirstFieldValue`.
 
-The list is built by three traits:
-
-```rust
-pub trait MapFieldHandler {
-    type FieldHandler<Tag>;
-}
-
-pub trait ToFieldHandlers<M> {
-    type Handlers;
-}
-
-pub trait HasFieldHandlers<M> {
-    type Handlers;
-}
-```
-
-`MapFieldHandler` maps a variant's `Tag` to its adapter; the crate provides
-`MapExtractFieldAndHandle<Provider>` and `MapExtractFirstFieldAndHandle<Provider>`.
-`ToFieldHandlers` walks a sum-type field list: `Either<Field<Tag, Value>, Rest>` becomes
-`Cons<M::FieldHandler<Tag>, Rest::Handlers>`, and [`Void`](../types/either.md) becomes `Nil`.
-`HasFieldHandlers` applies `ToFieldHandlers` to a type's `HasFields::Fields`. Because only the
+The list comes from the enum's `HasFields::Fields`, through helper traits that a program cannot
+name. One of them, `ToFieldHandlers`, appears in errors: it turns the variants, a chain of `Either`
+that ends in [`Void`](../types/either.md), into the list of adapters. Because only the
 `Either`/`Void` list is handled, the convenience matchers apply to enums, not to structs: wiring
 one for a struct `Scene` fails with
 ``error[E0277]: the trait bound `MatchWithHandlers<_>: Computer<App, (), Scene>` is not satisfied``,
@@ -348,7 +325,8 @@ delegate_components! {
 
 `App` computes a `Circle` or `Rectangle` directly with `ComputeArea`. For a `Shape` it runs
 `MatchWithValueHandlers`, whose `UseContext` provider asks `App` again for the payload's type, which
-reaches `ComputeArea`. Existing code writes the same table as
+reaches `ComputeArea`. For this owned enum, `UseDispatch` in the matcher's place gives the same
+result. Existing code writes the same table as
 `ComputerComponent: UseInputDelegate<new AreaComputers { … }>`.
 
 The builder side assembles an `App { db_url, max_connections, user_agent }` on an `AppBuilder`
@@ -379,37 +357,14 @@ pattern with `BuildAndMergeOutputs` over real subsystems.
 
 ## Related constructs
 
-These constructs are the ones the dispatch combinators work with:
+These documents have what the sections above do not link:
 
-- [`extract_field`](../traits/extract_field.md), [`has_fields`](../traits/has_fields.md), and
-  [`cast`](../traits/cast.md): the enum-deconstruction traits behind the matchers.
-- [`has_builder`](../traits/has_builder.md): the record-assembly traits behind the builders.
-- [Monad providers](monad_providers.md) and [handler combinators](handler_combinators.md):
-  `PipeMonadic`, `PipeHandlers`, `UseInputDelegate`, and `PromoteRef`.
-- [`UseContext`](use_context.md): the default per-element provider.
-- [Dispatching](../../concepts/dispatching.md),
-  [extensible variants](../../concepts/extensible-variants.md), and
+- [Extensible variants](../../concepts/extensible-variants.md) and
   [extensible records](../../concepts/extensible-records.md): the concepts these combinators serve.
 - [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md): implements a plain trait for every
   extensible enum through a variant walk, without these combinators.
-- The [extensible shapes](../../../examples/extensible-shapes.md),
-  [expression interpreter](../../../examples/expression-interpreter.md), and
-  [application builder](../../../examples/application-builder.md) examples.
-
-## Source
-
-- The provider structs live under
-  [crates/extra/cgp-dispatch/src/providers/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-dispatch/src/providers/):
-  the matchers in `with_handlers/` (`match_with_handlers.rs`, `match_with_handlers_ref.rs`,
-  `match_with_handlers_mut.rs`, `match_first_with_handlers*.rs`, `build_with_handlers.rs`), the
-  matcher loop alias in `dispatchers/dispatch_matchers.rs`, the field/variant adapters in
-  `field_matchers/` (`extract_field.rs`, `extract_first_field.rs`, `extract_handle.rs`,
-  `field_value.rs`, `first_field_value.rs`), the convenience matchers and the
-  `ToFieldHandlers`/`HasFieldHandlers`/`MapFieldHandler` machinery in `matchers/`
-  (`match_with_field_handlers.rs`, `match_first_with_field_handlers.rs`, `to_field_handlers.rs`),
-  and the builders in `field_builders/` (`build_and_set_field.rs`, `build_and_merge.rs`) and
-  `builders/build_and_merge_outputs.rs`.
-- Every struct, the value matchers included, is reached through `cgp::extra::dispatch`.
+- The [extensible shapes](../../../examples/extensible-shapes.md) and
+  [expression interpreter](../../../examples/expression-interpreter.md) examples.
 
 ## Public pages derived from this document
 

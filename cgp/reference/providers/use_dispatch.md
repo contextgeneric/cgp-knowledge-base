@@ -27,6 +27,12 @@ dispatch on a type parameter, to reach an entry for each type, while `UseDispatc
 value's variant. A context uses `open` to reach the enum's `UseDispatch` entry, and `UseDispatch`
 then sends each payload to the payload's own entry.
 
+`UseDispatch` is the first choice for an enum that a context wires. It chooses by the payload's
+type, and matches a value that is the enum itself. So it does not serve an enum in a tuple with
+other arguments, a reference as the input of `CanCompute`, or a provider that needs the variant's
+name. [Choosing how to dispatch](../../concepts/dispatching.md#choosing-how-to-dispatch) names what
+does.
+
 ## Definition
 
 `UseDispatch` is defined in `cgp-component` and imported from `cgp::core::component`; it is not in
@@ -98,21 +104,10 @@ These constructs are the ones `UseDispatch` works with:
   it reads.
 - [`UseDyn`](use_dyn.md): the other shared provider that a companion attribute implements, which
   calls a provider stored in a field.
-- [Dispatch combinators](dispatch_combinators.md): `MatchWithValueHandlers` and the other matchers,
-  which serve `Computer` and `AsyncComputer` through a list of handlers.
+- [Dispatch combinators](dispatch_combinators.md): the matchers, for the cases that `UseDispatch`
+  leaves out.
 - [`check_components!`](../macros/check_components.md): checks the enum's entry, and through it
   each payload's provider.
-
-## Source
-
-- The struct is defined in
-  [crates/core/cgp-component/src/providers/use_dispatch.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_dispatch.rs).
-- The walks are built in
-  [crates/macros/cgp-macro-core/src/types/dispatch/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/dispatch/),
-  and the `UseDispatch` impl around them in
-  [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_dispatch_items.rs).
-- For how it is generated and the index of tests, see the implementation document
-  [implementation/asts/attributes/derive_dispatch.md](../../implementation/asts/attributes/derive_dispatch.md).
 
 ## Public pages derived from this document
 

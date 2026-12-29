@@ -308,8 +308,8 @@ it stale.
 - [consumer-and-provider-traits.md](cgp/concepts/consumer-and-provider-traits.md) — the trait duality
   at the heart of CGP, and why its worked example is a value context rather than the more common
   environmental one.
-- [dispatching.md](cgp/concepts/dispatching.md) — routing extensible-data inputs to per-field and
-  per-variant handlers.
+- [dispatching.md](cgp/concepts/dispatching.md) — when to use `UseDispatch`, builder functions, or a
+  combinator, and how an extensible-data input reaches its per-field and per-variant handlers.
 - [extensible-records.md](cgp/concepts/extensible-records.md) — building and reading a struct by its
   named fields, and the extensible builder pattern, through merged handler outputs or builder
   functions.
