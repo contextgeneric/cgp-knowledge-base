@@ -68,7 +68,7 @@ pub trait HasScalarType {
 with ``E0425: cannot find type `HasScalarTypeComponent` in this scope``.
 
 **The trait may carry generic parameters**, handled exactly as `#[cgp_component]` handles them:
-they follow the context in the provider trait, enter the `IsProviderFor` params tuple, and extend
+they follow the context in the provider trait, join the parameters of `IsProviderFor`, and extend
 the `RedirectLookup` path, so a context chooses the type per parameter value through `open` or
 [`#[derive_delegate]`](../attributes/derive_delegate.md).
 `pub trait HasLabelType<Kind> { type Label; }` lets a context that declares
