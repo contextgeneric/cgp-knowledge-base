@@ -25,23 +25,23 @@ Four rules hold across the reshapes, and a new one should keep them:
 
 Two providers word a class, and each holds its texts:
 
-- **A planner,** such as `PlanRedirectCollision`, provides `CanPlanClass`. It gives the header and
-  the notes as one `ClassPlan`, and says which of rustc's spans stay.
-- **A helper,** such as `HelpRedirectCollision`, provides `CanHelpClass`. It gives the `help`s that
-  name the fix, and an empty list where the tool can state none. A class that never has a fix takes
-  `NoClassHelp`.
+- **A planner,** such as `PlanGetterReturnsNonCopy`, provides `CanPlanClass`. It gives the header
+  and the notes as one `ClassPlan`, and says which of rustc's spans stay.
+- **A helper,** such as `HelpGetterReturnsNonCopy`, provides `CanHelpClass`. It gives the `help`s
+  that name the fix, and an empty list where the tool can state none. A class that never has a fix
+  takes `NoClassHelp`.
 
 **A new `help` changes the `help`s alone.** A `ClassPlan` has no place for one, so a header and a
 note cannot depend on it. A context that wires no helper still plans every class, which a check in
 `cargo-cgp-wording-wiring` holds.
 
 **A provider registers itself for its class.** The planner has
-`#[default_impl(RedirectCollision in DefaultImpls1<ClassPlannerComponent>)]`, and the helper the
-same for `ClassHelperComponent`. `SharedWordings` takes in every registration with one loop for each
-question, so a new class needs no line there. Two kinds of class keep one: those that never have a
-fix, for `NoClassHelp`, and an enum such as `WiringConflict`. The enum only wraps the structs that
-one stage or decision chooses among, and the table sends it to the providers of its variant's
-struct.
+`#[default_impl(GetterReturnsNonCopy in DefaultImpls1<ClassPlannerComponent>)]`, and the helper the
+same for `ClassHelperComponent`. `SharedWordings` takes in every registration with one loop for
+each question, so a new class needs no line there. Two kinds of class keep one: those that never
+have a fix, for `NoClassHelp`, and an enum such as `WiringConflict`. The enum only wraps the
+structs that one stage or decision chooses among, and the table sends it to the providers of its
+variant's struct.
 
 Without a registration, the `check_components!` of the emitter's contexts fails, because it checks
 the list of stages and each stage needs both providers of its class. The error names the class and

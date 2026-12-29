@@ -53,7 +53,7 @@ These points need care:
   entry's key. The generic parameter is never named as a provider
   (`tests/ui/wiring/conflicting-wiring/open_prefixed_component.rs`). An entry for every key that a
   program writes as an impl, without a bound on the key, has no namespace to look the key up in. It
-  collides with a redirect without a `help`, and beside a provider the error keeps rustc's text
+  collides with a redirect all the same, and beside a provider the error keeps rustc's text
   (`tests/ui/wiring/conflicting-wiring/hand_written_entry_for_every_key.rs`).
 - **Two blanket forwardings inside a namespace are no `CGP-E012`,** which is about the joins of a
   context. Two bare-key `for` loops there are a duplicate over one table and an overlap over two
@@ -80,11 +80,14 @@ These points need care:
   overlap. A macro that wires one context twice, or a key that it repeats, gives such a pair
   (`tests/ui/wiring/conflicting-wiring/entries_wired_by_one_macro.rs`,
   `tests/ui/wiring/conflicting-wiring/entries_wired_twice_at_one_place.rs`).
-- **A redirect collision's fix is in a `help`,** so the headline stays one sentence. A redirect
-  appends a generic component's parameters to its path, so the `help` names a generic key rather
-  than the bare path the lookup never reads
-  (`tests/ui/wiring/conflicting-wiring/open_and_use_delegate.rs`). It is omitted when the direct
-  entry names no provider a reader wrote.
+- **A redirect collision names the whole key that the redirect looks up.** A redirect appends a
+  generic component's parameters to its path, so the headline has a generic segment for each, and
+  not the bare path that the lookup never reads
+  (`tests/ui/wiring/conflicting-wiring/open_and_use_delegate.rs`).
+- **No collision has a `help`.** Advice to wire the provider of the direct entry at the redirected
+  key fails where an entry for one type, a loop, or the joined namespace holds that key. Telling
+  these cases apart would need a search of the other entries, and the headline is true in all of
+  them.
 - **Keys render as the entry wrote them.** A marker is told from an ordinary type by whether a
   provider trait's blanket keys on it, so a per-type default's `String` reads as a type.
 
@@ -96,8 +99,8 @@ blanket (`tests/ui/wiring/conflicting-wiring/namespace_duplicate_path_key.rs`,
 `tests/ui/wiring/namespace-override-conflict/inherited_override_conflict.rs`). A doubled
 `#[prefix]` is a duplicate redirect too, with a caret on each path.
 
-**Binding a prefixed component by its bare marker has its own message,** a `[CGP-E013]` whose `help`
-names the entry to write. The path comes from the `#[prefix]` route's `Delegate`, or from
+**Binding a prefixed component by its bare marker has its own message,** a `[CGP-E013]` whose
+headline names the path to write. The path comes from the `#[prefix]` route's `Delegate`, or from
 normalizing the parent's for an inheritance blanket
 (`tests/ui/wiring/conflicting-wiring/default_impl_unprefixed_key.rs`,
 `tests/ui/wiring/namespace-override-conflict/namespace_inherited_unprefixed_key.rs`).

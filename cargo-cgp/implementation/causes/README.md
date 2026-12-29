@@ -206,8 +206,9 @@ These premises hold in every domain:
   `tests/ui/hidden/unsatisfied-dependency/hand_delegates_in_several_contexts.rs`).
 
 Some causes carry no `help`. The headline of a mismatched field or variant already states both
-types, and an extractor's state names the variants to handle. An ordinary bound, apart from a
-`UseDyn` field's, and a provider for other arguments have no single entry to name.
+types, that of an entry which a provider's table lacks names the key and the table, and an
+extractor's state names the variants to handle. An ordinary bound, apart from a `UseDyn` field's,
+and a provider for other arguments have no single entry to name.
 
 **A cause that shares a `help` names the group itself.** It gives the group's kind and owner, the
 item it adds, and the function that words the whole group. `merge_helps` then joins equal groups and

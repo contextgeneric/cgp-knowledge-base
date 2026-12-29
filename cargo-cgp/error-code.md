@@ -169,8 +169,10 @@ block takes no new code.
 - **Means:** an entry names a component by its bare key, while an `open` statement, a `=>` entry, or
   a joined namespace already redirects that key to a path. In a namespace, it is the bare key of a
   component with `#[prefix]`.
-- **Fix:** write the provider under the path that the message names. A generic component's path
-  takes a segment for each of its parameters, as in `@AreaCalculatorComponent.<Shape> Shape`.
+- **Fix:** write the provider under the path that the message names, or remove one of the two
+  entries. For a generic component, the path ends in a segment for each of its parameters, as in
+  `@AreaCalculatorComponent.<Shape> Shape`. Another entry can hold the path already, such as one
+  for a single type below it. Moving the provider there then gives a `CGP-E010` or a `CGP-E011`.
 - **More:** [conflicting wiring](../cgp/errors/wiring/conflicting-wiring.md) and
   [namespace override conflict](../cgp/errors/wiring/namespace-override-conflict.md), and
   [the wiring conflicts](implementation/reshapes/wiring-conflicts.md) for how the tool decides.
@@ -748,10 +750,11 @@ entry has the fix.
 ### `CGP-E114`: missing dispatch entry
 
 - **Message:** `` missing entry for `<key>` in provider `<T>` ``.
-- **Means:** a table other than the context's lacks the entry: an
-  [aggregate provider](../cgp/concepts/aggregate-providers.md), a table that a `->` entry forwards
-  to, or one that `UseDelegate` dispatches through. In a pipeline, the key is often the output of
-  the stage before, which no later stage handles.
+- **Means:** a table other than the context's lacks the entry: an [aggregate
+  provider](../cgp/concepts/aggregate-providers.md), a table that a `->` entry forwards to, or one
+  that `UseDelegate` dispatches through. A `for` loop over registered types gives that table no
+  entry for a type that nothing registers. In a pipeline, the key is often the output of the stage
+  before, which no later stage handles.
 - **Fix:** add the entry to that table, or give the stage a type that the table covers.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and
   [the missing wiring](implementation/causes/wiring.md).

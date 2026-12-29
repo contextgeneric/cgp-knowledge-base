@@ -147,13 +147,12 @@ The code it stamps distinguishes the shapes this class produces:
   paths are an overlap too, never a key redirected twice.
 - An `open` header colliding with an explicit mapping becomes **`[CGP-E013]` redirect collision**:
   `` [CGP-E013] conflicting wiring: `Person` wires component `GreeterComponent` directly, but it is redirected to `@GreeterComponent` ``,
-  carrying a `help:` that names the redirected key to wire the provider under
-  (`` wire the provider `GreetHello` with the key `@GreeterComponent` ``). A registration that binds
-  a *prefixed* component by its bare marker takes the same code, since the `#[prefix]` entry it
-  collides with is itself a redirect, and the `help` then names the `@prefix.Component` path the
-  registration should have used. For a generic component the `help` names a generic key
-  (`@AreaCalculatorComponent.<Shape> Shape`), since the redirect appends the component's parameters
-  to its path. The `help` is left out when the provider names a generic parameter of the context.
+  naming the key that the redirect looks up. A registration that binds a *prefixed* component by
+  its bare marker takes the same code, since the `#[prefix]` entry it collides with is itself a
+  redirect, and the message then names the `@prefix.Component` path the registration should have
+  used. For a generic component it names a generic key (`@AreaCalculatorComponent.<Shape> Shape`),
+  since the redirect appends the component's parameters to its path. Another entry can hold that
+  key already, so the message gives no advice to move the provider there.
 - The same key redirected twice (two `=>` mappings on a context, an `open` of a component the
   joined namespace already redirects through its `#[prefix]`, one `@`-path registered twice inside
   a `cgp_namespace!` block, or two `#[prefix]` attributes registering one component into one
@@ -277,8 +276,7 @@ headline. The conflicts `cargo-cgp` rewrites:
   a generic `<T> Wrapper<T>` table overlapping a specific `Wrapper<u64>` table, also `[CGP-E010]`.
 - [`wiring/conflicting-wiring/duplicate_open_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_open_key.rs):
   an `open` header colliding with an explicit mapping; the `.rust.stderr` carries the "downstream
-  crates may implement" note, the `.cgp.stderr` the `[CGP-E013]` redirect-collision headline with
-  its `help:` naming the `@GreeterComponent` key.
+  crates may implement" note, the `.cgp.stderr` the `[CGP-E013]` redirect-collision headline.
 - [`wiring/conflicting-wiring/duplicate_redirect.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_redirect.rs):
   the same component redirected to two paths on one context, rewritten to `[CGP-E014]` naming both
   targets.
@@ -286,8 +284,8 @@ headline. The conflicts `cargo-cgp` rewrites:
   an `open` of a component the joined namespace redirects through its `#[prefix]`, a `[CGP-E014]`
   naming the namespace's `@app.GreeterComponent` and the `open`'s `@GreeterComponent`.
 - [`wiring/conflicting-wiring/open_and_use_delegate.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/open_and_use_delegate.rs):
-  an `open` beside a direct `UseDelegate` entry for a generic component, a `[CGP-E013]` whose `help`
-  names the generic key `@AreaCalculatorComponent.<Shape> Shape`.
+  an `open` beside a direct `UseDelegate` entry for a generic component, a `[CGP-E013]` that names
+  the generic key `@AreaCalculatorComponent.<Shape> Shape`.
 - [`wiring/conflicting-wiring/delegate_duplicate_path_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_duplicate_path_key.rs):
   a duplicated `@`-path key whose raw conflicting trait name is a long `PathCons<Symbol<…>>` type;
   the `.cgp.stderr` resugars it to the bare `@cgp.core.error.ErrorTypeProviderComponent` path
@@ -336,17 +334,14 @@ headline. The conflicts `cargo-cgp` rewrites:
 - [`wiring/conflicting-wiring/default_impl_unprefixed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/default_impl_unprefixed_key.rs):
   a `#[default_impl]` binding a prefixed component's *bare marker* in the namespace its `#[prefix]`
   registers into, so the registration collides with the prefix's own redirect; the `.cgp.stderr`
-  pins the `[CGP-E013]` rewrite and the `help` naming the `@app.GreeterComponent` path to register
-  under.
+  pins the `[CGP-E013]` rewrite, which names the `@app.GreeterComponent` path to register under.
 - [`wiring/conflicting-wiring/namespace_loops_over_tables.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/namespace_loops_over_tables.rs):
   bare-key `for` loops in a `cgp_namespace!` body, over one table twice (`[CGP-E010]`) and over two
   tables (`[CGP-E011]`).
 - [`wiring/conflicting-wiring/generic_provider_beside_redirect.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/generic_provider_beside_redirect.rs):
-  a generic context that opens a component and wires it to `GreetWith<T>`, a `[CGP-E013]` without a
-  `help`.
+  a generic context that opens a component and wires it to `GreetWith<T>`, a `[CGP-E013]`.
 - [`wiring/conflicting-wiring/namespace_provider_beside_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/namespace_provider_beside_open.rs):
-  an `open` of a component that the joined namespace binds to a provider, a `[CGP-E013]` whose
-  `help` names the namespace's provider.
+  an `open` of a component that the joined namespace binds to a provider, a `[CGP-E013]`.
 - [`wiring/conflicting-wiring/duplicate_prefix.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_prefix.rs):
   two `#[prefix]` attributes registering one component into one namespace, a `[CGP-E014]` naming
   both paths, with a caret on each.
@@ -492,9 +487,9 @@ The pass-through conflicts `cargo-cgp` leaves uncoded:
   a provider that implements a component and delegates it, and a hand-written `IsProviderFor` impl
   repeated; every `E0119` is kept.
 - [`wiring/conflicting-wiring/hand_written_entry_for_every_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/hand_written_entry_for_every_key.rs):
-  an `impl<Key> DelegateComponent<Key>` that the program writes, beside an `open` of a component and
-  beside a provider of one, and such an impl of a namespace; the `[CGP-E013]` at a redirect has no
-  `help`, and the `E0119` beside a provider keeps rustc's text.
+  an `impl<Key> DelegateComponent<Key>` that the program writes, beside an `open` of a component
+  and beside a provider of one, and such an impl of a namespace; a `[CGP-E013]` at a redirect,
+  while the `E0119` beside a provider keeps rustc's text.
 - [`wiring/conflicting-wiring/check_providers_that_overlap.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_that_overlap.rs)
   and
   [`wiring/conflicting-wiring/check_providers_by_one_argument.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/check_providers_by_one_argument.rs):

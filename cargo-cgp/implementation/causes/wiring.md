@@ -42,14 +42,18 @@ and one in a table does not meet the bound, so the walk leaves it as an ordinary
   table's lookup, before the namespaces that it joins
   (`tests/ui/checks/unregistered-namespace-path/namespace_entry_required_by_provider.rs`,
   `tests/ui/checks/unregistered-namespace-path/namespace_lookup_in_another_table.rs`).
-- **For an ordinary type:** the bound is always the provider's
+- **For an ordinary type:** a `for` loop makes such a bound for each key that it covers, as
+  `Item: DefaultImpls1<ShowerComponent, Shows>` for `@ShowerComponent.Item`. The table's own lookup
+  then stands directly above the bound, and the cause is the missing entry for the key of that
+  lookup (`tests/ui/checks/unregistered-namespace-path/loop_type_unregistered.rs`). Below any other
+  requirement, the bound is the provider's
   (`tests/ui/checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs`).
 
 **The causes are named without the compiler.** `cargo-cgp-wiring` builds each cause of this
-document. It asks its context for what it needs to know of the program, as
-[the compiler's context](../architecture.md#the-compilers-context) describes. Its own questions are
-how a path is spelled, how two segments of a key compare, which namespace an entry joins, which path
-a component registers, and whether a bound looks a key up in a namespace.
+document. It asks its context for what it needs to know of the program, as [the compiler's
+context](../architecture.md#the-compilers-context) describes. Its own questions are how a path is
+spelled, how two segments of a key compare, which namespace an entry joins, which path a component
+registers, and which key a bound looks up in a namespace or in a table.
 
 ## Leads
 
@@ -67,18 +71,17 @@ whole path rather than the flattened item name, and each `RedirectLookup` hop na
 
 ## Helps
 
-A missing key gets a `help` that adds it, after any near miss, apart from
-[the keys below](#keys-that-need-care):
+A key that the context does not wire gets a `help` that adds it, after any near miss, apart from
+[the keys below](#keys-that-need-care). An entry that a provider's table lacks (`CGP-E114`) has
+none, since its headline names the key and the table already:
 
 | Case | `help` |
 | --- | --- |
 | Missing wiring (`CGP-E113`) | `` wire `CredentialTypeProviderComponent` to a provider in the wiring of `App` `` |
-| Missing dispatch entry (`CGP-E114`) | `` add an entry for `@ComputerComponent.Sink.Digest` to `ByteSink` `` |
 | A near miss | `` a similar key exists in the wiring of `App`: `@app.GreeterComponent` `` |
 
-The fixtures are `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`,
-`tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs`, and
-`tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`.
+The fixtures are `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`
+and `tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`.
 
 **Only the entries of the context's own instance count,** for a near miss and for the statements
 below. An entry of `<T> Store<T>` is one of `Store<u8>`, and one of `Store<u16>` is not

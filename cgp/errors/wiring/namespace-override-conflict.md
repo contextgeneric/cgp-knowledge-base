@@ -173,10 +173,9 @@ prefixed-component face above, is a key written in the wrong form rather than an
 `cargo-cgp` normalizes the parent's `Delegate` for that key to recover the path and reads it as
 **`[CGP-E013]`**:
 `` [CGP-E013] conflicting wiring: `AppNamespace` wires component `GreeterComponent` directly, but it is redirected to `@app.GreeterComponent` ``,
-putting the entry to write in a `help`:
-`` wire the provider `GreetHello` with the key `@app.GreeterComponent` ``. Both keep rustc's two
-carets, this being a structural class with no `root cause:` tree. The codes are defined in the
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
+which names the path to write. Both keep rustc's two carets, this being a structural class with no
+`root cause:` tree. The codes are defined in the [cargo-cgp error-code
+catalog](../../../cargo-cgp/error-code.md).
 
 ## Resolving it
 
@@ -235,13 +234,13 @@ The `.rust.stderr` snapshot pins the raw `E0119` shape and the `.cgp.stderr` the
 - [`wiring/namespace-override-conflict/namespace_inherited_unprefixed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/namespace_inherited_unprefixed_key.rs):
   the namespace-level shape against a key the parent *redirects*: a `#[default_impl]` binding a
   prefixed component's bare marker in a namespace inheriting `DefaultNamespace`; the `.cgp.stderr`
-  pins the `[CGP-E013]` headline and the `help` naming `@app.GreeterComponent`. Its context-level
+  pins the `[CGP-E013]` headline, which names `@app.GreeterComponent`. Its context-level
   counterpart is
   [`namespace_unprefixed_key.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/namespace_unprefixed_key.rs),
   where a context joining a namespace makes the same mistake.
 - [`wiring/namespace-override-conflict/registration_before_inheriting_namespace.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/registration_before_inheriting_namespace.rs):
   the same registration written before the namespace, so rustc names the inheritance blanket as the
-  conflicting impl; the `.cgp.stderr` pins the same `[CGP-E013]` headline and `help`.
+  conflicting impl; the `.cgp.stderr` pins the same `[CGP-E013]` headline.
 - [`wiring/namespace-override-conflict/entry_before_forwarding.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/entry_before_forwarding.rs):
   a context's path entry and a `#[default_impl]`, each written before the join or the inheritance
   that covers it; the `.cgp.stderr` pins `[CGP-E011]` headlines that still name the namespace as the

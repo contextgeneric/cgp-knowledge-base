@@ -105,11 +105,16 @@ The shape scales with how the redirect fails. A deep prefix renders its whole pa
 table or joins the namespace itself, ends on the `[CGP-E114]` leaf instead,
 `` missing entry for `@ComputerComponent.Sink.Digest` in provider `ByteSink` ``, and the hop above reads `` in `ByteSink` ``.
 
-A `help` names the entry to write, `` wire `@app.GreeterComponent` to a provider in the wiring of `App` `` or
-`` add an entry for `@ComputerComponent.Sink.Digest` to `ByteSink` ``. When the context wires a likely slip of the key,
-such as a recased symbol or a doubled prefix segment, a near miss comes first:
-`` a similar key exists in the wiring of `App`: `@App.GreeterComponent` ``. The
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
+The table of an aggregate provider can also take its entries from a `for` loop over registered
+types. A type that nothing registers then reads as such a missing entry,
+`` missing entry for `@ShowerComponent.Item` in provider `ShowDefaults` ``. The fix is to register
+a provider for the type, or to add an entry for it beside the loop.
+
+For a path that the context lacks, a `help` names the entry to write,
+`` wire `@app.GreeterComponent` to a provider in the wiring of `App` ``. When the context wires a
+likely slip of the key, such as a recased symbol or a doubled prefix segment, a near miss comes
+first: `` a similar key exists in the wiring of `App`: `@App.GreeterComponent` ``. The [cargo-cgp
+error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
 
 A provider can also ask a namespace for an entry by a bound of its own, as in
 `where Path!(@app.Label): AppNamespace<Self>`. Wiring the path on the context does not meet that
