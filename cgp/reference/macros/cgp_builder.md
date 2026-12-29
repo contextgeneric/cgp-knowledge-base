@@ -174,7 +174,8 @@ help: the following trait defines an item `build_database`, perhaps you need to 
 ```
 
 Do not follow the help, which would ask for the step on the context itself. Call the steps in the
-order of a chain, or declare the chain that the body needs.
+order of a chain, or declare the chain that the body needs. `cargo cgp check` names the step that
+has to come first, as `[CGP-E072]`, when a chain has the called step.
 
 A declared step that the body leaves out is not an error. In this composite, the success type
 names the output of an earlier step, and `build_cache` never runs:
