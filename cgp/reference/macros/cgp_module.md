@@ -474,4 +474,5 @@ These follow from Rust's rules, or were left to the author of a module:
   `Amount<App>`.
 
 [Module type parameter mismatch](../../errors/lowering/module-type-parameters.md) shows the errors
-that a wrong use of these parameters gives.
+that a wrong use of these parameters gives, and [Module type
+use](../../errors/lowering/module-type-uses.md) those of code that names the types.

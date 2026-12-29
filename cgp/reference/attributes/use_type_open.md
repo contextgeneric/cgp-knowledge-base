@@ -156,11 +156,11 @@ that the import adds.
 ## Known limitations
 
 - **A name inside a macro call is not rewritten.** `matches!(o, Outcome::Done(_))` and
-  `vec![Amount { .. }]` fail with an `E0284`, "type annotations needed". The body of a macro is only
-  tokens, as [the import's own limitation](use_type.md#known-limitations) says. Write the arguments
-  there, as `Outcome::<Self>::Done(_)`, `Amount::<Self> { .. }`, or `Pair::<Self> { 0: a, 1: b }`
-  for a tuple struct.
-  [Module type parameter mismatch](../../errors/lowering/module-type-parameters.md) shows the error.
+  `vec![Amount { .. }]` fail with an `E0284`, "type annotations needed". The body of a macro is
+  only tokens, as [the import's own limitation](use_type.md#known-limitations) says. Write the
+  arguments there, as `Outcome::<Self>::Done(_)`, `Amount::<Self> { .. }`, or
+  `Pair::<Self> { 0: a, 1: b }` for a tuple struct. [Module type
+  use](../../errors/lowering/module-type-uses.md#a-type-without-its-context) shows the error.
 - **A type without abstract types cannot be opened.** It has no alias over the context, so the pin
   fails with an `E0107`, "struct takes 0 generic arguments". Name the type directly.
 - **A default does not fill an argument for a type with parameters of its own.** Beside

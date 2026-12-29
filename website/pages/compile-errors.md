@@ -48,6 +48,7 @@ because one public page per class would be a category no reader scans. It has th
 
 ## What is owed
 
-- Two classes are missing: a module type's [parameter
-  mismatch](../../cgp/errors/lowering/module-type-parameters.md) and a [dyn-incompatible generated
+- Three classes are missing: a module type's [parameter
+  mismatch](../../cgp/errors/lowering/module-type-parameters.md) and its
+  [use](../../cgp/errors/lowering/module-type-uses.md), and a [dyn-incompatible generated
   trait](../../cgp/errors/lowering/dyn-incompatible-trait.md).

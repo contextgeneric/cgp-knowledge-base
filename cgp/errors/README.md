@@ -140,9 +140,10 @@ unknown name gets.
 | Code | Sign | Search | Class |
 | --- | --- | --- | --- |
 | `E0038` | ``the trait `DynFetcher` is not dyn compatible`` | – | [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
-| `E0091` | ``type parameter `Context` is never used``, on a type of a module | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0091` | a type parameter "is never used": `Context`, on a type of a module, or one of `#[generics(...)]` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0107` | "missing generics for struct `…Component`", on a provider's header | `generics for struct` | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 | `E0107` | a trait gets one generic argument too many, or "missing generics for trait" | `trait takes` or `generics for trait` | [Wrong component half](lowering/wrong-component-half.md) |
+| `E0107` | ``missing generics for type alias``, for a type of a module | `generics for type alias` | [Module type use](lowering/module-type-uses.md) |
 | `E0107` | wrong arguments for a type that `#[use_type]` opens | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0117`, `E0210` | "only traits defined in the current crate", or a parameter that "must be used as an argument to some local type" | – | [Orphan-rule violation](wiring/orphan-rule.md) |
 | `E0119` | `__CheckApp<…>` or `__CanUseApp<…>`, or the name in `#[check_trait(...)]` | ``^error.*trait `__C`` | [Mistakes in a check table](checks/check-tables.md#checks-that-conflict) |
@@ -182,16 +183,17 @@ unknown name gets.
 | `E0277` | `GreetHello: IsProviderFor<…>`, on a plain `impl` of a provider trait | `^error.*IsProviderFor<` | [Provider impl without the macro](lowering/provider-impl-without-macro.md) |
 | `E0277` | `GreetPerson: IsProviderFor<…>`, at a check, with "expected `Person`, found `Robot`", or "found `()`" | `^error.*IsProviderFor<` | [Check-trait failure](checks/check-trait-failure.md#provider-for-other-arguments), for other arguments, or for [a check without parameters](checks/check-tables.md#an-entry-without-parameters) |
 | `E0277` | any other bound in the headline, as `f64: Eq`, or a bound on an empty list, as `Nil: ComposeProviders` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
-| `E0284` | ``cannot infer type for type parameter `Context` declared on the type alias`` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0284` | ``cannot infer type for type parameter `Context` declared on the type alias`` | – | [Module type use](lowering/module-type-uses.md) |
 | `E0284` | ``type annotations needed for `((), __PartialPerson<_, …>)` `` | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0308` | the tags of two fields or variants, labelled with a length, a character, or a number | `PhantomData<` | [Extensible data](data/extensible-data.md) |
-| `E0308` | an associated type of a module's trait against the type behind it | `associated type` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
+| `E0308` | an associated type of a module's trait against the type behind it | `associated type` | [Module type use](lowering/module-type-uses.md) |
 | `E0308` | "expected `&InnerCalculator`, found `&__Context__`", beside an `E0107` | ``found `&__Context__` `` | [Wrong component half](lowering/wrong-component-half.md) |
 | `E0309` | an associated type "may not live long enough", on `#[cgp_module]` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0369` | `==` on the result of an extraction, whose type names `__PartialShape<…>` | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0392` | a parameter in `#[generics(...)]` "is never used" | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0404` | "expected trait, found type parameter", in a getter trait | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
 | `E0405`, `E0422` | a trait in an attribute of a `#[cgp_module]`, or an opened type, is not in scope | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0423`, `E0532` | ``found type alias `Fee` ``, on a tuple struct of a module | `found type alias` | [Module type use](lowering/module-type-uses.md) |
 | `E0425` | a bare `Error` or another abstract type | ``type `Error` `` for that type | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0425` | the `…Component` of a consumer trait, or of a trait that is no component, beside an `E0107` or an `E0119` | – | [Wrong component half](lowering/wrong-component-half.md) |
 | `E0425` | a key, a provider, or a type of a wiring entry, or the `…Component` of a provider trait | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
@@ -202,11 +204,13 @@ unknown name gets.
 | `E0477` | the type of an enum that borrows "does not fulfill the required lifetime" | – | [Extensible data](data/extensible-data.md) |
 | `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | – | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |
+| `E0599` | a variant, a function, or a method not found for a module's type, as `<__Context__ as HasShapeTypes>::Label` | `^error.*for associated type` | [Module type use](lowering/module-type-uses.md) |
 | `E0599` | a method "exists" for `&__Context__`, but its bounds "were not satisfied", or the same for a type parameter that your definition names, as `&Context` | `^error.*__Context__` or `^error.*type parameter` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0599` | the same on a partial type of a builder or an extractor | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0599` | the same on an enum, for a method of a `#[cgp_auto_dispatch]` trait | `__CgpDispatch` | [A variant that dispatch cannot serve](checks/enum-dispatch.md#under-cgp_auto_dispatch) |
 | `E0599` | the same on a context of yours, or the method is not found | – | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
 | `E0599` | the same on an enum or a struct that lacks its derive, as for `upcast` or `from_variant` | – | [Extensible data](data/extensible-data.md) |
+| `E0609` | ``no field `name` on type `<__Context__ as HasShapeTypes>::Label` ``, or for another type of a module | `^error.*<.* as ` | [Module type use](lowering/module-type-uses.md) |
 | `E0726` | "implicit elided lifetime not allowed here", on a provider's header | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 | `E0782` | "expected a type, found a trait", on a key | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 

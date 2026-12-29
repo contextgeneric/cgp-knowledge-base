@@ -429,12 +429,14 @@ it stale.
   named where a provider trait belongs or the reverse, or `#[cgp_impl]` on a non-component (`E0107`).
 - [lowering/dyn-incompatible-trait.md](cgp/errors/lowering/dyn-incompatible-trait.md) — the trait
   that `#[derive_dyn]` generates for a component with an `async fn` under CGP's `#[async_trait]`,
-  named as a dyn type (`E0038`).
+  or a provider trait, named as a dyn type (`E0038`).
 - [lowering/module-type-parameters.md](cgp/errors/lowering/module-type-parameters.md) — a
   `#[cgp_module]` type's generated parameters that its body leaves unused (`E0392`, `E0091`), a
   borrowed abstract type without its outlives bound (`E0309`), a private type that names `Self`
-  without `Self: Sized` (`E0277`), an open import's wrong arguments (`E0107`), or a use that does
-  not open the type (`E0308`) or name its context (`E0284`).
+  without `Self: Sized` (`E0277`), or an open import's wrong arguments (`E0107`).
+- [lowering/module-type-uses.md](cgp/errors/lowering/module-type-uses.md) — a type of a
+  `#[cgp_module]` that a use does not open (`E0308`, `E0609`, `E0599`) or names without its
+  context (`E0284`, `E0107`), and a tuple struct named through its alias (`E0423`, `E0532`).
 - [data/extensible-data.md](cgp/errors/data/extensible-data.md) — a builder, extractor, cast, or
   builder step applied in a state its value does not allow, or to a type without its data derive,
   reported as a bound on a generated partial type (`E0277`, `E0271`, `E0599`, `E0308`).

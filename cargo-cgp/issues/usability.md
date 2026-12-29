@@ -368,6 +368,10 @@ simplest repair is often to leave the error to rustc:
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_by_one_macro.rs`). Each `[CGP-E080]`
   to `[CGP-E082]` names the first function's source
   (`tests/ui/uncataloged/handle-error-bodies/handle_error_bodies_by_one_macro.rs`).
+- **A `[CGP-E074]` with the context of another value:** a definition takes a `Slot<Peer>`, and its
+  body builds a `Slot::Empty` for its own context. The tool takes the one context that the
+  signature gives, and writes `Slot::<Peer>`, which leads to an `E0308`. The fix is
+  `Slot::<Self>`. No fixture shows this.
 - **A `[CGP-E080]` to a `[CGP-E082]` that does not fit the body:** a raise bound on another type
   than the context counts as the context's, so the help leaves out the type that the call needs
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_on_several_sources.rs`). Calls of the

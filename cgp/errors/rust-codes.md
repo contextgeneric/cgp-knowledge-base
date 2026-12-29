@@ -139,5 +139,5 @@ These rules belong to one kind of mistake, and its class explains them:
   [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md#the-raw-diagnostic).
 - **What the note on "downstream crates" means** under an `E0119`:
   [Conflicting wiring](wiring/conflicting-wiring.md#the-raw-diagnostic).
-- **Why a type alias does not tell the compiler its context,** which gives an `E0284`:
-  [Module type parameter mismatch](lowering/module-type-parameters.md#what-triggers-it).
+- **Why a type alias does not tell the compiler its context,** which gives an `E0284`: [Module
+  type use](lowering/module-type-uses.md#a-type-without-its-context).

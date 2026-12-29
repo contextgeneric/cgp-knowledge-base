@@ -596,7 +596,7 @@ block takes no new code.
   plain import keeps the type opaque. Only an open import shows what is behind it.
 - **Fix:** open it in the definition's import, as `#[use_type(<Trait>.{open <Type>})]`. Where the
   `help` has a `…`, write the argument that the program means.
-- **More:** [module type parameter mismatch](../cgp/errors/lowering/module-type-parameters.md), and
+- **More:** [module type use](../cgp/errors/lowering/module-type-uses.md), and
   [the module types](implementation/reshapes/module-types.md) for how the tool decides.
 
 ### `CGP-E074`: module type without its context
@@ -608,7 +608,7 @@ block takes no new code.
   as `matches!`.
 - **Fix:** write the context after the name of the type, as `Slot::<App>::Outside`, or
   `Slot::<Self>::Outside` in a definition.
-- **More:** [module type parameter mismatch](../cgp/errors/lowering/module-type-parameters.md), and
+- **More:** [module type use](../cgp/errors/lowering/module-type-uses.md), and
   [the module types](implementation/reshapes/module-types.md) for how the tool decides.
 
 ### `CGP-E080`: `?` on a foreign error

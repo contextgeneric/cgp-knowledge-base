@@ -121,4 +121,4 @@ It runs on impls alone. The trait hosts that can have a default body reject an o
 No test has these forms, which all work: a trait's path with a leading `::`, an empty list
 `HasFooType.{}`, and `in Self`. The names that stay as they are in a type's qualifier and in a call
 such as `vec![…]` have no test either, apart from
-[the fixtures on module types](../../../errors/lowering/module-type-parameters.md).
+[the fixtures on module types](../../../errors/lowering/module-type-uses.md).

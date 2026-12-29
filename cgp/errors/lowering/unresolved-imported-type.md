@@ -1,19 +1,13 @@
 # Unresolved imported abstract type
 
-A `#[use_type]` import names an associated type the owning trait does not declare, so the macro
-rewrites the bare alias into a `<Self as Trait>::WrongName` path that resolves to nothing and the
-compiler rejects it with `E0576`.
+A [`#[use_type]`](../../reference/attributes/use_type.md) import names an associated type that its
+trait does not declare. The compiler reports an `E0576` at each use of the name, and not at the
+import, where the mistake is.
 
 ## What triggers it
 
-This class is a *lowering* failure, not a wiring one: the mistake is a misnamed associated type in
-the `#[use_type]` attribute itself, which the macro cannot validate at expansion time. `#[use_type]`
-works by textual substitution: it rewrites every bare use of an imported alias into
-`<Context as Trait>::Assoc`, and it has no knowledge of which associated types the trait actually
-declares. So an alias that names a nonexistent associated type is lowered faithfully into a
-qualified path, and only the compiler, resolving that path, discovers the name is not there.
-
-The canonical case is a typo in the imported type name:
+The macro replaces each bare use of an imported name with `<Self as Trait>::Name`. It cannot see
+which types the trait declares, so a misspelled name reaches the compiler:
 
 ```rust
 #[cgp_type]
@@ -22,108 +16,51 @@ pub trait HasScalarType {
 }
 
 #[cgp_fn]
-#[use_type(HasScalarType.Scalr)] // typo: the trait declares `Scalar`, not `Scalr`
+#[use_type(HasScalarType.Scalr)] // the trait declares `Scalar`
 pub fn get_scalar(&self) -> Scalr {
     todo!()
 }
 ```
 
-The import declares the alias `Scalr`, so the bare `Scalr` in the return type is rewritten to
-`<Self as HasScalarType>::Scalr`, which names an associated type `HasScalarType` never declares. The
-same failure arises from a stale name after a trait rename, or from importing an item that lives on
-a different trait than the one named. CGP is working as designed here: it cannot see the trait's
-item list during expansion, so it lowers the name literally and defers to the compiler: an
-[acceptable failure](../../implementation/writing-guide.md#documenting-failure-modes),
-not a defect.
+A name that belongs to another trait, or that a rename left behind, fails in the same way. An
+import that nothing uses gives no error. Two forms add errors at the import, or give one there
+alone: a pin, as `{Scalr = u8}`, and an open import, as `{open Labl}`, get an `E0220`, "associated
+type not found".
+
+Imports whose `in` clauses name each other, as `#[use_type(HasA.A in B, HasB.B in A)]`, are no
+case of this class.
+[The macro refuses them](../../reference/attributes/use_type.md#grounding-and-order) with a
+message on the cycle.
 
 ## The raw diagnostic
 
-This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
-hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. This
-is a **surfaced** class with the simplest diagnostic in the catalog: a single
-[`E0576`](../rust-codes.md#associated-types-that-do-not-resolve), "cannot find associated type
-`Scalr` in trait `HasScalarType`", with the caret on the offending name. Because the substitution
-copies the *span* of the identifier the user wrote onto the rewritten path, the caret lands on the
-`Scalr` in the user's signature (the token they actually typed) rather than on the `#[use_type]`
-attribute or the whole macro block. When a similarly named item exists, `rustc` adds a "similarly
-named associated type `Scalar` defined here" note pointing at the trait's real declaration and a
-`help:` that suggests the correct spelling inline. There is no note chain, no CGP scaffolding, and
-no `IsProviderFor`/`DelegateComponent` frame, because the failure is caught during name resolution,
-before any bound is evaluated.
+The `E0576` reads "cannot find associated type `Scalr` in trait `HasScalarType`". Its caret is on
+the name in the signature or the body, and nothing mentions the import. For a similar name, or the
+only type of the trait, a note shows the declaration.
 
-## Where the root cause is
-
-The root cause is **present and is the entire diagnostic**: the primary `E0576` names both the
-missing associated type and the trait it was sought in, and the caret points at a token that carries
-the misspelled name. This is the opposite of the hidden and cascading classes: nothing is
-suppressed, nothing is buried, and there is no verbosity to wade through. The CGP-specific fact the
-message does not state is that the name came from a `#[use_type]` import, and that fact decides the
-fix: the misspelling is in the attribute, while the caret sits on the alias in the signature.
-
-The `help:` misleads for the same reason. It suggests the correct spelling at the caret, so applying
-it changes the signature to `Scalar` while the attribute still imports `Scalr`. Nothing then declares
-the bare `Scalar`, and the compiler reports an `E0425`, "cannot find type `Scalar` in this scope". A
-reader must follow the alias back to the attribute and correct it there.
+**The `help:` is wrong.** It corrects the name at the caret alone. The attribute then still
+imports `Scalr`, so nothing declares `Scalar`, and an `E0425` follows, "cannot find type `Scalar`
+in this scope".
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` keeps the compiler's header and notes, which already name the missing associated type,
-its trait, and the associated type the compiler takes it for, and replaces the misleading `help:`
-with one naming the edit that compiles:
-``rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr` ``,
-without the last clause when the import gives an `as` alias of its own
-(`#[use_type(HasScalarType.{Scalr as Value})]`). No `[CGP-Exxx]` code is stamped, since the header
-is the compiler's; the change is one of the tool's
-[uncoded rewrites](../../../cargo-cgp/error-code.md#uncoded-rewrites).
+`cargo-cgp` keeps rustc's message and replaces the `help:` with the edit that compiles:
+``rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr` ``.
+For an import with an alias, as `{Scalr as Value}`, it names the import alone. It writes the trait
+as the import does, also where another crate exports the trait under a new name.
 
-The tool confirms the import before it changes anything. The `E0576` comes from name resolution, so
-the tool holds it until resolution is over, then requires the caret to sit in an item a CGP macro
-generated, with the name written bare there and in a `#[use_type]` before it, and the trait to
-declare an associated type the import can be taken to mean. That is the trait's only associated
-type, which the compiler suggests whatever the name's spelling and which is the one name an import
-of the trait can give, or else one the name is a slip of. Where the trait declares neither, the
-tool adds no `help`
+The error has no `[CGP-Exxx]` code. When the trait declares no type that the import can mean, it
+adds no `help`
 ([`use_type_unknown_assoc_no_candidate`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/unresolved-imported-type/use_type_unknown_assoc_no_candidate.rs)).
-The trait is the one that the import resolves to, and the help writes it as the import does, also
-where another crate exports it under a new name. A qualified path the program wrote itself,
-`<Self as HasScalarType>::Scalr`, is respelled where it stands, so the compiler's help is right for
-it and stays.
-
-The codes cargo-cgp stamps on the classes it does rewrite are defined in the
-[cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
+A path that the program wrote itself, `<Self as HasScalarType>::Scalr`, keeps rustc's `help:`,
+which is right there. [Undeclared
+requirements](../../../cargo-cgp/implementation/reshapes/undeclared-requirements.md) has the
+conditions.
 
 ## Resolving it
 
-Correct the imported name so it matches an associated type the trait declares: change
-`#[use_type(HasScalarType.Scalr)]` and every use of the alias to `Scalar`, or use an `as` clause
-(`#[use_type(HasScalarType.{Scalar as Scalr})]`) if the short local name was intended. The `help:`
-names the correct spelling but applies it only to the signature, so make the same change in the
-attribute (`cargo-cgp`'s help names both edits). If the type genuinely lives on a different trait, point the import at that trait
-instead.
+**Correct the name in the import and in each use.** To keep the short name, import the type under
+it, as `#[use_type(HasScalarType.{Scalar as Scalr})]`. For a type of another trait, import it from
+that trait.
 
-## What this class does *not* cover
-
-An unresolvable *context* is not a member of this class, because it never reaches the compiler. Two
-imports whose `in Context` clauses reference each other (`#[use_type(HasA.A in B, HasB.B in A)]`)
-leave grounding no order in which to resolve them, and `#[use_type]` rejects that arrangement at
-macro time with a spanned error naming the cycle. The distinction is the catalog's dividing line: a
-misnamed associated type is a name only the compiler can check, since the macro cannot see a trait's
-item list during expansion, whereas a cyclic context is decidable from the import list alone. So the
-two look alike in the source and are caught in different phases. The macro-time rejection is a
-[`#[use_type]`](../../reference/attributes/use_type.md#grounding-and-order) behavior rather than a
-post-codegen error class, and its mechanics are in the
-[implementation document](../../implementation/asts/attributes/use_type.md#ground_specs).
-
-## Related
-
-- [`#[use_type]`](../../reference/attributes/use_type.md) and
-  [`#[cgp_type]`](../../reference/macros/cgp_type.md): the import attribute whose textual
-  substitution produces the unresolved path, and the macro defining the abstract-type trait it
-  imports from.
-- [Ill-formed generated type](ill-formed-generated-type.md): the sibling lowering class, where the
-  generated type is *resolvable* but not well-formed (an unsized type) rather than unresolvable by
-  name.
-- [Undeclared dependency](undeclared-dependency.md): the sibling class where the import is missing
-  rather than misspelled, so `Self::Error` or a bare `Error` names a type no bound declares.
-- [Debugging CGP compile errors](../../guides/debugging.md): the prescriptive playbook this catalog
-  supports.
+A name that no import declares at all is an [undeclared dependency](undeclared-dependency.md).
