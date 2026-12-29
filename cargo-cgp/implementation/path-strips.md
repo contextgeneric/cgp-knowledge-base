@@ -28,8 +28,10 @@ These parts of a message stay as they are:
   `use cgp::core::field::impls::CanDowncastFields;`, keeps its path
   (`tests/ui/data/extensible-data/downcast_on_remainder.rs`).
 
-Identifiers are scanned by byte, and every other character is copied whole, so multi-byte text such
-as the `└─` of a rendered dependency tree is never split.
+Identifiers are scanned by byte as ASCII, and every other character is copied whole, so text such
+as the `└─` of a rendered dependency tree is never split. A path with a letter outside ASCII, or
+with an `r#`, ends the run in its middle, and a strip then [leaves half a
+name](../issues/usability.md#types-in-a-message).
 
 ## Ambiguous names
 
@@ -58,10 +60,12 @@ for that other item (`tests/ui/wiring/wiring-cycle/glob_reexported_provider_name
 
 - **One rooted at the `cgp` crate,** since rustc qualifies a CGP name by the module that re-exports
   it, `cgp::prelude` or `cgp::macro_prelude`.
-- **One ending in a name of CGP's encoding,** whichever crate re-exports it, because the later steps
-  match those names bare. They are `Symbol`, `Chars`, `Nil`, `Cons`, `Either`, `Void`, `PathCons`,
-  `Field`, `Index`, and `HasField`. Some are ambiguous, such as `std::str::Chars`, but in a CGP
-  diagnostic they are the encoding that the resugaring folds away.
+- **One ending in a name of CGP's encoding,** whichever crate re-exports it, because the later
+  steps match those names bare. They are `Symbol`, `Chars`, `Nil`, `Cons`, `Either`, `Void`,
+  `PathCons`, `Field`, `Index`, and `HasField`. Some are ambiguous, such as `std::str::Chars`. In
+  a CGP diagnostic they are usually the encoding that the resugaring folds away. For a program's
+  own type of such a name, the strip [removes a qualifier that the reader
+  needs](../issues/usability.md#types-in-a-message).
 
 These examples show each outcome, with the reason beside it:
 
@@ -100,4 +104,4 @@ trait by name.
 The expand command strips differently, on purpose. It removes the `cgp::macro_prelude::` qualifier
 that the macros emit, but **keeps** general module qualifiers. In printed source, a qualifier
 carries information that a reader may want
-([The expand command](expand-command.md#the-rustc-free-resugaring)).
+([The expand command](expand-command.md#printing-the-crate)).

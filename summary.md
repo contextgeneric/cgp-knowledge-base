@@ -771,8 +771,8 @@ it stale.
 - [path-strips.md](cargo-cgp/implementation/path-strips.md) — which module qualifiers a message loses, and how
   rustc's trimmed paths and the crate's glob imports show which ones tell two types apart.
 - [expand-command.md](cargo-cgp/implementation/expand-command.md) — `cargo cgp expand`: the cargo
-  launch, how a run fails, why the driver prints from `after_expansion`, and the limitation that every
-  macro is expanded.
+  launch, what an `--item` path selects, how a run fails, why the driver prints from
+  `after_expansion`, and how the printed crate is resugared and spaced.
 - [rustc-diagnostic-internals.md](cargo-cgp/implementation/rustc-diagnostic-internals.md) — where the
   compiler builds and *suppresses* diagnostic information, and the switches that restore it.
 - [panic-hazards.md](cargo-cgp/implementation/panic-hazards.md) — what panics when compiler code runs inside

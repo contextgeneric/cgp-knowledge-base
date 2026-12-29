@@ -201,7 +201,7 @@ gives you every impl of it, which is exactly "what did this component generate":
 
 ```sh
 cargo cgp expand --lib --item AreaCalculator        # a trait: its definition and every impl of it
-cargo cgp expand --lib --item contexts::MockApp     # a type: its HasField impls and its wiring entries
+cargo cgp expand --lib --item MockApp               # a type: its HasField impls and its wiring entries
 ```
 
 Reading the generated `where` clauses and the exact key types is often enough to spot the defect: a

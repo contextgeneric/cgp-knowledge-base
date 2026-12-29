@@ -119,13 +119,17 @@ forwards `--help` to `cargo check`.
 
 ```sh
 cargo cgp expand --lib --item shapes             # a module: its contents
-cargo cgp expand --lib --item shapes::Rectangle  # a type: its declaration and every impl for it
+cargo cgp expand --lib --item Rectangle          # a type: its declaration and every impl for it
 cargo cgp expand --lib --item AreaCalculator     # a trait: its definition and every impl of it
 ```
 
 The path names a module or item **inside the crate being expanded**, and a leading `crate::` is
 accepted, so `--item crate::contexts::app` and `--item contexts::app` are the same request.
-(`self::` and a bare leading `::` work too.)
+(`self::` and a bare leading `::` work too.) A name alone matches in every module. A path such as
+`shapes::Rectangle` keeps to one module, so it tells two types of one name apart, and it can miss
+an impl that another module writes for the type, such as a context's wiring. Use the bare name
+when an impl seems to be missing ([what a path
+selects](../implementation/expand-command.md#what-a-path-selects)).
 
 The trait form is usually what you want on CGP code, because a component's generated items *are*
 impls: `--item AreaCalculator` gives the provider trait together with the blanket impls, the

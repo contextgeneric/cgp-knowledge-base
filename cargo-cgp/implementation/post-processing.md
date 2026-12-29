@@ -87,12 +87,14 @@ all three implementations.
 
 ### The missing-field reword
 
-**The reword fires only where the text proves that the field is missing.**
+**The reword fires only where the text shows impls of `HasField` for other fields.**
 `` the trait `HasField<Symbol!("name")>` is not implemented for `Context` `` becomes
-`` missing field `name` on `Context` `` when the diagnostic also shows the context implementing
-`HasField` for another field. rustc's "similar impl" hint shows that, inline for one other field and
-as a separate note for several. A struct with impls for its other fields derives the trait, so only
-the field can be missing. The new text replaces the inline hint too, and the separate note stays.
+`` missing field `name` on `Context` `` when the diagnostic also shows a type that implements
+`HasField` for another field. rustc's "similar impl" hint shows that, inline for one other field
+and as a separate note for several. When that type is the context, it derives the trait, so only
+the field can be missing. The check does not compare the two types, so the impls of another type
+[lead to a wrong message](../issues/usability.md#types-in-a-message). The new text replaces the
+inline hint too, and the separate note stays.
 
 The reworded text carries no code, since codes classify only a main message. It appears rarely,
 because the resolver recovers most of these failures first.

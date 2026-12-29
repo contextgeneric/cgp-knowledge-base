@@ -44,11 +44,17 @@ and this document. Its reading of a path segment is a rule that only it can brea
 and
 [`decode_symbol`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/rustc/cargo-cgp-rustc-spine)
 serve every label and leaf the [typed resolver](typed-resolution/overview.md) produces. **This
-approach alone can check identity.** It checks every cell by `DefId` against the crate that defines
-it, so a type that is only spelled `Cons` elsewhere is never resugared, and the rules need only
-describe the shape. It also reads a `Symbol!` character from the const argument's valtree, and sees
-a placeholder as such. It must link the compiler, so its coverage comes from UI fixtures and
+approach alone can check identity.** It checks every cell by `DefId` against the crate that
+defines it, so it leaves a type that is only spelled `Cons` alone, and the rules need only
+describe the shape. It also reads a `Symbol!` character from the const argument's valtree, and
+sees a placeholder as such. It must link the compiler, so its coverage comes from UI fixtures and
 from [tests on the compiler](testing/README.md#tests-on-the-compiler).
+
+**The text approach runs over its output too,** since a label is part of a message. This has two
+effects. The typed pass reads the outer list, its elements, and the elements of a tuple, and
+leaves a list in another type's arguments, as in `Wrap<Cons<u8, Nil>>`, to rustc's printer and the
+text pass. And a type that it left alone by its `DefId` can still be folded [by its
+name](../issues/usability.md#types-in-a-message).
 
 ### The text approach
 
@@ -63,11 +69,12 @@ So it must do two things that the typed pass need not:
 
 - **Parse the structure by hand:** balance the nesting to find a cell's head and tail, skip string
   literals, and allow rustc's line breaks.
-- **Check that a name stands alone:** without a `DefId`, the list pass would read the `Cons<` at the
-  end of `PathCons<` as a list cell. So `find_opening`, in
+- **Check that a name stands alone:** without a `DefId`, the list pass would read the `Cons<` at
+  the end of `PathCons<` as a list cell. So `find_opening`, in
   [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax),
-  finds a name with its `<` and takes the check as an argument. The `Symbol!` and `Path!` passes do
-  not ask for it, so they also fold a program's own type whose name ends in `Symbol` or `PathCons`.
+  takes a name with its `<` only where the character before it cannot be part of a name. All
+  passes go through it, so a program's own `MySymbol<0, Nil>` stays as it is. A program's own type
+  that is called exactly `Cons` is folded.
 
 rustc also
 [splits a message into styled fragments](post-processing.md#how-the-driver-applies-the-transforms),
@@ -78,7 +85,7 @@ catalog of cases runs as library tests.
 
 [`cargo-cgp-expand`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/cargo-cgp-expand)
 resugars a whole printed crate for
-[`cargo cgp expand`](expand-command.md#the-rustc-free-resugaring). It cannot reuse the typed pass,
+[`cargo cgp expand`](expand-command.md#printing-the-crate). It cannot reuse the typed pass,
 since the expanded AST is pre-resolution, with no `DefId`s or `Ty`s.
 
 **It cannot reuse the text pass either, as a test on printed source showed.** The text matchers
@@ -88,21 +95,22 @@ resugar `width` and leave `height` raw, only because the longer name wraps.
 
 These demands are specific to it:
 
-- **Its output is a syntax node,** a macro-call type the printer formats.
+- **Its input and output are syntax nodes:** it matches on `syn::Type`, and writes a macro-call
+  type that the printer formats. It takes the spelling rules `shape_name`, `is_ident`, and
+  `is_primitive_type` from the crates of the text approach, so the two cannot spell a name
+  differently.
 - **The path and list passes fold a list outermost-first,** then recurse into the elements they
   collected. A visitor recurses innermost-first, and folding an inner cell first leaves
   `Cons<A, Product![B]>`. The `Symbol!` pass may recurse first, since a `Symbol` is folded whole and
   its `Chars` cells never are.
-- **It ends with a narrow text pass over printing.** The printer lays a macro body out token by
-  token, so it prints `Product![Multiply < Symbol!("foo") >]`, and breaks each brace body onto
-  lines. That pass changes only the whitespace inside the bodies of the macros the crate emits. It
-  joins a brace body onto one line and keeps the space after a `Struct!` field's `:`, so it cannot
-  alter meaning.
+- **A text pass corrects the printed spacing** inside the macros that the fold wrote. [The expand
+  command](expand-command.md#printing-the-crate) describes it.
 
 ## Resugaring rules
 
-**Match exactly or decline.** An inference placeholder mid-list, a wrong terminator, or a same-named
-foreign type all leave the raw type. Declining is a normal outcome.
+**Match exactly or decline.** An inference placeholder mid-list or a wrong terminator leaves the
+raw type, and so does a same-named foreign type where the fold [can check
+identity](#the-typed-approach). Declining is a normal outcome.
 
 **The order is fixed, because the transforms read each other's output:** the module strip, then
 `Symbol!`, whose output `Path!` reads as a segment and the list pass reads as a `Field`'s tag, then
@@ -129,7 +137,18 @@ need a first cell.
 
 ## The resugarings
 
-Each construct below is one transform in each implementation that owns it.
+Each construct below is one transform in each implementation. Its rules hold for all three, apart
+from these inputs:
+
+| Input | Typed | Text | Syntax tree |
+| --- | --- | --- | --- |
+| A program's own type with a name of CGP's encoding | stays raw | folds | folds |
+| An empty list on its own | `Product![]`, `Sum![]` | stays `Nil`, `Void` | stays `Nil`, `Void` |
+| An escaped character in a symbol, as `'\''` | folds | stays raw | folds |
+| A path with a segment such as `&a::B` or `(a::B, u8)` | folds | stays raw | folds |
+| A path with a segment such as `a::Page<u8>` | folds | stays raw | stays raw |
+| A path inside a path's segment, `Wrap<PathCons<A, Nil>>` | folds, by the text pass | the inner path stays raw | folds |
+| A list inside a path's segment | folds, by the text pass | folds | the list stays raw |
 
 ### `Symbol!`
 
@@ -231,7 +250,8 @@ as any other `Error`. The exception is a key in a code that an `E0207` or `E0210
 These segments decline, which leaves the whole path raw:
 
 - **A qualified segment that is no plain type path,** such as one with a lowercase tail or with
-  generics. The typed pass holds the type itself, so it prints such a segment instead.
+  generics. `Path!` takes the second, so this is more careful than the round trip needs. The typed
+  pass holds the type itself, so it prints such a segment instead.
 - **A bare lowercase identifier.** `Path!` would have encoded it as a `Symbol`, so one that arrives
   as a plain type is ambiguous.
 - **A `Symbol!` that is not a lowercase, non-primitive identifier,** in all three passes, since no
@@ -255,7 +275,7 @@ The text implementation is
 [`resugar_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/crates/text/cargo-cgp-resugar-text/src/resugar_path.rs),
 which follows the macro's own `is_primitive_type` rule (the real primitive names only) through
 [`cargo-cgp-syntax`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-syntax),
-as the expand crate does, so a segment classifies alike in a diagnostic and an expansion.
+as the other two do.
 
 ### `Product!` and `Sum!`
 
@@ -285,8 +305,9 @@ to see the progress.
 
 These rules make the match exact:
 
-- **The list closes on its own terminator,** `Nil` for a product and `Void` for a sum. An open-ended
-  or wrongly terminated list stays raw.
+- **The list closes on its own terminator,** `Nil` for a product and `Void` for a sum. An
+  open-ended or wrongly terminated list stays raw, such as the `Cons<Head, Tail>` of a written
+  `impl … for Cons<Head, Tail>`.
 - **A tail cell is the *whole* remaining tail,** with no token after it.
 - **The arrow of a function type closes no bracket.** Only the text pass counts brackets, so it
   skips the `>` of `->`, in a path as well
@@ -303,10 +324,11 @@ The typed implementation is `render_ty`'s `cgp_spine`; the text implementation i
 
 ### `Struct!` and `Enum!`
 
-When every element of a list is a `Field` cell, the list describes a record or a set of variants.
-Resugaring then folds it one step further, to CGP's
+When every element of a list is a [`Field`](../../cgp/reference/types/field.md) cell, the list
+describes a record or a set of variants. Resugaring then folds it one step further, to CGP's
 [`Struct!`](../../cgp/reference/macros/struct.md) or [`Enum!`](../../cgp/reference/macros/enum.md)
-shape. This is the shape `#[derive(HasFields)]` produces:
+shape. This is the shape that `#[derive(HasFields)]`
+([`HasFields`](../../cgp/reference/traits/has_fields.md)) produces:
 
 ```rust
 #[derive(HasFields)]
@@ -364,31 +386,45 @@ Field values are resugared recursively, so a nested record folds in turn.
 
 The rules are written once, in
 [`cargo-cgp-shape`](https://github.com/contextgeneric/cargo-cgp/tree/main/crates/text/cargo-cgp-shape),
-which the text and typed passes both call: `render_struct_shape`, `render_enum_shape`, and
-`render_variant` take names and already-rendered values, so the two diagnostic passes cannot
-disagree on a spelling. The syntax-tree pass applies the same rules to `syn` nodes, and calls the
-same writable-name check, `shape_name`.
+which the text and typed passes both call: `render_struct_shape` and `render_enum_shape` take
+names and already-rendered values, so the two diagnostic passes cannot disagree on a spelling. The
+syntax-tree pass applies the same rules to `syn` nodes, and calls the same writable-name check,
+`shape_name`.
 
-## What is left unresugared
+### Types without a fold
 
-These are deliberate, so nobody adds them as a "missing" transform:
+These types look like candidates for a fold and need none:
 
-- **An open-ended path** stays raw in source output and an untransformed diagnostic, as above. Every
-  path key of a table is one: `@Component.Key`, under an `open` statement, keys on
-  `PathCons<Component, PathCons<Key, __Wildcard__>>`.
-- **An empty list** stays as its terminator in those same places, as above.
-- **`Index<N>`** needs nothing, since it is the surface form.
+- **`Index<N>`** is the surface form already.
 - **A `Life<'a>` lift** is decoded rather than resugared: the resolver
   [reads the region back](typed-resolution/anchors.md#the-check-anchors), and the label shows the
   lifetime in its ordinary position.
-- **A call-site placeholder** renders as `_`, a rendering decision rather than a resugaring, with a
-  tuple rendered element by element so a nested one does too.
+- **A call-site placeholder** renders as `_`, a rendering decision, with a tuple rendered element
+  by element so a nested one does too.
 
-## Further reading
+## Known issues
 
-The CGP references define each expansion this document reverses, and are the ground truth for
-checking a rule: [`Symbol!`](../../cgp/reference/macros/symbol.md),
-[`Path!`](../../cgp/reference/macros/path.md), [`Product!`](../../cgp/reference/macros/product.md),
-[`Sum!`](../../cgp/reference/macros/sum.md), [`Struct!`](../../cgp/reference/macros/struct.md),
-[`Enum!`](../../cgp/reference/macros/enum.md), [`Field`](../../cgp/reference/types/field.md), and
-[`HasFields`](../../cgp/reference/traits/has_fields.md).
+- **An expansion folds a program's own types that have CGP's names.** Severity: low. Confidence:
+  confirmed. `cargo cgp expand` prints the program's own `own::Cons<u8, own::Nil>` as
+  `Product![u8]`. The cell and the end of the list both need such a name, so it is rare. CGP's
+  macros write their names through `::cgp::macro_prelude::`, and the prelude strip removes that
+  path before the folds, so a fold that asks for the path first could tell the two apart. In a
+  message, the same fault is [a known issue there](../issues/usability.md#types-in-a-message).
+- **Some path segments stop a fold.** Severity: low. Confidence: confirmed. The last four rows of
+  [the table](#the-resugarings) show them, and `Path!` accepts each one. The text pass takes
+  `&a::B` for a qualified name, because it looks for `::` before the first `<`. The rules are in
+  `render_segment` of both crates.
+- **A path segment that is a keyword is written without its `r#`.** Severity: low. Confidence:
+  confirmed. `Path!(@r#type.K)` comes back as `Path!(@type.K)` in a message, and as
+  `Path!(@type .K)` in an expansion. `Path!` rejects both. A `Struct!`
+  name goes through `shape_name`, which adds the `r#`.
+
+## Known limitations
+
+- **An open-ended path stays raw in source output and in an untransformed message.** Every path
+  key of a table is one: `@Component.Key`, under an `open` statement, keys on
+  `PathCons<Component, PathCons<Key, __Wildcard__>>`. [No `Path!` spelling](#resugaring-rules)
+  names that type, and writing the closed path would name another one. It would take a syntax for
+  an open tail in `Path!`.
+- **An empty list keeps the name of its end where only names are known,** in a message's text and
+  in an expansion. A program can have a `Nil` of its own, so `Product![]` would be a guess.

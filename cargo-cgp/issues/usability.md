@@ -299,6 +299,27 @@ changes to `acceptable`, and the entry goes.
   overflow as the consequence of the first entry, so the cycle shows only once the entries no longer
   conflict. No fixture shows this.
 
+## Types in a message
+
+These come from the passes that [work on names in a message's
+text](../implementation/post-processing.md), where nothing says which type a name stands for. No
+fixture shows them:
+
+- **Two types with one name of CGP's encoding:** the program's `a::Field` and `b::Field` both
+  print as `Field`, so a `[CGP-E004]` reads "field `item` on `App` has type `Field`, but `Field`
+  is required". Two types of any other name keep `a::` and `b::`. The names are the ones that
+  [always lose their qualifier](../implementation/path-strips.md#ambiguous-names), of which
+  `Field` and `Index` are likely in a program.
+- **A path with a raw or a non-ASCII name:** where a strip shortens it, half a name is left, as
+  `móField` for `módulo::Field` and `r#Field` for `r#async::Field`. It shows for the same names,
+  and for a path rooted at `cgp`.
+- **A program's own list types:** its `Either<String, Void>`, with a `Void` of its own, reads
+  `Sum![String]`, in rustc's messages and in the tool's.
+- **A missing field on a type that lacks the derive:** `need(&App)` asks for a field `zed`, `App`
+  has no `#[derive(HasField)]`, and another struct of the program has it. rustc then lists that
+  struct's impls, and the tool reads them as the context's. It says "missing field `zed` on
+  `App`", and adding the field does not help. The walk explains most such failures first.
+
 ## Faults on local mistakes
 
 The mistakes behind these entries are local, and the tool's report is worse than rustc's. The
