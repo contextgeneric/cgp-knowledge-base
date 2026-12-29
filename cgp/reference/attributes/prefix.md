@@ -1,91 +1,74 @@
-# `#[prefix(...)]`
+# `#[prefix]`
 
-`#[prefix(...)]` registers a component into a [namespace](../../concepts/namespaces.md) under a
-type-level path prefix, from the component's own [`#[cgp_component]`](../macros/cgp_component.md)
-trait, so every context that joins the namespace addresses the component by that path.
+`#[prefix(@app in DefaultNamespace)]` on a component's trait gives the component a path in a
+[namespace](../../concepts/namespaces.md). Every context that joins the namespace then wires the
+component at that path.
 
 ## Purpose
 
-A namespace answers a lookup by routing it: asked for a component, it says where to look next.
-`#[prefix(...)]` is how a component contributes its own route. The attribute emits one impl of the
-namespace trait for the component's marker, whose `Delegate` is a
-[`RedirectLookup`](../providers/redirect_lookup.md) down the prefixed path, so a context that joins
-the namespace and asks for the component is redirected to `@prefix.Component`, and whatever is bound
-at that path is the provider that runs.
+The attribute registers a **route**: asked for the component, the namespace answers with a redirect
+to `@app.GreeterComponent`. It does not choose a provider. That comes from an entry at the path, in
+the context or in a namespace, or from [`#[default_impl]`](default_impl.md) on a provider. So the
+crate of a component can publish the route, and each application chooses the provider.
 
-The attribute records only the route. Binding a provider at the path happens elsewhere: a direct
-`@prefix.Component: Provider` entry on the context, an entry in the namespace's body, or a
-`#[default_impl(...)]` on a provider, documented under
-[`DefaultNamespace`](../traits/default_namespace.md). That division lets a component's crate publish
-the route while each application chooses the provider, and it is why nothing restricts where the
-attribute may be written: the emitted impl is for the marker, a type the component's crate owns, so
-any crate may register its own components into any namespace, including `cgp`'s `DefaultNamespace`.
+The attribute works in any crate and for any namespace, since the registration is an impl for the
+component's own marker.
 
-Prefixes turn a flat wiring table into a tree. Components registered under `@app.auth`,
-`@app.finance`, and `@app.error` sort together, a reader finds one layer's wiring without reading
-the others, and a library can register its components into a shared namespace for applications it
-will never see. CGP's own components do this: [`HasErrorType`](../components/has_error_type.md)
-carries `#[prefix(@cgp.core.error in DefaultNamespace)]`, with the components that [raise and wrap
-errors](../components/can_raise_error.md) under `.raiser` and `.wrapper` below it, the [handler
-family](../components/handler.md) carries `#[prefix(@cgp.extra.handler in DefaultNamespace)]`, the
-[runners](../components/runner.md) and the [runtime](../components/has_runtime.md) stand under
-`@cgp.extra.run` and `@cgp.extra.runtime`, and the [logging components](../components/can_log.md)
-carry a prefix per role under `@cgp.core.log`, as
-`#[prefix(@cgp.core.log.logger in DefaultNamespace)]`. The prescriptive account, including how to
-choose a prefix and which namespace to register it into, is [organizing wiring with namespaces and
-prefixes](../../guides/namespaces-and-prefixes.md).
+Paths group the entries of a table, and one entry can serve a whole path.
+[Organizing wiring with namespaces and prefixes](../../guides/namespaces-and-prefixes.md) shows
+this, and how to choose a prefix. CGP registers its own components in `DefaultNamespace` at these
+paths:
+
+| Path | Components |
+| --- | --- |
+| `@cgp.core.error` | the [error type](../components/has_error_type.md) |
+| `@cgp.core.error.raiser`, `.wrapper` | those that [raise and wrap errors](../components/can_raise_error.md) |
+| `@cgp.core.log.logger`, `.filter`, `.fields` | those for [logging](../components/can_log.md) |
+| `@cgp.extra.handler` | the [handler family](../components/handler.md) |
+| `@cgp.extra.run` | the [runners](../components/runner.md) |
+| `@cgp.extra.runtime` | the [runtime](../components/has_runtime.md) and its type |
 
 ## Syntax
 
-The attribute is written on a trait that carries `#[cgp_component]`, or one of the macros built on
-it, [`#[cgp_type]`](../macros/cgp_type.md) and [`#[cgp_getter]`](../macros/cgp_getter.md). Its
-argument is a path, the keyword `in`, and the namespace to register into:
+The argument is a path, the keyword `in`, and a namespace. The attribute stands on a trait with
+[`#[cgp_component]`](../macros/cgp_component.md), [`#[cgp_type]`](../macros/cgp_type.md), or
+[`#[cgp_getter]`](../macros/cgp_getter.md):
 
 ```rust
 #[cgp_component(Greeter)]
-#[prefix(@app in AppNamespace)]
+#[prefix(@app in DefaultNamespace)]
 pub trait CanGreet {
     fn greet(&self) -> String;
 }
 ```
 
-The path is a prefix, and the macro appends the component marker to it: this registers
-`GreeterComponent` at `@app.GreeterComponent`. A path that ends in the marker's own name, as
-`@app.GreeterComponent`, is therefore rejected, with the error on that segment. A type of another
-module that shares the name is written with a path, as `@app.other::GreeterComponent`.
+**The macro adds the component's marker to the path.** This component is therefore at
+`@app.GreeterComponent`. A path that already ends in the marker's name is rejected, with the error
+at that segment. If the last segment is another type of the same name, write it by a path, as
+`@app.other::GreeterComponent`.
 
-Path segments follow [`Path!`](../macros/path.md)'s encoding. A lowercase identifier that is not a
-primitive type name becomes a `Symbol` type-level string, so `@app` and `@cgp.core.error` are
-strings, and any other segment names a type, so `@MyApp.MyBarComponent` is two types. A segment
-cannot declare generic parameters, and the `[…]` and `{…}` grouping forms of a
-[`delegate_components!`](../macros/delegate_components.md) path key are not accepted, so one
-attribute registers under exactly one prefix.
+**Type parameters follow the marker** in an entry. A `CanShow<T>` with the prefix `@app` is wired as
+`@app.ShowerComponent.String: ShowWithDisplay`. Lifetime parameters do not appear.
 
-The namespace is a type path with optional generic arguments: `DefaultNamespace`, or a namespace
-defined with [`cgp_namespace!`](../macros/cgp_namespace.md), possibly qualified by a module path.
-The macro appends the components-table argument itself.
+These rules hold for the two parts of the argument:
 
-The attribute may be repeated to register the same component into several namespaces, one attribute
-per namespace. Two attributes that name the same namespace fail with `E0119`, with a caret on each
-path. This example registers `Bar` in two:
+- **The path** has the segments of [`Path!`](../macros/path.md), where a lowercase name is a string
+  and other segments are types. It takes neither a group, as `@app.[a, b]`, nor a generic parameter
+  of its own.
+- **The namespace** is `DefaultNamespace` or one that [`cgp_namespace!`](../macros/cgp_namespace.md)
+  defines. It can be written by a path, and with generic arguments. The macro adds the argument for
+  the table.
 
-```rust
-#[cgp_component(BarProvider)]
-#[prefix(@MyApp.MyBarComponent in MyNamespace)]
-#[prefix(@my_app.MyBarComponent in OtherNamespace)]
-pub trait Bar {
-    fn bar(&self);
-}
-```
+Write one attribute for each namespace. Two for the same namespace conflict (`E0119`), since a
+component has one route in a namespace.
 
-A component with type parameters is addressed with the parameters after the marker, because the
-`RedirectLookup` impl appends them to the path before the lookup: a `CanShow<T>` registered under
-`@app` is wired with entries such as `@app.ShowImplComponent.String: ShowWithDisplay`. Lifetime
-parameters do not appear in the path.
+Other hosts have no component to register.
+[`#[cgp_auto_getter]`](../macros/cgp_auto_getter.md#known-issues) drops the attribute without an
+error, and `#[cgp_impl]` and `#[cgp_fn]` leave it to the compiler, which does not know it.
 
 ## Syntax Grammar
 
-The attribute argument of `#[prefix]` is a path, the keyword `in`, and a namespace path:
+The argument has one pair of a path and a namespace:
 
 ```ebnf
 PrefixArgs    -> Path `in` NamespacePath
@@ -96,21 +79,14 @@ PathSegment   -> Type
 NamespacePath -> TypePath GenericArgs?
 ```
 
-`Path` is [`Path!`](../macros/path.md)'s own production: a leading `@`, then one or more
-`.`-separated segments, each parsed as a Rust `Type` and encoded as a `Symbol` or a named type by
-the rule above. It admits neither the per-segment generics nor the `[…]`/`{…}` groups of a
-`delegate_components!` path key. `NamespacePath` is a Rust type path with optional generic
-arguments. Both parts are required, and the attribute takes exactly one such argument.
+`Path` is the production of [`Path!`](../macros/path.md).
 
 ## Expansion
 
-`#[prefix(...)]` adds one impl to the items `#[cgp_component]` emits, after the standard
-`UseContext`, `RedirectLookup`, and `UseDelegate` provider impls: an impl of the namespace trait for
-the component marker, whose `Delegate` is a `RedirectLookup` down the prefixed path. From the
-`CanGreet` definition above:
+The attribute adds one impl to the output of the component macro:
 
 ```rust
-impl<__Components__> AppNamespace<__Components__> for GreeterComponent {
+impl<__Components__> DefaultNamespace<__Components__> for GreeterComponent {
     type Delegate = RedirectLookup<
         __Components__,
         PathCons<Symbol!("app"), PathCons<GreeterComponent, Nil>>,
@@ -118,36 +94,18 @@ impl<__Components__> AppNamespace<__Components__> for GreeterComponent {
 }
 ```
 
-`__Components__` is the table the lookup runs against. The macro inserts it as the leading generic
-of the impl and appends it as the namespace trait's last argument, leaving it generic so one
-registration serves every context that joins. The path is the prefix with the marker appended, a
-[`PathCons`](../types/path_cons.md) list that `cargo cgp expand` resugars to
-`Path!(@app.GreeterComponent)`. A component marker declared with generics through the `name:` key of
-`#[cgp_component]` carries those generics onto the impl after `__Components__`.
+The parameter `__Components__` stands for the table of the context that joins, so one impl serves
+all of them. The entry `GreeterComponent => @app.GreeterComponent` in the body of a `cgp_namespace!`
+gives the same impl.
+[How a component is found](../../concepts/namespaces.md#how-a-component-is-found) follows a lookup
+through it.
 
-The impl has the same shape as a `=>` entry in a [`cgp_namespace!`](../macros/cgp_namespace.md)
-body: `GreeterComponent => @app.GreeterComponent` written inside the namespace emits the same item.
-The attribute lets the component's own crate contribute that entry, which a foreign crate could not
-write into the namespace's body.
-
-Resolution then runs in three hops. A context that joins the namespace with
-`namespace AppNamespace;` gets a blanket `DelegateComponent` impl whose `Delegate` is whatever the
-namespace answers, so asking `App` for `GreeterComponent` yields
-`RedirectLookup<App, Path!(@app.GreeterComponent)>`. That provider's impl of `Greeter` looks the
-path up in `App`'s own table, as `App: DelegateComponent<Path!(@app.GreeterComponent)>`, and
-forwards to the delegate it finds there. For a component with type parameters, `RedirectLookup`
-first appends the parameters to the path through `ConcatPath`, which is why per-type entries carry
-them after the marker.
-
-The namespace's key is the marker, not the path. That is why a `help:` list in an unsatisfied-bound
-error names `GreeterComponent` as implementing the namespace trait even when the path it routes to
-has nothing bound; see the
-[unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) error class.
+A marker with generic parameters, which the `name:` key of `#[cgp_component]` declares, brings them
+into this impl.
 
 ## Examples
 
-A component registered into `DefaultNamespace` under `@app`, a provider, and a context that joins
-the namespace and binds the provider at the prefixed path:
+A context joins the namespace, binds a provider at the path, and checks the component:
 
 ```rust
 use cgp::prelude::*;
@@ -185,70 +143,10 @@ check_components! {
 }
 ```
 
-`app.greet()` looks up `GreeterComponent`. `App` does not wire it directly, so the lookup falls
-through to `DefaultNamespace`, which redirects to `@app.GreeterComponent`, and `App`'s own table
-binds that path to `GreetHello`. `App` is an **environmental context** and the component is
-**self-targeted**. A second context joins the same namespace and binds a different provider at the
-same path, with nothing repeated between the two. The prefixes CGP's own components carry are wired
-the same way: a context joining `DefaultNamespace` chooses its error type with
-`@cgp.core.error.ErrorTypeProviderComponent: UseType<String>` and an error strategy with
-`@cgp.core.error.raiser.ErrorRaiserComponent.String: ReturnError`, the dispatch type written after
-the generic component's marker.
+`App` is an environmental context, and the component is self-targeted. The check matters here,
+because a route without a provider compiles. Only a check or a use reports the
+[missing entry](../../errors/checks/unregistered-namespace-path.md).
 
-## Related constructs
-
-`#[prefix(...)]` is the component-side half of the namespace pattern.
-[`cgp_namespace!`](../macros/cgp_namespace.md) defines the namespaces a prefix registers into, and
-its `=>` body entry emits the same impl from the namespace's side.
-[`delegate_components!`](../macros/delegate_components.md) carries the `namespace` statement that
-joins a namespace and the `@`-path entries that bind a provider at a prefixed path; its `open`
-statement is the lightweight alternative for a component wired directly on one context, and the two
-do not combine on the same component. `#[default_impl(...)]`, documented under
-[`DefaultNamespace`](../traits/default_namespace.md), is the provider-side registration: it binds
-where this attribute routes. Every registration resolves through
-[`RedirectLookup`](../providers/redirect_lookup.md) along a [`Path!`](../macros/path.md) built from
-[`PathCons`](../types/path_cons.md). The hosts are [`#[cgp_component]`](../macros/cgp_component.md),
-[`#[cgp_type]`](../macros/cgp_type.md), and [`#[cgp_getter]`](../macros/cgp_getter.md), and
-[`check_components!`](../macros/check_components.md) is the only thing that catches a route bound to
-nothing.
-
-## Known issues
-
-Registering routes a component and binds nothing. A prefixed component compiles even when nothing
-binds its path, and so does a context that joins the namespace; only a `check_components!` reports
-it, as an `E0277` on the path rather than on a provider. This is the
-[unregistered namespace path](../../errors/checks/unregistered-namespace-path.md) error class.
-
-`open` conflicts with the prefix of a component in a joined namespace, with `E0119`, since the
-component would have two redirects. Write the entries at the full path instead, as the [namespaces
-concept](../../concepts/namespaces.md#namespaces-and-open) explains.
-
-Segment case decides the encoding silently. `@app` is a `Symbol` and `@App` is a type, both are
-valid, and a capitalization slip routes to a path nothing binds, surfacing as the unregistered-path
-failure above without a hint about the letter.
-
-`#[cgp_auto_getter]` accepts the attribute and drops it. That macro runs
-`CgpComponentAttributes::preprocess` to apply `#[extend]` and `#[use_type]` but discards the
-collected prefixes, since it does not generate a component to register, so a `#[prefix]` on it
-registers nothing and reports nothing.
-
-On `#[cgp_impl]` or `#[cgp_fn]` the attribute is not consumed and reaches the compiler as
-`cannot find attribute 'prefix' in this scope`.
-
-## Source
-
-- Parsing and lowering: `PrefixAttribute` in
-  [crates/macros/cgp-macro-core/src/types/attributes/prefix.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/prefix.rs),
-  whose `to_namespace_impl` builds the namespace impl.
-- Collection on the component: the `prefixes` field of `CgpComponentAttributes` in
-  [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- Emission after the standard provider impls: `to_prefix_impls` in
-  [crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/item.rs);
-  the `RedirectLookup` impl the route resolves through is built in
-  [to_redirect_lookup_impl.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_redirect_lookup_impl.rs).
-- Path parsing: `UniPath` and `PathElement` in
-  [crates/macros/cgp-macro-core/src/types/path/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/path/).
-- Implementation documents (the component pipeline that emits the prefix impl and the namespace
-  machinery):
-  [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md)
-  and [implementation/asts/namespace.md](../../implementation/asts/namespace.md).
+In a context that joins the namespace, a component with a prefix is wired at its path alone. Its
+bare marker and an `open` statement
+[conflict with the route](../../concepts/namespaces.md#namespaces-and-open).

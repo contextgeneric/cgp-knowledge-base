@@ -109,11 +109,11 @@ points at the macro `call_site`; it flows into the entry and drives the
 - **`MultiDelegateKey`** is a bracketed, comma-separated list of `SingleDelegateKey`: the array-key
   form, evaluating to one key per element so `[A, B]: P` becomes two impls.
 - **`PathDelegateKey`** is the `@`-prefixed open key. It parses a
-  [`PathHead`](path.md#pathhead-and-pathelementwithgenerics) after the `@` and lowers each expanded
-  path to a prefix type terminated by a `__Wildcard__` generic, appending that wildcard to the key's
-  generics. A bracketed or braced group in the path (`@C.[A, B].x`, `@C.{u32, u64}`) expands to
-  several paths, each becoming its own key. This is what lets a dispatch parameter slot into the
-  redirect path at lookup time.
+  [`PathHead`](path.md#keys-with-groups) after the `@` and lowers each expanded path to a prefix
+  type terminated by a `__Wildcard__` generic, appending that wildcard to the key's generics. A
+  bracketed or braced group in the path (`@C.[A, B].x`, `@C.{u32, u64}`) expands to several paths,
+  each becoming its own key. This is what lets a dispatch parameter slot into the redirect path at
+  lookup time.
 
 ## `DelegateValue`
 

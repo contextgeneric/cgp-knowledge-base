@@ -1,28 +1,23 @@
 # `Path!`
 
-`Path!(@a.B.c)` builds a type-level path, a `PathCons` list of segments naming a route through
-nested delegation tables, from a dotted, `@`-prefixed sequence of names.
+`Path!(@app.error.ErrorRaiserComponent)` writes a type-level path: a
+[`PathCons`](../types/path_cons.md) list of segments that a wiring table can hold as one key.
 
 ## Purpose
 
-`Path!` gives a readable syntax for the `PathCons` list CGP uses to address an entry behind layers
-of delegation. A path names a route read left to right, where each segment narrows the lookup one
-step: through a namespace, through a prefix, down to a component key. Writing that route as nested
-`PathCons<…, PathCons<…, Nil>>` by hand is unwieldy, so `Path!` lets it be written as it reads, as a
-dotted name like `@app.error.ErrorRaiserComponent`, and folds it into the list.
+CGP uses a path where a component's name alone does not say which entry is meant, as behind a
+[`#[prefix]`](../attributes/prefix.md) or for one type of a component. The whole path is one key,
+which [`RedirectLookup`](../providers/redirect_lookup.md) looks up.
 
-`Path!` is the routing sibling of the other type-level construction macros. [`Symbol!`](symbol.md)
-makes a single type-level string, and [`Product!`](product.md) and [`Sum!`](sum.md) build record and
-variant lists; `Path!` builds the routing list, with the same right-nested, `Nil`-terminated shape.
-It constructs the [`PathCons`](../types/path_cons.md) type, and the same `@`-path syntax is embedded
-directly in [`delegate_components!`](delegate_components.md) and
-[`cgp_namespace!`](cgp_namespace.md) entries and in [`#[prefix(...)]`](../attributes/prefix.md)
-attributes, which is where paths are most often written.
+The macro itself is seldom needed. The same `@` syntax stands in the entries of
+[`delegate_components!`](delegate_components.md) and [`cgp_namespace!`](cgp_namespace.md), in
+`#[prefix]`, and in [`#[default_impl]`](../attributes/default_impl.md). `Path!` writes such a path
+where a type is expected. For a general list of types, use [`Product!`](product.md), which has no
+rule on names.
 
 ## Syntax
 
-`Path!` takes one `@`-prefixed path of one or more dot-separated segments. The leading `@` is
-required, as the sigil that marks the body as a path, and at least one segment must follow:
+A path is an `@` and one or more segments with dots between them:
 
 ```rust
 Path!(@app)
@@ -30,25 +25,27 @@ Path!(@app.error)
 Path!(@app.error.ErrorRaiserComponent)
 ```
 
-Each segment is parsed as a type, and the segment's spelling decides how it is encoded:
+**The spelling of a segment decides whether it is a string or a type.** A single name that begins
+with a lowercase ASCII letter is a string, unless it is the name of a primitive type. Everything
+else is a type:
 
-- **A symbol segment** is a single identifier that starts with a lowercase ASCII letter and is not a
-  primitive type name. It becomes a [`Symbol!`](symbol.md) string of that identifier, so `app` and
-  `error` are symbols.
-- **Any other segment** stays the type it spells: a capitalized name such as `ErrorRaiserComponent`,
-  usually a component key or a namespace marker, a primitive such as `u32`, `bool`, `usize`, or
-  `str`, or any type with generic arguments or a path.
+| Segment | Read as |
+| --- | --- |
+| `app`, `my_type`, `f`, `u2` | the string, as `Symbol!("app")` |
+| `r#type`, `r#Foo` | the string without the `r#`, as `Symbol!("type")` and `Symbol!("Foo")` |
+| `ErrorRaiserComponent`, `_Foo` | the type of this name |
+| `u32`, `bool`, `char`, `str`, and the other primitive types | the primitive type |
+| `Vec<u8>`, `&'static str`, `self::my_type` | the type |
 
-The primitive check matches only Rust's primitive names: `u8` to `u128`, `usize`, `i8` to `i128`,
-`isize`, `f32`, `f64`, `char`, `bool`, and `str`. A name that only looks like one, such as `f` or
-`u2`, is a symbol, so `@app.f` names the symbol `"f"`.
+So a raw name is the way to write a string that is a keyword or begins with a capital letter.
 
-Mixing the two kinds is normal: `@my_app.ShowImplComponent` pairs a symbol segment with a component
-segment.
+A segment has to be a type in Rust's syntax. A keyword such as `type`, a number, or a string literal
+is refused, and so is a path that ends in a dot. The error stands at the place, and lists what a
+type can begin with.
 
 ## Syntax Grammar
 
-The input is a leading `@` followed by one or more dot-separated segments:
+The input is an `@` and one or more segments:
 
 ```ebnf
 PathInput   -> `@` PathSegment ( `.` PathSegment )*
@@ -56,24 +53,16 @@ PathInput   -> `@` PathSegment ( `.` PathSegment )*
 PathSegment -> Type
 ```
 
-Each `PathSegment` is parsed as a Rust `Type`, and its encoding is decided afterwards by the rule in
-Syntax. This is the `Path` production that [`delegate_components!`](delegate_components.md),
-[`cgp_namespace!`](cgp_namespace.md), and [`#[prefix(...)]`](../attributes/prefix.md) embed. A
-`delegate_components!` key extends it with groups and per-segment generics; a redirect value and a
-prefix use it unchanged.
+A key of `delegate_components!` or `cgp_namespace!` also takes groups and generic parameters in a
+segment, as [`delegate_components!`](delegate_components.md) defines. The value after `=>`,
+`#[prefix]`, and `#[default_impl]` take the plain form alone.
 
 ## Expansion
 
-`Path!` expands to a right-nested chain of [`PathCons`](../types/path_cons.md) ending in `Nil`, with
-each segment encoded by the rule above:
+The segments become a list that ends in `Nil`:
 
 ```rust
-// before
-Path!(@app.error.ErrorRaiserComponent)
-```
-
-```rust
-// after
+// Path!(@app.error.ErrorRaiserComponent)
 PathCons<
     Symbol!("app"),
     PathCons<
@@ -83,92 +72,44 @@ PathCons<
 >
 ```
 
-The macro folds the segments from right to left onto `Nil`, wrapping each in a `PathCons` whose tail
-is the rest. A single-segment path is therefore `PathCons<Segment, Nil>`, and because a symbol
-segment is itself a `Symbol`/`Chars` chain, `Path!(@app)` fully expands to
-`PathCons<Symbol<3, Chars<'a', Chars<'p', Chars<'p', Nil>>>>, Nil>`.
-
-The same fold produces the paths embedded in wiring. A [`cgp_namespace!`](cgp_namespace.md) redirect
-entry `FooProviderComponent => @MyFooComponent` has the `Delegate`
-`RedirectLookup<__Table__, PathCons<MyFooComponent, Nil>>`, and
-`#[prefix(@MyBarComponent in MyNamespace)]` on a `Bar` component produces
-`PathCons<MyBarComponent, PathCons<BarProviderComponent, Nil>>`, with the component's own name
-appended. A `delegate_components!` path key differs in one respect: it ends in a wildcard parameter
-rather than `Nil`, as that macro's Expansion explains. `cargo cgp expand` resugars a path back to
-`Path!(@…)` form in most positions, but not uniformly: an `open` statement's per-entry key comes
-back as a raw `PathCons` list while its header's redirect target is resugared.
+An `@`-key of a table or a namespace ends in a generic parameter and not in `Nil`, so that it covers
+every longer path. For that reason, `cargo cgp expand` prints such a key as a raw `PathCons` list,
+and other paths in the `Path!(@…)` form.
 
 ## Examples
 
-A path is usually written as a redirect target. Used directly as a type, `Path!` names a route that
-a [`RedirectLookup`](../providers/redirect_lookup.md) resolves against a table:
+This route is the path at which `DefaultNamespace` looks up the component that raises errors:
 
 ```rust
 use cgp::core::error::ErrorRaiserComponent;
 use cgp::prelude::*;
 
-type ErrorRoute = Path!(@app.error.ErrorRaiserComponent);
-// ErrorRoute = PathCons<Symbol!("app"),
-//                  PathCons<Symbol!("error"),
-//                      PathCons<ErrorRaiserComponent, Nil>>>
+type ErrorRoute = Path!(@cgp.core.error.raiser.ErrorRaiserComponent);
 ```
 
-The same syntax is more often embedded in a table than written through the bare macro:
+A context binds the same path in its table, without the macro:
 
 ```rust
-use cgp::prelude::*;
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
 
-cgp_namespace! {
-    new MyNamespace {
-        FooProviderComponent =>
-            @MyFooComponent,
+        @cgp.core.error.raiser.ErrorRaiserComponent.String: ReturnError,
     }
 }
-// the entry's Delegate is RedirectLookup<__Table__, PathCons<MyFooComponent, Nil>>
 ```
-
-Either way the path is the same `PathCons` list. Prefer that embedded form, in a namespace entry, a
-`#[prefix]`, or an `@`-path wiring key, over naming a `type SomeRoute = Path!(…)` and using it
-indirectly, and use the `open` statement rather than building paths for per-type dispatch of one
-component. `Path!` is not a general type-level list: [`Product!`](product.md) is, without the
-segment-classification rule.
-
-## Related constructs
-
-These constructs are the ones `Path!` relates to:
-
-- [`PathCons`](../types/path_cons.md): the list type the macro expands to.
-- [`Symbol!`](symbol.md): the encoding of each symbol segment.
-- [`Product!`](product.md) and [`Sum!`](sum.md): the other type-level list macros, with the same
-  right-fold shape.
-- [`RedirectLookup`](../providers/redirect_lookup.md): resolves a lookup along a path.
-- [`delegate_components!`](delegate_components.md), [`cgp_namespace!`](cgp_namespace.md), and
-  [`#[prefix(...)]`](../attributes/prefix.md): embed the `@`-path syntax in wiring.
-- [`ConcatPath`](../traits/static_format.md): appends one path to another, as a component's
-  `RedirectLookup` impl does with its type parameters.
 
 ## Known issues
 
-A few mistakes report themselves poorly. A missing leading `@` fails with ``expected `@` ``. A bare
-`@` or a trailing dot, as in `@app.`, fails while parsing the missing segment as a type, with
-``unexpected end of input, expected one of: `for`, parentheses, `fn`, …``. Case decides meaning
-silently: `@app` and `@App` are both valid and different, so a capitalization slip compiles and
-routes elsewhere, and a route nothing binds also compiles, surfacing only when a
-[`check_components!`](check_components.md) evaluates the lookup.
+- **A name that begins with `_` or a non-ASCII letter is read as a type.** Severity: low.
+  Confidence: confirmed. `@_app` and `@été` fail with an `E0425`, "cannot find type". They should be
+  strings, as other lowercase names are. A raw name works, as `@r#_app`. The test on the first
+  letter is in `PathElement::parse`.
 
-## Source
+## Known limitations
 
-- Entry point: `Path` in
-  [crates/macros/cgp-macro-lib/src/path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/path.rs),
-  which parses the body into a `UniPath` and emits its tokens.
-- Parsing and codegen:
-  [crates/macros/cgp-macro-core/src/types/path/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/path/):
-  `unipath.rs` requires the leading `@`, parses the dot-separated segments, and right-folds them
-  with `PathCons` onto `Nil`; `path_element.rs` decides per segment whether it becomes a `Symbol` or
-  stays a type, including the `is_primitive_type` check.
-- Runtime list `PathCons`:
-  [crates/core/cgp-base-types/src/types/path.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/path.rs);
-  the `RedirectLookup` provider that resolves a path is in
-  [crates/core/cgp-component/src/providers/redirect_lookup.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/redirect_lookup.rs).
-- Internal walkthrough (the parse-and-emit pipeline, the per-segment classification, and the
-  `PathCons` fold): [implementation/entrypoints/path.md](../../implementation/entrypoints/path.md).
+- **The macro does not notice a segment of the wrong kind.** `@app` is a string and `@App` a type,
+  and `@app.my_type` is a string although a type `my_type` exists. Each compiles, and names an entry
+  that nobody wrote. A [`check_components!`](check_components.md) then reports the missing entry
+  with the path. A macro sees only the name and cannot look the type up. Write a lowercase type by a
+  path, as `self::my_type`.

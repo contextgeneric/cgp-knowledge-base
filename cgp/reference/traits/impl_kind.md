@@ -8,9 +8,9 @@ can serve both kinds of type through impls keyed on the marker.
 
 The kind traits let one provider serve types that implement a foreign trait and types that do not.
 An error backend such as `cgp-error-anyhow` converts every `core::error::Error` that is
-`Send + Sync + 'static` into its error type with one impl of `ErrorRaiser`. A second impl for a type
-that does not implement `Error`, such as
-[`FormattedArguments`](../types/formatted_arguments.md), conflicts with the first:
+`Send + Sync + 'static` into its error type with one impl of
+[`ErrorRaiser`](../components/can_raise_error.md). A second impl for a type that does not implement
+`Error`, such as [`FormattedArguments`](../types/formatted_arguments.md), conflicts with the first:
 
 ```rust
 impl<Context, E: Error + Send + Sync + 'static> ErrorRaiser<Context, E> for RaiseAnyhowError { … }
@@ -21,9 +21,10 @@ The compiler reports `E0119`, because coherence assumes the crate that owns `For
 could implement `Error` for it in a later version. A kind trait removes the overlap: the provider
 keeps one impl, bounded on the type's kind, and a helper trait gives one impl per kind. The two
 helper impls are keyed on different markers, so they never overlap. The three error backends'
-standard-error providers and the in-tree `DisplayError` serve the message this way, and the
-backends' [architecture](../../../projects/error/architecture.md#kind-dispatch-in-the-raise-role)
-lists their helper traits.
+standard-error providers and the in-tree [`DisplayError`](../providers/error_providers.md) serve the
+message this way, and the backends'
+[architecture](../../../projects/error/architecture.md#kind-dispatch-in-the-raise-role) lists their
+helper traits.
 
 A kind trait can ask about any foreign trait: it answers "does this type implement trait T?" with a
 type, and only the crate that owns a type can answer "no" for it, because only that crate could
@@ -153,21 +154,3 @@ A fieldless environmental context `App` that wires `ErrorTypeProviderComponent` 
 and `ErrorRaiserComponent` to `RaiseMessage` then raises an `io::Error` as `"error: disk full"`, a
 `FormattedArguments` of `format_args!("port {}", 80)` as `"message: port 80"`, and `Rejected(404)`
 as `"rejected with 404"`, all through the one wiring entry.
-
-## Related constructs
-
-- [`FormattedArguments`](../types/formatted_arguments.md): the message type both kind traits
-  classify as `IsUnimplemented`.
-- [`CanRaiseError` / `CanWrapError`](../components/can_raise_error.md): the components whose
-  providers dispatch on the kinds.
-- The [error backends](../../../projects/error/README.md) and
-  [`DisplayError`](../providers/error_providers.md): the providers that dispatch on the kinds.
-- [`MapType`](map_type.md): another set of zero-sized markers that express a state as a type, there a
-  field's presence in a builder or extractor.
-
-## Source
-
-- The kind traits and the message type's impls are defined in
-  [crates/core/cgp-base-types/src/traits/impl_kind.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/traits/impl_kind.rs).
-- `IsImplemented` and `IsUnimplemented` are defined in
-  [crates/core/cgp-base-types/src/types/impl_kind.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/impl_kind.rs).

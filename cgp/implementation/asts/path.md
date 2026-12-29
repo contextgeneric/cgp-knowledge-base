@@ -1,86 +1,57 @@
-# The `path` AST stack
+# Type-level paths: implementation
 
-The `path` stack is the family of AST types that parse and emit CGP's type-level paths. `Path!`
-drives only two of them: `UniPath`, which parses an `@`-path and emits its `PathCons` chain, and
-`PathElement`, which classifies each segment as a symbol or a named type. The rest serve the richer
-path forms of `delegate_components!` keys, the `=>` redirect, `#[prefix]`, and `#[default_impl]`.
-This document covers the types in the order the data flows; the
-[entrypoint document](../entrypoints/path.md) covers what `Path!` produces.
+The types in `types/path/` parse and print every path that CGP's macros take: `Path!`, the keys and
+redirects of the wiring tables, `#[prefix]`, and `#[default_impl]`. The rule on segments and the
+grammar are in the [reference on `Path!`](../../reference/macros/path.md). `Path!` itself parses a
+`UniPath` and prints it.
 
-## `PathElement`
+The types differ in what a path may hold and in how it ends:
 
-`PathElement` is one segment of a path, either a named `Type` or a `Symbol`. Its `Parse` impl reads
-the segment as a full Rust `Type` and then reclassifies it: a type that is a single identifier,
-begins with a lowercase ASCII letter, and is not a primitive name becomes a `Symbol`, built with
-`Symbol::from_ident` (see the [`Symbol` AST](symbol.md)); anything else stays the named `Type`.
+| Type | Holds | Used for |
+| --- | --- | --- |
+| `PathElement` | one segment, a string or a type | all others |
+| `UniPath` | segments, ending in `Nil` | `Path!`, the value of a `=>` redirect, `#[prefix]` |
+| `UniPathOrType` | a `UniPath` or a type, told apart by the `@` | the key of `#[default_impl]` |
+| `PathHead` | a tree of segments, groups, and generic parameters | an `@` key of a table |
+| `PrefixPath` | segments, ending in a given type | a table's keys, and the redirects from them |
 
-```rust
-app                  // Symbol: lowercase, not a primitive
-ErrorRaiserComponent // Type: capitalized
-u32                  // Type: lowercase but a primitive
-```
+## Segments
 
-`is_primitive_type` recognizes Rust's primitive names exactly, so a near miss such as `f` or `u2` is a
-symbol. `PathElement` emits itself through `ToTokens`, delegating to the symbol or the type,
-and implements the internal `ToType` trait. Its `span()` returns the segment's source span (the
-type's own span, or the symbol's parse-time span), which `delegate_components!` joins across a path
-to aim an [error span](../entrypoints/delegate_components.md#error-spans) at an `@`-path key.
+`PathElement` parses a segment as a `Type` first, and then asks whether the type is one name that is
+a string. The order lets `Vec<T>` and `u32` through as types. It also has a cost: a keyword or a
+number fails in the parser of `syn`, whose message lists what a type can begin with. No test covers
+a raw name, a name that begins with `_`, or a refused segment.
 
-## `UniPath`
+Its `span` is the place that the author wrote. A string needs it stored apart, because it prints as
+`Chars` tokens that have no place in the source. `UniPath::span` joins the spans of the segments, so
+that an [error on a key](../entrypoints/delegate_components.md#error-spans) stands on the path. On
+stable Rust, the last segment stands for the path.
 
-`UniPath` is a single, non-branching `@`-path: the type `Path!` parses into, and the value side of a
-`=>` redirect. Its `Parse` impl consumes a leading `@` and then a dot-separated, non-empty run of
-`PathElement`s through `parse_separated_nonempty`, so a body without the `@` or without segments is
-rejected. Its `ToTokens` right-folds the segments onto `Nil`:
+## Keys with groups
 
-```rust
-// @app.error.ErrorRaiserComponent folds to
-PathCons<Symbol!("app"), PathCons<Symbol!("error"), PathCons<ErrorRaiserComponent, Nil>>>
-```
+`PathHead` parses the key of a table entry. `into_paths` gives each path that its groups stand for,
+with the generic parameters that its segments declare. The grammar and the rules on groups are in
+[`delegate_components!`](../entrypoints/delegate_components.md#behavior-and-corner-cases).
 
-Two helpers build paths the macros need. `append_type` pushes a trailing named segment, which is how
-a [`#[prefix(@bar.baz in Ns)]`](attributes/prefix.md) attribute appends the component name to its
-path before the fold. `to_prefix` converts the path into a `PrefixPath` with a chosen suffix. The
-component's `RedirectLookup` impl also builds a `UniPath` directly, from the trait's type
-parameters, to form the `PathCons<Shape, Nil>` it concatenates onto a lookup path. `PathCons` and
-`Nil` come from the
-[export markers](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/exports.rs).
+## The end of a path
 
-## `PrefixPath`
+A `UniPath` ends in `Nil`. `to_prefix` turns it into a `PrefixPath`, and both uses pass the reserved
+parameter `__Wildcard__` as the end:
 
-`PrefixPath` is a `UniPath` whose chain ends in a chosen type instead of `Nil`. It holds the segment
-list and a `suffix: Type`, and its `ToTokens` folds the segments onto the suffix. Both of its uses
-pass the reserved wildcard `__Wildcard__`, a generic parameter of the generated impl, as the suffix,
-which leaves the tail of the path open for a lookup to fill:
+- **An `@` key:** `@app.Foo: P` has the key `PathCons<Symbol!("app"), PathCons<Foo, __Wildcard__>>`,
+  which covers every longer path.
+- **A redirect from an `@` key:** in `@cgp.core.error => @app`, the target ends in the same
+  parameter, so the rest of the path that is looked up carries over. The redirect of a plain key, as
+  in `C => @C`, keeps the `UniPath`.
 
-- an `@`-path key in `delegate_components!` or `cgp_namespace!`, so `@app.Foo: P` is keyed on
-  `PathCons<Symbol!("app"), PathCons<Foo, __Wildcard__>>` and matches every longer path beneath it;
-- a `=>` redirect whose key is itself an `@`-path, such as `@cgp.core.error => @app`, which
-  redirects a whole branch: the value becomes
-  `RedirectLookup<Table, PathCons<Symbol!("app"), __Wildcard__>>`, so the rest of the looked-up path
-  carries over. A redirect from a plain key, such as `C => @C`, uses the `Nil`-terminated `UniPath`
-  instead.
+`#[default_impl]` prints its key as a `UniPath`. So its path answers no longer one, unlike an entry
+in a table.
 
-## `PathHead` and `PathElementWithGenerics`
-
-`PathHead` parses the branching path grammar of an `@`-path key, which `Path!` does not accept. It
-is a recursive enum with four variants: `Type` (one segment followed by the rest of the path),
-`Group` (a bracketed list of alternative segments sharing the rest of the path), `Nested` (a braced
-list of alternative whole tails, which ends the path), and `End`. Its `into_paths` walks the tree
-into the cartesian product of every alternative, returning one `(ImplGenerics, UniPath)` pair per
-concrete path. Each segment is a `PathElementWithGenerics`, a `PathElement` with an optional leading
-generic list, so a segment such as `<T> Wrapper<T>` can introduce a parameter; `into_paths` merges
-each segment's generics into the pair it contributes to. The grammar and its combination rules are
-described in
-[entrypoints/delegate_components.md](../entrypoints/delegate_components.md#behavior-and-corner-cases).
-
-## `UniPathOrType` and `PathHeadOrType`
-
-`UniPathOrType` decides by peeking for a leading `@` whether an input is a `UniPath` or a plain
-`Type`; [`#[default_impl]`](attributes/default_impl.md) parses its key with it, so a default
-registers under either a component name or a namespace path. `PathHeadOrType` is the same
-disambiguation for a `PathHead`, but no macro uses it.
+Two more places build a path from its parts. `#[prefix]` adds the component's marker with
+`append_type`, and the impl of `RedirectLookup` collects the trait's type parameters into a
+`UniPath`, which `ConcatPath` adds to the route.
 
 ## Known issues
 
-`PathHeadOrType` is dead code: nothing constructs or parses it.
+- **`PathHeadOrType` is never used.** Severity: low. Confidence: confirmed. Nothing parses or builds
+  this type, in `path_head_or_type.rs`. It can be removed.

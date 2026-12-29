@@ -10,10 +10,9 @@ into is under [`DefaultNamespace`](../../../reference/traits/default_namespace.m
 
 ## `DefaultImplAttribute`
 
-The attribute parses into a `DefaultImplAttribute`: a `key_type` (a
-[`UniPathOrType`](../path.md#unipathortype-and-pathheadortype), so the key may be a path or a type),
-the `in` keyword, and a `namespace` path (a `PathWithTypeArgs`). Parsing reads the key type, the
-`in` token, and the namespace in order.
+The attribute parses into a `DefaultImplAttribute`: a `key_type` (a [`UniPathOrType`](../path.md),
+so the key may be a path or a type), the `in` keyword, and a `namespace` path (a
+`PathWithTypeArgs`). Parsing reads the key type, the `in` token, and the namespace in order.
 
 ## `DefaultImplAttributes`
 

@@ -521,7 +521,6 @@ it stale.
   field-list derive.
 - [enum.md](cgp/implementation/entrypoints/enum.md) — the `Enum!` shape macro: its variant parsing
   and the derive encoder it reuses.
-- [path.md](cgp/implementation/entrypoints/path.md) — the `Path!` type-level path macro.
 - [product.md](cgp/implementation/entrypoints/product.md) — the `Product!`/`product!` list macros.
 - [snapshot_macros.md](cgp/implementation/entrypoints/snapshot_macros.md) — the `snapshot_*!` family
   that pins macro expansions as `insta` snapshots, and its `only: [...]` view.
@@ -592,7 +591,8 @@ it stale.
 - [ident.md](cgp/implementation/asts/ident.md) — the restricted argument and parameter types that
   replace `syn`'s lenient generic lists.
 - [namespace.md](cgp/implementation/asts/namespace.md) — the namespace table and its evaluated form.
-- [path.md](cgp/implementation/asts/path.md) — the AST family that parses and emits type-level paths.
+- [path.md](cgp/implementation/asts/path.md) — the types behind every path that a macro takes,
+  `Path!` included: segments, groups, and how a path ends.
 - [product.md](cgp/implementation/asts/product.md) — the type- and value-level product AST pair.
 - [shape.md](cgp/implementation/asts/shape.md) — `StructType` and `EnumType` behind `Struct!`/`Enum!`,
   with the shared field parsing and validation helpers.

@@ -74,8 +74,8 @@ Wiring and checking:
 Type-level construction macros:
 
 - [`Symbol!`](entrypoints/symbol.md), [`Product!`](entrypoints/product.md),
-  [`Sum!`](entrypoints/sum.md), [`Path!`](entrypoints/path.md): the type-level string, list, sum,
-  and path macros.
+  [`Sum!`](entrypoints/sum.md), [`Path!`](asts/path.md): the type-level string, list, sum, and path
+  macros. The document on `Path!` is among the AST stacks, since the wiring macros share its types.
 - [`Struct!`](entrypoints/struct.md), [`Enum!`](entrypoints/enum.md): the shape macros, which read
   a struct or enum body and run the `#[derive(HasFields)]` encoder on it.
 

@@ -6,10 +6,10 @@ from the consumer trait's default method bodies.
 ## Purpose
 
 `UseDefault` names the choice "use the trait's own defaults" in wiring. A component trait may give
-its methods default bodies, and `#[cgp_component]` carries those bodies to the provider trait. When
-every method has a usable default, a provider only needs to exist so the component can be wired.
-`UseDefault` is the shared name for that empty provider, so authors do not invent a one-off marker
-each time.
+its methods default bodies, and [`#[cgp_component]`](../macros/cgp_component.md) carries those
+bodies to the provider trait. When every method has a usable default, a provider only needs to exist
+so the component can be wired. `UseDefault` is the shared name for that empty provider, so authors
+do not invent a one-off marker each time.
 
 Unlike [`UseContext`](use_context.md), [`UseFields`](use_fields.md), or [`UseField`](use_field.md),
 `UseDefault` gets no generated impls. The author writes each impl, usually as an empty
@@ -117,24 +117,3 @@ check_components! {
 ```
 
 `App.greet()` returns `"Hello, John!"` from the two default bodies alone.
-
-## Related constructs
-
-These constructs are the ones `UseDefault` works with:
-
-- [`#[cgp_impl]`](../macros/cgp_impl.md): writes its empty impls.
-- [`#[cgp_component]`](../macros/cgp_component.md): carries default bodies to the provider trait,
-  which is what an empty impl inherits.
-- [`#[uses]`](../attributes/uses.md): states the bounds a default body relies on.
-- [`UseContext`](use_context.md), [`UseFields`](use_fields.md), and [`UseField`](use_field.md):
-  providers whose impls are generated.
-- [`delegate_components!`](../macros/delegate_components.md) and
-  [`check_components!`](../macros/check_components.md): wire and check it.
-
-## Source
-
-- The struct is defined in
-  [crates/core/cgp-component/src/providers/use_default.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/use_default.rs)
-  and re-exported in
-  [crates/core/cgp-component/src/providers/mod.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/mod.rs);
-  the file contains only the bare struct, with no macro-generated impls.
