@@ -415,9 +415,11 @@ what gives the type. Under argument dispatch, it names the provider the context 
 payload, in place of `UseDispatch`'s inner `UseContext`:
 ``associated type `Summary` of `Summarizer` on `SummarizePen` is `u32`, but `String` is required``.
 Its `help` says that dispatch takes `Summary` from the first variant, so `SummarizePen` must give
-`String`. Under receiver dispatch, the leaf names the payload's own impl, as `Pen`'s impl of
-`CanSummarize`, with the same `help`. An imported type such as `Error` belongs to the enum instead,
-as ``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``, so the
+`String`. For a payload wired to a combinator, such as `PipeHandlers`, the leaf names the
+composition as a whole, as `ComposeHandlers<First, Second>`, whose last stage gives the type. Under
+receiver dispatch, the leaf names the payload's own impl, as `Pen`'s impl of `CanSummarize`, with
+the same `help`. An imported type such as `Error` belongs to the enum instead, as
+``abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required``, so the
 first-variant `help` does not apply to it.
 
 A fieldless variant's payload is `Nil`, and the hops below its step write it so. Its missing
@@ -942,7 +944,7 @@ existing field. The check surfaced both the bound and the wiring entry, so the s
   payload without it; the tree goes through both dispatches to that `[CGP-E130]` payload.
 - [`checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs):
   a payload that is wired to `UseDispatch` like the enum that holds it, and gives another type; the
-  `[CGP-E116]` leaf names `UseContext`, without a help (`usability`).
+  `[CGP-E116]` leaf names `UseDispatch`, and not the inner variant's provider (`usability`).
 - [`checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs)
   and
   [`dispatch_receiver_imported_type_mismatch.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/dispatch/dispatch_receiver_imported_type_mismatch.rs):

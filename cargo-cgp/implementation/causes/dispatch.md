@@ -48,8 +48,15 @@ that fails directly below a dispatch walk's step, and the kind of dispatch decid
 
 - **Provider dispatch, under `#[derive_dispatch]`:** the leaf names the provider the context wires
   for the payload, in place of `UseDispatch`'s inner `UseContext`. The search follows the impls'
-  clauses of the provider trait or its consumer. It stops at the first local type in the provider's
-  position with an impl of the trait of its own, past an aggregate provider's delegation
+  clauses of the provider trait or its consumer. It passes what looks the next provider up in a
+  table: an aggregate provider, which has no impl of the trait of its own, and `RedirectLookup` and
+  `UseDelegate`, whose impls require `DelegateComponent`. It ends at the first other provider, since
+  that one gives the type itself. So a combinator such as `ComposeHandlers` is named as a whole, and
+  not by its first stage, which can give the right type
+  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_piped_provider_associated_type_mismatch.rs`).
+  The same holds for an adapter such as `Promote`, whose impl asks for another component
+  (`tests/ui/checks/check-trait-failure/dispatch/dispatch_promoted_provider_associated_type_mismatch.rs`).
+  A provider of the program always ends the search
   (`tests/ui/checks/check-trait-failure/dispatch/dispatch_associated_type_mismatch.rs`,
   `tests/ui/checks/check-trait-failure/dispatch/dispatch_inner_provider_associated_type_mismatch.rs`,
   `tests/ui/checks/check-trait-failure/dispatch/dispatch_aggregate_provider_associated_type_mismatch.rs`).
@@ -64,9 +71,11 @@ that fails directly below a dispatch walk's step, and the kind of dispatch decid
   `tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_enum_with_own_impl.rs`).
 
 The provider `SearchDispatchedOwner` in `cargo-cgp-dispatch` decides the case, and `wired_owner`
-follows the search, which ends after eight impls. The [decision on the mismatch](bounds.md#leaves)
-asks for the result through `CanFindDispatchedOwner`. A failed search keeps `UseContext` without a
-`help`, as for a payload that is wired to `UseDispatch` itself
+follows the search, which ends after eight impls, or where the wiring leads back to `UseContext`.
+The [decision on the mismatch](bounds.md#leaves) asks for the result through
+`CanFindDispatchedOwner`. A failed search keeps `UseContext` without a `help`. For a payload that is
+wired to `UseDispatch` itself, the search ends there, and does not go on to the payloads of the
+inner enum
 (`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
 Any other trait's type comes from the enum, such as a payload's `HasErrorType` under receiver
 dispatch, so it gets no dispatch `help`
