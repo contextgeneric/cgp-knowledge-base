@@ -91,11 +91,31 @@ These receivers decline here:
 - **A type that is no context.** A foreign type counts when it carries its own wiring
   (`tests/ui/hidden/unsatisfied-dependency/foreign_context_error_route.rs`).
 
-**The candidate traits come from the method's name.** Every CGP consumer declaring a `self` method
-of that name is tried first, so a consumer keeps `[CGP-E001]`, then every
-[blanket trait](recognizers.md#blanket-traits), headed `[CGP-E003]`
+**The candidate traits come from the method's name.** They are the CGP consumers that declare a
+`self` method of that name, so that a consumer keeps `[CGP-E001]`, and then the [blanket
+traits](recognizers.md#blanket-traits), headed `[CGP-E003]`
 (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_use_site.rs`). CGP's extensible-data traits are left
 to the data-call anchor.
+
+**`traits_meant` chooses among several candidates.** A common name, such as `handle` or `run`, can
+belong to components that have nothing to do with the call, and one that the context does not wire
+always fails with a cause. The function therefore takes these steps, for this anchor, the
+dispatch-call anchor, and [the use-site anchors](anchors.md#the-use-site-anchors):
+
+1. **Scope is a filter.** A trait that is not in scope at the call is left out, as the compiler
+   leaves it out
+   (`tests/ui/hidden/unsatisfied-dependency/method_call_beside_trait_not_in_scope.rs`). The compiler
+   records the traits in scope for each call, also for one that a macro writes.
+2. **The number of arguments is a preference.** The traits stay whose method takes as many as the
+   call gives, or all when none does, since the number can be the mistake.
+3. **The wiring is a preference.** Of these, the traits stay whose component the context wires, in
+   its own table or through a namespace, or again all. A blanket trait has no component, and stays.
+
+The anchor tries what is left, in the order above. When none of these gives a cause, it declines,
+and a trait that was left out is not tried
+(`tests/ui/hidden/unsatisfied-dependency/method_of_two_traits_in_scope.rs`). Where a context wires
+both or neither of two traits alike, nothing at the call tells them apart, and the first in the
+compiler's order is taken.
 
 **A receiver typed by a type parameter fails for the bound its item lacks.** In
 `fn run<Context>(context: &Context) { context.greet(); }`, the method exists only under
@@ -114,11 +134,11 @@ bug into the diagnostic context the emitter holds.
 
 ## Checks on a wrong guess
 
-**A wrong guess cannot fabricate an error, because every seed is checked against the solver.** The
-anchor guesses, since a method name can match several traits. A candidate that holds is skipped, and
-one whose walk reaches no reportable leaf without
-[a placeholder](expression-typer.md#unknown-parameters) declines. A wrong guess therefore produces
-nothing, or a real failing obligation of the context the programmer named.
+**Every seed is checked against the solver.** A candidate that holds is skipped, and one whose walk
+reaches no reportable leaf without [a placeholder](expression-typer.md#unknown-parameters) declines.
+That check does not make a guess right. A trait that the call does not mean can truly fail on the
+context, and its cause would then stand in place of the real one. [The choice of the
+trait](#the-receiver-and-the-candidate-traits) keeps those out.
 
 The anchor also considers only the calls a diagnostic is about. A failing call's primary span sits
 on the method name, on one whole argument, or on the whole call. A call therefore counts when a

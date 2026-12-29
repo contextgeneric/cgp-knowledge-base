@@ -213,9 +213,11 @@ by guessing. It declines the consumer-trait walk in these cases:
   de-duplicates into that context's own check
   (`tests/ui/checks/check-trait-failure/resolution/cross_context_node_key.rs`).
 
-Neither the wrapper-chain descent nor a call-site seed can invent a chain from an unrelated bound.
-The descent follows real `where` clauses, reports only a CGP consumer on a context, and stops at a
-depth bound. Each seed is used only when the obligation actually fails.
+An unmet requirement alone is no cause, since a context can lack a trait that the failing code does
+not need. So [something at the failure has to name it](anchors.md), such as the called method, whose
+trait is [chosen among all that have one](call-site.md#the-receiver-and-the-candidate-traits). The
+wrapper-chain descent follows real `where` clauses, reports only a CGP consumer on a context, and
+stops at a depth bound.
 
 The walk also drops what it cannot state truly: a wiring lookup that leads to no cause, a leaf that
 depends on a call-site unknown, and an associated-type mismatch on anything but a trait's

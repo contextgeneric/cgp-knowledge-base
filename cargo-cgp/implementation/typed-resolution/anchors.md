@@ -31,8 +31,8 @@ column says what at the failure names the requirement. A blank gate takes any ca
 | Impl site | A hand-written `impl Trait for Context`, or a bound of an impl's own `where` clause | the impl's supertraits, or the bound | |
 | Wrapper chain | An `impl … for Foreign` whose `where` clauses reach a consumer | the impl's supertraits | |
 | [Call site](call-site.md) | The call's HIR: a consumer call whose receiver types, a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | the called method | |
-| Use site, by component | A consumer call the call-site anchor cannot type, or a bound on the context in the spans | the called method, or a span on one of the component's traits | |
-| Use site, by consumer | A local non-generic consumer, reaching a namespace-joined context | a span on the trait | |
+| Use site, by component | A consumer call the call-site anchor cannot type, or a bound on the context in the spans | the called method, or without one a span on one of the component's traits | |
+| Use site, by consumer | A local non-generic consumer, reaching a namespace-joined context | a span on the trait, and at a call the called method too | |
 | Dispatch call | A method that the probe did not find, of a `#[cgp_auto_dispatch]` trait or of a trait in scope | the called method | The "no method named" `E0599` only |
 | Data call | A call to an extensible-data operation | the called operation | Also the data-call shapes |
 | Provider call | A provider trait's method called through the provider's own path | the called function | |
@@ -202,9 +202,11 @@ local struct or enum a span lands in. A span on a generic context's definition g
 seed declines. The anchor takes a table without parameters for a context too, where a note or a
 `help` points at its definition.
 
-**The failing code names the component.** Of the components that the context wires, the anchor
-re-checks one only when a method called at the caret has the name of one of its methods, or when a
-span lands on its consumer or provider trait. A second component that fails is no cause of the call
+**The failing code names the component.** At the call of a method that consumer or blanket traits
+have, the anchor re-checks the component whose trait [the call
+means](call-site.md#the-receiver-and-the-candidate-traits), whatever the notes point at. Without
+such a call, it re-checks each component with a span on its consumer or provider trait. A second
+component that fails is no cause of the call
 (`tests/ui/hidden/unsatisfied-dependency/use_site_names_called_component.rs`). rustc also points at
 the definition of a type for each trait that the type lacks, as `Display` in `show(&app)`. Such an
 error names no component, so rustc's text stays
