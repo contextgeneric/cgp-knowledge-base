@@ -47,7 +47,8 @@ are others. One fix of the cause settles them all.
 
 **The ledger rests on right causes.** An error whose recovered cause is wrong, and that another
 report has too, is dropped as its repeat, and the real error is lost. [The rules for an
-anchor](../typed-resolution/anchors.md) keep such causes out.
+anchor](../typed-resolution/anchors.md) are there to keep such causes out, and [a fault of the
+expression typer](../typed-resolution/expression-typer.md#known-issues) can still let one in.
 
 ## The flush
 

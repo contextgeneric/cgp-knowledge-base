@@ -24,8 +24,8 @@ The place decides, because rustc puts the two kinds of `?` error at two places:
 One mistake of its own shares the place of the first kind: a `?` on a value that is no `Result` or
 `Option`, where a failed call is an argument, as `count(app.greet())?` with a `count` that returns
 `usize`. It is dropped too, and shows once the call is fixed. The place cannot tell it apart, and
-rustc's label could, since it names the type there. The
-[usability issues](../../issues/usability.md#faults-on-local-mistakes) record it.
+rustc's label could, since it names the type there. The [usability
+issues](../../issues/usability.md#errors-that-are-lost-or-repeated) record it.
 
 The emitter records the primary span of every CGP failure it recognizes, before de-duplication, so
 a dropped re-report still covers its cascade. Every `?` error is held until the flush, when each

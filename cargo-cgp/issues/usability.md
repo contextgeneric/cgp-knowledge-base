@@ -20,15 +20,16 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
 
 ## Checks
 
-- **A check that carries a generic parameter:** `check_components! { <T> App<T> { … } }` keeps
-  rustc's headline over the renamed notes, whose `help` still names the missing field. The resolver
-  solves under an empty parameter environment, where the solver does not prove a wiring lookup that
-  names the check's own `T`, so a walk would report a wired component as missing. It declines any
-  seed that holds a type parameter
-  (`tests/ui/checks/check-trait-failure/generic/generic_check_context.rs`). The same seed comes from
-  a generic wrapper impl (`tests/ui/checks/check-trait-failure/generic/generic_wrapper_impl.rs`) and
-  from an overflow (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). A check or a call of one
-  instantiation resolves as usual.
+- **A check that carries a generic parameter:** `check_components! { <T> App<T> { … } }` gets a
+  `[CGP-E002]`, which says that the provider trait is not implemented. The missing field stands
+  only in a `help` below it. The resolver solves under an empty parameter environment, where the
+  solver does not prove a wiring lookup that names the check's own `T`, so a walk would report a
+  wired component as missing. It declines any seed that holds a type parameter
+  (`tests/ui/checks/check-trait-failure/generic/generic_check_context.rs`). The same seed comes
+  from a generic wrapper impl
+  (`tests/ui/checks/check-trait-failure/generic/generic_wrapper_impl.rs`) and from an overflow
+  (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). A check or a call of one instantiation
+  resolves as usual.
 - **A lifetime requirement on a check entry:** an error detail borrowed through a wrapper that
   needs `'static` details, or a provider bounded on `FieldsRef<'b>` for every lifetime and checked
   for an enum with a lifetime, fails with a bare `E0477` on the check entry. The resolver walks
@@ -142,10 +143,13 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
 
 ## Calls
 
-- **A method's own `where` bound:** a generic method bounded by `where Self: CanLoad<T, Output = T>`
-  keeps rustc's report, since the bound-call anchor reads a path call's function and not a method's
-  bound (`tests/ui/hidden/unsatisfied-dependency/method_own_bound_call.rs`,
-  `tests/ui/hidden/unsatisfied-dependency/method_own_bound_output_mismatch.rs`).
+- **A method's own `where` bound:** for a generic method bounded by
+  `where Self: CanLoad<T, Output = T>`, the bound-call anchor finds no cause, since it reads a
+  path call's function and not a method's bound. A missing field gives a `[CGP-E002]` on the
+  provider, and stands only in a `help` below it
+  (`tests/ui/hidden/unsatisfied-dependency/method_own_bound_call.rs`). An `Output` of another type
+  keeps rustc's `E0271`
+  (`tests/ui/hidden/unsatisfied-dependency/method_own_bound_output_mismatch.rs`).
 - **A call by path whose provider reads a field of the wrong type:** for
   `<App as CanShow<u8>>::show(&app, 1)`, rustc reports the mismatch on `App` in the path, and no
   anchor starts from it. rustc's `E0271` names the getter `CopyField` and the two types. A method

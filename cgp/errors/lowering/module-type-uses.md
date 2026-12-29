@@ -100,8 +100,8 @@ its own types. **Neither reads the call of another macro,** so `matches!(slot, S
 
 `cargo-cgp` rewords the `E0284` as `[CGP-E074]`, "the context of the module type `Amount` cannot
 be inferred", and its `help` has the form to write. In the call of a macro, a note says why the
-context is missing. The `help` takes the context from the signature, which
-[can be the wrong one](../../../cargo-cgp/issues/usability.md#faults-on-local-mistakes) where that
+context is missing. The `help` takes the context from the signature, which [can be the wrong
+one](../../../cargo-cgp/issues/usability.md#getters-module-types-and-rewritten-bodies) where that
 names the type of another context.
 
 **Write the context after the name of the type:**

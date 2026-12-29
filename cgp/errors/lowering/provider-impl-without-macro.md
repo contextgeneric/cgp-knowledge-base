@@ -50,7 +50,8 @@ error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetHello` is written witho
   ([`provider_impl_without_macro_called`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_called.rs)).
 - **An impl that a `macro_rules!` macro writes,** or one for a tuple, a primitive, or an alias,
   gets a `[CGP-E002]` that the provider trait "is not implemented", over rustc's list. The cause
-  is the same ([a known fault](../../../cargo-cgp/issues/usability.md#faults-on-local-mistakes)).
+  is the same ([a known
+  fault](../../../cargo-cgp/issues/usability.md#component-halves-and-provider-impls)).
 
 ## Resolving it
 

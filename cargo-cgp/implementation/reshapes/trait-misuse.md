@@ -69,11 +69,10 @@ gives none of the three, since the header beside it is right
 (`tests/ui/lowering/wrong-component-half/own_errors_beside_misused_traits.rs`).
 
 **An `E0308` follows from either mistake when it names the generated `__Context__`,** so a plain
-type error in the body stays.
-[One of the program's own](../../issues/usability.md#faults-on-local-mistakes) that names it is
-lost. The stage comes before
-[those that would reword an error in that impl](README.md#the-stages), so it drops such an error
-too, as the `E0308` of a wrong `.wrap_error()`
+type error in the body stays. [One of the program's
+own](../../issues/usability.md#errors-that-are-lost-or-repeated) that names it is lost. The stage
+comes before [those that would reword an error in that impl](README.md#the-stages), so it drops
+such an error too, as the `E0308` of a wrong `.wrap_error()`
 (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_wrap_error.rs`).
 
 **A failure is dropped when the impl with the report is why the type is no provider.** The leaf of
@@ -94,8 +93,8 @@ writes. It reads a written type as [the expression typer](../typed-resolution/ex
 does, so `Symbol!("name")` differs from `Symbol!("nama")`, and an alias is the type that it stands
 for (`tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_for_other_names.rs`).
 A type with a parameter of the impl is compared part by part, without its constants. What it
-cannot compare counts as equal, so
-[a second mistake](../../issues/usability.md#faults-on-local-mistakes) can wait behind the header.
+cannot compare counts as equal, so [a second
+mistake](../../issues/usability.md#errors-that-are-lost-or-repeated) can wait behind the header.
 
 ### A provider trait as a dependency
 
@@ -142,10 +141,10 @@ the macro too, so it stays
 (`tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_beside_near_failures.rs`).
 So does a check whose entry has [a mistake of its own](check-tables.md). The comparison goes into
 the arguments of a type, a tuple, and a reference. For a parameter in another place, such as an
-array, the check stays beside the report. So does one for
-[a provider that leaves a default argument out](../../issues/usability.md#faults-on-local-mistakes),
-when the impl uses that parameter elsewhere too. The compiler's text does not say what the default
-is, so a right argument cannot be told from a wrong one.
+array, the check stays beside the report. So does one for [a provider that leaves a default
+argument out](../../issues/usability.md#component-halves-and-provider-impls), when the impl uses
+that parameter elsewhere too. The compiler's text does not say what the default is, so a right
+argument cannot be told from a wrong one.
 
 **A header that derives another struct leaves the same bound unmet.** The macro then wrote the
 marker impl for that struct, so the provider lacks the one for the real key. The stage of

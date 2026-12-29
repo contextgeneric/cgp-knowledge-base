@@ -174,8 +174,8 @@ these hold:
 - **A `#[use_type]` before the caret names the type,** since a macro of the program can write a
   qualified path around a name from its call
   (`tests/ui/lowering/unresolved-imported-type/qualified_path_unknown_assoc_by_macro.rs`). The
-  search goes over the whole file before the caret, so the import of
-  [another definition](../../issues/usability.md#faults-on-local-mistakes) counts too.
+  search goes over the whole file before the caret, so the import of [another
+  definition](../../issues/usability.md#missing-declarations) counts too.
 
 The type meant is the trait's only associated type, or one that the name misspells. The trait is
 the one that the generated path goes through. Name resolution records what each name of a path

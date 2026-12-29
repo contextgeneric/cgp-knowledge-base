@@ -124,10 +124,10 @@ main message is a Fluent one, so it is recognized by its plain-string help.
 
 **An inner provider is a parameter of the provider's own type,** as `Inner` is in `Scaled<Inner>`.
 One that the component alone takes is the type of a value, and needs an ordinary bound, which
-rustc suggests. The impl of a `#[cgp_fn]` or a `#[cgp_module]` has no such type, so
-[a value's parameter](../../issues/usability.md#faults-on-local-mistakes) reads as an inner
-provider there. A parameter of a function inside the impl, or of a module's function, is none of
-the impl's, so no attribute can bound it.
+rustc suggests. The impl of a `#[cgp_fn]` or a `#[cgp_module]` has no such type, so [a value's
+parameter](../../issues/usability.md#missing-declarations) reads as an inner provider there. A
+parameter of a function inside the impl, or of a module's function, is none of the impl's, so no
+attribute can bound it.
 
 **The provider trait to import** is the enclosing impl's own when it declares the called function,
 and otherwise the only provider trait that does, or the only one of several that is in scope at

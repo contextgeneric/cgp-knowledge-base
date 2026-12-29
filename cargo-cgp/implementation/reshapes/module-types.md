@@ -81,9 +81,9 @@ context comes from the source around the path. It is the argument that the signa
 function, the type of a constant, or the header of the impl, its trait included, gives an alias of
 the module. The header of a definition that opens the type has it, as `Self` or as the context
 that an `in` names. A definition whose header has none is on `Self`. A context that only the
-signature gives [can be the wrong one](../../issues/usability.md#faults-on-local-mistakes) in a
-definition. Where a plain function gives none, or more than one, the `help` leaves a gap for the
-context.
+signature gives [can be the wrong
+one](../../issues/usability.md#getters-module-types-and-rewritten-bodies) in a definition. Where a
+plain function gives none, or more than one, the `help` leaves a gap for the context.
 
 A note names the macro in whose call the path stands, such as `matches!`, when the path is in a
 definition of CGP's. There, `#[use_type]` or `#[cgp_module]` would have written the context

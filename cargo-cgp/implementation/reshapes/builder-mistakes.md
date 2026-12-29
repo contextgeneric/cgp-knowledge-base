@@ -49,4 +49,4 @@ of another chain, or a call on a parameter that is in no chain
 - **A step counts as called where the body passes it on,** as in `map(Self::build_database)`
   (`tests/ui/lowering/undeclared-dependency/cgp_builder_steps_called_in_other_forms.rs`).
 - **Of several calls at one place, the last one counts,** which can be [a step of another
-  composite](../../issues/usability.md#faults-on-local-mistakes).
+  composite](../../issues/usability.md#errors-that-are-lost-or-repeated).

@@ -249,8 +249,8 @@ show some of them. These need more than a line:
   ([`abstract_type_of_other_parameter`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/abstract_type_of_other_parameter.rs),
   [`abstract_type_with_parameter`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/undeclared-dependency/abstract_type_with_parameter.rs)).
 - **A call on the type of a value by path,** as `Value::describe(value)`, can get a `[CGP-E031]`,
-  whose import is not the fix. It needs an ordinary bound too
-  ([the faults of the tool](../../../cargo-cgp/issues/usability.md#faults-on-local-mistakes)).
+  whose import is not the fix. It needs an ordinary bound too ([the faults of the
+  tool](../../../cargo-cgp/issues/usability.md#missing-declarations)).
 - **An error that `[T]` is not `Sized`** can follow an unresolved call, above all in an `async`
   body. It goes once the call resolves.
 

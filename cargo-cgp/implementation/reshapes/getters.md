@@ -30,7 +30,7 @@ by the bounds of the impl that copies it, is left out. These neighbours bound th
   trait gives does not count.
 - **Several traits by one macro call:** the calls are compared by their outermost macro call, so
   [each error names the getters of all of
-  them](../../issues/usability.md#faults-on-local-mistakes).
+  them](../../issues/usability.md#errors-that-are-lost-or-repeated).
 - **A type that depends on a parameter:** a type parameter, an abstract type, or the trait's own
   associated type may be `Copy`, and the message says so. The reader adds a bound on each such
   part of the return to the trait's bounds, and asks the solver again. It keeps the parts that the

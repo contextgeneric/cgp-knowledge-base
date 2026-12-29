@@ -24,7 +24,7 @@ follow-on arrives as an `E0599` on a method call or an `E0277` on a generic boun
 reads its causes in either form
 (`tests/ui/data/extensible-data/auto_dispatch_struct_variant_generic_bound.rs`). A failure without
 resolved causes, as on a bound `T: HasFields`, [stays beside the derive's
-error](../../issues/usability.md#faults-on-local-mistakes).
+error](../../issues/usability.md#errors-that-are-lost-or-repeated).
 
 **An enum is matched by its whole path.** The reader gives the path that rustc prints for the
 enum, and a cause has the type of its owner as rustc prints it, so the two agree up to the generic
@@ -38,5 +38,5 @@ in the impl of a trait
 enums stand at one place, so the failure of the second is dropped with the first's. A macro that
 takes a variant's name as an argument changes nothing, since the compiler then gives the whole
 variant, as the macro writes it, for the place of its name. [The list of
-issues](../../issues/usability.md#faults-on-local-mistakes) has the failures that are lost this
-way.
+issues](../../issues/usability.md#errors-that-are-lost-or-repeated) has the failures that are lost
+this way.

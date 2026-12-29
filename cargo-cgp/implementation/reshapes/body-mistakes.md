@@ -14,8 +14,8 @@ Each stage takes the errors of one code and message, and its decision confirms t
 error has to be in a host's impl, and what the table's third column gives has to hold. A value
 whose type the tool cannot read [stays with rustc](../../issues/usability.md#left-to-rustc), and
 the reports that do not fit the body are [known
-faults](../../issues/usability.md#faults-on-local-mistakes). The decisions [ask the compiler
-through facts](../architecture.md#the-compilers-context):
+faults](../../issues/usability.md#getters-module-types-and-rewritten-bodies). The decisions [ask
+the compiler through facts](../architecture.md#the-compilers-context):
 
 | Mistake | Signal | Confirmed by | Code |
 | --- | --- | --- | --- |
