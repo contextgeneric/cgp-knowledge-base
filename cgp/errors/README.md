@@ -139,7 +139,7 @@ signs are those of stable `rustc`, and `__Context__` is the name that the macros
 | `E0119` | the same, for namespaces that inherit from each other | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
 | `E0119` | `DelegateComponent<_>` for a context, so without a concrete key | [Overlapping namespace forwarding](wiring/namespace-forwarding-conflict.md) |
 | `E0186`, `E0207` | a method's `&self`, and an unconstrained `__Context__`, beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
-| `E0207` | a parameter of an entry "is not constrained" | [Unconstrained generic](wiring/unconstrained-generic.md) |
+| `E0207` | a parameter of an entry, of a `#[default_impl]` provider, or of a `#[cgp_computer]` function "is not constrained" | [Unconstrained generic](wiring/unconstrained-generic.md) |
 | `E0220` | ``associated type `Error` not found for `__Context__` ``, or for `Self` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0223`, `E0433` | `Self::Error`, or `Self`, in a type of a `#[cgp_module]` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0271` | `<… as HasField<…>>::Value ==`, or an abstract type that differs from the one a provider fixes | [Check-trait failure](checks/check-trait-failure.md) |
