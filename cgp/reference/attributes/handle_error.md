@@ -67,7 +67,10 @@ pub fn load_level(&self, path: &str) -> Result<u32, Error> {
 The attribute has these effects:
 
 - **The error type:** it imports the context's abstract error as the bare `Error`, as
-  `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`. A
+  `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`. The
+  import [hides another type of that name](use_type.md#what-is-rewritten). With
+  `use std::io::Error;` in the module, `Error::other("x")` fails with `E0599`, since `Error` is the
+  abstract error there. Name such a type by its path, as `io::Error`, or import it under an alias. A
   function that imports the error type itself keeps its own import and does not get a second one: a
   plain `#[use_type(HasErrorType.Error)]`, a pinned `#[use_type(HasErrorType.{Error = AppError})]`,
   an aliased `#[use_type(HasErrorType.Error as AppError)]`, or another import already named `Error`.
@@ -146,8 +149,9 @@ traits. `MSG` stands for `FormattedArguments::new(format_args!(…))`. In a func
 | `expr.raise_and_wrap_error::<E>("fmt", …)` | the `wrap_error` `match`, with `RAISE(e)` as `E` in place of `e` | the raise bound for `E`, then the wrap bound |
 
 `CTX` borrows the context through `Borrow<Self>`, which `&self`, `&'a self`, `&mut self`, `self`,
-`mut self`, `self: &Self`, and `self: Box<Self>` all implement; Known issues records the receivers
-and the borrows it cannot serve. Given this function:
+`mut self`, `self: &Self`, and an owned `Box<Self>`, `Rc<Self>`, or `Arc<Self>` all implement.
+[Known issues](#known-issues) has the receivers that do not, and [Known
+limitations](#known-limitations) the borrows that Rust refuses. Given this function:
 
 ```rust
 #[cgp_fn]
@@ -304,72 +308,53 @@ pub fn check_twice(&self, code: u32) -> Result<u32, Error> {
 wires `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` instead, as
 [`CanRaiseError`](../components/can_raise_error.md#examples) shows.
 
-## Related constructs
-
-These constructs are the ones `#[handle_error]` works with:
-
-- [`CanRaiseError` and `CanWrapError`](../components/can_raise_error.md), with their counterparts
-  with a context: the components every magic method calls.
-- [`FormattedArguments`](../types/formatted_arguments.md): the formatted message a magic method
-  raises or wraps with.
-- [`HasErrorType`](../components/has_error_type.md): the abstract error the attribute imports as
-  `Error`.
-- [`#[use_type]`](use_type.md): the import mechanism behind the bare `Error`.
-- [`#[uses]`](uses.md): the general form of the bounds the attribute adds.
-- [`#[cgp_fn]`](../macros/cgp_fn.md) and [`#[cgp_impl]`](../macros/cgp_impl.md): the hosts, with
-  [`#[cgp_module]`](../macros/cgp_module.md) at the module level.
-- [Modular error handling](../../concepts/modular-error-handling.md): how the error components combine
-  into CGP's error strategy.
-
 ## Known issues
 
-**A turbofish type declared inside the body cannot be named.** The bound a turbofish adds is placed
-on the impl, outside the function's body, where a type the body declares or imports is out of scope,
-so `.raise_error::<LocalError>()` with a body-local `LocalError` fails with ``E0425 cannot find type
-`LocalError` in this scope`` on the user's type. Declare or import the type at the module's level. The
-error catalog describes the diagnostic as an
-[out-of-scope generated name](../../errors/lowering/out-of-scope-generated-name.md#a-turbofish-type-declared-in-a-handle_error-body).
-
-**A source type cannot hold an elided lifetime.** The attribute's list and a turbofish both become
-bounds on the impl, where a `'_` fails with ``E0637 `'_` cannot be used here``. In a `#[cgp_fn]`
-function, declare the lifetime and name it, as `pub fn ask<'a>(&self, raw: &'a str)` with
-`.raise_error::<Misread<'a>>()`. A lifetime that a method of a `#[cgp_impl]` block declares is not
-in scope on the impl, and fails with `E0261`. There, bound the source over every lifetime, as
-`#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`, and call `.raise_error()` without a type.
-
-**Every method call with a magic method's name is rewritten.** The rewrite recognizes a magic method
-by its name alone, so a type's own method named `wrap_error`, called with method syntax, becomes the
-error-handling `match`, and fails to type-check, as `Wrapper.wrap_error("detail")` does with
-``E0308 mismatched types``. Call such a method through its path, as
-`Wrapper::wrap_error(&Wrapper, "detail")`, which the rewrite leaves alone.
-
-**A pinned receiver cannot lend the context.** The context expression borrows through
-`Borrow<Self>`, which `Pin<&mut Self>` does not implement, so every magic method in a function with
-a `self: Pin<&mut Self>` receiver fails with
-``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on the magic
-method's `.` or `!`, `.raise_error()` included. Call the plain trait there, as
-`.map_err(Self::raise_error)` under `#[uses(CanRaiseError<E>)]`.
-
-**A magic method cannot borrow a context the receiver expression consumed.** In a function that
-takes `self` by value, the context's `Borrow::<Self>::borrow(&self)` runs after the receiver
-expression, so a receiver that moves `self`, as `self.into_code().raise_error::<String>()` does,
-fails with ``E0382 borrow of moved value: `self` `` on the magic method's `.`. Take the receiver by
-reference, or call the plain trait as above.
-
-**A `&mut self` method cannot return a borrow of `self` from a magic method.** The error arm borrows
-`self` for the context while the `Ok` value still borrows it, so on stable Rust a method that
-returns `self.next_entry().raise_error()` as a `Result<&mut Entry, Error>` fails with
-``E0502 cannot borrow `self` as immutable because it is also borrowed as mutable`` on the magic
-method's `.`. The same call whose `Ok` value is used inside the method, after a `?`, compiles. Call
-the plain trait there, as `.map_err(Self::raise_error)` under `#[uses(CanRaiseError<E>)]`, or stop
-returning the borrow.
-
-**A user's `macro_rules! raise_error` is not called in a `#[handle_error]` function.** The rewrite
-treats every bare `raise_error!` in the body as the magic method, whatever macro is in scope. A
-nested item still calls the user's macro, since the rewrite skips nested items.
+- **Some receivers cannot lend the context.** Severity: low. Confidence: confirmed. `Pin<&mut Self>`
+  and `&Arc<Self>` do not implement `Borrow<Self>`. Under such a receiver, every magic method fails
+  with ``E0277 the trait bound `Pin<&mut __Context__>: Borrow<__Context__>` is not satisfied`` on
+  its `.` or `!`. Rust reaches the context from both, so both should work. Until then, call the
+  plain trait, as `.map_err(Self::raise_error)` under `#[uses(CanRaiseError<E>)]`. A fix would pass
+  `&self` and let Rust dereference it.
 
 ## Known limitations
 
+- **A named source type must be in scope on the impl.** A type in the attribute's list or in a
+  turbofish becomes a bound there, outside the function's body. A bound on the method would have to
+  stand in the trait too, and show the dependency to every caller. So these types need another form:
+
+  - A type that the body declares or imports fails with
+    [`E0425`](../../errors/lowering/out-of-scope-generated-name.md#a-turbofish-type-declared-in-a-handle_error-body).
+    Declare or import it at the module's level.
+  - A type with `'_`, or a `&str`, fails with `E0637`. In a `#[cgp_fn]`, declare the lifetime and
+    name it, as `.raise_error::<Misread<'a>>()`. For a literal, write `&'static str`.
+  - A lifetime that a method of a `#[cgp_impl]` block declares fails with `E0261`. Write
+    `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`, and an untyped `.raise_error()`.
+  - A type parameter of a method, in a `#[cgp_impl]` block or a `#[cgp_module]`, fails with `E0425`.
+    Write `where Self: CanRaiseErrorWithContext<E>` on the method, and an untyped `.raise_error()`.
+
+- **A message is a string literal.** `raise_error!(concat!("a", "b"))` is refused, although
+  `format!` takes it. The compiler expands a macro in that place before `format!` reads it. A
+  procedural macro cannot do so on stable Rust, and would have to pass on a message that it has not
+  seen. Write the text as one literal.
+- **A magic method is known by its name alone,** because a macro has no types. A type's own method
+  named `wrap_error`, called with method syntax, becomes the error-handling `match`, and fails with
+  ``E0308 mismatched types``. Call it through its path, as
+  `Wrapper::wrap_error(&Wrapper, "detail")`. In the same way, a bare `raise_error!` never calls a
+  `macro_rules!` macro of that name, except in a nested item.
+- **A call that moves the context has none left to pass.** In a method that takes `self` by value,
+  `self.into_code().raise_error::<String>()` fails with ``E0382 borrow of moved value: `self` ``.
+  The context is needed after the receiver expression has run. Compute the value from a reference,
+  or call the plain trait as above.
+- **A message cannot borrow the context mutably.** In a `&mut self` method,
+  `raise_error!("next {}", self.advance_id())` fails with `E0502`, because the expansion borrows the
+  context before it builds the message. Bind the value first, as `let id = self.advance_id();`.
+- **A `&mut self` method cannot return a borrow of `self` from a magic method.** The error arm
+  borrows `self` for the context while the `Ok` value still borrows it. On stable Rust,
+  `self.next_entry().raise_error()` as a `Result<&mut Entry, Error>` therefore fails with
+  ``E0502 cannot borrow `self` as immutable because it is also borrowed as mutable``. The same call
+  compiles when a `?` follows and the method uses the value itself. Otherwise call the plain trait
+  as above, or stop returning the borrow.
 - **An attribute directly on a magic method has no effect.** The macro replaces the call by new code
   and drops the attributes that stood on it, so the first call below runs without the feature. The
   same holds for an element of an array, for an argument, and for another attribute, such as
@@ -391,28 +376,3 @@ nested item still calls the user's macro, since the rewrite skips nested items.
   compiler decides the condition. To leave out both the code and the bound, move the code into a
   provider that only some contexts wire. Support would have to carry the attributes over at every
   position that Rust allows one in.
-
-## Source
-
-- The visitor that rewrites the magic methods:
-  [crates/macros/cgp-macro-core/src/visitors/handle_error.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/visitors/handle_error.rs)
-  (`desugar_error_handlers`).
-- Parsing the attribute and its source-type bounds:
-  [crates/macros/cgp-macro-core/src/types/attributes/handle_error/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/handle_error/).
-- Collecting it on `#[cgp_fn]`:
-  [crates/macros/cgp-macro-core/src/types/attributes/function.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs).
-- Collecting it on `#[cgp_impl]`:
-  [crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_impl_attributes.rs).
-- Rejecting it on the trait macros:
-  [crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/cgp_component_attributes.rs).
-- Adding the error import and rewriting the body on `#[cgp_fn]`:
-  [crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/item.rs)
-  (`ItemCgpFn::preprocess`).
-- Injecting the bounds on `#[cgp_fn]`:
-  [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs)
-  (`BlanketTraitBuilder::to_item_impl`).
-- Adding the error import, rewriting the bodies, and injecting the bounds on `#[cgp_impl]`:
-  [crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_impl/item.rs)
-  (`ItemCgpImpl::lower`).
-- Implementation document (the visitor, the bound order, and the spans):
-  [implementation/asts/attributes/handle_error.md](../../implementation/asts/attributes/handle_error.md).

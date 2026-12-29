@@ -57,7 +57,7 @@ These points need care:
   (`tests/ui/uncataloged/handle-error-bodies/question_mark_behind_associated_type.rs`).
 - **An error that borrows is declared by a bound.** rustc rejects a `'_` at the call and in the
   attribute, so the help writes the magic method without a type and [bounds the source over every
-  lifetime](../../../cgp/reference/attributes/handle_error.md#known-issues), as `#[uses(for<'a>
+  lifetime](../../../cgp/reference/attributes/handle_error.md#known-limitations), as `#[uses(for<'a>
   CanRaiseErrorWithContext<Misread<'a>>)]`
   (`tests/ui/uncataloged/handle-error-bodies/foreign_error_with_lifetime.rs`,
   `tests/ui/uncataloged/handle-error-bodies/foreign_errors_with_lifetimes_in_hosts.rs`). The typer

@@ -26,14 +26,7 @@ the implementations open and decide locally per context), applied specifically t
 The anchor is [`HasErrorType`](../reference/components/has_error_type.md), a one-line abstract-type
 component that gives a context a single shared `Error` type. Every fallible operation returns
 `Result<T, Self::Error>` (or the alias `ErrorOf<Context>`), so generic code names the error without
-knowing its concrete identity:
-
-```rust
-#[cgp_type]
-pub trait HasErrorType {
-    type Error: Debug;
-}
-```
+knowing its concrete identity.
 
 Centralizing the error on one trait is what lets errors compose across components. If each fallible
 component declared its own associated `Error`, a context bounded by several of them would face
@@ -42,9 +35,8 @@ several unrelated error types with no way to unify them; by having every fallibl
 requirement the abstract error carries, enough for `.unwrap()` and logging, and it propagates to
 whatever concrete type a context eventually wires in. A context fixes that type either directly,
 `impl HasErrorType for App { type Error = anyhow::Error; }`, or, more commonly, by wiring its
-error-type component to a provider such as `UseType<AppError>`, since `#[cgp_type]` makes
-`HasErrorType` an abstract-type component built on
-[`HasType`/`TypeProvider`](../reference/components/has_type.md).
+error-type component to a provider such as `UseType<AppError>`, since `HasErrorType` is an
+[abstract-type component](abstract-types.md).
 
 ## Raising and wrapping as operations
 
@@ -54,27 +46,7 @@ converts a concrete source error into the context's abstract error, and its comp
 `CanWrapError<Detail>` attaches a piece of detail to an existing one. Both import the abstract error
 with `#[use_type(HasErrorType.Error)]`, which adds the `HasErrorType` supertrait and lets each
 signature name the error as the bare `Error`, so the error they produce and enrich is the context's
-shared error type:
-
-```rust
-#[cgp_component(ErrorRaiser)]
-#[prefix(@cgp.core.error.raiser in DefaultNamespace)]
-#[derive_delegate(UseDelegate<SourceError>)]
-#[use_type(HasErrorType.Error)]
-pub trait CanRaiseError<SourceError> {
-    #[track_caller]
-    fn raise_error(error: SourceError) -> Error;
-}
-
-#[cgp_component(ErrorWrapper)]
-#[prefix(@cgp.core.error.wrapper in DefaultNamespace)]
-#[derive_delegate(UseDelegate<Detail>)]
-#[use_type(HasErrorType.Error)]
-pub trait CanWrapError<Detail> {
-    #[track_caller]
-    fn wrap_error(error: Error, detail: Detail) -> Error;
-}
-```
+shared error type.
 
 Both methods are `#[track_caller]`, which carries through every impl, so an error library that
 records where an error was built sees the caller's line; see
@@ -246,10 +218,10 @@ that raises `raise_error!("no entry {key:?}")` for the key `host`, on a context 
 The reason `CanRaiseError` and `CanWrapError` are parameterized rather than monomorphic is that a
 single context usually raises several unrelated source errors, each best handled differently. A
 context fans the component out to one provider per source type with the `open` statement, assigning
-a provider to each source error type in its own table, the same per-type wiring used for any
-component with a type parameter. The components' `#[derive_delegate(UseDelegate<…>)]` attributes
-support the legacy nested-table form of the same dispatch. With `String` as the context's error
-type:
+a provider to each source error type in its own table, the same [per-type wiring](dispatching.md)
+used for any component with a type parameter. The components' `#[derive_delegate(UseDelegate<…>)]`
+attributes support the legacy nested-table form of the same dispatch. With `String` as the context's
+error type:
 
 ```rust
 delegate_components! {
@@ -294,36 +266,6 @@ request pipeline writes `Self::raise_http_error(ErrUnauthorized, "you must first
 without knowing the concrete error type or how status codes are attached. This is the modular
 error-handling pattern carried up to the application's own vocabulary: the same split between an
 abstract error, a raising operation, and a wiring choice, applied to errors that are richer than a
-plain message.
-
-## Related constructs
-
-Modular error handling is built entirely from ordinary CGP constructs. The abstract error is
-[`HasErrorType`](../reference/components/has_error_type.md), an [abstract-type](abstract-types.md)
-component defined with [`#[cgp_type]`](../reference/macros/cgp_type.md); the raising and wrapping
-components are [`CanRaiseError` / `CanWrapError`](../reference/components/can_raise_error.md),
-with their counterparts with a context, and
-the strategies that satisfy them are the [error
-providers](../reference/providers/error_providers.md) plus the standalone
-[backends](../../projects/error/README.md), and
-[`#[handle_error]`](../reference/attributes/handle_error.md)'s magic methods raise and wrap
-formatted messages through them. A provider declares which errors it raises through [impl-side
-dependencies](impl-side-dependencies.md) in its `where` clause, and a context selects a strategy per
-source error type through the [dispatching](dispatching.md) machinery and the [`open`
-statement](../reference/macros/delegate_components.md) over [namespaces](namespaces.md). The whole
-approach is the [coherence](coherence.md)-bypassing strategy specialized to errors: keep the raising
-implementations overlapping and open, and let each context restore a single coherent error type by
-wiring. The [modular serialization](../../examples/modular-serialization.md) example wires an
-`anyhow` backend to make its context-supplied deserializer fallible, and the [money-transfer
-API](../../examples/money-transfer-api.md) example raises status-coded HTTP errors through an
-application-specific error component of exactly this shape.
-
-## Source
-
-The abstract error type and the raising and wrapping traits are defined in
-[crates/core/cgp-error/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-error/src/);
-the generic strategy providers are in
-[crates/extra/cgp-error-extra/src/](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-error-extra/src/),
-and the pluggable concrete backends in
-[crates/error/](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/) of the `cgp-crates` repository,
-documented in [projects/error/](../../projects/error/README.md).
+plain message. The [money-transfer API](../../examples/money-transfer-api.md) example has a
+component of this shape, and the [modular serialization](../../examples/modular-serialization.md)
+example wires a backend for a deserializer that can fail.

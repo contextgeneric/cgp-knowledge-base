@@ -107,21 +107,3 @@ The `App` context, an environmental context that holds the session, then raises
 `app.raise_error_with_context(FormattedArguments::new(format_args!("disk full")))` as
 `"[session 7] disk full"` for a session of 7. A `#[handle_error]` method on it raises its
 `raise_error!` messages the same way.
-
-## Related constructs
-
-- [`CanRaiseError` / `CanWrapError`](../components/can_raise_error.md): the components, with and
-  without a context, through which a context raises this message and attaches it as detail.
-- [`#[handle_error]`](../attributes/handle_error.md): the magic methods that raise and wrap with
-  this message.
-- [`ErrorImplKind` / `DisplayImplKind`](../traits/impl_kind.md): the kind traits that record that it
-  implements neither `Error` nor `Display`.
-- [Error providers](../providers/error_providers.md): `DebugError` and `DisplayError` format it as
-  its text.
-
-## Source
-
-- `FormattedArguments` is defined in
-  [crates/core/cgp-base-types/src/types/formatted_arguments.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-base-types/src/types/formatted_arguments.rs).
-- It enters the prelude in
-  [crates/main/cgp-core/src/prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp-core/src/prelude.rs).

@@ -55,7 +55,8 @@ A context sets its error type in one of three ways:
 - **Implement the trait directly**, as in
   `impl HasErrorType for App { type Error = anyhow::Error; }`.
 - **Wire `UseType<E>`**, as in `ErrorTypeProviderComponent: UseType<anyhow::Error>`, which the
-  generated `UseType` impl supports.
+  generated `UseType` impl supports. A provider of the tag-indexed [`HasType`](has_type.md) serves
+  too, through [`WithProvider`](../providers/with_provider.md).
 - **Wire a backend provider** from the [error backends](../../../projects/error/README.md).
   `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std` each provide a provider for this
   component, such as `UseAnyhowErrorType`, that sets `Error` to the backend's type, and an aggregate
@@ -69,8 +70,10 @@ does with `ErrorOnly::<String>::default()`.
 
 `HasErrorType` has no methods; it only declares the type. Constructing errors belongs to the traits
 that import it: [`CanRaiseError`](can_raise_error.md) converts a source error into `Self::Error`,
-and [`CanWrapError`](can_raise_error.md) adds detail to an existing one. Keeping the declaration
-apart from construction lets a context choose its error type and its raising strategy independently.
+and [`CanWrapError`](can_raise_error.md) adds detail to an existing one. The [in-tree
+providers](../providers/error_providers.md) implement both for any error type. Keeping the
+declaration apart from construction lets a context choose its error type and its raising strategy
+independently.
 
 ## Examples
 
@@ -105,30 +108,3 @@ impl HasErrorType for App {
     type Error = String;
 }
 ```
-
-## Related constructs
-
-These constructs are the ones `HasErrorType` works with:
-
-- [`#[cgp_type]`](../macros/cgp_type.md): defines it and generates its `UseType` impl.
-- [`CanRaiseError` and `CanWrapError`](can_raise_error.md): construct and enrich the abstract error.
-- [`HasType`](has_type.md): the tag-indexed abstract-type component whose `TypeProvider`s can also
-  back this one through the generated `WithProvider` impl.
-- [Error providers](../providers/error_providers.md) and the
-  [error backends](../../../projects/error/README.md): ready-made providers.
-- [Modular error handling](../../concepts/modular-error-handling.md): how these pieces form CGP's
-  error strategy.
-
-## Source
-
-- The trait and the `ErrorOf` alias are defined in
-  [crates/core/cgp-error/src/traits/has_error_type.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/traits/has_error_type.rs).
-- `ErrorOnly` is defined in
-  [crates/core/cgp-error/src/contexts/error_only.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/contexts/error_only.rs).
-- The `#[cgp_type]` machinery it relies on lives in
-  [crates/macros/cgp-macro-core/src/types/cgp_type/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_type/),
-  and the underlying `HasType`/`TypeProvider`/`UseType` definitions are in
-  [crates/core/cgp-type/src/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-type/src/).
-- The pluggable concrete error backends are in
-  [crates/error/](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/) of the `cgp-crates` repository,
-  documented in [projects/error/](../../../projects/error/README.md).

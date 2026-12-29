@@ -129,4 +129,5 @@ The expansion names the context type rather than `Self` for the spans alone: the
 the span of the magic method's name, while a `Self` that `ReplaceSelfTypeVisitor` replaced would
 take the context type's own span. The expansion's text is the same either way, so of the tests only
 [qualified_self.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/error_handling_desugar/qualified_self.rs)
-can tell which one was named.
+can tell which one was named. The expansion names nothing from `std` or `alloc`: `cgp-no-std-tests`
+builds a `#[handle_error]` function for a target without `std`, with and without `alloc`.
