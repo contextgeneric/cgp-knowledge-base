@@ -1,7 +1,8 @@
 # Fields
 
 A field that a provider or a getter reads is the cause when it is absent, underived, or of another
-type, or when a read by value needs a `Copy` that its type lacks.
+type, when its struct is of another crate, or when a read by value needs a `Copy` that its type
+lacks.
 
 ## Leaves
 
@@ -30,6 +31,14 @@ added by that name. A tag of the program's own names no field, so a field that i
 ordinary bound there too. One of another type reads as an associated type, with the tag and both
 types: ``associated type `Value` of `HasField<Volume>` on `App` is `u32`, but `u64` is required``
 (`tests/ui/checks/check-trait-failure/field-types/own_tag_field_type_mismatch.rs`).
+
+**A struct of another crate cannot get a field or a derive.** The leaf says so in place of the first
+three cases, when the type that would hold the field is a struct with named fields from another
+crate. That type is the first one along the `Deref` chain that declares the field, or the type
+itself (`tests/ui/hidden/unsatisfied-dependency/field_of_type_from_another_crate.rs`). The sentence
+does not tell a private field from an absent one, since neither helps the program. A wrapper whose
+impl of `Deref` is generic reads in this way too. For an `Rc<Login>`, the leaf names the `Rc`,
+although the derive is missing on `Login`.
 
 **A field of another type is named on the struct that gives it.** The compiler settles the type that
 the context gives for the field. The leaf then names the first type along the `Deref` chain that
@@ -87,6 +96,7 @@ The leads read as follows:
 | Leaf | Code | Reads as |
 | --- | --- | --- |
 | Absent field | `CGP-E110` | `` missing field `height` on `Rectangle` `` |
+| Field of a struct of another crate | `CGP-E110` | `` the field `len` is not available on `Vec<u8>`, a type of another crate `` |
 | Field without the derive | `CGP-E111` | `` `HasField` not derived for field `name` of `Person` `` |
 | Field of the wrong type | `CGP-E112` | `` field `height` on `Rectangle` has type `i32`, but `f64` is required `` |
 | Copied field not `Copy` | `CGP-E131` | `` the field `name` of `App` is read by value, and `String` is not `Copy` `` |
@@ -124,7 +134,9 @@ the name is one of its positions, such as `0`, the `help` names the `Index<0>` t
 (`tests/ui/checks/check-trait-failure/providers/check_providers_unwired_provider.rs`). A field that
 a builder names gets no `help` to add it. A merge can still leave another field unset
 (`tests/ui/data/extensible-data/build_and_merge_missing_field.rs`), and a read would find the field
-unset (`tests/ui/data/extensible-data/builder_step_reads_field_not_in_target.rs`).
+unset (`tests/ui/data/extensible-data/builder_step_reads_field_not_in_target.rs`). A struct of
+another crate gets no `help` to add a field or a derive. Its similar field is named only where the
+struct derives `HasField`, since the program can read no other one.
 
 The field's type comes from the `Value = T` constraint beside the requirement, and is named only
 when every route to the field agrees

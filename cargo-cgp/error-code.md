@@ -699,10 +699,13 @@ words, as in `` the builder of `App` with no field set ``, because its type is g
 
 ### `CGP-E110`: missing field
 
-- **Message:** `` missing field `<f>` on `<T>` ``.
+- **Message:** `` missing field `<f>` on `<T>` ``, or
+  `` the field `<f>` is not available on `<T>`, a type of another crate ``.
 - **Means:** a provider or a getter reads the field, and the struct does not have it. For extensible
-  data, an operation names a field that the struct lacks.
-- **Fix:** add the field, or correct its name on one side. A provider wired to
+  data, an operation names a field that the struct lacks. A struct of another crate can also have
+  the field and not give it through `HasField`.
+- **Fix:** add the field, or correct its name on one side. For a struct of another crate, read a
+  field that it derives, or hold the value in a struct of your own. A provider wired to
   `UseField<Symbol!("…")>` can also be wired to another field. Without a `help` that adds it, the
   struct may lack `#[derive(HasField)]` as well.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and

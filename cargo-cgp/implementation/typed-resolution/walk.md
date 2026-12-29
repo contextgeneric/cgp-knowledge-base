@@ -122,18 +122,25 @@ The limit protects a guarantee: an ordinary bound such as `f64: Eq` must stay th
 `std` blanket impl that happens to match (`impl<F: FnPtr> Eq for F`) would otherwise fabricate an
 `f64: FnPtr` step.
 
-Three foreign bounds are followed anyway, because their cause is only deeper:
+These foreign bounds are followed anyway, because their cause is only deeper:
 
 - **A getter or blanket trait on a non-context type whose impl depends on the context**, such as
   `LoginRequest: HasCredential<App>` in
   `tests/ui/checks/check-trait-failure/resolution/foreign_getter_missing_wiring.rs`. The walk
   follows only context-side dependencies (`is_context_side`), so the real cause surfaces instead of
-  the opaque bound as a second cause. This also skips the getter's `HasField` clause on the request,
-  which a plain descent would misreport as a missing field. A provider step for another context is
-  not followed, nor is a data trait on the foreign type: a `#[cgp_auto_dispatch]` payload lacking
-  its own impl stops at `Square: HasArea`, the [`[CGP-E130]` leaf](../causes/dispatch.md), rather
-  than descending the trait's blanket impl into extractor bounds a plain struct cannot meet
+  the opaque bound as a second cause. A provider step for another context is not followed, nor is a
+  data operation on the foreign type: a `#[cgp_auto_dispatch]` payload lacking its own impl stops at
+  `Square: HasArea`, the [`[CGP-E130]` leaf](../causes/dispatch.md), rather than descending the
+  trait's blanket impl into extractor bounds a plain struct cannot meet
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_missing_variant_impl.rs`).
+- **A field of the type itself,** as the getter `Login: HasUser` reads one. The walk follows a
+  `HasField` clause that fails there, and looks for a field of another type
+  (`tests/ui/checks/check-trait-failure/fields/getter_on_request_type.rs`). It does so beside the
+  clauses on the context, so one block can name both
+  (`tests/ui/checks/check-trait-failure/fields/getter_on_request_with_context_type.rs`). `HasField`
+  is CGP's own trait, so no `std` impl leads there. Only a struct, or a reference to one, can have a
+  field (`can_have_fields`), so an enum or a `u8` keeps the bound as its leaf. A field that is
+  [behind a second trait](../../issues/hidden-root-cause.md#open-cases) of the type is not followed.
 - **A same-trait recursion over a type-level list:** a record's `Cons<…>: HandleMapEntry<…>` handles
   later fields through a same-trait bound on its tail. Following only the *same* trait keeps the
   `f64: Eq` guarantee, since a foreign leaf's impl dependency is a different trait.

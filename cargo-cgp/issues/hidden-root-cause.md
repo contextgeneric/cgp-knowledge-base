@@ -51,6 +51,18 @@ Two are `#[cgp_auto_dispatch]` calls:
   `Opaque: Display`
   (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_payload_impl_fails_deeper.rs`).
 
+Two are needs of a request type, or of another type that is no context. The walk
+[names a field](../implementation/typed-resolution/walk.md#which-obligations-the-walk-follows) that
+the getter itself requires there, and stops at these
+(`tests/ui/checks/check-trait-failure/fields/request_field_behind_second_trait.rs`):
+
+- **A field behind a second trait:** the provider asks for `Login: HasOwner`, whose impl requires
+  `Login: HasUser`, which reads the missing field. The message ends at `HasOwner`, `[CGP-E117]`, and
+  rustc's `E0277` names the `HasField` bound.
+- **A field read as a `&str` that is no text:** a `#[cgp_fn]` on the request reads `user`, a `u64`,
+  as `#[implicit] user: &str`. The message ends at the function's trait, and rustc's `E0277` says
+  that `u64: AsRef<str>` is not satisfied.
+
 One is behind a limit of the tool:
 
 - **A cause at the end of a long lookup:** a lookup that uses up a list reaches the walk's depth cap
