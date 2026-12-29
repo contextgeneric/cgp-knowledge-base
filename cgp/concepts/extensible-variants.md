@@ -29,7 +29,7 @@ of geometric shapes.
 ## An enum as a sum of named variants
 
 The shape of an enum is exposed by
-[`#[derive(HasFields)]`](../reference/derives/derive_has_fields.md), whose `Fields` associated type
+[`#[derive(HasFields)]`](../reference/traits/has_fields.md), whose `Fields` associated type
 for an enum is a [`Sum!`](../reference/macros/sum.md) of
 [`Field<Symbol!("Variant"), Type>`](../reference/types/field.md) entries built on the
 [`Either`/`Void`](../reference/types/either.md) list, mirroring the `Product!`/`Cons` list that a
@@ -72,7 +72,7 @@ the variant's `Value` type stays a single, nameable type. The standalone `Plus`,
 as `Closed`, `Closed()`, or `Closed {}`, carries the payload [`Nil`](../reference/types/cons.md),
 the empty product, so it is built from `Nil` and extracted as `Nil`. The restriction belongs to
 construction and deconstruction rather than to the shape:
-[`#[derive(HasFields)]`](../reference/derives/derive_has_fields.md) accepts every variant shape,
+[`#[derive(HasFields)]`](../reference/traits/has_fields.md) accepts every variant shape,
 because it only describes a variant, so an enum with multi-field or struct-style variants can have a
 structural representation while having no generic constructor and no extractor.
 
@@ -182,7 +182,7 @@ handlers see every such variant as the same `Nil`, while the field matchers, whi
 Extensible variants are the sum half of CGP's extensible data; the product half is
 [extensible records](extensible-records.md), and the two share their `MapType` markers, their
 casting traits, and their dispatch machinery. An enum's shape comes from
-[`#[derive(HasFields)]`](../reference/derives/derive_has_fields.md) (or the all-in-one
+[`#[derive(HasFields)]`](../reference/traits/has_fields.md) (or the all-in-one
 [`#[derive(CgpData)]`](../reference/derives/derive_cgp_data.md)), construction from
 [`FromVariant`](../reference/traits/from_variant.md) via
 [`#[derive(FromVariant)]`](../reference/derives/derive_from_variant.md), and deconstruction from the

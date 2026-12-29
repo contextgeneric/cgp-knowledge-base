@@ -112,7 +112,7 @@ though it can construct an empty record, which ends in `Nil`.
 ## Examples
 
 The sum list appears most visibly as the `Fields` of an enum that derives
-[`HasFields`](../derives/derive_has_fields.md), where `Sum!` hides the `Either`/`Void` chain:
+[`HasFields`](../traits/has_fields.md), where `Sum!` hides the `Either`/`Void` chain:
 
 ```rust
 use cgp::prelude::*;
@@ -157,8 +157,7 @@ These constructs are the ones `Either` and `Void` relate to:
   constructible `Nil`.
 - [`Sum!`](../macros/sum.md): the macro that writes an `Either` chain.
 - [`Field`](field.md): the usual branch, tagged by a [`Symbol!`](../macros/symbol.md) variant name.
-- [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and
-  [`HasFields`](../traits/has_fields.md): assign an enum its sum and expose it.
+- [`HasFields`](../traits/has_fields.md): its derive gives an enum this sum.
 - [The extractor family](../traits/extract_field.md): whose `FinalizeExtract` relies on `Void` to
   close a total variant match.
 

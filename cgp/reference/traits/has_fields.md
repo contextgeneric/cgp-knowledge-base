@@ -1,33 +1,143 @@
 # `HasFields`
 
-`HasFields` exposes a type's whole field structure as one type-level shape: a
-[`Product`](../macros/product.md) for a struct and a [`Sum`](../macros/sum.md) for an enum.
-`HasFieldsRef` gives the borrowed view, and `ToFields`, `FromFields`, and `ToFieldsRef` convert
-between a value and that shape.
+`HasFields` describes a whole type as one type, its **shape**: a list of all fields for a struct,
+and a choice between all variants for an enum. `#[derive(HasFields)]` implements it, with the
+conversions between a value and its shape.
 
 ## Purpose
 
-`HasFields` describes a type's entire shape as one type. Where [`HasField<Tag>`](has_field.md) gives
-one field by name, `HasFields` gives a single associated `Fields` type listing every field, each
-tagged with its name. Generic code folds over that one type: serialization, builders, conversions,
-and the extensible-record and extensible-variant machinery all work on `Fields` rather than on
-fields one at a time.
+Generic code cannot list the fields of a type that it does not know. With the shape, it can walk
+them one by one, as a serializer does. The [data derives](../derives/derive_cgp_data.md) build on
+the shape too, for merging structs and casting enums.
 
-The two traits are complementary. `HasField` is indexed access through many small impls, for
-dependency injection where a provider wants one value. `HasFields` is a single impl enumerating the
-full shape, for an algorithm that processes the type as a record or a tagged union. The two are
-complementary, and a type that wants both indexed access and structural processing derives both with
-[`#[derive(HasField, HasFields)]`](../derives/derive_has_fields.md).
+[`HasField`](has_field.md) is for the other need, a provider that wants one field by its name.
 
-The conversion traits make the view two-way. `ToFields` turns an owned value into its `Fields`
-shape, `FromFields` rebuilds the value from the shape, and `ToFieldsRef` borrows the value as a
-shape of references. Together they let generic code decompose a concrete type into its anonymous
-structural form, transform it, and reconstruct the concrete type.
+## The derive
+
+The derive goes on a struct or an enum, and takes no arguments. A union is refused with
+`expect body to be either a struct or enum`:
+
+```rust
+use cgp::prelude::*;
+
+#[derive(HasFields)]
+pub struct Person {
+    pub name: String,
+    pub age: u8,
+}
+
+#[derive(HasFields)]
+pub enum Shape {
+    Circle(f64),
+    Rectangle { width: f64, height: f64 },
+}
+```
+
+A struct has a [product](../macros/product.md) with one [`Field<Tag, Value>`](../types/field.md)
+for each field. An enum has a [sum](../macros/sum.md) with one `Field` for each variant, whose
+value is the variant's payload. The tag of a field or a variant is the
+[`Symbol!`](../macros/symbol.md) of its name, without the `r#` of a raw name. The tag of a tuple
+field is its position, as [`Index<0>`](../types/index.md).
+
+These are the shapes of each kind of struct:
+
+| Struct | `Fields` |
+| --- | --- |
+| `struct A { x: u8, y: u16 }` | `Product![Field<Symbol!("x"), u8>, Field<Symbol!("y"), u16>]` |
+| `struct A(u8, u16);` | `Product![Field<Index<0>, u8>, Field<Index<1>, u16>]` |
+| `struct A(u8);` | `Product![Field<Index<0>, u8>]` |
+| `struct A;`, `struct A();`, `struct A {}` | `Nil`, the empty product |
+
+These are the payloads of each kind of variant. An enum without variants has the shape `Void`, the
+empty sum:
+
+| Variant | Payload |
+| --- | --- |
+| `V(u8)` | `u8` |
+| `V(u8, u16)` | `Product![Field<Index<0>, u8>, Field<Index<1>, u16>]` |
+| `V { x: u8 }` | `Product![Field<Symbol!("x"), u8>]` |
+| `V`, `V()`, `V {}` | `Nil` |
+
+**One unnamed field is a list in a struct, and a bare type in a variant.** A walk over the fields
+then works for every struct. A variant with one payload hands it over as one value, as
+[`FromVariant`](from_variant.md) and [`ExtractField`](extract_field.md) do.
+
+**This derive takes every variant.** The
+[derives that build or take apart an enum](../derives/derive_cgp_data.md#syntax) refuse one with
+several fields or with named ones.
+
+[`Struct!`](../macros/struct.md) and [`Enum!`](../macros/enum.md) write a shape as the body of a
+declaration. `Struct! { name: String, age: u8 }` is the `Fields` of `Person`.
+
+## Expansion
+
+The derive writes five impls, which keep the type's generic parameters and its `where` clause.
+These are the ones of `Person`:
+
+```rust
+impl HasFields for Person {
+    type Fields = Product![
+        Field<Symbol!("name"), String>,
+        Field<Symbol!("age"), u8>,
+    ];
+}
+
+impl HasFieldsRef for Person {
+    type FieldsRef<'__a> = Product![
+        Field<Symbol!("name"), &'__a String>,
+        Field<Symbol!("age"), &'__a u8>,
+    ]
+    where
+        Self: '__a;
+}
+
+impl ToFields for Person {
+    fn to_fields(self) -> Self::Fields {
+        Cons(self.name.into(), Cons(self.age.into(), Nil))
+    }
+}
+
+impl FromFields for Person {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
+        Self {
+            name: __field_0__.value,
+            age: __field_1__.value,
+        }
+    }
+}
+
+impl ToFieldsRef for Person {
+    fn to_fields_ref<'__a>(&'__a self) -> Self::FieldsRef<'__a>
+    where
+        Self: '__a,
+    {
+        Cons((&self.name).into(), Cons((&self.age).into(), Nil))
+    }
+}
+```
+
+The lifetime `'__a` is reserved: a type with a lifetime of that name fails with `E0496`.
+
+An enum has the same five impls. The shape of `Shape` is this sum, and its conversions match on
+the variants:
+
+```rust
+impl HasFields for Shape {
+    type Fields = Sum![
+        Field<Symbol!("Circle"), f64>,
+        Field<
+            Symbol!("Rectangle"),
+            Product![Field<Symbol!("width"), f64>, Field<Symbol!("height"), f64>],
+        >,
+    ];
+}
+```
+
+**The borrowed shape has a reference in the place of each value.** A field of the type `&'a str`
+becomes `&'__a &'a str`. A variant without fields stays `Nil`, since it has nothing to borrow. The
+[borrowed extractor](extract_field.md) gives `&Nil` for it instead.
 
 ## Definition
-
-The two core traits each carry a single associated type and nothing else. `HasFields` names the
-owned shape, and `HasFieldsRef` names the borrowed shape, parameterized by a lifetime:
 
 ```rust
 pub trait HasFields {
@@ -39,22 +149,7 @@ pub trait HasFieldsRef {
     where
         Self: 'a;
 }
-```
 
-For a struct, `Fields` is a [`Product`](../macros/product.md), a `Cons`/`Nil` chain of
-[`Field<Tag, Value>`](../types/field.md) entries, each value carrying its type-level name tag. For
-an enum, `Fields` is a [`Sum`](../macros/sum.md): an `Either`/`Void` chain of `Field<Tag, …>`
-entries, one per variant. A variant with one unnamed field carries its payload type directly, a unit
-variant carries `Nil`, and any other variant carries its fields as a nested product. Named fields
-and variants are tagged by [`Symbol!`](../macros/symbol.md); tuple fields by `Index<N>`.
-`FieldsRef<'a>` is the same shape with each value borrowed for `'a`. Code that names a shape
-writes it with [`Struct!`](../macros/struct.md) or [`Enum!`](../macros/enum.md), which take the
-body of a declaration and expand to exactly the `Fields` the derive gives it.
-
-The three conversion traits each supertrait one of the two shape traits and add a single method.
-`ToFields` and `FromFields` build on `HasFields`, while `ToFieldsRef` builds on `HasFieldsRef`:
-
-```rust
 pub trait ToFields: HasFields {
     fn to_fields(self) -> Self::Fields;
 }
@@ -70,118 +165,110 @@ pub trait ToFieldsRef: HasFieldsRef {
 }
 ```
 
-`to_fields` consumes the value to produce the shape, `from_fields` rebuilds the value from the
-shape, and `to_fields_ref` borrows the value to produce a shape of references, for when the value
-must be kept. Only its derive is in the prelude; `HasFields` and the other four traits are imported
-from `cgp::core::field::traits`.
-
-## Behavior
-
-All five impls come from [`#[derive(HasFields)]`](../derives/derive_has_fields.md); the trait
-modules define only the bare traits. The derive names the borrowed shape's lifetime `'__a`, so a
-field that is itself a reference gains a second one: `name: &'a str` appears in `FieldsRef<'__a>` as
-`&'__a &'a str`. The conversions it emits for a struct are one `Cons` chain each:
-
-```rust
-impl FromFields for Config {
-    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
-        Self {
-            host: __field_0__.value,
-            port: __field_1__.value,
-        }
-    }
-}
-impl ToFields for Config {
-    fn to_fields(self) -> Self::Fields {
-        Cons(self.host.into(), Cons(self.port.into(), Nil))
-    }
-}
-```
-
-For an enum, `to_fields` matches each variant onto its `Either` arm and `from_fields` matches down
-the chain, ending in `Either::Right(__rest__) => match __rest__ {}` on the `Void` terminator.
-`HasFields` accepts every variant shape, where the extractor derives need one unnamed payload or no
-fields per variant. A struct produces a `Product!` of its fields and an enum a `Sum!` of its
-variants. A struct's `Fields` is a list for any number of fields: `struct Wrap(u32)` has a product
-with the one entry `Field<Index<0>, u32>`. Generic code can therefore walk the list of every struct
-in the same way.
-
-The conversions are mechanical inverses of one another. `to_fields` folds the concrete value into a
-`Cons` chain (or an `Either` arm for an enum), `from_fields` pattern-matches that chain back into
-the concrete fields, and `to_fields_ref` builds the same `Cons` chain over borrows. Because
-`from_fields` and `to_fields` round-trip through the identical `Fields` type, generic code can
-decompose a value, operate on the structural form, and rebuild the value with the guarantee that the
-shapes line up by construction.
+The derive is in the prelude. The traits come from `cgp::core::field::traits`.
 
 ## Examples
 
-Deriving `HasFields` lets generic code treat any type as a record without naming its concrete type,
-and a value can be round-tripped through its `Fields` shape:
+A value goes into its shape and back. The shape is an ordinary value, which a pattern takes apart:
 
 ```rust
 use cgp::core::field::traits::{FromFields, ToFields};
+use cgp::core::field::types::{Cons, Nil};
 use cgp::prelude::*;
 
-#[derive(HasField, HasFields)]
+#[derive(HasFields)]
 pub struct Config {
     pub host: String,
     pub port: u16,
 }
 
-fn round_trip(config: Config) -> Config {
-    // Product![Field<Symbol!("host"), String>, Field<Symbol!("port"), u16>]
-    let fields = config.to_fields();
+fn next_port(config: Config) -> Config {
+    let Cons(host, Cons(port, Nil)) = config.to_fields();
 
-    Config::from_fields(fields)
+    Config::from_fields(product![host, (port.value + 1).into()])
 }
 ```
 
-For an enum the shape is a sum. A `Shape` enum with `Circle { radius: f64 }` and
-`Rectangle { width: f64, height: f64 }` variants has
-`Fields = Either<Field<Symbol!("Circle"), Product![…]>, Either<Field<Symbol!("Rectangle"), Product![…]>, Void>>`,
-and the same `to_fields` and `from_fields` move a `Shape` in and out of it. Generic algorithms bound
-`Context: HasFields` (or `ToFields`/`FromFields`) and process `Context::Fields` structurally, which
-is how the extensible-data machinery operates over arbitrary contexts.
+Generic code walks a shape with one impl for the end of the list, and one for an entry in front of
+the rest:
 
-## Related constructs
+```rust
+use core::fmt::Display;
 
-`HasFields` is the structural counterpart to [`HasField`](has_field.md): `HasField` gives indexed,
-single-field access for dependency injection, while `HasFields` gives the whole-shape view. All five
-impls are generated by [`#[derive(HasFields)]`](../derives/derive_has_fields.md). The `Fields` shape
-is built from [`Product`](../macros/product.md) for structs and [`Sum`](../macros/sum.md) for enums,
-with each entry a [`Field<Tag, Value>`](../types/field.md) tagged by
-[`Symbol!`](../macros/symbol.md).
+use cgp::core::field::traits::ToFieldsRef;
+use cgp::core::field::types::{Cons, Field, Nil};
+use cgp::prelude::*;
+
+pub trait DescribeEntries {
+    fn describe_entries(&self) -> String;
+}
+
+impl DescribeEntries for Nil {
+    fn describe_entries(&self) -> String {
+        String::new()
+    }
+}
+
+impl<Tag, Value, Rest> DescribeEntries for Cons<Field<Tag, Value>, Rest>
+where
+    Tag: Default + Display,
+    Value: Display,
+    Rest: DescribeEntries,
+{
+    fn describe_entries(&self) -> String {
+        let Cons(field, rest) = self;
+
+        format!("{}={};{}", Tag::default(), field.value, rest.describe_entries())
+    }
+}
+
+pub fn describe<'a, T>(value: &'a T) -> String
+where
+    T: ToFieldsRef,
+    T::FieldsRef<'a>: DescribeEntries,
+{
+    value.to_fields_ref().describe_entries()
+}
+```
+
+For a `Config` with the host `a` and the port 80, `describe` gives `host=a;port=80;`. A walk over
+an enum has an impl for `Either` and one for `Void` instead, as [the document on
+`Either`](../types/either.md#behavior) describes.
 
 ## Known issues
 
-**A bound on `FieldsRef<'a>` for every lifetime accepts only `'static` types.** `FieldsRef<'a>`
-declares `where Self: 'a`, so `for<'a> T::FieldsRef<'a>: Trait` asks the compiler to prove `T: 'a`
-for every `'a`, which it can only do when `T` is `'static`. A provider needs that bound when its
-method borrows the value for a lifetime the impl cannot name, as in
-`fn serialize(&self, value: &Value, …)`. With `enum Token<'a> { Word(&'a str), Number(u64) }`, such
-a provider fails with `E0477`, "the type `Token<'a>` does not fulfill the required lifetime", or
-with `E0597` at a call site, where rustc notes that "due to a current limitation of the type system,
-this implies a `'static` lifetime". `Token<'static>` works.
+- **A generic parameter with an `Into` bound breaks the derive.** Severity: medium. Confidence:
+  confirmed. `struct User<Name: Into<String>> { name: Name }` fails with an `E0308` on the derive,
+  "expected `Field<…>`, found `String`". The conversions call `into()` on each field, and rustc
+  takes the author's bound for that call. A bound in the `where` clause does the same, and so does
+  a trait with `Into<String>` as a supertrait. Put the bound on the functions that need it. A fix
+  would write `Field { value, phantom }` in the conversions.
+- **A deprecated type warns at its own derive.** Severity: low. Confidence: confirmed. So does a
+  deprecated named field of a variant. The impls do not carry `#[allow(deprecated)]`.
 
-Two forms do not need the bound for every lifetime. When the borrow's lifetime can be a parameter of
-the impl, as the `&'a Input` of the by-reference dispatchers is, the bound names `T::FieldsRef<'a>`
-for that one `'a`, and the type `&'a T` itself implies `T: 'a`. Otherwise, the value can be read
-through an accessor whose associated type carries no lifetime and whose method borrows, as
-[`HasField`](has_field.md) does. cgp-serde's enum serializer meets this limit; see its [variant
-providers](../../../projects/cgp-serde/reference/variants.md#known-issues).
+## Known limitations
 
-## Source
-
-- The trait definitions are in
-  [crates/core/cgp-field/src/traits/has_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_fields.rs)
-  (`HasFields`, `HasFieldsRef`),
-  [crates/core/cgp-field/src/traits/to_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/to_fields.rs)
-  (`ToFields`, `ToFieldsRef`), and
-  [crates/core/cgp-field/src/traits/from_fields.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/from_fields.rs)
-  (`FromFields`).
-- The `Field`, `Cons`/`Nil`, `Either`/`Void` building blocks live under
-  [crates/core/cgp-field/src/types/](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-field/src/types/).
-- The derive that emits the impls is in
-  [crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/).
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/derive_has_fields.md](../../implementation/entrypoints/derive_has_fields.md).
+- **A bound on `FieldsRef` for every lifetime.** `for<'a> T::FieldsRef<'a>: Trait` fails for a
+  type that holds a borrow, such as `Token<'a> { Word(&'a str), Number(u64) }`. At a call, the
+  error is an `E0597` with the note that the bound "implies a `'static` lifetime". In a check of
+  the wiring, it is an `E0477`. `FieldsRef<'a>` has to declare `where Self: 'a`, and `for<'a>`
+  cannot say "each `'a` that `T` outlives". Name one lifetime instead, as `describe` does, or take
+  the input of a component as `&'a T`. Where neither fits, as in a method that takes `&T`, read
+  the value through a trait whose associated type has no lifetime, as `HasField`. A redesign would
+  need such an accessor for shapes. The enum serializer of `cgp-serde`
+  [meets this limit](../../../projects/cgp-serde/reference/variants.md#known-issues).
+- **A type that implements `Drop`** and has a field that is not `Copy` (`E0509`). `to_fields`
+  moves the fields out, which Rust does not allow for such a type. Give the resource a type of its
+  own with the `Drop` impl, and hold that in a field. A redesign would have to leave out the owned
+  conversions.
+- **A private type in a public struct or enum** (`E0446`). The shape in a public trait shows every
+  type in it. Make the type `pub` inside a private module, or the struct less visible. A redesign
+  would have to leave out marked fields.
+- **A last field without a size,** such as `[u8]` or `T: ?Sized` (`E0277`). A shape stores its
+  values one after the other, so each needs a size. Put the field into a `Box`.
+- **A `#[repr(packed)]` struct** with a field that needs alignment (`E0793`). Rust allows no
+  reference to such a field, and `to_fields_ref` takes one.
+- **A type with more than about 120 fields or variants.** Its shape nests deeper than Rust's
+  `recursion_limit` of 128 allows. The error is an `E0320`, "overflow while adding drop-check
+  rules", or "reached the recursion limit". The crate can raise the limit. [The cost of wide
+  types](../derives/derive_cgp_data.md#the-cost-of-wide-types) has the compile times.

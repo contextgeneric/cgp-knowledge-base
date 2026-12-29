@@ -56,13 +56,14 @@ and is imported from `cgp::core::field::types`.
 
 ### Usage and common mistakes
 
-`Field` is read far more often than it is written. The derives, [`#[derive(HasFields)]`](../derives/derive_has_fields.md)
-and [`#[derive(CgpData)]`](../derives/derive_cgp_data.md), produce a type's entries, so a type the
-author owns gets them from one derive rather than from a hand-written list that restates the type and
-drifts from it. A `Field` is built directly only in generic shape code that assembles or rewrites a
-record or variant entry by entry, with `.into()` and the expected type supplying the tag. Code that
-needs the names works on a list of `Field` entries, never a bare `Product!` of values, since the
-operations that walk a shape match on the tags.
+`Field` is read far more often than it is written. The derives,
+[`#[derive(HasFields)]`](../traits/has_fields.md) and
+[`#[derive(CgpData)]`](../derives/derive_cgp_data.md), produce a type's entries, so a type the
+author owns gets them from one derive rather than from a hand-written list that restates the type
+and drifts from it. A `Field` is built directly only in generic shape code that assembles or
+rewrites a record or variant entry by entry, with `.into()` and the expected type supplying the
+tag. Code that needs the names works on a list of `Field` entries, never a bare `Product!` of
+values, since the operations that walk a shape match on the tags.
 
 The mistakes follow from the tag being a type. It never affects equality or printing, so two
 entries with equal values compare equal and `Debug` prints `"Bob"` for a
@@ -117,8 +118,7 @@ These constructs are the ones `Field` relates to:
   entries as a struct or enum body, with each tag taken from a field or variant name.
 - [`Symbol!`](../macros/symbol.md) and [`Index`](index.md): produce the tag for a named entry and a
   positional one.
-- [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and
-  [`HasFields`](../traits/has_fields.md): assign and expose a type's list of entries.
+- [`HasFields`](../traits/has_fields.md): its derive gives a type its list of entries.
 - [`HasField`](../traits/has_field.md): single-field access against a matching tag.
 
 ## Source

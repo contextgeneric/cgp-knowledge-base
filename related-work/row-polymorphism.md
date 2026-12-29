@@ -293,7 +293,7 @@ being cast is the type that carries the shape.
 
 ### Field lists and field requirements
 
-The [`#[derive(HasFields)]`](../cgp/reference/derives/derive_has_fields.md) derive gives a struct
+The [`#[derive(HasFields)]`](../cgp/reference/traits/has_fields.md) derive gives a struct
 the type-level equivalent of a closed row: a [`Product!`](../cgp/reference/macros/product.md) of
 [`Field<Tag, Value>`](../cgp/reference/types/field.md) entries, each tagged by a
 [`Symbol!`](../cgp/reference/macros/symbol.md) type-level string, one per field:
@@ -366,7 +366,7 @@ until it is resolved.
 ### Widening, narrowing, and handling variants
 
 The variant side is the exact dual.
-[`#[derive(HasFields)]`](../cgp/reference/derives/derive_has_fields.md) represents an enum as a
+[`#[derive(HasFields)]`](../cgp/reference/traits/has_fields.md) represents an enum as a
 [`Sum!`](../cgp/reference/macros/sum.md) of `Field` entries over the `Either`/`Void` list, and the
 [structural casts](../cgp/reference/traits/cast.md) implement the paper's variant operations
 directly. `CanUpcast` lifts a value of a narrow enum into a wider one whose variants are a superset,

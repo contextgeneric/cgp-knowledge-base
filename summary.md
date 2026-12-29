@@ -160,8 +160,6 @@ it stale.
   variant.
 - [derive_from_variant.md](cgp/reference/derives/derive_from_variant.md) — generic construction of an
   enum from a named variant.
-- [derive_has_fields.md](cgp/reference/derives/derive_has_fields.md) — the whole-struct or whole-enum
-  field-list view.
 
 #### `cgp/reference/components/`
 
@@ -250,8 +248,8 @@ it stale.
 - [value_getter.md](cgp/reference/traits/value_getter.md) — by-value field access for owned
   `#[implicit]` arguments, with the providers `CopyField` and `CloneField`.
 - [option_as_ref.md](cgp/reference/traits/option_as_ref.md) — borrows the value inside an `Option` as a `&T`, the bound an `Option<&str>` implicit argument generates.
-- [has_fields.md](cgp/reference/traits/has_fields.md) — the whole-shape field representation and its
-  conversions.
+- [has_fields.md](cgp/reference/traits/has_fields.md) — the shape of a whole struct or enum:
+  `#[derive(HasFields)]`, `ToFields`, `FromFields`, and the borrowed `HasFieldsRef`.
 - [impl_kind.md](cgp/reference/traits/impl_kind.md) — the kind traits `ErrorImplKind` and
   `DisplayImplKind` and their `IsImplemented`/`IsUnimplemented` markers.
 - [is_provider_for.md](cgp/reference/traits/is_provider_for.md) — the marker supertrait that surfaces

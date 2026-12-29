@@ -4,7 +4,7 @@
 impls (`HasFields`, `HasFieldsRef`, `FromFields`, `ToFields`, `ToFieldsRef`) that describe the type
 as a single type-level product (for a struct) or sum (for an enum). This document covers how that
 codegen works; for the accepted syntax and the full expansion, read the reference document
-[reference/derives/derive_has_fields.md](../../reference/derives/derive_has_fields.md).
+[reference/traits/has_fields.md](../../reference/traits/has_fields.md).
 
 ## Entry point
 

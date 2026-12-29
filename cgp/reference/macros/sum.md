@@ -84,7 +84,7 @@ closes the same way, with an empty match on its final `Void` arm.
 ## Examples
 
 `Sum!` most often appears as the `Fields` of an enum that derives
-[`HasFields`](../derives/derive_has_fields.md), where each branch is a
+[`HasFields`](../traits/has_fields.md), where each branch is a
 [`Field<Tag, Value>`](../types/field.md) pairing a variant name with its payload:
 
 ```rust
@@ -135,7 +135,7 @@ These constructs are the ones `Sum!` relates to:
 - [`Either`](../types/either.md): the sum cell `Sum!` expands to, with its terminator `Void`.
 - [`Field`](../types/field.md): the usual branch type, tagged by a [`Symbol!`](symbol.md) variant
   name.
-- [`#[derive(HasFields)]`](../derives/derive_has_fields.md): assigns an enum its `Sum!` of variants.
+- [`#[derive(HasFields)]`](../traits/has_fields.md): assigns an enum its `Sum!` of variants.
 - [`#[derive(CgpVariant)]`](../derives/derive_cgp_variant.md) and
   [`#[derive(FromVariant)]`](../derives/derive_from_variant.md): the extensible-variant derives that
   build on this representation.

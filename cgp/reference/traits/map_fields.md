@@ -88,7 +88,7 @@ type Optional = <Fields as MapFields<IsOptional>>::Mapped;
 These constructs are the ones `MapFields` relates to:
 
 - [`Product!`](../macros/product.md) and [`Sum!`](../macros/sum.md): the surface syntax for the two
-  lists, which [`#[derive(HasFields)]`](../derives/derive_has_fields.md) produces from structs and
+  lists, which [`#[derive(HasFields)]`](has_fields.md) produces from structs and
   enums.
 - [`MapType`](map_type.md): the markers that `MapFields` applies, which the builder family in
   [`HasBuilder`](has_builder.md) and the extractor family in [`ExtractField`](extract_field.md) use

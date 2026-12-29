@@ -82,7 +82,7 @@ imported from `cgp::core::field::types`, and `Product!` writes them for you.
 
 The cells are read in expansions and written through [`Product!`](../macros/product.md), since the
 macro builds the same chain and a hand-written one is longer and harder to change. A struct's shape
-comes from [`#[derive(HasFields)]`](../derives/derive_has_fields.md) rather than from a declared
+comes from [`#[derive(HasFields)]`](../traits/has_fields.md) rather than from a declared
 chain, which would restate the struct and drift from it. The cells are named directly in one place,
 the impls of a fold like `Len` above, because an impl matches on a cell rather than on the macro. In
 an error, a field-list mismatch is a mismatch between two `Cons` chains, and the cell where they
@@ -97,7 +97,7 @@ record can exist and an empty choice cannot, so the two terminators are not inte
 ## Examples
 
 The product list appears most visibly as the `Fields` of a struct that derives
-[`HasFields`](../derives/derive_has_fields.md), where `Product!` hides the `Cons`/`Nil` chain:
+[`HasFields`](../traits/has_fields.md), where `Product!` hides the `Cons`/`Nil` chain:
 
 ```rust
 use cgp::prelude::*;
@@ -139,8 +139,7 @@ These constructs are the ones `Cons` and `Nil` relate to:
 - [`Product!`](../macros/product.md): the macro that writes a `Cons` list.
 - [`Field`](field.md): the usual element, tagged by a [`Symbol!`](../macros/symbol.md) name or an
   [`Index`](index.md) position.
-- [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and
-  [`HasFields`](../traits/has_fields.md): assign a struct its list and expose it.
+- [`HasFields`](../traits/has_fields.md): its derive gives a struct this list.
 - [`Chars`](chars.md): the character list inside a `Symbol`, a specialized form of this list.
 - [`MapFields`](../traits/map_fields.md): rewrites every entry of a list.
 

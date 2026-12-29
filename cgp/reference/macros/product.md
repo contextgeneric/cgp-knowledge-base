@@ -87,7 +87,7 @@ value whose type is exactly what `Product!` builds over the elements' types.
 ## Examples
 
 `Product!` most often appears as the `Fields` of a struct that derives
-[`HasFields`](../derives/derive_has_fields.md), where each element is a
+[`HasFields`](../traits/has_fields.md), where each element is a
 [`Field<Tag, Value>`](../types/field.md) pairing a field name with its type:
 
 ```rust
@@ -154,7 +154,7 @@ These constructs are the ones `Product!` relates to:
 - [`Cons`](../types/cons.md): the list cell `Product!` expands to, with its terminator `Nil`.
 - [`Field`](../types/field.md): the usual element type, tagged by a [`Symbol!`](symbol.md) name or
   an [`Index`](../types/index.md) position.
-- [`#[derive(HasFields)]`](../derives/derive_has_fields.md): assigns a struct its `Product!` of
+- [`#[derive(HasFields)]`](../traits/has_fields.md): assigns a struct its `Product!` of
   fields; the per-field tags come from [`#[derive(HasField)]`](../traits/has_field.md).
 - [`Chars`](../types/chars.md): the character list inside `Symbol!`, a specialized form of this
   `Cons`/`Nil` structure.

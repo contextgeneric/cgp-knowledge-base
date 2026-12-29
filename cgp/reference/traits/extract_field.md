@@ -150,4 +150,4 @@ fn grow(shape: &mut Shape) {
   `Token<'a> { Word(&'a str), Number(u64) }`. `ExtractorRef<'a>` declares `where Self: 'a`, which
   Rust asks for, and `for<'a>` cannot say "each `'a` that `E` outlives". Take the input as
   `&'a E`, so that `'a` is a parameter of the impl. The dispatchers do that.
-  [`HasFieldsRef`](has_fields.md#known-issues) has the same limit.
+  [`HasFieldsRef`](has_fields.md#known-limitations) has the same limit.

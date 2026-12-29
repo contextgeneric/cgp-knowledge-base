@@ -1,7 +1,7 @@
 # `Struct!`
 
 `Struct! { name: Type, … }` and `Struct!(Type, …)` build the type-level shape of a struct from the
-body of a struct declaration: the same type that [`#[derive(HasFields)]`](../derives/derive_has_fields.md)
+body of a struct declaration: the same type that [`#[derive(HasFields)]`](../traits/has_fields.md)
 gives that struct as its `Fields`.
 
 ## Purpose
@@ -170,8 +170,8 @@ These constructs are the ones `Struct!` relates to:
   no `Struct!` spelling.
 - [`Field`](../types/field.md), [`Symbol!`](symbol.md), and [`Index`](../types/index.md): the entry
   and the two tags a shape is built from.
-- [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and [`HasFields`](../traits/has_fields.md):
-  the derive whose encoder `Struct!` runs, and the trait whose `Fields` it names.
+- [`HasFields`](../traits/has_fields.md): the trait whose `Fields` the macro names. `Struct!` runs
+  the encoder of its derive.
 - [`cargo-cgp`](../../../cargo-cgp/reference/usage.md): prints shapes in this form, in diagnostics
   and in `cargo cgp expand`.
 

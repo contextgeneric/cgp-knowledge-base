@@ -339,7 +339,7 @@ like Bevy will "just work" with arbitrary types instead of requiring authors to
 CGP reaches compile-time reflection's payoff by a different route. It encodes a type's structure as
 *types* and processes them with *trait resolution*, so the type system does the "reflection" rather
 than a routine inspecting a descriptor. A struct's shape becomes a type-level list through a
-[derive](../cgp/reference/derives/derive_has_fields.md), generic code recurses over that list
+[derive](../cgp/reference/traits/has_fields.md), generic code recurses over that list
 through trait impls the way Zig's `inline for` iterates `@typeInfo`, and the whole computation is
 checked at the definition site and erased before runtime. The
 [`cgp-serde`](https://github.com/contextgeneric/cgp-serde) crate makes the parallel concrete, and

@@ -51,7 +51,7 @@ the variant `Rect` holds named fields, but a variant holds one unnamed field or 
 ```
 
 The same rule holds for `CgpVariant`, `ExtractField`, and `FromVariant`.
-[`#[derive(HasFields)]`](derive_has_fields.md) takes every variant.
+[`#[derive(HasFields)]`](../traits/has_fields.md) takes every variant.
 
 The type may have generic parameters and a `where` clause, and every field needs a `Sized` type. A
 struct without fields and an enum without variants are accepted.
@@ -64,7 +64,7 @@ part:
 | Derive | On | Gives |
 | --- | --- | --- |
 | [`HasField`](../traits/has_field.md) | a struct | access to one field by its tag |
-| [`HasFields`](derive_has_fields.md) | either | the shape and its conversions |
+| [`HasFields`](../traits/has_fields.md) | either | the shape and its conversions |
 | [`BuildField`](derive_build_field.md) | a struct | the builder |
 | [`ExtractField`](derive_extract_field.md) | an enum | the extractors |
 | [`FromVariant`](derive_from_variant.md) | an enum | a constructor for each variant by its tag |
@@ -201,11 +201,11 @@ These are the times of one `cargo check` of a crate with one such type, on one m
 | 100 | | 23 s |
 | 120 | 3.4 s | |
 
-- **On an enum,** the extractors take the larger part. `FromVariant` alone takes 0.1 s for 100
-  variants.
-- **A struct with 140 fields does not compile.** The nested list of `HasFields` passes rustc's
-  `recursion_limit` of 128. The crate can raise the limit. `BuildField` alone does not meet it,
-  and takes 8.5 s for 200 fields.
+- **On an enum,** the extractors take the larger part. For 100 variants, `HasFields` alone takes
+  7.5 s, and `FromVariant` alone 0.1 s.
+- **A type with more than about 120 fields or variants does not compile.** The nested list of
+  `HasFields` [passes rustc's `recursion_limit`](../traits/has_fields.md#known-limitations). The
+  crate can raise the limit. `BuildField` alone does not meet it, and takes 8.5 s for 200 fields.
 
 Group the fields of a wide type in structs of their own, and the variants in enums of their own.
 

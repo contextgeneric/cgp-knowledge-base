@@ -1,7 +1,7 @@
 # `Enum!`
 
 `Enum! { Variant(Type), … }` builds the type-level shape of an enum from the body of an enum
-declaration: the same type that [`#[derive(HasFields)]`](../derives/derive_has_fields.md) gives that
+declaration: the same type that [`#[derive(HasFields)]`](../traits/has_fields.md) gives that
 enum as its `Fields`.
 
 ## Purpose
@@ -141,8 +141,8 @@ These constructs are the ones `Enum!` relates to:
   `Enum!` spelling.
 - [`Field`](../types/field.md) and [`Symbol!`](symbol.md): the entry and the tag each variant
   becomes.
-- [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and [`HasFields`](../traits/has_fields.md):
-  the derive whose encoder `Enum!` runs, and the trait whose `Fields` it names.
+- [`HasFields`](../traits/has_fields.md): the trait whose `Fields` the macro names. `Enum!` runs
+  the encoder of its derive.
 - [`#[derive(CgpVariant)]`](../derives/derive_cgp_variant.md) and
   [`#[derive(FromVariant)]`](../derives/derive_from_variant.md): the variant derives that build on
   this representation.

@@ -200,8 +200,8 @@ Each construct stands in one group, with the reason to open its document.
 - [`#[cgp_builder]`](macros/cgp_builder.md): chain steps into one builder.
 - [`#[use_builder]`](attributes/use_builder.md): name the steps of such a chain.
 - [`#[finalize]`](attributes/finalize.md): finish the build inside the function.
-- [`#[derive(HasFields)]`](derives/derive_has_fields.md): derive the whole shape of a type.
-- [`HasFields`](traits/has_fields.md): the shape and its conversions.
+- [`HasFields`](traits/has_fields.md): describe a whole type as one shape, with
+  `#[derive(HasFields)]` and the conversions `ToFields`, `FromFields`, and `ToFieldsRef`.
 - [`Struct!`](macros/struct.md): write the shape of a struct as its body.
 - [`Enum!`](macros/enum.md): write the shape of an enum as its body.
 - [`#[derive(BuildField)]`](derives/derive_build_field.md): derive the builder of a struct.
