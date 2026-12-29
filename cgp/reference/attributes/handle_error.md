@@ -1,11 +1,11 @@
 # `#[handle_error]`
 
-`#[handle_error]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function or a
-[`#[cgp_impl]`](../macros/cgp_impl.md) provider raise and wrap its context's abstract error through
-*magic methods*, which the macro rewrites into calls of the
-[error components](../components/can_raise_error.md), adding the bounds those calls need: of
-`CanRaiseErrorWithContext` and `CanWrapErrorWithContext` in a function with a receiver, and of
-`CanRaiseError` and `CanWrapError` in one without.
+`#[handle_error]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function, a
+[`#[cgp_impl]`](../macros/cgp_impl.md) provider, or a [`#[cgp_module]`](../macros/cgp_module.md)
+raise and wrap its context's abstract error through *magic methods*, which the macro rewrites into
+calls of the [error components](../components/can_raise_error.md), adding the bounds those calls
+need: of `CanRaiseErrorWithContext` and `CanWrapErrorWithContext` in a function with a receiver,
+and of `CanRaiseError` and `CanWrapError` in one without.
 
 ## Purpose
 
@@ -46,8 +46,8 @@ formats it for a context whose error is a `String`.
 
 ## Syntax
 
-`#[handle_error]` is written beneath `#[cgp_fn]` or `#[cgp_impl]`, bare or with a list of source
-error types:
+`#[handle_error]` is written beneath `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`, bare or with
+a list of source error types:
 
 ```rust
 #[cgp_fn]

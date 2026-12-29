@@ -132,15 +132,15 @@ how to route each source type, and the wiring mistakes they invite.
 
 A context also raises plain formatted messages, the stringly errors that `anyhow` users write with
 `anyhow!("…")`, without an error type per failure.
-[`#[handle_error]`](../reference/attributes/handle_error.md) gives a `#[cgp_fn]` function or a
-`#[cgp_impl]` provider the magic methods that build one: `raise_error!("no port given")` raises a
-message, and `.raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")` raises a `Result`'s
-error and wraps it with one. A message is a
-[`FormattedArguments`](../reference/types/formatted_arguments.md), and it travels through the error
-components like any other source error rather than through a component of its own. In a function
-with a receiver, the magic methods call `CanRaiseErrorWithContext` and `CanWrapErrorWithContext`,
-which also pass the context to the provider, and in one without, `CanRaiseError` and
-`CanWrapError`:
+[`#[handle_error]`](../reference/attributes/handle_error.md) gives a function or a provider the
+magic methods that build one: `raise_error!("no port given")` raises a message, and
+`.raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")` raises a `Result`'s error and
+wraps it with one. A message is a
+[`FormattedArguments`](../reference/types/formatted_arguments.md), and it travels through the
+error components like any other source error rather than through a component of its own. In a
+function with a receiver, the magic methods call `CanRaiseErrorWithContext` and
+`CanWrapErrorWithContext`, which also pass the context to the provider, and in one without,
+`CanRaiseError` and `CanWrapError`:
 
 ```rust
 #[cgp_fn]

@@ -156,10 +156,12 @@ comment on this.
 
 ## Reserved names
 
-**A name that a macro adds stands between double underscores,** as `__Context__`, `__Provider__`,
-or `__arg_0__`. CGP reserves these names, and nothing checks that an author keeps away from them.
-A type parameter `__Context__` fails with an `E0403`. A local variable `__context__` in the body
-of a provider takes the place of `self` without an error.
+**A name that a macro adds begins with a double underscore,** and ends with one where it can, as
+`__Context__`, `__arg_0__`, and the lifetime `'__a__`. CGP reserves these names, and nothing
+checks that an author keeps away from them. A type parameter `__Context__` fails with an `E0403`.
+A local variable `__context__` in the body of a provider takes the place of `self` without an
+error. The parameters `arg_0`, `_context`, and `_code` of `#[cgp_computer]` do not follow the rule
+yet, which is [a known issue](../reference/macros/cgp_computer.md#known-issues).
 
 **A `self` becomes `__context__` under every macro that rewrites it,** whatever the author calls
 the context's type. A name that followed the type, as `_ctx` for `_Ctx`, could meet a variable of

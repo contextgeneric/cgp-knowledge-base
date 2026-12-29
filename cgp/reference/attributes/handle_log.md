@@ -1,9 +1,9 @@
 # `#[handle_log]`
 
-`#[handle_log]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function or a
-[`#[cgp_impl]`](../macros/cgp_impl.md) provider log through *magic macros*, `log_trace!` to
-`log_error!` and `log_any_level!`, which the macro rewrites into a
-[`CanFilterLog`](../components/can_log.md) check and a call of
+`#[handle_log]` lets a [`#[cgp_fn]`](../macros/cgp_fn.md) function, a
+[`#[cgp_impl]`](../macros/cgp_impl.md) provider, or a [`#[cgp_module]`](../macros/cgp_module.md)
+log through *magic macros*, `log_trace!` to `log_error!` and `log_any_level!`, which the macro
+rewrites into a [`CanFilterLog`](../components/can_log.md) check and a call of
 [`CanLogWithContext` or `CanLog`](../components/can_log.md), adding the bounds those calls need.
 
 ## Purpose
@@ -34,8 +34,9 @@ hands them to its `CanLog`.
 
 ## Syntax
 
-`#[handle_log]` is written bare beneath `#[cgp_fn]` or `#[cgp_impl]`, and the magic macros take an
-optional target, the fields ended by a `;`, and the format string and its arguments:
+`#[handle_log]` is written bare beneath `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`, and the
+magic macros take an optional target, the fields ended by a `;`, and the format string and its
+arguments:
 
 ```rust
 #[cgp_fn]

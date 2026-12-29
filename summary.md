@@ -58,7 +58,7 @@ it stale.
   into a component (consumer trait, provider trait, marker, blanket impls), and how trait and method
   attributes such as `#[track_caller]` carry onto the generated items.
 - [cgp_computer.md](cgp/reference/macros/cgp_computer.md) — define a `Computer` provider from a
-  function, with the promotion tables that answer the rest of the handler family.
+  function, with the members of the handler family that each kind of function answers.
 - [cgp_fn.md](cgp/reference/macros/cgp_fn.md) — define a trait with a single blanket implementation
   straight from a function; also documents `#[impl_generics]`.
 - [cgp_getter.md](cgp/reference/macros/cgp_getter.md) — define a getter as a full component, so its
@@ -125,11 +125,11 @@ it stale.
 - [generics.md](cgp/reference/attributes/generics.md) — give a `#[cgp_module]`'s traits lifetime,
   type, and const parameters, which its functions and types may name.
 - [handle_error.md](cgp/reference/attributes/handle_error.md) — raise and wrap the abstract error
-  of a `#[cgp_fn]` function or a `#[cgp_impl]` provider through the magic methods `raise_error!`,
+  of a function, a provider, or a module through the magic methods `raise_error!`,
   `.raise_error()`, `.wrap_error()`, and `.raise_and_wrap_error()`, defining *magic method*.
-- [handle_log.md](cgp/reference/attributes/handle_log.md) — log from a `#[cgp_fn]` function or a
-  `#[cgp_impl]` provider through the magic macros `log_trace!` to `log_error!` and `log_any_level!`,
-  each a filter check and a logger call.
+- [handle_log.md](cgp/reference/attributes/handle_log.md) — log from a function, a provider, or a
+  module through the magic macros `log_trace!` to `log_error!` and `log_any_level!`, each a filter
+  check and a logger call.
 - [impl_generics.md](cgp/reference/attributes/impl_generics.md) — declare a generic parameter on a
   `#[cgp_fn]` impl alone, inferred from the field an implicit argument reads.
 - [implicit.md](cgp/reference/attributes/implicit.md) — source a function argument from a field of

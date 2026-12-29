@@ -172,9 +172,10 @@ Each construct stands in one group, with the reason to open its document.
 
 ### Handlers
 
-- [`#[cgp_computer]`](macros/cgp_computer.md): turn a function into a provider of the whole handler
-  family.
-- [`#[cgp_producer]`](macros/cgp_producer.md): the same for a function without an input.
+- [`#[cgp_computer]`](macros/cgp_computer.md): turn a function into a handler provider, with a
+  table of the members that it answers.
+- [`#[cgp_producer]`](macros/cgp_producer.md): the same for a function without an input, whose
+  provider answers every member.
 - [`Computer` / `CanCompute`](components/computer.md): a computation that is synchronous and cannot
   fail, with its borrowed and async forms.
 - [`TryComputer` / `CanTryCompute`](components/try_computer.md): a computation that can fail.

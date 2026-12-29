@@ -78,31 +78,37 @@ compiler never sees one. A component's other generated items are the same as wit
 A context imports `UseDispatch` from `cgp::core::component`, since it is not in the prelude.
 
 **A trait takes the attribute when `UseDispatch` can implement every one of its methods.** The
-macro checks the trait as the user wrote it, before [`#[use_type]`](use_type.md) rewrites it. It
-rejects each shape below with a message on the item. The [known limitations](#known-limitations)
-include shapes that it does not check, which fail in the generated code:
+macro checks the trait as the user wrote it, before [`#[use_type]`](use_type.md) rewrites it.
+These shapes pass:
 
-| Shape | Verdict | Message, or why it is accepted |
-| --- | --- | --- |
-| A marked argument of type `P`, `&P`, or `&mut P`, for a type parameter `P` of the trait, at any position | Accepted | `UseDispatch` reads the value through the matching extractor, as [Expansion](#expansion) gives |
-| A marked `self`, `&self`, or `&mut self` | Accepted | the trait dispatches on `Self`, the context |
-| A marked argument of any other type, such as `u8`, `Vec<T>`, `&&T`, or `Box<T>`, or of a method's own type parameter | Rejected | `` a `#[dispatch]` argument must have the type `P`, `&P`, or `&mut P` for a type parameter `P` of the trait `` |
-| A typed receiver, such as `self: Box<Self>` or `self: &Self` | Rejected | `` `#[derive_dispatch]` accepts only the receivers `self`, `&self`, and `&mut self`, not a typed receiver such as `self: Box<Self>` `` |
-| A method without a marker, also one without a receiver that has a default body | Rejected | `` the method `size` of a `#[derive_dispatch]` trait needs one `#[dispatch]` marker on its receiver or on one argument `` |
-| A method with two markers | Rejected | `` the method `encode` has more than one `#[dispatch]` marker; mark exactly one receiver or argument `` |
-| Methods that mark the receiver and an argument, or arguments of two type parameters | Rejected | `` every method of a `#[derive_dispatch]` trait must dispatch on the same type: mark the receiver in every method, or an argument of the same type parameter in every method `` |
-| The dispatched type elsewhere in a signature, as `-> T`, `-> Option<T::Item>`, or `other: &T` | Rejected | `` the method `encode`'s signature names the dispatched type `T` outside the `#[dispatch]` value, which a variant's payload could not satisfy `` |
-| The dispatched type in a method's bounds, as `V: Into<T>` | Rejected | the same message with `` the method `encode`'s bounds `` |
-| The dispatched type in an associated type's bounds, as `type Output: From<T>;` | Rejected | the same message with `an associated type's bounds` |
-| `Self` elsewhere under receiver dispatch, as `other: &Self` or `-> Self` | Rejected | the same message, naming the dispatched type `` `Self` `` |
-| A supertrait's type projected on `Self` by hand under receiver dispatch, as `Self::Error` or `<Self as HasErrorType>::Error` | Rejected | `` the method `area`'s signature projects a supertrait's associated type on `Self` by hand; import it with `#[use_type]`, so `#[derive_dispatch]` can require each payload to share it `` |
-| An associated type without parameters | Accepted | every variant's provider must give the same type |
-| An associated const | Rejected | `` `#[derive_dispatch]` cannot serve a trait with an associated const, since nothing makes the variants agree on its value `` |
-| A trait without methods | Rejected | `` `#[derive_dispatch]` needs at least one method, each with one `#[dispatch]` marker on its receiver or on one argument `` |
-| Arguments on the attribute, as `#[derive_dispatch(T)]` | Rejected | `` `#[derive_dispatch]` takes no arguments; mark the dispatched argument or receiver of each method with `#[dispatch]` `` |
-| A second `#[derive_dispatch]` | Rejected | `` `#[derive_dispatch]` may appear once on a component `` |
-| Arguments on a marker, as `#[dispatch(T)]` | Rejected | `` `#[dispatch]` takes no arguments `` |
-| A marker on a trait without `#[derive_dispatch]` | Rejected | `` `#[dispatch]` marks the dispatched value of a `#[derive_dispatch]` component; add `#[derive_dispatch]` to the trait `` |
+- **A marked argument of type `P`, `&P`, or `&mut P`,** for a type parameter `P` of the trait, at
+  any position. `UseDispatch` reads the value through the matching extractor, as
+  [Expansion](#expansion) gives.
+- **A marked `self`, `&self`, or `&mut self`,** which dispatches on `Self`, the context.
+- **An associated type without parameters,** which every variant's provider must give alike.
+
+The macro rejects each shape below with a message on the item. The [known
+limitations](#known-limitations) include shapes that it does not check, which fail in the
+generated code:
+
+| Rejected shape | Message |
+| --- | --- |
+| A marked argument of any other type, such as `u8`, `Vec<T>`, `&&T`, or `Box<T>`, or of a method's own type parameter | `` a `#[dispatch]` argument must have the type `P`, `&P`, or `&mut P` for a type parameter `P` of the trait `` |
+| A typed receiver, such as `self: Box<Self>` or `self: &Self` | `` `#[derive_dispatch]` accepts only the receivers `self`, `&self`, and `&mut self`, not a typed receiver such as `self: Box<Self>` `` |
+| A method without a marker, also one without a receiver that has a default body | `` the method `size` of a `#[derive_dispatch]` trait needs one `#[dispatch]` marker on its receiver or on one argument `` |
+| A method with two markers | `` the method `encode` has more than one `#[dispatch]` marker; mark exactly one receiver or argument `` |
+| Methods that mark the receiver and an argument, or arguments of two type parameters | `` every method of a `#[derive_dispatch]` trait must dispatch on the same type: mark the receiver in every method, or an argument of the same type parameter in every method `` |
+| The dispatched type elsewhere in a signature, as `-> T`, `-> Option<T::Item>`, or `other: &T` | `` the method `encode`'s signature names the dispatched type `T` outside the `#[dispatch]` value, which a variant's payload could not satisfy `` |
+| The dispatched type in a method's bounds, as `V: Into<T>` | the same message with `` the method `encode`'s bounds `` |
+| The dispatched type in an associated type's bounds, as `type Output: From<T>;` | the same message with `an associated type's bounds` |
+| `Self` elsewhere under receiver dispatch, as `other: &Self` or `-> Self` | the same message, naming the dispatched type `` `Self` `` |
+| A supertrait's type projected on `Self` by hand under receiver dispatch, as `Self::Error` or `<Self as HasErrorType>::Error` | `` the method `area`'s signature projects a supertrait's associated type on `Self` by hand; import it with `#[use_type]`, so `#[derive_dispatch]` can require each payload to share it `` |
+| An associated const | `` `#[derive_dispatch]` cannot serve a trait with an associated const, since nothing makes the variants agree on its value `` |
+| A trait without methods | `` `#[derive_dispatch]` needs at least one method, each with one `#[dispatch]` marker on its receiver or on one argument `` |
+| Arguments on the attribute, as `#[derive_dispatch(T)]` | `` `#[derive_dispatch]` takes no arguments; mark the dispatched argument or receiver of each method with `#[dispatch]` `` |
+| A second `#[derive_dispatch]` | `` `#[derive_dispatch]` may appear once on a component `` |
+| Arguments on a marker, as `#[dispatch(T)]` | `` `#[dispatch]` takes no arguments `` |
+| A marker on a trait without `#[derive_dispatch]` | `` `#[dispatch]` marks the dispatched value of a `#[derive_dispatch]` component; add `#[derive_dispatch]` to the trait `` |
 
 A bound on `P` in the trait's generics or `where` clause, such as `trait CanSummarize<T: Debug>`, is
 copied into the walk with `P` replaced by each payload, so every payload must meet it. A `?Sized` on

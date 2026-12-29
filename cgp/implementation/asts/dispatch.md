@@ -13,43 +13,12 @@ macro accepts and emits, read the reference documents
 
 ## The module
 
-The module holds every part that the two macros share, and depends on neither macro's code, only on
-`cgp-macro-core`'s `exports` and `functions`. The marker pass of `#[derive_dispatch]` in
-`types/attributes/derive_dispatch/`, the `UseDispatch` impl in
-`types/cgp_component/evaluated/to_dispatch_items.rs`, and `#[cgp_auto_dispatch]`'s stages in
-`types/cgp_auto_dispatch/` each depend on it, so the dispatch modules form a tree. Its files hold
-one part each:
-
-- **`records.rs`:** `DispatchTarget`, `DispatchForm`, `DispatchPosition`, `DispatchMethodRecord`,
-  and `DispatchRecords`, what a macro records about each method.
-- **`receiver_records.rs`:** `receiver_records` and `receiver_record`, the records of a plain trait.
-- **`find_type.rs`:** `find_dispatched_type`, `DispatchedTypeUse`, `self_projection`, and
-  `SelfProjection`.
-- **`substitute.rs`:** `dispatched_bounds`, `undispatched_part`, `is_relaxed`,
-  `where_predicate_mentions`, `bounds_mention`, and `first_use_in_bounds`.
-- **`validate.rs`:** `validate_dispatch`, `DispatchMacro`, `reject_associated_consts`, and
-  `associated_const_error`.
-- **`spec.rs`:** `DispatchSpec`, `DispatchAssocType`, and `DispatchMethodSpec`, with the
-  constructors `for_component` and `for_plain_trait`.
-- **`callee.rs`:** `DispatchCallee`, what a matched variant calls.
-- **`lifetime.rs`:** `WalkLifetime`, `classify_walk_lifetime`, and `tie_walk_lifetime`, with two
-  lifetime visitors. `NameElidedLifetimes` stands in the crate's `visitors/`, since `#[derive_dyn]`
-  uses it too.
-- **`future.rs`:** `future_output`, which reads an asynchronous method's output.
-- **`projections.rs`:** `Projection` and `imported_projections`, the imported types of a component's
-  receiver dispatch.
-- **`shape.rs`:** the private `TraitShape`, which every generated item reads.
-- **`assoc.rs`:** the helper trait of each associated type.
-- **`walk.rs`:** the private `MethodWalk`, each method's walk trait with its `Either` and `Void`
-  impls.
-- **`entry.rs`:** `DispatchEntry` and `DispatchEntryMethod`.
-- **`walk_names.rs`:** `WalkNames`, the one source of the parameters that a walk takes for types.
-- **`items.rs`:** `DispatchItems`, `build_dispatch_items`, and a component's entry point,
-  `to_component_dispatch_items`.
-
-Each public item has one path, `cgp_macro_core::types::dispatch`, from `mod.rs`'s re-exports; the
-private `TraitShape` and `MethodWalk`, and the lifetime and projection visitors, stay inside the
-module.
+**The module knows neither of the two macros.** The marker pass of `#[derive_dispatch]`, the
+`UseDispatch` impl in `types/cgp_component/evaluated/to_dispatch_items.rs`, and the stages of
+`#[cgp_auto_dispatch]` in `types/cgp_auto_dispatch/` depend on it. Each file holds one of the
+parts below. The visitor `NameElidedLifetimes` stands in the crate's `visitors/`, since
+`#[derive_dyn]` uses it too. A caller reaches each public item through
+`cgp_macro_core::types::dispatch`.
 
 ## The records
 
