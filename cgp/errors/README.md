@@ -168,7 +168,7 @@ unknown name gets.
 | `E0277` | ``the size for values of type `[u8]` cannot be known``, on a getter macro | `values of type` | [Ill-formed generated type](lowering/ill-formed-generated-type.md) |
 | `E0277` | `__Context__: HasName`, on a `#[cgp_impl]` or a `#[cgp_fn]`, or the same on the name that your definition gives the context | ``^error.*`__Context__`` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0277` | `UnitArea: IsProviderFor<…>`, on a `#[cgp_impl]`, with a help that names another key | `^error.*IsProviderFor<.*__Context__` | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
-| `E0277` | `PathCons<…>: DefaultNamespace<App>`, a path or a component that another namespace lacks, as `GreeterComponent: AppNamespace<App>`, or `Item: DefaultImpls1<…>` for a type without a default | ``is not implemented for `PathCons`` or `^error.*DefaultImpls` | [Unregistered namespace path](checks/unregistered-namespace-path.md) |
+| `E0277` | `PathCons<…>: DefaultNamespace<App>`, a path, a component, or a type that another namespace lacks, as `GreeterComponent: AppNamespace<App>`, or `Item: DefaultImpls1<…>` for a type without a default | ``is not implemented for `PathCons`` or `^error.*DefaultImpls` | [Unregistered namespace path](checks/unregistered-namespace-path.md) |
 | `E0277` | a bound on a partial type, as `__PartialPerson<…>: UpdateField<…>`, or on `FromVariant` | `^error.*__Partial` or `^error.*FromVariant<` | [Extensible data](data/extensible-data.md) |
 | `E0277` | `(dyn … + 'static): DynGreeter<App>`, for a `UseDyn` field that holds another dyn type | ``^error.*bound `(dyn`` | [Check-trait failure](checks/check-trait-failure.md), or beside an `E0038`, [Dyn-incompatible generated trait](lowering/dyn-incompatible-trait.md) |
 | `E0277` | a `help:` that `HasFields` is not implemented, for a payload of an enum under `#[cgp_auto_dispatch]`, or for the type itself | ``trait `HasFields` is not implemented`` | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md#the-raw-diagnostic) for a payload, or [Extensible data](data/extensible-data.md) for a type without its derive |
@@ -198,9 +198,9 @@ unknown name gets.
 | `E0477` | the type of an enum that borrows "does not fulfill the required lifetime" | – | [Extensible data](data/extensible-data.md) |
 | `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | – | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | – | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |
-| `E0599` | a method "exists" for `&__Context__`, but its bounds "were not satisfied", or an item is not found for a type parameter | `^error.*__Context__` or `^error.*type parameter` | [Undeclared dependency](lowering/undeclared-dependency.md) |
+| `E0599` | a method "exists" for `&__Context__`, but its bounds "were not satisfied", or the same for a type parameter that your definition names, as `&Context` | `^error.*__Context__` or `^error.*type parameter` | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0599` | the same on a partial type of a builder or an extractor | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
-| `E0599` | the same on a context, or the method is not found | – | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
+| `E0599` | the same on a context of yours, or the method is not found | – | [Unsatisfied dependency (hidden)](hidden/unsatisfied-dependency.md) |
 | `E0599` | the same on an enum or a struct that lacks its derive, as for `upcast` or `from_variant` | – | [Extensible data](data/extensible-data.md) |
 | `E0726` | "implicit elided lifetime not allowed here", on a provider's header | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 | `E0782` | "expected a type, found a trait", on a key | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
